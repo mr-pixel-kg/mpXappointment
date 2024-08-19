@@ -1,13 +1,14 @@
 {
-  "name": "mpxtermin",
+  "name": "mpxappointment",
   "version": "1.0.0",
+  "description": "",
   "main": "index.js",
   "scripts": {
-    "docker:dev": "docker-compose -f docker-compose.dev.yml up --build",
-    "docker:prod": "docker-compose -f docker-compose.yml up --build"
+    "start:prod": "docker-compose up --build",
+    "dev:api": "npm run --prefix api dev",
+    "dev:frontend": "npm run --prefix frontend serve"
 
   },
   "author": "",
-  "license": "ISC",
-  "description": ""
+  "license": "ISC"
 }

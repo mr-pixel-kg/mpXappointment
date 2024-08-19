@@ -1,53 +1,27 @@
-version: '3.8'
-
+# Docker-compose file for production
 services:
   frontend:
-    container_name: mpXtermin-frontend
+    container_name: mpXappointment-frontend
+    restart: always
+
     build:
+      dockerfile: Dockerfile
       context: ./frontend
-      dockerfile: Dockerfile.frontend
       args:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
     ports:
-      - "80:80"
-    restart: always
-    pull_policy: build
-
+      - "8080:8080"
 
   api:
-    container_name: mpXtermin-api
+    container_name: mpXappointment-api
+    restart: always
     build:
       context: ./api
-      dockerfile: Dockerfile.backend
+      dockerfile: Dockerfile
     ports:
       - "3000:3000"
     environment:
-      MONGO_USERNAME: ${MONGO_USERNAME}
-      MONGO_PASSWORD: ${MONGO_PASSWORD}
-      MONGO_DATABASE: ${MONGO_DATABASE}
-      PORT: ${API_PORT}
-      SECRET: ${API_SECRET}
-      JWT_SECRET: ${JWT_SECRET}
-      BASE_URL: ${API_BASE_URL}
-    restart: always
-    pull_policy: build
-    
-
-  mongo:
-    command: mongod --quiet --logpath /dev/null 
-    image: mongo
-    container_name: mpXtermin-db
-    restart: always
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb_data:/data/db
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
-      MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
-    pull_policy: build
-
-
-volumes:
-  mongodb_data:
+      NODE_ENV: ${NODE_ENV}
+      BASE_URL: ${BASE_URL}
+      API_URL: ${API_URL}
+      LOG_LEVEL: ${LOG_LEVEL}

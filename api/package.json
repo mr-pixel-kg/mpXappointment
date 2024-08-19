@@ -1,12 +1,10 @@
 {
-  "name": "backend",
+  "name": "mpxappointment-api",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "docker:dev": "docker-compose -f docker-compose.dev.yml up --build",
-    "docker:prod": "docker-compose -f docker-compose.yml up --build",
-    "dev": "nodemon --legacy-watch src/app.js",
-    "start": "node src/app.js"
+    "start": "node index.js",
+    "dev": "nodemon --env-file=api.env index.js"
   },
   "author": "Mr. Pixel KG",
   "license": "ISC",
