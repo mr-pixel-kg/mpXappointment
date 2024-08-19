@@ -21,7 +21,6 @@ services:
     ports:
       - "3000:3000"
     environment:
-      NODE_ENV: ${NODE_ENV}
       BASE_URL: ${BASE_URL}
       API_URL: ${API_URL}
       LOG_LEVEL: ${LOG_LEVEL}
