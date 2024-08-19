@@ -1,7 +1,7 @@
 api.env
 /node_modules
 
-/package-lock.json
+package-lock.json
 
 # Editor directories and files
 .idea
