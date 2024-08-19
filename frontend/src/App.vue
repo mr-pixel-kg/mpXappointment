@@ -1,23 +1,24 @@
 <template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="fdsa"/>
+  <request-appointment-view/>
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
+import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 export default {
   name: 'App',
   components: {
-    HelloWorld
+    RequestAppointmentView
   }
 }
+
 </script>
 
+
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap');
+
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: Alexandria, Arial, sans-serif;
   text-align: center;
   color: #2c3e50;
   margin-top: 60px;
