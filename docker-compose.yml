@@ -1,24 +1,27 @@
-version: '3'
-
+# Docker-compose file for production
 services:
   frontend:
     container_name: mpXappointment-frontend
     restart: always
+
     build:
       dockerfile: Dockerfile
       context: ./frontend
-    volumes:
-      - /frontend/node_modules
-      - ./frontend:/app
+      args:
+        - VUE_APP_API_URL=${VUE_APP_API_URL}
     ports:
       - "8080:8080"
+
+  api:
+    container_name: mpXappointment-api
+    restart: always
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
     environment:
-      NODE_ENV: development
+      NODE_ENV: ${NODE_ENV}
       BASE_URL: ${BASE_URL}
       API_URL: ${API_URL}
       LOG_LEVEL: ${LOG_LEVEL}
-    networks:
-      - app-network
-networks:
-  app-network:
-    driver: bridge
