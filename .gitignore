@@ -1,6 +1,15 @@
+# root
 .env
 package-lock.json
-
 .idea
 .DS_Store
+
+# api
 api/package-lock.json
+api/api.env
+api/node_modules
+
+# frontend
+frontend/package-lock.json
+frontend/frontend.env
+frontend/node_modules
