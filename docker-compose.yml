@@ -1,53 +1,24 @@
-version: '3.8'
+version: '3'
 
 services:
   frontend:
-    container_name: mpXtermin-frontend
+    container_name: mpXappointment-frontend
+    restart: always
     build:
+      dockerfile: Dockerfile
       context: ./frontend
-      dockerfile: Dockerfile.frontend
-      args:
-        - VUE_APP_API_URL=${VUE_APP_API_URL}
-    ports:
-      - "80:80"
-    restart: always
-    pull_policy: build
-
-
-  api:
-    container_name: mpXtermin-api
-    build:
-      context: ./api
-      dockerfile: Dockerfile.backend
-    ports:
-      - "3000:3000"
-    environment:
-      MONGO_USERNAME: ${MONGO_USERNAME}
-      MONGO_PASSWORD: ${MONGO_PASSWORD}
-      MONGO_DATABASE: ${MONGO_DATABASE}
-      PORT: ${API_PORT}
-      SECRET: ${API_SECRET}
-      JWT_SECRET: ${JWT_SECRET}
-      BASE_URL: ${API_BASE_URL}
-    restart: always
-    pull_policy: build
-    
-
-  mongo:
-    command: mongod --quiet --logpath /dev/null 
-    image: mongo
-    container_name: mpXtermin-db
-    restart: always
-    ports:
-      - "27017:27017"
     volumes:
-      - mongodb_data:/data/db
+      - /frontend/node_modules
+      - ./frontend:/app
+    ports:
+      - "8080:8080"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
-      MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
-    pull_policy: build
-
-
-volumes:
-  mongodb_data:
+      NODE_ENV: development
+      BASE_URL: ${BASE_URL}
+      API_URL: ${API_URL}
+      LOG_LEVEL: ${LOG_LEVEL}
+    networks:
+      - app-network
+networks:
+  app-network:
+    driver: bridge
