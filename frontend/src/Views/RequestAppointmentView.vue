@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <img class="logo" src="@/assets/mr%20pixel%20logo.png">
+    <img class="logo" src="@/assets/img.png">
     <h2 class="worker-name"> {{ $route.params.worker }}</h2>
     <FormKit :actions="false" type="form">
 

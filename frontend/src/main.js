@@ -9,7 +9,7 @@ import '@formkit/themes/genesis';
 import '@formkit/addons/css/multistep';
 import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 
-const workerList = ['worker1', 'worker2', 'worker3'];
+const workerList = ['Daniel', 'worker2', 'worker3'];
 
 const router = createRouter({
     history: createWebHistory(),
