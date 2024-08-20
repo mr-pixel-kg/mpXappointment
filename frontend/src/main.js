@@ -1,16 +1,30 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-
-//console.log(process.env)
+import { createRouter, createWebHistory } from 'vue-router'
 
 // FormKit imports
 import { plugin as formKitPlugin, defaultConfig } from '@formkit/vue'
 import { createMultiStepPlugin } from '@formkit/addons'
 import '@formkit/themes/genesis'
 import '@formkit/addons/css/multistep'
+import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 
-createApp(App)
-    .use(formKitPlugin, defaultConfig({
-        plugins: [createMultiStepPlugin()]
-    }))
-    .mount('#app')
+const router = createRouter({
+    history: createWebHistory(),
+    routes: [
+        {
+            path: '/:worker',
+            component: RequestAppointmentView,
+        }
+    ]
+});
+
+const app = createApp(App);
+
+app.use(router); // Use the router plugin before mounting the app
+
+app.use(formKitPlugin, defaultConfig({
+    plugins: [createMultiStepPlugin()]
+}));
+
+app.mount('#app');

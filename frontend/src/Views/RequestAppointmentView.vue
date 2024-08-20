@@ -1,6 +1,7 @@
 <template>
   <div class="container">
     <img class="logo" src="@/assets/mr%20pixel%20logo.png">
+    <h2 class="worker-name"> {{ $route.params.worker }}</h2>
     <FormKit :actions="false" type="form">
 
       <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
@@ -88,6 +89,7 @@ import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue"
 
 export default {
   name: 'RequestAppointmentView',
+
   components: {
     IdentityForm,
     DateForm,
@@ -97,12 +99,18 @@ export default {
     submitAppointment() {
       console.log("submitAppointment");
     }
-  }
+  },
+
 }
 </script>
 
 
 <style scoped>
+
+.worker-name{
+  text-align: center;
+}
+
 .multi-step-container{
   margin-bottom: 0;
 }
