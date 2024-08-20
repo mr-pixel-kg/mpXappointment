@@ -38,7 +38,7 @@ export default {
     return {
       selectedDate: null,
       selectedTimes: [],
-      times: ["7:30", "8:00", "8:30", "9:00", "9:30", "10:00", "10:30", "7:30", "8:00", "8:30", "9:00", "9:30", "10:00", "10:30"],
+      times: this.getTimes(),
       dateFormat: 'dd/MM/yyyy',
       disabledDays: [0, 6],
       disabledDatesArray: [
@@ -60,6 +60,13 @@ export default {
     },
   },
   methods: {
+    getTimeSpan(){
+      return process.env.VUE_APP_TIME_SPAN
+    },
+    getTimes() {
+
+      return ["7:30", "8:00", "8:30", "9:00" ,"9:30", "10:00", "10:30", "11:00"];
+    },
     toggleTimeSelection(time) {
       if (this.selectedTimes.includes(time)) {
         this.selectedTimes = this.selectedTimes.filter((t) => t !== time);
