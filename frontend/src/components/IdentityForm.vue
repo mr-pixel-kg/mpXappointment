@@ -20,7 +20,7 @@
 
 </FormKit>
 
-    <FormKit label="Zusätzliche informationen" rows="6" type="textarea" outer-class="textarea" style="resize: none;">
+    <FormKit label="Zusätzliche informationen" rows="6" type="textarea" outer-class="textarea" style="resize: none;" placeholder="Geben Sie uns weitere Details, die Sie für wichtig halten.">
     </FormKit>
     </div>
 </template>

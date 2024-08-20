@@ -1,28 +1,40 @@
 <template>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        rel="stylesheet"/>
   <div class="date-time-picker-container">
-  <div class="date-picker-container">
-    <DatePicker
-        v-model="selectedDate"
-        :inline="true"
-        :disabled-dates="disableSpecificDates"
-        :format="dateFormat"
-        class="full-width-height"
-        :enable-time-picker="false"
-        auto-apply="true"
+    <div class="date-picker-container">
+      <DatePicker
+          v-model="selectedDate"
+          :disabled-dates="disableSpecificDates"
+          :enable-time-picker="false"
+          :format="dateFormat"
+          :inline="true"
+          auto-apply="true"
+          class="full-width-height"
+          locale="de"
 
-    />
-  </div>
-  <div class="time-picker-container">
+      />
+    </div>
+    <div class="time-picker-container">
 
-    <button type="button"
-        v-for="(time, index) in times"
-        :key="index"
-        :class="{'selected': selectedTimes.includes(time)}"
-        @click="toggleTimeSelection(time)"
-    >
-      {{ time }}
-    </button>
-  </div>
+      <button v-for="(time, index) in times"
+              :key="index"
+              :class="{'selected': selectedTimes.includes(time)}"
+              :disabled="!time[1].available"
+              type="button"
+              @click="toggleTimeSelection(time)"
+              class="time-picker-button"
+      >
+
+
+      <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">local_cafe</span>
+
+        {{ time[0] }}
+
+
+      </button>
+
+    </div>
   </div>
 </template>
 
@@ -40,7 +52,7 @@ export default {
       selectedTimes: [],
       times: this.getTimes(),
       dateFormat: 'dd/MM/yyyy',
-      disabledDays: [0, 6],
+      disabledDays: this.getDisabledDays(),
       disabledDatesArray: [
         new Date(2024, 7, 24),
         new Date(2024, 8, 5),
@@ -60,57 +72,97 @@ export default {
     },
   },
   methods: {
-    getTimeSpan(){
+    getTimeSpan() {
       return process.env.VUE_APP_TIME_SPAN
     },
+    convertMinsToHrsMins(minutes) {
+      var h = Math.floor(minutes / 60);
+      var m = minutes % 60;
+      h = h < 10 ? '0' + h : h;
+      m = m < 10 ? '0' + m : m;
+      return h + ':' + m;
+    },
+    StandartTimeToMin(time) {
+      var timeParts = time.split(":");
+      return Number(timeParts[0]) * 60 + Number(timeParts[1]);
+    },
     getTimes() {
-
-      return ["7:30", "8:00", "8:30", "9:00" ,"9:30", "10:00", "10:30", "11:00"];
+      const DayTime = process.env.VUE_APP_TIME_WORKDAY.split("-");
+      const DayTimeMin = this.StandartTimeToMin(DayTime[1]) - this.StandartTimeToMin(DayTime[0])
+      const TimeSpanCountAppointments = DayTimeMin / process.env.VUE_APP_TIME_SPAN
+      const LunchBreak = process.env.VUE_APP_TIME_LUNCHBREAK.split("-")
+      var times = [];
+      [...Array(TimeSpanCountAppointments)].map((_, i) => {
+        let minTimes = this.StandartTimeToMin(DayTime[0]) + Number(i * process.env.VUE_APP_TIME_SPAN)
+        if (minTimes < this.StandartTimeToMin(LunchBreak[0]) || minTimes > this.StandartTimeToMin(LunchBreak[1])) {
+          times.push([this.convertMinsToHrsMins(minTimes), {"available": true}]);
+        } else {
+          times.push([this.convertMinsToHrsMins(minTimes), {"available": false, "break": true}]);
+        }
+      });
+      return times;
     },
     toggleTimeSelection(time) {
       if (this.selectedTimes.includes(time)) {
         this.selectedTimes = this.selectedTimes.filter((t) => t !== time);
       } else {
+        this.selectedTimes = []
         this.selectedTimes.push(time);
       }
     },
+    getDisabledDays() {
+      if (process.env.VUE_APP_WEEKEND_DISABLE === "true") {
+        console.log(process.env.VUE_APP_WEEKEND_DISABLE)
+        return [0, 6]
+      } else {
+        return []
+      }
+    }
   },
 };
-
-
-
 
 
 </script>
 
 <style>
+.time-picker-button {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+
+
+}
+
+
+
+.cafe-icon {
+  position: absolute;
+  left: 7px;
+  font-size: 20px !important;
+}
+
 .date-picker-container {
   height: 100%;
 }
 
-.full-width-height {
-  height: 100%;
-}
-
-@media (max-width: 768px) {
-  .full-width-height {
-    height: auto;
-  }
-}
-
-.date-time-picker-container{
+.date-time-picker-container {
   display: flex;
   flex-direction: row;
   gap: 20px;
 }
 
-.time-picker-container{
+
+.time-picker-container {
   display: flex;
   width: 100%;
   gap: 5px;
   flex-direction: column;
   height: 290px;
   overflow: scroll;
+
+  padding-right: 10px;
 }
 
 .time-picker-container button {
@@ -134,12 +186,10 @@ export default {
 }
 
 
-
 .time-picker-container button.selected {
   background-color: #006ff9;
   color: white;
 }
-
 
 
 </style>

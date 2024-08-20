@@ -61,7 +61,8 @@
 
             <FormKit label="Senden"
                      outer-class="submit-button-form"
-                     type="submit"
+                     type="button"
+                     @click="submitAppointment()"
 
             />
           </template>
@@ -91,6 +92,11 @@ export default {
     IdentityForm,
     DateForm,
     SubmitAppointmentForm
+  },
+  methods: {
+    submitAppointment() {
+      console.log("submitAppointment");
+    }
   }
 }
 </script>
