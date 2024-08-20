@@ -131,7 +131,7 @@ export default {
 }
 
 .pre-form-container {
-  height: 370px;
+  height: 320px;
   margin: 20px 0px 20px 0px;
 
 }
