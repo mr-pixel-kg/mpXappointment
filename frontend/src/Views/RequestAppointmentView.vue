@@ -2,12 +2,29 @@
   <div class="container">
     <img class="logo" src="@/assets/mr%20pixel%20logo.png">
     <FormKit :actions="false" type="form">
-      <FormKit tab-style="progress" type="multi-step">
+
+      <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
+
+
         <FormKit name="Zeitpunkt" type="step">
 
           <div class="pre-form-container">
             <DateForm/>
           </div>
+          <template #stepNext="{ handlers }">
+            <div class="button-container">
+              <FormKit
+                  data-next="true"
+                  label="Weiter"
+                  outer-class="next-button"
+                  type="button"
+                  @click="handlers.incrementStep(1)()"
+              />
+
+            </div>
+
+          </template>
+
         </FormKit>
         <FormKit name="Ihre Informationen" type="step">
           <div class="pre-form-container">
@@ -15,7 +32,23 @@
             <identity-form/>
 
           </div>
+          <template #stepNext="{ handlers }">
+            <FormKit
+                data-next="true"
+                label="Weiter"
+                outer-class="next-button"
+                type="button"
+                @click="handlers.incrementStep(1)()"
 
+            />
+          </template>
+          <template #stepPrevious="{ handlers }">
+            <FormKit
+                type="button"
+                @click="handlers.incrementStep(-1)()"
+                label="Zurück"
+            />
+          </template>
         </FormKit>
         <FormKit name="Termin Vereinbaren" type="step">
           <div class="pre-form-container">
@@ -23,11 +56,24 @@
             <submit-appointment-form/>
           </div>
 
-          <template #stepNext>
-            <FormKit type="submit"/>
-          </template>
-        </FormKit>
 
+          <template #stepNext>
+
+            <FormKit label="Senden"
+                     outer-class="submit-button-form"
+                     type="submit"
+
+            />
+          </template>
+          <template #stepPrevious="{ handlers }">
+            <FormKit
+                type="button"
+                @click="handlers.incrementStep(-1)()"
+                label="Zurück"
+            />
+          </template>
+
+        </FormKit>
       </FormKit>
 
     </FormKit>
@@ -51,6 +97,31 @@ export default {
 
 
 <style scoped>
+.multi-step-container{
+  margin-bottom: 0;
+}
+
+
+
+.multi-step-container > *{
+  margin-bottom: 0;
+  max-width: 100% !important;
+}
+
+.submit-button-form > * > * {
+  margin-right: 0 !important;
+
+}
+
+.button-container {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.next-button > * > * {
+  margin-right: 0 !important;
+}
 
 .logo {
   display: block;
@@ -58,17 +129,18 @@ export default {
   height: 130px;
   border-radius: 10px;
 }
-.pre-form-container{
 
-  height: 170px;
+.pre-form-container {
+  height: 370px;
   margin: 20px 0px 20px 0px;
+
 }
 
 .container {
   background-color: #fff;
   box-sizing: border-box;
   padding: 1.5em;
-  width: 32em;
+  width: 38em;
   margin: 1.5em auto;
   max-width: calc(100% - 3em);
   border-radius: 0.5em;

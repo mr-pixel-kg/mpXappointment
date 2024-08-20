@@ -1,4 +1,5 @@
 <template>
+  <div class="identity-form">
   <div class="double">
 
   <FormKit
@@ -13,17 +14,41 @@
   >
   </FormKit>
   </div>
-<FormKit label="Email" type="email">
+
+
+    <FormKit label="Email" type="email">
 
 </FormKit>
+
+    <FormKit label="Zusätzliche informationen" rows="9" type="textarea" outer-class="textarea" style="resize: none;">
+    </FormKit>
+    </div>
 </template>
 <style scoped>
 .double{
   display: flex;
   flex-direction: row;
   gap: 10px;
+
+}
+
+.double > *{
+  width: 100%;
+
+}
+
+.identity-form{
+  padding-left: 1px;
+  padding-right: 1px;
+  height: 100%;
 }
 
 
 
+
 </style>
+
+
+<script setup>
+
+</script>

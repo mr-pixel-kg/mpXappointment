@@ -9,6 +9,10 @@ services:
       context: ./frontend
       args:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
+        - VUE_APP_ALLOW_CUSTOM_TIMES=${ALLOW_CUSTOM_TIMES}
+        - VUE_APP_TIME_SPAN=${TIME_SPAN}
+        - VUE_APP_TIME_START=${TIME_START}
+        - VUE_APP_TIME_END=${TIME_END}
     ports:
       - "8080:8080"
 

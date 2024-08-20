@@ -1,6 +1,8 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 
+//console.log(process.env)
+
 // FormKit imports
 import { plugin as formKitPlugin, defaultConfig } from '@formkit/vue'
 import { createMultiStepPlugin } from '@formkit/addons'
