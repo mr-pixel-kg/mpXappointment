@@ -1,6 +1,7 @@
 // External imports
 const express = require('express');
 const morgan = require('morgan')
+const cors = require('cors');
 
 // Middleware imports
 require('./utils/validateEnv');
@@ -9,6 +10,7 @@ const notFoundHandler = require('./middlewares/notFoundHandler');
 
 
 // Controllers imports
+const fetchRoute = require('./routes/fetchRoute');
 
 // Define express as "app"
 const app = express();
@@ -21,9 +23,15 @@ if (process.env.LOG_LEVEL === "normal" || process.env.LOG_LEVEL === "debug") {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use(cors({
+  origin: '*', // Allow all origins
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+  allowedHeaders: 'Content-Type,Authorization'
+}));
 
 // Routes
 
+app.use("/fetch", fetchRoute);
 
 // Handlers
 app.use(errorHandler);
