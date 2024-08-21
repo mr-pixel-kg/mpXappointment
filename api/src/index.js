@@ -9,8 +9,17 @@ const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
 
 
-// Controllers imports
+
+// routes imports
 const fetchRoute = require('./routes/fetchRoute');
+const editRoute = require('./routes/editRoute');
+
+// database
+const sqliteService = require("./services/sqliteService");
+
+sqliteService.createWorkerTable()
+
+
 
 // Define express as "app"
 const app = express();
@@ -32,6 +41,7 @@ app.use(cors({
 // Routes
 
 app.use("/fetch", fetchRoute);
+app.use("/edit", editRoute);
 
 // Handlers
 app.use(errorHandler);
