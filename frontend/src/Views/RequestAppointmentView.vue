@@ -1,7 +1,7 @@
 <template>
   <div class="container">
-    <img class="logo" src="@/assets/img.png">
-    <h2 class="worker-name"> {{ $route.params.worker }}</h2>
+    <img class="logo" :src="require(`@/assets/pfps/${ $route.params.worker.toLowerCase() }.jpg`)"/>
+    <h2 class="worker-name"> {{ $route.params.worker.replace(/-/g," ") }}</h2>
     <FormKit :actions="false" type="form">
 
       <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
