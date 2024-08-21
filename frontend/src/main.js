@@ -23,7 +23,6 @@ const router = createRouter({
                 console.log(worker);
 
                 const workers = await workerService.getWorkersNames();
-                console.log(workers);
 
                 if (workers.replace(/ /g,"-").includes(worker)) {
                     next();
