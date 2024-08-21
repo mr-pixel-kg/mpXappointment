@@ -15,6 +15,7 @@ exports.createDbConnection = () => {
 const createTableSql = `
     CREATE TABLE IF NOT EXISTS workers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        link TEXT UNIQUE NOT NULL,
        username TEXT NOT NULL,
        email TEXT UNIQUE NOT NULL,
        profile_picture TEXT
@@ -31,7 +32,7 @@ exports.createWorkerTable = () => {
         db.close();
     });
 };
-exports.addWorker = (username, email, profilePicture = null, callback = () => {}) => {
+exports.addWorker = (link, username, email, profilePicture = null, callback = () => {}) => {
     const db = this.createDbConnection();
 
     const checkEmailSql = `SELECT COUNT(*) AS count FROM workers WHERE email = ?`;
@@ -51,8 +52,8 @@ exports.addWorker = (username, email, profilePicture = null, callback = () => {}
             return;
         }
 
-        const insertSql = `INSERT INTO workers(username, email, profile_picture) VALUES(?, ?, ?)`;
-        db.run(insertSql, [username, email, profilePicture], function(err) {
+        const insertSql = `INSERT INTO workers(link, username, email, profile_picture) VALUES(?, ?, ?, ?)`;
+        db.run(insertSql, [link, username, email, profilePicture], function(err) {
             if (err) {
                 console.log('Error inserting worker:', err.message);
                 callback(err);
@@ -66,10 +67,10 @@ exports.addWorker = (username, email, profilePicture = null, callback = () => {}
 };
 
 
-exports.editWorker = (id, username, email, profilePicture = null) => {
+exports.editWorker = (id, link, username, email, profilePicture = null) => {
     const db = this.createDbConnection();
     const updateSql = `UPDATE workers SET username = ?, email = ?, profile_picture = ? WHERE id = ?`;
-    db.run(updateSql, [username, email, profilePicture, id], function(err) {
+    db.run(updateSql, [link, username, email, profilePicture, id], function(err) {
         if (err) {
             console.log('Error updating worker:', err.message);
         } else {

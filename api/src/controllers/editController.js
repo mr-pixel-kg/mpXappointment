@@ -6,9 +6,9 @@ const base64 = require("../utils/base64");
 exports.createWorker = async (req, res) => {
     try {
         const { file } = req;
-        const { username, email } = req.body;
+        const { link, username, email } = req.body;
 
-        if (!username || !email || !file) {
+        if (!username || !email || !file || !link) {
             return res.status(400).json({ error: 'Required fields are missing' });
         }
 
@@ -24,9 +24,10 @@ exports.createWorker = async (req, res) => {
             return res.status(400).json({ error: 'Profile picture encoding returned null or undefined' });
         }
 
-        sqliteService.addWorker(username, email, pfp_base, (err, lastID) => {
+
+        sqliteService.addWorker(link, username, email, pfp_base, (err, lastID) => {
             if (err) {
-                return res.status(400).json({ error: 'Email Already Exists' });
+                return res.status(400).json({ error: 'Email or link Already Exists' });
 
             } else {
                 res.json({
