@@ -1,7 +1,5 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-
-
+import { createApp } from 'vue';
+import App from './App.vue';
 
 // FormKit imports
 import { plugin as formKitPlugin, defaultConfig } from '@formkit/vue';
@@ -10,7 +8,7 @@ import '@formkit/themes/genesis';
 import '@formkit/addons/css/multistep';
 import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 import workerService from "@/services/workersService";
-import {createRouter, createWebHistory} from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -20,11 +18,9 @@ const router = createRouter({
             component: RequestAppointmentView,
             beforeEnter: async (to, from, next) => {
                 const worker = to.params.worker;
-                console.log(worker);
-
                 const workers = await workerService.getWorkersNames();
 
-                if (workers.replace(/ /g,"-").includes(worker)) {
+                if (workers.includes(worker)) {
                     next();
                 } else {
                     next('/');
@@ -47,4 +43,3 @@ app.use(formKitPlugin, defaultConfig({
 }));
 
 app.mount('#app');
-
