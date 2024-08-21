@@ -94,24 +94,19 @@ exports.deleteWorker = (id) => {
 
 exports.getAllWorkers = (callback) => {
     const db = this.createDbConnection();
-    const selectSql = `SELECT * FROM workers`;
+    const selectSql = `SELECT id, username, email FROM workers`;
 
     db.all(selectSql, [], (err, rows) => {
         if (err) {
             console.error('Error retrieving workers:', err.message);
             callback(err, null);
         } else {
-            callback(null,{
-                id: rows[0].id,
-                email: rows[0].email,
-                username: rows[0].username,
-
-            }
-        );
+            callback(null, rows);
         }
         db.close();
     });
 };
+
 
 exports.getPfp = (identifier, callback) => {
     const db = this.createDbConnection();
