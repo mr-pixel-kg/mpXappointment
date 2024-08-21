@@ -87,7 +87,6 @@ import DateForm from "@/components/DateForm.vue";
 import IdentityForm from "@/components/IdentityForm.vue";
 import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue"
 
-
 export default {
   name: 'RequestAppointmentView',
 
