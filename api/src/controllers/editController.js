@@ -3,10 +3,18 @@ const base64 = require("../utils/base64")
 
 exports.createWorker = async (req, res) => {
     try {
-        const { username, email, pfp} = req.body;
-        const pfp_base = base64.base64_encoder(pfp)
+        const { file } = req;
+        const { username, email } = req.body;
+        console.log(username, email, file);
+        const pfp_base = await base64.encoder(file.buffer)
+        if (!pfp_base) {
+            return res.status(400).json({ error: 'No file uploaded' });
+        }
+
         await workersService.createWorker( username, email, pfp_base );
-        res.json({
+
+
+    res.json({
             message: 'Successfully created worker',
 
             workers: workers

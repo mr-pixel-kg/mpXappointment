@@ -1,7 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const editController = require('../controllers/editController');
+const multer = require('multer');
 
-router.post('/edit/worker/create', editController.createWorker);
+const editController = require('../controllers/editController');
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: '5MB' } });
+
+
+router.post('/worker/create', upload.single('image'), editController.createWorker);
 
 module.exports = router;

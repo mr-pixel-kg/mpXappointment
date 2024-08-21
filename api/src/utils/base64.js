@@ -1,6 +1,6 @@
-const fs = require('fs');
+const sharp = require('sharp');
+exports.encoder = (file) => {
 
-exports.base64_encoder = (file) =>{
-    var bitmap = fs.readFileSync(file);
-    return new Buffer(bitmap).toString('base64');
+    return sharp(file).jpeg().toBuffer();
+
 }

@@ -2,6 +2,7 @@
 const express = require('express');
 const morgan = require('morgan')
 const cors = require('cors');
+const bodyParser = require('body-parser');
 
 // Middleware imports
 require('./utils/validateEnv');
@@ -21,21 +22,21 @@ sqliteService.createWorkerTable()
 
 
 
+
 // Define express as "app"
 const app = express();
+app.use(bodyParser.json());
 
 // Middleware
 if (process.env.LOG_LEVEL === "normal" || process.env.LOG_LEVEL === "debug") {
   app.use(morgan('dev'));
 }
 
-app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use(cors({
   origin: '*', // Allow all origins
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-  allowedHeaders: 'Content-Type,Authorization'
 }));
 
 // Routes
@@ -46,7 +47,6 @@ app.use("/edit", editRoute);
 // Handlers
 app.use(errorHandler);
 app.use(notFoundHandler);
-
 
 // Start Server
 const PORT = process.env.API_PORT || 3000;
