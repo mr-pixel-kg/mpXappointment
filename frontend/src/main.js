@@ -1,9 +1,8 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 
-<<<<<<< Updated upstream
-createApp(App).mount('#app')
-=======
+
+
 // FormKit imports
 import { plugin as formKitPlugin, defaultConfig } from '@formkit/vue';
 import { createMultiStepPlugin } from '@formkit/addons';
@@ -11,6 +10,7 @@ import '@formkit/themes/genesis';
 import '@formkit/addons/css/multistep';
 import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 import workerService from "@/services/workersService";
+import {createRouter, createWebHistory} from "vue-router";
 
 const router = createRouter({
     history: createWebHistory(),
