@@ -1,24 +1,45 @@
-const workersService = require('../services/workersService');
-const base64 = require("../utils/base64")
+const sqliteService = require("../services/sqliteService");
+const base64 = require("../utils/base64");
+
+
 
 exports.createWorker = async (req, res) => {
     try {
         const { file } = req;
         const { username, email } = req.body;
-        console.log(username, email, file);
-        const pfp_base = await base64.encoder(file.buffer)
-        if (!pfp_base) {
-            return res.status(400).json({ error: 'No file uploaded' });
+
+        if (!username || !email || !file) {
+            return res.status(400).json({ error: 'Required fields are missing' });
         }
 
-        await workersService.createWorker( username, email, pfp_base );
+        let pfp_base;
+        try {
+            pfp_base = await base64.encoder(file.buffer);
+        } catch (encodingError) {
+            return res.status(400).json({ error: 'Failed to encode profile picture' });
+        }
 
 
-    res.json({
-            message: 'Successfully created worker',
+        if (!pfp_base) {
+            return res.status(400).json({ error: 'Profile picture encoding returned null or undefined' });
+        }
 
-            workers: workers
-        });    } catch (error) {
-        res.status(400).json({ message: error.message });
+        sqliteService.addWorker(username, email, pfp_base, (err, lastID) => {
+            if (err) {
+                return res.status(400).json({ error: 'Email Already Exists' });
+
+            } else {
+                res.json({
+                    message: 'Successfully created worker',
+                });
+            }
+        });
+
+
+
+
+
+    } catch (error) {
+        res.status(500).json({ message: 'Internal server error', error: error.message });
     }
 };
