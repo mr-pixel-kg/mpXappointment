@@ -128,5 +128,21 @@ exports.getPfp = (identifier, callback) => {
     });
 };
 
+exports.getByLink = (link, callback) => {
+    const db = this.createDbConnection();
+    const selectByLinkSql = `SELECT * FROM workers WHERE link = ?`;
+
+    db.get(selectByLinkSql, [link], (err, row) => {
+        if (err) {
+            console.error('Error retrieving worker by link:', err.message);
+            callback(err, null);
+        } else if (!row) {
+            callback(new Error('No worker found with the given link'), null);
+        } else {
+            callback(null, row);
+        }
+        db.close();
+    });
+};
 
 

@@ -36,3 +36,21 @@ exports.getWorkerPfp = (req, res) => {
         }
     });
 };
+
+exports.getWorkerByLink = (req, res) => {
+    const link = req.params.link;
+
+    if (!link) {
+        return res.status(400).json({ error: 'Link is required' });
+    }
+
+    sqliteService.getByLink(link, (err, worker) => {
+        if (err) {
+            return res.status(500).json({ error: 'Error retrieving worker by link' });
+        } else if (!worker) {
+            return res.status(404).json({ error: 'Worker not found' });
+        } else {
+            res.json({ worker });
+        }
+    });
+};
