@@ -9,7 +9,7 @@ import '@formkit/themes/genesis';
 import '@formkit/addons/css/multistep';
 import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 
-const workerList = ['Daniel', 'worker2', 'worker3'];
+
 
 const router = createRouter({
     history: createWebHistory(),
@@ -28,7 +28,7 @@ const router = createRouter({
         },
         {
             path: '/',
-            component: () => import('@/Views/RequestAppointmentView.vue'), // Hier braucht es eine view mit mitarbeiter übersicht zu selektieren
+            component: () => import('@/Views/WorkerSelectorView.vue'),
         }
     ]
 });

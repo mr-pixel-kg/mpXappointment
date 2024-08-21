@@ -9,6 +9,7 @@ const notFoundHandler = require('./middlewares/notFoundHandler');
 
 
 // Controllers imports
+const fetchRoute = require('./routes/fetchRoute');
 
 // Define express as "app"
 const app = express();
@@ -24,6 +25,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 
+app.use("/fetch", fetchRoute);
 
 // Handlers
 app.use(errorHandler);

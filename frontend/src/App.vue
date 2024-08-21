@@ -1,15 +1,10 @@
 <template>
-  <request-appointment-view/>
+  <router-view/>
 </template>
 
 <script>
-import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
-export default {
-  name: 'App',
-  components: {
-    RequestAppointmentView
-  }
-}
+
+
 
 </script>
 
