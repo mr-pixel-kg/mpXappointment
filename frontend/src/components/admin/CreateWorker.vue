@@ -7,6 +7,7 @@
       <div>
         <label for="username">Username:</label>
         <input
+
             type="text"
             id="username"
             v-model="worker.username"
@@ -28,6 +29,7 @@
       <div>
         <label for="image">Image:</label>
         <input
+            ref="fileupload"
             type="file"
             id="image"
             @change="handleFileUpload"
@@ -71,7 +73,7 @@ export default {
         image: null,
       },
       successMessage: "",
-      errorMessage: "",
+      errorMessage: "erre",
     };
   },
   methods: {
@@ -84,6 +86,8 @@ export default {
       }
     },
     async submitForm() {
+      this.resetForm();
+
       this.successMessage = "";
       this.errorMessage = "";
 
@@ -123,7 +127,7 @@ export default {
       this.worker.email = "";
       this.worker.link = "";
       this.worker.image = null;
-      this.$refs.imageInput.value = null;
+      this.$refs.fileupload.value = null;
     },
   },
 };
@@ -131,6 +135,19 @@ export default {
 
 
 <style scoped>
+
+.success-message {
+  text-align: center;
+  color: green;
+  font-size: small;
+}
+
+.error-message {
+  text-align: center;
+  color: red;
+  font-size: small;
+}
+
 .worker-form {
   max-width: 400px;
   margin: 0 auto;
