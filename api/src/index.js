@@ -13,6 +13,7 @@ const notFoundHandler = require('./middlewares/notFoundHandler');
 
 // routes imports
 const fetchRoute = require('./routes/fetchRoute');
+const configRoute = require('./routes/configRoute');
 const editRoute = require('./routes/editRoute');
 
 // database
@@ -45,6 +46,7 @@ app.use(cors({
 
 app.use("/fetch", fetchRoute);
 app.use("/edit", editRoute);
+app.use("/config", configRoute);
 
 // Handlers
 app.use(errorHandler);

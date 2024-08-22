@@ -49,36 +49,58 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   data() {
     return {
       config: {
-        timeSpan: 30,
-        workday: '8:00-17:30',
+        timeSpan: null,
+        workday: '',
         weekendDisable: false,
-        lunchBreak: '12:00-14:00',
+        lunchBreak: '',
       }
     }
   },
   methods: {
-    saveSettings() {
+    async fetchSettings() {
+      try {
+        const response = await axios.get(`${process.env.VUE_APP_API_URL}/config/list`);
+        const settings = response.data;
 
-      console.log('Settings saved:', this.config);
+        settings.forEach(({ key, value }) => {
+          if (key in this.config) {
+            this.config[key] = value;
+          }
+        });
+      } catch (error) {
+        console.error('Failed to fetch settings:', error);
+      }
+    },
 
+    async saveSettings() {
+      try {
+        const configs = Object.keys(this.config).map(key => ({
+          key,
+          value: this.config[key]
+        }));
+
+        await axios.post(`${process.env.VUE_APP_API_URL}/config/edit`, { configs });
+        console.log('Settings saved:', this.config);
+      } catch (error) {
+        console.error('Failed to save settings:', error);
+      }
     }
   },
   created() {
-
+    this.fetchSettings();
   }
 }
 </script>
 
 <style scoped>
-
-
 .form-group {
   margin-bottom: 15px;
-
 }
 
 label {
