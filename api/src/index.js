@@ -18,7 +18,10 @@ const editRoute = require('./routes/editRoute');
 // database
 const sqliteService = require("./services/sqliteService");
 
+
+// table creation
 sqliteService.createWorkerTable()
+sqliteService.createConfigTable()
 
 
 

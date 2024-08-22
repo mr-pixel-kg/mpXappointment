@@ -1,6 +1,6 @@
 const sqliteService = require("sqlite3");
 const filepath = "./settings.db";
-
+const TableSql = require("../utils/TablesSql");
 exports.createDbConnection = () => {
     const db = new sqliteService.Database(filepath, (error) => {
         if (error) {
@@ -12,26 +12,32 @@ exports.createDbConnection = () => {
     return db;
 };
 
-const createTableSql = `
-    CREATE TABLE IF NOT EXISTS workers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        link TEXT UNIQUE NOT NULL,
-       username TEXT NOT NULL,
-       email TEXT UNIQUE NOT NULL,
-       profile_picture TEXT
-    )`;
 
-exports.createWorkerTable = () => {
+
+exports.createConfigTable = () => {
     const db = this.createDbConnection();
-    db.run(createTableSql, (err) => {
+    db.run(TableSql.createConfigTableSql, (err) => {
         if (err) {
             console.error('Error creating table:', err.message);
         } else {
-            console.log('Table created successfully');
+            console.log('Config table created successfully');
         }
         db.close();
     });
 };
+
+exports.createWorkerTable = () => {
+    const db = this.createDbConnection();
+    db.run(TableSql.createWorkersTableSql, (err) => {
+        if (err) {
+            console.error('Error creating table:', err.message);
+        } else {
+            console.log('Workers table created successfully');
+        }
+        db.close();
+    });
+};
+
 exports.addWorker = (link, username, email, profilePicture = null, callback = () => {}) => {
     const db = this.createDbConnection();
 
