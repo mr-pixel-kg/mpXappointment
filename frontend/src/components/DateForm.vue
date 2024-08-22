@@ -158,6 +158,7 @@ export default {
   cursor: pointer;
   transition: 0.3s;
   width: 100%;
+  height: 100%;
   margin-bottom: 20px;
 }
 
