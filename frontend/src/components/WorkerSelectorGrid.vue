@@ -62,7 +62,7 @@ export default {
 .worker-pfp {
   width: 100%;
   height: auto;
-  border-radius: 50%;
+  border-radius: 10px;
 }
 
 .worker-info {

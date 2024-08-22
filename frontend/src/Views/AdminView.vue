@@ -1,9 +1,10 @@
 <template>
   <div class="container">
     <div class="workersSettingsContainer">
-      <createWorker/>
+      <CreateWorker/>
       <ListWorkers/>
     </div>
+    <TimeSettings/>
   </div>
 
 
@@ -12,6 +13,7 @@
 <script>
 import CreateWorker from "@/components/admin/CreateWorker.vue";
 import ListWorkers from "@/components/admin/ListWorkers.vue"
+import TimeSettings from "@/components/admin/TimeSettings.vue"
 
 export default {
   name: 'AdminView',
@@ -19,6 +21,7 @@ export default {
   components: {
     CreateWorker,
     ListWorkers,
+    TimeSettings
   },
 
 

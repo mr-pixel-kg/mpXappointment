@@ -25,7 +25,6 @@ sqliteService.createConfigTable()
 
 
 
-
 // Define express as "app"
 const app = express();
 app.use(bodyParser.json());
