@@ -15,4 +15,3 @@ frontend/frontend.env
 frontend/node_modules
 frontend/package-lock.json
 api/settings.db
-frontend/src/components/admin/TimeSettings.vue
