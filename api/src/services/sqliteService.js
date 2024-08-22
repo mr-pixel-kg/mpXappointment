@@ -101,7 +101,7 @@ exports.deleteWorker = (id) => {
 
 exports.getAllWorkers = (callback) => {
     const db = this.createDbConnection();
-    const selectSql = `SELECT id, username, email FROM workers`;
+    const selectSql = `SELECT id, link, username, email FROM workers`;
 
     db.all(selectSql, [], (err, rows) => {
         if (err) {

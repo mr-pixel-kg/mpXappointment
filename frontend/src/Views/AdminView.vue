@@ -1,20 +1,37 @@
 <template>
-  <createWorker/>
+  <div class="workersSettingsContainer">
+    <createWorker/>
+    <ListWorkers/>
+  </div>
+
 </template>
 
 <script>
-import createWorker from "@/components/admin/CreateWorker.vue";
-
+import CreateWorker from "@/components/admin/CreateWorker.vue";
+import ListWorkers from "@/components/admin/ListWorkers.vue"
 
 export default {
   name: 'AdminView',
 
   components: {
-    createWorker
+    CreateWorker,
+    ListWorkers,
   },
 
 
 }
 </script>
+
+<style>
+
+.workersSettingsContainer{
+  gap: 10px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+
+}
+</style>
 
 

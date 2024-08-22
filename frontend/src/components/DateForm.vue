@@ -173,11 +173,12 @@ export default {
 
 .time-picker-container {
   display: flex;
-  width: 100%;
   gap: 5px;
+  width: 100%;
   flex-direction: column;
   height: 100%;
   overflow-y: scroll;
+
 }
 
 .time-picker-button {

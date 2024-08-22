@@ -37,9 +37,7 @@ export default {
   },
   methods: {
     navigateToWorker(username) {
-      // Format the username to lowercase and replace spaces with hyphens
       const formattedUsername = username.toLowerCase().replace(/ /g, "-");
-      // Use the Vue Router instance to navigate
       this.$router.push(`/${formattedUsername}`);
     }
   },

@@ -148,8 +148,8 @@ export default {
 }
 
 .worker-form {
-  max-width: 400px;
-  margin: 0 auto;
+  max-width: 500px;
+  min-width: 400px;
   padding: 20px;
   border: 1px solid #ccc;
   border-radius: 8px;
