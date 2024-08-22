@@ -54,12 +54,11 @@ exports.deleteWorker = async (req, res) => {
         sqliteService.deleteWorker(id, (err) => {
             if (err) {
                 return res.status(400).json({ error: 'Failed to delete worker or worker not found' });
-            } else {
-                res.json({
-                    message: 'Successfully deleted worker',
-                });
             }
+
         });
+        return res.status(200).json({ error: 'Successfully deleted worker' });
+
 
     } catch (error) {
         res.status(500).json({ message: 'Internal server error', error: error.message });
