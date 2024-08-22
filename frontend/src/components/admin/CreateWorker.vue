@@ -2,12 +2,7 @@
   <div class="worker-form">
     <h2>Create Worker</h2>
     <form @submit.prevent="submitForm">
-      <div v-if="successMessage" class="success-message">
-        {{ successMessage }}
-      </div>
-      <div v-if="errorMessage" class="error-message">
-        {{ errorMessage }}
-      </div>
+
 
       <div>
         <label for="username">Username:</label>
@@ -49,8 +44,16 @@
             required
         />
       </div>
+      <div class="message-box">
+      <div v-if="successMessage" class="success-message">
+        {{ successMessage }}
+      </div>
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      </div>
+      <button class="submit-btn" type="submit">Create Worker</button>
 
-      <button type="submit">Create Worker</button>
     </form>
   </div>
 </template>
@@ -101,12 +104,20 @@ export default {
             }
         );
 
-        this.successMessage = response.message;
-        this.resetForm();
+        if (response.status === 200) {
+          this.successMessage = "Worker created successfully.";
+          this.resetForm();
+        }
       } catch (error) {
-        this.errorMessage = "There was an error creating the worker: " + error.message;
+        if (error.response) {
+          this.errorMessage =
+              error.response.data.error || "An error occurred.";
+        } else if (error.request) {
+          this.errorMessage = "No response from the server. Please try again.";
+        }
       }
     },
+
     resetForm() {
       this.worker.username = "";
       this.worker.email = "";
@@ -160,4 +171,12 @@ export default {
 .worker-form button:hover {
   background-color: #0056b3;
 }
+
+
+.submit-btn{
+width: 100%;
+
+}
+
+
 </style>
