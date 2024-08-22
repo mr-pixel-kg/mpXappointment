@@ -73,7 +73,7 @@ export default {
         image: null,
       },
       successMessage: "",
-      errorMessage: "erre",
+      errorMessage: "",
     };
   },
   methods: {
