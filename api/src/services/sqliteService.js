@@ -130,7 +130,7 @@ exports.getPfp = (identifier, callback) => {
 
 exports.getByLink = (link, callback) => {
     const db = this.createDbConnection();
-    const selectByLinkSql = `SELECT * FROM workers WHERE link = ?`;
+    const selectByLinkSql = `SELECT id, link, username, email FROM workers WHERE link = ?`;
 
     db.get(selectByLinkSql, [link], (err, row) => {
         if (err) {
