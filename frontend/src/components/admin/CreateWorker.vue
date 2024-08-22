@@ -86,7 +86,6 @@ export default {
       }
     },
     async submitForm() {
-      this.resetForm();
 
       this.successMessage = "";
       this.errorMessage = "";
