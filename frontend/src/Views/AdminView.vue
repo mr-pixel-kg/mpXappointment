@@ -1,8 +1,11 @@
 <template>
-  <div class="workersSettingsContainer">
-    <createWorker/>
-    <ListWorkers/>
+  <div class="container">
+    <div class="workersSettingsContainer">
+      <createWorker/>
+      <ListWorkers/>
+    </div>
   </div>
+
 
 </template>
 
@@ -22,15 +25,21 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 
 .workersSettingsContainer{
+  margin-top: 20px;
   gap: 10px;
   width: 100%;
   display: flex;
   flex-direction: row;
   justify-content: center;
+  height: 480px;
 
+}
+
+.container{
+  width: 60%;
 }
 </style>
 

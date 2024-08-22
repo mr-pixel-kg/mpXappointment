@@ -6,16 +6,22 @@
         :key="worker.id"
         class="worker-card"
     >
-
       <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
       <div class="worker-info">
         <div class="username">{{ worker.username }}</div>
-        <a class="worker-link"         @click="navigateToWorker(worker.username)"
-        >{{ worker.link }} <span class="material-symbols-outlined">
-open_in_new
-</span></a>
+        <a class="worker-link" @click="navigateToWorker(worker.username)">
+          {{ worker.link }}
+          <span class="material-symbols-outlined">
+            open_in_new
+          </span>
+        </a>
         <div>{{ worker.email }}</div>
       </div>
+      <a href="" class="trash-bin" @click.prevent="confirmDelete(worker.id)">
+        <span class="material-symbols-outlined">
+          delete
+        </span>
+      </a>
     </div>
   </div>
 </template>
@@ -34,7 +40,7 @@ export default {
 
       this.workers = await Promise.all(workersData.workers.map(async (worker) => {
         const pfpResponse = `${process.env.VUE_APP_API_URL}/fetch/pfp/${worker.id}`;
-        return {...worker, pfp: pfpResponse};
+        return { ...worker, pfp: pfpResponse };
       }));
     } catch (error) {
       console.error('Error fetching workers or profile pictures:', error);
@@ -44,8 +50,30 @@ export default {
     navigateToWorker(username) {
       const formattedUsername = username.toLowerCase().replace(/ /g, "-");
       this.$router.push(`/${formattedUsername}`);
+    },
+
+    async confirmDelete(workerId) {
+      const confirmation = confirm("Are you sure you want to delete this worker?");
+      if (confirmation) {
+        await this.deleteWorker(workerId);
+      }
+    },
+    async deleteWorker(workerId) {
+      try {
+        const deleteResponse = await fetch(`${process.env.VUE_APP_API_URL}/edit/worker/delete/${workerId}`, {
+          method: 'DELETE',
+        });
+
+        if (deleteResponse.ok) {
+          this.workers = this.workers.filter(worker => worker.id !== workerId);
+        } else {
+          console.error('Error deleting worker:', deleteResponse.statusText);
+        }
+      } catch (error) {
+        console.error('Error deleting worker:', error);
+      }
     }
-  },
+  }
 };
 </script>
 
@@ -53,17 +81,18 @@ export default {
 .workers-grid {
   display: flex;
   flex-direction: column;
-  height: 100%;
   width: 100%;
   overflow: scroll;
   gap: 10px;
+  min-width: max-content;
+
 }
 
 .username{
   font-weight: bold;
   font-size: 20px;
-  margin-bottom: 0px;
-color: rgb(44, 62, 80);
+  margin-bottom: 0;
+  color: rgb(44, 62, 80);
 }
 
 .worker-card {
@@ -76,6 +105,23 @@ color: rgb(44, 62, 80);
   height: 100px;
   gap: 20px;
   width: auto;
+  position: relative;
+}
+
+.trash-bin {
+  padding: 5px;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.3s;
+  font-size: medium;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.trash-bin:hover {
+  color: red;
 }
 
 .worker-pfp {

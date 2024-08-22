@@ -46,16 +46,16 @@
             required
         />
       </div>
-      <div class="message-box">
-      <div v-if="successMessage" class="success-message">
-        {{ successMessage }}
-      </div>
-      <div v-if="errorMessage" class="error-message">
-        {{ errorMessage }}
-      </div>
-      </div>
-      <button class="submit-btn" type="submit">Create Worker</button>
 
+      <button class="submit-btn" type="submit">Create Worker</button>
+      <div class="message-box">
+        <div v-if="successMessage" class="success-message">
+          {{ successMessage }}
+        </div>
+        <div v-if="errorMessage" class="error-message">
+          {{ errorMessage }}
+        </div>
+      </div>
     </form>
   </div>
 </template>
@@ -127,6 +127,7 @@ export default {
       this.worker.link = "";
       this.worker.image = null;
       this.$refs.fileupload.value = null;
+      location.reload();
     },
   },
 };
@@ -136,20 +137,29 @@ export default {
 <style scoped>
 
 .success-message {
+  overflow: hidden;
   text-align: center;
   color: green;
-  font-size: small;
+  font-size: medium;
+  margin-top: 8px;
+  margin-bottom: 0 !important;
 }
 
 .error-message {
+  overflow: hidden;
+
   text-align: center;
   color: red;
-  font-size: small;
+  font-size: medium;
+
+  margin-top: 8px;
+  margin-bottom: 0 !important;
+
 }
 
 .worker-form {
-  max-width: 500px;
-  min-width: 400px;
+  min-width: 350px;
+  max-width: 400px;
   padding: 20px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -193,6 +203,7 @@ export default {
 width: 100%;
 
 }
+
 
 
 </style>

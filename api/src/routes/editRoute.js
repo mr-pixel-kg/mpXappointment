@@ -7,5 +7,6 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: '5M
 
 
 router.post('/worker/create', upload.single('image'), editController.createWorker);
+router.delete('/worker/delete/:id', editController.deleteWorker);
 
 module.exports = router;
