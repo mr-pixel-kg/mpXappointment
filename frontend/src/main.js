@@ -6,6 +6,7 @@ import { plugin as formKitPlugin, defaultConfig } from '@formkit/vue';
 import { createMultiStepPlugin } from '@formkit/addons';
 import '@formkit/themes/genesis';
 import '@formkit/addons/css/multistep';
+import AdminView from "@/Views/AdminView.vue";
 import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 import workerService from "@/services/workersService";
 import { createRouter, createWebHistory } from "vue-router";
@@ -30,7 +31,18 @@ const router = createRouter({
         {
             path: '/',
             component: () => import('@/Views/WorkerSelectorView.vue'),
-        }
+        },
+        {
+            path: '/admin',
+            component: AdminView,
+            beforeEnter: async (to, from, next) => {
+                if (process.env.VUE_APP_SETUP_MODE === 'True') {
+                    next();
+                } else {
+                    next('/');
+                }
+            }
+        },
     ]
 });
 
