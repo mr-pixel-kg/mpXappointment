@@ -42,9 +42,11 @@
     </div>
   </div>
 </template>
+
 <script>
 import DatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
+import dateTimeService from "@/services/dateTimeService";
 
 export default {
   components: {
@@ -53,12 +55,13 @@ export default {
   data() {
     return {
       selectedDate: null,
+      config: null,
       selectedTimes: [],
       times: [],
       selectedDuration: 30,
       durations: [15, 30, 45, 60],
       dateFormat: 'dd/MM/yyyy',
-      disabledDays: this.getDisabledDays(),
+      disabledDays: [],
       disabledDatesArray: [
         new Date(2024, 7, 24),
         new Date(2024, 8, 5),
@@ -77,43 +80,59 @@ export default {
       };
     },
   },
-  mounted() {
-    this.times = this.getTimes();
+  async mounted() {
+    this.config = await dateTimeService.getConfigs();
+    this.disabledDays = await this.getDisabledDays();
+    await this.loadTimes();
   },
   methods: {
+    async loadTimes() {
+      const config = this.config
+      const workday = config.workday;
+      const lunchBreak = config.lunchBreak;
+      const timeSpan = parseInt(config.timeSpan, 10);
+
+      const [workdayStart, workdayEnd] = workday.split('-').map(time => this.convertTimeToMinutes(time));
+      const [lunchBreakStart, lunchBreakEnd] = lunchBreak.split('-').map(time => this.convertTimeToMinutes(time));
+
+      const totalDayMinutes = workdayEnd - workdayStart;
+      const timeSlots = Math.floor(totalDayMinutes / timeSpan);
+
+      let times = [];
+      for (let i = 0; i < timeSlots; i++) {
+        const startMinutes = workdayStart + i * timeSpan;
+        const endMinutes = startMinutes + this.selectedDuration;
+
+        if (endMinutes > workdayEnd) {
+          continue;
+        }
+
+        const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
+        const isValidTimeSlot = !isDuringLunchBreak;
+
+        times.push([
+          this.convertMinutesToTime(startMinutes),
+          { available: isValidTimeSlot, break: isDuringLunchBreak }
+        ]);
+      }
+
+      this.times = times;
+    },
+
+
+
     setDuration(duration) {
       this.selectedDuration = duration;
-      this.times = this.getTimes();
+      this.loadTimes();
     },
-    convertMinsToHrsMins(minutes) {
-      let h = Math.floor(minutes / 60);
-      let m = minutes % 60;
-      h = h < 10 ? '0' + h : h;
-      m = m < 10 ? '0' + m : m;
-      return h + ':' + m;
-    },
-    StandartTimeToMin(time) {
-      const [hours, minutes] = time.split(":").map(Number);
+    convertTimeToMinutes(time) {
+      const [hours, minutes] = time.split(':').map(Number);
       return hours * 60 + minutes;
     },
-    getTimes() {
-      const DayTime = process.env.VUE_APP_TIME_WORKDAY.split("-");
-      const DayTimeMin = this.StandartTimeToMin(DayTime[1]) - this.StandartTimeToMin(DayTime[0]);
-      const TimeSpanCountAppointments = Math.floor(DayTimeMin / this.selectedDuration);
-      const LunchBreak = process.env.VUE_APP_TIME_LUNCHBREAK.split("-");
-      let times = [];
-
-      [...Array(TimeSpanCountAppointments)].forEach((_, i) => {
-        let minTimes = this.StandartTimeToMin(DayTime[0]) + i * this.selectedDuration;
-
-        if (minTimes < this.StandartTimeToMin(LunchBreak[0]) || minTimes >= this.StandartTimeToMin(LunchBreak[1])) {
-          times.push([this.convertMinsToHrsMins(minTimes), { "available": true }]);
-        } else {
-          times.push([this.convertMinsToHrsMins(minTimes), { "available": false, "break": true }]);
-        }
-      });
-
-      return times;
+    convertMinutesToTime(minutes) {
+      const hours = Math.floor(minutes / 60);
+      const mins = minutes % 60;
+      return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
     },
     toggleTimeSelection(time) {
       if (this.selectedTimes.includes(time)) {
@@ -122,8 +141,8 @@ export default {
         this.selectedTimes = [time];
       }
     },
-    getDisabledDays() {
-      return process.env.VUE_APP_WEEKEND_DISABLE === "true" ? [0, 6] : [];
+    async getDisabledDays() {
+      return this.config.weekendDisable === true ? [0, 6] : [];
     },
   },
 };
@@ -135,12 +154,10 @@ export default {
   flex-direction: row;
   gap: 20px;
   height: 328px;
-
 }
 
 .date-picker-container {
   height: 100%;
-
 }
 
 .duration-selector-container {
@@ -178,7 +195,6 @@ export default {
   flex-direction: column;
   height: 100%;
   overflow-y: scroll;
-
 }
 
 .time-picker-button {

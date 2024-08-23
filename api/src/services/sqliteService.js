@@ -1,6 +1,9 @@
 const sqliteService = require("sqlite3");
 const filepath = "./settings.db";
 const TableSql = require("../utils/TablesSql");
+
+const {defaultConfigs} = require("../utils/defaultConfigs");
+
 exports.createDbConnection = () => {
     const db = new sqliteService.Database(filepath, (error) => {
         if (error) {
@@ -13,26 +16,59 @@ exports.createDbConnection = () => {
 };
 
 
-
-exports.createConfigTable = () => {
+exports.deleteConfigTable = (callback) => {
     const db = this.createDbConnection();
-    db.run(TableSql.createConfigTableSql, (err) => {
+    db.run(TableSql.deleteConfigTableSql, (err) => {
         if (err) {
-            console.error('Error creating table:', err.message);
+            console.error('Error deleting config table:', err.message);
+            callback(err);
         } else {
-            console.log('Config table created successfully');
+            console.log('Config table deleted successfully');
+            callback(null);
         }
         db.close();
     });
 };
 
-exports.createWorkerTable = () => {
+exports.deleteWorkersTable = (callback) => {
+    const db = this.createDbConnection();
+    db.run(TableSql.deleteWorkersTableSql, (err) => {
+        if (err) {
+            console.error('Error deleting workers table:', err.message);
+            callback(err);
+        } else {
+            console.log('Config workers deleted successfully');
+            callback(null);
+        }
+        db.close();
+    });
+};
+
+
+
+exports.createConfigTable = (callback) => {
+    const db = this.createDbConnection();
+    db.run(TableSql.createConfigTableSql, (err) => {
+        if (err) {
+            console.error('Error creating config table:', err.message);
+            callback(err);
+        } else {
+            console.log('Config table created successfully');
+            callback(null);
+        }
+        db.close();
+    });
+};
+
+exports.createWorkerTable = (callback) => {
     const db = this.createDbConnection();
     db.run(TableSql.createWorkersTableSql, (err) => {
         if (err) {
-            console.error('Error creating table:', err.message);
+            console.error('Error creating workers table:', err.message);
+            callback(err);
         } else {
             console.log('Workers table created successfully');
+            callback(null);
         }
         db.close();
     });
@@ -152,3 +188,169 @@ exports.getByLink = (link, callback) => {
 };
 
 
+
+exports.initializeDefaultConfigs = (callback) => {
+    const db = this.createDbConnection();
+    let completed = 0;
+    let errors = [];
+    const totalConfigs = defaultConfigs.length;
+
+    if (totalConfigs === 0) {
+        db.close();
+        return callback(null);
+    }
+
+    defaultConfigs.forEach(({ key, value }) => {
+        const checkKeySql = `SELECT COUNT(*) AS count FROM config WHERE key = ?`;
+        db.get(checkKeySql, [key], (err, row) => {
+            if (err) {
+                errors.push(err);
+                completed++;
+                if (completed === totalConfigs) {
+                    db.close();
+                    return callback(errors.length > 0 ? errors : null);
+                }
+                return;
+            }
+
+            if (row.count === 0) {
+                const insertSql = `INSERT INTO config (key, value) VALUES (?, ?)`;
+                db.run(insertSql, [key, value], (err) => {
+                    if (err) {
+                        errors.push(err);
+                    }
+                    completed++;
+                    if (completed === totalConfigs) {
+                        db.close();
+                        return callback(errors.length > 0 ? errors : null);
+                    }
+                });
+            } else {
+                completed++;
+                if (completed === totalConfigs) {
+                    db.close();
+                    return callback(errors.length > 0 ? errors : null);
+                }
+            }
+        });
+    });
+};
+
+
+
+
+exports.setConfigs = (configs, callback) => {
+    const db = this.createDbConnection();
+    let completed = 0;
+    let errors = [];
+    const totalConfigs = configs.length;
+
+    if (totalConfigs === 0) {
+        db.close();
+        return callback(null);
+    }
+
+    configs.forEach(({ key, value }) => {
+        const checkKeySql = `SELECT COUNT(*) AS count FROM config WHERE key = ?`;
+        db.get(checkKeySql, [key], (err, row) => {
+            if (err) {
+                errors.push(err);
+                completed++;
+                if (completed === totalConfigs) {
+                    db.close();
+                    return callback(errors.length > 0 ? errors : null);
+                }
+                return;
+            }
+
+            if (row.count > 0) {
+                const updateSql = `UPDATE config SET value = ? WHERE key = ?`;
+                db.run(updateSql, [value, key], (err) => {
+                    if (err) {
+                        errors.push(err);
+                    }
+                    completed++;
+                    if (completed === totalConfigs) {
+                        db.close();
+                        return callback(errors.length > 0 ? errors : null);
+                    }
+                });
+            } else {
+                const insertSql = `INSERT INTO config (key, value) VALUES (?, ?)`;
+                db.run(insertSql, [key, value], (err) => {
+                    if (err) {
+                        errors.push(err);
+                    }
+                    completed++;
+                    if (completed === totalConfigs) {
+                        db.close();
+                        return callback(errors.length > 0 ? errors : null);
+                    }
+                });
+            }
+        });
+    });
+};
+
+
+exports.getConfig = (key, callback) => {
+    const db = this.createDbConnection();
+    const selectSql = `SELECT value FROM config WHERE key = ?`;
+
+    db.get(selectSql, [key], (err, row) => {
+        if (err) {
+            console.error('Error retrieving setting:', err.message);
+            callback(err, null);
+        } else if (!row) {
+            callback(new Error('No setting found with the given key'), null);
+        } else {
+            callback(null, row.value);
+        }
+        db.close();
+    });
+};
+
+exports.deleteConfig = (key, callback) => {
+    const db = this.createDbConnection();
+    const deleteSql = `DELETE FROM config WHERE key = ?`;
+
+    db.run(deleteSql, [key], function(err) {
+        if (err) {
+            console.error('Error deleting setting:', err.message);
+            callback(err);
+        } else {
+            console.log(`Setting deleted with key ${key}`);
+            callback(null);
+        }
+        db.close();
+    });
+};
+
+exports.listConfigs = (callback) => {
+    const db = this.createDbConnection();
+    const selectSql = `SELECT key, value FROM config`;
+
+    db.all(selectSql, [], (err, rows) => {
+        if (err) {
+            console.error('Error retrieving settings:', err.message);
+            callback(err, null);
+        } else {
+            callback(null, rows);
+        }
+        db.close();
+    });
+};
+
+exports.setupDatabase = (callback) => {
+    this.createWorkerTable((workerErr) => {
+        if (workerErr) {
+            return callback(workerErr);
+        }
+        this.createConfigTable((configErr) => {
+            if (configErr) {
+                return callback(configErr);
+            }
+            this.initializeDefaultConfigs(callback);
+        });
+    });
+};

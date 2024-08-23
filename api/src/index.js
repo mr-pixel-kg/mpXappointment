@@ -9,20 +9,28 @@ require('./utils/validateEnv');
 const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
 
+const configController = require('./controllers/configController');
 
 
 // routes imports
 const fetchRoute = require('./routes/fetchRoute');
+const configRoute = require('./routes/configRoute');
 const editRoute = require('./routes/editRoute');
 
 // database
 const sqliteService = require("./services/sqliteService");
 
 
-// table creation
-sqliteService.createWorkerTable()
-sqliteService.createConfigTable()
 
+
+// Database setup
+sqliteService.setupDatabase((err) => {
+  if (err) {
+    console.error("Database setup failed:", err);
+  } else {
+    console.log("Database setup completed successfully");
+  }
+});
 
 
 // Define express as "app"
@@ -45,6 +53,7 @@ app.use(cors({
 
 app.use("/fetch", fetchRoute);
 app.use("/edit", editRoute);
+app.use("/config", configRoute);
 
 // Handlers
 app.use(errorHandler);
