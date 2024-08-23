@@ -83,34 +83,39 @@ export default {
     this.loadTimes();
   },
   methods: {
-      async loadTimes() {
-        const config = await dateTimeService.getConfigs();
-        const workday = config.workday;
-        const lunchBreak = config.lunchBreak;
-        const timeSpan = parseInt(config.timeSpan, 10);
+    async loadTimes() {
+      const config = await dateTimeService.getConfigs();
+      const workday = config.workday;
+      const lunchBreak = config.lunchBreak;
+      const timeSpan = parseInt(config.timeSpan, 10);
 
-        const [workdayStart, workdayEnd] = workday.split('-').map(time => this.convertTimeToMinutes(time));
-        const [lunchBreakStart, lunchBreakEnd] = lunchBreak.split('-').map(time => this.convertTimeToMinutes(time));
+      const [workdayStart, workdayEnd] = workday.split('-').map(time => this.convertTimeToMinutes(time));
+      const [lunchBreakStart, lunchBreakEnd] = lunchBreak.split('-').map(time => this.convertTimeToMinutes(time));
 
-        const totalDayMinutes = workdayEnd - workdayStart;
-        const timeSlots = Math.floor(totalDayMinutes / timeSpan);
+      const totalDayMinutes = workdayEnd - workdayStart;
+      const timeSlots = Math.floor(totalDayMinutes / timeSpan);
 
-        let times = [];
-        for (let i = 0; i < timeSlots; i++) {
-          const startMinutes = workdayStart + i * timeSpan;
-          const endMinutes = startMinutes + this.selectedDuration;
+      let times = [];
+      for (let i = 0; i < timeSlots; i++) {
+        const startMinutes = workdayStart + i * timeSpan;
+        const endMinutes = startMinutes + this.selectedDuration;
 
-          const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
-          const isValidTimeSlot = !isDuringLunchBreak;
-
-          times.push([
-            this.convertMinutesToTime(startMinutes),
-            { available: isValidTimeSlot, break: isDuringLunchBreak }
-          ]);
+        if (endMinutes > workdayEnd) {
+          continue;
         }
 
-        this.times = times;
-      },
+        const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
+        const isValidTimeSlot = !isDuringLunchBreak;
+
+        times.push([
+          this.convertMinutesToTime(startMinutes),
+          { available: isValidTimeSlot, break: isDuringLunchBreak }
+        ]);
+      }
+
+      this.times = times;
+    },
+
 
 
     setDuration(duration) {
