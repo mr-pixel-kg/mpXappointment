@@ -14,3 +14,4 @@ frontend/package-lock.json
 frontend/frontend.env
 frontend/node_modules
 frontend/package-lock.json
+api/settings.db

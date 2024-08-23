@@ -1,7 +1,7 @@
 <template>
   <div class="container">
-    <img class="logo" :src="require(`@/assets/pfps/${ $route.params.worker.toLowerCase() }.jpg`)"/>
-    <h2 class="worker-name"> {{ $route.params.worker.replace(/-/g," ") }}</h2>
+    <img class="logo" :src="worker.pfp"/>
+    <h2 class="worker-name"> {{ worker.username }}</h2>
     <FormKit :actions="false" type="form">
 
       <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
@@ -89,11 +89,27 @@ import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue"
 
 export default {
   name: 'RequestAppointmentView',
-
+  data() {
+    return {
+      worker: {},
+    };
+  },
   components: {
     IdentityForm,
     DateForm,
     SubmitAppointmentForm
+  },
+  async created() {
+    try {
+      const workerResponse = await fetch(`${process.env.VUE_APP_API_URL}/fetch/worker/${this.$route.params.worker}`);
+      const workerData = await workerResponse.json();
+      const pfpResponse = `${process.env.VUE_APP_API_URL}/fetch/pfp/${workerData.worker.id}`;
+      this.worker = { ...workerData.worker, pfp: pfpResponse };
+
+      console.log(this.worker);
+    } catch (error) {
+      console.error('Error fetching worker or profile picture:', error);
+    }
   },
   methods: {
     submitAppointment() {
@@ -145,7 +161,7 @@ export default {
 }
 
 .pre-form-container {
-  height: 320px;
+  height: 375.5px;
   margin: 20px 0px 20px 0px;
 
 }
@@ -155,7 +171,7 @@ export default {
   box-sizing: border-box;
   padding: 1.5em;
   width: 38em;
-  margin: 1.5em auto;
+  margin: 20px auto;
   max-width: calc(100% - 3em);
   border-radius: 0.5em;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);

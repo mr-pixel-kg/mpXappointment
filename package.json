@@ -8,8 +8,10 @@
     "dev:api": "npm run --prefix api dev",
     "setup": "npm --prefix api install && npm --prefix frontend install",
     "dev:frontend": "npm run --prefix frontend serve"
-
   },
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+
+  }
 }
