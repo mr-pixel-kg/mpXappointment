@@ -43,10 +43,23 @@
         />
       </div>
 
+      <div class="form-group">
+        <label for="futureLimit">Future Limit (days)</label>
+        <input
+            id="futureLimit"
+            v-model.number="config.futureLimit"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Enter future limit in days"
+        />
+      </div>
+
       <button type="submit">Save</button>
     </form>
   </div>
 </template>
+
 
 <script>
 import axios from 'axios';
@@ -59,6 +72,7 @@ export default {
         workday: '',
         weekendDisable: false,
         lunchBreak: '',
+        futureLimit: null,
       }
     }
   },
@@ -70,7 +84,6 @@ export default {
 
         settings.forEach(({ key, value }) => {
           if (key in this.config) {
-
             this.config[key] = value;
           }
         });

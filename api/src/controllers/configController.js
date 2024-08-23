@@ -80,6 +80,7 @@ exports.listConfigs = async (req, res) => {
                     key: config.key,
                     value: config.value === "1" ? true : config.value === "0" ? false : config.value
                 }));
+                convertedConfigs.push({"key": "setup_mode", "value": process.env.SETUP_MODE})
                 res.json(convertedConfigs);
             }
         });

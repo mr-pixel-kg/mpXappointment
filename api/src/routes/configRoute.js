@@ -2,12 +2,13 @@ const express = require('express');
 const router = express.Router();
 
 const configController = require('../controllers/configController');
+const checkSetupModeMiddleware = require("../middlewares/checkSetupModeMiddleware");
 
 
-if (process.env.SETUP_MODE === true) {
-    router.post('/edit', configController.updateConfigs);
+router.post('/edit', checkSetupModeMiddleware, configController.updateConfigs);
 
-}
+
+
 
 router.get('/get', configController.getConfig);
 router.get('/list', configController.listConfigs);
