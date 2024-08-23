@@ -63,9 +63,8 @@ export default {
       dateFormat: 'dd/MM/yyyy',
       disabledDays: [],
       disabledDatesArray: [
-        new Date(2024, 7, 24),
-        new Date(2024, 8, 5),
       ],
+      appointments: [],
     };
   },
   computed: {
@@ -83,11 +82,32 @@ export default {
   async mounted() {
     this.config = await dateTimeService.getConfigs();
     this.disabledDays = await this.getDisabledDays();
+    await this.fetchAppointments();
     await this.loadTimes();
   },
+  watch: {
+    selectedDate() {
+      this.loadTimes();
+    },
+    selectedDuration() {
+      this.loadTimes();
+    },
+  },
   methods: {
+    async fetchAppointments() {
+      try {
+        const response = await fetch(`http://localhost:3000/fetch/cal?email=sebastian.stepper@mr-pixel.de`);
+        const data = await response.json();
+        this.appointments = data.appointments.map(appointment => ({
+          start: new Date(appointment.start),
+          end: new Date(appointment.end),
+        }));
+      } catch (error) {
+        console.error('Failed to fetch appointments:', error);
+      }
+    },
     async loadTimes() {
-      const config = this.config
+      const config = this.config;
       const workday = config.workday;
       const lunchBreak = config.lunchBreak;
       const timeSpan = parseInt(config.timeSpan, 10);
@@ -108,7 +128,7 @@ export default {
         }
 
         const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
-        const isValidTimeSlot = !isDuringLunchBreak;
+        const isValidTimeSlot = !isDuringLunchBreak && !this.isTimeSlotBooked(startMinutes, endMinutes);
 
         times.push([
           this.convertMinutesToTime(startMinutes),
@@ -118,12 +138,23 @@ export default {
 
       this.times = times;
     },
+    isTimeSlotBooked(startMinutes, endMinutes) {
+      const startDate = this.getDateTimeFromMinutes(startMinutes);
+      const endDate = this.getDateTimeFromMinutes(endMinutes);
 
-
-
+      return this.appointments.some(appointment =>
+          (startDate < appointment.end && endDate > appointment.start)
+      );
+    },
+    getDateTimeFromMinutes(minutes) {
+      const date = new Date(this.selectedDate);
+      const hours = Math.floor(minutes / 60);
+      const mins = minutes % 60;
+      date.setHours(hours, mins, 0, 0);
+      return date;
+    },
     setDuration(duration) {
       this.selectedDuration = duration;
-      this.loadTimes();
     },
     convertTimeToMinutes(time) {
       const [hours, minutes] = time.split(':').map(Number);
@@ -147,6 +178,7 @@ export default {
   },
 };
 </script>
+
 
 <style>
 .date-time-picker-container {
