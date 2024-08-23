@@ -1,7 +1,9 @@
 const ews = require('ews-javascript-api');
 
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
-service.Credentials = new ews.WebCredentials(process.env.USERNAME, process.env.PASSWORD);
+
+service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
+
 service.Url = new ews.Uri(process.env.URL);
 
 const getAvailableAppointments = async (req, res) => {
