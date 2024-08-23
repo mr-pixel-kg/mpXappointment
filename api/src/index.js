@@ -9,6 +9,7 @@ require('./utils/validateEnv');
 const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
 
+const configController = require('./controllers/configController');
 
 
 // routes imports
@@ -20,10 +21,16 @@ const editRoute = require('./routes/editRoute');
 const sqliteService = require("./services/sqliteService");
 
 
-// table creation
-sqliteService.createWorkerTable()
-sqliteService.createConfigTable()
 
+
+// Database setup
+sqliteService.setupDatabase((err) => {
+  if (err) {
+    console.error("Database setup failed:", err);
+  } else {
+    console.log("Database setup completed successfully");
+  }
+});
 
 
 // Define express as "app"

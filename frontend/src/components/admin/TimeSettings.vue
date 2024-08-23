@@ -70,6 +70,7 @@ export default {
 
         settings.forEach(({ key, value }) => {
           if (key in this.config) {
+
             this.config[key] = value;
           }
         });

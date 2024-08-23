@@ -18,3 +18,16 @@ exports.createConfigTableSql = `
 
 
 
+exports.deleteConfigTableSql = `
+    DROP TABLE IF EXISTS config;
+
+    `;
+
+
+
+exports.deleteWorkersTableSql = `
+    DROP TABLE IF EXISTS config;
+
+`;
+
+

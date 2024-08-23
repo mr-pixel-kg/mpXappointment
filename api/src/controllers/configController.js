@@ -40,13 +40,15 @@ exports.getConfig = async (req, res) => {
             if (err) {
                 return res.status(400).json({ error: 'Configuration not found' });
             } else {
-                res.json({ key, value });
+                const convertedValue = value === 1 ? true : value === 0 ? false : value;
+                res.json({ key, value: convertedValue });
             }
         });
     } catch (error) {
         res.status(500).json({ message: 'Internal server error', error: error.message });
     }
 };
+
 
 exports.deleteConfig = async (req, res) => {
     try {
@@ -74,7 +76,11 @@ exports.listConfigs = async (req, res) => {
             if (err) {
                 return res.status(500).json({ error: 'Failed to retrieve configurations' });
             } else {
-                res.json(configs);
+                const convertedConfigs = configs.map(config => ({
+                    key: config.key,
+                    value: config.value === "1" ? true : config.value === "0" ? false : config.value
+                }));
+                res.json(convertedConfigs);
             }
         });
     } catch (error) {
