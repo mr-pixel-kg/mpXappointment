@@ -11,7 +11,7 @@ services:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
 
     ports:
-      - "8080:8080"
+      - "80:80"
 
   api:
     container_name: mpXappointment-api
