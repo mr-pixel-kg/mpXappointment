@@ -55,12 +55,13 @@ export default {
   data() {
     return {
       selectedDate: null,
+      config: null,
       selectedTimes: [],
       times: [],
       selectedDuration: 30,
       durations: [15, 30, 45, 60],
       dateFormat: 'dd/MM/yyyy',
-      disabledDays: this.getDisabledDays(),
+      disabledDays: [],
       disabledDatesArray: [
         new Date(2024, 7, 24),
         new Date(2024, 8, 5),
@@ -79,12 +80,14 @@ export default {
       };
     },
   },
-  mounted() {
-    this.loadTimes();
+  async mounted() {
+    this.config = await dateTimeService.getConfigs();
+    this.disabledDays = await this.getDisabledDays();
+    await this.loadTimes();
   },
   methods: {
     async loadTimes() {
-      const config = await dateTimeService.getConfigs();
+      const config = this.config
       const workday = config.workday;
       const lunchBreak = config.lunchBreak;
       const timeSpan = parseInt(config.timeSpan, 10);
@@ -138,8 +141,8 @@ export default {
         this.selectedTimes = [time];
       }
     },
-    getDisabledDays() {
-      return process.env.VUE_APP_WEEKEND_DISABLE === "true" ? [0, 6] : [];
+    async getDisabledDays() {
+      return this.config.weekendDisable === true ? [0, 6] : [];
     },
   },
 };
