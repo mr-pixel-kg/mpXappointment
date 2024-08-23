@@ -47,12 +47,11 @@ export default {
 <style scoped>
 .workers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, 220px);
+  grid-template-columns: repeat(auto-fit, 200px);
   gap: 20px;
-  padding: 20px;
   justify-content: center;
 
-  align-items: start;
+  align-items: center;
   width: 100%;
 }
 
