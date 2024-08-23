@@ -6,9 +6,9 @@ const base64 = require("../utils/base64");
 exports.createWorker = async (req, res) => {
     try {
         const { file } = req;
-        const { link, username, email } = req.body;
+        const { link, username, email, role } = req.body;
 
-        if (!username || !email || !file || !link) {
+        if (!username || !email || !file || !link || !role) {
             return res.status(400).json({ error: 'Required fields are missing' });
         }
 
@@ -25,7 +25,7 @@ exports.createWorker = async (req, res) => {
         }
 
 
-        sqliteService.addWorker(link, username, email, pfp_base, (err, lastID) => {
+        sqliteService.addWorker(link, username, email, pfp_base, role, (err, lastID) => {
             if (err) {
                 return res.status(400).json({ error: 'Email or link Already Exists' });
 

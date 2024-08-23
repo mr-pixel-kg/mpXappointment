@@ -16,6 +16,8 @@
           </span>
         </a>
         <div>{{ worker.email }}</div>
+        <div>{{ worker.role }}</div>
+
       </div>
       <a href="" class="trash-bin" @click.prevent="confirmDelete(worker.id)">
         <span class="material-symbols-outlined">
