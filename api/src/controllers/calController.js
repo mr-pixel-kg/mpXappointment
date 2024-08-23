@@ -40,7 +40,6 @@ const getAvailableAppointments = async (req, res) => {
             subject: appointment.Subject,
             start: appointment.Start.ToISOString(),
             end: appointment.End.ToISOString(),
-            location: appointment.Location ? appointment.Location.DisplayName : ''
         }));
 
 

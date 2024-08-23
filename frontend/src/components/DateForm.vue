@@ -62,22 +62,29 @@ export default {
       durations: [15, 30, 45, 60],
       dateFormat: 'dd/MM/yyyy',
       disabledDays: [],
-      disabledDatesArray: [
-      ],
+      disabledDatesArray: [],
       appointments: [],
     };
   },
   computed: {
     disableSpecificDates() {
       return (date) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (date < today) {
+          return true;
+        }
+
         if (this.disabledDays.includes(date.getDay())) {
           return true;
         }
+
         return this.disabledDatesArray.some(
             (d) => d.getTime() === date.getTime()
         );
       };
     },
+
   },
   async mounted() {
     this.config = await dateTimeService.getConfigs();
