@@ -41,7 +41,6 @@ app.use(bodyParser.json());
 if (process.env.LOG_LEVEL === "normal" || process.env.LOG_LEVEL === "debug") {
   app.use(morgan('dev'));
 }
-
 app.use(express.urlencoded({ extended: true }));
 
 app.use(cors({
