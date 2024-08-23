@@ -10,7 +10,9 @@
         <FormKit name="Zeitpunkt" type="step">
 
           <div class="pre-form-container">
-            <DateForm/>
+            <DateForm
+                :currentWorker="worker"
+            />
           </div>
           <template #stepNext="{ handlers }">
             <div class="button-container">

@@ -52,6 +52,12 @@ export default {
   components: {
     DatePicker,
   },
+  props: {
+    currentWorker: {
+      type: Object,
+      required: true,
+    },
+  },
   data() {
     return {
       selectedDate: null,
@@ -103,7 +109,7 @@ export default {
   methods: {
     async fetchAppointments() {
       try {
-        const response = await fetch(`http://localhost:3000/fetch/cal?email=sebastian.stepper@mr-pixel.de`);
+        const response = await fetch(`http://localhost:3000/fetch/cal?email=${this.currentWorker.email}`);
         const data = await response.json();
         this.appointments = data.appointments.map(appointment => ({
           start: new Date(appointment.start),

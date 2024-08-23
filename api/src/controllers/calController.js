@@ -37,7 +37,6 @@ const getAvailableAppointments = async (req, res) => {
 
 
         const appointments = findResults.Items.map(appointment => ({
-            subject: appointment.Subject,
             start: appointment.Start.ToISOString(),
             end: appointment.End.ToISOString(),
         }));
