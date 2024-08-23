@@ -77,7 +77,17 @@ export default {
       return (date) => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+
+        const futureLimitDate = new Date(today);
+        if (this.config && this.config.futureLimit) {
+          futureLimitDate.setDate(today.getDate() + parseInt(this.config.futureLimit, 10));
+        }
+
         if (date < today) {
+          return true;
+        }
+
+        if (date > futureLimitDate) {
           return true;
         }
 
@@ -85,11 +95,10 @@ export default {
           return true;
         }
 
-        return this.disabledDatesArray.some(
-            (d) => d.getTime() === date.getTime()
-        );
+        return this.disabledDatesArray.some(d => d.getTime() === date.getTime());
       };
     },
+
 
   },
   async mounted() {
