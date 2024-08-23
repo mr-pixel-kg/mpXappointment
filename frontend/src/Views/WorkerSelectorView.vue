@@ -23,7 +23,7 @@ export default {
 <style scoped>
 .container {
   width: 100%;
-  max-width: 1000px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 20px;
 }

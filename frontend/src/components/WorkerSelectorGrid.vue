@@ -47,25 +47,56 @@ export default {
 <style scoped>
 .workers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, 220px);
+  gap: 20px;
+  padding: 20px;
+  justify-content: center;
+  align-items: start;
+  width: 100%;
 }
 
 .worker-card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: 1px solid #e1e1e1;
+  border-radius: 10px;
   overflow: hidden;
   text-align: center;
-  padding: 16px;
+  background-color: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.worker-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
 }
 
 .worker-pfp {
   width: 100%;
-  height: auto;
-  border-radius: 10px;
+  object-fit: cover;
+  border-bottom: 1px solid #e1e1e1;
 }
 
 .worker-info {
-  margin-top: 8px;
+  padding: 16px;
+}
+
+.worker-info h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #333;
+  font-weight: 600;
+}
+
+.worker-info p {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.worker-info p {
+  overflow-wrap: break-word;
 }
 </style>
+
