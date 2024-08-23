@@ -47,6 +47,17 @@
         />
       </div>
 
+
+      <div>
+        <label for="role">Rolle:</label>
+        <input
+            type="text"
+            id="role"
+            v-model="worker.role"
+            required
+        />
+      </div>
+
       <button class="submit-btn" type="submit">Create Worker</button>
       <div class="message-box">
         <div v-if="successMessage" class="success-message">
@@ -71,6 +82,7 @@ export default {
         email: "",
         link: "",
         image: null,
+        role: null,
       },
       successMessage: "",
       errorMessage: "",
@@ -96,6 +108,7 @@ export default {
         formData.append("email", this.worker.email);
         formData.append("link", this.worker.link);
         formData.append("image", this.worker.image);
+        formData.append("role", this.worker.role);
 
         const response = await axios.post(
             `${process.env.VUE_APP_API_URL}/edit/worker/create`,
@@ -199,11 +212,10 @@ export default {
 }
 
 
-.submit-btn{
-width: 100%;
+.submit-btn {
+  width: 100%;
 
 }
-
 
 
 </style>

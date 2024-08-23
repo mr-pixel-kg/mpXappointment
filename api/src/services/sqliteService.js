@@ -74,7 +74,7 @@ exports.createWorkerTable = (callback) => {
     });
 };
 
-exports.addWorker = (link, username, email, profilePicture = null, callback = () => {}) => {
+exports.addWorker = (link, username, email, profilePicture = null, role, callback = () => {}) => {
     const db = this.createDbConnection();
 
     const checkEmailSql = `SELECT COUNT(*) AS count FROM workers WHERE email = ?`;
@@ -94,8 +94,8 @@ exports.addWorker = (link, username, email, profilePicture = null, callback = ()
             return;
         }
 
-        const insertSql = `INSERT INTO workers(link, username, email, profile_picture) VALUES(?, ?, ?, ?)`;
-        db.run(insertSql, [link, username, email, profilePicture], function(err) {
+        const insertSql = `INSERT INTO workers(link, username, email, profile_picture, role) VALUES(?, ?, ?, ?, ?)`;
+        db.run(insertSql, [link, username, email, profilePicture, role], function(err) {
             if (err) {
                 console.log('Error inserting worker:', err.message);
                 callback(err);
@@ -137,7 +137,7 @@ exports.deleteWorker = (id) => {
 
 exports.getAllWorkers = (callback) => {
     const db = this.createDbConnection();
-    const selectSql = `SELECT id, link, username, email FROM workers`;
+    const selectSql = `SELECT id, link, username, email, role FROM workers`;
 
     db.all(selectSql, [], (err, rows) => {
         if (err) {
@@ -172,7 +172,7 @@ exports.getPfp = (identifier, callback) => {
 
 exports.getByLink = (link, callback) => {
     const db = this.createDbConnection();
-    const selectByLinkSql = `SELECT id, link, username, email FROM workers WHERE link = ?`;
+    const selectByLinkSql = `SELECT id, link, username, email, role FROM workers WHERE link = ?`;
 
     db.get(selectByLinkSql, [link], (err, row) => {
         if (err) {

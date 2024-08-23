@@ -4,7 +4,8 @@ exports.createWorkersTableSql = `
         link TEXT UNIQUE NOT NULL,
        username TEXT NOT NULL,
        email TEXT UNIQUE NOT NULL,
-       profile_picture TEXT
+       profile_picture TEXT,
+        role TEXT
     )`;
 
 exports.createConfigTableSql = `

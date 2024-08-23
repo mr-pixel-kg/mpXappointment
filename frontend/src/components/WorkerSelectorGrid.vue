@@ -9,7 +9,7 @@
       <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
       <div class="worker-info">
         <h3>{{ worker.username }}</h3>
-        <p>{{ worker.email }}</p>
+        <p>{{ worker.role }}</p>
       </div>
     </div>
   </div>
@@ -47,15 +47,16 @@ export default {
 <style scoped>
 .workers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, 220px);
+  grid-template-columns: repeat(auto-fit, 200px);
   gap: 20px;
-  padding: 20px;
   justify-content: center;
-  align-items: start;
+
+  align-items: center;
   width: 100%;
 }
 
 .worker-card {
+  height: 320px;
   border: 1px solid #e1e1e1;
   border-radius: 10px;
   overflow: hidden;

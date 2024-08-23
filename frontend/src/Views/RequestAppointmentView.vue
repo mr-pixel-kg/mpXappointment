@@ -1,7 +1,8 @@
 <template>
   <div class="container">
     <img class="logo" :src="worker.pfp"/>
-    <h2 class="worker-name"> {{ worker.username }}</h2>
+    <div class="worker-name"> {{ worker.username }}</div>
+    <div class="worker-role"> {{ worker.role }}</div>
     <FormKit :actions="false" type="form">
 
       <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
@@ -127,6 +128,17 @@ export default {
 
 .worker-name{
   text-align: center;
+  font-weight: bold;
+  font-size: 28px;
+  margin-top: 15px;
+
+}
+
+.worker-role{
+  text-align: center;
+  font-size: large;
+
+
 }
 
 .multi-step-container{
