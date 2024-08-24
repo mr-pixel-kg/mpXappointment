@@ -1,21 +1,13 @@
 <template>
   <div class="container">
-    <img class="logo" :src="worker.pfp"/>
-    <div class="worker-name"> {{ worker.username }}</div>
-    <div class="worker-role"> {{ worker.role }}</div>
+    <img class="logo" :src="worker.pfp" :alt="worker.username" />
+    <div class="worker-name">{{ worker.username }}</div>
+    <div class="worker-role">{{ worker.role }}</div>
     <FormKit :actions="false" type="form">
-
       <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
-
-
         <FormKit name="Zeitpunkt" type="step">
-
           <div class="pre-form-container">
-            <DateForm
-                :currentWorker="worker"
-                @update-dateTime="handleSelectionUpdate"
-
-            />
+            <DateForm :currentWorker="worker" @update-dateTime="handleSelectionUpdate" />
           </div>
           <template #stepNext="{ handlers }">
             <div class="button-container">
@@ -26,17 +18,12 @@
                   type="button"
                   @click="handlers.incrementStep(1)()"
               />
-
             </div>
-
           </template>
-
         </FormKit>
         <FormKit name="Ihre Informationen" type="step">
           <div class="pre-form-container">
-
-            <identity-form/>
-
+            <IdentityForm />
           </div>
           <template #stepNext="{ handlers }">
             <FormKit
@@ -45,7 +32,6 @@
                 outer-class="next-button"
                 type="button"
                 @click="handlers.incrementStep(1)()"
-
             />
           </template>
           <template #stepPrevious="{ handlers }">
@@ -58,18 +44,14 @@
         </FormKit>
         <FormKit name="Termin Vereinbaren" type="step">
           <div class="pre-form-container">
-
-            <submit-appointment-form/>
+            <SubmitAppointmentForm />
           </div>
-
-
           <template #stepNext>
-
-            <FormKit label="Senden"
-                     outer-class="submit-button-form"
-                     type="button"
-                     @click="submitAppointment()"
-
+            <FormKit
+                label="Senden"
+                outer-class="submit-button-form"
+                type="button"
+                @click="submitAppointment()"
             />
           </template>
           <template #stepPrevious="{ handlers }">
@@ -79,10 +61,8 @@
                 label="Zurück"
             />
           </template>
-
         </FormKit>
       </FormKit>
-
     </FormKit>
   </div>
 </template>
@@ -90,7 +70,8 @@
 <script>
 import DateForm from "@/components/DateForm.vue";
 import IdentityForm from "@/components/IdentityForm.vue";
-import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue"
+import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue";
+import workerService from "@/services/workerService";
 
 export default {
   name: 'RequestAppointmentView',
@@ -107,12 +88,9 @@ export default {
   },
   async created() {
     try {
-      const workerResponse = await fetch(`${process.env.VUE_APP_API_URL}/fetch/worker/${this.$route.params.worker}`);
-      const workerData = await workerResponse.json();
-      const pfpResponse = `${process.env.VUE_APP_API_URL}/fetch/pfp/${workerData.worker.id}`;
+      const workerData = await workerService.fetchWorker(this.$route.params.worker);
+      const pfpResponse = await workerService.fetchProfilePicture(workerData.worker.id);
       this.worker = { ...workerData.worker, pfp: pfpResponse };
-
-      console.log(this.worker);
     } catch (error) {
       console.error('Error fetching worker or profile picture:', error);
     }
@@ -124,44 +102,34 @@ export default {
     handleSelectionUpdate(jsonData) {
       this.selectedDateTime = jsonData;
     }
-
   },
-
 }
 </script>
 
-
 <style scoped>
-
-.worker-name{
+.worker-name {
   text-align: center;
   font-weight: bold;
   font-size: 28px;
   margin-top: 15px;
-
 }
 
-.worker-role{
+.worker-role {
   text-align: center;
   font-size: large;
-
-
 }
 
-.multi-step-container{
+.multi-step-container {
   margin-bottom: 0;
 }
 
-
-
-.multi-step-container > *{
+.multi-step-container > * {
   margin-bottom: 0;
   max-width: 100% !important;
 }
 
 .submit-button-form > * > * {
   margin-right: 0 !important;
-
 }
 
 .button-container {
@@ -184,7 +152,6 @@ export default {
 .pre-form-container {
   height: 375.5px;
   margin: 20px 0px 20px 0px;
-
 }
 
 .container {

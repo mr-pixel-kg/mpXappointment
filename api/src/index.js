@@ -41,7 +41,6 @@ if (process.env.LOG_LEVEL === 'normal' || process.env.LOG_LEVEL === 'debug') {
 }
 
 const allowedOrigins = [process.env.BASE_URL];
-
 app.use(cors({
   origin: (origin, callback) => {
     if (allowedOrigins.includes(origin) || !origin) {

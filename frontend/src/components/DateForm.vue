@@ -3,7 +3,6 @@
         rel="stylesheet"/>
   <div class="duration-selector-container">
     <button v-for="duration in durations"
-
             :key="duration"
             @click="setDuration(duration)"
             :class="{'selected': selectedDuration === duration}"
@@ -48,11 +47,11 @@
   </div>
 </template>
 
-
 <script>
 import DatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
 import dateTimeService from "@/services/dateTimeService";
+import configService from "@/services/configService";
 
 export default {
   components: {
@@ -89,18 +88,9 @@ export default {
           futureLimitDate.setDate(today.getDate() + parseInt(this.config.futureLimit, 10));
         }
 
-        if (date < today) {
-          return true;
-        }
-
-        if (date > futureLimitDate) {
-          return true;
-        }
-
-        if (this.disabledDays.includes(date.getDay())) {
-          return true;
-        }
-
+        if (date < today) return true;
+        if (date > futureLimitDate) return true;
+        if (this.disabledDays.includes(date.getDay())) return true;
         return this.disabledDatesArray.some(d => d.getTime() === date.getTime());
       };
     },
@@ -114,10 +104,14 @@ export default {
     }
   },
   async mounted() {
-    this.config = await dateTimeService.getConfigs();
-    this.disabledDays = await this.getDisabledDays();
-    await this.fetchAppointments();
-    await this.loadTimes();
+    try {
+      this.config = await configService.getConfigs();
+      this.disabledDays = await this.getDisabledDays();
+      this.appointments = await dateTimeService.fetchAppointments(this.currentWorker.email);
+      await this.loadTimes();
+    } catch (error) {
+      console.error('Error during mounted lifecycle hook:', error);
+    }
   },
   watch: {
     selectedDate() {
@@ -133,18 +127,6 @@ export default {
     },
   },
   methods: {
-    async fetchAppointments() {
-      try {
-        const response = await fetch(`${process.env.API_URL}/fetch/calendar?email=${this.currentWorker.email}`);
-        const data = await response.json();
-        this.appointments = data.appointments.map(appointment => ({
-          start: new Date(appointment.start),
-          end: new Date(appointment.end),
-        }));
-      } catch (error) {
-        console.error('Failed to fetch appointments:', error);
-      }
-    },
     async loadTimes() {
       const config = this.config;
       const workday = config.workday;
@@ -163,9 +145,7 @@ export default {
         const startMinutes = workdayStart + i * timeSpan;
         const endMinutes = startMinutes + (this.selectedDuration || timeSpan);
 
-        if (endMinutes > workdayEnd) {
-          continue;
-        }
+        if (endMinutes > workdayEnd) continue;
 
         let isValidTimeSlot = true;
         const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
@@ -227,12 +207,11 @@ export default {
         duration: this.selectedDuration
       };
       this.$emit('update-dateTime', jsonData);
-    },
-
-
+    }
   },
 };
 </script>
+
 
 
 
