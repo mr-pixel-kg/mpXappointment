@@ -60,9 +60,8 @@
   </div>
 </template>
 
-
 <script>
-import axios from 'axios';
+import configService from '@/services/configService';
 
 export default {
   data() {
@@ -74,19 +73,13 @@ export default {
         lunchBreak: '',
         futureLimit: null,
       }
-    }
+    };
   },
   methods: {
     async fetchSettings() {
       try {
-        const response = await axios.get(`${process.env.VUE_APP_API_URL}/config/list`);
-        const settings = response.data;
-
-        settings.forEach(({ key, value }) => {
-          if (key in this.config) {
-            this.config[key] = value;
-          }
-        });
+        const settings = await configService.getConfigs();
+        this.config = { ...this.config, ...settings };
       } catch (error) {
         console.error('Failed to fetch settings:', error);
       }
@@ -98,8 +91,7 @@ export default {
           key,
           value: this.config[key]
         }));
-
-        await axios.post(`${process.env.VUE_APP_API_URL}/edit/config`, { configs });
+        await configService.saveConfigs(configs);
         console.log('Settings saved:', this.config);
       } catch (error) {
         console.error('Failed to save settings:', error);

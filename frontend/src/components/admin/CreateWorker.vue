@@ -2,12 +2,9 @@
   <div class="worker-form">
     <h2>Create Worker</h2>
     <form @submit.prevent="submitForm">
-
-
       <div>
         <label for="username">Username:</label>
         <input
-
             type="text"
             id="username"
             v-model="worker.username"
@@ -18,12 +15,7 @@
 
       <div>
         <label for="email">Email:</label>
-        <input
-            type="email"
-            id="email"
-            v-model="worker.email"
-            required
-        />
+        <input type="email" id="email" v-model="worker.email" required />
       </div>
 
       <div>
@@ -39,23 +31,12 @@
 
       <div>
         <label for="link">Link:</label>
-        <input
-            type="text"
-            id="link"
-            v-model="worker.link"
-            required
-        />
+        <input type="text" id="link" v-model="worker.link" required />
       </div>
 
-
       <div>
-        <label for="role">Rolle:</label>
-        <input
-            type="text"
-            id="role"
-            v-model="worker.role"
-            required
-        />
+        <label for="role">Role:</label>
+        <input type="text" id="role" v-model="worker.role" required />
       </div>
 
       <button class="submit-btn" type="submit">Create Worker</button>
@@ -72,7 +53,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import workerService from "@/services/workerService";
 
 export default {
   data() {
@@ -82,7 +63,7 @@ export default {
         email: "",
         link: "",
         image: null,
-        role: null,
+        role: "",
       },
       successMessage: "",
       errorMessage: "",
@@ -98,27 +79,11 @@ export default {
       }
     },
     async submitForm() {
-
       this.successMessage = "";
       this.errorMessage = "";
 
       try {
-        const formData = new FormData();
-        formData.append("username", this.worker.username);
-        formData.append("email", this.worker.email);
-        formData.append("link", this.worker.link);
-        formData.append("image", this.worker.image);
-        formData.append("role", this.worker.role);
-
-        const response = await axios.post(
-            `${process.env.VUE_APP_API_URL}/edit/worker/create`,
-            formData,
-            {
-              headers: {
-                "Content-Type": "multipart/form-data",
-              },
-            }
-        );
+        const response = await workerService.createWorker(this.worker);
 
         if (response.status === 201) {
           this.successMessage = "Worker created successfully.";
@@ -139,6 +104,7 @@ export default {
       this.worker.email = "";
       this.worker.link = "";
       this.worker.image = null;
+      this.worker.role = "";
       this.$refs.fileupload.value = null;
       location.reload();
     },
@@ -146,9 +112,7 @@ export default {
 };
 </script>
 
-
 <style scoped>
-
 .success-message {
   overflow: hidden;
   text-align: center;
@@ -160,14 +124,11 @@ export default {
 
 .error-message {
   overflow: hidden;
-
   text-align: center;
   color: red;
   font-size: medium;
-
   margin-top: 8px;
   margin-bottom: 0 !important;
-
 }
 
 .worker-form {
@@ -211,11 +172,7 @@ export default {
   background-color: #0056b3;
 }
 
-
 .submit-btn {
   width: 100%;
-
 }
-
-
 </style>

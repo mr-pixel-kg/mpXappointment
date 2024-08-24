@@ -8,9 +8,9 @@ import '@formkit/themes/genesis';
 import '@formkit/addons/css/multistep';
 import AdminView from "@/Views/AdminView.vue";
 import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
-import workerService from "@/services/workersService";
+import workerService from "@/services/workerService";
 import { createRouter, createWebHistory } from "vue-router";
-import dateTimeService from "@/services/dateTimeService";
+import configService from "@/services/configService";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -20,7 +20,8 @@ const router = createRouter({
             component: RequestAppointmentView,
             beforeEnter: async (to, from, next) => {
                 const worker = to.params.worker;
-                const workers = await workerService.getWorkersNames();
+                const data = await workerService.fetchWorkers();
+                const workers = data.workers.map(worker => worker.link);
 
                 if (workers.includes(worker)) {
                     next();
@@ -38,7 +39,7 @@ const router = createRouter({
             component: AdminView,
             beforeEnter: async (to, from, next) => {
                 try {
-                    const config = await dateTimeService.getConfigs();
+                    const config = await configService.getConfigs();
 
                     if (config.setup_mode === 'true') {
                         next();

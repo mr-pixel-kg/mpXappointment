@@ -28,6 +28,8 @@
 </template>
 
 <script>
+import workerService from '@/services/workerService';
+
 export default {
   data() {
     return {
@@ -36,12 +38,10 @@ export default {
   },
   async created() {
     try {
-      const workersResponse = await fetch(`${process.env.VUE_APP_API_URL}/fetch/workers`);
-      const workersData = await workersResponse.json();
-
+      const workersData = await workerService.fetchWorkers();
       this.workers = await Promise.all(workersData.workers.map(async (worker) => {
-        const pfpResponse = `${process.env.VUE_APP_API_URL}/fetch/pfp/${worker.id}`;
-        return {...worker, pfp: pfpResponse};
+        const pfp = await workerService.fetchProfilePicture(worker.id);
+        return {...worker, pfp};
       }));
     } catch (error) {
       console.error('Error fetching workers or profile pictures:', error);
@@ -63,15 +63,8 @@ export default {
 
     async deleteWorker(workerId) {
       try {
-        const deleteResponse = await fetch(`${process.env.VUE_APP_API_URL}/edit/worker/delete/${workerId}`, {
-          method: 'DELETE',
-        });
-
-        if (deleteResponse.ok) {
-          this.workers = this.workers.filter(worker => worker.id !== workerId);
-        } else {
-          console.error('Error deleting worker:', deleteResponse.statusText);
-        }
+        await workerService.deleteWorker(workerId);
+        this.workers = this.workers.filter(worker => worker.id !== workerId);
       } catch (error) {
         console.error('Error deleting worker:', error);
       }
@@ -80,12 +73,14 @@ export default {
 };
 </script>
 
+
+
 <style scoped>
 .workers-grid {
   display: flex;
   flex-direction: column;
   width: 100%;
-  overflow: scroll;
+  overflow-y: auto;
   gap: 10px;
   min-width: max-content;
 
