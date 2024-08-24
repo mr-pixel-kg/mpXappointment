@@ -72,6 +72,7 @@ import DateForm from "@/components/DateForm.vue";
 import IdentityForm from "@/components/IdentityForm.vue";
 import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue";
 import workerService from "@/services/workerService";
+import axios from 'axios';
 
 export default {
   name: 'RequestAppointmentView',
@@ -96,14 +97,32 @@ export default {
     }
   },
   methods: {
-    submitAppointment() {
-      console.log(this.selectedDateTime);
+    async submitAppointment() {
+      if (!this.selectedDateTime) {
+        console.error('No date and time selected');
+        return;
+      }
+
+      const { date, duration } = this.selectedDateTime;
+
+      try {
+        const response = await axios.post('http://localhost:3000/request/appointment', {
+          date,
+          duration,
+          worker_email: this.worker.email
+        });
+
+        console.log('Appointment submitted successfully:', response.data);
+      } catch (error) {
+        console.error('Error submitting appointment:', error.response.data);
+      }
     },
     handleSelectionUpdate(jsonData) {
       this.selectedDateTime = jsonData;
     }
   },
 }
+
 </script>
 
 <style scoped>
