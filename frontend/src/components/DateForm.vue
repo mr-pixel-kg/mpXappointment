@@ -108,12 +108,10 @@ export default {
   watch: {
     selectedDate(newDate) {
       this.loadTimes();
-      console.log(this.selectedDate);
       this.$emit('update-date', newDate);
     },
     selectedDuration(newDuration) {
       this.loadTimes();
-      console.log(this.selectedDuration);
       this.$emit('update-duration', newDuration);
     },
   },
