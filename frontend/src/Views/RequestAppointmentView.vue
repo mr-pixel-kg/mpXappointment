@@ -23,7 +23,7 @@
         </FormKit>
         <FormKit name="Ihre Informationen" type="step">
           <div class="pre-form-container">
-            <IdentityForm />
+            <IdentityForm @update-identity="handleIdentityUpdate" />
           </div>
           <template #stepNext="{ handlers }">
             <FormKit
@@ -80,6 +80,12 @@ export default {
     return {
       worker: {},
       selectedDateTime: null,
+      identityInfo: {
+        firstName: '',
+        lastName: '',
+        email: '',
+        additionalInfo: ''
+      },
     };
   },
   components: {
@@ -98,6 +104,12 @@ export default {
   },
   methods: {
     async submitAppointment() {
+      console.log(this.worker);
+      console.log(this.selectedDateTime);
+      console.log(this.identityInfo.firstName);
+      console.log(this.identityInfo.lastName);
+      console.log(this.identityInfo.email);
+      console.log(this.identityInfo.additionalInfo);
       if (!this.selectedDateTime) {
         console.error('No date and time selected');
         return;
@@ -109,7 +121,8 @@ export default {
         const response = await requestService.requestAppointment({
           date,
           duration,
-          worker_email: this.worker.email
+          worker_email: this.worker.email,
+          ...this.identityInfo
         });
 
         console.log('Appointment submitted successfully:', response);
@@ -119,10 +132,14 @@ export default {
     },
     handleSelectionUpdate(jsonData) {
       this.selectedDateTime = jsonData;
+    },
+    handleIdentityUpdate(identityData) {
+      this.identityInfo = identityData;
     }
   },
 }
 </script>
+
 
 <style scoped>
 .worker-name {
