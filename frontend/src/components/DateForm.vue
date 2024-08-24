@@ -64,7 +64,7 @@ export default {
       config: null,
       selectedTimes: [],
       times: [],
-      selectedDuration: 30,
+      selectedDuration: null,
       durations: [15, 30, 45, 60],
       dateFormat: 'dd/MM/yyyy',
       disabledDays: [],
@@ -98,8 +98,6 @@ export default {
         return this.disabledDatesArray.some(d => d.getTime() === date.getTime());
       };
     },
-
-
   },
   async mounted() {
     this.config = await dateTimeService.getConfigs();
@@ -108,11 +106,15 @@ export default {
     await this.loadTimes();
   },
   watch: {
-    selectedDate() {
+    selectedDate(newDate) {
       this.loadTimes();
+      console.log(this.selectedDate);
+      this.$emit('update-date', newDate);
     },
-    selectedDuration() {
+    selectedDuration(newDuration) {
       this.loadTimes();
+      console.log(this.selectedDuration);
+      this.$emit('update-duration', newDuration);
     },
   },
   methods: {
@@ -177,6 +179,7 @@ export default {
     },
     setDuration(duration) {
       this.selectedDuration = duration;
+      this.$emit('update-duration', duration);
     },
     convertTimeToMinutes(time) {
       const [hours, minutes] = time.split(':').map(Number);
@@ -193,6 +196,7 @@ export default {
       } else {
         this.selectedTimes = [time];
       }
+      this.$emit('update-time', this.selectedTimes);
     },
     async getDisabledDays() {
       return this.config.weekendDisable === true ? [0, 6] : [];
@@ -200,6 +204,7 @@ export default {
   },
 };
 </script>
+
 
 
 <style>

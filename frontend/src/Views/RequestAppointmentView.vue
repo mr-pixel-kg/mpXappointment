@@ -13,6 +13,9 @@
           <div class="pre-form-container">
             <DateForm
                 :currentWorker="worker"
+                @update-date="handleDateChange"
+                @update-time="handleTimeChange"
+                @update-duration="handleDurationChange"
             />
           </div>
           <template #stepNext="{ handlers }">
@@ -95,6 +98,9 @@ export default {
   data() {
     return {
       worker: {},
+      selectedDate: null,
+      selectedTime: null,
+      selectedDuration: null,
     };
   },
   components: {
@@ -116,8 +122,17 @@ export default {
   },
   methods: {
     submitAppointment() {
-      console.log("submitAppointment");
-    }
+      console.log(this.selectedDate, this.selectedTime, this.selectedDuration);
+    },
+    handleDateChange(newDate) {
+      this.selectedDate = newDate;
+    },
+    handleTimeChange(newTime) {
+      this.selectedTime = newTime;
+    },
+    handleDurationChange(newDuration) {
+      this.selectedDuration = newDuration;
+    },
   },
 
 }
