@@ -4,7 +4,7 @@
         v-for="worker in workers"
         :key="worker.id"
         class="worker-card"
-        @click="navigateToWorker(worker.username)"
+        @click="navigateToWorker(worker.link)"
     >
       <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
       <div class="worker-info">
@@ -36,9 +36,8 @@ export default {
     }
   },
   methods: {
-    navigateToWorker(username) {
-      const formattedUsername = username.toLowerCase().replace(/ /g, "-");
-      this.$router.push(`/${formattedUsername}`);
+    navigateToWorker(link) {
+      this.$router.push(`/${link}`);
     }
   },
 };
