@@ -44,6 +44,7 @@
   </div>
 </template>
 
+
 <script>
 import DatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
@@ -99,6 +100,14 @@ export default {
         return this.disabledDatesArray.some(d => d.getTime() === date.getTime());
       };
     },
+    selectedDateTime() {
+      if (!this.selectedDate || this.selectedTimes.length === 0) return null;
+      const [timeString] = this.selectedTimes[0];
+      const [hours, minutes] = timeString.split(':').map(Number);
+      const date = new Date(this.selectedDate);
+      date.setHours(hours, minutes, 0, 0);
+      return date;
+    }
   },
   async mounted() {
     this.config = await dateTimeService.getConfigs();
@@ -107,13 +116,16 @@ export default {
     await this.loadTimes();
   },
   watch: {
-    selectedDate(newDate) {
+    selectedDate() {
       this.loadTimes();
-      this.$emit('update-date', newDate);
+      this.emitSelection();
     },
-    selectedDuration(newDuration) {
+    selectedDuration() {
       this.loadTimes();
-      this.$emit('update-duration', newDuration);
+      this.emitSelection();
+    },
+    selectedTimes() {
+      this.emitSelection();
     },
   },
   methods: {
@@ -183,7 +195,7 @@ export default {
     },
     setDuration(duration) {
       this.selectedDuration = duration;
-      this.$emit('update-duration', duration);
+      this.emitSelection();
     },
     convertTimeToMinutes(time) {
       const [hours, minutes] = time.split(':').map(Number);
@@ -200,14 +212,24 @@ export default {
       } else {
         this.selectedTimes = [time];
       }
-      this.$emit('update-time', this.selectedTimes);
+      this.emitSelection();
     },
     async getDisabledDays() {
       return this.config.weekendDisable === true ? [0, 6] : [];
     },
+    emitSelection() {
+      const jsonData = {
+        date: this.selectedDateTime,
+        duration: this.selectedDuration
+      };
+      this.$emit('update-dateTime', jsonData);
+    },
+
+
   },
 };
 </script>
+
 
 
 
