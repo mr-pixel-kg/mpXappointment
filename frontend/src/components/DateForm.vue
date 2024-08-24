@@ -24,6 +24,7 @@
           auto-apply="true"
           class="full-width-height"
           locale="de"
+          :disabled="!selectedDuration"
       />
     </div>
 
@@ -141,16 +142,21 @@ export default {
       const timeSlots = Math.floor(totalDayMinutes / timeSpan);
 
       let times = [];
+
       for (let i = 0; i < timeSlots; i++) {
         const startMinutes = workdayStart + i * timeSpan;
-        const endMinutes = startMinutes + this.selectedDuration;
+        const endMinutes = startMinutes + (this.selectedDuration || timeSpan);
 
         if (endMinutes > workdayEnd) {
           continue;
         }
 
+        let isValidTimeSlot = true;
         const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
-        const isValidTimeSlot = !isDuringLunchBreak && !this.isTimeSlotBooked(startMinutes, endMinutes);
+
+        if (this.selectedDuration !== null) {
+          isValidTimeSlot = !isDuringLunchBreak && !this.isTimeSlotBooked(startMinutes, endMinutes);
+        }
 
         times.push([
           this.convertMinutesToTime(startMinutes),
