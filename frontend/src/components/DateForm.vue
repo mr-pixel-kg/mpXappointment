@@ -31,7 +31,7 @@
       <button v-for="(time, index) in times"
               :key="index"
               :class="{'selected': selectedTimes.includes(time)}"
-              :disabled="!time[1].available"
+              :disabled="!selectedDate || !time[1].available"
               type="button"
               @click="toggleTimeSelection(time)"
               class="time-picker-button"
