@@ -3,6 +3,7 @@
         rel="stylesheet"/>
   <div class="duration-selector-container">
     <button v-for="duration in durations"
+
             :key="duration"
             @click="setDuration(duration)"
             :class="{'selected': selectedDuration === duration}"
@@ -28,14 +29,17 @@
       />
     </div>
 
-    <div class="time-picker-container">
+    <div class="time-picker-container" :class="{ 'disabled-container': !selectedDate }">
       <button v-for="(time, index) in times"
               :key="index"
-              :class="{'selected': selectedTimes.includes(time)}"
               :disabled="!selectedDate || !time[1].available"
               type="button"
               @click="toggleTimeSelection(time)"
-              class="time-picker-button"
+              :class="{
+                'time-picker-button': selectedDate && time[1].available,
+                'time-picker-button-fully-disabled': !selectedDate || !time[1].available,
+                'selected': selectedTimes.includes(time)
+              }"
       >
         <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">local_cafe</span>
         {{ time[0] }}
@@ -293,6 +297,7 @@ export default {
   justify-content: center;
   position: relative;
   transition: 0.3s;
+  cursor: pointer;
 }
 
 .time-picker-button:hover {
@@ -307,6 +312,31 @@ export default {
   background-color: #006ff9;
   color: white;
 }
+
+.time-picker-button-fully-disabled {
+  background: white;
+  border: #2c3e50 solid 1px;
+  border-radius: 4px;
+  height: 100%;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: 0.3s;
+  cursor: not-allowed;
+
+}
+
+
+.time-picker-container.disabled-container {
+  cursor: not-allowed;
+}
+
+
+
+
+
 
 .cafe-icon {
   position: absolute;
