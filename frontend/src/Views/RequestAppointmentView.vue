@@ -51,7 +51,7 @@
                 label="Senden"
                 outer-class="submit-button-form"
                 type="button"
-                @click="submitAppointment()"
+                @click="submitAppointment"
             />
           </template>
           <template #stepPrevious="{ handlers }">
@@ -72,7 +72,7 @@ import DateForm from "@/components/DateForm.vue";
 import IdentityForm from "@/components/IdentityForm.vue";
 import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue";
 import workerService from "@/services/workerService";
-import axios from 'axios';
+import requestService from "@/services/requestService";
 
 export default {
   name: 'RequestAppointmentView',
@@ -106,15 +106,15 @@ export default {
       const { date, duration } = this.selectedDateTime;
 
       try {
-        const response = await axios.post('http://localhost:3000/request/appointment', {
+        const response = await requestService.requestAppointment({
           date,
           duration,
           worker_email: this.worker.email
         });
 
-        console.log('Appointment submitted successfully:', response.data);
+        console.log('Appointment submitted successfully:', response);
       } catch (error) {
-        console.error('Error submitting appointment:', error.response.data);
+        console.error('Error submitting appointment:', error);
       }
     },
     handleSelectionUpdate(jsonData) {
@@ -122,7 +122,6 @@ export default {
     }
   },
 }
-
 </script>
 
 <style scoped>
