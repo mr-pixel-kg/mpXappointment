@@ -135,7 +135,7 @@ export default {
   methods: {
     async fetchAppointments() {
       try {
-        const response = await fetch(`http://localhost:3000/fetch/cal?email=${this.currentWorker.email}`);
+        const response = await fetch(`${process.env.API_URL}/fetch/calendar?email=${this.currentWorker.email}`);
         const data = await response.json();
         this.appointments = data.appointments.map(appointment => ({
           start: new Date(appointment.start),

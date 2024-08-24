@@ -6,7 +6,7 @@ service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASS
 
 service.Url = new ews.Uri(process.env.URL);
 
-const getAvailableAppointments = async (req, res) => {
+exports.getAppointments = async (req, res) => {
     const { email } = req.query;
 
     if (!email) {
@@ -49,8 +49,4 @@ const getAvailableAppointments = async (req, res) => {
         console.error('Error fetching calendar appointments:', error);
         return res.status(500).json({ message: 'Failed to fetch calendar appointments' });
     }
-};
-
-module.exports = {
-    getAvailableAppointments
 };

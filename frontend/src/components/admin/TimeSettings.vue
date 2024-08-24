@@ -99,7 +99,7 @@ export default {
           value: this.config[key]
         }));
 
-        await axios.post(`${process.env.VUE_APP_API_URL}/config/edit`, { configs });
+        await axios.post(`${process.env.VUE_APP_API_URL}/edit/config`, { configs });
         console.log('Settings saved:', this.config);
       } catch (error) {
         console.error('Failed to save settings:', error);

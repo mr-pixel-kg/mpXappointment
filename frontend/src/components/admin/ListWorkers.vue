@@ -17,7 +17,6 @@
         </a>
         <div>{{ worker.email }}</div>
         <div>{{ worker.role }}</div>
-
       </div>
       <a href="" class="trash-bin" @click.prevent="confirmDelete(worker.id)">
         <span class="material-symbols-outlined">
@@ -42,7 +41,7 @@ export default {
 
       this.workers = await Promise.all(workersData.workers.map(async (worker) => {
         const pfpResponse = `${process.env.VUE_APP_API_URL}/fetch/pfp/${worker.id}`;
-        return { ...worker, pfp: pfpResponse };
+        return {...worker, pfp: pfpResponse};
       }));
     } catch (error) {
       console.error('Error fetching workers or profile pictures:', error);
@@ -56,10 +55,12 @@ export default {
 
     async confirmDelete(workerId) {
       const confirmation = confirm("Are you sure you want to delete this worker?");
+
       if (confirmation) {
         await this.deleteWorker(workerId);
       }
     },
+
     async deleteWorker(workerId) {
       try {
         const deleteResponse = await fetch(`${process.env.VUE_APP_API_URL}/edit/worker/delete/${workerId}`, {
