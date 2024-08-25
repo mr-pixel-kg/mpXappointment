@@ -44,7 +44,11 @@
         </FormKit>
         <FormKit name="Termin Vereinbaren" type="step">
           <div class="pre-form-container">
-            <SubmitAppointmentForm />
+            <SubmitAppointmentForm
+                :identityInfo="identityInfo"
+                :selectedDateTime="selectedDateTime"
+                :worker="worker"
+            />
           </div>
           <template #stepNext>
             <FormKit
