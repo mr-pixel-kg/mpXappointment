@@ -1,10 +1,12 @@
+
+
 <template>
   <div class="workers-grid">
     <div
         v-for="worker in workers"
         :key="worker.id"
         class="worker-card"
-        @click="navigateToWorker(worker.username)"
+        @click="navigateToWorker(worker.link)"
     >
       <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
       <div class="worker-info">
@@ -16,6 +18,8 @@
 </template>
 
 <script>
+import workerService from '@/services/workerService';
+
 export default {
   data() {
     return {
@@ -24,21 +28,18 @@ export default {
   },
   async created() {
     try {
-      const workersResponse = await fetch(`${process.env.VUE_APP_API_URL}/fetch/workers`);
-      const workersData = await workersResponse.json();
-
+      const workersData = await workerService.fetchWorkers();
       this.workers = await Promise.all(workersData.workers.map(async (worker) => {
-        const pfpResponse = `${process.env.VUE_APP_API_URL}/fetch/pfp/${worker.id}`;
-        return {...worker, pfp: pfpResponse};
+        const pfp = await workerService.fetchProfilePicture(worker.id);
+        return {...worker, pfp};
       }));
     } catch (error) {
       console.error('Error fetching workers or profile pictures:', error);
     }
   },
   methods: {
-    navigateToWorker(username) {
-      const formattedUsername = username.toLowerCase().replace(/ /g, "-");
-      this.$router.push(`/${formattedUsername}`);
+    navigateToWorker(link) {
+      this.$router.push(`/${link}`);
     }
   },
 };

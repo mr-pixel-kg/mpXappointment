@@ -1,16 +1,11 @@
 const express = require('express');
 const router = express.Router();
-
 const configController = require('../controllers/configController');
-const checkSetupModeMiddleware = require("../middlewares/checkSetupModeMiddleware");
 
-
-router.post('/edit', checkSetupModeMiddleware, configController.updateConfigs);
-
-
-
-
+// Route to get a specific configuration (not rly needed right now)
 router.get('/get', configController.getConfig);
+
+// Route to list all configurations
 router.get('/list', configController.listConfigs);
 
 module.exports = router;

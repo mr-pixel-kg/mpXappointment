@@ -1,56 +1,57 @@
-const sqliteService = require('../services/sqliteService');
+const workerService = require('../database/workerService');
 
-exports.getWorkers = (req, res) => {
+// Get all workers
+exports.getWorkers = async (req, res) => {
     try {
-        sqliteService.getAllWorkers((err, workers) => {
-            if (err) {
-                return res.status(500).json({ error: 'Error retrieving workers' });
-            } else {
-                res.json({
-                    workers: workers,
-                });
-            }
-        });
+        const workers = await workerService.getAllWorkers();
+        res.json({ workers });
     } catch (error) {
-        res.status(500).json({ message: 'Internal server error', error: error.message });
+        console.error('Error retrieving workers:', error.message);
+        res.status(500).json({ error: 'Error retrieving workers', details: error.message });
     }
 };
 
+// Get worker profile picture
+exports.getWorkerPfp = async (req, res) => {
+    const { id } = req.params;
 
-exports.getWorkerPfp = (req, res) => {
-    const id  = req.params.id;
-    console.log(id);
-    if (!id ) {
+    if (!id) {
         return res.status(400).json({ error: 'ID is required' });
     }
 
-    res.set('Content-Type', 'image/jpeg');
+    try {
+        const pfp = await workerService.getPfp(id);
 
-    sqliteService.getPfp(id, (err, pfp) => {
-        if (err) {
-            return res.status(500).json({ error: 'Error retrieving profile picture' });
-        } else if (!pfp) {
+        if (!pfp) {
             return res.status(404).json({ error: 'Profile picture not found' });
-        } else {
-            res.send(pfp);
         }
-    });
+
+        res.set('Content-Type', 'image/jpeg');
+        res.send(pfp);
+    } catch (error) {
+        console.error('Error retrieving profile picture:', error.message);
+        res.status(500).json({ error: 'Error retrieving profile picture', details: error.message });
+    }
 };
 
-exports.getWorkerByLink = (req, res) => {
-    const link = req.params.link;
+// Get worker by link
+exports.getWorkerByLink = async (req, res) => {
+    const { link } = req.params;
 
     if (!link) {
         return res.status(400).json({ error: 'Link is required' });
     }
 
-    sqliteService.getByLink(link, (err, worker) => {
-        if (err) {
-            return res.status(500).json({ error: 'Error retrieving worker by link' });
-        } else if (!worker) {
+    try {
+        const worker = await workerService.getByLink(link);
+
+        if (!worker) {
             return res.status(404).json({ error: 'Worker not found' });
-        } else {
-            res.json({ worker });
         }
-    });
+
+        res.json({ worker });
+    } catch (error) {
+        console.error('Error retrieving worker by link:', error.message);
+        res.status(500).json({ error: 'Error retrieving worker by link', details: error.message });
+    }
 };

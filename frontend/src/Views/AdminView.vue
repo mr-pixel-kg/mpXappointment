@@ -37,7 +37,7 @@ export default {
   display: flex;
   flex-direction: row;
   justify-content: center;
-  height: min-content;
+  height: 600px;
 
 }
 

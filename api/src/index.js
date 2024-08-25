@@ -1,64 +1,69 @@
 // External imports
 const express = require('express');
-const morgan = require('morgan')
+const morgan = require('morgan');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 
 // Middleware imports
 require('./utils/validateEnv');
+const checkSetupModeMiddleware = require("./middlewares/checkSetupModeMiddleware");
 const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
 
-const configController = require('./controllers/configController');
-
-
-// routes imports
+// Route imports
 const fetchRoute = require('./routes/fetchRoute');
+const requestRoute = require('./routes/requestRoute');
 const configRoute = require('./routes/configRoute');
 const editRoute = require('./routes/editRoute');
 
-// database
-const sqliteService = require("./services/sqliteService");
 
+// Initialize database
+const setupService = require('./database/setupService');
 
-
-
-// Database setup
-sqliteService.setupDatabase((err) => {
-  if (err) {
-    console.error("Database setup failed:", err);
-  } else {
-    console.log("Database setup completed successfully");
+(async () => {
+  try {
+    await setupService.setupDatabase();
+    console.log('Database setup is working correctly');
+  } catch (err) {
+    console.error('Database setup failed:', err);
+    process.exit(1);
   }
-});
+})();
 
-
-// Define express as "app"
+// Create Express app
 const app = express();
-app.use(bodyParser.json());
 
-// Middleware
-if (process.env.LOG_LEVEL === "normal" || process.env.LOG_LEVEL === "debug") {
-  app.use(morgan('dev'));
-}
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+
+if (process.env.LOG_LEVEL === 'normal' || process.env.LOG_LEVEL === 'debug') {
+  app.use(morgan('dev'));
+}
+
+const allowedOrigins = [process.env.BASE_URL];
 app.use(cors({
-  origin: '*', // Allow all origins
+  origin: (origin, callback) => {
+    if (allowedOrigins.includes(origin) || !origin) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
 }));
 
-// Routes
+// Route setup
+app.use('/fetch', fetchRoute);
+app.use('/edit', checkSetupModeMiddleware, editRoute);
+app.use('/config', configRoute);
+app.use('/request', requestRoute);
 
-app.use("/fetch", fetchRoute);
-app.use("/edit", editRoute);
-app.use("/config", configRoute);
-
-// Handlers
-app.use(errorHandler);
+// Error handlers
 app.use(notFoundHandler);
+app.use(errorHandler);
 
-// Start Server
+// Start the server
 const PORT = process.env.API_PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

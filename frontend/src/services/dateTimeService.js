@@ -1,18 +1,19 @@
-const getConfigs = async () => {
-    try {
-        const response = await fetch(`${process.env.VUE_APP_API_URL}/config/list`);
-        const data = await response.json();
+import axios from "axios";
 
-        return data.reduce((c, item) => {
-            c[item.key] = item.value;
-            return c;
-        }, {});
+
+const fetchAppointments = async (email) => {
+    try {
+        const response = await axios.get(`${process.env.VUE_APP_API_URL}/fetch/calendar?email=${email}`);
+        return response.data.appointments.map(appointment => ({
+            start: new Date(appointment.start),
+            end: new Date(appointment.end),
+        }));
     } catch (error) {
-        console.error('Error fetching configs:', error);
-        return {};
+        console.error('Failed to fetch appointments:', error);
+        throw error;
     }
 };
 
 export default {
-    getConfigs
+    fetchAppointments
 };
