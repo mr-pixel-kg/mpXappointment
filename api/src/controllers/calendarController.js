@@ -1,5 +1,6 @@
 const ews = require('ews-javascript-api');
 const {MessageBody} = require("ews-javascript-api");
+const escapeHtml = require('escape-html');
 
 const configService = require("../database/configService");
 
@@ -55,7 +56,7 @@ exports.getAppointments = async (req, res) => {
 };
 
 exports.addAppointment = async (req, res) => {
-    const { date, duration, worker_email } = req.body;
+    const { date, duration, worker_email, identityInfo} = req.body;
 
 
     if (!date || !duration || !worker_email) {
@@ -124,15 +125,24 @@ exports.addAppointment = async (req, res) => {
             return res.status(409).json({ message: 'Appointment conflicts with an existing one' });
         }
 
+        const htmlBody = `<p>Meeting details:</p>
+                          <p>Name: ${identityInfo.firstName} ${identityInfo.lastName}<br>
+                          Email: ${identityInfo.email}<br>
+                          Email: ${identityInfo.additionalInfo}<br>
+                          <p>Erstellt durch mpXappointment</p>`;
+        const escapedHtmlBody = escapeHtml(htmlBody);
+
         // If no overlap, proceed to create the appointment
         const appointment = new ews.Appointment(service);
-        appointment.Subject = 'Meeting';
-        appointment.Body = new ews.MessageBody('some description');
+        appointment.Subject = `Meeting mit ${identityInfo.firstName} ${identityInfo.lastName}`;
+        appointment.Body = new ews.MessageBody(
+            ews.BodyType.HTML,
+            escapedHtmlBody
+        );
         appointment.Start = startDate;
         appointment.End = endDate;
-        appointment.Location = 'Meeting Room';
-        appointment.RequiredAttendees.Add(worker_email);
-        appointment.Categories.Add()
+        appointment.Location = `Mr. Pixel KG`;
+        //appointment.RequiredAttendees.Add();
         await appointment.Save(folderId);
 
         return res.status(201).json({ message: 'Appointment added successfully' });
