@@ -3,6 +3,7 @@ const {MessageBody} = require("ews-javascript-api");
 const escapeHtml = require('escape-html');
 
 const configService = require("../database/configService");
+const generateEmailBody = require("../utils/appointmentBodyGenerator");
 
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 
@@ -104,7 +105,7 @@ exports.addAppointment = async (req, res) => {
         }
 
 
-        // Create a CalendarView for checking overlapping appointments
+        // Create a CalendarView for checking overlaping appointments
         const calendarView = new ews.CalendarView(startDate, endDate);
 
         calendarView.PropertySet = new ews.PropertySet(
@@ -125,19 +126,19 @@ exports.addAppointment = async (req, res) => {
             return res.status(409).json({ message: 'Appointment conflicts with an existing one' });
         }
 
-        const htmlBody = `<p>Meeting details:</p>
-                          <p>Name: ${identityInfo.firstName} ${identityInfo.lastName}<br>
-                          Email: ${identityInfo.email}<br>
-                          Email: ${identityInfo.additionalInfo}<br>
-                          <p>Erstellt durch mpXappointment</p>`;
-        const escapedHtmlBody = escapeHtml(htmlBody);
+        const appointmentBody = generateEmailBody({
+            Name: `${identityInfo.firstName} ${identityInfo.lastName}`,
+            Email: identityInfo.email,
+            Informationen: `${identityInfo.additionalInfo}`,
+        });
+
 
         // If no overlap, proceed to create the appointment
         const appointment = new ews.Appointment(service);
         appointment.Subject = `Meeting mit ${identityInfo.firstName} ${identityInfo.lastName}`;
         appointment.Body = new ews.MessageBody(
             ews.BodyType.HTML,
-            escapedHtmlBody
+            appointmentBody
         );
         appointment.Start = startDate;
         appointment.End = endDate;
