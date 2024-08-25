@@ -15,13 +15,13 @@
   <div class="date-time-picker-container">
     <div class="date-picker-container">
       <DatePicker
-          six-weeks="true"
           v-model="selectedDate"
+          :six-weeks="true"
           :disabled-dates="disableSpecificDates"
           :enable-time-picker="false"
           :format="dateFormat"
-          :inline="true"
-          auto-apply="true"
+          inline
+          auto-apply
           class="full-width-height"
           locale="de"
           :disabled="!selectedDuration"
@@ -54,6 +54,8 @@ import dateTimeService from "@/services/dateTimeService";
 import configService from "@/services/configService";
 
 export default {
+  emits: ['updateDateTime'],
+
   components: {
     DatePicker,
   },
@@ -206,7 +208,7 @@ export default {
         date: this.selectedDateTime,
         duration: this.selectedDuration
       };
-      this.$emit('update-dateTime', jsonData);
+      this.$emit('updateDateTime', jsonData);
     }
   },
 };
