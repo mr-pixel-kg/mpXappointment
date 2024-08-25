@@ -68,6 +68,17 @@
         </FormKit>
       </FormKit>
     </FormKit>
+
+    <div v-if="loading" class="loading-overlay">
+      <div class="loading-spinner"></div>
+      <p>Termin wird vereinbart...</p>
+    </div>
+
+    <transition name="slide-fade">
+      <div v-if="showStatusMessage" :class="['status-message', success ? 'success' : 'error']">
+        <p>{{ statusMessage }}</p>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -80,6 +91,11 @@ import requestService from "@/services/requestService";
 
 export default {
   name: "RequestAppointmentView",
+  components: {
+    IdentityForm,
+    DateForm,
+    SubmitAppointmentForm
+  },
   data() {
     return {
       worker: {},
@@ -89,45 +105,78 @@ export default {
         lastName: "",
         email: "",
         additionalInfo: ""
-      }
+      },
+      loading: false,
+      success: false,
+      error: null,
+      showStatusMessage: false
     };
   },
-  components: {
-    IdentityForm,
-    DateForm,
-    SubmitAppointmentForm
-  },
-  async created() {
-    try {
-      const workerData = await workerService.fetchWorker(this.$route.params.worker);
-      const pfpResponse = await workerService.fetchProfilePicture(workerData.worker.id);
-      this.worker = { ...workerData.worker, pfp: pfpResponse };
-    } catch (error) {
-      console.error("Error fetching worker or profile picture:", error);
+  computed: {
+    statusMessage() {
+      return this.success ? 'Termin wurde erfolgreich vereinbart!' : this.error;
     }
   },
+  async created() {
+    await this.fetchWorkerData();
+  },
   methods: {
+    async fetchWorkerData() {
+      try {
+        const workerData = await workerService.fetchWorker(this.$route.params.worker);
+        const pfpResponse = await workerService.fetchProfilePicture(workerData.worker.id);
+        this.worker = { ...workerData.worker, pfp: pfpResponse };
+      } catch (error) {
+        console.error("Error fetching worker or profile picture:", error);
+        this.showStatusMessageWithError("Fehler beim Laden der Daten.");
+      }
+    },
     async submitAppointment() {
-
       if (!this.selectedDateTime) {
-        console.error("No date and time selected");
+        this.showStatusMessageWithError("Kein Datum und keine Uhrzeit ausgewählt.");
         return;
       }
+
+      this.loading = true;
+      this.success = false;
+      this.error = null;
 
       const { date, duration } = this.selectedDateTime;
 
       try {
-        const response = await requestService.requestAppointment({
+        await requestService.requestAppointment({
           date,
           duration,
           worker_email: this.worker.email,
           identityInfo: this.identityInfo
         });
 
-        console.log("Appointment submitted successfully:", response);
+        this.success = true;
+        this.showStatusMessageWithSuccess("Termin wurde erfolgreich vereinbart!");
       } catch (error) {
         console.error("Error submitting appointment:", error);
+        this.showStatusMessageWithError("Termin konnte nicht vereinbart werden.");
+      } finally {
+        this.loading = false;
       }
+    },
+    showStatusMessageWithError(message) {
+      this.error = message;
+      this.showStatusMessage = true;
+      this.autoHideStatusMessage();
+    },
+    showStatusMessageWithSuccess(message) {
+      this.success = true;
+      this.error = message;
+      this.showStatusMessage = true;
+      this.autoHideStatusMessage();
+    },
+    autoHideStatusMessage() {
+      this.$nextTick(() => {
+        setTimeout(() => {
+          this.showStatusMessage = false;
+        }, 3000);
+      });
     },
     handleDateTimeUpdate(dateTimeData) {
       this.selectedDateTime = dateTimeData;
@@ -184,8 +233,8 @@ export default {
 }
 
 .pre-form-container {
-  height: 375.5px;
-  margin: 20px 0px 20px 0px;
+  height: 376px;
+  margin: 20px 0 20px 0;
 }
 
 .container {
@@ -198,4 +247,109 @@ export default {
   border-radius: 0.5em;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
+
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999999999 !important;
+}
+
+.loading-spinner {
+  border: 8px solid #f3f3f3;
+  border-top: 8px solid #3498db;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.status-message {
+  padding: 1em;
+  margin-top: 1em;
+  border-radius: 0.5em;
+}
+
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+
+
+ .loading-overlay {
+   position: fixed;
+   top: 0;
+   left: 0;
+   width: 100%;
+   height: 100%;
+   background: rgba(255, 255, 255, 0.8);
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   z-index: 1000;
+ }
+
+.loading-spinner {
+  border: 8px solid #f3f3f3;
+  border-top: 8px solid #3498db;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.status-message {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 400px;
+  background-color: #fff;
+  border-bottom: 2px solid #ddd;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 1em;
+  text-align: center;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+
+.slide-fade-enter, .slide-fade-leave-to /* .slide-fade-leave-active in <2.1.8 */ {
+  opacity: 0;
+}
+
 </style>
