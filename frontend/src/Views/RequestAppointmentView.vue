@@ -3,75 +3,82 @@
     <img class="logo" :src="worker.pfp" :alt="worker.username" />
     <div class="worker-name">{{ worker.username }}</div>
     <div class="worker-role">{{ worker.role }}</div>
-    <FormKit :actions="false" type="form">
-      <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
-        <FormKit name="Zeitpunkt" type="step">
-          <div class="pre-form-container">
-            <DateForm :currentWorker="worker" @updateDateTime="handleDateTimeUpdate" />
-          </div>
-          <template #stepNext="{ handlers }">
-            <div class="button-container">
+
+    <div v-if="!showConfirmation">
+      <FormKit :actions="false" type="form">
+        <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
+          <FormKit name="Zeitpunkt" type="step">
+            <div class="pre-form-container">
+              <DateForm :currentWorker="worker" @updateDateTime="handleDateTimeUpdate" />
+            </div>
+            <template #stepNext="{ handlers }">
+              <div class="button-container">
+                <FormKit
+                    data-next="true"
+                    label="Weiter"
+                    outer-class="next-button"
+                    type="button"
+                    @click="() => handlers.incrementStep(1)()"
+                />
+              </div>
+            </template>
+          </FormKit>
+          <FormKit name="Ihre Informationen" type="step">
+            <div class="pre-form-container">
+              <IdentityForm @updateIdentity="handleIdentityUpdate" />
+            </div>
+            <template #stepNext="{ handlers }">
               <FormKit
                   data-next="true"
                   label="Weiter"
                   outer-class="next-button"
                   type="button"
-                  @click="handlers.incrementStep(1)()"
+                  @click="() => handlers.incrementStep(1)()"
+              />
+            </template>
+            <template #stepPrevious="{ handlers }">
+              <FormKit
+                  type="button"
+                  @click="() => handlers.incrementStep(-1)()"
+                  label="Zurück"
+              />
+            </template>
+          </FormKit>
+          <FormKit name="Termin Vereinbaren" type="step">
+            <div class="pre-form-container">
+              <SubmitAppointmentForm
+                  :identityInfo="identityInfo"
+                  :selectedDateTime="selectedDateTime"
+                  :worker="worker"
               />
             </div>
-          </template>
-        </FormKit>
-        <FormKit name="Ihre Informationen" type="step">
-          <div class="pre-form-container">
-            <IdentityForm @updateIdentity="handleIdentityUpdate" />
-          </div>
-          <template #stepNext="{ handlers }">
-            <FormKit
-                data-next="true"
-                label="Weiter"
-                outer-class="next-button"
-                type="button"
-                @click="handlers.incrementStep(1)()"
-            />
-          </template>
-          <template #stepPrevious="{ handlers }">
-            <FormKit
-                type="button"
-                @click="handlers.incrementStep(-1)()"
-                label="Zurück"
-            />
-          </template>
-        </FormKit>
-        <FormKit name="Termin Vereinbaren" type="step">
-          <div class="pre-form-container">
-            <SubmitAppointmentForm
-                :identityInfo="identityInfo"
-                :selectedDateTime="selectedDateTime"
-                :worker="worker"
-            />
-          </div>
-          <template #stepNext>
-            <FormKit
-                label="Senden"
-                outer-class="submit-button-form"
-                type="button"
-                @click="submitAppointment"
-            />
-          </template>
-          <template #stepPrevious="{ handlers }">
-            <FormKit
-                type="button"
-                @click="handlers.incrementStep(-1)()"
-                label="Zurück"
-            />
-          </template>
+            <template #stepNext>
+              <FormKit
+                  label="Senden"
+                  outer-class="submit-button-form"
+                  type="button"
+                  @click="submitAppointment"
+              />
+            </template>
+            <template #stepPrevious="{ handlers }">
+              <FormKit
+                  type="button"
+                  @click="() => handlers.incrementStep(-1)()"
+                  label="Zurück"
+              />
+            </template>
+          </FormKit>
         </FormKit>
       </FormKit>
-    </FormKit>
+    </div>
+
+    <div v-if="showConfirmation" class="confirmation-message">
+      <p>Ihr Termin wurde erfolgreich vereinbart!</p>
+      <p>Bitte überprüfen Sie Ihren E-Mail Eingang für weitere Details.</p>
+    </div>
 
     <div v-if="loading" class="loading-overlay">
       <div class="loading-spinner"></div>
-      <p>Termin wird vereinbart...</p>
     </div>
 
     <transition name="slide-fade">
@@ -81,6 +88,7 @@
     </transition>
   </div>
 </template>
+
 
 <script>
 import DateForm from "@/components/DateForm.vue";
@@ -109,7 +117,8 @@ export default {
       loading: false,
       success: false,
       error: null,
-      showStatusMessage: false
+      showStatusMessage: false,
+      showConfirmation: false
     };
   },
   computed: {
@@ -152,7 +161,8 @@ export default {
         });
 
         this.success = true;
-        this.showStatusMessageWithSuccess("Termin wurde erfolgreich vereinbart!");
+        this.showConfirmation = true;
+        this.autoHideStatusMessage();
       } catch (error) {
         console.error("Error submitting appointment:", error);
         this.showStatusMessageWithError("Termin konnte nicht vereinbart werden.");
@@ -187,6 +197,7 @@ export default {
   }
 };
 </script>
+
 
 
 <style scoped>
@@ -350,6 +361,17 @@ export default {
 
 .slide-fade-enter, .slide-fade-leave-to /* .slide-fade-leave-active in <2.1.8 */ {
   opacity: 0;
+}
+
+
+.confirmation-message {
+  text-align: center;
+  padding: 1em;
+  border: 1px solid #ddd;
+  border-radius: 0.5em;
+  background-color: #d4edda;
+  color: #155724;
+  margin-top: 1em;
 }
 
 </style>
