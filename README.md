@@ -1,5 +1,9 @@
 # mpXappointment (not official)
 
+## Todo
+admin login/auth system
+email system
+
 ## Overview
 - [Overview](#overview)
 - [Project Structure](#project-structure)
