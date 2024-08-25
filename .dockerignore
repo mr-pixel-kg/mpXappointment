@@ -8,5 +8,4 @@ frontend/package-lock.json
 api/package-lock.json
 api/api.env
 api/api.env.example
-api/settings.db
 api/settings_dummy.db
