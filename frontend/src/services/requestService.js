@@ -1,10 +1,11 @@
 const axios = require('axios');
-const requestAppointment = async ({ date, duration, worker_email }) => {
+const requestAppointment = async ({ date, duration, worker_email, identityInfo }) => {
     try {
         const response = await axios.post(`${process.env.VUE_APP_API_URL}/request/appointment`, {
             date,
             duration,
-            worker_email
+            worker_email,
+            identityInfo,
         });
         return response.data;
     } catch (error) {

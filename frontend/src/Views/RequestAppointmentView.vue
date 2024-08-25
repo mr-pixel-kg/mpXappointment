@@ -7,7 +7,7 @@
       <FormKit outer-class="multi-step-container" tab-style="progress" type="multi-step">
         <FormKit name="Zeitpunkt" type="step">
           <div class="pre-form-container">
-            <DateForm :currentWorker="worker" @update-dateTime="handleSelectionUpdate" />
+            <DateForm :currentWorker="worker" @updateDateTime="handleDateTimeUpdate" />
           </div>
           <template #stepNext="{ handlers }">
             <div class="button-container">
@@ -23,7 +23,7 @@
         </FormKit>
         <FormKit name="Ihre Informationen" type="step">
           <div class="pre-form-container">
-            <IdentityForm @update-identity="handleIdentityUpdate" />
+            <IdentityForm @updateIdentity="handleIdentityUpdate" />
           </div>
           <template #stepNext="{ handlers }">
             <FormKit
@@ -75,17 +75,17 @@ import workerService from "@/services/workerService";
 import requestService from "@/services/requestService";
 
 export default {
-  name: 'RequestAppointmentView',
+  name: "RequestAppointmentView",
   data() {
     return {
       worker: {},
       selectedDateTime: null,
       identityInfo: {
-        firstName: '',
-        lastName: '',
-        email: '',
-        additionalInfo: ''
-      },
+        firstName: "",
+        lastName: "",
+        email: "",
+        additionalInfo: ""
+      }
     };
   },
   components: {
@@ -99,19 +99,14 @@ export default {
       const pfpResponse = await workerService.fetchProfilePicture(workerData.worker.id);
       this.worker = { ...workerData.worker, pfp: pfpResponse };
     } catch (error) {
-      console.error('Error fetching worker or profile picture:', error);
+      console.error("Error fetching worker or profile picture:", error);
     }
   },
   methods: {
     async submitAppointment() {
-      console.log(this.worker);
-      console.log(this.selectedDateTime);
-      console.log(this.identityInfo.firstName);
-      console.log(this.identityInfo.lastName);
-      console.log(this.identityInfo.email);
-      console.log(this.identityInfo.additionalInfo);
+
       if (!this.selectedDateTime) {
-        console.error('No date and time selected');
+        console.error("No date and time selected");
         return;
       }
 
@@ -122,22 +117,22 @@ export default {
           date,
           duration,
           worker_email: this.worker.email,
-          ...this.identityInfo
+          identityInfo: this.identityInfo
         });
 
-        console.log('Appointment submitted successfully:', response);
+        console.log("Appointment submitted successfully:", response);
       } catch (error) {
-        console.error('Error submitting appointment:', error);
+        console.error("Error submitting appointment:", error);
       }
     },
-    handleSelectionUpdate(jsonData) {
-      this.selectedDateTime = jsonData;
+    handleDateTimeUpdate(dateTimeData) {
+      this.selectedDateTime = dateTimeData;
     },
     handleIdentityUpdate(identityData) {
       this.identityInfo = identityData;
     }
-  },
-}
+  }
+};
 </script>
 
 
