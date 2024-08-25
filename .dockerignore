@@ -1,11 +1,1 @@
 node_modules
-api/node_modules
-frontend/node_modules
-frontend/.env.developement
-frontend/frontend.env
-frontend/frontend.env.example
-frontend/package-lock.json
-api/package-lock.json
-api/api.env
-api/api.env.example
-api/settings_dummy.db
