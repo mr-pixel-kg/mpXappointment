@@ -20,7 +20,6 @@ function generateEmailBody(data) {
         <html>
         <head>
             <style>
-                /* Resetting some default styles for consistency across email clients */
                 body, p, h2 {
                     margin: 0;
                     padding: 0;
@@ -63,7 +62,7 @@ function generateEmailBody(data) {
                 }
                 .info td {
                     vertical-align: top;
-                    padding: 5px 8px; /* Reduced padding for tighter spacing */
+                    padding: 5px 8px;
                 }
                 .footer {
                     margin-top: 20px;
