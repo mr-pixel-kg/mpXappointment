@@ -1,5 +1,12 @@
 
-const appointmentSummaryTemplate = (name, date, time, duration) => `
+const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
+    const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
+    const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+    
+
+return`
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,8 +33,8 @@ const appointmentSummaryTemplate = (name, date, time, duration) => `
             <p>Sie haben einen termin vereinbart bei der Mr. Pixel KG, hier sind nochmal alle infos:</p>
             
             <div class="highlight">
-                <p><strong>Datum:</strong> ${date}</p>
-                <p><strong>Uhrzeit:</strong> ${time} Uhr</p>
+                <p><strong>Datum:</strong> ${formattedDateGerman}</p>
+                <p><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
                 <p><strong>Dauer:</strong> ${duration} min</p>
             </div>
 
@@ -39,6 +46,6 @@ const appointmentSummaryTemplate = (name, date, time, duration) => `
     </div>
 </body>
 </html>
-`;
+`};
 
 module.exports = { appointmentSummaryTemplate };
