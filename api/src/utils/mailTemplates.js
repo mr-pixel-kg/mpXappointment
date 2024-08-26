@@ -1,6 +1,6 @@
 const { google, outlook, office365, yahoo, ics } = require("calendar-link");
 
-const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
+const appointmentSummaryTemplate = (name, appointmentDate, duration, token, workerEmail) => {
     const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
     const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
@@ -21,6 +21,9 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
     const yahooLink = yahoo(event);
     const icsLink = ics(event);
 
+    // Create the cancellation URL
+    const cancelUrl = `${process.env.BASE_URL}/cancel?token=${token}&workerEmail=${workerEmail}`;
+
     return `
 <!DOCTYPE html>
 <html lang="en">
@@ -39,6 +42,9 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
         .highlight { background-color: #f0f8ff; padding: 10px; border-radius: 5px; }
         .calendar-links a { display: flex; align-items: center; margin: 5px 0; text-decoration: none; color: #333; }
         .calendar-links a i { margin-right: 10px; }
+        .button { display: inline-block; padding: 10px 20px; font-size: 16px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none; text-align: center; }
+        .button:hover { background-color: #0056b3; }
+        .button-container { text-align: center; margin: 20px 0; }
     </style>
 </head>
 <body>
@@ -55,7 +61,12 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
                 <p><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
                 <p><strong>Dauer:</strong> ${duration} min</p>
             </div>
-
+            
+            <!-- Centered Button Container -->
+            <div class="button-container">
+                <a href="${cancelUrl}" class="button">Termin stornieren</a>
+            </div>
+            
             <div class="calendar-links">
                 <p><strong>Kalender hinzufügen:</strong></p>
                 <a href="${googleLink}" target="_blank"><i class="fab fa-google"></i> Google Kalender</a>
@@ -73,6 +84,7 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
     </div>
 </body>
 </html>
+
     `;
 };
 
