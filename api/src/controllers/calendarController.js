@@ -44,14 +44,14 @@ exports.addAppointment = async (req, res) => {
 
 
 exports.cancelAppointment = async (req, res) => {
-    const { token } = req.query;
+    const { token, worker_email } = req.query;
 
     if (!token) {
         return res.status(400).json({ message: 'Cancellation token is required' });
     }
 
     try {
-        const result = await calendarService.cancelAppointment(token);
+        const result = await calendarService.cancelAppointment(token, worker_email);
         if (result) {
             return res.status(200).json({ message: 'Appointment canceled successfully' });
         } else {
