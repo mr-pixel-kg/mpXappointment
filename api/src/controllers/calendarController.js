@@ -40,3 +40,25 @@ exports.addAppointment = async (req, res) => {
         return res.status(500).json({ message: 'Failed to add appointment' });
     }
 };
+
+
+
+exports.cancelAppointment = async (req, res) => {
+    const { token } = req.query;
+
+    if (!token) {
+        return res.status(400).json({ message: 'Cancellation token is required' });
+    }
+
+    try {
+        const result = await calendarService.cancelAppointment(token);
+        if (result) {
+            return res.status(200).json({ message: 'Appointment canceled successfully' });
+        } else {
+            return res.status(404).json({ message: 'Appointment not found' });
+        }
+    } catch (error) {
+        console.error('Error canceling appointment:', error);
+        return res.status(500).json({ message: 'Failed to cancel appointment' });
+    }
+};
