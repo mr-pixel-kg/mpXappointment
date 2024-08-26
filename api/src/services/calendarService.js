@@ -1,12 +1,16 @@
 const ews = require('ews-javascript-api');
 const configService = require('../database/configService');
 const bodyGenerator = require('../utils/bodyGenerator');
+const crypto = require('crypto');
 
 const generateToken = () => {
     const { v4: uuidv4 } = require('uuid');
-    return uuidv4();
-};
+    const token = uuidv4();
 
+    const hash = crypto.createHash('sha256').update(token).digest('hex');
+
+    return { token, hash };
+};
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
 service.Url = new ews.Uri(process.env.URL);
@@ -95,13 +99,13 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
         throw new Error('Appointment conflicts with an existing one');
     }
 
-    const token = generateToken();
+    const { token, hash } = generateToken();
 
     const appointmentBody = bodyGenerator.generateAppointmentBody({
         Name: `${identityInfo.firstName} ${identityInfo.lastName}`,
         Email: identityInfo.email,
         Informationen: `${identityInfo.additionalInfo}`,
-        // Token: token,
+        Token: hash,
     });
 
     const appointment = new ews.Appointment(service);
@@ -114,9 +118,7 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     appointment.End = endDate;
     appointment.Location = `Mr. Pixel KG`;
     await appointment.Save(folderId);
-    return { success: true, message: 'Appointment created successfully' };
-
-
+    return { success: true, message: 'Appointment created successfully', token };
 };
 
 exports.cancelAppointment = async (token, worker_email) => {
@@ -157,12 +159,14 @@ exports.cancelAppointment = async (token, worker_email) => {
                 ));
 
                 const bodyText = appointment.Body ? appointment.Body.Text : '';
-                const tokenRegex = /Token:\s*([\w-]+)/;
-                const match = bodyText.match(tokenRegex);
-                const storedToken = match ? match[1] : null;
+                const tokenHashRegex = /Token:\s*([\da-fA-F]{64})/;
+                const match = bodyText.match(tokenHashRegex);
+                const storedHash = match ? match[1] : null;
 
+                // Hash the provided token and compare it with the stored hash
+                const hash = crypto.createHash('sha256').update(token).digest('hex');
 
-                if (storedToken === token) {
+                if (storedHash === hash) {
                     await appointment.Delete(ews.DeleteMode.HardDelete);
                     deletedAppointmentId = appointment.Id.UniqueId;
                     found = true;
@@ -185,7 +189,6 @@ exports.cancelAppointment = async (token, worker_email) => {
             console.error('Appointment still exists after deletion');
             throw new Error('Appointment still exists after deletion');
         }
-
 
         return { success: true, message: 'Appointment canceled successfully' };
 

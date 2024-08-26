@@ -1,6 +1,6 @@
 const { google, outlook, office365, yahoo, ics } = require("calendar-link");
 
-const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
+const appointmentSummaryTemplate = (name, appointmentDate, duration, token) => {
     const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
     const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
@@ -54,6 +54,7 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration) => {
                 <p><strong>Datum:</strong> ${formattedDateGerman}</p>
                 <p><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
                 <p><strong>Dauer:</strong> ${duration} min</p>
+                <p><strong>Token:</strong> ${token}</p>
             </div>
 
             <div class="calendar-links">

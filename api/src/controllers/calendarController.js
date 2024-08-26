@@ -25,13 +25,13 @@ exports.addAppointment = async (req, res) => {
     }
 
     try {
-        await calendarService.addAppointment(date, duration, worker_email, identityInfo);
+        const { token } = await calendarService.addAppointment(date, duration, worker_email, identityInfo);
 
         const appointmentDate = new Date(date);
 
         await brevoService.sendEmail(
             identityInfo.email,
-            mailTemplates.appointmentSummaryTemplate(`${identityInfo.firstName} ${identityInfo.lastName}`, appointmentDate, duration),
+            mailTemplates.appointmentSummaryTemplate(`${identityInfo.firstName} ${identityInfo.lastName}`, appointmentDate, duration, token),
             "Termin Vereinbart"
         );
         return res.status(201).json({ message: 'Appointment added successfully' });
