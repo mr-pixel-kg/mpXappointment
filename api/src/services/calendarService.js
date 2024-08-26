@@ -1,6 +1,6 @@
 const ews = require('ews-javascript-api');
 const configService = require('../database/configService');
-const generateEmailBody = require('../utils/appointmentBodyGenerator');
+const bodyGenerator = require('../utils/bodyGenerator');
 
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
@@ -95,7 +95,7 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
         throw new Error('Appointment conflicts with an existing one');
     }
 
-    const appointmentBody = generateEmailBody({
+    const appointmentBody = bodyGenerator.generateAppointmentBody({
         Name: `${identityInfo.firstName} ${identityInfo.lastName}`,
         Email: identityInfo.email,
         Informationen: `${identityInfo.additionalInfo}`,

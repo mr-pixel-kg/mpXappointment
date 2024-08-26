@@ -1,11 +1,7 @@
 const escapeHtml = require('escape-html');
 
-/**
- *
- * @param {Object} data
- * @returns {string}
- */
-function generateEmailBody(data) {
+
+exports.generateAppointmentBody = (data) => {
     let infoSections = '';
 
     for (const [key, value] of Object.entries(data)) {
@@ -15,6 +11,7 @@ function generateEmailBody(data) {
                 <td style="padding: 5px 8px; border-bottom: 1px solid #ddd;">${escapeHtml(value)}</td>
             </tr>`;
     }
+
 
     const htmlBody = `
         <html>
@@ -91,4 +88,3 @@ function generateEmailBody(data) {
     return escapeHtml(htmlBody);
 }
 
-module.exports = generateEmailBody;
