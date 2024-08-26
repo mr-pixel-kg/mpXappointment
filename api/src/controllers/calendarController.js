@@ -25,7 +25,7 @@ exports.addAppointment = async (req, res) => {
     }
 
     try {
-        // await calendarService.addAppointment(date, duration, worker_email, identityInfo);
+        await calendarService.addAppointment(date, duration, worker_email, identityInfo);
 
         const appointmentDate = new Date(date);
 
