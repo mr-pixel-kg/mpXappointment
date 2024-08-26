@@ -31,7 +31,7 @@ exports.addAppointment = async (req, res) => {
 
         await brevoService.sendEmail(
             identityInfo.email,
-            mailTemplates.appointmentSummaryTemplate(`${identityInfo.firstName} ${identityInfo.lastName}`, appointmentDate, duration, token),
+            mailTemplates.appointmentSummaryTemplate(`${identityInfo.firstName} ${identityInfo.lastName}`, appointmentDate, duration, token, worker_email),
             "Termin Vereinbart"
         );
         return res.status(201).json({ message: 'Appointment added successfully' });

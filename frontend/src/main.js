@@ -11,6 +11,8 @@ import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 import workerService from "@/services/workerService";
 import { createRouter, createWebHistory } from "vue-router";
 import configService from "@/services/configService";
+import CancelRequestView from '@/Views/CancelRequestView.vue';
+
 
 const router = createRouter({
     history: createWebHistory(),
@@ -52,6 +54,14 @@ const router = createRouter({
                 }
             }
         },
+        {
+            path: '/cancel',
+            component: CancelRequestView,
+            props: route => ({
+                token: route.query.token,
+                workerEmail: route.query.workerEmail
+            })
+        }
     ]
 });
 
