@@ -47,11 +47,21 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
         throw new Error('Date, duration, and worker_email are required');
     }
 
+
+
     const mailbox = new ews.Mailbox(worker_email);
     const folderId = new ews.FolderId(ews.WellKnownFolderName.Calendar, mailbox);
 
+    const futureLimit = await configService.getConfig('futureLimit');
+    const limitDate = new Date();
+    limitDate.setDate(limitDate.getDate() + parseInt(futureLimit, 10));
+
     const startDate = new ews.DateTime(new Date(date));
     const endDate = new ews.DateTime(new Date(date).getTime() + duration * 60000);
+
+    if (startDate > limitDate) {
+        throw new Error(`Appointments cannot be booked beyond ${futureLimit} days from today.`);
+    }
 
     const workday = await configService.getConfig('workday');
     const lunchBreak = await configService.getConfig('lunchBreak');
@@ -128,11 +138,15 @@ exports.cancelAppointment = async (token, worker_email) => {
     }
 
     try {
+        const futureLimit = await configService.getConfig('futureLimit');
+        const limitDate = new Date();
+        limitDate.setDate(limitDate.getDate() + parseInt(futureLimit, 10));
+
         const mailbox = new ews.Mailbox(worker_email);
         const folderId = new ews.FolderId(ews.WellKnownFolderName.Calendar, mailbox);
 
         const startDate = new ews.DateTime(new Date());
-        const endDate = new ews.DateTime(new Date().setDate(new Date().getDate() + 30));
+        const endDate = new ews.DateTime(limitDate);
         const calendarView = new ews.CalendarView(startDate, endDate);
         calendarView.PropertySet = new ews.PropertySet(
             ews.BasePropertySet.IdOnly,
