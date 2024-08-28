@@ -1,10 +1,8 @@
 const { google, outlook, office365, yahoo, ics } = require("calendar-link");
-const workerService = require("../database/workerService");
+
 const appointmentSummaryTemplate = (name, appointmentDate, duration, token, worker) => {
     const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
     const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-
-
 
     const startDate = appointmentDate.toISOString();
     const endDate = new Date(appointmentDate.getTime() + duration * 60000).toISOString();
@@ -23,9 +21,12 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     const yahooLink = yahoo(event);
     const icsLink = ics(event);
 
-    // Create the cancellation URL
     const cancelUrl = `${process.env.BASE_URL}/cancel?token=${token}&workerEmail=${worker.email}`;
-    const pfpUrl = `${process.env.API_URL}/fetch/pfp/${worker.id}`;
+
+    const workerPfpHtml = `
+        <img style="z-index: 1;" class="pfp" src="${process.env.API_URL}/fetch/pfp/${worker.id}" alt="${worker.username}">
+    `;
+
     return `
 <!DOCTYPE html>
 <html lang="en">
@@ -35,34 +36,35 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     <title>Appointment Summary</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-    
         body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f0f0f0; }
         .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; background: #fff; border-radius: 0.5em; }
-        .header { text-align: center; padding-bottom: 10px; }
+        .header { text-align: center; padding-bottom: 10px; padding-top: 10px; }
         .content { margin: 20px 0; }
         .content p { margin: 10px 0; }
         .footer { text-align: center; font-size: 0.8em; color: #888; margin-top: 20px; }
-        .highlight { background-color: #f0f8ff; padding: 10px; border-radius: 5px; }
+        .highlight { background-color: #f0f8ff; padding: 10px; border-radius: 5px; padding-left: 20px; }
         .calendar-links a { display: flex; align-items: center; margin: 5px 0; text-decoration: none; color: #333; }
         .calendar-links a i { margin-right: 10px; }
         .button { display: inline-block; padding: 10px 20px; font-size: 16px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none; text-align: center; }
         .button:hover { background-color: #0056b3; }
         .button-container { text-align: center; margin: 20px 0; }
-        .pfp { width: 100px; border-radius: 10px; margin-top: 10px }
+        .pfp { max-width: 90px; min-width: 60px; width: 100%; border-radius: 10px; margin-top: auto; margin-bottom: auto; margin-right: -17px; margin-left: -17px; position: relative; }
+        .logo { max-width: 150px; width: 100%; min-width: 80px; height: 100%; border-radius: 10px; z-index: 10; }
+        .images-header { display: flex; justify-content: center; margin-left: 10px; margin-right: 10px;}
     </style>
 </head>
 <body>
     <div class="container">
-
         <div class="header">
-            <h1>Termin Mit</h1>
-            <img class="pfp" src="${pfpUrl}" alt="${worker.username}">
-            <div>${worker.username}</div>
+            <div class="images-header">
+                ${workerPfpHtml}
+                <img class="logo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROksggm87g7dLUI7k-PX4Pcytw6jPXxSxWbw&s" alt="Logo">
+            </div>
         </div>
 
         <div class="content">
-            <p>Hallo ${name},</p>
-            <p>Sie haben einen Termin vereinbart bei der Mr. Pixel KG mit ${worker.username}, hier sind nochmal alle Infos:</p>
+            <p>👋 Hallo <strong>${name}</strong>,</p>
+            <p>Sie haben einen Termin vereinbart bei der <strong>Mr. Pixel KG</strong> mit <strong>${worker.username}</strong>, hier sind nochmal alle Infos:</p>
             
             <div class="highlight">
                 <p><strong>Datum:</strong> ${formattedDateGerman}</p>
@@ -91,7 +93,6 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     </div>
 </body>
 </html>
-
     `;
 };
 
