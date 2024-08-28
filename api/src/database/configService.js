@@ -65,6 +65,9 @@ exports.setConfigs = async (configs) => {
             if (typeof value === "boolean") {
                 value = value.toString();
             }
+            if (Array.isArray(value)) {
+                value = JSON.stringify(value);
+            }
 
             if (row.count > 0) {
                 const updateSql = `UPDATE config SET value = ? WHERE key = ?`;
