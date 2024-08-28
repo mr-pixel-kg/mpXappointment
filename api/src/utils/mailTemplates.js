@@ -36,7 +36,7 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     <title>Appointment Summary</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f0f0f0; }
+        body { font-family: Arial, sans-serif; font-size: large; margin: 0; padding: 20px; background-color: #f0f0f0; }
         .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; background: #fff; border-radius: 0.5em; }
         .header { text-align: center; padding-bottom: 10px; padding-top: 10px; }
         .content { margin: 20px 0; }
@@ -109,7 +109,7 @@ const appointmentCancellationTemplate = (name, worker, cancelDate) => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appointment Cancellation</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f0f0f0; }
+        body { font-family: Arial, sans-serif; font-size: large; margin: 0; padding: 20px; background-color: #f0f0f0; }
         .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; background: #fff; border-radius: 0.5em; }
         .header { text-align: center; padding-bottom: 10px; padding-top: 10px; }
         .content { margin: 20px 0; }
