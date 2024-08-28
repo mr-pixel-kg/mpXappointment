@@ -72,7 +72,7 @@ export default {
       selectedTimes: [],
       times: [],
       selectedDuration: null,
-      durations: [15, 30, 45, 60],
+      durations: [],
       dateFormat: 'dd/MM/yyyy',
       disabledDays: [],
       disabledDatesArray: [],
@@ -113,6 +113,7 @@ export default {
   async mounted() {
     try {
       this.config = await configService.getConfigs();
+      this.durations = this.config.durations;
       this.disabledDays = await this.getDisabledDays();
       this.appointments = await dateTimeService.fetchAppointments(this.currentWorker.email);
       await this.loadTimes();

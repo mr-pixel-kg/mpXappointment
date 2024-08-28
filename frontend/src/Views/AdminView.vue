@@ -42,6 +42,7 @@ export default {
 }
 
 .container{
+  min-width: min-content;
   width: 60%;
 }
 </style>
