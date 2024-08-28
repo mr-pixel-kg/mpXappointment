@@ -85,12 +85,17 @@ export default {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
+        const futureMinDate = new Date(today);
+        if (this.config && this.config.futureMin) {
+          futureMinDate.setDate(today.getDate() + parseInt(this.config.futureMin, 10))
+        }
+
         const futureLimitDate = new Date(today);
         if (this.config && this.config.futureLimit) {
           futureLimitDate.setDate(today.getDate() + parseInt(this.config.futureLimit, 10));
         }
 
-        if (date < today) return true;
+        if (date < futureMinDate) return true;
         if (date > futureLimitDate) return true;
         if (this.disabledDays.includes(date.getDay())) return true;
         return this.disabledDatesArray.some(d => d.getTime() === date.getTime());
