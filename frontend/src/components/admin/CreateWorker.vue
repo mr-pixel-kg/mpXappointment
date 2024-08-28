@@ -174,8 +174,7 @@ export default {
 
 
 .worker-form {
-  min-width: 350px;
-  max-width: 400px;
+  min-width: 330px;
   padding: 20px;
   border: 1px solid #ccc;
   border-radius: 8px;

@@ -1,50 +1,70 @@
 <template>
+  <div class="admin-container">
+    <nav class="navbar">
+      <div class="navbar-container">
+        <router-link to="/admin/general">General Settings</router-link>
+        <router-link to="/admin/workers">Workers</router-link>
+      </div>
+    </nav>
+
+
   <div class="container">
-    <div class="workersSettingsContainer">
-      <CreateWorker/>
-      <ListWorkers/>
-    </div>
-    <TimeSettings/>
+    <router-view/>
   </div>
-
-
+  </div>
 </template>
 
+
 <script>
-import CreateWorker from "@/components/admin/CreateWorker.vue";
-import ListWorkers from "@/components/admin/ListWorkers.vue"
-import TimeSettings from "@/components/admin/TimeSettings.vue"
+
 
 export default {
   name: 'AdminView',
-
-  components: {
-    CreateWorker,
-    ListWorkers,
-    TimeSettings
-  },
 
 
 }
 </script>
 
 <style scoped>
-
-.workersSettingsContainer{
-  margin-top: 20px;
-  gap: 10px;
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  height: 600px;
-
-}
-
-.container{
+.container {
   min-width: min-content;
-  width: 60%;
+  width: 100%;
 }
+
+
+.navbar {
+  padding: 10px;
+  width: 100%;
+}
+
+.navbar-container {
+  display: flex;
+  justify-content: center;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: #007bff;
+  padding: 10px;
+
+}
+
+
+.admin-container {
+  display: block;
+  width: 100%;
+}
+
+.tabs button {
+  padding: 10px 20px;
+  cursor: pointer;
+  background-color: #dfdfdf;
+  border: none;
+  outline: none;
+  transition: background-color 0.3s ease;
+}
+
+
 </style>
 
 

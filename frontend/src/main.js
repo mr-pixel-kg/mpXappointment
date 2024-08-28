@@ -14,6 +14,7 @@ import configService from "@/services/configService";
 import CancelRequestView from '@/Views/CancelRequestView.vue';
 
 
+
 const router = createRouter({
     history: createWebHistory(),
     routes: [
@@ -22,12 +23,16 @@ const router = createRouter({
             component: RequestAppointmentView,
             beforeEnter: async (to, from, next) => {
                 const worker = to.params.worker;
-                const data = await workerService.fetchWorkers();
-                const workers = data.workers.map(worker => worker.link);
-
-                if (workers.includes(worker)) {
-                    next();
-                } else {
+                try {
+                    const data = await workerService.fetchWorkers();
+                    const workers = data.workers.map(worker => worker.link);
+                    if (workers.includes(worker)) {
+                        next();
+                    } else {
+                        next('/');
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch workers:', error);
                     next('/');
                 }
             }
@@ -42,7 +47,6 @@ const router = createRouter({
             beforeEnter: async (to, from, next) => {
                 try {
                     const config = await configService.getConfigs();
-
                     if (config.setup_mode === true) {
                         next();
                     } else {
@@ -52,7 +56,21 @@ const router = createRouter({
                     console.error('Failed to get config:', error);
                     next('/');
                 }
-            }
+            },
+            children: [
+                {
+                    path: '',
+                    redirect: '/admin/general',
+                },
+                {
+                    path: 'workers',
+                    component: () => import('@/components/admin/views/WorkersView.vue')
+                },
+                {
+                    path: 'general',
+                    component: () => import('@/components/admin/views/GeneralSettingsView.vue')
+                }
+            ]
         },
         {
             path: '/cancel',
@@ -64,6 +82,7 @@ const router = createRouter({
         }
     ]
 });
+
 
 const app = createApp(App);
 
