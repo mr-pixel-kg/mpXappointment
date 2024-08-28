@@ -103,3 +103,17 @@ exports.getByLink = async (link) => {
         return row;
     });
 };
+
+
+
+// Get worker by email
+exports.getByEmail = async (email) => {
+    return handleDbOperation(async (db) => {
+        const selectByLinkSql = `SELECT id, link, username, email, role FROM workers WHERE email = ?`;
+        const row = await getAsync(db, selectByLinkSql, [email]);
+        if (!row) {
+            throw new Error('No worker found with the given link');
+        }
+        return row;
+    });
+};

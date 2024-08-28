@@ -34,6 +34,9 @@ exports.getWorkerPfp = async (req, res) => {
     }
 };
 
+
+
+
 // Get worker by link
 exports.getWorkerByLink = async (req, res) => {
     const { link } = req.params;

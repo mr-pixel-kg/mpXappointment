@@ -1,6 +1,7 @@
 const calendarService = require('../services/calendarService');
 const brevoService = require("../services/brevoService");
 const mailTemplates = require("../utils/mailTemplates");
+const workerService = require("../database/workerService");
 
 exports.getAppointments = async (req, res) => {
     const { email } = req.query;
@@ -28,10 +29,10 @@ exports.addAppointment = async (req, res) => {
         const { token } = await calendarService.addAppointment(date, duration, worker_email, identityInfo);
 
         const appointmentDate = new Date(date);
-
+        const worker = await workerService.getByEmail(worker_email)
         await brevoService.sendEmail(
             identityInfo.email,
-            mailTemplates.appointmentSummaryTemplate(`${identityInfo.firstName} ${identityInfo.lastName}`, appointmentDate, duration, token, worker_email),
+            mailTemplates.appointmentSummaryTemplate(`${identityInfo.firstName} ${identityInfo.lastName}`, appointmentDate, duration, token, worker),
             "Termin Vereinbart"
         );
         return res.status(201).json({ message: 'Appointment added successfully' });
