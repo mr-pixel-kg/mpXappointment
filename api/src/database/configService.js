@@ -1,6 +1,7 @@
 const { openDb, runAsync, getAsync, allAsync } = require('./db');
 const TableSql = require('../utils/TablesSql');
 const { defaultConfigs } = require('../utils/defaultConfigs');
+const {stringify} = require("uuid");
 
 exports.createConfigTable = async () => {
     const db = await openDb();
@@ -57,6 +58,13 @@ exports.setConfigs = async (configs) => {
         try {
             const checkKeySql = `SELECT COUNT(*) AS count FROM config WHERE key = ?`;
             const row = await getAsync(db, checkKeySql, [key]);
+
+            if (key === "setup_mode") {
+                return;
+            }
+            if (typeof value === "boolean") {
+                value = value.toString();
+            }
 
             if (row.count > 0) {
                 const updateSql = `UPDATE config SET value = ? WHERE key = ?`;

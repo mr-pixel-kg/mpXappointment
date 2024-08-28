@@ -43,7 +43,7 @@ const router = createRouter({
                 try {
                     const config = await configService.getConfigs();
 
-                    if (config.setup_mode === 'true') {
+                    if (config.setup_mode === true) {
                         next();
                     } else {
                         next('/');

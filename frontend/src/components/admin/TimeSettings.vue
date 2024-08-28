@@ -2,6 +2,10 @@
   <div class="settings-page">
     <h1>Settings</h1>
     <form @submit.prevent="saveSettings">
+      <div class="input-group">
+
+      <div class="field">
+
       <div class="form-group">
         <label for="timeSpan">Time Span (minutes)</label>
         <input
@@ -23,7 +27,17 @@
             placeholder="Enter workday hours (e.g., 8:00-17:30)"
         />
       </div>
-
+        <div class="form-group">
+          <label for="futureLimit">Minimum Time before booking (days)</label>
+          <input
+              id="futureMin"
+              v-model.number="config.futureMin"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="Enter minimum time before booking (days)"
+          />
+        </div>
       <div class="form-group">
         <label for="weekendDisable">Disable Weekend</label>
         <input
@@ -32,6 +46,10 @@
             type="checkbox"
         />
       </div>
+
+      </div>
+      <div class="field">
+
 
       <div class="form-group">
         <label for="lunchBreak">Lunch Break Hours</label>
@@ -42,6 +60,7 @@
             placeholder="Enter lunch break hours (e.g., 12:00-14:00)"
         />
       </div>
+
 
       <div class="form-group">
         <label for="futureLimit">Future Limit (days)</label>
@@ -54,6 +73,9 @@
             placeholder="Enter future limit in days"
         />
       </div>
+      </div>
+      </div>
+
 
       <button type="submit">Save</button>
     </form>
@@ -72,6 +94,7 @@ export default {
         weekendDisable: false,
         lunchBreak: '',
         futureLimit: null,
+        futureMin: null,
       }
     };
   },
@@ -105,11 +128,27 @@ export default {
 </script>
 
 <style scoped>
+
+.field{
+  width: 100%;
+
+}
+
+.input-group{
+  display: flex;
+  gap: 10px;
+}
+
+
 .form-group {
+  width: 100%;
   margin-bottom: 15px;
 }
 
+
+
 label {
+
   display: block;
   margin-bottom: 5px;
 }

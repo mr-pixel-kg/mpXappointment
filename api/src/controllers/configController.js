@@ -2,8 +2,8 @@ const configService = require('../database/configService');
 
 // Helper function to convert value to boolean if it's 0 or 1
 const convertToBoolean = (value) => {
-    if (value === "1") return true;
-    if (value === "0") return false;
+    if (value === "true") return true;
+    if (value === "false") return false;
     return value;
 };
 
@@ -33,7 +33,7 @@ exports.listConfigs = async (req, res) => {
 
 
         if (process.env.SETUP_MODE) {
-            convertedConfigs.push({ key: 'setup_mode', value: process.env.SETUP_MODE });
+            convertedConfigs.push({ key: 'setup_mode', value: convertToBoolean(process.env.SETUP_MODE) });
         }
 
         res.json(convertedConfigs);
