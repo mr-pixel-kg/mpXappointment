@@ -56,11 +56,20 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     const limitDate = new Date();
     limitDate.setDate(limitDate.getDate() + parseInt(futureLimit, 10));
 
+    const futureMin = await configService.getConfig('futureMin');
+
+    const minDate = new Date();
+    minDate.setDate(minDate.getDate() + parseInt(futureMin, 10));
+
     const startDate = new ews.DateTime(new Date(date));
     const endDate = new ews.DateTime(new Date(date).getTime() + duration * 60000);
 
     if (startDate > limitDate) {
         throw new Error(`Appointments cannot be booked beyond ${futureLimit} days from today.`);
+    }
+
+    if (startDate < minDate) {
+        throw new Error(`Appointments cannot be booked behind ${futureMin} days from today.`);
     }
 
     const workday = await configService.getConfig('workday');

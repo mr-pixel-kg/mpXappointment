@@ -62,7 +62,6 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
                 <p><strong>Dauer:</strong> ${duration} min</p>
             </div>
             
-            <!-- Centered Button Container -->
             <div class="button-container">
                 <a href="${cancelUrl}" class="button">Termin stornieren</a>
             </div>

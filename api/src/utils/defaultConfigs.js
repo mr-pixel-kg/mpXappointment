@@ -4,4 +4,5 @@ exports.defaultConfigs = [
     { key: 'weekendDisable', value: 1 },
     { key: 'lunchBreak', value: '12:00-13:00' },
     { key: 'futureLimit', value: 30 },
+    { key: 'futureMin', value: 1}
 ];
