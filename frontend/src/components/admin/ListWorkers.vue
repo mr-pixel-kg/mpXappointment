@@ -85,7 +85,6 @@ export default {
   overflow-x: auto;
   gap: 10px;
   min-width: min-content;
-
 }
 
 .username{
@@ -105,7 +104,6 @@ export default {
   height: 100px;
   gap: 20px;
   position: relative;
-
 }
 
 .trash-bin {
