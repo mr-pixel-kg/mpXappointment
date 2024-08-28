@@ -29,6 +29,9 @@
     </div>
 
     <div class="time-picker-container" :class="{ 'disabled-container': !selectedDate }">
+      <div v-if="timeLoading" class="loading-overlay">
+        <div class="loading-spinner"></div>
+      </div>
       <button v-for="(time, index) in times"
               :key="index"
               :disabled="!selectedDate || !time[1].available"
@@ -72,11 +75,12 @@ export default {
       selectedTimes: [],
       times: [],
       selectedDuration: null,
-      durations: [15, 30, 45, 60],
+      durations: [],
       dateFormat: 'dd/MM/yyyy',
       disabledDays: [],
       disabledDatesArray: [],
       appointments: [],
+      timeLoading: true
     };
   },
   computed: {
@@ -85,12 +89,17 @@ export default {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
+        const futureMinDate = new Date(today);
+        if (this.config && this.config.futureMin) {
+          futureMinDate.setDate(today.getDate() + parseInt(this.config.futureMin, 10))
+        }
+
         const futureLimitDate = new Date(today);
         if (this.config && this.config.futureLimit) {
           futureLimitDate.setDate(today.getDate() + parseInt(this.config.futureLimit, 10));
         }
 
-        if (date < today) return true;
+        if (date < futureMinDate) return true;
         if (date > futureLimitDate) return true;
         if (this.disabledDays.includes(date.getDay())) return true;
         return this.disabledDatesArray.some(d => d.getTime() === date.getTime());
@@ -108,6 +117,7 @@ export default {
   async mounted() {
     try {
       this.config = await configService.getConfigs();
+      this.durations = this.config.durations;
       this.disabledDays = await this.getDisabledDays();
       this.appointments = await dateTimeService.fetchAppointments(this.currentWorker.email);
       await this.loadTimes();
@@ -163,6 +173,7 @@ export default {
       }
 
       this.times = times;
+      this.timeLoading = false;
     },
     isTimeSlotBooked(startMinutes, endMinutes) {
       const startDate = this.getDateTimeFromMinutes(startMinutes);
@@ -316,8 +327,31 @@ export default {
 
 
 
+.loading-overlay {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999999999 !important;
+}
+
+.loading-spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  animation: spin 1s linear infinite;
+}
 
 
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
 
 .cafe-icon {
   position: absolute;
