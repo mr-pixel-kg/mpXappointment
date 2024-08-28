@@ -55,11 +55,13 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     const futureLimit = await configService.getConfig('futureLimit');
     const limitDate = new Date();
     limitDate.setDate(limitDate.getDate() + parseInt(futureLimit, 10));
+    limitDate.setHours(0, 0,0,0);
 
     const futureMin = await configService.getConfig('futureMin');
 
     const minDate = new Date();
     minDate.setDate(minDate.getDate() + parseInt(futureMin, 10));
+    minDate.setHours(0,0,0,0);
 
     const startDate = new ews.DateTime(new Date(date));
     const endDate = new ews.DateTime(new Date(date).getTime() + duration * 60000);
