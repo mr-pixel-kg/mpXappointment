@@ -9,14 +9,16 @@
       <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
       <div class="worker-info">
         <div class="username">{{ worker.username }}</div>
+        <div>{{ worker.role }}</div>
+
         <a class="worker-link" @click="navigateToWorker(worker.username)">
           {{ worker.link }}
           <span class="material-symbols-outlined">
             open_in_new
           </span>
         </a>
+
         <div>{{ worker.email }}</div>
-        <div>{{ worker.role }}</div>
       </div>
       <a href="" class="trash-bin" @click.prevent="confirmDelete(worker.id)">
         <span class="material-symbols-outlined">
@@ -79,10 +81,10 @@ export default {
 .workers-grid {
   display: flex;
   flex-direction: column;
-  width: 100%;
   overflow-y: auto;
+  overflow-x: auto;
   gap: 10px;
-  min-width: max-content;
+  min-width: min-content;
 
 }
 
@@ -102,8 +104,8 @@ export default {
   padding: 16px;
   height: 100px;
   gap: 20px;
-  width: auto;
   position: relative;
+
 }
 
 .trash-bin {
@@ -147,6 +149,7 @@ export default {
   gap: 5px;
   color: rgba(44, 62, 80, 0.83);
 }
+
 
 
 </style>
