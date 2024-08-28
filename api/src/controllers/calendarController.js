@@ -2,6 +2,7 @@ const calendarService = require('../services/calendarService');
 const brevoService = require("../services/brevoService");
 const mailTemplates = require("../utils/mailTemplates");
 const workerService = require("../database/workerService");
+const {getWorkerByLink} = require("./workersController");
 
 exports.getAppointments = async (req, res) => {
     const { email } = req.query;
@@ -54,6 +55,11 @@ exports.cancelAppointment = async (req, res) => {
     try {
         const result = await calendarService.cancelAppointment(token, worker_email);
         if (result) {
+            await brevoService.sendEmail(
+                result.identity_mail,
+                mailTemplates.appointmentCancellationTemplate(result.identity_name, await workerService.getByEmail(worker_email), new Date()),
+                "Termin Stornieren"
+            );
             return res.status(200).json({ message: 'Appointment canceled successfully' });
         } else {
             return res.status(404).json({ message: 'Appointment not found' });

@@ -96,4 +96,56 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     `;
 };
 
-module.exports = { appointmentSummaryTemplate };
+
+const appointmentCancellationTemplate = (name, worker, cancelDate) => {
+    const formattedDateGerman = cancelDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
+    const formattedTimeGerman = cancelDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Cancellation</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f0f0f0; }
+        .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; background: #fff; border-radius: 0.5em; }
+        .header { text-align: center; padding-bottom: 10px; padding-top: 10px; }
+        .content { margin: 20px 0; }
+        .content p { margin: 10px 0; }
+        .footer { text-align: center; font-size: 0.8em; color: #888; margin-top: 20px; }
+        .highlight { background-color: #f0f8ff; padding: 10px; border-radius: 5px; padding-left: 20px; }
+        .button { display: inline-block; padding: 10px 20px; font-size: 16px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none; text-align: center; }
+        .button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROksggm87g7dLUI7k-PX4Pcytw6jPXxSxWbw&s" alt="Logo" style="max-width: 150px; width: 100%; min-width: 80px; height: auto; border-radius: 10px;">
+        </div>
+
+        <div class="content">
+            <p>👋 Hallo <strong>${name}</strong>,</p>
+            <p>Ihr Termin bei der <strong>Mr. Pixel KG</strong> mit <strong>${worker.username}</strong> wurde erfolgreich storniert. Hier sind die Details:</p>
+            
+            <div class="highlight">
+                <p><strong>Stornierungsdatum:</strong> ${formattedDateGerman}</p>
+                <p><strong>Stornierungsuhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
+            </div>
+            
+            <p>Falls Sie Fragen haben oder einen neuen Termin vereinbaren möchten, kontaktieren Sie uns bitte unter: info@mr-pixel.de.</p>
+        </div>
+        <div class="footer">
+            <p>&copy; ${new Date().getFullYear()} mpXappointment. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+    `;
+};
+
+module.exports = { appointmentSummaryTemplate, appointmentCancellationTemplate };
+
+

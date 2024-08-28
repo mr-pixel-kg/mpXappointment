@@ -174,6 +174,8 @@ exports.cancelAppointment = async (token, worker_email) => {
         }
 
         let found = false;
+        let identity_mail = null;
+        let identity_name = null;
         let deletedAppointmentId = null;
 
         for (const appointmentItem of findResults.Items) {
@@ -188,10 +190,20 @@ exports.cancelAppointment = async (token, worker_email) => {
                 const match = bodyText.match(tokenHashRegex);
                 const storedHash = match ? match[1] : null;
 
-                // Hash the provided token and compare it with the stored hash
                 const hash = crypto.createHash('sha256').update(token).digest('hex');
 
                 if (storedHash === hash) {
+                    const emailRegex = /Email:\s*(.+)/;
+                    const nameRegex = /Name:\s*(.+)/;
+
+                    const emailMatch = bodyText.match(emailRegex);
+                    const nameMatch = bodyText.match(nameRegex);
+
+                    if (emailMatch && nameMatch) {
+                        identity_mail = emailMatch[1].trim();
+                        identity_name = nameMatch[1].trim();
+                    }
+
                     await appointment.Delete(ews.DeleteMode.HardDelete);
                     deletedAppointmentId = appointment.Id.UniqueId;
                     found = true;
@@ -215,7 +227,7 @@ exports.cancelAppointment = async (token, worker_email) => {
             throw new Error('Appointment still exists after deletion');
         }
 
-        return { success: true, message: 'Appointment canceled successfully' };
+        return { success: true, message: 'Appointment canceled successfully', identity_mail, identity_name };
 
     } catch (error) {
         console.error('Error canceling appointment:', error.message);
