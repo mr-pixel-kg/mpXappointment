@@ -1,9 +1,16 @@
 const configService = require('../database/configService');
 
-// Helper function to convert value to boolean if it's 0 or 1
-const convertToBoolean = (value) => {
+const convertValue = (value) => {
     if (value === "true") return true;
     if (value === "false") return false;
+    if (Number.isInteger(Number(value))) return parseInt(value);
+    if (value.startsWith('[') && value.endsWith(']')) {
+        try {
+            return JSON.parse(value);
+        } catch (err) {
+            return value;
+        }
+    }
     return value;
 };
 
@@ -16,7 +23,7 @@ exports.getConfig = async (req, res) => {
 
     try {
         const value = await configService.getConfig(key);
-        const convertedValue = convertToBoolean(value);
+        const convertedValue = convertValue(value);
         res.json({ key, value: convertedValue });
     } catch (err) {
         res.status(404).json({ error: 'Configuration not found', details: err.message });
@@ -28,12 +35,13 @@ exports.listConfigs = async (req, res) => {
         const configs = await configService.listConfigs();
         const convertedConfigs = configs.map(config => ({
             key: config.key,
-            value: convertToBoolean(config.value)
+            value: convertValue(config.value)
         }));
 
 
+
         if (process.env.SETUP_MODE) {
-            convertedConfigs.push({ key: 'setup_mode', value: convertToBoolean(process.env.SETUP_MODE) });
+            convertedConfigs.push({ key: 'setup_mode', value: convertValue(process.env.SETUP_MODE) });
         }
 
         res.json(convertedConfigs);
