@@ -32,3 +32,6 @@ services:
       EMAIL: ${EMAIL}
       PASSWORD: ${PASSWORD}
       URL: ${URL}
+  # dns needed if host docker daemon doesnt give a valid one
+    dns:
+      - 1.1.1.1
