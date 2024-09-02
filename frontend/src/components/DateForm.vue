@@ -358,4 +358,36 @@ export default {
   left: 7px;
   font-size: 20px !important;
 }
+
+@media (max-width: 600px) {
+  .date-time-picker-container {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+
+
+  .date-picker-container {
+    position: relative;
+    width: 100%;
+    display: inline-block;
+    min-width: max-content;
+    height: 100%;
+    align-self: center;
+    transform: scale(90%);
+
+  }
+
+
+
+  .time-picker-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: auto;
+    gap: 10px;
+    max-width: 100%;
+  }
+}
+
 </style>

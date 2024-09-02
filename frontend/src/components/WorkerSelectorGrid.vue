@@ -65,7 +65,7 @@ export default {
 }
 
 .worker-card {
-  word-break: break-all;
+  word-break: normal;
   max-width: 250px;
   margin: 0 auto;
   border: 1px solid #e1e1e1;

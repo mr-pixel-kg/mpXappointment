@@ -72,4 +72,14 @@ export default {
   padding-right: 1px;
   height: 100%;
 }
+
+@media (max-width: 600px) {
+  .double {
+    flex-direction: column;
+  }
+
+
+}
+
+
 </style>

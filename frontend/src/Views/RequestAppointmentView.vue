@@ -1,4 +1,6 @@
 <template>
+  <meta name="viewport" content="width=device-width, initial-scale=0.95">
+
   <div class="container">
     <img class="logo" :src="worker.pfp" :alt="worker.username" />
     <div class="worker-name">{{ worker.username }}</div>
@@ -245,8 +247,11 @@ export default {
 
 .pre-form-container {
   height: 376px;
+
   margin: 20px 0 20px 0;
 }
+
+
 
 .container {
   background-color: #fff;
@@ -373,5 +378,26 @@ export default {
   color: #155724;
   margin-top: 1em;
 }
+
+@media (max-width: 600px) {
+  .container{
+    padding: 1em;
+
+
+  }
+  .container div{
+
+    height: min-content;
+
+  }
+
+
+  .container{
+    width: 100%;
+    min-width: 369px;
+    margin: 20px 0;
+  }
+}
+
 
 </style>

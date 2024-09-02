@@ -1,4 +1,5 @@
 <template>
+
   <div class="summary-section date-time-section">
     <header class="section-header">
       <h1>Terminübersicht</h1>
@@ -124,4 +125,15 @@ strong {
   font-weight: 700;
   color: #333;
 }
+
+
+@media (max-width: 600px) {
+  .summary-section{
+    padding: 10px;
+  }
+
+
+}
+
+
 </style>
