@@ -2,9 +2,10 @@
   <div class="container">
     <div class="workers-grid">
       <div
-          v-for="worker in workers"
+          v-for="(worker, index) in workers"
           :key="worker.id"
-          class="worker-card"
+          :class="'worker-card'"
+          :style="{ animationDelay: `${index * 0.1}s` }"
           @click="navigateToWorker(worker.link)"
       >
         <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
@@ -64,6 +65,17 @@ export default {
 
 }
 
+@keyframes flyIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 .worker-card {
   word-break: normal;
   max-width: 250px;
@@ -79,7 +91,12 @@ export default {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   position: relative;
+  animation: flyIn 0.8s ease-out forwards;
+  opacity: 0;
 }
+
+
+
 
 .worker-card:hover {
   transform: translateY(-5px);
