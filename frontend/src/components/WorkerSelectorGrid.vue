@@ -1,17 +1,17 @@
-
-
 <template>
-  <div class="workers-grid">
-    <div
-        v-for="worker in workers"
-        :key="worker.id"
-        class="worker-card"
-        @click="navigateToWorker(worker.link)"
-    >
-      <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
-      <div class="worker-info">
-        <h3>{{ worker.username }}</h3>
-        <p>{{ worker.role }}</p>
+  <div class="container">
+    <div class="workers-grid">
+      <div
+          v-for="worker in workers"
+          :key="worker.id"
+          class="worker-card"
+          @click="navigateToWorker(worker.link)"
+      >
+        <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
+        <div class="worker-info">
+          <h3>{{ worker.username }}</h3>
+          <p>{{ worker.role }}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -46,21 +46,31 @@ export default {
 </script>
 
 <style scoped>
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+
+  box-sizing: border-box;
+}
+
 .workers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, 200px);
+
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
   justify-content: center;
-
   align-items: center;
-  width: 100%;
+
 }
 
 .worker-card {
-  height: 320px;
+  max-width: 250px;
+  margin: 0 auto;
   border: 1px solid #e1e1e1;
   border-radius: 10px;
   overflow: hidden;
+  height: 100%;
   text-align: center;
   background-color: #fff;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -76,12 +86,14 @@ export default {
 
 .worker-pfp {
   width: 100%;
+  height: 250px;
   object-fit: cover;
   border-bottom: 1px solid #e1e1e1;
 }
 
 .worker-info {
   padding: 16px;
+
 }
 
 .worker-info h3 {
@@ -95,10 +107,7 @@ export default {
   margin: 8px 0 0;
   color: #666;
   font-size: 0.8rem;
-}
-
-.worker-info p {
   overflow-wrap: break-word;
 }
-</style>
 
+</style>
