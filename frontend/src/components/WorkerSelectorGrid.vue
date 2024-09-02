@@ -57,7 +57,7 @@ export default {
 .workers-grid {
   display: grid;
 
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 20px;
   justify-content: center;
   align-items: center;
@@ -65,11 +65,13 @@ export default {
 }
 
 .worker-card {
+  word-break: break-all;
   max-width: 250px;
   margin: 0 auto;
   border: 1px solid #e1e1e1;
   border-radius: 10px;
   overflow: hidden;
+  width: 100%;
   height: 100%;
   text-align: center;
   background-color: #fff;
@@ -86,7 +88,7 @@ export default {
 
 .worker-pfp {
   width: 100%;
-  height: 250px;
+  height: 200px;
   object-fit: cover;
   border-bottom: 1px solid #e1e1e1;
 }
@@ -98,7 +100,7 @@ export default {
 
 .worker-info h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 100%;
   color: #333;
   font-weight: 600;
 }
@@ -109,5 +111,17 @@ export default {
   font-size: 0.8rem;
   overflow-wrap: break-word;
 }
+
+
+@media (max-width: 1110px) {
+  .metrics-container {
+    gap: 1.5em;
+  }
+
+  .metric-card {
+    max-width: 100%;
+  }
+}
+
 
 </style>
