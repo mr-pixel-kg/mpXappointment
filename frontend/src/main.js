@@ -13,7 +13,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import configService from "@/services/configService";
 import CancelRequestView from '@/Views/CancelRequestView.vue';
 
-console.log(process.env);
+
 
 const router = createRouter({
     history: createWebHistory(),

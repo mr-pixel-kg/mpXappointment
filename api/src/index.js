@@ -52,7 +52,6 @@ app.use(cors({
   },
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
 }));
-
 // Route setup
 app.use('/fetch', fetchRoute);
 app.use('/edit', checkSetupModeMiddleware, editRoute);
@@ -62,6 +61,8 @@ app.use('/request', requestRoute);
 // Error handlers
 app.use(notFoundHandler);
 app.use(errorHandler);
+
+
 
 // Start the server
 const PORT = process.env.API_PORT || 3000;
