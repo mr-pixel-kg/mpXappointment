@@ -25,5 +25,7 @@ router.post('/import', upload.single('file'), databaseController.importDb)
 
 router.post('/reset', databaseController.factoryReset)
 
+router.get('/export', databaseController.exportDb)
+
 
 module.exports = router;

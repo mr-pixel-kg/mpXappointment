@@ -29,7 +29,6 @@ const dbPath = path.join(__dirname, '../../settings.db');
 
 exports.factoryReset = async (req, res) => {
     const { deleteWorkers, deleteSettings } = req.body;
-    console.log(req.body);
 
     try {
         const db = new sqlite3.Database(dbPath);
@@ -65,6 +64,45 @@ exports.factoryReset = async (req, res) => {
         await db.close();
 
 
+    } catch (error) {
+        res.status(500).json({ message: 'Internal server error', error: error.message });
+    }
+};
+
+
+
+
+const formatDate = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hour = String(now.getHours()).padStart(2, '0');
+    const minute = String(now.getMinutes()).padStart(2, '0');
+    return `${year}_${month}_${day}_${hour}-${minute}`;
+};
+
+exports.exportDb = (req, res) => {
+    try {
+        const dbPath = path.join(__dirname, '../../settings.db');
+
+        if (!fs.existsSync(dbPath)) {
+            return res.status(404).json({ error: 'Database file not found' });
+        }
+
+        fs.readFile(dbPath, (err, data) => {
+            if (err) {
+                return res.status(500).json({ error: 'Failed to read database file', details: err.message });
+            }
+
+            const date = formatDate();
+            const filename = `settings-${date}.db`;
+
+            res.setHeader('Content-Disposition', `attachment; filename=${filename}`);
+            res.setHeader('Content-Type', 'application/octet-stream');
+
+            res.status(200).send(data);
+        });
     } catch (error) {
         res.status(500).json({ message: 'Internal server error', error: error.message });
     }

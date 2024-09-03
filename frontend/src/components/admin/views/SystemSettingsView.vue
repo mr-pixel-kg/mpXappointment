@@ -89,22 +89,18 @@ export default {
 }
 
 h2, h3 {
-  margin-bottom: 20px;
   text-align: center;
+  margin-bottom: 20px;
+  justify-self: center;
 }
 
 .file-input-container {
+  text-align: center;
   margin-bottom: 15px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
-}
-
-form {
-  justify-items: center;
-  justify-content: center;
-  text-align: center;
 }
 
 input[type="file"] {
