@@ -1,7 +1,7 @@
 <template>
   <meta name="viewport" content="width=device-width, initial-scale=0.95">
 
-  <div class="container">
+  <div class="container slide-in-bottom">
     <img class="logo" :src="worker.pfp" :alt="worker.username" />
     <div class="worker-name">{{ worker.username }}</div>
     <div class="worker-role">{{ worker.role }}</div>
@@ -287,6 +287,33 @@ export default {
   height: 60px;
   animation: spin 1s linear infinite;
 }
+
+@keyframes smoothFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes smoothSlideInBottom {
+  from {
+    transform: translateY(25px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.slide-in-bottom {
+  animation: smoothSlideInBottom 0.6s ease-out;
+}
+
 
 @keyframes spin {
   0% { transform: rotate(0deg); }
