@@ -43,11 +43,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mpXappointment-backend.entrypoints=websecure"
-      - "traefik.http.routers.mpXappointment-backend.rule=Host(`mpxappointment.zion.mr-pixel.de`)"
+      - "traefik.http.routers.mpXappointment-backend.rule=Host(`mpxappointmentback.zion.mr-pixel.de`)"
       - "traefik.http.routers.mpXappointment-backend.tls=true"
       - "traefik.http.routers.mpXappointment-backend.tls.certresolver=production"
 
-networks:
-  default:
-    name: mpxappointment
-    external: true
