@@ -27,7 +27,7 @@ services:
       context: ./api
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - ${API_PORT}:${API_PORT}
     environment:
       BASE_URL: ${BASE_URL}
       API_URL: ${API_URL}
