@@ -42,7 +42,16 @@ if (process.env.LOG_LEVEL === 'normal' || process.env.LOG_LEVEL === 'debug') {
 }
 
 const allowedOrigins = [process.env.BASE_URL];
-app.use(cors())
+app.use(cors({
+  origin: (origin, callback) => {
+    if (allowedOrigins.includes(origin) || !origin) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+}));
 // Route setup
 app.use('/fetch', fetchRoute);
 app.use('/edit', checkSetupModeMiddleware, editRoute);
@@ -52,6 +61,8 @@ app.use('/request', requestRoute);
 // Error handlers
 app.use(notFoundHandler);
 app.use(errorHandler);
+
+
 
 // Start the server
 const PORT = process.env.API_PORT || 3000;
