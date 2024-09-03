@@ -27,26 +27,29 @@
           :disabled="!selectedDuration"
       />
     </div>
+<div style="display: block; width: 100%; position: relative;">
+  <div v-if="timeLoading" class="loading-overlay">
+    <div class="loading-spinner"></div>
+  </div>
+  <div class="time-picker-container" :class="{ 'disabled-container': !selectedDate }">
 
-    <div class="time-picker-container" :class="{ 'disabled-container': !selectedDate }">
-      <div v-if="timeLoading" class="loading-overlay">
-        <div class="loading-spinner"></div>
-      </div>
-      <button v-for="(time, index) in times"
-              :key="index"
-              :disabled="!selectedDate || !time[1].available"
-              type="button"
-              @click="toggleTimeSelection(time)"
-              :class="{
+    <button v-for="(time, index) in times"
+            :key="index"
+            :disabled="!selectedDate || !time[1].available"
+            type="button"
+            @click="toggleTimeSelection(time)"
+            :class="{
                 'time-picker-button': selectedDate && time[1].available,
                 'time-picker-button-fully-disabled': !selectedDate || !time[1].available,
                 'selected': selectedTimes.includes(time)
               }"
-      >
-        <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">local_cafe</span>
-        {{ time[0] }}
-      </button>
-    </div>
+    >
+      <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">local_cafe</span>
+      {{ time[0] }}
+    </button>
+  </div>
+</div>
+
   </div>
 </template>
 
@@ -328,7 +331,8 @@ export default {
 
 
 .loading-overlay {
-  position: relative;
+  position: absolute;
+
   width: 100%;
   height: 100%;
   background: rgba(255, 255, 255, 0.8);
@@ -365,6 +369,7 @@ export default {
     flex-direction: column;
     height: auto;
   }
+
 
 
 
