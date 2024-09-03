@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
       context: ./frontend
       args:
-        - VUE_APP_API_URL=https://mpxappointmentback.zion.mr-pixel.de/
+        - VUE_APP_API_URL="https://mpxappointmentback.zion.mr-pixel.de"
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
     networks:
