@@ -1,7 +1,6 @@
 # Docker-compose file for production
 services:
   frontend:
-    pull_policy: build
     container_name: mpXappointment-frontend
     restart: always
     build:
@@ -12,16 +11,10 @@ services:
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
       TZ: ${TIME_ZONE}
-    networks:
-      - internal
     ports:
       - ${FRONTEND_PORT}:80
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.mpXappointment-frontend.entrypoints=websecure"
-      - "traefik.http.routers.mpXappointment-frontend.rule=Host(`mpxappointment.zion.mr-pixel.de`)"
-      - "traefik.http.routers.mpXappointment-frontend.tls=true"
-      - "traefik.http.routers.mpXappointment-frontend.tls.certresolver=production"
+    pull_policy: ${PULL_POLICY}
+
 
   api:
     container_name: mpXappointment-api
@@ -31,8 +24,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - ${API_PORT}:${API_PORT}
-    networks:
-      - internal
     environment:
       BASE_URL: ${BASE_URL}
       API_URL: ${API_URL}
@@ -45,18 +36,8 @@ services:
       BREVO_API_KEY: ${BREVO_API_KEY}
       BREVO_EMAIL: ${BREVO_EMAIL}
       TZ: ${TIME_ZONE}
+    pull_policy: ${PULL_POLICY}
+
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
-    pull_policy: build
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.mpXappointment-api.entrypoints=websecure"
-      - "traefik.http.routers.mpXappointment-api.rule=Host(`mpxappointmentback.zion.mr-pixel.de`)"
-      - "traefik.http.routers.mpXappointment-api.tls=true"
-      - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
-
-networks:
-  internal:
-    external:
-      name: internal
