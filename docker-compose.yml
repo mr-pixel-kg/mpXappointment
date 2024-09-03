@@ -42,7 +42,7 @@ services:
       PASSWORD: ${PASSWORD}
       URL: ${URL}
       BREVO_API_KEY: ${BREVO_API_KEY}
-      BREVO_EMAIL: {BREVO_EMAIL}
+      BREVO_EMAIL: ${BREVO_EMAIL}
   # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
