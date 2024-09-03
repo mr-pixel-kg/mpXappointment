@@ -13,6 +13,14 @@ services:
 
     ports:
       - "80:80"
+    networks:
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mpXappointment-frontend.entrypoints=websecure"
+      - "traefik.http.routers.mpXappointment-frontend.rule=Host(`mpxappointment.zion.mr-pixel.de`)"
+      - "traefik.http.routers.mpXappointment-frontend.tls=true"
+      - "traefik.http.routers.mpXappointment-frontend.tls.certresolver=production"
 
   api:
     container_name: mpXappointment-api
@@ -34,3 +42,16 @@ services:
   # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
+    networks:
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mpXappointment-frontend.entrypoints=websecure"
+      - "traefik.http.routers.mpXappointment-frontend.rule=Host(`mpxappointment.zion.mr-pixel.de`)"
+      - "traefik.http.routers.mpXappointment-frontend.tls=true"
+      - "traefik.http.routers.mpXappointment-frontend.tls.certresolver=production"
+
+networks:
+  internal:
+    external:
+      name: internal
