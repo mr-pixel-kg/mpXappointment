@@ -20,6 +20,7 @@
                     label="Weiter"
                     outer-class="next-button"
                     type="button"
+                    :disabled="!isDateTimeSelected"
                     @click="() => handlers.incrementStep(1)()"
                 />
               </div>
@@ -35,6 +36,7 @@
                   label="Weiter"
                   outer-class="next-button"
                   type="button"
+                  :disabled="!isIdentityInfoComplete"
                   @click="() => handlers.incrementStep(1)()"
               />
             </template>
@@ -79,7 +81,6 @@
       <p>Bitte überprüfen Sie Ihren E-Mail Eingang für weitere Details.</p>
     </div>
 
-
     <transition name="slide-fade">
       <div v-if="showStatusMessage" :class="['status-message', success ? 'success' : 'error']">
         <p>{{ statusMessage }}</p>
@@ -89,9 +90,7 @@
   <div v-if="loading" class="loading-overlay">
     <img class="loading-spinner" src="../assets/logo.png" alt="">
   </div>
-
 </template>
-
 
 <script>
 import DateForm from "@/components/DateForm.vue";
@@ -105,7 +104,7 @@ export default {
   components: {
     IdentityForm,
     DateForm,
-    SubmitAppointmentForm
+    SubmitAppointmentForm,
   },
   data() {
     return {
@@ -115,19 +114,31 @@ export default {
         firstName: "",
         lastName: "",
         email: "",
-        additionalInfo: ""
+        additionalInfo: "",
       },
       loading: false,
       success: false,
       error: null,
       showStatusMessage: false,
-      showConfirmation: false
+      showConfirmation: false,
     };
   },
   computed: {
+    isDateTimeSelected() {
+      return this.selectedDateTime !== null && this.selectedDateTime.duration !== null && this.selectedDateTime.date !== null;
+    },
+    isIdentityInfoComplete() {
+      return (
+          this.identityInfo.firstName !== "" &&
+          this.identityInfo.lastName !== "" &&
+          this.identityInfo.email !== ""
+      );
+    },
     statusMessage() {
-      return this.success ? 'Termin wurde erfolgreich vereinbart!' : this.error;
-    }
+      return this.success
+          ? "Termin wurde erfolgreich vereinbart!"
+          : this.error;
+    },
   },
   async created() {
     await this.fetchWorkerData();
@@ -135,8 +146,12 @@ export default {
   methods: {
     async fetchWorkerData() {
       try {
-        const workerData = await workerService.fetchWorker(this.$route.params.worker);
-        const pfpResponse = await workerService.fetchProfilePicture(workerData.worker.id);
+        const workerData = await workerService.fetchWorker(
+            this.$route.params.worker
+        );
+        const pfpResponse = await workerService.fetchProfilePicture(
+            workerData.worker.id
+        );
         this.worker = { ...workerData.worker, pfp: pfpResponse };
       } catch (error) {
         console.error("Error fetching worker or profile picture:", error);
@@ -160,7 +175,7 @@ export default {
           date,
           duration,
           worker_email: this.worker.email,
-          identityInfo: this.identityInfo
+          identityInfo: this.identityInfo,
         });
 
         this.success = true;
@@ -178,12 +193,6 @@ export default {
       this.showStatusMessage = true;
       this.autoHideStatusMessage();
     },
-    showStatusMessageWithSuccess(message) {
-      this.success = true;
-      this.error = message;
-      this.showStatusMessage = true;
-      this.autoHideStatusMessage();
-    },
     autoHideStatusMessage() {
       this.$nextTick(() => {
         setTimeout(() => {
@@ -196,8 +205,8 @@ export default {
     },
     handleIdentityUpdate(identityData) {
       this.identityInfo = identityData;
-    }
-  }
+    },
+  },
 };
 </script>
 

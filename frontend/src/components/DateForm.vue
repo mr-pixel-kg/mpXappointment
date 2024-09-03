@@ -143,6 +143,8 @@ export default {
   },
   methods: {
     async loadTimes() {
+      this.selectedTimes = [];
+
       const config = this.config;
       const workday = config.workday;
       const lunchBreak = config.lunchBreak;
@@ -195,6 +197,7 @@ export default {
     },
     setDuration(duration) {
       this.selectedDuration = duration;
+      this.selectedTimes = [];
       this.emitSelection();
     },
     convertTimeToMinutes(time) {

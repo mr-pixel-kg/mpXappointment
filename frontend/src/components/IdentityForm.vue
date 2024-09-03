@@ -4,22 +4,40 @@
       <FormKit
           label="Vorname"
           type="text"
+          validation="required"
+
+          :validation-messages="{
+          required: 'Vorname ist erforderlich'
+    }"
           v-model="identity.firstName"
-          @input="emitIdentity"
+          @input="emitIdentity('firstName', $event)"
       />
       <FormKit
           label="Nachname"
           type="text"
+          validation="required"
+
+          :validation-messages="{
+          email: 'Dies ist keine gültige email',
+          required: 'Nachname ist erforderlich'
+    }"
           v-model="identity.lastName"
-          @input="emitIdentity"
+          @input="emitIdentity('lastName', $event)"
       />
     </div>
 
     <FormKit
         label="Email"
+        validation="required|email"
+
+        :validation-messages="{
+          email: 'Dies ist keine gültige email',
+          required: 'Email ist erforderlich'
+
+    }"
         type="email"
         v-model="identity.email"
-        @input="emitIdentity"
+        @input="emitIdentity('email', $event)"
     />
 
     <FormKit
@@ -30,7 +48,7 @@
         style="resize: none;"
         placeholder="Geben Sie uns weitere Details, die Sie für wichtig halten."
         v-model="identity.additionalInfo"
-        @input="emitIdentity"
+        @input="emitIdentity('additionalInfo', $event)"
     />
   </div>
 </template>
@@ -49,7 +67,8 @@ export default {
     };
   },
   methods: {
-    emitIdentity() {
+    emitIdentity(field, value) {
+      this.identity[field] = value || "";
       this.$emit("updateIdentity", { ...this.identity });
     }
   }
@@ -76,10 +95,7 @@ export default {
 @media (max-width: 600px) {
   .double {
     flex-direction: column;
+    gap: 0;
   }
-
-
 }
-
-
 </style>
