@@ -4,6 +4,7 @@
       <div class="navbar-container">
         <router-link to="/admin/general">General Settings</router-link>
         <router-link to="/admin/workers">Workers</router-link>
+        <router-link to="/admin/system">System</router-link>
       </div>
     </nav>
 

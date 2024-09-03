@@ -8,4 +8,5 @@ router.get('/get', configController.getConfig);
 // Route to list all configurations
 router.get('/list', configController.listConfigs);
 
+
 module.exports = router;

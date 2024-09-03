@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const editController = require('../controllers/editController');
+const databaseController = require('../controllers/databaseController');
 
 // Configure multer for file uploads
 const upload = multer({
@@ -17,6 +18,14 @@ router.delete('/worker/delete/:id', editController.deleteWorker);
 
 // Route to update configurations, requires setup mode
 router.post('/config', editController.updateConfigs);
+
+// replaces settings.db file in root with file in body
+
+router.post('/import', upload.single('file'), databaseController.importDb)
+
+router.post('/reset', databaseController.factoryReset)
+
+router.get('/export', databaseController.exportDb)
 
 
 module.exports = router;
