@@ -3,8 +3,7 @@ services:
   frontend:
     container_name: mpXappointment-frontend
     restart: always
-    env_file:
-      - stack.env
+    env_file: stack.env
     build:
       dockerfile: Dockerfile
       context: ./frontend
@@ -19,8 +18,8 @@ services:
   api:
     container_name: mpXappointment-api
     restart: always
-    env_file:
-      - stack.env
+    env_file: stack.env
+
     build:
       context: ./api
       dockerfile: Dockerfile
