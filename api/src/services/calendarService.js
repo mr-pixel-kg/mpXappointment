@@ -210,12 +210,12 @@ exports.cancelAppointment = async (token, worker_email) => {
                     break;
                 }
             } catch (err) {
-                console.error(`Error binding to appointment ${appointmentItem.Id.UniqueId}: ${err.message}`);
+                throw new Error('Appointment not found');
             }
         }
 
         if (!found) {
-            console.error('Appointment with the given token not found');
+            //console.error('Appointment with the given token not found');
             throw new Error('Appointment with the given token not found');
         }
 
@@ -223,14 +223,13 @@ exports.cancelAppointment = async (token, worker_email) => {
         const stillExists = verifyResults.Items.some(item => item.Id.UniqueId === deletedAppointmentId);
 
         if (stillExists) {
-            console.error('Appointment still exists after deletion');
+            //console.error('Appointment still exists after deletion');
             throw new Error('Appointment still exists after deletion');
         }
 
         return { success: true, message: 'Appointment canceled successfully', identity_mail, identity_name };
 
     } catch (error) {
-        console.error('Error canceling appointment:', error.message);
         throw new Error(`Error canceling appointment: ${error.message}`);
     }
 };
