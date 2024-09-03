@@ -79,9 +79,6 @@
       <p>Bitte überprüfen Sie Ihren E-Mail Eingang für weitere Details.</p>
     </div>
 
-    <div v-if="loading" class="loading-overlay">
-      <div class="loading-spinner"></div>
-    </div>
 
     <transition name="slide-fade">
       <div v-if="showStatusMessage" :class="['status-message', success ? 'success' : 'error']">
@@ -89,6 +86,10 @@
       </div>
     </transition>
   </div>
+  <div v-if="loading" class="loading-overlay">
+    <img class="loading-spinner" src="../assets/logo.png" alt="">
+  </div>
+
 </template>
 
 
@@ -279,16 +280,24 @@ export default {
   z-index: 99999999999 !important;
 }
 
-.loading-spinner {
+/*.loading-spinner {
   border: 8px solid #f3f3f3;
   border-top: 8px solid #3498db;
   border-radius: 50%;
   width: 60px;
   height: 60px;
   animation: spin 1s linear infinite;
+}*/
+
+.loading-spinner {
+  border-radius: 4px;
+  width: 60px;
+  height: 60px;
+  animation: spin 1.5s linear infinite;
 }
 
-@keyframes smoothFadeIn {
+
+/*@keyframes smoothFadeIn {
   0% {
     opacity: 0;
     transform: scale(0.95);
@@ -296,6 +305,20 @@ export default {
   100% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+ */
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.2);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
   }
 }
 
@@ -315,10 +338,10 @@ export default {
 }
 
 
-@keyframes spin {
+/*@keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
-}
+}*/
 
 .status-message {
   padding: 1em;
@@ -338,32 +361,8 @@ export default {
 
 
 
- .loading-overlay {
-   position: fixed;
-   top: 0;
-   left: 0;
-   width: 100%;
-   height: 100%;
-   background: rgba(255, 255, 255, 0.8);
-   display: flex;
-   justify-content: center;
-   align-items: center;
-   z-index: 1000;
- }
 
-.loading-spinner {
-  border: 8px solid #f3f3f3;
-  border-top: 8px solid #3498db;
-  border-radius: 50%;
-  width: 60px;
-  height: 60px;
-  animation: spin 1s linear infinite;
-}
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
 
 .status-message {
   position: fixed;

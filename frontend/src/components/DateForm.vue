@@ -29,7 +29,7 @@
     </div>
 <div style="display: block; width: 100%; position: relative;">
   <div v-if="timeLoading" class="loading-overlay">
-    <div class="loading-spinner"></div>
+    <img class="loading-spinner" src="../assets/logo.png" alt="">
   </div>
   <div class="time-picker-container" :class="{ 'disabled-container': !selectedDate }">
 
@@ -232,7 +232,7 @@ export default {
 
 
 
-<style>
+<style scoped>
 .date-time-picker-container {
   display: flex;
   flex-direction: row;
@@ -331,7 +331,7 @@ export default {
 
 
 .loading-overlay {
-  position: absolute;
+  position: fixed;
 
   width: 100%;
   height: 100%;
@@ -343,19 +343,36 @@ export default {
 }
 
 .loading-spinner {
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #3498db;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  animation: spin 1s linear infinite;
+  border-radius: 4px;
+  width: 35px;
+  height: 35px;
+  animation: spin 2s linear infinite;
+
 }
 
+/*
+border-radius: 4px;
+width: 35px;
+height: 35px;
+animation: spin 2s linear infinite;
+*/
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
 }
+
+/* @keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+ } */
 
 .cafe-icon {
   position: absolute;
@@ -382,6 +399,11 @@ export default {
     align-self: center;
     transform: scale(90%);
 
+  }
+
+  .loading-overlay{
+    min-height: 70px;
+    position: relative;
   }
 
 
