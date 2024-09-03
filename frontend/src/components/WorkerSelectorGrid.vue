@@ -67,7 +67,7 @@ export default {
 
 @keyframes flyIn {
   from {
-    transform: translateY(-20px);
+    transform: translateY(-5px);
     opacity: 0;
   }
   to {
@@ -91,7 +91,7 @@ export default {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   position: relative;
-  animation: flyIn 0.8s ease-out forwards;
+  animation: flyIn 0.3s ease-in forwards;
   opacity: 0;
 }
 
