@@ -69,6 +69,10 @@ const router = createRouter({
                 {
                     path: 'general',
                     component: () => import('@/components/admin/views/GeneralSettingsView.vue')
+                },
+                {
+                    path: 'system',
+                    component: () => import('@/components/admin/views/SystemSettingsView.vue')
                 }
             ]
         },
