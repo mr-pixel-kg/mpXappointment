@@ -42,13 +42,7 @@ if (process.env.LOG_LEVEL === 'normal' || process.env.LOG_LEVEL === 'debug') {
 }
 
 const allowedOrigins = [process.env.BASE_URL];
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "*");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
-  next();
-});
-
-
+app.use(cors())
 // Route setup
 app.use('/fetch', fetchRoute);
 app.use('/edit', checkSetupModeMiddleware, editRoute);
