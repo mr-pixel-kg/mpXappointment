@@ -394,7 +394,7 @@ export default {
 
   .container{
     width: 100%;
-    min-width: 369px;
+    min-width: 100%;
     margin: 20px 0;
   }
 }
