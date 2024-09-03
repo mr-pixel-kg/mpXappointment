@@ -26,6 +26,8 @@
         <button type="submit" class="reset-btn">Perform Factory Reset</button>
       </form>
     </div>
+
+    <button @click="handleExport" class="export-btn">Export Database</button>
   </div>
 </template>
 
@@ -73,9 +75,20 @@ export default {
         }
       }
     },
+    async handleExport() {
+      try {
+        await databaseService.exportDatabase();
+        alert("Database export initiated.");
+      } catch (error) {
+        console.error("Error exporting database:", error);
+        alert("Failed to export database.");
+      }
+    }
   },
 };
 </script>
+
+
 <style scoped>
 .upload-reset-container {
   margin-left: auto;
@@ -150,5 +163,19 @@ button:hover {
   .upload-reset-container {
     width: 100%;
   }
+}
+
+.export-btn {
+  padding: 10px 20px;
+  color: #fff;
+  background-color: #28a745;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.export-btn:hover {
+  background-color: #218838;
 }
 </style>

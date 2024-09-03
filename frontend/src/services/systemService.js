@@ -33,7 +33,29 @@ const factoryReset = async ({ deleteWorkers, deleteSettings }) => {
     }
 };
 
+
+const exportDatabase = async () => {
+    try {
+        const response = await axios.get(`${process.env.VUE_APP_API_URL}/edit/export`, {
+            responseType: 'blob'
+        });
+
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', );
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    } catch (error) {
+        console.error('Error exporting database:', error.response ? error.response.data : error.message);
+    }
+};
+
+
+
 export default {
     importDatabase,
-    factoryReset
+    factoryReset,
+    exportDatabase,
 };
