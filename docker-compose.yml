@@ -10,9 +10,11 @@ services:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
-
+      TZ: ${TIME_ZONE}
     ports:
-      - "80:80"
+      - ${FRONTEND_PORT}:80
+    pull_policy: ${PULL_POLICY}
+
 
   api:
     container_name: mpXappointment-api
@@ -21,7 +23,7 @@ services:
       context: ./api
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - ${API_PORT}:${API_PORT}
     environment:
       BASE_URL: ${BASE_URL}
       API_URL: ${API_URL}
@@ -31,6 +33,11 @@ services:
       EMAIL: ${EMAIL}
       PASSWORD: ${PASSWORD}
       URL: ${URL}
-  # dns needed if host docker daemon doesnt give a valid one
+      BREVO_API_KEY: ${BREVO_API_KEY}
+      BREVO_EMAIL: ${BREVO_EMAIL}
+      TZ: ${TIME_ZONE}
+    pull_policy: ${PULL_POLICY}
+
+    # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
