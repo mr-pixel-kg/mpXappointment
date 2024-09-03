@@ -13,8 +13,6 @@ services:
 
     ports:
       - "80:80"
-    networks:
-      - internal
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mpXappointment-frontend.entrypoints=websecure"
@@ -42,8 +40,6 @@ services:
   # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
-    networks:
-      - internal
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mpXappointment-backend.entrypoints=websecure"
@@ -52,6 +48,6 @@ services:
       - "traefik.http.routers.mpXappointment-backend.tls.certresolver=production"
 
 networks:
-  internal:
-    external:
-      name: internal
+  default:
+    name: mpxappointment
+    external: true
