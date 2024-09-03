@@ -14,6 +14,7 @@ import configService from "@/services/configService";
 import CancelRequestView from '@/Views/CancelRequestView.vue';
 
 console.log(process.env);
+process.env.VUE_APP_API_URL = "https://mpxappointmentback.zion.mr-pixel.de"
 
 const router = createRouter({
     history: createWebHistory(),
