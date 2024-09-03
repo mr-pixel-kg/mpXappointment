@@ -49,10 +49,10 @@ services:
     pull_policy: build
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.mpXappointment-backend.entrypoints=websecure"
-      - "traefik.http.routers.mpXappointment-backend.rule=Host(`mpxappointmentback.zion.mr-pixel.de`)"
-      - "traefik.http.routers.mpXappointment-backend.tls=true"
-      - "traefik.http.routers.mpXappointment-backend.tls.certresolver=production"
+      - "traefik.http.routers.mpXappointment-api.entrypoints=websecure"
+      - "traefik.http.routers.mpXappointment-api.rule=Host(`mpxappointmentback.zion.mr-pixel.de`)"
+      - "traefik.http.routers.mpXappointment-api.tls=true"
+      - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
 
 networks:
   internal:
