@@ -46,10 +46,10 @@ services:
       - internal
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.mpXappointment-frontend.entrypoints=websecure"
-      - "traefik.http.routers.mpXappointment-frontend.rule=Host(`mpxappointment.zion.mr-pixel.de`)"
-      - "traefik.http.routers.mpXappointment-frontend.tls=true"
-      - "traefik.http.routers.mpXappointment-frontend.tls.certresolver=production"
+      - "traefik.http.routers.mpXappointment-backend.entrypoints=websecure"
+      - "traefik.http.routers.mpXappointment-backend.rule=Host(`mpxappointment.zion.mr-pixel.de`)"
+      - "traefik.http.routers.mpXappointment-backend.tls=true"
+      - "traefik.http.routers.mpXappointment-backend.tls.certresolver=production"
 
 networks:
   internal:
