@@ -11,6 +11,7 @@ services:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
+      TZ: ${TIME_ZONE}
     networks:
       - internal
     ports:
@@ -43,7 +44,8 @@ services:
       URL: ${URL}
       BREVO_API_KEY: ${BREVO_API_KEY}
       BREVO_EMAIL: ${BREVO_EMAIL}
-  # dns needed if host docker daemon doesnt give a valid one
+      TZ: ${TIME_ZONE}
+    # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
     pull_policy: build
