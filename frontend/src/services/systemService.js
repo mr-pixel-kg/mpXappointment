@@ -34,6 +34,15 @@ const factoryReset = async ({ deleteWorkers, deleteSettings }) => {
 };
 
 
+function formatDate() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hour = String(now.getHours()).padStart(2, '0');
+    const minute = String(now.getMinutes()).padStart(2, '0');
+    return `${year}_${month}_${day}_${hour}-${minute}`;
+}
 const exportDatabase = async () => {
     try {
         const response = await axios.get(`${process.env.VUE_APP_API_URL}/edit/export`, {
@@ -43,7 +52,7 @@ const exportDatabase = async () => {
         const url = window.URL.createObjectURL(new Blob([response.data]));
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', );
+        link.setAttribute('download', `mpXappointment-${formatDate()}.db`);
         document.body.appendChild(link);
         link.click();
         link.remove();
