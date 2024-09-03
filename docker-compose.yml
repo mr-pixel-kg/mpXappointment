@@ -1,6 +1,7 @@
 # Docker-compose file for production
 services:
   frontend:
+    pull_policy: build
     container_name: mpXappointment-frontend
     restart: always
     build:
@@ -43,6 +44,7 @@ services:
   # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
+    pull_policy: build
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mpXappointment-backend.entrypoints=websecure"
