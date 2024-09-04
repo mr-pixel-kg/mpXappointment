@@ -177,8 +177,8 @@ mpXappointment
 
 ### API routes
 coming soon
-
-![mpXappointment drawio](https://github.com/user-attachments/assets/980a5613-1b09-41d7-8633-ad41b725d664)
+ 
+![mpXappointment drawio (1)](https://github.com/user-attachments/assets/35b23241-1f80-421f-86fd-8009aade695b)
 
 ## Customization
 
