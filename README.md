@@ -1,5 +1,5 @@
 # mpXappointment <img src="https://img.shields.io/badge/Project Status-Beta-brightgreen" align="center"/>
-
+mpXappointment allows customers to conveniently and easily schedule appointments with specific employees through a user friendly online form. With EWS integration that syncs the Outlook calendar via Exchange.
 ## Overview
 - [Links](#links)
 - [Setup](#setup)
