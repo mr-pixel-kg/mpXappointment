@@ -150,6 +150,7 @@ mpXappointment
 │   ├── package.json
 │   ├── .env.api
 │   ├── Dockerfile
+│   ├── settings.db (created on start and contains every config and user)
 │   └── utils
 │       └── defaultConfigs.js (the default configs that gets loaded on build)
 ├── frontend
