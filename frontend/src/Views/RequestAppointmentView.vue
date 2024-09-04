@@ -268,7 +268,7 @@ export default {
   box-sizing: border-box;
   padding: 1.5em;
   width: 38em;
-  margin: 20px auto;
+  margin: 10px auto auto auto;
   max-width: calc(100% - 3em);
   border-radius: 0.5em;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
