@@ -22,42 +22,6 @@ mpXappointment allows customers to conveniently and easily schedule appointments
 - [Meistertask](https://www.meistertask.com/app/project/rlvuCLTQ/mpxappointment)
 - [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
 
-## Project Structure
-### Files
-```
-mpXappointment
-├── api
-│   ├── src
-│   ├── package.json
-│   ├── .env.api
-│   ├── Dockerfile
-│   └── utils
-│       └── defaultConfigs.js (the default configs that gets loaded on build)
-├── frontend
-│   ├── src
-│   ├── package.json
-│   ├── .env.frontend
-│   └── Dockerfile
-├── docker-compose.yml (production/deploy)
-├── docker-compose.zion.yml (production/deploy for Mr. Pixel zion enviroment)
-├── .env (production/deploy)
-├── package.json
-└── README.md
-```
-### Database
-| Tables      |     |       |          |       |                 |      |
-|-------------|-----|-------|----------|-------|-----------------|------|
-| **workers** | id  | link  | username | email | profile_picture | role |
-| **config**  | key | value |          |       |                 |      |
-
-| Default config |          |                |             |             |                  |            |           |
-|----------------|----------|----------------|-------------|-------------|------------------|------------|-----------|
-| key            | timeSpan | weekendDisable | futureLimit | lunchBreak  | durations        | workday    | futureMin |
-| value          | 30       | true           | 30          | 12:00-13:00 | [15, 30, 45, 60] | 8:00-17:00 | 1         |
-
-### API routes
-coming soon
-
 ## Setup
 commands are always required to be executed in root directory
 
@@ -176,6 +140,44 @@ docker-compose.zion.yml     # Mr. Pixel zion envirnment, supports the specific m
     ├── npm run dev:api      (starts api in dev mode)
     └── npm run dev:frontend (starts frontend in dev mode)
 ```
+
+## Project Structure
+### Files
+```
+mpXappointment
+├── api
+│   ├── src
+│   ├── package.json
+│   ├── .env.api
+│   ├── Dockerfile
+│   └── utils
+│       └── defaultConfigs.js (the default configs that gets loaded on build)
+├── frontend
+│   ├── src
+│   ├── package.json
+│   ├── .env.frontend
+│   └── Dockerfile
+├── docker-compose.yml (production/deploy)
+├── docker-compose.zion.yml (production/deploy for Mr. Pixel zion enviroment)
+├── .env (production/deploy)
+├── package.json
+└── README.md
+```
+### Database
+| Tables      |     |       |          |       |                 |      |
+|-------------|-----|-------|----------|-------|-----------------|------|
+| **workers** | id  | link  | username | email | profile_picture | role |
+| **config**  | key | value |          |       |                 |      |
+
+| Default config |          |                |             |             |                  |            |           |
+|----------------|----------|----------------|-------------|-------------|------------------|------------|-----------|
+| key            | timeSpan | weekendDisable | futureLimit | lunchBreak  | durations        | workday    | futureMin |
+| value          | 30       | true           | 30          | 12:00-13:00 | [15, 30, 45, 60] | 8:00-17:00 | 1         |
+
+### API routes
+coming soon
+
+
 
 ## Customization
 
