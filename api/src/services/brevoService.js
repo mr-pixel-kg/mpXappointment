@@ -27,8 +27,7 @@ exports.sendEmail =  async (recipientEmail, htmlBody, subject) => {
     try {
         return await apiInstance.sendTransacEmail(sendSmtpEmail);
     } catch (error) {
-        console.error("Error response:", error.response ? error.response.body : error.message);
-        throw error;
+        throw error.message;
     }
 }
 

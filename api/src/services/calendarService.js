@@ -210,12 +210,16 @@ exports.cancelAppointment = async (token, worker_email) => {
                     break;
                 }
             } catch (err) {
+                return { success: false, message: 'Appointment not found' };
+
                 throw new Error('Appointment not found');
             }
         }
 
         if (!found) {
             //console.error('Appointment with the given token not found');
+            return { success: false, message: 'Appointment with the given token not found' };
+
             throw new Error('Appointment with the given token not found');
         }
 
@@ -224,6 +228,8 @@ exports.cancelAppointment = async (token, worker_email) => {
 
         if (stillExists) {
             //console.error('Appointment still exists after deletion');
+            return { success: false, message: 'Appointment still exists after deletion' };
+
             throw new Error('Appointment still exists after deletion');
         }
 

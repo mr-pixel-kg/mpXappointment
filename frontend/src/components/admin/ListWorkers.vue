@@ -81,10 +81,9 @@ export default {
 .workers-grid {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  overflow-x: auto;
+  overflow-y: scroll;
+  overflow-x: hidden;
   gap: 10px;
-  min-width: min-content;
 }
 
 .username{

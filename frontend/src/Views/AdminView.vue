@@ -28,25 +28,25 @@ export default {
 
 <style scoped>
 .container {
-  min-width: min-content;
   width: 100%;
 }
 
 
 .navbar {
-  padding: 10px;
   width: 100%;
 }
 
 .navbar-container {
   display: flex;
   justify-content: center;
+
 }
 
 .navbar a {
   text-decoration: none;
   color: #007bff;
-  padding: 10px;
+  margin: 10px;
+  text-align: center;
 
 }
 

@@ -22,27 +22,55 @@ exports.getAppointments = async (req, res) => {
 
 exports.addAppointment = async (req, res) => {
     const { date, duration, worker_email, identityInfo } = req.body;
-    if (!date || !duration || !worker_email) {
+    if (!date || !duration || !worker_email || !identityInfo) {
         return res.status(400).json({ message: 'Date, duration, and worker_email are required' });
     }
 
     try {
-        const { token } = await calendarService.addAppointment(date, duration, worker_email, identityInfo);
+        let token;
+        try {
+            const result = await calendarService.addAppointment(date, duration, worker_email, identityInfo);
+            token = result.token;
+        } catch (error) {
+            await calendarService.cancelAppointment(token, worker_email);
+            return res.status(500).json({ message: 'Failed to add appointment to the calendar' });
+        }
+
+        let worker;
+        try {
+            worker = await workerService.getByEmail(worker_email);
+            if (!worker) {
+                return res.status(404).json({ message: 'Worker not found' });
+            }
+        } catch (error) {
+            await calendarService.cancelAppointment(token, worker_email);
+            return res.status(500).json({ message: 'Failed to retrieve worker information' });
+        }
 
         const appointmentDate = new Date(date);
-        const worker = await workerService.getByEmail(worker_email)
-        await brevoService.sendEmail(
-            identityInfo.email,
-            mailTemplates.appointmentSummaryTemplate(`${identityInfo.firstName} ${identityInfo.lastName}`, appointmentDate, duration, token, worker),
-            "Termin Vereinbart"
-        );
+
+        try {
+            await brevoService.sendEmail(
+                identityInfo.email,
+                mailTemplates.appointmentSummaryTemplate(
+                    `${identityInfo.firstName} ${identityInfo.lastName}`,
+                    appointmentDate,
+                    duration,
+                    token,
+                    worker
+                ),
+                "Termin Vereinbart"
+            );
+        } catch (error) {
+            await calendarService.cancelAppointment(token, worker_email);
+            return res.status(500).json({ message: 'Failed to send confirmation email' });
+        }
+
         return res.status(201).json({ message: 'Appointment added successfully' });
     } catch (error) {
-        console.error('Error adding appointment:', error);
-        return res.status(500).json({ message: 'Failed to add appointment' });
+        return res.status(500).json({ message: 'Failed to add appointment due to an unexpected error' });
     }
 };
-
 
 
 exports.cancelAppointment = async (req, res) => {
@@ -54,7 +82,7 @@ exports.cancelAppointment = async (req, res) => {
 
     try {
         const result = await calendarService.cancelAppointment(token, worker_email);
-        if (result) {
+        if (result.success) {
             await brevoService.sendEmail(
                 result.identity_mail,
                 mailTemplates.appointmentCancellationTemplate(result.identity_name, await workerService.getByEmail(worker_email), new Date()),
