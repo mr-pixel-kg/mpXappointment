@@ -98,7 +98,7 @@ import IdentityForm from "@/components/IdentityForm.vue";
 import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue";
 import workerService from "@/services/workerService";
 import requestService from "@/services/requestService";
-
+import validator from "email-validator";
 export default {
   name: "RequestAppointmentView",
   components: {
@@ -159,8 +159,20 @@ export default {
       }
     },
     async submitAppointment() {
-      if (!this.selectedDateTime) {
+      if (!this.selectedDateTime.duration) {
+        this.showStatusMessageWithError("Keine Termin Dauer ausgewählt.");
+        return;
+      }
+      if (!this.selectedDateTime.date) {
         this.showStatusMessageWithError("Kein Datum und keine Uhrzeit ausgewählt.");
+        return;
+      }
+
+
+
+
+      if (!validator.validate(this.identityInfo.email)) {
+        this.showStatusMessageWithError("Angegebene email ist ungültig.");
         return;
       }
 
