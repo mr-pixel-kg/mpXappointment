@@ -176,10 +176,9 @@ mpXappointment
 | value          | 30       | true           | 30          | 12:00-13:00 | [15, 30, 45, 60] | 8:00-17:00 | 1         |
 
 ### API routes
-This is how think get processed:
+coming soon
 
-
-
+![mpXappointment drawio](https://github.com/user-attachments/assets/980a5613-1b09-41d7-8633-ad41b725d664)
 
 ## Customization
 
