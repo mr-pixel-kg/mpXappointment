@@ -1,7 +1,7 @@
 const brevo = require('@getbrevo/brevo');
 
 exports.sendEmail =  async (recipientEmail, htmlBody, subject) => {
-    const { BREVO_API_KEY, BREVO_EMAIL } = process.env;
+    const { BREVO_API_KEY, BREVO_EMAIL, BREVO_SENDER_NAME } = process.env;
 
     if (!BREVO_API_KEY || !BREVO_EMAIL) {
         throw new Error('BREVO_API_KEY and BREVO_EMAIL must be set in environment variables');
@@ -20,6 +20,7 @@ exports.sendEmail =  async (recipientEmail, htmlBody, subject) => {
     sendSmtpEmail.subject = subject;
 
     sendSmtpEmail.sender = {
+        name: BREVO_SENDER_NAME,
         email: BREVO_EMAIL
     };
 

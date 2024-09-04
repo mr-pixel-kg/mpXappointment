@@ -45,6 +45,7 @@ services:
       BREVO_API_KEY: ${BREVO_API_KEY}
       BREVO_EMAIL: ${BREVO_EMAIL}
       TZ: ${TIME_ZONE}
+      BREVO_SENDER_NAME: ${BREVO_SENDER_NAME}
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
