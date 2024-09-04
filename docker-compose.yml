@@ -40,4 +40,4 @@ services:
 
     # dns needed if host docker daemon doesnt give a valid one
     dns:
-      - 1.1.1.1
+      - ${DNS_SERVER}
