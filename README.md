@@ -1,63 +1,172 @@
 # mpXappointment <img src="https://img.shields.io/badge/Project Status-Beta-brightgreen" align="center"/>
 
 ## Overview
-- [Overview](#overview)
 - [Links](#links)
 - [Setup](#setup)
+    - [Development](#development)
+        - [Environment setup](#environment-setup)
+        - [Development Commands](#development-commands)
+    - [Production](#production)
+        - [Environment setup](#environment-setup-1)
+        - [Production Commands](#production-commands)
+        - [Deployment](#deployment)
+    - [All Commands](#all-commands)
 - [Project Structure](#project-structure)
+    - [Files](#files)
+    - [Database](#database)
+    - [API routes](#api-routes)
+- [Customizations](#customization)
+  - [Email Templates](#email-templates)
 
 ## Links
 - [Meistertask](https://www.meistertask.com/app/project/rlvuCLTQ/mpxappointment)
 - [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
 
-
-
 ## Project Structure
+### Files
 ```
 mpXappointment
 ├── api
 │   ├── src
 │   ├── package.json
 │   ├── .env.api
-│   └── Dockerfile
+│   ├── Dockerfile
+│   └── utils
+│       └── defaultConfigs.js (the default configs that gets loaded on build)
 ├── frontend
 │   ├── src
 │   ├── package.json
-│   ├── .env.development
+│   ├── .env.frontend
 │   └── Dockerfile
 ├── docker-compose.yml (production/deploy)
 ├── docker-compose.zion.yml (production/deploy for Mr. Pixel zion enviroment)
 ├── .env (production/deploy)
 ├── package.json
 └── README.md
-
 ```
+### Database
+| Tables      |     |       |          |       |                 |      |
+|-------------|-----|-------|----------|-------|-----------------|------|
+| **workers** | id  | link  | username | email | profile_picture | role |
+| **config**  | key | value |          |       |                 |      |
+
+| Default config |          |                |             |             |                  |            |           |
+|----------------|----------|----------------|-------------|-------------|------------------|------------|-----------|
+| key            | timeSpan | weekendDisable | futureLimit | lunchBreak  | durations        | workday    | futureMin |
+| value          | 30       | true           | 30          | 12:00-13:00 | [15, 30, 45, 60] | 8:00-17:00 | 1         |
+
+### API routes
+coming soon
+
 ## Setup
-### Commands
+commands are always required to be executed in root directory
+
+### Development
+
+#### Environment setup
+/api/.env.api
+```
+# mpXappointment api config
+
+BASE_URL=http://localhost:8080          # frontend url
+API_URL=http://localhost:3000           # api url that api should be reachable
+API_PORT=3000                           # port that api starts at and gets routet to in docker-compose
+LOG_LEVEL=                              # debug/silent/normal
+SETUP_MODE=                             # true/false
+
+
+# ews configs
+
+EMAIL=                                  # ews email to access calendar
+PASSWORD=                               # ews password to access calendar
+URL=                                    # ews server url
+
+
+# brevo config
+
+BREVO_API_KEY=                          # brevo api key for sending mails to user
+BREVO_EMAIL=                            # brevo email you want to use
+```
+/frontend/.env.frontend
+```
+# mpXappointment frontend config
+
+VUE_APP_API_URL=http://localhost:3000   # api reachable url that is used in the web to communicate with api
+```
+#### Development Commands
+
 Install all dependencies needed for frontend and api
 ```
 npm run setup
 ```
-Run in production mode (Full Docker setup)
-```
-npm run start:prod
-```
-#### For development
 Run api in development mode
 ```
 npm run dev:api
 ```
 Run frontend in development mode
 ```
-npm run dev:api
+npm run dev:frontend
 ```
+### Production
+
+#### Environment setup
+/.env
+```
+# production env file
+
+# mpXappointment api config
+
+BASE_URL=http://localhost:8080          # frontend url
+API_URL=http://localhost:3000           # api url that api should be reachable
+API_PORT=3000                           # port that api starts at and gets routet to in docker-compose
+LOG_LEVEL=                              # debug/silent/normal
+SETUP_MODE=                             # true/false
+
+
+# ews configs
+
+EMAIL=                                  # ews email to access calendar
+PASSWORD=                               # ews password to access calendar
+URL=                                    # ews server url
+
+
+# brevo config
+
+BREVO_API_KEY=                          # brevo api key for sending mails to user
+BREVO_EMAIL=                            # brevo email you want to use
+
+# mpXappointment frontend config
+
+VUE_APP_API_URL=http://localhost:3000   # api reachable url that is used in the web to communicate with api
+
+
+# Docker environment config
+
+PULL_POLICY=build                       # build/always/never
+TIME_ZONE=Europe/Berlin                 # timezone inside the docker containers
+FRONTEND_PORT=80                        # the port that will be the frontend routet to
+DNS_SERVER=1.1.1.1                      # dns server if domain resolve isnt configured in docker environment (use recomended 1.1.1.1 if needed)
+```
+#### Production Commands
+
+Run default docker production environment
+```
+npm run start:prod
+```
+#### Deployment
+When you want to deploy, be sure to use the correct docker-compose file. Multible compose files are available for diffrent deployment envirnments:
+```
+docker-compose.yml          # default deployment (can be used as template for other needed deployment compose files)
+docker-compose.zion.yml     # Mr. Pixel zion envirnment, supports the specific mr pixel portainer envirnemtn on zion server with traefik support
+```
+
 ### All Commands
 ```
 /mpXappointment
 ├── /api
-├── npm run
-│   ├── start (starts with node)
-│   └── dev   (starts with nodemon)
+│   └── npm run
+│       ├── start (starts with node)
+│       └── dev   (starts with nodemon)
 ├── /frontend
 │   └── npm run
 │       ├── serve (starts dev server)
@@ -68,3 +177,7 @@ npm run dev:api
     └── npm run dev:frontend (starts frontend in dev mode)
 ```
 
+## Customization
+
+### Email Templates
+doc coming soon
