@@ -82,7 +82,7 @@ exports.cancelAppointment = async (req, res) => {
 
     try {
         const result = await calendarService.cancelAppointment(token, worker_email);
-        if (result) {
+        if (result.success) {
             await brevoService.sendEmail(
                 result.identity_mail,
                 mailTemplates.appointmentCancellationTemplate(result.identity_name, await workerService.getByEmail(worker_email), new Date()),
