@@ -1,13 +1,16 @@
-# mpXappointment (not official) (readme/doc outdated)
-
-## Todo
-admin login/auth system
-email system
+# mpXappointment <img src="https://img.shields.io/badge/Project Status-Beta-brightgreen" align="center"/>
 
 ## Overview
 - [Overview](#overview)
-- [Project Structure](#project-structure)
+- [Links](#links)
 - [Setup](#setup)
+- [Project Structure](#project-structure)
+
+## Links
+- [Meistertask](https://www.meistertask.com/app/project/rlvuCLTQ/mpxappointment)
+- [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
+
+
 
 ## Project Structure
 ```
@@ -15,17 +18,19 @@ mpXappointment
 ├── api
 │   ├── src
 │   ├── package.json
-│   ├── api.env
+│   ├── .env.api
 │   └── Dockerfile
 ├── frontend
 │   ├── src
 │   ├── package.json
-│   ├── frontend.env
+│   ├── .env.development
 │   └── Dockerfile
 ├── docker-compose.yml (production/deploy)
+├── docker-compose.zion.yml (production/deploy for Mr. Pixel zion enviroment)
 ├── .env (production/deploy)
 ├── package.json
 └── README.md
+
 ```
 ## Setup
 ### Commands

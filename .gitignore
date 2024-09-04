@@ -6,7 +6,7 @@ package-lock.json
 
 # api
 api/package-lock.json
-api/api.env
+api/.env.api
 api/node_modules
 
 # frontend
@@ -14,4 +14,4 @@ frontend/package-lock.json
 frontend/frontend.env
 frontend/node_modules
 api/settings.db
-frontend/.env.developement
+frontend/.env.frontend
