@@ -176,7 +176,8 @@ mpXappointment
 | value          | 30       | true           | 30          | 12:00-13:00 | [15, 30, 45, 60] | 8:00-17:00 | 1         |
 
 ### API routes
-coming soon
+This is how think get processed:
+
 
 
 
