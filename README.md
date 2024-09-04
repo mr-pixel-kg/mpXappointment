@@ -1,4 +1,4 @@
-# mpXappointment (not official)
+# mpXappointment (not official) (readme/doc outdated)
 
 ## Todo
 admin login/auth system
