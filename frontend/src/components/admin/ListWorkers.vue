@@ -81,7 +81,7 @@ export default {
 .workers-grid {
   display: flex;
   flex-direction: column;
-  overflow-y: hidden;
+  overflow-y: scroll;
   overflow-x: hidden;
   gap: 10px;
 }
