@@ -8,10 +8,10 @@ package-lock.json
 api/package-lock.json
 api/.env.api
 api/node_modules
+api/settings.db
 
 # frontend
 frontend/package-lock.json
 frontend/frontend.env
 frontend/node_modules
-api/settings.db
 frontend/.env.frontend
