@@ -21,7 +21,7 @@ mpXappointment allows customers to conveniently and easily schedule appointments
 ## Links
 - [Meistertask](https://www.meistertask.com/app/project/rlvuCLTQ/mpxappointment)
 - [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
-- [Postman]() coming coon
+- [Postman](https://www.postman.com/sebastian-stepper/workspace/mpxappointment)
 
 ## Setup
 commands are always required to be executed in root directory
