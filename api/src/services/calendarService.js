@@ -6,11 +6,10 @@ const crypto = require('crypto');
 const generateToken = () => {
     const { v4: uuidv4 } = require('uuid');
     const token = uuidv4();
-
     const hash = crypto.createHash('sha256').update(token).digest('hex');
-
     return { token, hash };
 };
+
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
 service.Url = new ews.Uri(process.env.URL);
@@ -47,21 +46,18 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
         throw new Error('Date, duration, and worker_email are required');
     }
 
-
-
     const mailbox = new ews.Mailbox(worker_email);
     const folderId = new ews.FolderId(ews.WellKnownFolderName.Calendar, mailbox);
 
     const futureLimit = await configService.getConfig('futureLimit');
     const limitDate = new Date();
     limitDate.setDate(limitDate.getDate() + parseInt(futureLimit, 10));
-    limitDate.setHours(0, 0,0,0);
+    limitDate.setHours(0, 0, 0, 0);
 
     const futureMin = await configService.getConfig('futureMin');
-
     const minDate = new Date();
     minDate.setDate(minDate.getDate() + parseInt(futureMin, 10));
-    minDate.setHours(0,0,0,0);
+    minDate.setHours(0, 0, 0, 0);
 
     const startDate = new ews.DateTime(new Date(date));
     const endDate = new ews.DateTime(new Date(date).getTime() + duration * 60000);
@@ -121,7 +117,6 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     }
 
     const { token, hash } = generateToken();
-
     const appointmentBody = bodyGenerator.generateAppointmentBody({
         Name: `${identityInfo.firstName} ${identityInfo.lastName}`,
         Email: identityInfo.email,
@@ -137,14 +132,14 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     );
     appointment.Start = startDate;
     appointment.End = endDate;
-    appointment.Location = `Mr. Pixel KG`;
-    await appointment.Save(folderId);
+    appointment.Location = 'Mr. Pixel KG';
+    await appointment.Save(folderId, ews.SendInvitationsMode.SendToNone);
+
     return { success: true, message: 'Appointment created successfully', token };
 };
 
 exports.cancelAppointment = async (token, worker_email) => {
     if (!token || !worker_email) {
-        console.error('Token and worker email are required');
         throw new Error('Token and worker email are required');
     }
 
@@ -169,7 +164,6 @@ exports.cancelAppointment = async (token, worker_email) => {
         const findResults = await service.FindItems(folderId, calendarView);
 
         if (!findResults.Items.length) {
-            console.error('No appointments found in the specified range');
             throw new Error('No appointments found');
         }
 
@@ -186,6 +180,10 @@ exports.cancelAppointment = async (token, worker_email) => {
                 ));
 
                 const bodyText = appointment.Body ? appointment.Body.Text : '';
+                if (!bodyText) {
+                    continue;
+                }
+
                 const tokenHashRegex = /Token:\s*([\da-fA-F]{64})/;
                 const match = bodyText.match(tokenHashRegex);
                 const storedHash = match ? match[1] : null;
@@ -210,27 +208,19 @@ exports.cancelAppointment = async (token, worker_email) => {
                     break;
                 }
             } catch (err) {
-                return { success: false, message: 'Appointment not found' };
-
-                throw new Error('Appointment not found');
+                continue;
             }
         }
 
         if (!found) {
-            //console.error('Appointment with the given token not found');
             return { success: false, message: 'Appointment with the given token not found' };
-
-            throw new Error('Appointment with the given token not found');
         }
 
         const verifyResults = await service.FindItems(folderId, calendarView);
         const stillExists = verifyResults.Items.some(item => item.Id.UniqueId === deletedAppointmentId);
 
         if (stillExists) {
-            //console.error('Appointment still exists after deletion');
             return { success: false, message: 'Appointment still exists after deletion' };
-
-            throw new Error('Appointment still exists after deletion');
         }
 
         return { success: true, message: 'Appointment canceled successfully', identity_mail, identity_name };
