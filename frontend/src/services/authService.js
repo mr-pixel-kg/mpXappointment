@@ -43,5 +43,6 @@ export const getToken = () => {
 export default {
     checkAuth,
     login,
-    logout
+    logout,
+    getToken
 };

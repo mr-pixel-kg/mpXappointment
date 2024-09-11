@@ -1,4 +1,5 @@
 import axios from "axios";
+import authService from "@/services/authService";
 
 const importDatabase = async (file) => {
     try {
@@ -7,7 +8,8 @@ const importDatabase = async (file) => {
 
         const response = await axios.post(`${process.env.VUE_APP_API_URL}/edit/import`, formData, {
             headers: {
-                'Content-Type': 'multipart/form-data'
+                'Content-Type': 'multipart/form-data',
+                Authorization: `${authService.getToken()}`,
             }
         });
 
@@ -24,6 +26,10 @@ const factoryReset = async ({ deleteWorkers, deleteSettings }) => {
         const response = await axios.post(`${process.env.VUE_APP_API_URL}/edit/reset`, {
             deleteWorkers,
             deleteSettings
+        }, {
+            headers: {
+                Authorization: `${authService.getToken()}`,
+            }
         });
 
         return response.data;
@@ -46,7 +52,11 @@ function formatDate() {
 const exportDatabase = async () => {
     try {
         const response = await axios.get(`${process.env.VUE_APP_API_URL}/edit/export`, {
-            responseType: 'blob'
+            responseType: 'blob',
+
+            headers: {
+                Authorization: `${authService.getToken()}`,
+            }
         });
 
         const url = window.URL.createObjectURL(new Blob([response.data]));

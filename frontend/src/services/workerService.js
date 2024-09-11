@@ -1,4 +1,5 @@
 import axios from 'axios';
+import authService from "@/services/authService";
 
 
 const createWorker = async (workerData) => {
@@ -15,6 +16,8 @@ const createWorker = async (workerData) => {
         {
             headers: {
                 "Content-Type": "multipart/form-data",
+                Authorization: `${authService.getToken()}`,
+
             },
         }
     );
@@ -41,7 +44,11 @@ const fetchProfilePicture = async (workerId) => {
 
 const deleteWorker = async (workerId) => {
     try {
-        const response = await axios.delete(`${process.env.VUE_APP_API_URL}/edit/worker/delete/${workerId}`);
+        const response = await axios.delete(`${process.env.VUE_APP_API_URL}/edit/worker/delete/${workerId}`, {
+            headers: {
+                Authorization: `${authService.getToken()}`,
+            }
+        });
         return response.data;
     } catch (error) {
         console.error('Error deleting worker:', error);
