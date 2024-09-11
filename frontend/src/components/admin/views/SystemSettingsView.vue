@@ -8,7 +8,7 @@
         <input type="file" id="file" @change="onFileChange" accept=".db" />
       </div>
       <button type="submit" class="upload-btn" :disabled="loadingUpload">
-        <span v-if="loadingUpload" class="btn button-content">
+        <span v-if="loadingUpload" class="button-content">
           Uploading...
           <div class="spinner-button"></div>
         </span>
@@ -198,12 +198,14 @@ input[type="file"] {
   justify-content: center;
 }
 
-.upload-btn:disabled {
-  background-color: #919191;
-}
+
 
 .upload-btn:hover, .reset-btn:hover, .export-btn:hover {
   background-color: #0056b3;
+}
+
+.upload-btn:disabled {
+  background-color: #919191;
 }
 
 .reset-btn {
