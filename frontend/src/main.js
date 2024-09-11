@@ -56,7 +56,7 @@ const router = createRouter({
                         next('/login');
                     }
                 } catch (error) {
-                    console.log(auth)
+                    console.error(error);
                     next('/');
                 }
             },
