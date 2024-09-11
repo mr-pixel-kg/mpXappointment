@@ -28,6 +28,7 @@ export const login = async (username, password) => {
 export const logout = async () => {
     try {
         await Cookies.remove('token');
+        window.location.reload(true);
         return { success: true};
     } catch (error) {
         return {success: false, message: error};
