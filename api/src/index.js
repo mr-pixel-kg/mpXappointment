@@ -6,7 +6,7 @@ const bodyParser = require('body-parser');
 
 // Middleware imports
 require('./utils/validateEnv');
-const checkSetupModeMiddleware = require("./middlewares/checkSetupModeMiddleware");
+const {adminAuth} = require("./middlewares/authMiddleware");
 const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
 
@@ -15,6 +15,7 @@ const fetchRoute = require('./routes/fetchRoute');
 const requestRoute = require('./routes/requestRoute');
 const configRoute = require('./routes/configRoute');
 const editRoute = require('./routes/editRoute');
+const authRoute = require('./routes/authRoute');
 
 
 // Initialize database
@@ -54,9 +55,10 @@ app.use(cors({
 }));
 // Route setup
 app.use('/fetch', fetchRoute);
-app.use('/edit', checkSetupModeMiddleware, editRoute);
+app.use('/edit', adminAuth, editRoute);
 app.use('/config', configRoute);
 app.use('/request', requestRoute);
+app.use('/auth', authRoute);
 
 // Error handlers
 app.use(notFoundHandler);
