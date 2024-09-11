@@ -88,15 +88,19 @@ export default {
 }
 
 .admin-btn button {
-  padding: 10px 20px;
-  background-color: #007bff;
-  color: white;
+  background-color: #dfdfdf;
   border: none;
-  border-radius: 5px;
+  padding: 10px 20px;
   cursor: pointer;
+  transition: background-color 0.3s ease;
 }
 
 .admin-btn button:hover {
-  background-color: #0056b3;
+  background-color: #ccc;
 }
+
+.admin-btn button:focus {
+  outline: none;
+}
+
 </style>
