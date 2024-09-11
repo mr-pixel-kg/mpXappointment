@@ -1,7 +1,7 @@
 import axios from "axios";
 import Cookies from 'js-cookie';
 
-const checkAuth = async () => {
+export const checkAuth = async () => {
     try {
         const response = await axios.get(`${process.env.VUE_APP_API_URL}/auth/check`, {
             headers: { "Authorization": getToken() },
@@ -26,6 +26,15 @@ export const login = async (username, password) => {
     }
 };
 
+export const logout = async () => {
+    try {
+        await Cookies.remove('token');
+        return { success: true};
+    } catch (error) {
+        return {success: false, message: error};
+    }
+};
+
 
 export const getToken = () => {
     return Cookies.get('token');
@@ -33,5 +42,6 @@ export const getToken = () => {
 
 export default {
     checkAuth,
-    login
+    login,
+    logout
 };

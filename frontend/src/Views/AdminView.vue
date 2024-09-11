@@ -20,14 +20,17 @@
 </template>
 
 <script>
+import authService from "@/services/authService";
+
 export default {
   name: 'AdminView',
   methods: {
     goBack() {
       this.$router.push('/');
     },
-    logout() {
-      this.$router.push('/login');
+    async logout() {
+      await authService.logout();
+      this.$router.push('/');
     }
   }
 }
