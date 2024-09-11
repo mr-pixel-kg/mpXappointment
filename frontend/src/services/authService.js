@@ -8,8 +8,7 @@ export const checkAuth = async () => {
         });
         return {success: true, message: response};
     } catch (error) {
-        console.error('Error checking auth:', error);
-        return {};
+        return {success: false, message: error};
     }
 };
 
