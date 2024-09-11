@@ -110,6 +110,7 @@ await this.fetchWorkers();
       }, 3000);
     },
     refreshWorkers() {
+      this.fetchWorkers();
     }
   }
 };
