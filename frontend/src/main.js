@@ -49,14 +49,11 @@ const router = createRouter({
                 try {
                     const auth = await authService.checkAuth();
                     if (auth.success === true) {
-                        console.log(auth)
-                        next('');
+                        next();
                     } else {
-                        console.log(auth)
                         next('/login');
                     }
                 } catch (error) {
-                    console.error(error);
                     next('/');
                 }
             },
