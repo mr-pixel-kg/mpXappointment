@@ -100,4 +100,13 @@ export default {
 .side-button-logout:focus {
   outline: none;
 }
+
+@media (max-width: 700px) {
+  .navbar{
+    flex-direction: column;
+  }
+  .side-buttons{
+    position: relative;
+  }
+}
 </style>
