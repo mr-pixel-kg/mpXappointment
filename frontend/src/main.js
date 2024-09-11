@@ -53,8 +53,10 @@ const router = createRouter({
                     } else {
                         next('/login');
                     }
+                    if (auth.success === false) {
+                        next('/login')
+                    }
                 } catch (error) {
-                    console.error('Failed to get config:', error);
                     next('/');
                 }
             },
