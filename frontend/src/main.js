@@ -53,11 +53,8 @@ const router = createRouter({
                     } else {
                         next('/login');
                     }
-                    if (auth.success === false) {
-                        next('/login')
-                    }
                 } catch (error) {
-                    next('/');
+                    next('/login');
                 }
             },
             children: [
