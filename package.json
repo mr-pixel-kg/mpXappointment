@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start:prod": "docker-compose up --build",
+    "start:zion": "docker-compose -f docker-compose.zion.yml up --build ",
     "dev:api": "npm run --prefix api dev",
     "setup": "npm --prefix api install && npm --prefix frontend install",
     "dev:frontend": "npm run --prefix frontend serve"
