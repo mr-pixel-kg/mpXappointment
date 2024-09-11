@@ -59,9 +59,6 @@ exports.setConfigs = async (configs) => {
             const checkKeySql = `SELECT COUNT(*) AS count FROM config WHERE key = ?`;
             const row = await getAsync(db, checkKeySql, [key]);
 
-            if (key === "setup_mode") {
-                return;
-            }
             if (typeof value === "boolean") {
                 value = value.toString();
             }

@@ -3,7 +3,6 @@ const requiredEnvVars = [
     'API_URL',
     'API_PORT',
     'LOG_LEVEL',
-    'SETUP_MODE',
     'EMAIL',
     'PASSWORD',
     'URL',
@@ -40,11 +39,7 @@ function validateEnv() {
                         invalidVars.push(`${envVar} should be a valid URL`);
                     }
                     break;
-                case 'SETUP_MODE':
-                    if (process.env[envVar] !== 'true' && process.env[envVar] !== 'false') {
-                        invalidVars.push(`${envVar} should be either 'true' or 'false'`);
-                    }
-                    break;
+
             }
         }
     });

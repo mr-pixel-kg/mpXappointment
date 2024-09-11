@@ -10,8 +10,9 @@ import AdminView from "@/Views/AdminView.vue";
 import RequestAppointmentView from "@/Views/RequestAppointmentView.vue";
 import workerService from "@/services/workerService";
 import { createRouter, createWebHistory } from "vue-router";
-import configService from "@/services/configService";
+import authService from "@/services/authService";
 import CancelRequestView from '@/Views/CancelRequestView.vue';
+import LoginView from "@/Views/LoginView.vue";
 
 
 
@@ -46,11 +47,11 @@ const router = createRouter({
             component: AdminView,
             beforeEnter: async (to, from, next) => {
                 try {
-                    const config = await configService.getConfigs();
-                    if (config.setup_mode === true) {
+                    const auth = await authService.checkAuth();
+                    if (auth.success === true) {
                         next();
                     } else {
-                        next('/');
+                        next('/login');
                     }
                 } catch (error) {
                     console.error('Failed to get config:', error);
@@ -83,6 +84,10 @@ const router = createRouter({
                 token: route.query.token,
                 workerEmail: route.query.workerEmail
             })
+        },
+        {
+            path: '/login',
+            component: LoginView
         }
     ]
 });

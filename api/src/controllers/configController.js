@@ -40,9 +40,6 @@ exports.listConfigs = async (req, res) => {
 
 
 
-        if (process.env.SETUP_MODE) {
-            convertedConfigs.push({ key: 'setup_mode', value: convertValue(process.env.SETUP_MODE) });
-        }
 
         res.json(convertedConfigs);
     } catch (err) {

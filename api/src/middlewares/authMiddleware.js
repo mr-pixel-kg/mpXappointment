@@ -8,7 +8,7 @@ exports.adminAuth = async (req, res, next) => {
     }
 
     verify(token, process.env.JWT_SECRET, (err, decoded) => {
-        if (err) {
+        if (err || decoded.password !== process.env.ADMIN_PASSWORD || decoded.username !== process.env.ADMIN_USERNAME)  {
             return res.status(401).json({ message: 'Unauthorized' });
         }
 
