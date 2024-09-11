@@ -1,17 +1,23 @@
 <template>
   <div class="login-container">
+    <div v-if="loading" class="loading-overlay">
+      <img class="loading-spinner" src="../assets/logo.png" alt="loading" />
+    </div>
     <h2>Login</h2>
     <form @submit.prevent="handleLogin">
       <div>
         <label for="username">Username</label>
-        <input autocomplete="username" type="text" v-model="username" id="username" required />
+        <input autocomplete="username" type="text" v-model="username" id="username" required :disabled="loading"/>
       </div>
       <div>
         <label for="password">Password</label>
-        <input autocomplete="password" type="password" v-model="password" id="password" required />
+        <input autocomplete="password" type="password" v-model="password" id="password" required :disabled="loading"/>
       </div>
       <div>
-        <button type="submit">Login</button>
+        <button type="submit" :disabled="loading">
+          <span v-if="loading">Logging in...</span>
+          <span v-else>Login</span>
+        </button>
       </div>
       <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
     </form>
@@ -28,12 +34,12 @@ export default {
       username: "",
       password: "",
       errorMessage: null,
+      loading: false
     };
   },
   setup() {
-
     const router = useRouter();
-    return {router};
+    return { router };
   },
   async mounted() {
     const check = await authService.checkAuth();
@@ -44,6 +50,7 @@ export default {
   methods: {
     async handleLogin() {
       this.errorMessage = null;
+      this.loading = true;
       try {
         const response = await authService.login(this.username, this.password);
         if (response.success) {
@@ -54,6 +61,8 @@ export default {
       } catch (error) {
         this.errorMessage = "An error occurred during login.";
         console.error(error);
+      } finally {
+        this.loading = false;
       }
     },
   },
@@ -70,6 +79,7 @@ export default {
   border: 1px solid #ccc;
   border-radius: 8px;
   background-color: #f9f9f9;
+  position: relative;
 }
 
 label {
@@ -96,7 +106,12 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:disabled {
+  background-color: #aaa;
+  cursor: not-allowed;
+}
+
+button:hover:enabled {
   background-color: #45a049;
 }
 
@@ -105,5 +120,35 @@ button:hover {
   margin-top: 10px;
   font-size: small;
   text-align: center;
+}
+
+.loading-overlay {
+  border-radius: inherit;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999999999 !important;
+}
+
+.loading-spinner {
+  border-radius: 4px;
+  width: 35px;
+  height: 35px;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>
