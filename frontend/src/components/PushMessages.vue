@@ -1,21 +1,28 @@
 <template>
   <transition name="fade">
-    <div v-if="notification" class="notification" :class="notification.type">
-      {{ notification.message }}
+    <div v-if="visible" class="notification" :class="type">
+      {{ message }}
     </div>
   </transition>
 </template>
 
 <script>
 export default {
-  name: 'PushMessages',
   props: {
-    notification: {
-      type: Object,
-      default: null
+    visible: {
+      type: Boolean,
+      required: true
+    },
+    message: {
+      type: String,
+      required: true
+    },
+    type: {
+      type: String,
+      default: 'success'
     }
   }
-}
+};
 </script>
 
 <style scoped>

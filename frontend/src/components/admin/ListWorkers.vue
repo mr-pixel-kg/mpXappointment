@@ -1,5 +1,6 @@
 <template>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+
   <div class="workers-grid">
     <div
         v-for="worker in workers"
@@ -26,16 +27,43 @@
         </span>
       </a>
     </div>
+
+    <ConfirmationDialog
+        :visible="showConfirmDialog"
+        title="Confirm Delete"
+        message="Are you sure you want to delete this worker?"
+        @confirm="deleteWorker(confirmedWorkerId)"
+        @cancel="showConfirmDialog = false"
+    />
+
+    <Notification
+        :visible="notification.visible"
+        :message="notification.message"
+        :type="notification.type"
+    />
   </div>
 </template>
 
 <script>
 import workerService from '@/services/workerService';
+import ConfirmationDialog from '@/components/ConfirmModal.vue';
+import Notification from '@/components/PushMessages.vue';
 
 export default {
+  components: {
+    ConfirmationDialog,
+    Notification
+  },
   data() {
     return {
       workers: [],
+      showConfirmDialog: false,
+      confirmedWorkerId: null,
+      notification: {
+        visible: false,
+        message: '',
+        type: 'success'
+      }
     };
   },
   async created() {
@@ -55,26 +83,32 @@ export default {
       this.$router.push(`/${formattedUsername}`);
     },
 
-    async confirmDelete(workerId) {
-      const confirmation = confirm("Are you sure you want to delete this worker?");
-
-      if (confirmation) {
-        await this.deleteWorker(workerId);
-      }
+    confirmDelete(workerId) {
+      this.confirmedWorkerId = workerId;
+      this.showConfirmDialog = true;
     },
 
     async deleteWorker(workerId) {
       try {
         await workerService.deleteWorker(workerId);
         this.workers = this.workers.filter(worker => worker.id !== workerId);
+        this.showNotification('Worker deleted successfully.', 'success');
       } catch (error) {
         console.error('Error deleting worker:', error);
+        this.showNotification('Failed to delete worker.', 'error');
       }
+      this.showConfirmDialog = false;
+    },
+
+    showNotification(message, type) {
+      this.notification = { visible: true, message, type };
+      setTimeout(() => {
+        this.notification.visible = false;
+      }, 3000);
     }
   }
 };
 </script>
-
 
 
 <style scoped>

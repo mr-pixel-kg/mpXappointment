@@ -1,13 +1,11 @@
 <template>
   <transition name="fade">
-    <div v-if="show" class="modal-overlay">
+    <div v-if="visible" class="modal-overlay">
       <div class="modal-content">
         <h4>{{ title }}</h4>
         <p>{{ message }}</p>
-        <div class="modal-buttons">
-          <button @click="onConfirm" class="confirm-btn">Yes, Confirm</button>
-          <button @click="onCancel" class="cancel-btn">Cancel</button>
-        </div>
+        <button @click="onConfirm" class="confirm-btn">Yes, Confirm</button>
+        <button @click="onCancel" class="cancel-btn">Cancel</button>
       </div>
     </div>
   </transition>
@@ -15,9 +13,8 @@
 
 <script>
 export default {
-  name: 'ConfirmModal',
   props: {
-    show: {
+    visible: {
       type: Boolean,
       required: true
     },
@@ -38,7 +35,7 @@ export default {
       this.$emit('cancel');
     }
   }
-}
+};
 </script>
 
 <style scoped>
@@ -55,18 +52,22 @@ export default {
 }
 
 .modal-content {
-  height: min-content;
-  margin-top: 80px;
   background: #fff;
+  height: max-content;
   padding: 20px;
   border-radius: 5px;
   width: 80%;
   max-width: 500px;
   text-align: center;
+  margin-top: 100px;
 }
 
-.modal-buttons {
-  margin-top: 20px;
+.modal-content h4 {
+  margin-bottom: 15px;
+}
+
+.modal-content p {
+  margin-bottom: 20px;
 }
 
 .confirm-btn, .cancel-btn {
@@ -96,7 +97,7 @@ export default {
 }
 
 .fade-enter-active, .fade-leave-active {
-  transition: opacity 0.5s;
+  transition: opacity 0.2s;
 }
 
 .fade-enter, .fade-leave-to {
