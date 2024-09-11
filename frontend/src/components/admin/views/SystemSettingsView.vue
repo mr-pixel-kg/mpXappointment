@@ -18,7 +18,7 @@
 
     <div class="reset-container">
       <h3>Factory Reset</h3>
-      <form @submit.prevent="handleFactoryReset">
+      <form>
         <div class="checkbox-group">
           <label>
             <input type="checkbox" v-model="deleteWorkers" />
@@ -29,7 +29,7 @@
             Delete Settings
           </label>
         </div>
-        <button type="submit" class="reset-btn" :disabled="loadingReset">
+        <button type="button" class="reset-btn" @click="showResetConfirmDialog" :disabled="loadingReset">
           <span v-if="loadingReset" class="btn button-content">
             Resetting...
             <div class="spinner-button"></div>
@@ -47,19 +47,29 @@
       <span v-else>Export Database</span>
     </button>
 
-    <transition name="fade">
-      <div v-if="notification" class="notification" :class="notification.type">
-        {{ notification.message }}
-      </div>
-    </transition>
+    <Modal
+        :show="showConfirmDialog"
+        title="Confirm Factory Reset"
+        message="Are you sure you want to perform a factory reset? This action cannot be undone."
+        @confirm="confirmFactoryReset"
+        @cancel="showConfirmDialog = false"
+    />
+
+    <PushMessages :notification="notification" />
   </div>
 </template>
 
 <script>
 import databaseService from "@/services/systemService";
+import Modal from "@/components/ConfirmModal.vue";
+import PushMessages from "@/components/PushMessages.vue";
 
 export default {
   name: "UploadAndReset",
+  components: {
+    Modal,
+    PushMessages
+  },
   data() {
     return {
       selectedFile: null,
@@ -69,6 +79,7 @@ export default {
       loadingReset: false,
       loadingExport: false,
       notification: null,
+      showConfirmDialog: false,
     };
   },
   methods: {
@@ -92,21 +103,23 @@ export default {
         this.loadingUpload = false;
       }
     },
-    async handleFactoryReset() {
-      if (confirm("Are you sure you want to perform a factory reset? This action cannot be undone.")) {
-        this.loadingReset = true;
-        try {
-          await databaseService.factoryReset({
-            deleteWorkers: this.deleteWorkers,
-            deleteSettings: this.deleteSettings,
-          });
-          this.showNotification("Factory reset completed successfully.", "success");
-        } catch (error) {
-          console.error("Error performing factory reset:", error);
-          this.showNotification("Failed to perform factory reset.", "error");
-        } finally {
-          this.loadingReset = false;
-        }
+    showResetConfirmDialog() {
+      this.showConfirmDialog = true;
+    },
+    async confirmFactoryReset() {
+      this.showConfirmDialog = false;
+      this.loadingReset = true;
+      try {
+        await databaseService.factoryReset({
+          deleteWorkers: this.deleteWorkers,
+          deleteSettings: this.deleteSettings,
+        });
+        this.showNotification("Factory reset completed successfully.", "success");
+      } catch (error) {
+        console.error("Error performing factory reset:", error);
+        this.showNotification("Failed to perform factory reset.", "error");
+      } finally {
+        this.loadingReset = false;
       }
     },
     async handleExport() {
@@ -130,6 +143,7 @@ export default {
   },
 };
 </script>
+
 
 <style scoped>
 .upload-reset-container {
@@ -179,7 +193,6 @@ input[type="file"] {
 
 .upload-btn:disabled {
   background-color: #919191;
-
 }
 
 .upload-btn:hover, .reset-btn:hover, .export-btn:hover {
@@ -194,7 +207,6 @@ input[type="file"] {
   background-color: #919191;
 }
 
-
 .reset-btn:hover {
   background-color: #c82333;
 }
@@ -202,8 +214,6 @@ input[type="file"] {
 .reset-container {
   margin-top: 30px;
 }
-
-
 
 .checkbox-group {
   display: flex;
@@ -226,7 +236,6 @@ input[type="file"] {
 
 .export-btn:disabled {
   background-color: #919191;
-
 }
 
 .button-content {
@@ -261,6 +270,63 @@ input[type="file"] {
 
 .notification.error {
   background-color: #dc3545;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 5px;
+  width: 80%;
+  max-width: 500px;
+  text-align: center;
+  height: min-content;
+  margin-top: 100px;
+}
+
+.modal-content h4 {
+  margin-bottom: 15px;
+}
+
+.modal-content p {
+  margin-bottom: 20px;
+}
+
+.confirm-btn, .cancel-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+.confirm-btn {
+  background-color: #28a745;
+  color: #fff;
+}
+
+.cancel-btn {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.confirm-btn:hover {
+  background-color: #218838;
+}
+
+.cancel-btn:hover {
+  background-color: #c82333;
 }
 
 @keyframes spin {
