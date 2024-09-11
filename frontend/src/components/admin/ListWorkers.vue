@@ -67,17 +67,20 @@ export default {
     };
   },
   async created() {
-    try {
-      const workersData = await workerService.fetchWorkers();
-      this.workers = await Promise.all(workersData.workers.map(async (worker) => {
-        const pfp = await workerService.fetchProfilePicture(worker.id);
-        return {...worker, pfp};
-      }));
-    } catch (error) {
-      console.error('Error fetching workers or profile pictures:', error);
-    }
+await this.fetchWorkers();
   },
   methods: {
+    async fetchWorkers() {
+      try {
+        const workersData = await workerService.fetchWorkers();
+        this.workers = await Promise.all(workersData.workers.map(async (worker) => {
+          const pfp = await workerService.fetchProfilePicture(worker.id);
+          return {...worker, pfp};
+        }));
+      } catch (error) {
+        console.error('Error fetching workers or profile pictures:', error);
+      }
+    },
     navigateToWorker(username) {
       const formattedUsername = username.toLowerCase().replace(/ /g, "-");
       this.$router.push(`/${formattedUsername}`);
@@ -105,6 +108,8 @@ export default {
       setTimeout(() => {
         this.notification.visible = false;
       }, 3000);
+    },
+    refreshWorkers() {
     }
   }
 };

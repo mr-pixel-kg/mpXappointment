@@ -53,12 +53,12 @@
       </div>
     </form>
 
-    <Notification
+    <PushMessages
         :visible="successMessage !== ''"
         :message="successMessage"
         type="success"
     />
-    <Notification
+    <PushMessages
         :visible="errorMessage !== ''"
         :message="errorMessage"
         type="error"
@@ -67,12 +67,12 @@
 </template>
 
 <script>
-import Notification from "@/components/PushMessages.vue";
+import PushMessages from "@/components/PushMessages.vue";
 import workerService from "@/services/workerService";
 
 export default {
   components: {
-    Notification
+    PushMessages
   },
   data() {
     return {
@@ -131,6 +131,7 @@ export default {
 
         if (response.status === 201) {
           this.successMessage = "Worker created successfully.";
+          this.$emit('worker-created');
           this.resetForm();
         }
       } catch (error) {

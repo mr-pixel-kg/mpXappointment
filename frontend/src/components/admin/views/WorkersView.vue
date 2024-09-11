@@ -1,8 +1,8 @@
 <template>
 
     <div class="workersSettingsContainer">
-      <CreateWorker/>
-      <ListWorkers/>
+      <CreateWorker @worker-created="handleWorkerCreated"/>
+      <ListWorkers ref="listWorkers"/>
   </div>
 
 </template>
@@ -20,8 +20,11 @@ export default {
     CreateWorker,
     ListWorkers
   },
-
-
+  methods: {
+    handleWorkerCreated() {
+      this.$refs.listWorkers.refreshWorkers();
+    }
+  }
 }
 </script>
 

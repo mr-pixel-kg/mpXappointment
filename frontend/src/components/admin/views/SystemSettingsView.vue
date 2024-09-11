@@ -47,27 +47,32 @@
       <span v-else>Export Database</span>
     </button>
 
-    <Modal
-        :show="showConfirmDialog"
+    <ConfirmModal
+        :visible="showConfirmDialog"
         title="Confirm Factory Reset"
         message="Are you sure you want to perform a factory reset? This action cannot be undone."
         @confirm="confirmFactoryReset"
         @cancel="showConfirmDialog = false"
     />
 
-    <PushMessages :notification="notification" />
+    <PushMessages
+        :visible="notification !== ''"
+        :message="notification"
+        type="success"
+    />
+
   </div>
 </template>
 
 <script>
 import databaseService from "@/services/systemService";
-import Modal from "@/components/ConfirmModal.vue";
+import ConfirmModal from "@/components/ConfirmModal.vue";
 import PushMessages from "@/components/PushMessages.vue";
 
 export default {
   name: "UploadAndReset",
   components: {
-    Modal,
+    ConfirmModal,
     PushMessages
   },
   data() {
