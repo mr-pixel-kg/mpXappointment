@@ -30,7 +30,7 @@ export default {
     },
     async logout() {
       await authService.logout();
-      this.$router.push('/');
+      await this.$router.push('/');
     }
   }
 }
