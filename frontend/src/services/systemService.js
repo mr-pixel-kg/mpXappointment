@@ -21,7 +21,6 @@ const importDatabase = async (file) => {
 };
 
 const factoryReset = async ({ deleteWorkers, deleteSettings }) => {
-    console.log(deleteSettings);
     try {
         const response = await axios.post(`${process.env.VUE_APP_API_URL}/edit/reset`, {
             deleteWorkers,

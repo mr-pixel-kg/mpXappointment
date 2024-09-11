@@ -56,9 +56,9 @@
     />
 
     <PushMessages
-        :visible="notification !== ''"
-        :message="notification"
-        type="success"
+        :visible="notification !== null"
+        :message="notification?.message"
+        :type="notification?.type"
     />
 
   </div>
@@ -140,7 +140,7 @@ export default {
       }
     },
     showNotification(message, type) {
-      this.notification = {message, type};
+      this.notification = { message, type };
       setTimeout(() => {
         this.notification = null;
       }, 3000);
@@ -148,6 +148,8 @@ export default {
   },
 };
 </script>
+
+
 
 
 <style scoped>
