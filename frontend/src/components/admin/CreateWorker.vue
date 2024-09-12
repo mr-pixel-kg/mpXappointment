@@ -54,11 +54,7 @@
     </form>
 
 
-    <PushMessages
-        :visible="notification?.visible"
-        :message="notification?.message"
-        :type="notification?.type"
-    />
+    <PushMessages ref="notificationStack" />
   </div>
 </template>
 
@@ -83,11 +79,6 @@ export default {
       selectedRole: "",
       newRole: "",
       isCreatingNewRole: false,
-      notification: {
-        visible: false,
-        message: '',
-        type: 'success'
-      }
     };
   },
   async created() {
@@ -128,16 +119,16 @@ export default {
         const response = await workerService.createWorker(this.worker);
 
         if (response.status === 201) {
-          this.showNotification("Worker created successfully.", "success");
+          this.showNotification("Worker created successfully", "success");
 
           this.$emit('worker-created');
           this.resetForm();
         }
       } catch (error) {
         if (error.response) {
-          this.showNotification(error.response.data.error || "An error occurred.", "error");
+          this.showNotification(error.response.data.error || "An error occurred", "error");
         } else if (error.request) {
-          this.showNotification("No response from the server. Please try again.", "error");
+          this.showNotification("No response from the server. Please try again", "error");
 
         }
       }
@@ -157,10 +148,7 @@ export default {
       this.$refs.fileupload.value = null;
     },
     showNotification(message, type) {
-      this.notification = { visible: true, message, type };
-      setTimeout(() => {
-        this.notification.visible = false;
-      }, 3000);
+      this.$refs.notificationStack.pushNotification(message, type);
     },
 
   },

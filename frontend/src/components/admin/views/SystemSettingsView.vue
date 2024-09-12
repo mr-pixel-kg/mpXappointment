@@ -55,11 +55,7 @@
         @cancel="showConfirmDialog = false"
     />
 
-    <PushMessages
-        :visible="notification?.visible"
-        :message="notification?.message"
-        :type="notification?.type"
-    />
+    <PushMessages ref="notificationStack" />
 
   </div>
 </template>
@@ -83,11 +79,6 @@ export default {
       loadingUpload: false,
       loadingReset: false,
       loadingExport: false,
-      notification: {
-        visible: false,
-        message: '',
-        type: 'success'
-      },
       showConfirmDialog: false,
     };
   },
@@ -135,19 +126,16 @@ export default {
       this.loadingExport = true;
       try {
         await databaseService.exportDatabase();
-        this.showNotification("Database export initiated.", "success");
+        this.showNotification("Database export initiated", "success");
       } catch (error) {
         console.error("Error exporting database:", error);
-        this.showNotification("Failed to export database.", "error");
+        this.showNotification("Failed to export database", "error");
       } finally {
         this.loadingExport = false;
       }
     },
     showNotification(message, type) {
-      this.notification = { visible: true, message, type };
-      setTimeout(() => {
-        this.notification.visible = false;
-      }, 3000);
+      this.$refs.notificationStack.pushNotification(message, type);
     },
   },
 };

@@ -1,40 +1,60 @@
 <template>
-  <transition name="fade">
-    <div v-if="visible" class="notification" :class="type">
-      {{ message }}
-    </div>
-  </transition>
-</template>
+  <div class="push-messages">
+    <transition-group name="fade" tag="div">
 
+      <div
+          v-for="(notification, index) in notificationStack"
+          :key="index"
+          class="notification"
+          :class="notification.type"
+      >
+        {{ notification.message }}
+      </div>
+    </transition-group>
+  </div>
+
+</template>
 <script>
 export default {
-  props: {
-    visible: {
-      type: Boolean,
-      required: true,
+  data() {
+    return {
+      notificationStack: [],
+    };
+  },
+  methods: {
+    pushNotification(message, type = 'success') {
+      const notification = { message, type };
+      this.notificationStack.push(notification);
 
+      setTimeout(() => {
+        this.removeNotification(notification);
+      }, 3000);
     },
-    message: {
-      type: String,
-      required: true
+    removeNotification(notification) {
+      const index = this.notificationStack.indexOf(notification);
+      if (index > -1) {
+        this.notificationStack.splice(index, 1);
+      }
     },
-    type: {
-      type: String,
-      default: 'success'
-    }
-  }
+  },
 };
 </script>
-
 <style scoped>
 .notification {
-  position: fixed;
-  top: 20px;
-  right: 20px;
+  position: relative;
   padding: 10px 20px;
   border-radius: 5px;
   color: #fff;
   z-index: 1000;
+  margin-top: 10px;
+  opacity: 1;
+}
+
+.push-messages{
+  position: fixed;
+  right: 20px;
+  top: 20px;
+
 }
 
 .notification.success {
