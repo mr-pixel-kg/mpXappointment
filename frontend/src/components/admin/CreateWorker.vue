@@ -50,23 +50,22 @@
 
         </div>
         <button class="submit-btn" type="submit">Create Worker</button>
-        <div class="message-box">
-          <div v-if="successMessage" class="success-message">
-            {{ successMessage }}
-          </div>
-          <div v-if="errorMessage" class="error-message">
-            {{ errorMessage }}
-          </div>
-        </div>
       </div>
     </form>
+
+
+    <PushMessages ref="notificationStack" />
   </div>
 </template>
 
 <script>
+import PushMessages from "@/components/PushMessages.vue";
 import workerService from "@/services/workerService";
 
 export default {
+  components: {
+    PushMessages
+  },
   data() {
     return {
       worker: {
@@ -80,8 +79,6 @@ export default {
       selectedRole: "",
       newRole: "",
       isCreatingNewRole: false,
-      successMessage: "",
-      errorMessage: "",
     };
   },
   async created() {
@@ -112,8 +109,7 @@ export default {
       }
     },
     async submitForm() {
-      this.successMessage = "";
-      this.errorMessage = "";
+
 
       try {
         if (this.isCreatingNewRole && this.newRole) {
@@ -123,17 +119,21 @@ export default {
         const response = await workerService.createWorker(this.worker);
 
         if (response.status === 201) {
-          this.successMessage = "Worker created successfully.";
+          this.showNotification("Worker created successfully", "success");
+
+          this.$emit('worker-created');
           this.resetForm();
         }
       } catch (error) {
         if (error.response) {
-          this.errorMessage =
-              error.response.data.error || "An error occurred.";
+          this.showNotification(error.response.data.error || "An error occurred", "error");
         } else if (error.request) {
-          this.errorMessage = "No response from the server. Please try again.";
+          this.showNotification("No response from the server. Please try again", "error");
+
         }
       }
+
+
     },
 
     resetForm() {
@@ -146,33 +146,16 @@ export default {
       this.selectedRole = "";
       this.isCreatingNewRole = false;
       this.$refs.fileupload.value = null;
-      location.reload();
     },
+    showNotification(message, type) {
+      this.$refs.notificationStack.pushNotification(message, type);
+    },
+
   },
 };
 </script>
 
 <style scoped>
-.success-message {
-  overflow: hidden;
-  text-align: center;
-  color: green;
-  font-size: 15px;
-  margin-top: 8px;
-  margin-bottom: 0 !important;
-}
-
-.error-message {
-  overflow: hidden;
-  text-align: center;
-  color: red;
-  font-size: 15px;
-  margin-top: 8px;
-  margin-bottom: 0 !important;
-}
-
-
-
 .worker-form {
   padding: 20px;
   border: 1px solid #ccc;
@@ -188,13 +171,11 @@ export default {
   height: 100%;
 }
 
-
 .form-fields {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
-
 
 .worker-form div {
   margin-bottom: 15px;
@@ -206,16 +187,13 @@ export default {
   font-weight: bold;
 }
 
-
 .worker-form input[type="text"],
 .worker-form input[type="email"],
-.worker-form input[type="url"],
 .worker-form input[type="file"] {
   width: 100%;
   padding: 8px;
   box-sizing: border-box;
 }
-
 
 .worker-form select {
   width: 100%;
@@ -239,10 +217,4 @@ export default {
 .submit-btn {
   width: 100%;
 }
-
-.message-box{
-  height: 0;
-
-}
-
 </style>

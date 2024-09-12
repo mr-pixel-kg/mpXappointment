@@ -37,7 +37,6 @@ BASE_URL=http://localhost:8080          # frontend url
 API_URL=http://localhost:3000           # api url that api should be reachable
 API_PORT=3000                           # port that api starts at and gets routet to in docker-compose
 LOG_LEVEL=                              # debug/silent/normal
-SETUP_MODE=                             # true/false
 
 
 # ews configs
@@ -51,6 +50,12 @@ URL=                                    # ews server url
 
 BREVO_API_KEY=                          # brevo api key for sending mails to user
 BREVO_EMAIL=                            # brevo email you want to use
+
+# admin credentials configurations
+
+ADMIN_USERNAME=                         # username for admin login
+ADMIN_PASSWORD=                         # password for admin login
+JWT_SECRET=                             # jwt secret for token encryption
 ```
 /frontend/.env.frontend
 ```
@@ -85,7 +90,6 @@ BASE_URL=http://localhost:8080          # frontend url
 API_URL=http://localhost:3000           # api url that api should be reachable
 API_PORT=3000                           # port that api starts at and gets routet to in docker-compose
 LOG_LEVEL=                              # debug/silent/normal
-SETUP_MODE=                             # true/false
 
 
 # ews configs
@@ -99,6 +103,12 @@ URL=                                    # ews server url
 
 BREVO_API_KEY=                          # brevo api key for sending mails to user
 BREVO_EMAIL=                            # brevo email you want to use
+
+# admin credentials configurations
+
+ADMIN_USERNAME=                         # username for admin login
+ADMIN_PASSWORD=                         # password for admin login
+JWT_SECRET=                             # jwt secret for token encryption
 
 # mpXappointment frontend config
 

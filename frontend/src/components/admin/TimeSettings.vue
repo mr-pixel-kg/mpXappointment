@@ -88,15 +88,25 @@
         </div>
       </div>
 
-      <button type="submit">Save</button>
-    </form>
+      <button @click="saveSettings" class="save-btn" :disabled="loadingSave">
+      <span v-if="loadingSave" class="button-content">
+        Saving...
+        <div class="spinner-button"></div>
+      </span>
+        <span v-else>Save</span>
+      </button>    </form>
   </div>
+
+  <PushMessages ref="notificationStack" />
+
 </template>
 
 <script>
 import configService from '@/services/configService';
+import PushMessages from "@/components/PushMessages.vue";
 
 export default {
+  components: {PushMessages},
   data() {
     return {
       config: {
@@ -107,7 +117,9 @@ export default {
         futureLimit: null,
         futureMin: null,
         durations: []
-      }
+      },
+      loadingSave: false,
+
     };
   },
   methods: {
@@ -121,15 +133,22 @@ export default {
     },
 
     async saveSettings() {
+      this.loadingSave = true;
       try {
         const configs = Object.keys(this.config).map(key => ({
           key,
           value: this.config[key]
         }));
         await configService.saveConfigs(configs);
+        this.showNotification('Settings saved', 'success');
         console.log('Settings saved:', this.config);
+        this.loadingSave = false;
+
       } catch (error) {
         console.error('Failed to save settings:', error);
+        this.showNotification('Failed to save settings', 'error');
+
+        this.loadingSave = false;
       }
     },
 
@@ -139,7 +158,10 @@ export default {
 
     removeDuration(index) {
       this.config.durations.splice(index, 1);
-    }
+    },
+    showNotification(message, type) {
+      this.$refs.notificationStack.pushNotification(message, type);
+    },
   },
   created() {
     this.fetchSettings();
@@ -174,7 +196,7 @@ input[type="number"] {
   box-sizing: border-box;
 }
 
-button {
+button{
   padding: 10px 20px;
   color: #fff;
   background-color: #007bff;
@@ -187,10 +209,42 @@ button:hover {
   background-color: #0056b3;
 }
 
+
+.save-btn {
+  padding: 10px 20px;
+  color: #fff;
+  background-color: #007bff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.save-btn:hover {
+  background-color: #0056b3;
+}
+
 .duration-input {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 5px;
 }
+
+
+.spinner-button {
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: 10px;
+  animation: spin 1s linear infinite;
+  box-sizing: border-box;
+}
+
+.button-content {
+  display: flex;
+  align-items: center;
+}
+
 </style>

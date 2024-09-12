@@ -25,11 +25,13 @@ services:
     ports:
       - ${API_PORT}:${API_PORT}
     environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
       BASE_URL: ${BASE_URL}
       API_URL: ${API_URL}
       LOG_LEVEL: ${LOG_LEVEL}
       API_PORT: ${API_PORT}
-      SETUP_MODE: ${SETUP_MODE}
       EMAIL: ${EMAIL}
       PASSWORD: ${PASSWORD}
       URL: ${URL}
