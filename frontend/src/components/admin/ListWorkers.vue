@@ -36,10 +36,10 @@
         @cancel="showConfirmDialog = false"
     />
 
-    <Notification
-        :visible="notification.visible"
-        :message="notification.message"
-        :type="notification.type"
+    <PushMessages
+        :visible="notification?.visible"
+        :message="notification?.message"
+        :type="notification?.type"
     />
   </div>
 </template>
@@ -47,12 +47,12 @@
 <script>
 import workerService from '@/services/workerService';
 import ConfirmationDialog from '@/components/ConfirmModal.vue';
-import Notification from '@/components/PushMessages.vue';
+import PushMessages from '@/components/PushMessages.vue';
 
 export default {
   components: {
     ConfirmationDialog,
-    Notification
+    PushMessages
   },
   data() {
     return {

@@ -53,15 +53,11 @@
       </div>
     </form>
 
+
     <PushMessages
-        :visible="successMessage !== ''"
-        :message="successMessage"
-        type="success"
-    />
-    <PushMessages
-        :visible="errorMessage !== ''"
-        :message="errorMessage"
-        type="error"
+        :visible="notification?.visible"
+        :message="notification?.message"
+        :type="notification?.type"
     />
   </div>
 </template>
@@ -87,8 +83,11 @@ export default {
       selectedRole: "",
       newRole: "",
       isCreatingNewRole: false,
-      successMessage: "",
-      errorMessage: "",
+      notification: {
+        visible: false,
+        message: '',
+        type: 'success'
+      }
     };
   },
   async created() {
@@ -119,8 +118,7 @@ export default {
       }
     },
     async submitForm() {
-      this.successMessage = "";
-      this.errorMessage = "";
+
 
       try {
         if (this.isCreatingNewRole && this.newRole) {
@@ -130,16 +128,17 @@ export default {
         const response = await workerService.createWorker(this.worker);
 
         if (response.status === 201) {
-          this.successMessage = "Worker created successfully.";
+          this.showNotification("Worker created successfully.", "success");
+
           this.$emit('worker-created');
           this.resetForm();
         }
       } catch (error) {
         if (error.response) {
-          this.errorMessage =
-              error.response.data.error || "An error occurred.";
+          this.showNotification(error.response.data.error || "An error occurred.", "error");
         } else if (error.request) {
-          this.errorMessage = "No response from the server. Please try again.";
+          this.showNotification("No response from the server. Please try again.", "error");
+
         }
       }
 
@@ -157,7 +156,12 @@ export default {
       this.isCreatingNewRole = false;
       this.$refs.fileupload.value = null;
     },
-
+    showNotification(message, type) {
+      this.notification = { visible: true, message, type };
+      setTimeout(() => {
+        this.notification.visible = false;
+      }, 3000);
+    },
 
   },
 };

@@ -56,7 +56,7 @@
     />
 
     <PushMessages
-        :visible="notification !== null"
+        :visible="notification?.visible"
         :message="notification?.message"
         :type="notification?.type"
     />
@@ -83,7 +83,11 @@ export default {
       loadingUpload: false,
       loadingReset: false,
       loadingExport: false,
-      notification: null,
+      notification: {
+        visible: false,
+        message: '',
+        type: 'success'
+      },
       showConfirmDialog: false,
     };
   },
@@ -140,11 +144,11 @@ export default {
       }
     },
     showNotification(message, type) {
-      this.notification = { message, type };
+      this.notification = { visible: true, message, type };
       setTimeout(() => {
-        this.notification = null;
+        this.notification.visible = false;
       }, 3000);
-    }
+    },
   },
 };
 </script>
