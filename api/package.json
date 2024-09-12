@@ -6,7 +6,7 @@
     "start": "node src/index.js",
     "dev": "nodemon --env-file=.env.api src/index.js"
   },
-  "author": "Mr. Pixel KG",
+  "author": "mr. Pixel KG",
   "license": "ISC",
   "description": "",
   "dependencies": {

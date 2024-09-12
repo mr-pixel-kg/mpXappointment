@@ -132,7 +132,7 @@ npm run start:prod
 When you want to deploy, be sure to use the correct docker-compose file. Multible compose files are available for diffrent deployment envirnments:
 ```
 docker-compose.yml          # default deployment (can be used as template for other needed deployment compose files)
-docker-compose.zion.yml     # Mr. Pixel zion envirnment, supports the specific mr pixel portainer envirnemtn on zion server with traefik support
+docker-compose.zion.yml     # mr. pixel zion envirnment, supports the specific mr pixel portainer envirnemtn on zion server with traefik support
 ```
 
 ### All Commands
@@ -170,7 +170,7 @@ mpXappointment
 │   ├── .env.frontend
 │   └── Dockerfile
 ├── docker-compose.yml (production/deploy)
-├── docker-compose.zion.yml (production/deploy for Mr. Pixel zion enviroment)
+├── docker-compose.zion.yml (production/deploy for mr. pixel zion enviroment)
 ├── .env (production/deploy)
 ├── package.json
 └── README.md
