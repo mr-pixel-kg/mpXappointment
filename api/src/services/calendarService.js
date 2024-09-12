@@ -132,7 +132,7 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     );
     appointment.Start = startDate;
     appointment.End = endDate;
-    appointment.Location = 'Mr. Pixel KG';
+    appointment.Location = 'mr. pixel KG';
     await appointment.Save(folderId, ews.SendInvitationsMode.SendToNone);
 
     return { success: true, message: 'Appointment created successfully', token };

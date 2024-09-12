@@ -3,7 +3,7 @@
   <div class="container">
 
     <header class="header">
-      <img class="header-logo" src="@/assets/logo.png" alt="Mr. Pixel KG Logo" />
+      <img class="header-logo" src="@/assets/logo.png" alt="mr. pixel KG Logo" />
       <p class="header-text">Mit welchem Mitarbeiter möchten Sie einen Termin?</p>
     </header>
     <WorkerSelectorGrid />

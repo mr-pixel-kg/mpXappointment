@@ -8,7 +8,7 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     const endDate = new Date(appointmentDate.getTime() + duration * 60000).toISOString();
 
     const event = {
-        title: "Termin bei Mr. Pixel KG",
+        title: "Termin bei mr. pixel KG",
         description: "Test",
         start: startDate,
         end: endDate,
@@ -64,7 +64,7 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
 
         <div class="content">
             <p>👋 Hallo <strong>${name}</strong>,</p>
-            <p>Sie haben einen Termin vereinbart bei der <strong>Mr. Pixel KG</strong> mit <strong>${worker.username}</strong>, hier sind nochmal alle Infos:</p>
+            <p>Sie haben einen Termin vereinbart bei der <strong>mr. pixel KG</strong> mit <strong>${worker.username}</strong>, hier sind nochmal alle Infos:</p>
             
             <div class="highlight">
                 <p><strong>Datum:</strong> ${formattedDateGerman}</p>
@@ -128,7 +128,7 @@ const appointmentCancellationTemplate = (name, worker, cancelDate) => {
 
         <div class="content">
             <p>👋 Hallo <strong>${name}</strong>,</p>
-            <p>Ihr Termin bei der <strong>Mr. Pixel KG</strong> mit <strong>${worker.username}</strong> wurde erfolgreich storniert. Hier sind die Details:</p>
+            <p>Ihr Termin bei der <strong>mr. pixel KG</strong> mit <strong>${worker.username}</strong> wurde erfolgreich storniert. Hier sind die Details:</p>
             
             <div class="highlight">
                 <p><strong>Stornierungsdatum:</strong> ${formattedDateGerman}</p>
