@@ -9,7 +9,7 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
 
     const event = {
         title: "Termin bei mr. pixel KG",
-        description: "Test",
+        description: "Sie haben einen Termin bei der mr. pixel KG mit " + worker.username,
         start: startDate,
         end: endDate,
         timezone: "Europe/Berlin"
