@@ -23,7 +23,7 @@ export default {
   },
   methods: {
     pushNotification(message, type = 'success') {
-      const notification = { message, type };
+      const notification = {message, type};
       this.notificationStack.push(notification);
 
       setTimeout(() => {
@@ -50,7 +50,7 @@ export default {
   opacity: 1;
 }
 
-.push-messages{
+.push-messages {
   position: fixed;
   right: 20px;
   top: 20px;

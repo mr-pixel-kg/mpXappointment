@@ -21,12 +21,20 @@
 
         <div>{{ worker.email }}</div>
       </div>
-      <a href="" class="trash-bin" @click.prevent="confirmDelete(worker.id)">
+      <div class="worker-actions">
+
+        <a href="" class="edit-pen" @click.prevent="editWorker(worker)">
+        <span class="material-symbols-outlined">
+          edit
+        </span>
+        </a>
+        <a href="" class="trash-bin" @click.prevent="confirmDelete(worker.id)">
         <span class="material-symbols-outlined">
           delete
         </span>
-      </a>
-    </div>
+        </a>
+      </div>
+      </div>
 
     <ConfirmationDialog
         :visible="showConfirmDialog"
@@ -36,21 +44,25 @@
         @cancel="showConfirmDialog = false"
     />
 
-    <PushMessages
-        :visible="notification?.visible"
-        :message="notification?.message"
-        :type="notification?.type"
-    />
+    <PushMessages ref="notificationStack" />
+
+
   </div>
+  <EditWorkerModal v-if="selectedWorker" :selectedWorker="selectedWorker" @worker-created="fetchWorkers"/>
+
+
+
 </template>
 
 <script>
 import workerService from '@/services/workerService';
 import ConfirmationDialog from '@/components/ConfirmModal.vue';
 import PushMessages from '@/components/PushMessages.vue';
+import EditWorkerModal from "@/components/admin/EditWorkerModal.vue";
 
 export default {
   components: {
+    EditWorkerModal,
     ConfirmationDialog,
     PushMessages
   },
@@ -63,7 +75,8 @@ export default {
         visible: false,
         message: '',
         type: 'success'
-      }
+      },
+      selectedWorker: null,
     };
   },
   async created() {
@@ -90,6 +103,10 @@ await this.fetchWorkers();
       this.confirmedWorkerId = workerId;
       this.showConfirmDialog = true;
     },
+    editWorker(worker) {
+      console.log(worker)
+      this.selectedWorker = worker;
+    },
 
     async deleteWorker(workerId) {
       try {
@@ -104,10 +121,7 @@ await this.fetchWorkers();
     },
 
     showNotification(message, type) {
-      this.notification = { visible: true, message, type };
-      setTimeout(() => {
-        this.notification.visible = false;
-      }, 3000);
+      this.$refs.notificationStack.pushNotification(message, type);
     },
     refreshWorkers() {
       this.fetchWorkers();
@@ -145,22 +159,36 @@ await this.fetchWorkers();
   position: relative;
 }
 
-.trash-bin {
+.worker-actions{
+  position: absolute;
+  top: 15px;
+  gap: 5px;
+  right: 15px;
+  display: flex;
+  width: min-content;
+}
+
+.trash-bin .edit-pen {
   padding: 5px;
   background-color: transparent;
   border: none;
   cursor: pointer;
-  transition: color 0.3s;
   font-size: medium;
-  position: absolute;
-  top: 10px;
-  right: 10px;
+  color: black;
+}
+
+.trash-bin:visited .edit-pen:visited {
   color: black;
 }
 
 .trash-bin:hover {
   color: red;
 }
+.edit-pen:hover{
+  color: blue;
+}
+
+
 
 .worker-pfp {
   height: 100%;

@@ -23,6 +23,43 @@ const createWorker = async (workerData) => {
     );
 };
 
+const updateWorker = async (workerData, workerId) => {
+    const formData = new FormData();
+    if (workerData.username) {
+        formData.append("username", workerData.username);
+
+    }
+    if (workerData.email) {
+        formData.append("email", workerData.email);
+
+    }
+    if (workerData.link) {
+        formData.append("link", workerData.link);
+    }
+    if (workerData.image) {
+        formData.append("image", workerData.image);
+
+    }
+
+    if (workerData.role) {
+        formData.append("role", workerData.role);
+
+    }
+
+    return await axios.put(
+        `${process.env.VUE_APP_API_URL}/edit/worker/edit/${workerId}`,
+        formData,
+        {
+            headers: {
+                "Content-Type": "multipart/form-data",
+                Authorization: `${authService.getToken()}`,
+
+            },
+        }
+    );
+};
+
+
 const fetchWorker = async (workerId) => {
     try {
         const response = await axios.get(`${process.env.VUE_APP_API_URL}/fetch/worker/${workerId}`);
@@ -75,4 +112,5 @@ export default {
     fetchProfilePicture,
     fetchWorkers,
     deleteWorker,
+    updateWorker
 };
