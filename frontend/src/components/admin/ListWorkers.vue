@@ -7,7 +7,10 @@
         :key="worker.id"
         class="worker-card"
     >
-      <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
+      <div class="worker-pfp-container">
+        <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
+        <input v-if="worker.isEditing" type="file" @change="handleFileChange(worker, $event)" class="file-input" />
+      </div>
       <div class="worker-info">
         <div v-if="!worker.isEditing" class="username">{{ worker.username }}</div>
         <div v-if="worker.isEditing">
@@ -27,16 +30,13 @@
           </a>
         </div>
         <div v-if="worker.isEditing">
-
           <input v-model="worker.link" type="text" />
-
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.email }}</div>
         <div v-if="worker.isEditing">
           <input v-model="worker.email" type="email" />
         </div>
-
 
       </div>
       <div class="worker-actions">
@@ -147,13 +147,22 @@ export default {
 
     showNotification(message, type) {
       this.$refs.notificationStack.pushNotification(message, type);
+    },
+
+    handleFileChange(worker, event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          worker.pfp = reader.result;
+          worker.image = file;
+        };
+        reader.readAsDataURL(file);
+      }
     }
   }
 };
 </script>
-
-
-
 
 <style scoped>
 .workers-grid {
@@ -164,7 +173,7 @@ export default {
   gap: 10px;
 }
 
-.username{
+.username {
   font-weight: bold;
   font-size: 20px;
   margin-bottom: 0;
@@ -183,7 +192,26 @@ export default {
   position: relative;
 }
 
-.worker-actions{
+.worker-pfp-container {
+  position: relative;
+}
+
+.worker-pfp {
+  height: 100%;
+  border-radius: 10px;
+}
+
+.file-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.worker-actions {
   position: absolute;
   top: 15px;
   gap: 5px;
@@ -201,45 +229,30 @@ export default {
   color: black;
 }
 
-.trash-bin:visited .edit-pen:visited {
-  color: black;
-}
-
 .trash-bin:hover {
   color: red;
 }
-.edit-pen:hover{
+
+.edit-pen:hover {
   color: blue;
 }
 
-
-
-.worker-pfp {
-  height: 100%;
-  border-radius: 10px;
-}
-.material-symbols-outlined{
-  font-size: 15px;
-}
-
-
-.worker-link{
+.worker-link {
   cursor: pointer;
 }
 
-.worker-link:hover{
+.worker-link:hover {
   color: rgb(44, 62, 80);
 }
 
-
-.worker-info{
-
+.worker-info {
   display: flex;
   flex-direction: column;
   gap: 5px;
   color: rgba(44, 62, 80, 0.83);
 }
 
-
-
+.material-symbols-outlined {
+  font-size: 15px;
+}
 </style>
