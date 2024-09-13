@@ -16,6 +16,7 @@ exports.createWorker = async (req, res) => {
         let pfp_base;
         try {
             pfp_base = await base64.encoder(file.buffer);
+            console.log("test")
         } catch (encodingError) {
             return res.status(400).json({ error: 'Failed to encode profile picture', details: encodingError.message });
         }
@@ -97,5 +98,35 @@ exports.deleteConfig = async (req, res) => {
         res.json({ message: 'Configuration deleted successfully' });
     } catch (err) {
         res.status(400).json({ error: 'Failed to delete configuration', details: err.message });
+    }
+};
+
+exports.editWorker = async (req, res) => {
+    const { id } = req.params;
+    const updateData = req.body;
+    const { file } = req;
+    let pfp_base;
+    if (file) {
+        try {
+            pfp_base = await base64.encoder(file.buffer);
+        } catch (encodingError) {
+            return res.status(400).json({ error: 'Failed to encode profile picture', details: encodingError.message });
+        }
+
+        if (!pfp_base) {
+            return res.status(400).json({ error: 'Profile picture encoding returned null or undefined' });
+        }
+    }
+
+    if (!id) {
+        return res.status(400).json({ error: 'ID is required' });
+    }
+
+    try {
+        await workerService.editWorker(id, updateData, pfp_base);
+        res.json({ message: 'Worker updated successfully' });
+    } catch (error) {
+        console.error('Error editing worker:', error.message);
+        res.status(500).json({ error: 'Error editing worker', details: error.message });
     }
 };

@@ -46,17 +46,51 @@ exports.addWorker = async (link, username, email, profilePicture = null, role) =
     });
 };
 
-// Edit a worker
-exports.editWorker = async (id, link, username, email, profilePicture = null) => {
+
+exports.editWorker = async (id, updateData, pfp_base) => {
     return handleDbOperation(async (db) => {
-        const updateSql = `UPDATE workers SET link = ?, username = ?, email = ?, profile_picture = ?, role = ? WHERE id = ?`;
-        const result = await runAsync(db, updateSql, [link, username, email, profilePicture, id]);
+        const { link, username, email, role } = updateData;
+
+        const fields = [];
+        const values = [];
+
+        if (link) {
+            fields.push('link = ?');
+            values.push(link);
+        }
+        if (username) {
+            fields.push('username = ?');
+            values.push(username);
+        }
+        if (email) {
+            fields.push('email = ?');
+            values.push(email);
+        }
+        if (pfp_base) {
+            fields.push('profile_picture = ?');
+            values.push(pfp_base);
+        }
+        if (role) {
+            fields.push('role = ?');
+            values.push(role);
+        }
+
+        if (fields.length === 0) {
+            throw new Error('No fields to update');
+        }
+
+        values.push(id);
+
+        const updateSql = `UPDATE workers SET ${fields.join(', ')} WHERE id = ?`;
+        const result = await runAsync(db, updateSql, values);
+
         console.log(`Row(s) updated: ${result.changes}`);
         if (result.changes === 0) {
             throw new Error('No worker updated, possibly invalid ID');
         }
     });
 };
+
 
 // Delete a worker
 exports.deleteWorker = async (id) => {
