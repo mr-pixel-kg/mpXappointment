@@ -23,9 +23,6 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
 
     const cancelUrl = `${process.env.BASE_URL}/cancel?token=${token}&workerEmail=${worker.email}`;
 
-    const workerPfpHtml = `
-        <img style="z-index: 1;" class="pfp" src="${process.env.API_URL}/fetch/pfp/${worker.id}" alt="${worker.username}">
-    `;
 
     return `
 <!DOCTYPE html>
@@ -34,60 +31,45 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appointment Summary</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        body { font-family: Arial, sans-serif; font-size: large; margin: 0; padding: 20px; background-color: #f0f0f0; }
-        .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; background: #fff; border-radius: 0.5em; }
-        .header { text-align: center; padding-bottom: 10px; padding-top: 10px; }
-        .content { margin: 20px 0; }
-        .content p { margin: 10px 0; }
-        .footer { text-align: center; font-size: 0.8em; color: #888; margin-top: 20px; }
-        .highlight { background-color: #f0f8ff; padding: 10px; border-radius: 5px; padding-left: 20px; }
-        .calendar-links a { display: flex; align-items: center; margin: 5px 0; text-decoration: none; color: #333; }
-        .calendar-links a i { margin-right: 10px; }
-        .button { display: inline-block; padding: 10px 20px; font-size: 16px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none; text-align: center; }
-        .button:hover { background-color: #0056b3; }
-        .button-container { text-align: center; margin: 20px 0; }
-        .pfp { max-width: 90px; min-width: 60px; width: 100%; border-radius: 10px; margin-top: auto; margin-bottom: auto; margin-right: -17px; margin-left: -17px; position: relative; }
-        .logo { max-width: 150px; width: 100%; min-width: 80px; height: 100%; border-radius: 10px; z-index: 10; }
-        .images-header { display: flex; justify-content: center; margin-left: 10px; margin-right: 10px;}
-    </style>
+    
+    
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <div class="images-header">
-                ${workerPfpHtml}
-                <img class="logo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROksggm87g7dLUI7k-PX4Pcytw6jPXxSxWbw&s" alt="Logo">
+<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;padding: 20px;background-color: #f0f0f0;">
+    <div class="container" style="max-width: 600px;margin: auto;padding: 20px;border: 1px solid #ddd;background: #fff;border-radius: 0.5em;">
+        <div class="header" style="text-align: center; padding-bottom: 10px; padding-top: 10px;">
+            <div class="images-header" style="display: flex; justify-content: center; position: relative; margin-left: 10px; margin-right: 10px;">
+                <img src="${process.env.API_URL}/fetch/pfp/${worker.id}" alt="${worker.username}" alt="Worker Profile Picture" style="max-width: 90px; min-width: 60px; width: 100%; border-radius: 10px; margin-top: auto; margin-bottom: auto; margin-right: -17px; margin-left: -17px; position: relative; z-index: 5;">
+                <img class="logo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROksggm87g7dLUI7k-PX4Pcytw6jPXxSxWbw&s" alt="Logo" style="max-width: 150px; width: 100%; min-width: 80px; height: 100%; border-radius: 10px; z-index: 10;">
             </div>
         </div>
 
-        <div class="content">
-            <p>👋 Hallo <strong>${name}</strong>,</p>
-            <p>Sie haben einen Termin vereinbart bei der <strong>mr. pixel KG</strong> mit <strong>${worker.username}</strong>, hier sind nochmal alle Infos:</p>
+
+        <div class="content" style="margin: 20px 0;">
+            <p style="margin: 10px 0;">👋 Hallo <strong>${name}</strong>,</p>
+            <p style="margin: 10px 0;">Sie haben einen Termin vereinbart bei der <strong>mr. pixel KG</strong> mit <strong>${worker.username}</strong>, hier sind nochmal alle Infos:</p>
             
-            <div class="highlight">
-                <p><strong>Datum:</strong> ${formattedDateGerman}</p>
-                <p><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
-                <p><strong>Dauer:</strong> ${duration} min</p>
+            <div class="highlight" style="background-color: #f0f8ff;padding: 10px;border-radius: 5px;padding-left: 20px;">
+                <p style="margin: 10px 0;"><strong>Datum:</strong> ${formattedDateGerman}</p>
+                <p style="margin: 10px 0;"><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
+                <p style="margin: 10px 0;"><strong>Dauer:</strong> ${duration} min</p>
             </div>
             
-            <div class="button-container">
-                <a href="${cancelUrl}" class="button">Termin stornieren</a>
+            <div class="button-container" style="text-align: center;margin: 20px 0;">
+                <a href="${cancelUrl}" class="button" style="display: inline-block;padding: 10px 20px;font-size: 16px;color: #fff;background-color: #007bff;border-radius: 5px;text-decoration: none;text-align: center;">Termin stornieren</a>
             </div>
             
             <div class="calendar-links">
-                <p><strong>Kalender hinzufügen:</strong></p>
-                <a href="${googleLink}" target="_blank"><i class="fab fa-google"></i> Google Kalender</a>
-                <a href="${outlookLink}" target="_blank"><i class="fab fa-microsoft"></i> Outlook Kalender</a>
-                <a href="${office365Link}" target="_blank"><i class="fab fa-microsoft"></i> Office 365 Kalender</a>
-                <a href="${yahooLink}" target="_blank"><i class="fab fa-yahoo"></i> Yahoo Kalender</a>
-                <a href="${icsLink}" target="_blank"><i class="fas fa-calendar-alt"></i> ICS Datei</a>
+                <p style="margin: 10px 0;"><strong>Kalender hinzufügen:</strong></p>
+                <a href="${googleLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-google" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Google Kalender</a>
+                <a href="${outlookLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-microsoft" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Outlook Kalender</a>
+                <a href="${office365Link}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-microsoft" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Office 365 Kalender</a>
+                <a href="${yahooLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-yahoo" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Yahoo Kalender</a>
+                <a href="${icsLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fas fa-calendar-alt" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Free&quot;;font-weight: 900;margin-right: 10px;"></i> ICS Datei</a>
             </div>
 
-            <p>Falls noch Fragen bestehen, kontaktieren Sie uns: info@mr-pixel.de.</p>
+            <p style="margin: 10px 0;">Falls noch Fragen bestehen, kontaktieren Sie uns: info@mr-pixel.de.</p>
         </div>
-        <div class="footer">
+        <div class="footer" style="text-align: center;font-size: 0.8em;color: #888;margin-top: 20px;">
             <p>&copy; ${new Date().getFullYear()} mpXappointment. All rights reserved.</p>
         </div>
     </div>
@@ -108,36 +90,26 @@ const appointmentCancellationTemplate = (name, worker, cancelDate) => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appointment Cancellation</title>
-    <style>
-        body { font-family: Arial, sans-serif; font-size: large; margin: 0; padding: 20px; background-color: #f0f0f0; }
-        .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; background: #fff; border-radius: 0.5em; }
-        .header { text-align: center; padding-bottom: 10px; padding-top: 10px; }
-        .content { margin: 20px 0; }
-        .content p { margin: 10px 0; }
-        .footer { text-align: center; font-size: 0.8em; color: #888; margin-top: 20px; }
-        .highlight { background-color: #f0f8ff; padding: 10px; border-radius: 5px; padding-left: 20px; }
-        .button { display: inline-block; padding: 10px 20px; font-size: 16px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none; text-align: center; }
-        .button:hover { background-color: #0056b3; }
-    </style>
+    
 </head>
-<body>
-    <div class="container">
-        <div class="header">
+<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;padding: 20px;background-color: #f0f0f0;">
+    <div class="container" style="max-width: 600px;margin: auto;padding: 20px;border: 1px solid #ddd;background: #fff;border-radius: 0.5em;">
+        <div class="header" style="text-align: center;padding-bottom: 10px;padding-top: 10px;">
             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROksggm87g7dLUI7k-PX4Pcytw6jPXxSxWbw&s" alt="Logo" style="max-width: 150px; width: 100%; min-width: 80px; height: auto; border-radius: 10px;">
         </div>
 
-        <div class="content">
-            <p>👋 Hallo <strong>${name}</strong>,</p>
-            <p>Ihr Termin bei der <strong>mr. pixel KG</strong> mit <strong>${worker.username}</strong> wurde erfolgreich storniert. Hier sind die Details:</p>
+        <div class="content" style="margin: 20px 0;">
+            <p style="margin: 10px 0;">👋 Hallo <strong>${name}</strong>,</p>
+            <p style="margin: 10px 0;">Ihr Termin bei der <strong>mr. pixel KG</strong> mit <strong>${worker.username}</strong> wurde erfolgreich storniert. Hier sind die Details:</p>
             
-            <div class="highlight">
-                <p><strong>Stornierungsdatum:</strong> ${formattedDateGerman}</p>
-                <p><strong>Stornierungsuhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
+            <div class="highlight" style="background-color: #f0f8ff;padding: 10px;border-radius: 5px;padding-left: 20px;">
+                <p style="margin: 10px 0;"><strong>Stornierungsdatum:</strong> ${formattedDateGerman}</p>
+                <p style="margin: 10px 0;"><strong>Stornierungsuhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
             </div>
             
-            <p>Falls Sie Fragen haben oder einen neuen Termin vereinbaren möchten, kontaktieren Sie uns bitte unter: info@mr-pixel.de.</p>
+            <p style="margin: 10px 0;">Falls Sie Fragen haben oder einen neuen Termin vereinbaren möchten, kontaktieren Sie uns bitte unter: info@mr-pixel.de.</p>
         </div>
-        <div class="footer">
+        <div class="footer" style="text-align: center;font-size: 0.8em;color: #888;margin-top: 20px;">
             <p>&copy; ${new Date().getFullYear()} mpXappointment. All rights reserved.</p>
         </div>
     </div>
