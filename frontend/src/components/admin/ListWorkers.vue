@@ -148,6 +148,10 @@ export default {
     showNotification(message, type) {
       this.$refs.notificationStack.pushNotification(message, type);
     },
+    refreshWorkers() {
+      this.fetchWorkers();
+    },
+
 
     handleFileChange(worker, event) {
       const file = event.target.files[0];
