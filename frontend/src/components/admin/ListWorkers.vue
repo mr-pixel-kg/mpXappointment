@@ -48,7 +48,6 @@
 
 
   </div>
-  <EditWorkerModal v-if="selectedWorker" :selectedWorker="selectedWorker" @worker-created="fetchWorkers"/>
 
 
 
@@ -58,11 +57,9 @@
 import workerService from '@/services/workerService';
 import ConfirmationDialog from '@/components/ConfirmModal.vue';
 import PushMessages from '@/components/PushMessages.vue';
-import EditWorkerModal from "@/components/admin/EditWorkerModal.vue";
 
 export default {
   components: {
-    EditWorkerModal,
     ConfirmationDialog,
     PushMessages
   },
