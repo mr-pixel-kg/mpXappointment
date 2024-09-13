@@ -9,32 +9,49 @@
     >
       <img :src="worker.pfp" :alt="worker.username" class="worker-pfp" />
       <div class="worker-info">
-        <div class="username">{{ worker.username }}</div>
-        <div>{{ worker.role }}</div>
+        <div v-if="!worker.isEditing" class="username">{{ worker.username }}</div>
+        <div v-if="worker.isEditing">
+          <input v-model="worker.username" type="text" />
+        </div>
 
-        <a class="worker-link" @click="navigateToWorker(worker.username)">
-          {{ worker.link }}
-          <span class="material-symbols-outlined">
-            open_in_new
-          </span>
-        </a>
+        <div v-if="!worker.isEditing">{{ worker.role }}</div>
+        <div v-if="worker.isEditing">
+          <input v-model="worker.role" type="text" />
+        </div>
 
-        <div>{{ worker.email }}</div>
+        <div v-if="!worker.isEditing">{{ worker.link }}
+          <a class="worker-link" @click="navigateToWorker(worker.username)">
+            <span class="material-symbols-outlined">
+              open_in_new
+            </span>
+          </a>
+        </div>
+        <div v-if="worker.isEditing">
+
+          <input v-model="worker.link" type="text" />
+
+        </div>
+
+        <div v-if="!worker.isEditing">{{ worker.email }}</div>
+        <div v-if="worker.isEditing">
+          <input v-model="worker.email" type="email" />
+        </div>
+
+
       </div>
       <div class="worker-actions">
-
-        <a href="" class="edit-pen" @click.prevent="editWorker(worker)">
-        <span class="material-symbols-outlined">
-          edit
-        </span>
+        <a href="" class="edit-pen" @click.prevent="toggleEdit(worker)">
+          <span class="material-symbols-outlined">
+            {{ worker.isEditing ? 'save' : 'edit' }}
+          </span>
         </a>
         <a href="" class="trash-bin" @click.prevent="confirmDelete(worker.id)">
-        <span class="material-symbols-outlined">
-          delete
-        </span>
+          <span class="material-symbols-outlined">
+            delete
+          </span>
         </a>
       </div>
-      </div>
+    </div>
 
     <ConfirmationDialog
         :visible="showConfirmDialog"
@@ -46,11 +63,7 @@
 
     <PushMessages ref="notificationStack" />
 
-
   </div>
-
-
-
 </template>
 
 <script>
@@ -73,19 +86,22 @@ export default {
         message: '',
         type: 'success'
       },
-      selectedWorker: null,
     };
   },
   async created() {
-await this.fetchWorkers();
+    await this.fetchWorkers();
   },
   methods: {
+    confirmDelete(workerId) {
+      this.confirmedWorkerId = workerId;
+      this.showConfirmDialog = true;
+    },
     async fetchWorkers() {
       try {
         const workersData = await workerService.fetchWorkers();
         this.workers = await Promise.all(workersData.workers.map(async (worker) => {
           const pfp = await workerService.fetchProfilePicture(worker.id);
-          return {...worker, pfp};
+          return { ...worker, pfp, isEditing: false };
         }));
       } catch (error) {
         console.error('Error fetching workers or profile pictures:', error);
@@ -96,15 +112,27 @@ await this.fetchWorkers();
       this.$router.push(`/${formattedUsername}`);
     },
 
-    confirmDelete(workerId) {
-      this.confirmedWorkerId = workerId;
-      this.showConfirmDialog = true;
+    toggleEdit(worker) {
+      if (worker.isEditing) {
+        this.saveWorker(worker);
+      } else {
+        worker.isEditing = !worker.isEditing;
+      }
     },
-    editWorker(worker) {
-      console.log(worker)
-      this.selectedWorker = worker;
+    async saveWorker(worker) {
+      try {
+        const updatedWorker = { ...worker };
+        if (worker.image) {
+          updatedWorker.image = worker.image;
+        }
+        await workerService.updateWorker(updatedWorker, worker.id);
+        this.showNotification('Worker updated successfully.', 'success');
+        worker.isEditing = false;
+      } catch (error) {
+        console.error('Error updating worker:', error);
+        this.showNotification('Failed to update worker.', 'error');
+      }
     },
-
     async deleteWorker(workerId) {
       try {
         await workerService.deleteWorker(workerId);
@@ -119,13 +147,12 @@ await this.fetchWorkers();
 
     showNotification(message, type) {
       this.$refs.notificationStack.pushNotification(message, type);
-    },
-    refreshWorkers() {
-      this.fetchWorkers();
     }
   }
 };
 </script>
+
+
 
 
 <style scoped>
@@ -150,9 +177,9 @@ await this.fetchWorkers();
   border: 1px solid #ddd;
   border-radius: 8px;
   text-align: left;
-  padding: 16px;
   height: 100px;
   gap: 20px;
+  padding: 16px 60px 16px 16px;
   position: relative;
 }
 
@@ -206,6 +233,7 @@ await this.fetchWorkers();
 
 
 .worker-info{
+
   display: flex;
   flex-direction: column;
   gap: 5px;
