@@ -187,22 +187,22 @@ mpXappointment
 | value          | 30       | true           | 30          | 12:00-13:00 | [15, 30, 45, 60] | 8:00-17:00 | 1         |
 
 ### API routes
-| **HTTP Method** | **Endpoint**              | **Controller**                         | **Middleware**           | **Description**                                            |
-|-----------------|---------------------------|----------------------------------------|--------------------------|------------------------------------------------------------|
-| GET             | `/config/get`             | `configController.getConfig`           | None                     | Get a specific configuration (not currently needed)        |
-| GET             | `/config/list`            | `configController.listConfigs`         | None                     | List all configurations                                    |
-| POST            | `/edit/worker/create`     | `editController.createWorker`          | `multer.memoryStorage()` | Create a new worker with file upload (requires setup mode) |
-| DELETE          | `/edit/worker/delete/:id` | `editController.deleteWorker`          | None                     | Delete a worker by ID (requires setup mode)                |
-| POST            | `/edit/config`            | `editController.updateConfigs`         | None                     | Update configurations (requires setup mode)                |
-| POST            | `/edit/import`            | `databaseController.importDb`          | `multer.memoryStorage()` | Replace `settings.db` with uploaded file                   |
-| POST            | `/edit/reset`             | `databaseController.factoryReset`      | None                     | Perform a factory reset                                    |
-| GET             | `/edit/export`            | `databaseController.exportDb`          | None                     | Export the database                                        |
-| GET             | `/fetch/workers`          | `workersController.getWorkers`         | None                     | Get all workers                                            |
-| GET             | `/fetch/worker/:link`     | `workersController.getWorkerByLink`    | None                     | Get a specific worker by their unique link                 |
-| GET             | `/fetch/pfp/:id`          | `workersController.getWorkerPfp`       | None                     | Get a worker's profile picture by their ID                 |
-| GET             | `/fetch/calendar`         | `calendarController.getAppointments`   | None                     | Get appointments                                           |
-| POST            | `/request/appointment`    | `calendarController.addAppointment`    | None                     | Add a new appointment                                      |
-| DELETE          | `/request/cancel`         | `calendarController.cancelAppointment` | None                     | Cancel an appointment                                      |
+| **HTTP Method** | **Endpoint**              | **Controller**                         | **Middleware**           | **Description**                                     | Admin |
+|-----------------|---------------------------|----------------------------------------|--------------------------|-----------------------------------------------------|-------|
+| GET             | `/config/get`             | `configController.getConfig`           | None                     | Get a specific configuration (not currently needed) |       |
+| GET             | `/config/list`            | `configController.listConfigs`         | None                     | List all configurations                             |       |
+| POST            | `/edit/worker/create`     | `editController.createWorker`          | `multer.memoryStorage()` | Create a new worker with file upload                | x     |
+| DELETE          | `/edit/worker/delete/:id` | `editController.deleteWorker`          | None                     | Delete a worker by ID                               | x     |
+| POST            | `/edit/config`            | `editController.updateConfigs`         | None                     | Update configurations                               | x     |
+| POST            | `/edit/import`            | `databaseController.importDb`          | `multer.memoryStorage()` | Replace `settings.db` with uploaded file            | x     |
+| POST            | `/edit/reset`             | `databaseController.factoryReset`      | None                     | Perform a factory reset                             | x     |
+| GET             | `/edit/export`            | `databaseController.exportDb`          | None                     | Export the database                                 | x     |
+| GET             | `/fetch/workers`          | `workersController.getWorkers`         | None                     | Get all workers                                     |       |
+| GET             | `/fetch/worker/:link`     | `workersController.getWorkerByLink`    | None                     | Get a specific worker by their unique link          |       |
+| GET             | `/fetch/pfp/:id`          | `workersController.getWorkerPfp`       | None                     | Get a worker's profile picture by their ID          |       |
+| GET             | `/fetch/calendar`         | `calendarController.getAppointments`   | None                     | Get appointments                                    |       |
+| POST            | `/request/appointment`    | `calendarController.addAppointment`    | None                     | Add a new appointment                               |       |
+| DELETE          | `/request/cancel`         | `calendarController.cancelAppointment` | None                     | Cancel an appointment                               |       |
 
  
 ![mpXappointment drawio (1)](https://github.com/user-attachments/assets/35b23241-1f80-421f-86fd-8009aade695b)

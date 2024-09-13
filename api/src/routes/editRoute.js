@@ -16,6 +16,9 @@ router.post('/worker/create', upload.single('image'), editController.createWorke
 // Route to delete a worker by ID, requires setup mode
 router.delete('/worker/delete/:id', editController.deleteWorker);
 
+router.put('/worker/edit/:id', upload.single('image'), editController.editWorker);
+
+
 // Route to update configurations, requires setup mode
 router.post('/config', editController.updateConfigs);
 
