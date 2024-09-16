@@ -14,12 +14,12 @@
       <div class="worker-info">
         <div v-if="!worker.isEditing" class="username">{{ worker.username }}</div>
         <div v-if="worker.isEditing">
-          <input v-model="worker.username" type="text" />
+          <input class="text-input" v-model="worker.username" type="text" />
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.role }}</div>
         <div v-if="worker.isEditing">
-          <input v-model="worker.role" type="text" />
+          <input class="text-input" v-model="worker.role" type="text" />
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.link }}
@@ -30,12 +30,12 @@
           </a>
         </div>
         <div v-if="worker.isEditing">
-          <input v-model="worker.link" type="text" />
+          <input class="text-input" v-model="worker.link" type="text" />
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.email }}</div>
         <div v-if="worker.isEditing">
-          <input v-model="worker.email" type="email" />
+          <input class="text-input" v-model="worker.email" type="email" />
         </div>
 
       </div>
@@ -245,15 +245,14 @@ export default {
   cursor: pointer;
 }
 
-input{
- width: 100%;
-}
+
 
 .worker-link:hover {
   color: rgb(44, 62, 80);
 }
 
 .worker-info {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -262,5 +261,9 @@ input{
 
 .material-symbols-outlined {
   font-size: 15px;
+}
+
+.text-input{
+  width: 100%;
 }
 </style>
