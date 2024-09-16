@@ -23,7 +23,7 @@
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.link }}
-          <a class="worker-link" @click="navigateToWorker(worker.username)">
+          <a class="worker-link" @click="navigateToWorker(worker.link)">
             <span class="material-symbols-outlined">
               open_in_new
             </span>
@@ -107,9 +107,9 @@ export default {
         console.error('Error fetching workers or profile pictures:', error);
       }
     },
-    navigateToWorker(username) {
-      const formattedUsername = username.toLowerCase().replace(/ /g, "-");
-      this.$router.push(`/${formattedUsername}`);
+    navigateToWorker(link) {
+
+      this.$router.push(`/${link}`);
     },
 
     toggleEdit(worker) {
@@ -243,6 +243,10 @@ export default {
 
 .worker-link {
   cursor: pointer;
+}
+
+input{
+ width: 100%;
 }
 
 .worker-link:hover {
