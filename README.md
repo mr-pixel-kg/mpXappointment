@@ -22,6 +22,7 @@ mpXappointment allows customers to conveniently and easily schedule appointments
 
 ## Links
 - [Meistertask](https://www.meistertask.com/app/project/rlvuCLTQ/mpxappointment)
+- [Slack App](https://mr-pixel.slack.com/marketplace/A07MMJS6WP7-mpxappointment)
 - [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
 - [Postman](https://www.postman.com/sebastian-stepper/workspace/mpxappointment)
 
@@ -65,6 +66,12 @@ JWT_SECRET=                             # jwt secret for token encryption
 
 VUE_APP_API_URL=http://localhost:3000   # api reachable url that is used in the web to communicate with api
 ```
+/slack/.env.slack
+```
+# Slack
+
+SLACK_API_KEY=                          # api key of the app in slack
+```
 #### Development Commands
 
 Install all dependencies needed for frontend and api
@@ -76,6 +83,10 @@ Run api in development mode
 npm run dev:api
 ```
 Run frontend in development mode
+```
+npm run dev:frontend
+```
+Run slack app in development mode
 ```
 npm run dev:frontend
 ```
@@ -123,6 +134,10 @@ PULL_POLICY=build                       # build/always/never
 TIME_ZONE=Europe/Berlin                 # timezone inside the docker containers
 FRONTEND_PORT=80                        # the port that will be the frontend routet to
 DNS_SERVER=1.1.1.1                      # dns server if domain resolve isnt configured in docker environment (use recomended 1.1.1.1 if needed)
+
+# Slack
+
+SLACK_API_KEY=                          # api key of the app in slack
 ```
 #### Production Commands
 
@@ -148,9 +163,14 @@ docker-compose.zion.yml     # mr. pixel zion envirnment, supports the specific m
 │   └── npm run
 │       ├── serve (starts dev server)
 │       └── build (builds dist/)
+├── /slack
+│   └── npm run
+│       ├── start (starts with node)
+│       └── dev   (starts with nodemon)
 └── npm run
     ├── start:prod           (starts the whole project in docker enviroment)
     ├── npm run dev:api      (starts api in dev mode)
+    ├── npm run dev:slack    (starts slack app in dev mode)
     └── npm run dev:frontend (starts frontend in dev mode)
 ```
 
@@ -170,6 +190,11 @@ mpXappointment
 │   ├── src
 │   ├── package.json
 │   ├── .env.frontend
+│   └── Dockerfile
+├── slack
+│   ├── src
+│   ├── package.json
+│   ├── .env.slack
 │   └── Dockerfile
 ├── docker-compose.yml (production/deploy)
 ├── docker-compose.zion.yml (production/deploy for mr. pixel zion enviroment)
