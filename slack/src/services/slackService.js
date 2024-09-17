@@ -10,12 +10,34 @@ const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
 service.Url = new ews.Uri(process.env.URL);
 
+function logError(error) {
+    const timestamp = new Date().toISOString();
+    if (process.env.LOG_LEVEL === 'debug') {
+        console.error(`[${timestamp}] ${error}`);
+    } else if (process.env.LOG_LEVEL === 'normal') {
+        console.log(`[${timestamp}] There was an error.`);
+    }
+}
+
+function logMessage(message) {
+    const timestamp = new Date().toISOString();
+
+    if (process.env.LOG_LEVEL === 'silent') {
+        if (message === 'Slack status update process completed...') {
+            console.log(`[${timestamp}] ${message}`);
+        }
+    } else if (process.env.LOG_LEVEL === 'debug' || process.env.LOG_LEVEL === 'normal') {
+        console.log(`[${timestamp}] ${message}`);
+    }
+}
+
 async function fetchAndSaveUsers() {
     try {
         const result = await client.users.list();
         saveUsers(result.members);
+        logMessage("Fetched and saved users from Slack.");
     } catch (error) {
-
+        logError(error);
     }
 }
 
@@ -29,8 +51,10 @@ function saveUsers(usersArray) {
 async function getUserEmail(userId) {
     try {
         const result = await client.users.info({ user: userId });
+        logMessage(`Fetched email for user ${userId}: ${result.user.profile.email}`);
         return result.user.profile.email;
     } catch (error) {
+        logError(error);
         return null;
     }
 }
@@ -56,8 +80,10 @@ async function checkUserAppointmentStatus(email) {
             now < appointment.End && oneHourLater > appointment.Start
         );
 
+        logMessage(`Checked calendar for ${email}. Ongoing appointment: ${hasOngoingAppointment}`);
         return hasOngoingAppointment;
     } catch (error) {
+        logError(error);
         return false;
     }
 }
@@ -65,8 +91,10 @@ async function checkUserAppointmentStatus(email) {
 async function getCurrentSlackStatus(userId) {
     try {
         const result = await client.users.profile.get({ user: userId });
+        logMessage(`Fetched current Slack status for user ${userId}: ${result.profile.status_text}`);
         return result.profile.status_text;
     } catch (error) {
+        logError(error);
         return null;
     }
 }
@@ -81,18 +109,18 @@ async function updateSlackStatus(userId, statusText, statusEmoji) {
                 status_expiration: 0
             }
         });
+        logMessage(`Updated Slack status for user ${userId} to "${statusText}" with emoji "${statusEmoji}".`);
     } catch (error) {
+        logError(error);
     }
 }
 
 async function checkAndUpdateUserStatuses() {
     await fetchAndSaveUsers();
     for (const userId in usersStore) {
-
         const email = await getUserEmail(userId);
 
         if (email) {
-
             const hasAppointment = await checkUserAppointmentStatus(email);
             const currentStatus = await getCurrentSlackStatus(userId);
 
@@ -107,6 +135,7 @@ async function checkAndUpdateUserStatuses() {
             }
         }
     }
+    logMessage("Slack status update process completed...")
 }
 
 module.exports = {
