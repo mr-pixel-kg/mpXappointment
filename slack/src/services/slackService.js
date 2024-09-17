@@ -10,18 +10,28 @@ const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
 service.Url = new ews.Uri(process.env.URL);
 
+function formatTimestamp() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
+
 function logError(error) {
-    const timestamp = new Date().toISOString();
+    const timestamp = formatTimestamp();
     if (process.env.LOG_LEVEL === 'debug') {
-        console.error(`[${timestamp}] ${error}`);
+        console.error(`[${timestamp}] ERROR: ${error}`);
     } else if (process.env.LOG_LEVEL === 'normal') {
-        console.log(`[${timestamp}] There was an error.`);
+        console.log(`[${timestamp}] ERROR: There was an error.`);
     }
 }
 
 function logMessage(message) {
-    const timestamp = new Date().toISOString();
-
+    const timestamp = formatTimestamp();
     if (process.env.LOG_LEVEL === 'silent') {
         if (message === 'Slack status update process completed...') {
             console.log(`[${timestamp}] ${message}`);
