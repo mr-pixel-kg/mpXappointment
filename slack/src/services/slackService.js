@@ -135,11 +135,11 @@ async function checkAndUpdateUserStatuses() {
             const currentStatus = await getCurrentSlackStatus(userId);
 
             if (hasAppointment) {
-                if (currentStatus !== 'im Termin') {
-                    await updateSlackStatus(userId, 'im Termin', ':calendar:');
+                if (currentStatus !== 'In einem Meeting') {
+                    await updateSlackStatus(userId, 'In einem Meeting', ':tischkalender:');
                 }
             } else {
-                if (currentStatus === 'im Termin') {
+                if (currentStatus === 'In einem Meeting') {
                     await updateSlackStatus(userId, '', '');
                 }
             }
