@@ -11,6 +11,10 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@slack/web-api": "^7.4.0"
+    "@slack/web-api": "^7.4.0",
+    "ews-javascript-api": "^0.15.3",
+    "node-cron": "^3.0.3",
+    "nodemon": "^3.1.4",
+    "set-interval-async": "^3.0.3"
   }
 }

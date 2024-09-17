@@ -1,7 +1,13 @@
+const cron = require('node-cron');
 const slackService = require('./services/slackService');
 
-(async () => {
-    await slackService.fetchAndSaveUsers();
+cron.schedule('* * * * *', async () => {
+    try {
+        await slackService.checkAndUpdateUserStatuses();
+        console.log('Slack status update process completed...');
+    } catch (error) {
+        console.error('Error updating Slack statuses:', error);
+    }
+});
 
-    console.log('All Users:', slackService.usersStore);
-})();
+console.log('Scheduled Slack status updates every minute...');
