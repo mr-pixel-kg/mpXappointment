@@ -59,7 +59,21 @@ exports.addAppointment = async (req, res) => {
                     token,
                     worker
                 ),
+
                 "Termin Vereinbart"
+            );
+
+            await brevoService.sendEmail(
+                worker.email,
+                mailTemplates.appointmentSummaryWorkerTemplate(
+                    `${identityInfo.firstName} ${identityInfo.lastName}`,
+                    appointmentDate,
+                    duration,
+                    token,
+                    worker
+                ),
+
+                "Neuer Termin"
             );
         } catch (error) {
             await calendarService.cancelAppointment(token, worker_email);
@@ -86,6 +100,11 @@ exports.cancelAppointment = async (req, res) => {
             await brevoService.sendEmail(
                 result.identity_mail,
                 mailTemplates.appointmentCancellationTemplate(result.identity_name, await workerService.getByEmail(worker_email), new Date()),
+                "Termin Stornieren"
+            );
+            await brevoService.sendEmail(
+                worker_email,
+                mailTemplates.appointmentCancellationWorkerTemplate(result.identity_name, await workerService.getByEmail(worker_email), new Date()),
                 "Termin Stornieren"
             );
             return res.status(200).json({ message: 'Appointment canceled successfully' });

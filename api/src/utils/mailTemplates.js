@@ -26,7 +26,7 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
 
     return `
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -102,7 +102,7 @@ const appointmentCancellationTemplate = (name, worker, cancelDate) => {
 
     return `
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -147,6 +147,128 @@ body {
     `;
 };
 
-module.exports = { appointmentSummaryTemplate, appointmentCancellationTemplate };
+
+
+
+const appointmentCancellationWorkerTemplate = (name, worker, cancelDate) => {
+    const formattedDateGerman = cancelDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
+    const formattedTimeGerman = cancelDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+    return `
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Cancellation</title>
+    
+</head>
+<style>
+body {
+    padding: 20px;
+    background-color: #f0f0f0;
+}
+@media (max-width: 500px) {
+body {
+    padding: 0;
+    background: none;
+}
+}
+</style>
+<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;">
+    <div class="container" style="max-width: 600px;margin: auto;padding: 20px;border: 1px solid #ddd;background: #fff;border-radius: 0.5em;">
+        <div class="header" style="text-align: center;padding-bottom: 10px;padding-top: 10px;">
+            <img src="https://i.ibb.co/VmRYQD3/mpxappointment-logo2-1.jpg" alt="Logo" style="max-width: 150px; width: 100%; min-width: 80px; height: auto; border-radius: 10px;">
+        </div>
+
+        <div class="content" style="margin: 20px 0;">
+            <p style="margin: 10px 0;">👋 Hey <strong>${worker.username}</strong>,</p>
+            <p style="margin: 10px 0;">Dein Termin mit <strong>${name}</strong> wurde erfolgreich storniert. Hier sind die Details:</p>
+            
+            <div class="highlight" style="background-color: #f0f8ff;padding: 10px;border-radius: 5px;padding-left: 20px;">
+                <p style="margin: 10px 0;"><strong>Kunde:</strong> ${name}</p>
+                <p style="margin: 10px 0;"><strong>Stornierungsdatum:</strong> ${formattedDateGerman}</p>
+                <p style="margin: 10px 0;"><strong>Stornierungsuhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
+            </div>
+                    </div>
+        <div class="footer" style="text-align: center;font-size: 0.8em;color: #888;margin-top: 20px;">
+            <p>&copy; ${new Date().getFullYear()} mpXappointment. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+    `;
+};
+
+
+const appointmentSummaryWorkerTemplate = (name, appointmentDate, duration, token, worker) => {
+    const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
+    const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+
+
+    const cancelUrl = `${process.env.BASE_URL}/cancel?token=${token}&workerEmail=${worker.email}`;
+
+
+    return `
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Summary</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    
+</head>
+
+<style>
+body {
+    padding: 20px;
+    background-color: #f0f0f0;
+}
+@media (max-width: 500px) {
+body {
+    padding: 0;
+    background: none;
+}
+}
+</style>
+
+<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;">
+
+
+    <div class="container" style="max-width: 600px;margin: auto;padding: 20px;border: 1px solid #ddd;background: #fff;border-radius: 0.5em;">
+        <div class="header" style="text-align: center;padding-bottom: 10px;padding-top: 10px;">
+            <img src="https://i.ibb.co/VmRYQD3/mpxappointment-logo2-1.jpg" alt="Logo" style="max-width: 150px; width: 100%; min-width: 80px; height: auto; border-radius: 10px;">
+        </div>
+
+        <div class="content" style="margin: 20px 0;">
+            <p style="margin: 10px 0;">👋 Hey <strong>${worker.username}</strong>,</p>
+            <p style="margin: 10px 0;">Ein neuer Termin wurde für dich vereinbart, hier sind alle Infos:</p>
+            
+            <div class="highlight" style="background-color: #f0f8ff;padding: 10px;border-radius: 5px;padding-left: 20px;">
+                <p style="margin: 10px 0;"><strong>Kunde:</strong> ${name}</p>
+                <p style="margin: 10px 0;"><strong>Datum:</strong> ${formattedDateGerman}</p>
+                <p style="margin: 10px 0;"><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
+                <p style="margin: 10px 0;"><strong>Dauer:</strong> ${duration} min</p>
+            </div>
+            
+            <div class="button-container" style="text-align: center;margin: 20px 0;">
+                <a href="${cancelUrl}" class="button" style="display: inline-block;padding: 10px 20px;font-size: 16px;color: #fff;background-color: #007bff;border-radius: 5px;text-decoration: none;text-align: center;">Termin stornieren</a>
+            </div>
+            <p style="margin: 10px 0;">Beim stornieren eines Termins wird der betroffene Kunde via mail benachrichtigt und der Termin vom System und deinem Kalender automatisch entfernt.</p>
+        </div>
+        <div class="footer" style="text-align: center;font-size: 0.8em;color: #888;margin-top: 20px;">
+            <p>&copy; ${new Date().getFullYear()} mpXappointment. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+    `;
+};
+
+
+module.exports = { appointmentSummaryTemplate, appointmentCancellationTemplate, appointmentCancellationWorkerTemplate, appointmentSummaryWorkerTemplate };
 
 
