@@ -201,14 +201,19 @@ body {
 };
 
 
-const appointmentSummaryWorkerTemplate = (name, appointmentDate, duration, token, worker) => {
+const appointmentSummaryWorkerTemplate = (name, appointmentDate, duration, token, worker, additionalInfo) => {
     const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
     const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-
+    let additionalInfoElement
 
 
     const cancelUrl = `${process.env.BASE_URL}/cancel?token=${token}&workerEmail=${worker.email}`;
+    if (additionalInfo) {
+        additionalInfoElement = `<p style="margin: 10px 0;"><strong>Zusätzliche Informationen:</strong><br>${additionalInfo}</p>`
 
+    }else{
+        additionalInfoElement = ""
+    }
 
     return `
 <!DOCTYPE html>
@@ -252,6 +257,7 @@ body {
                 <p style="margin: 10px 0;"><strong>Datum:</strong> ${formattedDateGerman}</p>
                 <p style="margin: 10px 0;"><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
                 <p style="margin: 10px 0;"><strong>Dauer:</strong> ${duration} min</p>
+                   ${additionalInfoElement}
             </div>
             
             <div class="button-container" style="text-align: center;margin: 20px 0;">

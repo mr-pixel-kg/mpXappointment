@@ -70,7 +70,8 @@ exports.addAppointment = async (req, res) => {
                     appointmentDate,
                     duration,
                     token,
-                    worker
+                    worker,
+                    identityInfo.additionalInfo
                 ),
 
                 "Neuer Termin"

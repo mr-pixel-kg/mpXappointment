@@ -122,7 +122,7 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
         Email: identityInfo.email,
         Informationen: `${identityInfo.additionalInfo}`,
         Token: hash,
-    });
+    }, token, worker_email);
 
     const appointment = new ews.Appointment(service);
     appointment.Subject = `Meeting mit ${identityInfo.firstName} ${identityInfo.lastName}`;

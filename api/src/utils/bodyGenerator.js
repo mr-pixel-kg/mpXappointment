@@ -1,8 +1,9 @@
 const escapeHtml = require('escape-html');
 
 
-exports.generateAppointmentBody = (data) => {
+exports.generateAppointmentBody = (data, token, worker_email) => {
     let infoSections = '';
+    const cancelUrl = `${process.env.BASE_URL}/cancel?token=${token}&workerEmail=${worker_email}`;
 
     for (const [key, value] of Object.entries(data)) {
         infoSections += `
@@ -77,6 +78,10 @@ exports.generateAppointmentBody = (data) => {
                         ${infoSections}
                     </table>
                 </div>
+                <div class="button-container" style="text-align: center;margin: 20px 0;">
+                    <a href="${cancelUrl}">Termin stornieren</a>
+                </div>
+            
                 <div class="footer">
                     <p>Created by mpXappointment</p>
                 </div>
