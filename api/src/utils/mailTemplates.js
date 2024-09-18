@@ -31,10 +31,27 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appointment Summary</title>
-    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
     
 </head>
-<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;padding: 20px;background-color: #f0f0f0;">
+
+<style>
+body {
+    padding: 20px;
+    background-color: #f0f0f0;
+}
+@media (max-width: 500px) {
+body {
+    padding: 0;
+    background: none;
+}
+}
+</style>
+
+<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;">
+
+
     <div class="container" style="max-width: 600px;margin: auto;padding: 20px;border: 1px solid #ddd;background: #fff;border-radius: 0.5em;">
         <div class="header" style="text-align: center; padding-bottom: 10px; padding-top: 10px;">
             <div class="images-header" style="display: flex; justify-content: center; position: relative; margin-left: 10px; margin-right: 10px;">
@@ -60,11 +77,11 @@ const appointmentSummaryTemplate = (name, appointmentDate, duration, token, work
             
             <div class="calendar-links">
                 <p style="margin: 10px 0;"><strong>Kalender hinzufügen:</strong></p>
-                <a href="${googleLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-google" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Google Kalender</a>
-                <a href="${outlookLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-microsoft" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Outlook Kalender</a>
-                <a href="${office365Link}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-microsoft" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Office 365 Kalender</a>
-                <a href="${yahooLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-yahoo" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Yahoo Kalender</a>
-                <a href="${icsLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fas fa-calendar-alt" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;display: var(--fa-display,inline-block);font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Free&quot;;font-weight: 900;margin-right: 10px;"></i> ICS Datei</a>
+                <div><a href="${googleLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-google" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Google Kalender</a></div>
+                <div><a href="${outlookLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-microsoft" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Outlook Kalender</a></div>
+                <div><a href="${office365Link}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-microsoft" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Office 365 Kalender</a></div>
+                <div><a href="${yahooLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fab fa-yahoo" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Brands&quot;;font-weight: 400;margin-right: 10px;"></i> Yahoo Kalender</a></div>
+                <div><a href="${icsLink}" target="_blank" style="display: flex;align-items: center;margin: 5px 0;text-decoration: none;color: #333;"><i class="fas fa-calendar-alt" style="-moz-osx-font-smoothing: grayscale;-webkit-font-smoothing: antialiased;font-style: normal;font-variant: normal;line-height: 1;text-rendering: auto;font-family: &quot;Font Awesome 6 Free&quot;;font-weight: 900;margin-right: 10px;"></i> ICS Datei</a></div>
             </div>
 
             <p style="margin: 10px 0;">Falls noch Fragen bestehen, kontaktieren Sie uns: info@mr-pixel.de.</p>
@@ -92,7 +109,19 @@ const appointmentCancellationTemplate = (name, worker, cancelDate) => {
     <title>Appointment Cancellation</title>
     
 </head>
-<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;padding: 20px;background-color: #f0f0f0;">
+<style>
+body {
+    padding: 20px;
+    background-color: #f0f0f0;
+}
+@media (max-width: 500px) {
+body {
+    padding: 0;
+    background: none;
+}
+}
+</style>
+<body style="font-family: Arial, sans-serif;font-size: large;margin: 0;">
     <div class="container" style="max-width: 600px;margin: auto;padding: 20px;border: 1px solid #ddd;background: #fff;border-radius: 0.5em;">
         <div class="header" style="text-align: center;padding-bottom: 10px;padding-top: 10px;">
             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROksggm87g7dLUI7k-PX4Pcytw6jPXxSxWbw&s" alt="Logo" style="max-width: 150px; width: 100%; min-width: 80px; height: auto; border-radius: 10px;">
