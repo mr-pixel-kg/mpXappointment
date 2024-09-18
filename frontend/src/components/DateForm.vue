@@ -31,7 +31,7 @@
   <div v-if="timeLoading" class="loading-overlay">
     <img class="loading-spinner" src="../assets/logo.png" alt="">
   </div>
-  <div class="time-picker-container" :class="{ 'disabled-container': !disabledDatesArray }">
+  <div v-if="!timeLoading" class="time-picker-container" :class="{ 'disabled-container': !disabledDatesArray }">
 
     <button v-for="(time, index) in times"
             :key="index"
