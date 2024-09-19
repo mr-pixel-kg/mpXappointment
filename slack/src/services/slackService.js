@@ -136,7 +136,7 @@ async function checkAndUpdateUserStatuses() {
 
             if (hasAppointment) {
                 if (currentStatus !== 'In einem Meeting') {
-                    await updateSlackStatus(userId, 'In einem Meeting', ':tischkalender:');
+                    await updateSlackStatus(userId, 'In einem Meeting', ':spiral_calendar_pad:');
                 }
             } else {
                 if (currentStatus === 'In einem Meeting') {
