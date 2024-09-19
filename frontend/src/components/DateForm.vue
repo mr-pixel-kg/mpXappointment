@@ -169,9 +169,9 @@ export default {
 
         const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
 
-        if (this.selectedDuration !== null) {
-          isValidTimeSlot = !isDuringLunchBreak && !this.isTimeSlotBooked(startMinutes, endMinutes);
-        }
+
+        isValidTimeSlot = !isDuringLunchBreak && !this.isTimeSlotBooked(startMinutes, endMinutes);
+
 
         if(new Date(this.selectedDate).setHours(0,0,0,0) === new Date().setHours(0,0,0,0)) {
           if (startMinutes < (new Date().getHours() * 60 +  new Date().getMinutes())){
