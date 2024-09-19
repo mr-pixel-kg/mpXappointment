@@ -159,13 +159,13 @@ export default {
       let times = [];
 
       for (let i = 0; i < timeSlots; i++) {
-        let isValidTimeSlot = true;
 
         const startMinutes = workdayStart + i * timeSpan;
         const endMinutes = startMinutes + (this.selectedDuration || timeSpan);
 
 
         if (endMinutes > workdayEnd) continue;
+        let isValidTimeSlot = true;
 
         const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
 
