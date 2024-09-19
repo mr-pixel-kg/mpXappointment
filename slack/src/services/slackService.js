@@ -126,6 +126,7 @@ async function updateSlackStatus(userId, statusText, statusEmoji) {
 }
 
 async function checkAndUpdateUserStatuses() {
+    await client.usergroups.list()
     await fetchAndSaveUsers();
     for (const userId in usersStore) {
         const email = await getUserEmail(userId);
@@ -136,7 +137,7 @@ async function checkAndUpdateUserStatuses() {
 
             if (hasAppointment) {
                 if (currentStatus !== 'In einem Meeting') {
-                    await updateSlackStatus(userId, 'In einem Meeting', ':tischkalender:');
+                    await updateSlackStatus(userId, 'In einem Meeting', ':+1:');
                 }
             } else {
                 if (currentStatus === 'In einem Meeting') {
