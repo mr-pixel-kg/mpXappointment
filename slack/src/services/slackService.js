@@ -126,7 +126,6 @@ async function updateSlackStatus(userId, statusText, statusEmoji) {
 }
 
 async function checkAndUpdateUserStatuses() {
-    await client.usergroups.list()
     await fetchAndSaveUsers();
     for (const userId in usersStore) {
         const email = await getUserEmail(userId);
