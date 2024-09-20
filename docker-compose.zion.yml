@@ -66,6 +66,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - ${SLACK_PORT}:${SLACK_PORT}
+    networks:
+      - internal
     environment:
       SLACK_PORT: ${SLACK_PORT}
       CLIENT_ID: ${CLIENT_ID}
