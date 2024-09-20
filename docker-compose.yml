@@ -47,12 +47,16 @@ services:
     build:
       context: ./slack
       dockerfile: Dockerfile
+    ports:
+      - ${SLACK_PORT}:${SLACK_PORT}
     environment:
-      SLACK_API_KEY: ${SLACK_API_KEY}
+      SLACK_PORT: ${SLACK_PORT}
+      CLIENT_ID: ${CLIENT_ID}
+      CLIENT_SECRET: ${CLIENT_SECRET}
+      REDIRECT_URI: ${REDIRECT_URI}
       EMAIL: ${EMAIL}
       PASSWORD: ${PASSWORD}
       URL: ${URL}
-      LOG_LEVEL: ${LOG_LEVEL}
     pull_policy: ${PULL_POLICY}
 
     # dns needed if host docker daemon doesnt give a valid one
