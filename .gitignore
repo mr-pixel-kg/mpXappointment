@@ -17,3 +17,4 @@ frontend/node_modules
 frontend/.env.frontend
 /slack/node_modules
 slack/.env.slack
+slack/userTokens.db
