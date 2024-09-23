@@ -22,7 +22,7 @@ mpXappointment allows customers to conveniently and easily schedule appointments
 
 ## Links
 - [Meistertask](https://www.meistertask.com/app/project/rlvuCLTQ/mpxappointment)
-- [Slack App](https://mr-pixel.slack.com/marketplace/A07MMJS6WP7-mpxappointment)
+- [Slack App](https://mr-pixel.slack.com/marketplace/A07N6SR4WKF-mpxappointment)
 - [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
 - [Postman](https://www.postman.com/sebastian-stepper/workspace/mpxappointment)
 
