@@ -137,7 +137,18 @@ DNS_SERVER=1.1.1.1                      # dns server if domain resolve isnt conf
 
 # Slack
 
-SLACK_API_KEY=                          # api key of the app in slack
+# example env file for slack
+
+# slack
+SLACK_PORT=                             # Port that the Oauth flow register route service is running on
+CLIENT_ID=                              # Slack app client id
+CLIENT_SECRET=                          # Slack app client secret
+REDIRECT_URI=                           # Oauth flow redirection URL
+
+
+EMAIL=             # Email to access exchange calendar
+PASSWORD=          # Password to access exchange calendar
+URL=               # URL to reach exchange server
 ```
 #### Production Commands
 
