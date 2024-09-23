@@ -195,4 +195,5 @@ checkAppointmentsPeriodically();
 const PORT = process.env.SLACK_PORT || 4000;
 app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);
+    console.log("testes")
 });
