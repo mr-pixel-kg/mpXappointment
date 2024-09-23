@@ -60,8 +60,8 @@ services:
       - "traefik.http.routers.mpXappointment-api.tls=true"
       - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
     volumes:
-      - type: bind
-        source: ./settings.db
+      - type: volume
+        source: /app/settings.db
         target: /data/settings.db
 
 
@@ -92,8 +92,8 @@ services:
       - "traefik.http.routers.mpXappointment-slack.tls.certresolver=production"
 
     volumes:
-      - type: bind
-        source: ./userTokens.db
+      - type: volume
+        source: /app/userTokens.db
         target: /data/userTokens.db
 
 networks:
