@@ -20,3 +20,4 @@ slack/.env.slack
 slack/userTokens.db
 /slack
 slack/userTokens.db
+/api/data
