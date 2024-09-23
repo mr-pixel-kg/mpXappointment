@@ -99,4 +99,5 @@ networks:
       name: internal
 
 volumes:
-  data:
+  api_data:
+  slack_data:
