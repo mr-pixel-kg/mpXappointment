@@ -111,8 +111,10 @@ const checkAppointmentAndSetStatus = async (userId) => {
                 const currentStatus = await fetchCurrentSlackStatus(token);
 
                 if (inMeeting) {
-                    if (currentStatus.statusText !== 'In einem Meeting' || currentStatus.statusEmoji !== ':spiral_calendar_pad:') {
-                        await updateStatus(userId, 'In einem Meeting', ':spiral_calendar_pad:');
+                    if (currentStatus === 'Heute in mr. pixel KG (Neumarkt i.d.OPf)' || currentStatus === 'Home-Office'){
+                        if (currentStatus.statusText !== 'In einem Meeting' || currentStatus.statusEmoji !== ':spiral_calendar_pad:') {
+                            await updateStatus(userId, 'In einem Meeting', ':spiral_calendar_pad:');
+                        }
                     }
                 } else {
                     if (currentStatus.statusText === 'In einem Meeting' && currentStatus.statusEmoji === ':spiral_calendar_pad:') {
