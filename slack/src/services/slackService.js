@@ -135,8 +135,10 @@ async function checkAndUpdateUserStatuses() {
             const currentStatus = await getCurrentSlackStatus(userId);
 
             if (hasAppointment) {
-                if (currentStatus === 'Heute in mr. pixel KG (Neumarkt i.d.OPf)' || currentStatus === 'Home-Office' || currentStatus === 'Im Urlaub' || currentStatus === 'Kurz nicht da' || currentStatus !== 'In einem Meeting' || currentStatus === 'Mittagspause') {
-                    await updateSlackStatus(userId, 'In einem Meeting', ':spiral_calendar_pad:');
+                if (currentStatus === 'Heute in mr. pixel KG (Neumarkt i.d.OPf)' || currentStatus === 'Home-Office' || currentStatus === 'Im Urlaub' || currentStatus === 'Kurz nicht da' || currentStatus === 'Mittagspause') {
+                    if (currentStatus !== 'In einem Meeting'){
+                        await updateSlackStatus(userId, 'In einem Meeting', ':spiral_calendar_pad:');
+                    }
                 }
             } else {
                 if (currentStatus === 'In einem Meeting') {
