@@ -135,7 +135,7 @@ async function checkAndUpdateUserStatuses() {
             const currentStatus = await getCurrentSlackStatus(userId);
 
             if (hasAppointment) {
-                if (currentStatus !== 'In einem Meeting') {
+                if (currentStatus !== 'In einem Meeting' || currentStatus !== 'Heute in mr. pixel KG (Neumarkt i.d.OPf)' || currentStatus !== 'Home-Office') {
                     await updateSlackStatus(userId, 'In einem Meeting', ':spiral_calendar_pad:');
                 }
             } else {
