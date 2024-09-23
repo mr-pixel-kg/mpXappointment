@@ -8,7 +8,7 @@ package-lock.json
 api/package-lock.json
 api/.env.api
 api/node_modules
-api/settings.db
+api/data/settings.db
 
 # frontend
 frontend/package-lock.json
@@ -17,6 +17,5 @@ frontend/node_modules
 frontend/.env.frontend
 /slack/node_modules
 slack/.env.slack
-slack/userTokens.db
+slack/data/userTokens.db
 /slack
-slack/userTokens.db

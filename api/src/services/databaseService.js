@@ -3,7 +3,7 @@ const fs = require('fs');
 const sqlite3 = require('sqlite3').verbose();
 const { setupDatabase } = require("../database/setupService");
 
-const dbPath = path.join(__dirname, '../../settings.db');
+const dbPath = path.join(__dirname, '../../data/settings.db');
 
 exports.replaceDatabaseFile = (fileBuffer) => {
     return new Promise((resolve, reject) => {
