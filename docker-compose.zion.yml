@@ -59,7 +59,8 @@ services:
       - "traefik.http.routers.mpXappointment-api.rule=Host(`mpxappointmentback.zion.mr-pixel.de`)"
       - "traefik.http.routers.mpXappointment-api.tls=true"
       - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
-
+    volumes:
+      - data:/app/data
 
 
   slack:
@@ -87,6 +88,8 @@ services:
       - "traefik.http.routers.mpXappointment-slack.rule=Host(`mpXappointment-slack.zion.mr-pixel.de`)"
       - "traefik.http.routers.mpXappointment-slack.tls=true"
       - "traefik.http.routers.mpXappointment-slack.tls.certresolver=production"
+    volumes:
+      - data:/app/data
 
 
 
@@ -95,4 +98,5 @@ networks:
     external:
       name: internal
 
-
+volumes:
+  data:
