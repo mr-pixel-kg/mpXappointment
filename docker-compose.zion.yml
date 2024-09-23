@@ -62,7 +62,7 @@ services:
     volumes:
       - type: bind
         source: /app/settings.db
-        target: settings.db
+        target: data/settings.db
 
 
   slack:
@@ -94,7 +94,7 @@ services:
     volumes:
       - type: bind
         source: /app/userTokens.db
-        target: userTokens.db
+        target: data/userTokens.db
 
 networks:
   internal:
