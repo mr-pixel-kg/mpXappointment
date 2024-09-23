@@ -60,7 +60,7 @@ services:
       - "traefik.http.routers.mpXappointment-api.tls=true"
       - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
     volumes:
-      - settings_data:/app/settings.db
+      - settings_data:/app
 
 
   slack:
@@ -90,7 +90,7 @@ services:
       - "traefik.http.routers.mpXappointment-slack.tls.certresolver=production"
 
     volumes:
-      - slack_data:/app/userTokens.db
+      - slack_data:/app
 
 networks:
   internal:
