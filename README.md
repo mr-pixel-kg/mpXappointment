@@ -62,9 +62,18 @@ JWT_SECRET=                             # jwt secret for token encryption
 ```
 /frontend/.env.frontend
 ```
-# mpXappointment frontend config
+# example env file for slack
 
-VUE_APP_API_URL=http://localhost:3000   # api reachable url that is used in the web to communicate with api
+# slack
+SLACK_PORT=                             # Port that the Oauth flow register route service is running on
+CLIENT_ID=                              # Slack app client id
+CLIENT_SECRET=                          # Slack app client secret
+REDIRECT_URI=                           # Oauth flow redirection URL
+
+
+EMAIL=                                  # Email to access exchange calendar
+PASSWORD=                               # Password to access exchange calendar
+URL=                                    # URL to reach exchange server
 ```
 /slack/.env.slack
 ```
@@ -146,9 +155,9 @@ CLIENT_SECRET=                          # Slack app client secret
 REDIRECT_URI=                           # Oauth flow redirection URL
 
 
-EMAIL=             # Email to access exchange calendar
-PASSWORD=          # Password to access exchange calendar
-URL=               # URL to reach exchange server
+EMAIL=                                  # Email to access exchange calendar
+PASSWORD=                               # Password to access exchange calendar
+URL=                                    # URL to reach exchange server
 ```
 #### Production Commands
 
