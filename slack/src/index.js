@@ -10,7 +10,18 @@ const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
 service.Url = new ews.Uri(process.env.URL);
 
+const fs = require('fs');
+const path = './data';
+
+if (!fs.existsSync(path)) {
+    fs.mkdirSync(path);
+}
+
+
 const db = new sqlite3.Database('./data/userTokens.db');
+
+
+
 
 db.serialize(() => {
     db.run(`CREATE TABLE IF NOT EXISTS tokens (
