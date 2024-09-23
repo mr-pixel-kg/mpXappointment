@@ -136,6 +136,13 @@ JWT_SECRET=                             # jwt secret for token encryption
 
 VUE_APP_API_URL=http://localhost:3000   # api reachable url that is used in the web to communicate with api
 
+# mpXappointment slack config
+
+SLACK_PORT=                             # Port that the Oauth flow register route service is running on
+CLIENT_ID=                              # Slack app client id
+CLIENT_SECRET=                          # Slack app client secret
+REDIRECT_URI=                           # Oauth flow redirection URL
+
 
 # Docker environment config
 
@@ -144,20 +151,6 @@ TIME_ZONE=Europe/Berlin                 # timezone inside the docker containers
 FRONTEND_PORT=80                        # the port that will be the frontend routet to
 DNS_SERVER=1.1.1.1                      # dns server if domain resolve isnt configured in docker environment (use recomended 1.1.1.1 if needed)
 
-# Slack
-
-# example env file for slack
-
-# slack
-SLACK_PORT=                             # Port that the Oauth flow register route service is running on
-CLIENT_ID=                              # Slack app client id
-CLIENT_SECRET=                          # Slack app client secret
-REDIRECT_URI=                           # Oauth flow redirection URL
-
-
-EMAIL=                                  # Email to access exchange calendar
-PASSWORD=                               # Password to access exchange calendar
-URL=                                    # URL to reach exchange server
 ```
 #### Production Commands
 
