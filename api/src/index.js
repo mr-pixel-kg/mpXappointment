@@ -9,7 +9,7 @@ require('./utils/validateEnv');
 const {adminAuth} = require("./middlewares/authMiddleware");
 const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
-console.log("testestes")
+
 // Route imports
 const fetchRoute = require('./routes/fetchRoute');
 const requestRoute = require('./routes/requestRoute');
