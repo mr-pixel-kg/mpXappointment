@@ -61,7 +61,7 @@ services:
       - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
     volumes:
       - type: bind
-        source: /app/settings.db
+        source: ./settings.db
         target: /data/settings.db
 
 
@@ -93,7 +93,7 @@ services:
 
     volumes:
       - type: bind
-        source: /app/userTokens.db
+        source: ./userTokens.db
         target: /data/userTokens.db
 
 networks:
