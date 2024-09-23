@@ -8,4 +8,6 @@ RUN npm install
 
 COPY . .
 
+EXPOSE ${SLACK_PORT}
+
 CMD ["npm", "run", "start"]

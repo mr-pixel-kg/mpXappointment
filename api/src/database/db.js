@@ -2,7 +2,7 @@ const sqlite3 = require('sqlite3')
 const { open } = require('sqlite');
 const path = require('path');
 
-const filepath = path.resolve(__dirname, '../../settings.db');
+const filepath = path.resolve(__dirname, '../../data/settings.db');
 
 // Utility function to open a database connection
 const openDb = async () => {

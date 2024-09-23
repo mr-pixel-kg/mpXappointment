@@ -23,6 +23,7 @@ services:
       - "traefik.http.routers.mpXappointment-frontend.tls=true"
       - "traefik.http.routers.mpXappointment-frontend.tls.certresolver=production"
 
+
   api:
     container_name: mpXappointment-api
     restart: always
@@ -58,21 +59,45 @@ services:
       - "traefik.http.routers.mpXappointment-api.rule=Host(`mpxappointmentback.zion.mr-pixel.de`)"
       - "traefik.http.routers.mpXappointment-api.tls=true"
       - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
+    volumes:
+      - api_data:/app/data
+
+
   slack:
     container_name: mpXappointment-slack
     restart: always
     build:
       context: ./slack
       dockerfile: Dockerfile
+    ports:
+      - ${SLACK_PORT}:${SLACK_PORT}
+    networks:
+      - internal
     environment:
-      SLACK_API_KEY: ${SLACK_API_KEY}
+      SLACK_PORT: ${SLACK_PORT}
+      CLIENT_ID: ${CLIENT_ID}
+      CLIENT_SECRET: ${CLIENT_SECRET}
+      REDIRECT_URI: ${REDIRECT_URI}
       EMAIL: ${EMAIL}
       PASSWORD: ${PASSWORD}
       URL: ${URL}
-      LOG_LEVEL: ${LOG_LEVEL}
     pull_policy: ${PULL_POLICY}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mpXappointment-slack.entrypoints=websecure"
+      - "traefik.http.routers.mpXappointment-slack.rule=Host(`mpXappointment-slack.zion.mr-pixel.de`)"
+      - "traefik.http.routers.mpXappointment-slack.tls=true"
+      - "traefik.http.routers.mpXappointment-slack.tls.certresolver=production"
+    volumes:
+      - slack_data:/app/data
+
+
 
 networks:
   internal:
     external:
       name: internal
+
+volumes:
+  api_data:
+  slack_data:
