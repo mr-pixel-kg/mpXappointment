@@ -46,42 +46,12 @@ async function fetchAndSaveUsers() {
         const result = await client.users.list();
         saveUsers(result.members);
         logMessage("Fetched and saved users from Slack.");
-
-        for (const user of result.members) {
-            const userId = user.id;
-
-            if (!user.token || !(await isTokenValid(user.token))) {
-                logMessage(`Token missing or invalid for user ${userId}. Revoking access.`);
-                await revokeUserToken(userId);
-            }
-        }
     } catch (error) {
         logError(error);
     }
 }
 
-async function isTokenValid(token) {
-    try {
-        const authTestResponse = await client.auth.test({
-            token: token
-        });
-        return authTestResponse.ok;
-    } catch (error) {
-        logError(error);
-        return false;
-    }
-}
 
-async function revokeUserToken(userId) {
-    try {
-        await client.auth.revoke({
-            user: userId
-        });
-        logMessage(`Revoked token for user ${userId}.`);
-    } catch (error) {
-        logError(error);
-    }
-}
 
 function saveUsers(usersArray) {
     usersArray.forEach(user => {
