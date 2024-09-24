@@ -31,7 +31,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
                 };
 
                 if (inMeeting) {
-                    if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office') {
+                    if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office' || currentStatus.statusEmoji === 'Heute im Homeoffice ') {
                         if (currentStatus.statusText !== 'In einem Meeting' || currentStatus.statusEmoji !== ':spiral_calendar_pad:') {
                             await slackService.updateStatus(userId, token, 'In einem Meeting', ':spiral_calendar_pad:');
                         }
