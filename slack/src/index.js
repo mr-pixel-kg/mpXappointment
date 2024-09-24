@@ -93,7 +93,7 @@ const checkAppointmentsPeriodically = async () => {
 };
 app.use('/', slackRoute);
 
-app.get('/statuses', (req, res) => {
+app.get('/statuses', authMiddleware.adminAuth, (req, res) => {
     res.status(200).json(latestUserStatuses);
 })
 
