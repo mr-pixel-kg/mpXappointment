@@ -18,6 +18,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
         const token = row ? row.accessToken : null;
         if (token) {
             const user = await slackService.fetchSlackUserId(token, userId);
+            console.log(user);
 
             if (user.email) {
                 const inMeeting = await ewsService.checkUserAppointmentStatus(user.email);
