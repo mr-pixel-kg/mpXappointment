@@ -4,10 +4,12 @@ const databaseService = require('../services/databaseService');
 const authMiddleware = require('../middlewares/authMiddleware');
 const router = express.Router();
 
-const index = require('../index');
+const {getLatestUserStatuses} = require('../index');
 
 router.get('/statuses', authMiddleware.adminAuth, (req, res) => {
-    res.json(index.latestUserStatuses());
+    const latestStatuses = getLatestUserStatuses();
+
+    res.json(latestStatuses);
 });
 
 router.get('/', async (req, res) => {
