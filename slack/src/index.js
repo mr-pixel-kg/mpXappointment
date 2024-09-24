@@ -19,11 +19,21 @@ const checkAppointmentAndSetStatus = async (userId) => {
         if (token) {
             const user = await slackService.fetchSlackUserId(token, userId);
 
+            let userData = {
+                userId: userId,
+                username: "unknown",
+                email: "unknown",
+                inMeeting: "unknown",
+                currentStatusText: "unknown",
+                currentStatusEmoji: "unknown",
+
+            };
+
             if (user && user.email) {
                 const inMeeting = await ewsService.checkUserAppointmentStatus(user.email);
                 const currentStatus = await slackService.fetchCurrentSlackStatus(token);
 
-                const userData = {
+                userData = {
                     userId: userId,
                     username: user.real_name,
                     email: user.email,
