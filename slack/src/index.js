@@ -54,6 +54,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
                         await slackService.updateStatus(userId, token, '', '');
                     }
                 }
+                return userData;
 
             }
 
