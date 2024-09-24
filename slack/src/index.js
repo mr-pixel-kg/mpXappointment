@@ -7,11 +7,13 @@ const slackRoute = require('./routes/slackRoute');
 const app = express();
 
 const checkAppointmentAndSetStatus = async (userId) => {
-    databaseService.getTokenByUserId(userId, async (err, row) => {
-        if (err) {
-            console.error('Error fetching token:', err);
-            return;
-        }
+    try {
+        const row = await new Promise((resolve, reject) => {
+            databaseService.getTokenByUserId(userId, (err, row) => {
+                if (err) return reject(err);
+                resolve(row);
+            });
+        });
 
         const token = row ? row.accessToken : null;
         if (token) {
@@ -19,6 +21,14 @@ const checkAppointmentAndSetStatus = async (userId) => {
             if (email) {
                 const inMeeting = await ewsService.checkUserAppointmentStatus(email);
                 const currentStatus = await slackService.fetchCurrentSlackStatus(token);
+
+                const userData = {
+                    userId: userId,
+                    email: email,
+                    inMeeting: inMeeting,
+                    currentStatusText: currentStatus.statusText,
+                    currentStatusEmoji: currentStatus.statusEmoji,
+                };
 
                 if (inMeeting) {
                     if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office') {
@@ -31,21 +41,30 @@ const checkAppointmentAndSetStatus = async (userId) => {
                         await slackService.updateStatus(userId, token, '', '');
                     }
                 }
+
+                return userData;
             }
         }
-    });
+    } catch (error) {
+        console.error('Error in checkAppointmentAndSetStatus:', error);
+    }
+    return null;
 };
 
 const checkAppointmentsPeriodically = async () => {
     try {
-        databaseService.fetchAllUserIds(async (err, rows) => {
-            if (err) {
-                console.error('Error fetching user IDs:', err);
-                return;
-            }
-
-            await Promise.all(rows.map(row => checkAppointmentAndSetStatus(row.userId)));
+        const rows = await new Promise((resolve, reject) => {
+            databaseService.fetchAllUserIds((err, rows) => {
+                if (err) return reject(err);
+                resolve(rows);
+            });
         });
+
+        const userStatuses = await Promise.all(rows.map(row => checkAppointmentAndSetStatus(row.userId)));
+
+        const filteredStatuses = userStatuses.filter(status => status !== null);
+
+        console.table(filteredStatuses);
     } catch (error) {
         console.error('Error during appointment check:', error);
     } finally {
@@ -60,8 +79,4 @@ app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);
 });
 
-checkAppointmentsPeriodically().then(r =>
-    console.log("Started synchronization")
-);
-
-
+checkAppointmentsPeriodically().then(() => console.log("Started synchronization"));
