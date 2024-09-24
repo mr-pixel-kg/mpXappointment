@@ -3,6 +3,7 @@ const databaseService = require('./services/databaseService');
 const ewsService = require('./services/ewsService');
 const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
+const authMiddleware = require('../middlewares/authMiddleware');
 
 const app = express();
 
@@ -92,12 +93,15 @@ const checkAppointmentsPeriodically = async () => {
 };
 app.use('/', slackRoute);
 
+app.get('/statuses', (req, res) => {
+    res.status(200).json(latestUserStatuses);
+})
+
 const PORT = process.env.SLACK_PORT || 4000;
 app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);
 });
 
-exports.getLatestUserStatuses = () => latestUserStatuses;
 
 
 
