@@ -6,8 +6,8 @@ const router = express.Router();
 
 const {getLatestUserStatuses} = require('../index');
 
-router.get('/statuses', authMiddleware.adminAuth, (req, res) => {
-    const latestStatuses = getLatestUserStatuses();
+router.get('/statuses', authMiddleware.adminAuth, async (req, res) => {
+    const latestStatuses = await getLatestUserStatuses();
 
     res.json(latestStatuses);
 });
