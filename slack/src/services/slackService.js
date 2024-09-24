@@ -13,6 +13,19 @@ const fetchSlackUserEmail = async (token, userId) => {
     }
 };
 
+const fetchSlackUserId = async (token, userId) => {
+    try {
+        const response = await axios.get('https://slack.com/api/users.info', {
+            params: { user: userId },
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        return response.data.ok ? response.data.user.profile : null;
+    } catch (error) {
+        console.error('Error fetching Slack user email:', error);
+        return null;
+    }
+}
+
 const fetchCurrentSlackStatus = async (token) => {
     try {
         const response = await axios.get('https://slack.com/api/users.profile.get', {
@@ -43,5 +56,6 @@ const updateStatus = async (userId, token, statusText, statusEmoji) => {
 module.exports = {
     fetchSlackUserEmail,
     fetchCurrentSlackStatus,
+    fetchSlackUserId,
     updateStatus,
 };

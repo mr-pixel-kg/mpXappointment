@@ -17,17 +17,20 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
         const token = row ? row.accessToken : null;
         if (token) {
-            const email = await slackService.fetchSlackUserEmail(token, userId);
-            if (email) {
+            const user = await slackService.fetchSlackUserId(token, userId);
+
+            if (user.email) {
                 const inMeeting = await ewsService.checkUserAppointmentStatus(email);
                 const currentStatus = await slackService.fetchCurrentSlackStatus(token);
 
                 const userData = {
                     userId: userId,
-                    email: email,
+                    username: user.username,
+                    email: user.email,
                     inMeeting: inMeeting,
                     currentStatusText: currentStatus.statusText,
                     currentStatusEmoji: currentStatus.statusEmoji,
+
                 };
 
                 if (inMeeting) {
