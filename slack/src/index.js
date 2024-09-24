@@ -12,9 +12,9 @@ const checkAppointmentAndSetStatus = async (userId) => {
     userStatusMap.set(userId, { syncing: true, inMeeting: false, currentStatus: 'Checking...' });
 
     databaseService.getTokenByUserId(userId, async (err, row) => {
+
         if (err) {
             console.error('Error fetching token:', err);
-            userStatusMap.set(userId, { syncing: false, inMeeting: false, currentStatus: 'Error fetching token' });
             return;
         }
 
@@ -31,7 +31,6 @@ const checkAppointmentAndSetStatus = async (userId) => {
                     currentStatus: currentStatus.statusText,
                 });
 
-
                 if (inMeeting) {
                     if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office') {
                         if (currentStatus.statusText !== 'In einem Meeting' || currentStatus.statusEmoji !== ':spiral_calendar_pad:') {
@@ -43,11 +42,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
                         await slackService.updateStatus(userId, token, '', '');
                     }
                 }
-            } else {
-                userStatusMap.set(userId, { syncing: false, inMeeting: false, currentStatus: 'No email found' });
             }
-        } else {
-            userStatusMap.set(userId, { syncing: false, inMeeting: false, currentStatus: 'No token found' });
         }
     });
 };
