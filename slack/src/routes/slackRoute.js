@@ -7,6 +7,7 @@ const router = express.Router();
 const { latestUserStatuses } = require('../index');
 
 router.get('/statuses', authMiddleware.adminAuth, (req, res) => {
+    console.log(latestUserStatuses);
     res.json(latestUserStatuses);
 });
 
