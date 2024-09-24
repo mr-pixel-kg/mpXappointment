@@ -26,7 +26,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
                 const userData = {
                     userId: userId,
-                    username: user.username,
+                    username: user.name,
                     email: user.email,
                     inMeeting: inMeeting,
                     currentStatusText: currentStatus.statusText,
