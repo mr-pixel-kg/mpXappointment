@@ -55,8 +55,10 @@ const checkAppointmentAndSetStatus = async (userId) => {
                     }
                 }
 
-                return userData;
             }
+
+            return userData;
+
         }
     } catch (error) {
         console.error('Error in checkAppointmentAndSetStatus:', error);
