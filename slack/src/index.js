@@ -112,7 +112,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
                 if (inMeeting) {
                     console.log(currentStatus)
-                    if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office '){
+                    if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office'){
                         if (currentStatus.statusText !== 'In einem Meeting' || currentStatus.statusEmoji !== ':spiral_calendar_pad:') {
                             await updateStatus(userId, 'In einem Meeting', ':spiral_calendar_pad:');
                         }
