@@ -9,9 +9,10 @@ const app = express();
 const userStatusMap = new Map();
 
 const checkAppointmentAndSetStatus = async (userId) => {
-    userStatusMap.set(userId, { syncing: true, inMeeting: false, currentStatus: 'Checking...' });
+    userStatusMap.set(userId, { syncing: true, inMeeting: false });
 
     databaseService.getTokenByUserId(userId, async (err, row) => {
+        userStatusMap.set(userId, { syncing: false, inMeeting: false, currentStatus: 'Error fetching token' });
 
         if (err) {
             console.error('Error fetching token:', err);
