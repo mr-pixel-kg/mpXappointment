@@ -6,8 +6,14 @@ const slackRoute = require('./routes/slackRoute');
 
 const app = express();
 
+const userStatusMap = new Map();
+
 const checkAppointmentAndSetStatus = async (userId) => {
+    userStatusMap.set(userId, { syncing: true, inMeeting: false, currentStatus: 'Checking...' });
+
     databaseService.getTokenByUserId(userId, async (err, row) => {
+        userStatusMap.set(userId, { syncing: false, inMeeting: false, currentStatus: 'Error fetching token' });
+
         if (err) {
             console.error('Error fetching token:', err);
             return;
@@ -19,6 +25,12 @@ const checkAppointmentAndSetStatus = async (userId) => {
             if (email) {
                 const inMeeting = await ewsService.checkUserAppointmentStatus(email);
                 const currentStatus = await slackService.fetchCurrentSlackStatus(token);
+
+                userStatusMap.set(userId, {
+                    syncing: false,
+                    inMeeting: inMeeting,
+                    currentStatus: currentStatus.statusText,
+                });
 
                 if (inMeeting) {
                     if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office') {
@@ -45,6 +57,9 @@ const checkAppointmentsPeriodically = async () => {
             }
 
             await Promise.all(rows.map(row => checkAppointmentAndSetStatus(row.userId)));
+
+            console.clear();
+            console.table(Array.from(userStatusMap.entries()).map(([userId, status]) => ({ userId, ...status })));
         });
     } catch (error) {
         console.error('Error during appointment check:', error);
@@ -63,5 +78,3 @@ app.listen(PORT, () => {
 checkAppointmentsPeriodically().then(r =>
     console.log("Started synchronization")
 );
-
-
