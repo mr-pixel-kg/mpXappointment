@@ -98,7 +98,10 @@ app.listen(PORT, () => {
 });
 
 module.exports = {
-    latestUserStatuses
+    checkAppointmentsPeriodically,
+    get latestUserStatuses() {
+        return latestUserStatuses;
+    }
 };
 
 checkAppointmentsPeriodically().then(() => console.log("Started synchronization"));
