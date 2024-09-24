@@ -5,7 +5,6 @@ const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
 
 const app = express();
-let latestUserStatuses = [];
 
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
@@ -67,6 +66,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
     }
     return null;
 };
+let latestUserStatuses = [];
 
 const checkAppointmentsPeriodically = async () => {
     try {
