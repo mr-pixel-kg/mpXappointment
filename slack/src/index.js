@@ -76,17 +76,21 @@ const checkAppointmentsPeriodically = async () => {
             });
         });
 
-        const userStatuses = await Promise.all(rows.map(row => checkAppointmentAndSetStatus(row.userId)));
-
-        const filteredStatuses = userStatuses.filter(status => status !== null);
-
-        console.table(filteredStatuses);
+        // Process each user individually and log the status as soon as it's available
+        for (const row of rows) {
+            const userStatus = await checkAppointmentAndSetStatus(row.userId);
+            if (userStatus !== null) {
+                console.table([userStatus]); // Log immediately for each user
+            }
+        }
     } catch (error) {
         console.error('Error during appointment check:', error);
     } finally {
+        // Continue to check periodically
         setTimeout(checkAppointmentsPeriodically, 10000);
     }
 };
+
 
 app.use('/', slackRoute);
 
