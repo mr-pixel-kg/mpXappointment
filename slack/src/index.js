@@ -5,6 +5,7 @@ const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
 
 const app = express();
+let latestUserStatuses = [];
 
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
@@ -81,13 +82,14 @@ const checkAppointmentsPeriodically = async () => {
         const filteredStatuses = userStatuses.filter(status => status !== null);
 
         console.table(filteredStatuses);
+        latestUserStatuses = filteredStatuses;
+
     } catch (error) {
         console.error('Error during appointment check:', error);
     } finally {
         setTimeout(checkAppointmentsPeriodically, 10000);
     }
 };
-
 app.use('/', slackRoute);
 
 const PORT = process.env.SLACK_PORT || 4000;
