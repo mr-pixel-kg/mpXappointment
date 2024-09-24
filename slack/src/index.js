@@ -3,6 +3,7 @@ const databaseService = require('./services/databaseService');
 const ewsService = require('./services/ewsService');
 const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
+const chalk = require('chalk');
 
 const app = express();
 
@@ -26,7 +27,6 @@ const checkAppointmentAndSetStatus = async (userId) => {
                 inMeeting: "unknown",
                 currentStatusText: "unknown",
                 currentStatusEmoji: "unknown",
-
             };
 
             if (user && user.email) {
@@ -40,7 +40,6 @@ const checkAppointmentAndSetStatus = async (userId) => {
                     inMeeting: inMeeting,
                     currentStatusText: currentStatus.statusText,
                     currentStatusEmoji: currentStatus.statusEmoji,
-
                 };
 
                 if (inMeeting) {
@@ -55,11 +54,8 @@ const checkAppointmentAndSetStatus = async (userId) => {
                     }
                 }
                 return userData;
-
             }
-
             return userData;
-
         }
     } catch (error) {
         console.error('Error in checkAppointmentAndSetStatus:', error);
@@ -80,7 +76,12 @@ const checkAppointmentsPeriodically = async () => {
 
         const filteredStatuses = userStatuses.filter(status => status !== null);
 
-        console.table(filteredStatuses);
+        const coloredStatuses = filteredStatuses.map(status => ({
+            ...status,
+            inMeeting: status.inMeeting ? chalk.green(status.inMeeting) : chalk.red(status.inMeeting)
+        }));
+
+        console.table(coloredStatuses);
     } catch (error) {
         console.error('Error during appointment check:', error);
     } finally {
