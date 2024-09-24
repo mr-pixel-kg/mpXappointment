@@ -66,7 +66,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
     }
     return null;
 };
-let latestUserStatuses = [];
+let latestUserStatuses;
 
 const checkAppointmentsPeriodically = async () => {
     try {
@@ -96,5 +96,9 @@ const PORT = process.env.SLACK_PORT || 4000;
 app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);
 });
+
+module.exports = {
+    latestUserStatuses
+};
 
 checkAppointmentsPeriodically().then(() => console.log("Started synchronization"));
