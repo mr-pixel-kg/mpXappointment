@@ -97,12 +97,8 @@ app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);
 });
 
-const getLatestUserStatuses = () => latestUserStatuses;
+exports.getLatestUserStatuses = () => latestUserStatuses;
 
-module.exports = {
-    checkAppointmentsPeriodically,
-    getLatestUserStatuses
-};
 
 
 checkAppointmentsPeriodically().then(() => console.log("Started synchronization"));
