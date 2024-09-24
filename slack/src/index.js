@@ -3,7 +3,7 @@ const databaseService = require('./services/databaseService');
 const ewsService = require('./services/ewsService');
 const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
-const authMiddleware = require('../middlewares/authMiddleware');
+const authMiddleware = require('./middlewares/authMiddleware');
 
 const app = express();
 
