@@ -3,7 +3,11 @@ const databaseService = require('./services/databaseService');
 const ewsService = require('./services/ewsService');
 const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
-const chalk = require('chalk');
+let chalk;
+
+(async () => {
+    chalk = (await import('chalk')).default;
+})();
 
 const app = express();
 
