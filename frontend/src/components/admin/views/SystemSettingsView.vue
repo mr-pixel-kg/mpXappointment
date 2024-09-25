@@ -226,7 +226,7 @@ export default {
 
 <style scoped>
 .upload-reset-container {
-  margin-top: 80px;
+  margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
   width: min-content;
@@ -262,6 +262,8 @@ input[type="file"] {
 }
 
 .upload-btn, .reset-btn, .export-btn {
+  width: 100%;
+
   padding: 10px 20px;
   color: #fff;
   background-color: #007bff;
@@ -286,6 +288,7 @@ input[type="file"] {
 
 .reset-btn {
   background-color: #dc3545;
+
 }
 
 .reset-btn:disabled {
@@ -399,8 +402,10 @@ input[type="file"] {
 form{
   background-color: white;
   padding: 20px;
-  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;  min-width: max-content;
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
   border-radius: 5px;
+  min-width: 400px;
+
 }
 
 .confirm-btn {
