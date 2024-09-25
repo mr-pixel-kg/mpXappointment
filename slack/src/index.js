@@ -4,6 +4,7 @@ const ewsService = require('./services/ewsService');
 const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
 const authMiddleware = require('./middlewares/authMiddleware');
+const cors = require('cors');
 
 const app = express();
 
@@ -91,6 +92,22 @@ const checkAppointmentsPeriodically = async () => {
         setTimeout(checkAppointmentsPeriodically, 10000);
     }
 };
+
+
+
+
+const allowedOrigins = [process.env.BASE_URL];
+app.use(cors({
+    origin: (origin, callback) => {
+        if (allowedOrigins.includes(origin) || !origin) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+}));
+
 app.use('/', slackRoute);
 
 app.get('/statuses', authMiddleware.adminAuth, (req, res) => {

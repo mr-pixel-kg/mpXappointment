@@ -10,6 +10,7 @@
         <router-link to="/admin/general">General Settings</router-link>
         <router-link to="/admin/workers">Workers</router-link>
         <router-link to="/admin/system">System</router-link>
+        <router-link to="/admin/slack">Slack</router-link>
       </div>
     </nav>
 
