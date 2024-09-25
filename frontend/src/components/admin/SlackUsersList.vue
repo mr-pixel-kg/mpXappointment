@@ -29,21 +29,33 @@
         </td>
         <td>{{ convertEmoji(status.currentStatusEmoji || '') }} {{ status.currentStatusText || 'No Status' }}</td>
         <td>
-          <button @click="deleteUser(status.userId)">Delete</button>
+          <button @click="confirmDelete(status.userId)">Delete</button>
         </td>
       </tr>
       </tbody>
     </table>
   </div>
+
+  <ConfirmationDialog
+      :visible="showConfirmDialog"
+      title="Confirm Revoke"
+      message="Are you sure you want to revoke the user's authorization for the Slack app? This action will remove their access, requiring them to reinstall the app to regain authorization."
+      @confirm="deleteUser(confirmedUserId)"
+      @cancel="showConfirmDialog = false"
+  />
 </template>
 <script>
 import EmojiConvertor from 'emoji-js';
 import slackService from '@/services/slackService';
 import { revokeUser } from '@/services/slackService';
+import ConfirmationDialog from "@/components/ConfirmModal.vue";
 
 export default {
+  components: {ConfirmationDialog},
   data() {
     return {
+      showConfirmDialog: false,
+      confirmedUserId: null,
       statuses: [],
       loading: true,
       error: null,
@@ -62,15 +74,21 @@ export default {
         this.error = 'Failed to load user statuses.';
       }
     },
+    confirmDelete(workerId) {
+      this.confirmedUserId = workerId;
+      this.showConfirmDialog = true;
+    },
     async deleteUser(userId) {
-      const confirmDelete = confirm('Are you sure you want to delete this user?');
-      if (confirmDelete) {
+      this.confirmedUserId = null;
+      this.showConfirmDialog = false;
+      if (userId) {
         try {
           await revokeUser(userId);
           this.statuses = this.statuses.filter(status => status.userId !== userId);
         } catch (error) {
           this.error = 'Failed to delete user.';
         }
+
       }
     },
   },
