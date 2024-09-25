@@ -35,19 +35,34 @@ exports.getAppointments = async (email) => {
     const findResults = await service.FindItems(folderId, calendarView);
 
 
+    const appointments = [];
 
-    return findResults.Items
-        .filter(appointment =>
+    for (let appointment of findResults.Items) {
+        await appointment.Load(new ews.PropertySet(
+            ews.AppointmentSchema.Body,
+            ews.AppointmentSchema.LegacyFreeBusyStatus,
+            ews.AppointmentSchema.Start,
+            ews.AppointmentSchema.End
+        ));
 
-    appointment.LegacyFreeBusyStatus !== ews.LegacyFreeBusyStatus.Free
+        const bodyText = appointment.Body ? appointment.Body.Text : null;
 
-        )
-        .map(appointment => ({
-            start: appointment.Start.ToISOString(),
-            end: appointment.End.ToISOString(),
-        }));
+        if (bodyText && bodyText.toLowerCase().includes("mpxignore")) {
+            continue;
+        }
+
+        const appointmentStatus = appointment.LegacyFreeBusyStatus;
+
+        if (appointmentStatus !== ews.LegacyFreeBusyStatus.Free) {
+            appointments.push({
+                start: appointment.Start.ToISOString(),
+                end: appointment.End.ToISOString(),
+            });
+        }
+    }
+
+    return appointments;
 };
-
 exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     if (!date || !duration || !worker_email) {
         throw new Error('Date, duration, and worker_email are required');
