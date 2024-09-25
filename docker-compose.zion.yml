@@ -9,6 +9,7 @@ services:
       context: ./frontend
       args:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
+        - VUE_APP_SLACK_API=${VUE_APP_SLACK_API}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
       TZ: ${TIME_ZONE}
@@ -84,6 +85,8 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      BASE_URL: ${BASE_URL}
+
     pull_policy: ${PULL_POLICY}
     labels:
       - "traefik.enable=true"
