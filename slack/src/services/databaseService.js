@@ -27,8 +27,18 @@ const fetchAllUserIds = (callback) => {
     db.all(`SELECT userId FROM tokens`, [], callback);
 };
 
+const deleteTokenByUserId = (userId, callback) => {
+    db.run(`DELETE FROM tokens WHERE userId = ?`, [userId], function(err) {
+        if (err) {
+            return callback(err);
+        }
+        callback(null, this.changes);
+    });
+};
+
 module.exports = {
     getTokenByUserId,
     insertOrUpdateToken,
     fetchAllUserIds,
+    deleteTokenByUserId,
 };

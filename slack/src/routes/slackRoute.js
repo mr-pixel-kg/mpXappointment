@@ -1,6 +1,7 @@
 const express = require('express');
 const axios = require('axios');
 const databaseService = require('../services/databaseService');
+const {adminAuth} = require("../middlewares/authMiddleware");
 const router = express.Router();
 
 
@@ -38,6 +39,45 @@ router.get('/', async (req, res) => {
         }
     } else {
         return res.status(400).send('No code provided');
+    }
+});
+
+router.delete('/:userId', adminAuth, async (req, res) => {
+    const userId = req.params.userId;
+
+    try {
+        const tokenRow = await new Promise((resolve, reject) => {
+            databaseService.getTokenByUserId(userId, (err, row) => {
+                if (err) return reject(err);
+                resolve(row);
+            });
+        });
+
+        const token = tokenRow ? tokenRow.accessToken : null;
+
+        if (token) {
+            const revokeResponse = await axios.post('https://slack.com/api/auth.revoke', null, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                }
+            });
+
+            if (!revokeResponse.data.ok) {
+                return res.status(400).send(`Failed to revoke token: ${revokeResponse.data.error}`);
+            }
+        }
+
+        databaseService.deleteTokenByUserId(userId, (err, changes) => {
+            if (err) {
+                return res.status(500).send('Internal server error');
+            }
+            if (changes === 0) {
+                return res.status(404).send(`No token found for user ${userId}`);
+            }
+            return res.send(`Token for user ${userId} has been revoked and deleted.`);
+        });
+    } catch (error) {
+        return res.status(500).send('Internal server error');
     }
 });
 
