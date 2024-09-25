@@ -5,6 +5,7 @@ const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
 const authMiddleware = require('./middlewares/authMiddleware');
 const cors = require('cors');
+const {adminAuth} = require("./middlewares/authMiddleware");
 
 const app = express();
 
@@ -160,6 +161,23 @@ app.listen(PORT, () => {
     console.log(`Server is running on ${PORT}`);
 });
 
+app.post('/reset', adminAuth, async (req, res) => {
+    try {
+        await new Promise((resolve, reject) => {
+            databaseService.resetDatabase((err) => {
+                if (err) return reject(err);
+                resolve();
+            });
+        });
+
+        latestUserStatuses = [];
+
+        return res.status(200).send('Database has been reset successfully.');
+    } catch (error) {
+        console.error('Error resetting the database:', error);
+        return res.status(500).send('Failed to reset the database.');
+    }
+});
 
 
 

@@ -127,34 +127,7 @@ router.post('/import', adminAuth, upload.single('file'), (req, res) => {
 });
 
 
-router.post('/reset', adminAuth, (req, res) => {
-    const filePath = join(__dirname, '../../data/userTokens.db');
 
-    if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-    }
 
-    const db = new sqlite3.Database(filePath);
-
-    db.serialize(() => {
-        db.run(`CREATE TABLE IF NOT EXISTS tokens (
-            userId TEXT PRIMARY KEY,
-            accessToken TEXT NOT NULL
-        )`, (err) => {
-            if (err) {
-                console.error("Error creating table:", err);
-                return res.status(500).send('Error resetting database.');
-            }
-        });
-    });
-
-    db.close((err) => {
-        if (err) {
-            console.error("Error closing database:", err);
-            return res.status(500).send('Error closing database.');
-        }
-        return res.send('Database has been reset and initialized.');
-    });
-});
 
 module.exports = router;

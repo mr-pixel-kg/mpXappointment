@@ -36,9 +36,23 @@ const deleteTokenByUserId = (userId, callback) => {
     });
 };
 
+const resetDatabase = (callback) => {
+    db.serialize(() => {
+        db.run('DELETE FROM tokens', (err) => {
+            if (err) {
+                return callback(err);
+            }
+
+            callback(null);
+        });
+    });
+
+};
+
 module.exports = {
     getTokenByUserId,
     insertOrUpdateToken,
     fetchAllUserIds,
     deleteTokenByUserId,
+    resetDatabase
 };

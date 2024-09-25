@@ -54,12 +54,10 @@ const importSlackDatabase = async (file) => {
     }
 };
 
-const factoryResetSlackDatabase = async ({ deleteTokens }) => {
+const factoryResetSlackDatabase = async () => {
     try {
-        const response = await axios.delete(`${process.env.VUE_APP_SLACK_API}/reset`, {
-            data: {
-                deleteTokens,
-            },
+        const response = await axios.post(`${process.env.VUE_APP_SLACK_API}/reset`,null,{
+
             headers: {
                 Authorization: `${authService.getToken()}`,
             }
