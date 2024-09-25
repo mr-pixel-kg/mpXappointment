@@ -4,6 +4,7 @@
     <table>
       <thead>
       <tr>
+        <th class="borderless"></th>
         <th>User ID</th>
         <th>Username</th>
         <th>Email</th>
@@ -12,7 +13,13 @@
       </tr>
       </thead>
       <tbody>
-      <tr v-for="status in statuses" :key="status.userId">
+      <tr
+          v-for="status in statuses"
+          :key="status.userId"
+          :class="{ 'warning-row': status.username === 'unknown' }"
+      >
+        <td v-if="status.username === 'unknown'" class="borderless">⚠️</td>
+        <td class="borderless" v-else></td>
         <td>{{ status.userId }}</td>
         <td>{{ status.username }}</td>
         <td>{{ status.email }}</td>
@@ -97,5 +104,16 @@ td {
 .not-available {
   background-color: red;
   color: white;
+}
+
+
+
+.warning-row td {
+  color: red;
+}
+
+.borderless{
+  border: none;
+  background: none;
 }
 </style>
