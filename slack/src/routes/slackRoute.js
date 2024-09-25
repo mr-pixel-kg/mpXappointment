@@ -2,6 +2,7 @@ const express = require('express');
 const axios = require('axios');
 const databaseService = require('../services/databaseService');
 const {adminAuth} = require("../middlewares/authMiddleware");
+const index = require("../index");
 const router = express.Router();
 
 
@@ -74,6 +75,7 @@ router.delete('/:userId', adminAuth, async (req, res) => {
             if (changes === 0) {
                 return res.status(404).send(`No token found for user ${userId}`);
             }
+            index.removeUserStatusById(userId)
             return res.send(`Token for user ${userId} has been revoked and deleted.`);
         });
     } catch (error) {

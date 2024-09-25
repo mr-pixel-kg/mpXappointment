@@ -119,6 +119,21 @@ const checkAppointmentsPeriodically = async () => {
     }
 };
 
+exports.removeUserStatusById = (userId) => {
+    if (!latestUserStatuses) {
+        console.warn('latestUserStatuses is not initialized or is empty.');
+        return;
+    }
+
+    const initialLength = latestUserStatuses.length;
+    latestUserStatuses = latestUserStatuses.filter(status => status.userId !== userId);
+
+    if (latestUserStatuses.length < initialLength) {
+        console.log(`User status for user ID ${userId} has been removed.`);
+    } else {
+        console.warn(`No user status found for user ID ${userId}.`);
+    }
+};
 
 
 

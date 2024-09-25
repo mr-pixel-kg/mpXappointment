@@ -27,7 +27,6 @@ export const revokeUser = async (userId) => {
                 Authorization: `${token}`,
             },
         });
-
         return response.data;
     } catch (error) {
         console.error('Error deleting user', error);
