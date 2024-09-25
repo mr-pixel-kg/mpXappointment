@@ -2,7 +2,8 @@
   <div class="upload-reset-container">
 
     <form @submit.prevent="handleFileUpload">
-      <h3>mpXappointment Options</h3>
+      <img class="icon-logo" src="@/assets/logo.png" alt="">
+      <h3> mpXappointment Options</h3>
 
       <div class="file-input-container">
         <label for="file">Upload Database (.db) File:</label>
@@ -449,6 +450,10 @@ form{
 
 .fade-enter-active, .fade-leave-active {
   transition: opacity 0.5s;
+}
+
+.icon-logo{
+  width: 20%;
 }
 
 .fade-enter, .fade-leave-to {
