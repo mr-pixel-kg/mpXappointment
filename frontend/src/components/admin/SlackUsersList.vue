@@ -7,7 +7,7 @@
         <th>User ID</th>
         <th>Username</th>
         <th>Email</th>
-        <th>In Meeting</th>
+        <th>Available</th>
         <th>Current Status</th>
       </tr>
       </thead>
@@ -16,8 +16,8 @@
         <td>{{ status.userId }}</td>
         <td>{{ status.username }}</td>
         <td>{{ status.email }}</td>
-        <td :class="status.inMeeting ? 'in-meeting' : 'not-in-meeting'">
-          {{ status.inMeeting ? 'Yes' : 'No' }}
+        <td :class="status.inMeeting ? 'not-available' : 'available'">
+          {{ status.inMeeting ? 'No' : 'Yes' }}
         </td>
         <td>{{ convertEmoji(status.currentStatusEmoji || '') }} {{ status.currentStatusText || 'No Status' }}</td>
       </tr>
@@ -89,12 +89,12 @@ td {
   text-align: left;
 }
 
-.in-meeting {
+.available {
   background-color: green;
   color: white;
 }
 
-.not-in-meeting {
+.not-available {
   background-color: red;
   color: white;
 }
