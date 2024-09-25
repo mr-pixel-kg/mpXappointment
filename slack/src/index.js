@@ -49,11 +49,34 @@ const checkAppointmentAndSetStatus = async (userId) => {
                     if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office' || currentStatus.statusText === 'Heute im Homeoffice ') {
                         if (currentStatus.statusText !== 'In einem Meeting' || currentStatus.statusEmoji !== ':spiral_calendar_pad:') {
                             await slackService.updateStatus(userId, token, 'In einem Meeting', ':spiral_calendar_pad:');
+
+                            const user = await slackService.fetchSlackUserId(token, userId);
+                            userData = {
+                                userId: userId,
+                                username: user.real_name,
+                                email: user.email,
+                                inMeeting: inMeeting,
+                                currentStatusText: currentStatus.statusText,
+                                currentStatusEmoji: currentStatus.statusEmoji,
+
+                            };
+
                         }
                     }
                 } else {
                     if (currentStatus.statusText === 'In einem Meeting' && currentStatus.statusEmoji === ':spiral_calendar_pad:') {
                         await slackService.updateStatus(userId, token, '', '');
+
+                        const user = await slackService.fetchSlackUserId(token, userId);
+                        userData = {
+                            userId: userId,
+                            username: user.real_name,
+                            email: user.email,
+                            inMeeting: inMeeting,
+                            currentStatusText: currentStatus.statusText,
+                            currentStatusEmoji: currentStatus.statusEmoji,
+
+                        };
                     }
                 }
                 return userData;
