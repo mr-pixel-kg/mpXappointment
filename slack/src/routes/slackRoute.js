@@ -63,7 +63,7 @@ router.delete('/:userId', adminAuth, async (req, res) => {
             });
 
             if (!revokeResponse.data.ok) {
-                return res.status(400).send(`Failed to revoke token: ${revokeResponse.data.error}`);
+                console.log("revoke failed")
             }
         }
 
