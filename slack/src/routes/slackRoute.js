@@ -3,6 +3,7 @@ const axios = require('axios');
 const databaseService = require('../services/databaseService');
 const {adminAuth} = require("../middlewares/authMiddleware");
 const index = require("../index");
+const slackService = require("../services/slackService");
 const router = express.Router();
 
 
@@ -57,6 +58,7 @@ router.delete('/:userId', adminAuth, async (req, res) => {
         const token = tokenRow ? tokenRow.accessToken : null;
 
         if (token) {
+            await slackService.updateStatus(userId, token, '', '');
             const revokeResponse = await axios.post('https://slack.com/api/auth.revoke', null, {
                 headers: {
                     'Authorization': `Bearer ${token}`,

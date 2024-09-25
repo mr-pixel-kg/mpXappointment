@@ -109,7 +109,7 @@ const checkAppointmentsPeriodically = async () => {
 
         const filteredStatuses = userStatuses.filter(status => status !== null);
 
-        console.table(filteredStatuses);
+        //console.table(filteredStatuses);
         latestUserStatuses = filteredStatuses;
 
     } catch (error) {
