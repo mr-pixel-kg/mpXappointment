@@ -1,35 +1,48 @@
 <template>
   <div class="upload-reset-container">
-    <h2>Upload Database and Factory Reset</h2>
 
     <form @submit.prevent="handleFileUpload">
+      <h3>mpXappointment Options</h3>
+
       <div class="file-input-container">
         <label for="file">Upload Database (.db) File:</label>
         <input type="file" id="file" @change="onFileChange" accept=".db" />
       </div>
-      <button type="submit" class="upload-btn" :disabled="loadingUpload">
+      <div class="file-input-container-button">
+        <button type="submit" class="upload-btn" :disabled="loadingUpload">
         <span v-if="loadingUpload" class="button-content">
           Uploading...
           <div class="spinner-button"></div>
         </span>
-        <span v-else>Upload File</span>
-      </button>
+          <span v-else>Upload File</span>
+        </button>
+        <button @click="handleExport" class="export-btn" :disabled="loadingExport">
+      <span v-if="loadingExport" class="btn button-content">
+        Exporting...
+        <div class="spinner-button"></div>
+      </span>
+          <span v-else>Export Database</span>
+        </button>
+      </div>
+
     </form>
     <div class="slack-database-container">
-      <h3>Slack Database Options</h3>
       <form @submit.prevent="handleSlackUpload">
+        <h3>Slack Database Options</h3>
+
+
         <div class="file-input-container">
           <label for="slack-file">Upload Slack Database (.db) File:</label>
           <input type="file" id="slack-file" @change="onSlackFileChange" accept=".db" />
         </div>
-        <button type="submit" class="upload-btn" :disabled="loadingSlackUpload">
+        <div class="file-input-container-button">
+          <button type="submit" class="upload-btn" :disabled="loadingSlackUpload">
           <span v-if="loadingSlackUpload" class="button-content">
             Uploading...
             <div class="spinner-button"></div>
           </span>
-          <span v-else>Upload Slack File</span>
-        </button>
-      </form>
+            <span v-else>Upload Slack File</span>
+          </button>
 
       <button @click="handleSlackExport" class="export-btn" :disabled="loadingSlackExport">
         <span v-if="loadingSlackExport" class="btn button-content">
@@ -38,10 +51,15 @@
         </span>
         <span v-else>Export Slack Database</span>
       </button>
+        </div>
+      </form>
+
+
     </div>
     <div class="reset-container">
-      <h3>Factory Reset</h3>
       <form>
+        <h3>Factory Reset</h3>
+
         <div class="checkbox-group">
           <label>
             <input type="checkbox" v-model="deleteWorkers" />
@@ -66,13 +84,7 @@
       </form>
     </div>
 
-    <button @click="handleExport" class="export-btn" :disabled="loadingExport">
-      <span v-if="loadingExport" class="btn button-content">
-        Exporting...
-        <div class="spinner-button"></div>
-      </span>
-      <span v-else>Export Database</span>
-    </button>
+
 
 
 
@@ -182,7 +194,7 @@ export default {
     async handleExport() {
       this.loadingExport = true;
       try {
-        await slackService.exportDatabase();
+        await databaseService.exportDatabase();
         this.showNotification("Database export initiated", "success");
       } catch (error) {
         console.error("Error exporting database:", error);
@@ -214,14 +226,14 @@ export default {
 
 <style scoped>
 .upload-reset-container {
+  margin-top: 80px;
   margin-left: auto;
   margin-right: auto;
-  width: 60%;
+  width: min-content;
   text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+
 }
 
 .slack-database-container {
@@ -384,6 +396,13 @@ input[type="file"] {
   margin: 5px;
 }
 
+form{
+  background-color: white;
+  padding: 20px;
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;  min-width: max-content;
+  border-radius: 5px;
+}
+
 .confirm-btn {
   background-color: #28a745;
   color: #fff;
@@ -429,5 +448,11 @@ input[type="file"] {
 
 .fade-enter, .fade-leave-to {
   opacity: 0;
+}
+
+.file-input-container-button{
+  flex-direction: row;
+  display: flex;
+  gap: 10px;
 }
 </style>
