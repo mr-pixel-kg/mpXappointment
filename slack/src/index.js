@@ -53,6 +53,10 @@ const checkAppointmentAndSetStatus = async (userId) => {
                             const newStatus = await slackService.fetchCurrentSlackStatus(token);
 
                             userData = {
+                                userId: userId,
+                                username: user.real_name,
+                                email: user.email,
+                                inMeeting: inMeeting,
                                 currentStatusText: newStatus.statusText,
                                 currentStatusEmoji: newStatus.statusEmoji,
                             }
@@ -67,6 +71,10 @@ const checkAppointmentAndSetStatus = async (userId) => {
                         const newStatus = await slackService.fetchCurrentSlackStatus(token);
 
                         userData = {
+                            userId: userId,
+                            username: user.real_name,
+                            email: user.email,
+                            inMeeting: inMeeting,
                             currentStatusText: newStatus.statusText,
                             currentStatusEmoji: newStatus.statusEmoji,
                         }
