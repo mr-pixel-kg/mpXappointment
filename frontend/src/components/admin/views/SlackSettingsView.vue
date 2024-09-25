@@ -41,7 +41,7 @@ export default {
 
 
 .SlackSettingsContainer {
-  width: 60%;
+  max-width: 1200px;
   justify-content: center;
   margin: auto;
 }

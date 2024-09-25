@@ -8,8 +8,7 @@
         <th>Username</th>
         <th>Email</th>
         <th>In Meeting</th>
-        <th>Current Status Text</th>
-        <th>Current Status Emoji</th>
+        <th>Current Status</th>
       </tr>
       </thead>
       <tbody>
@@ -17,9 +16,10 @@
         <td>{{ status.userId }}</td>
         <td>{{ status.username }}</td>
         <td>{{ status.email }}</td>
-        <td>{{ status.inMeeting ? 'Yes' : 'No' }}</td>
-        <td>{{ status.currentStatusText || 'No Status' }}</td>
-        <td>{{ status.currentStatusEmoji || 'None' }}</td>
+        <td :class="status.inMeeting ? 'in-meeting' : 'not-in-meeting'">
+          {{ status.inMeeting ? 'Yes' : 'No' }}
+        </td>
+        <td>{{ convertEmoji(status.currentStatusEmoji || '') }} {{ status.currentStatusText || 'No Status' }}</td>
       </tr>
       </tbody>
     </table>
@@ -27,6 +27,7 @@
 </template>
 
 <script>
+import EmojiConvertor from 'emoji-js';
 import slackService from '@/services/slackService';
 
 export default {
@@ -35,24 +36,37 @@ export default {
       statuses: [],
       loading: true,
       error: null,
+      emojiConvertor: null,
+      intervalId: null,
     };
   },
+  methods: {
+    convertEmoji(emojiText) {
+      return this.emojiConvertor.replace_colons(emojiText);
+    },
+    async fetchStatuses() {
+      try {
+        this.statuses = await slackService.fetchStatuses();
+      } catch (error) {
+        this.error = 'Failed to load user statuses.';
+      }
+    },
+  },
   async created() {
-    try {
-      this.statuses = await slackService.fetchStatuses();
-    } catch (error) {
-      this.error = 'Failed to load user statuses.';
-    } finally {
-      this.loading = false;
-    }
+    this.emojiConvertor = new EmojiConvertor();
+    await this.fetchStatuses();
+  },
+  mounted() {
+    this.intervalId = setInterval(this.fetchStatuses, 5000);
+  },
+  beforeUnmount() {
+    clearInterval(this.intervalId);
   },
 };
 </script>
 
 <style scoped>
 .status-list {
-  padding: 20px;
-  max-width: 800px;
   margin: auto;
 }
 
@@ -72,6 +86,16 @@ th {
 }
 
 td {
-  text-align: center;
+  text-align: left;
+}
+
+.in-meeting {
+  background-color: green;
+  color: white;
+}
+
+.not-in-meeting {
+  background-color: red;
+  color: white;
 }
 </style>
