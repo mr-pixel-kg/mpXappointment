@@ -10,6 +10,7 @@
         <th>Email</th>
         <th>Available</th>
         <th>Current Status</th>
+        <th>Actions</th>
       </tr>
       </thead>
       <tbody>
@@ -27,15 +28,18 @@
           {{ status.inMeeting ? 'No' : 'Yes' }}
         </td>
         <td>{{ convertEmoji(status.currentStatusEmoji || '') }} {{ status.currentStatusText || 'No Status' }}</td>
+        <td>
+          <button @click="deleteUser(status.userId)">Delete</button>
+        </td>
       </tr>
       </tbody>
     </table>
   </div>
 </template>
-
 <script>
 import EmojiConvertor from 'emoji-js';
 import slackService from '@/services/slackService';
+import { revokeUser } from '@/services/slackService';
 
 export default {
   data() {
@@ -56,6 +60,17 @@ export default {
         this.statuses = await slackService.fetchStatuses();
       } catch (error) {
         this.error = 'Failed to load user statuses.';
+      }
+    },
+    async deleteUser(userId) {
+      const confirmDelete = confirm('Are you sure you want to delete this user?');
+      if (confirmDelete) {
+        try {
+          await revokeUser(userId);
+          this.statuses = this.statuses.filter(status => status.userId !== userId);
+        } catch (error) {
+          this.error = 'Failed to delete user.';
+        }
       }
     },
   },
@@ -94,6 +109,19 @@ th {
 
 td {
   text-align: left;
+}
+
+button {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+button:hover {
+  background-color: darkred;
 }
 
 .available {
