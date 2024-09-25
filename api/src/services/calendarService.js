@@ -13,7 +13,6 @@ const generateToken = () => {
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
 service.Url = new ews.Uri(process.env.URL);
-
 exports.getAppointments = async (email) => {
     const mailbox = new ews.Mailbox(email);
     const folderId = new ews.FolderId(ews.WellKnownFolderName.Calendar, mailbox);
@@ -29,16 +28,24 @@ exports.getAppointments = async (email) => {
         ews.AppointmentSchema.Subject,
         ews.AppointmentSchema.Start,
         ews.AppointmentSchema.End,
-        ews.AppointmentSchema.Location
+        ews.AppointmentSchema.Location,
+        ews.AppointmentSchema.LegacyFreeBusyStatus
     );
 
     const findResults = await service.FindItems(folderId, calendarView);
 
-    return findResults.Items.map(appointment => ({
-        // id: appointment.Id.UniqueId,
-        start: appointment.Start.ToISOString(),
-        end: appointment.End.ToISOString(),
-    }));
+
+
+    return findResults.Items
+        .filter(appointment =>
+
+    appointment.LegacyFreeBusyStatus !== ews.LegacyFreeBusyStatus.Free
+
+        )
+        .map(appointment => ({
+            start: appointment.Start.ToISOString(),
+            end: appointment.End.ToISOString(),
+        }));
 };
 
 exports.addAppointment = async (date, duration, worker_email, identityInfo) => {

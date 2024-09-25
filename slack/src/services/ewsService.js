@@ -15,13 +15,37 @@ const checkUserAppointmentStatus = async (email) => {
 
         calendarView.PropertySet = new ews.PropertySet(
             ews.BasePropertySet.IdOnly,
-            ews.AppointmentSchema.Subject,
-            ews.AppointmentSchema.Start,
-            ews.AppointmentSchema.End
+            ews.AppointmentSchema.Subject
         );
 
         const findResults = await service.FindItems(folderId, calendarView);
-        return findResults.Items.some(appointment => now < appointment.End && oneHourLater > appointment.Start);
+
+        for (let appointment of findResults.Items) {
+            await appointment.Load(new ews.PropertySet(
+                ews.AppointmentSchema.Start,
+                ews.AppointmentSchema.End,
+                ews.AppointmentSchema.Body,
+                ews.AppointmentSchema.LegacyFreeBusyStatus,
+            ));
+            const bodyText = appointment.Body ? appointment.Body.Text : null;
+            if (bodyText && bodyText.toLowerCase().includes("mpxignore")) {
+                continue;
+            }
+
+            const appointmentStatus = appointment.LegacyFreeBusyStatus;
+
+            if (appointmentStatus === ews.LegacyFreeBusyStatus.Free) {
+                continue;
+            }
+
+
+
+            if (appointment.Start && appointment.End && now < appointment.End && oneHourLater > appointment.Start) {
+                return true;
+            }
+        }
+
+        return false;
     } catch (error) {
         console.error('Error checking appointment status:', error);
         return false;
