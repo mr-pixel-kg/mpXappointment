@@ -4,8 +4,22 @@ const databaseService = require('../services/databaseService');
 const {adminAuth} = require("../middlewares/authMiddleware");
 const index = require("../index");
 const slackService = require("../services/slackService");
+const {join} = require("path");
+const fs = require("fs");
 const router = express.Router();
+const multer = require('multer');
+const sqlite3 = require('sqlite3').verbose();
 
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, join(__dirname, '../../data'));
+    },
+    filename: (req, file, cb) => {
+        cb(null, 'userTokens.db');
+    }
+});
+
+const upload = multer({ storage });
 
 
 router.get('/', async (req, res) => {
@@ -83,6 +97,64 @@ router.delete('/:userId', adminAuth, async (req, res) => {
     } catch (error) {
         return res.status(500).send('Internal server error');
     }
+});
+
+
+router.get('/export', adminAuth, (req, res) => {
+    const filePath = join(__dirname, '../../data/userTokens.db');
+
+    res.download(filePath, 'userTokens.db', (err) => {
+        if (err) {
+            return res.status(500).send('Could not download the database file.');
+        }
+    });
+});
+
+router.post('/import', adminAuth, upload.single('file'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).send('No file uploaded.');
+    }
+
+    const dbPath = join(__dirname, '../../data/userTokens.db');
+
+
+    try {
+        fs.renameSync(req.file.path, dbPath);
+        return res.send('Database file imported successfully.');
+    } catch (err) {
+        return res.status(500).send('Failed to import the database file.');
+    }
+});
+
+
+router.post('/reset', adminAuth, (req, res) => {
+    const filePath = join(__dirname, '../../data/userTokens.db');
+
+    if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+    }
+
+    const db = new sqlite3.Database(filePath);
+
+    db.serialize(() => {
+        db.run(`CREATE TABLE IF NOT EXISTS tokens (
+            userId TEXT PRIMARY KEY,
+            accessToken TEXT NOT NULL
+        )`, (err) => {
+            if (err) {
+                console.error("Error creating table:", err);
+                return res.status(500).send('Error resetting database.');
+            }
+        });
+    });
+
+    db.close((err) => {
+        if (err) {
+            console.error("Error closing database:", err);
+            return res.status(500).send('Error closing database.');
+        }
+        return res.send('Database has been reset and initialized.');
+    });
 });
 
 module.exports = router;
