@@ -60,14 +60,14 @@ const startServer = async () => {
     const slackInfo = await getUrl(process.env.VUE_APP_SLACK_API, `http://host.docker.internal:${process.env.SLACK_PORT}`);
     const docsInfo = await getUrl(`${process.env.API_URL}/docs`, `http://localhost:${PORT}/docs`);
 
-    console.log(chalk.cyan('\n------------------------------------------------------'));
+    console.log(chalk.cyan('\n-------------------------------------------------------------------------------'));
 
     console.log(chalk[apiInfo.color](`    API:     ${apiInfo.url}`));
     console.log(chalk[docsInfo.color](`    DOCS:    ${docsInfo.url}`));
     console.log(chalk[webInfo.color](`    WEB:     ${webInfo.url}`));
     console.log(chalk[slackInfo.color](`    SLACK:   ${slackInfo.url}`));
 
-    console.log(chalk.cyan('------------------------------------------------------\n'));
+    console.log(chalk.cyan('-------------------------------------------------------------------------------\n'));
   });
 };
 
