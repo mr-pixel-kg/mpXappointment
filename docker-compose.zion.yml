@@ -39,7 +39,7 @@ services:
       NODE_ENV: prod
       NODE_ENV_MODE: zion
     env_file:
-      - .env
+      - stack.env
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - 1.1.1.1
@@ -64,18 +64,8 @@ services:
       - ${SLACK_PORT}:${SLACK_PORT}
     networks:
       - internal
-    environment:
-      SLACK_PORT: ${SLACK_PORT}
-      CLIENT_ID: ${CLIENT_ID}
-      CLIENT_SECRET: ${CLIENT_SECRET}
-      REDIRECT_URI: ${REDIRECT_URI}
-      EMAIL: ${EMAIL}
-      PASSWORD: ${PASSWORD}
-      URL: ${URL}
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-      BASE_URL: ${BASE_URL}
+    env_file:
+      - stack.env
 
     pull_policy: ${PULL_POLICY}
     labels:
