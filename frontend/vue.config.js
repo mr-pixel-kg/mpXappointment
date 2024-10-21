@@ -1,5 +1,8 @@
 const { defineConfig } = require('@vue/cli-service');
+const dotenv = require('dotenv');
+const path = require('path');
 
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 module.exports = defineConfig({
   transpileDependencies: true,
   devServer: {

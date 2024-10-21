@@ -15,7 +15,6 @@ exports.getAppointments = async (req, res) => {
         const appointments = await calendarService.getAppointments(email);
         return res.status(200).json({ appointments });
     } catch (error) {
-        console.error('Error fetching calendar appointments:', error);
         return res.status(500).json({ message: 'Failed to fetch calendar appointments' });
     }
 };

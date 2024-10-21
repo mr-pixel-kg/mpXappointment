@@ -19,7 +19,7 @@ const handleDbOperation = async (operation) => {
 exports.createWorkerTable = async () => {
     await handleDbOperation(async (db) => {
         await runAsync(db, TableSql.createWorkersTableSql);
-        logger.info('Workers table created successfully');
+        logger.custom("yellow", "SQLITE", 'Workers table created successfully');
     });
 };
 

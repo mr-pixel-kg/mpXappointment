@@ -26,21 +26,8 @@ services:
       - ${API_PORT}:${API_PORT}
     environment:
       NODE_ENV: prod
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
-      FRONTEND_PORT: ${FRONTEND_PORT}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-      BASE_URL: ${BASE_URL}
-      API_URL: ${API_URL}
-      LOG_LEVEL: ${LOG_LEVEL}
-      API_PORT: ${API_PORT}
-      EMAIL: ${EMAIL}
-      PASSWORD: ${PASSWORD}
-      URL: ${URL}
-      BREVO_API_KEY: ${BREVO_API_KEY}
-      BREVO_EMAIL: ${BREVO_EMAIL}
-      TZ: ${TIME_ZONE}
-      BREVO_SENDER_NAME: ${BREVO_SENDER_NAME}
+    env_file:
+      - .env
     pull_policy: ${PULL_POLICY}
 
   slack:

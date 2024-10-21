@@ -8,7 +8,7 @@ exports.createConfigTable = async () => {
     const db = await openDb();
     try {
         await runAsync(db, TableSql.createConfigTableSql);
-        logger.info('Config table created successfully');
+        logger.custom("yellow", "SQLITE", 'Config table created successfully');
     } catch (err) {
         logger.error('Error creating config table:', err.message);
         throw err;
