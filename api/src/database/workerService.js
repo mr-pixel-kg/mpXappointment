@@ -1,5 +1,6 @@
 const { openDb, runAsync, getAsync, allAsync } = require('./db');
 const TableSql = require('../utils/TablesSql');
+const logger = require("../utils/logger");
 
 // Utility function to handle database operations
 const handleDbOperation = async (operation) => {
@@ -18,7 +19,7 @@ const handleDbOperation = async (operation) => {
 exports.createWorkerTable = async () => {
     await handleDbOperation(async (db) => {
         await runAsync(db, TableSql.createWorkersTableSql);
-        console.log('Workers table created successfully');
+        logger.info('Workers table created successfully');
     });
 };
 

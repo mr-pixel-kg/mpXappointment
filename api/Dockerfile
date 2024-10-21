@@ -5,6 +5,7 @@ WORKDIR /app
 COPY package*.json ./
 
 RUN npm install
+ENV FORCE_COLOR=1
 
 COPY . .
 

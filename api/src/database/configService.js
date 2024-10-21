@@ -2,14 +2,15 @@ const { openDb, runAsync, getAsync, allAsync } = require('./db');
 const TableSql = require('../utils/TablesSql');
 const { defaultConfigs } = require('../utils/defaultConfigs');
 const {stringify} = require("uuid");
+const logger = require("../utils/logger");
 
 exports.createConfigTable = async () => {
     const db = await openDb();
     try {
         await runAsync(db, TableSql.createConfigTableSql);
-        console.log('Config table created successfully');
+        logger.info('Config table created successfully');
     } catch (err) {
-        console.error('Error creating config table:', err.message);
+        logger.error('Error creating config table:', err.message);
         throw err;
     } finally {
         await db.close();
