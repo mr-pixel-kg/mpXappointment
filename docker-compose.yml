@@ -27,7 +27,6 @@ services:
       - ${API_PORT}:${API_PORT}
     environment:
       NODE_ENV: prod
-      TZ: ${TZ}
     env_file:
       - .env
     pull_policy: ${PULL_POLICY}

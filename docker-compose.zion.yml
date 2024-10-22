@@ -42,7 +42,6 @@ services:
     environment:
       NODE_ENV: prod
       NODE_ENV_MODE: zion
-      TZ: Europe/Berlin
     env_file:
       - stack.env
     # dns needed if host docker daemon doesnt give a valid one
