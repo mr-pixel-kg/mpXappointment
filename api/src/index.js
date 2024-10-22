@@ -1,20 +1,28 @@
-// External imports
 const express = require('express');
 const morgan = require('morgan');
 const chalk = require('chalk');
 const logger = require('./utils/logger');
 const figlet = require('figlet');
 const bodyParser = require('body-parser');
+const Sentry = require('@sentry/node');
+const { nodeProfilingIntegration } = require('@sentry/profiling-node');
 
-// Middleware imports
+Sentry.init({
+
+  dsn: process.env.SENTRY_DSN,
+  integrations: [
+    nodeProfilingIntegration(),
+  ],
+  tracesSampleRate: 1.0,
+  profilesSampleRate: 1.0,
+});
+
 require('./utils/validateEnv');
 const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
 
-// Route imports
 const { getUrl } = require('./utils/urlUtils');
 
-// Initialize database
 const setupService = require('./database/setupService');
 const initApp = require("./utils/initApp");
 
@@ -30,8 +38,10 @@ const setupDatabase = async () => {
 
 
 const startServer = async () => {
-  // Create Express app
   const app = initApp();
+  try {
+    app.use(Sentry.Handlers.errorHandler());
+  }catch(err) {}
 
   logger.custom("green", "SUCCESS", "Express setup Completed")
 
@@ -69,6 +79,8 @@ const startServer = async () => {
 
     console.log(chalk.cyan('-------------------------------------------------------------------------------\n'));
   });
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 };
 
 (async () => {
