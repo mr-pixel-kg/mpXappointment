@@ -31,6 +31,7 @@ exports.addAppointment = async (req, res) => {
             const result = await calendarService.addAppointment(date, duration, worker_email, identityInfo);
             token = result.token;
         } catch (error) {
+            console.log(error)
             await calendarService.cancelAppointment(token, worker_email);
             return res.status(500).json({ message: 'Failed to add appointment to the calendar' });
         }
@@ -82,6 +83,8 @@ exports.addAppointment = async (req, res) => {
 
         return res.status(201).json({ message: 'Appointment added successfully' });
     } catch (error) {
+        console.log(error)
+
         return res.status(500).json({ message: 'Failed to add appointment due to an unexpected error' });
     }
 };
