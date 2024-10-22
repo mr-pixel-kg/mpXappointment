@@ -9,11 +9,14 @@ const requestRoute = require("../routes/requestRoute");
 const authRoute = require("../routes/authRoute");
 const cors = require("cors");
 const bodyParser = require("body-parser");
+const notFoundHandler = require("../middlewares/notFoundHandler");
+const errorHandler = require("../middlewares/errorHandler");
 const initApp = () => {
     const app = express();
-    app.use(express.json()); // To parse application/json
-    app.use(express.urlencoded({ extended: true })); // To parse application/x-www-form-urlencoded
-
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
+    app.use(notFoundHandler);
+    app.use(errorHandler);
     const allowedOrigins = [
         process.env.BASE_URL,
         `http://host.docker.internal:${process.env.FRONTEND_PORT}`,
