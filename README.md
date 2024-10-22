@@ -26,135 +26,82 @@ mpXappointment allows customers to conveniently and easily schedule appointments
 - [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
 - [Postman](https://www.postman.com/sebastian-stepper/workspace/mpxappointment)
 
+
 ## Setup
-commands are always required to be executed in root directory
+commands are always required to be executed in the root directory
 
-### Development
-
-#### Environment setup
-/api/.env.api
+### Environment setup
+/.env
 ```
-# mpXappointment api config
+# mpXappointment environment configuration
 
+# mpXappointment API config
 BASE_URL=http://localhost:8080          # frontend url
-API_URL=http://localhost:3000           # api url that api should be reachable
-API_PORT=3000                           # port that api starts at and gets routet to in docker-compose
+API_URL=http://localhost:3000           # api url that API should be reachable
+API_PORT=3000                           # port that API starts at and gets routed to in docker-compose
 LOG_LEVEL=                              # debug/silent/normal
 
+# EWS configs
+EMAIL=                                  # EWS email to access calendar
+PASSWORD=                               # EWS password to access calendar
+URL=                                    # EWS server URL
 
-# ews configs
+# Brevo config
+BREVO_API_KEY=                          # Brevo API key for sending mails to user
+BREVO_EMAIL=                            # Brevo email you want to use
 
-EMAIL=                                  # ews email to access calendar
-PASSWORD=                               # ews password to access calendar
-URL=                                    # ews server url
-
-
-# brevo config
-
-BREVO_API_KEY=                          # brevo api key for sending mails to user
-BREVO_EMAIL=                            # brevo email you want to use
-
-# admin credentials configurations
-
+# Admin credentials configurations
 ADMIN_USERNAME=                         # username for admin login
 ADMIN_PASSWORD=                         # password for admin login
-JWT_SECRET=                             # jwt secret for token encryption
-```
-/frontend/.env.frontend
-```
-# example env file for slack
+JWT_SECRET=                             # JWT secret for token encryption
 
-# slack
+# mpXappointment frontend config
+VUE_APP_API_URL=http://localhost:3000   # API reachable URL that is used in the web to communicate with the API
+
+# mpXappointment Slack config
 SLACK_PORT=                             # Port that the Oauth flow register route service is running on
-CLIENT_ID=                              # Slack app client id
+CLIENT_ID=                              # Slack app client ID
 CLIENT_SECRET=                          # Slack app client secret
 REDIRECT_URI=                           # Oauth flow redirection URL
 
-
-EMAIL=                                  # Email to access exchange calendar
-PASSWORD=                               # Password to access exchange calendar
-URL=                                    # URL to reach exchange server
+# Docker environment config
+PULL_POLICY=build                       # build/always/never
+TZ=Europe/Berlin                        # timezone inside the Docker containers
+FRONTEND_PORT=80                        # the port that will be the frontend routed to
+DNS_SERVER=1.1.1.1                      # DNS server if domain resolve isn't configured in the Docker environment (use recommended 1.1.1.1 if needed)
 ```
-/slack/.env.slack
-```
-# Slack
 
-SLACK_API_KEY=                          # api key of the app in slack
-```
-#### Development Commands
+### Development Commands
 
-Install all dependencies needed for frontend and api
+To run the entire project in development mode using Docker:
+```
+npm run start:dev
+```
+
+If you prefer to run the API and frontend in standalone mode, use the following commands:
+
+Install all dependencies needed for frontend and API:
 ```
 npm run setup
 ```
-Run api in development mode
+
+Run API in development mode:
 ```
 npm run dev:api
 ```
-Run frontend in development mode
+
+Run frontend in development mode:
 ```
 npm run dev:frontend
 ```
-Run slack app in development mode
+
+Run Slack app in development mode:
 ```
-npm run dev:frontend
+npm run dev:slack
 ```
-### Production
+### Production Commands
 
-#### Environment setup
-/.env
-```
-# production env file
-
-# mpXappointment api config
-
-BASE_URL=http://localhost:8080          # frontend url
-API_URL=http://localhost:3000           # api url that api should be reachable
-API_PORT=3000                           # port that api starts at and gets routet to in docker-compose
-LOG_LEVEL=                              # debug/silent/normal
-
-
-# ews configs
-
-EMAIL=                                  # ews email to access calendar
-PASSWORD=                               # ews password to access calendar
-URL=                                    # ews server url
-
-
-# brevo config
-
-BREVO_API_KEY=                          # brevo api key for sending mails to user
-BREVO_EMAIL=                            # brevo email you want to use
-
-# admin credentials configurations
-
-ADMIN_USERNAME=                         # username for admin login
-ADMIN_PASSWORD=                         # password for admin login
-JWT_SECRET=                             # jwt secret for token encryption
-
-# mpXappointment frontend config
-
-VUE_APP_API_URL=http://localhost:3000   # api reachable url that is used in the web to communicate with api
-
-# mpXappointment slack config
-
-SLACK_PORT=                             # Port that the Oauth flow register route service is running on
-CLIENT_ID=                              # Slack app client id
-CLIENT_SECRET=                          # Slack app client secret
-REDIRECT_URI=                           # Oauth flow redirection URL
-
-
-# Docker environment config
-
-PULL_POLICY=build                       # build/always/never
-TZ=Europe/Berlin                 # timezone inside the docker containers
-FRONTEND_PORT=80                        # the port that will be the frontend routet to
-DNS_SERVER=1.1.1.1                      # dns server if domain resolve isnt configured in docker environment (use recomended 1.1.1.1 if needed)
-
-```
-#### Production Commands
-
-Run default docker production environment
+Run default Docker production environment:
 ```
 npm run start:prod
 ```
