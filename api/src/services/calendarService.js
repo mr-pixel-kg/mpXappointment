@@ -130,13 +130,28 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
 
     const findResults = await service.FindItems(folderId, calendarView);
 
-    const hasOverlap = findResults.Items.some(appointment =>
-        (startDate < appointment.End && endDate > appointment.Start)
-    );
+    const hasOverlap = await Promise.all(findResults.Items.map(async (appointment) => {
+        await appointment.Load(new ews.PropertySet(
+            ews.AppointmentSchema.Body,
+            ews.AppointmentSchema.LegacyFreeBusyStatus,
+            ews.AppointmentSchema.Start,
+            ews.AppointmentSchema.End
+        ));
 
-    if (hasOverlap) {
+        const bodyText = appointment.Body ? appointment.Body.Text : null;
+        const appointmentStatus = appointment.LegacyFreeBusyStatus;
+
+        if (bodyText && bodyText.toLowerCase().includes("mpxignore") || appointmentStatus === ews.LegacyFreeBusyStatus.Free) {
+            return false;
+        }
+
+        return (startDate < appointment.End && endDate > appointment.Start);
+    }));
+
+    if (hasOverlap.some(overlap => overlap)) {
         throw new Error('Appointment conflicts with an existing one');
     }
+
 
     const { token, hash } = generateToken();
     const appointmentBody = bodyGenerator.generateAppointmentBody({
