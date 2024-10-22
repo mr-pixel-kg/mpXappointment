@@ -26,7 +26,7 @@ const initApp = () => {
             if (allowedOrigins.includes(origin) || !origin) {
                 callback(null, true);
             } else {
-                callback(null, true);
+                callback(new Error('Not allowed by CORS'));
             }
         },
         methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
