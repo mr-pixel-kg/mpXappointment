@@ -8,9 +8,11 @@ const configRoute = require("../routes/configRoute");
 const requestRoute = require("../routes/requestRoute");
 const authRoute = require("../routes/authRoute");
 const cors = require("cors");
+const bodyParser = require("body-parser");
 const initApp = () => {
     const app = express();
-
+    app.use(bodyParser.json()); // For parsing application/json
+    app.use(bodyParser.urlencoded({ extended: true })); // For parsing application/x-www-form-urlencoded
     const allowedOrigins = [
         process.env.BASE_URL,
         `http://host.docker.internal:${process.env.FRONTEND_PORT}`,

@@ -32,8 +32,7 @@ const setupDatabase = async () => {
 const startServer = async () => {
   // Create Express app
   const app = initApp();
-  app.use(bodyParser.json()); // For parsing application/json
-  app.use(bodyParser.urlencoded({ extended: true })); // For parsing application/x-www-form-urlencoded
+
   logger.custom("green", "SUCCESS", "Express setup Completed")
 
 
