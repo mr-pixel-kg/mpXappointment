@@ -29,7 +29,7 @@ const setupSwagger = (app) => {
         swaggerOptions: {
             docExpansion: 'none',
         },
-        customSiteTitle: "HayaseDB API",
+        customSiteTitle: "mpXappointment API",
         customCss: `
             .topbar { display: none; }
             .swagger-ui .topbar { display: none; }
