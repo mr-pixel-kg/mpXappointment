@@ -5,8 +5,8 @@ const swaggerOptions = {
     definition: {
         openapi: '3.0.0',
         info: {
-            title: 'HayaseDB API',
-            version: '1.0.0',
+            title: 'mpXappointment API',
+            version: '0.1.0',
             description: 'API Documentation',
         },
         servers: [
