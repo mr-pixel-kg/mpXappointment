@@ -7,7 +7,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 module.exports = defineConfig({
   transpileDependencies: true,
   devServer: {
-    allowedHosts: ['host.docker.internal', process.env.API_URL],
+    allowedHosts: ['host.docker.internal', process.env.VUE_APP_API_URL],
     hot: true,
     watchFiles: {
       paths: ['src/**/*'],

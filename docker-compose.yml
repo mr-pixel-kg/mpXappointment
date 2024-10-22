@@ -33,6 +33,9 @@ services:
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - ${DNS_SERVER}
+    extra_hosts:
+      host.docker.internal: host-gateway
+      localhost: host-gateway
 
   slack:
     container_name: mpXappointment-slack

@@ -56,6 +56,9 @@ services:
       - "traefik.http.routers.mpXappointment-api.tls.certresolver=production"
     volumes:
       - api_data:/app/data
+    extra_hosts:
+      host.docker.internal: host-gateway
+      localhost: host-gateway
 
 
   slack:
