@@ -11,8 +11,9 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const initApp = () => {
     const app = express();
-    app.use(bodyParser.json()); // For parsing application/json
-    app.use(bodyParser.urlencoded({ extended: true })); // For parsing application/x-www-form-urlencoded
+    app.use(express.json()); // To parse application/json
+    app.use(express.urlencoded({ extended: true })); // To parse application/x-www-form-urlencoded
+
     const allowedOrigins = [
         process.env.BASE_URL,
         `http://host.docker.internal:${process.env.FRONTEND_PORT}`,
