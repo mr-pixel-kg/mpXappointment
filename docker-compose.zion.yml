@@ -12,6 +12,7 @@ services:
         - VUE_APP_SLACK_API=${VUE_APP_SLACK_API}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
+      TZ: ${TZ}
     networks:
       - internal
     env_file:
@@ -43,7 +44,7 @@ services:
       - stack.env
     # dns needed if host docker daemon doesnt give a valid one
     dns:
-      - 1.1.1.1
+      - ${DNS_SERVER}
     pull_policy: ${PULL_POLICY}
     labels:
       - "traefik.enable=true"
