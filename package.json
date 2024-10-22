@@ -13,8 +13,5 @@
     "dev:frontend": "npm run --prefix frontend serve"
   },
   "author": "",
-  "license": "ISC",
-  "dependencies": {
-
-  }
+  "license": "ISC"
 }
