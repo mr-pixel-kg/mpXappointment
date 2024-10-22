@@ -13,8 +13,9 @@ const notFoundHandler = require("../middlewares/notFoundHandler");
 const errorHandler = require("../middlewares/errorHandler");
 const initApp = () => {
     const app = express();
-    app.use(express.json());
-    app.use(express.urlencoded({ extended: true }));
+    app.use(bodyParser.urlencoded({ extended: false }))
+
+    app.use(bodyParser.json())
     const allowedOrigins = [
         process.env.BASE_URL,
         `http://host.docker.internal:${process.env.FRONTEND_PORT}`,
@@ -40,7 +41,7 @@ const initApp = () => {
 
 
     loadRoute(app, '/fetch', fetchRoute);
-    loadRoute(app, '/edit', adminAuth, editRoute);
+    loadRoute(app, '/edit', editRoute);
     loadRoute(app, '/config', configRoute);
     loadRoute(app, '/request', requestRoute);
     loadRoute(app, '/auth', authRoute);
