@@ -24,7 +24,6 @@ const initApp = () => {
 
     app.use(cors({
         origin: (origin, callback) => {
-            console.log(allowedOrigins)
             if (allowedOrigins.includes(origin) || !origin) {
                 callback(null, true);
             } else {
