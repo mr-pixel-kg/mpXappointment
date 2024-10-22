@@ -4,6 +4,8 @@ const morgan = require('morgan');
 const chalk = require('chalk');
 const logger = require('./utils/logger');
 const figlet = require('figlet');
+const bodyParser = require('body-parser');
+
 // Middleware imports
 require('./utils/validateEnv');
 const errorHandler = require('./middlewares/errorHandler');
@@ -30,6 +32,8 @@ const setupDatabase = async () => {
 const startServer = async () => {
   // Create Express app
   const app = initApp();
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
   logger.custom("green", "SUCCESS", "Express setup Completed")
 
 
