@@ -11,6 +11,7 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const notFoundHandler = require("../middlewares/notFoundHandler");
 const errorHandler = require("../middlewares/errorHandler");
+const setupSwagger = require("./swagger");
 const initApp = () => {
     const app = express();
     app.use(bodyParser.urlencoded({ extended: false }))
@@ -23,7 +24,8 @@ const initApp = () => {
         "http://host.docker.internal:8080",
         "http://localhost",
         `http://localhost:${process.env.FRONTEND_PORT}`,
-        "http://localhost:8080"
+        "http://localhost:8080",
+        process.env.API_URL
     ];
 
     app.use(cors({
@@ -38,6 +40,7 @@ const initApp = () => {
     }));
 
 
+    setupSwagger(app);
 
 
     loadRoute(app, '/fetch', fetchRoute);
