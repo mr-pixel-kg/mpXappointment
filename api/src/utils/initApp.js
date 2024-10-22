@@ -37,15 +37,15 @@ const initApp = () => {
 
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
-    app.use(notFoundHandler);
-    app.use(errorHandler);
+
 
     loadRoute(app, '/fetch', fetchRoute);
     loadRoute(app, '/edit', adminAuth, editRoute);
     loadRoute(app, '/config', configRoute);
     loadRoute(app, '/request', requestRoute);
     loadRoute(app, '/auth', authRoute);
-
+    app.use(notFoundHandler);
+    app.use(errorHandler);
     return app;
 };
 

@@ -44,9 +44,6 @@ const startServer = async () => {
 
 
 
-  // Error handlers
-  app.use(notFoundHandler);
-  app.use(errorHandler);
 
   // Start the server
   const PORT = process.env.API_PORT || 3000;
