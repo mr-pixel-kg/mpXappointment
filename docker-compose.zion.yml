@@ -12,7 +12,6 @@ services:
         - VUE_APP_SLACK_API=${VUE_APP_SLACK_API}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
-      TZ: ${TIME_ZONE}
     networks:
       - internal
     env_file:

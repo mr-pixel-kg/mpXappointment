@@ -10,7 +10,7 @@ services:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
-      TZ: ${TIME_ZONE}
+      TZ: ${TZ}
     ports:
       - ${FRONTEND_PORT}:80
     pull_policy: ${PULL_POLICY}
@@ -29,6 +29,9 @@ services:
     env_file:
       - .env
     pull_policy: ${PULL_POLICY}
+    # dns needed if host docker daemon doesnt give a valid one
+    dns:
+      - ${DNS_SERVER}
 
   slack:
     container_name: mpXappointment-slack
@@ -47,7 +50,7 @@ services:
       PASSWORD: ${PASSWORD}
       URL: ${URL}
     pull_policy: ${PULL_POLICY}
-
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - ${DNS_SERVER}
+

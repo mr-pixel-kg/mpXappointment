@@ -147,7 +147,7 @@ REDIRECT_URI=                           # Oauth flow redirection URL
 # Docker environment config
 
 PULL_POLICY=build                       # build/always/never
-TIME_ZONE=Europe/Berlin                 # timezone inside the docker containers
+TZ=Europe/Berlin                 # timezone inside the docker containers
 FRONTEND_PORT=80                        # the port that will be the frontend routet to
 DNS_SERVER=1.1.1.1                      # dns server if domain resolve isnt configured in docker environment (use recomended 1.1.1.1 if needed)
 
