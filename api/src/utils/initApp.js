@@ -10,7 +10,6 @@ const authRoute = require("../routes/authRoute");
 const cors = require("cors");
 const initApp = () => {
     const app = express();
-    app.use(express.json());
 
     const allowedOrigins = [
         process.env.BASE_URL,
