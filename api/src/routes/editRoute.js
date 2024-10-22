@@ -15,7 +15,7 @@ const upload = multer({
  * @swagger
  * tags:
  *   name: Edit
- *   description: Edit API for editing Workers and Config
+ *   description: Edit API for editing Workers and Config. **Authentication required**
  */
 
 
