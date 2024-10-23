@@ -1,10 +1,12 @@
-FROM node:16-alpine AS build-stage
+FROM node:20-alpine AS build-stage
 
 WORKDIR /app
 
 ARG VUE_APP_API_URL
+ARG VUE_APP_SLACK_API
 
 ENV VUE_APP_API_URL=${VUE_APP_API_URL}
+ENV VUE_APP_SLACK_API=${VUE_APP_SLACK_API}
 
 COPY package*.json ./
 

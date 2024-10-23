@@ -73,6 +73,10 @@ const router = createRouter({
                 {
                     path: 'system',
                     component: () => import('@/components/admin/views/SystemSettingsView.vue')
+                },
+                {
+                    path: 'slack',
+                    component: () => import('@/components/admin/views/SlackSettingsView.vue')
                 }
             ]
         },

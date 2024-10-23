@@ -1,24 +1,66 @@
 <template>
   <div class="upload-reset-container">
-    <h2>Upload Database and Factory Reset</h2>
 
     <form @submit.prevent="handleFileUpload">
+      <img class="icon-logo" src="@/assets/logo.png" alt="">
+      <h3> mpXappointment Options</h3>
+
       <div class="file-input-container">
         <label for="file">Upload Database (.db) File:</label>
         <input type="file" id="file" @change="onFileChange" accept=".db" />
       </div>
-      <button type="submit" class="upload-btn" :disabled="loadingUpload">
+      <div class="file-input-container-button">
+        <button type="submit" class="upload-btn" :disabled="loadingUpload">
         <span v-if="loadingUpload" class="button-content">
           Uploading...
           <div class="spinner-button"></div>
         </span>
-        <span v-else>Upload File</span>
-      </button>
-    </form>
+          <span v-else>Upload File</span>
+        </button>
+        <button @click="handleExport" class="export-btn" :disabled="loadingExport">
+      <span v-if="loadingExport" class="btn button-content">
+        Exporting...
+        <div class="spinner-button"></div>
+      </span>
+          <span v-else>Export Database</span>
+        </button>
+      </div>
 
+    </form>
+    <div class="slack-database-container">
+      <form @submit.prevent="handleSlackUpload">
+        <h3>Slack Database Options</h3>
+
+
+        <div class="file-input-container">
+          <label for="slack-file">Upload Slack Database (.db) File:</label>
+          <input type="file" id="slack-file" @change="onSlackFileChange" accept=".db" />
+        </div>
+        <div class="file-input-container-button">
+          <button type="submit" class="upload-btn" :disabled="loadingSlackUpload">
+          <span v-if="loadingSlackUpload" class="button-content">
+            Uploading...
+            <div class="spinner-button"></div>
+          </span>
+            <span v-else>Upload Slack File</span>
+          </button>
+
+      <button @click="handleSlackExport" class="export-btn" :disabled="loadingSlackExport">
+        <span v-if="loadingSlackExport" class="btn button-content">
+          Exporting...
+          <div class="spinner-button"></div>
+        </span>
+        <span v-else>Export Slack Database</span>
+      </button>
+        </div>
+      </form>
+
+
+    </div>
     <div class="reset-container">
-      <h3>Factory Reset</h3>
       <form>
+        <h3>Factory Reset</h3>
+
         <div class="checkbox-group">
           <label>
             <input type="checkbox" v-model="deleteWorkers" />
@@ -27,6 +69,10 @@
           <label>
             <input type="checkbox" v-model="deleteSettings" />
             Delete Settings
+          </label>
+          <label>
+            <input type="checkbox" v-model="deleteSlack" />
+            Delete Slack
           </label>
         </div>
         <button type="button" class="reset-btn" @click="showResetConfirmDialog" :disabled="loadingReset">
@@ -39,13 +85,9 @@
       </form>
     </div>
 
-    <button @click="handleExport" class="export-btn" :disabled="loadingExport">
-      <span v-if="loadingExport" class="btn button-content">
-        Exporting...
-        <div class="spinner-button"></div>
-      </span>
-      <span v-else>Export Database</span>
-    </button>
+
+
+
 
     <ConfirmModal
         :visible="showConfirmDialog"
@@ -64,6 +106,7 @@
 import databaseService from "@/services/systemService";
 import ConfirmModal from "@/components/ConfirmModal.vue";
 import PushMessages from "@/components/PushMessages.vue";
+import slackService from "@/services/slackService";
 
 export default {
   name: "UploadAndReset",
@@ -74,17 +117,24 @@ export default {
   data() {
     return {
       selectedFile: null,
+      slackFile: null,
       deleteWorkers: false,
       deleteSettings: false,
+      deleteSlack: false,
       loadingUpload: false,
       loadingReset: false,
       loadingExport: false,
+      loadingSlackUpload: false,
+      loadingSlackExport: false,
       showConfirmDialog: false,
     };
   },
   methods: {
     onFileChange(event) {
       this.selectedFile = event.target.files[0];
+    },
+    onSlackFileChange(event) {
+      this.slackFile = event.target.files[0];
     },
     async handleFileUpload() {
       if (!this.selectedFile) {
@@ -95,12 +145,29 @@ export default {
       this.loadingUpload = true;
       try {
         await databaseService.importDatabase(this.selectedFile);
-        this.showNotification("File uploaded successfully.", "success");
+        this.showNotification("Database uploaded successfully.", "success");
       } catch (error) {
         console.error("Error uploading file:", error);
-        this.showNotification("Failed to upload file.", "error");
+        this.showNotification("Failed to upload database.", "error");
       } finally {
         this.loadingUpload = false;
+      }
+    },
+    async handleSlackUpload() {
+      if (!this.slackFile) {
+        this.showNotification("Please select a Slack database file before uploading.", "error");
+        return;
+      }
+
+      this.loadingSlackUpload = true;
+      try {
+        await slackService.importSlackDatabase(this.slackFile);
+        this.showNotification("Slack database uploaded successfully.", "success");
+      } catch (error) {
+        console.error("Error uploading Slack file:", error);
+        this.showNotification("Failed to upload Slack database.", "error");
+      } finally {
+        this.loadingSlackUpload = false;
       }
     },
     showResetConfirmDialog() {
@@ -114,6 +181,9 @@ export default {
           deleteWorkers: this.deleteWorkers,
           deleteSettings: this.deleteSettings,
         });
+        if (this.deleteSlack) {
+          await slackService.factoryResetSlackDatabase()
+        }
         this.showNotification("Factory reset completed successfully.", "success");
       } catch (error) {
         console.error("Error performing factory reset:", error);
@@ -134,6 +204,18 @@ export default {
         this.loadingExport = false;
       }
     },
+    async handleSlackExport() {
+      this.loadingSlackExport = true;
+      try {
+        await slackService.exportSlackDatabase();
+        this.showNotification("Slack database export initiated", "success");
+      } catch (error) {
+        console.error("Error exporting Slack database:", error);
+        this.showNotification("Failed to export Slack database", "error");
+      } finally {
+        this.loadingSlackExport = false;
+      }
+    },
     showNotification(message, type) {
       this.$refs.notificationStack.pushNotification(message, type);
     },
@@ -143,17 +225,20 @@ export default {
 
 
 
-
 <style scoped>
 .upload-reset-container {
+  margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
-  width: 60%;
+  width: min-content;
   text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+
+}
+
+.slack-database-container {
+  margin-top: 30px;
 }
 
 h2, h3 {
@@ -178,6 +263,8 @@ input[type="file"] {
 }
 
 .upload-btn, .reset-btn, .export-btn {
+  width: 100%;
+
   padding: 10px 20px;
   color: #fff;
   background-color: #007bff;
@@ -202,6 +289,7 @@ input[type="file"] {
 
 .reset-btn {
   background-color: #dc3545;
+
 }
 
 .reset-btn:disabled {
@@ -312,6 +400,15 @@ input[type="file"] {
   margin: 5px;
 }
 
+form{
+  background-color: white;
+  padding: 20px;
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+  border-radius: 5px;
+  min-width: 400px;
+
+}
+
 .confirm-btn {
   background-color: #28a745;
   color: #fff;
@@ -320,6 +417,12 @@ input[type="file"] {
 .cancel-btn {
   background-color: #dc3545;
   color: #fff;
+}
+
+
+.upload-container{
+  display: flex;
+  flex-direction: row;
 }
 
 .confirm-btn:hover {
@@ -349,7 +452,17 @@ input[type="file"] {
   transition: opacity 0.5s;
 }
 
+.icon-logo{
+  width: 20%;
+}
+
 .fade-enter, .fade-leave-to {
   opacity: 0;
+}
+
+.file-input-container-button{
+  flex-direction: row;
+  display: flex;
+  gap: 10px;
 }
 </style>

@@ -19,3 +19,4 @@ frontend/.env.frontend
 slack/.env.slack
 slack/data
 
+node_modules/.package-lock.json

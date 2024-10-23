@@ -13,7 +13,6 @@ const generateToken = () => {
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
 service.Url = new ews.Uri(process.env.URL);
-
 exports.getAppointments = async (email) => {
     const mailbox = new ews.Mailbox(email);
     const folderId = new ews.FolderId(ews.WellKnownFolderName.Calendar, mailbox);
@@ -29,18 +28,41 @@ exports.getAppointments = async (email) => {
         ews.AppointmentSchema.Subject,
         ews.AppointmentSchema.Start,
         ews.AppointmentSchema.End,
-        ews.AppointmentSchema.Location
+        ews.AppointmentSchema.Location,
+        ews.AppointmentSchema.LegacyFreeBusyStatus
     );
 
     const findResults = await service.FindItems(folderId, calendarView);
 
-    return findResults.Items.map(appointment => ({
-        // id: appointment.Id.UniqueId,
-        start: appointment.Start.ToISOString(),
-        end: appointment.End.ToISOString(),
-    }));
-};
 
+    const appointments = [];
+
+    for (let appointment of findResults.Items) {
+        await appointment.Load(new ews.PropertySet(
+            ews.AppointmentSchema.Body,
+            ews.AppointmentSchema.LegacyFreeBusyStatus,
+            ews.AppointmentSchema.Start,
+            ews.AppointmentSchema.End
+        ));
+
+        const bodyText = appointment.Body ? appointment.Body.Text : null;
+
+        if (bodyText && bodyText.toLowerCase().includes("mpxignore")) {
+            continue;
+        }
+
+        const appointmentStatus = appointment.LegacyFreeBusyStatus;
+
+        if (appointmentStatus !== ews.LegacyFreeBusyStatus.Free) {
+            appointments.push({
+                start: appointment.Start.ToISOString(),
+                end: appointment.End.ToISOString(),
+            });
+        }
+    }
+
+    return appointments;
+};
 exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     if (!date || !duration || !worker_email) {
         throw new Error('Date, duration, and worker_email are required');
@@ -108,13 +130,28 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
 
     const findResults = await service.FindItems(folderId, calendarView);
 
-    const hasOverlap = findResults.Items.some(appointment =>
-        (startDate < appointment.End && endDate > appointment.Start)
-    );
+    const hasOverlap = await Promise.all(findResults.Items.map(async (appointment) => {
+        await appointment.Load(new ews.PropertySet(
+            ews.AppointmentSchema.Body,
+            ews.AppointmentSchema.LegacyFreeBusyStatus,
+            ews.AppointmentSchema.Start,
+            ews.AppointmentSchema.End
+        ));
 
-    if (hasOverlap) {
+        const bodyText = appointment.Body ? appointment.Body.Text : null;
+        const appointmentStatus = appointment.LegacyFreeBusyStatus;
+
+        if (bodyText && bodyText.toLowerCase().includes("mpxignore") || appointmentStatus === ews.LegacyFreeBusyStatus.Free) {
+            return false;
+        }
+
+        return (startDate < appointment.End && endDate > appointment.Start);
+    }));
+
+    if (hasOverlap.some(overlap => overlap)) {
         throw new Error('Appointment conflicts with an existing one');
     }
+
 
     const { token, hash } = generateToken();
     const appointmentBody = bodyGenerator.generateAppointmentBody({

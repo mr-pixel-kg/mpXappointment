@@ -8,9 +8,10 @@ services:
       context: ./frontend
       args:
         - VUE_APP_API_URL=${VUE_APP_API_URL}
+        - VUE_APP_SLACK_API=${VUE_APP_SLACK_API}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL}
-      TZ: ${TIME_ZONE}
+      TZ: ${TZ}
     ports:
       - ${FRONTEND_PORT}:80
     pull_policy: ${PULL_POLICY}
@@ -25,21 +26,16 @@ services:
     ports:
       - ${API_PORT}:${API_PORT}
     environment:
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-      BASE_URL: ${BASE_URL}
-      API_URL: ${API_URL}
-      LOG_LEVEL: ${LOG_LEVEL}
-      API_PORT: ${API_PORT}
-      EMAIL: ${EMAIL}
-      PASSWORD: ${PASSWORD}
-      URL: ${URL}
-      BREVO_API_KEY: ${BREVO_API_KEY}
-      BREVO_EMAIL: ${BREVO_EMAIL}
-      TZ: ${TIME_ZONE}
-      BREVO_SENDER_NAME: ${BREVO_SENDER_NAME}
+      NODE_ENV: prod
+    env_file:
+      - .env
     pull_policy: ${PULL_POLICY}
+    # dns needed if host docker daemon doesnt give a valid one
+    dns:
+      - ${DNS_SERVER}
+    extra_hosts:
+      host.docker.internal: host-gateway
+      localhost: host-gateway
 
   slack:
     container_name: mpXappointment-slack
@@ -58,7 +54,7 @@ services:
       PASSWORD: ${PASSWORD}
       URL: ${URL}
     pull_policy: ${PULL_POLICY}
-
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - ${DNS_SERVER}
+
