@@ -11,6 +11,8 @@ services:
         VUE_APP_SLACK_API: ${VUE_APP_SLACK_API:-https://slack.com/api}
     environment:
       VUE_APP_API_URL: ${VUE_APP_API_URL:-http://localhost:3000}
+      VUE_APP_SLACK_API: ${VUE_APP_SLACK_API:-https://slack.com/api}
+
       TZ: ${TZ:-Europe/Berlin}
       CHOKIDAR_USEPOLLING: true
     ports:
@@ -53,6 +55,8 @@ services:
       - ${SLACK_PORT:-4000}:${SLACK_PORT:-4000}
     env_file:
       - .env
+    volumes:
+      - ./slack/data:/app/data
     pull_policy: ${PULL_POLICY:-always}
     # dns needed if host docker daemon doesnt give a valid one
     dns:
