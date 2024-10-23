@@ -17,7 +17,6 @@ Sentry.init({
   profilesSampleRate: 1.0,
 });
 
-require('./utils/validateEnv');
 const errorHandler = require('./middlewares/errorHandler');
 const notFoundHandler = require('./middlewares/notFoundHandler');
 
@@ -60,6 +59,7 @@ const startServer = async () => {
   app.listen(PORT, async () => {
     const logo = figlet.textSync('mpXappointment', { horizontalLayout: 'full' });
     console.log(chalk.green(logo, process.env.NODE_ENV_MODE));
+    await require('./utils/validateEnv');
 
     if (process.env.NODE_ENV !== 'prod') {
       logger.custom("grey", "DEV MODE", "You are running in development mode!");
@@ -81,6 +81,7 @@ const startServer = async () => {
   });
   app.use(notFoundHandler);
   app.use(errorHandler);
+
 };
 
 (async () => {

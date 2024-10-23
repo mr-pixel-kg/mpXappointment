@@ -1,6 +1,7 @@
 const workerService = require('../database/workerService');
 const base64 = require('../utils/base64');
 const configService = require("../database/configService");
+const logger = require("../utils/logger");
 
 exports.createWorker = async (req, res) => {
     try {
@@ -16,7 +17,6 @@ exports.createWorker = async (req, res) => {
         let pfp_base;
         try {
             pfp_base = await base64.encoder(file.buffer);
-            console.log("test")
         } catch (encodingError) {
             return res.status(400).json({ error: 'Failed to encode profile picture', details: encodingError.message });
         }
@@ -126,7 +126,7 @@ exports.editWorker = async (req, res) => {
         await workerService.editWorker(id, updateData, pfp_base);
         res.json({ message: 'Worker updated successfully' });
     } catch (error) {
-        console.error('Error editing worker:', error.message);
+        logger.error('Error editing worker:', error.message);
         res.status(500).json({ error: 'Error editing worker', details: error.message });
     }
 };

@@ -8,7 +8,7 @@ const handleDbOperation = async (operation) => {
     try {
         return await operation(db);
     } catch (err) {
-        console.error('Database operation error:', err.message);
+        logger.error('Database operation error:', err.message);
         throw err;
     } finally {
         await db.close();
@@ -42,7 +42,7 @@ exports.addWorker = async (link, username, email, profilePicture = null, role) =
 
         const insertSql = `INSERT INTO workers(link, username, email, profile_picture, role) VALUES(?, ?, ?, ?, ?)`;
         const result = await runAsync(db, insertSql, [link, username, email, profilePicture, role]);
-        console.log(`A row has been inserted with rowid ${result.lastID}`);
+        logger.custom("yellow", "SQLITE", `A row has been inserted with rowid ${result.lastID}`);
         return result.lastID;
     });
 };
@@ -85,7 +85,7 @@ exports.editWorker = async (id, updateData, pfp_base) => {
         const updateSql = `UPDATE workers SET ${fields.join(', ')} WHERE id = ?`;
         const result = await runAsync(db, updateSql, values);
 
-        console.log(`Row(s) updated: ${result.changes}`);
+        logger.custom("yellow", "SQLITE", `Row(s) updated: ${result.changes}`);
         if (result.changes === 0) {
             throw new Error('No worker updated, possibly invalid ID');
         }
@@ -98,7 +98,7 @@ exports.deleteWorker = async (id) => {
     return handleDbOperation(async (db) => {
         const deleteSql = `DELETE FROM workers WHERE id = ?`;
         const result = await runAsync(db, deleteSql, [id]);
-        console.log(`Row deleted: ${result.changes}`);
+        logger.custom("yellow", "SQLITE", `Row deleted: ${result.changes}`);
         if (result.changes === 0) {
             throw new Error('Worker not found or already deleted');
         }

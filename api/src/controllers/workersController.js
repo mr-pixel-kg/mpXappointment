@@ -1,4 +1,5 @@
 const workerService = require('../database/workerService');
+const logger = require("../utils/logger");
 
 // Get all workers
 exports.getWorkers = async (req, res) => {
@@ -6,7 +7,7 @@ exports.getWorkers = async (req, res) => {
         const workers = await workerService.getAllWorkers();
         res.json({ workers });
     } catch (error) {
-        console.error('Error retrieving workers:', error.message);
+        logger.error('Error retrieving workers:', error.message);
         res.status(500).json({ error: 'Error retrieving workers', details: error.message });
     }
 };
@@ -29,7 +30,7 @@ exports.getWorkerPfp = async (req, res) => {
         res.set('Content-Type', 'image/jpeg');
         res.send(pfp);
     } catch (error) {
-        console.error('Error retrieving profile picture:', error.message);
+        logger.error('Error retrieving profile picture:', error.message);
         res.status(500).json({ error: 'Error retrieving profile picture', details: error.message });
     }
 };
@@ -54,7 +55,7 @@ exports.getWorkerByLink = async (req, res) => {
 
         res.json({ worker });
     } catch (error) {
-        console.error('Error retrieving worker by link:', error.message);
+        logger.error('Error retrieving worker by link:', error.message);
         res.status(500).json({ error: 'Error retrieving worker by link', details: error.message });
     }
 };

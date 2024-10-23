@@ -1,6 +1,8 @@
+const logger = require("../utils/logger");
+
 function errorHandler(err, req, res, next) {
     if (process.env.LOG_LEVEL === 'debug') {
-      console.error(err.stack);
+      logger.error(err.stack);
     }
   
     const statusCode = err.status || 500;

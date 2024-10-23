@@ -9,7 +9,7 @@ const fs = require("fs");
 const router = express.Router();
 const multer = require('multer');
 const sqlite3 = require('sqlite3').verbose();
-
+const logger = require('../utils/logger')
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, join(__dirname, '../../data'));
@@ -80,7 +80,7 @@ router.delete('/:userId', adminAuth, async (req, res) => {
             });
 
             if (!revokeResponse.data.ok) {
-                console.log("revoke failed")
+                logger.error("revoke failed")
             }
         }
 

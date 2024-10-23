@@ -3,6 +3,7 @@ const brevoService = require("../services/brevoService");
 const mailTemplates = require("../utils/mailTemplates");
 const workerService = require("../database/workerService");
 const {getWorkerByLink} = require("./workersController");
+const logger = require("../utils/logger");
 
 exports.getAppointments = async (req, res) => {
     const { email } = req.query;
@@ -31,7 +32,7 @@ exports.addAppointment = async (req, res) => {
             const result = await calendarService.addAppointment(date, duration, worker_email, identityInfo);
             token = result.token;
         } catch (error) {
-            console.log(error)
+            logger.error(error)
             await calendarService.cancelAppointment(token, worker_email);
             return res.status(500).json({ message: 'Failed to add appointment to the calendar' });
         }
@@ -83,7 +84,7 @@ exports.addAppointment = async (req, res) => {
 
         return res.status(201).json({ message: 'Appointment added successfully' });
     } catch (error) {
-        console.log(error)
+        logger.error(error)
 
         return res.status(500).json({ message: 'Failed to add appointment due to an unexpected error' });
     }
@@ -115,7 +116,7 @@ exports.cancelAppointment = async (req, res) => {
             return res.status(404).json({ message: 'Appointment not found' });
         }
     } catch (error) {
-        console.error('Error canceling appointment:', error);
+        logger.error('Error canceling appointment:', error);
         return res.status(500).json({ message: 'Failed to cancel appointment' });
     }
 };

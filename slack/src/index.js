@@ -6,9 +6,9 @@ const slackRoute = require('./routes/slackRoute');
 const authMiddleware = require('./middlewares/authMiddleware');
 const cors = require('cors');
 const {adminAuth} = require("./middlewares/authMiddleware");
-
 const app = express();
-
+require('./utils/envValidator');
+const logger = require('./utils/logger');
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
         const row = await new Promise((resolve, reject) => {
@@ -91,7 +91,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
         }
     } catch (error) {
-        console.error('Error in checkAppointmentAndSetStatus:', error);
+        logger.error('Error in checkAppointmentAndSetStatus:', error);
     }
     return null;
 };
@@ -114,7 +114,7 @@ const checkAppointmentsPeriodically = async () => {
         latestUserStatuses = filteredStatuses;
 
     } catch (error) {
-        console.error('Error during appointment check:', error);
+        logger.error('Error during appointment check:', error);
     } finally {
         setTimeout(checkAppointmentsPeriodically, 10000);
     }
@@ -122,7 +122,7 @@ const checkAppointmentsPeriodically = async () => {
 
 exports.removeUserStatusById = (userId) => {
     if (!latestUserStatuses) {
-        console.warn('latestUserStatuses is not initialized or is empty.');
+        logger.warn('latestUserStatuses is not initialized or is empty.');
         return;
     }
 
@@ -130,9 +130,9 @@ exports.removeUserStatusById = (userId) => {
     latestUserStatuses = latestUserStatuses.filter(status => status.userId !== userId);
 
     if (latestUserStatuses.length < initialLength) {
-        console.log(`User status for user ID ${userId} has been removed.`);
+        logger.log(`User status for user ID ${userId} has been removed.`);
     } else {
-        console.warn(`No user status found for user ID ${userId}.`);
+        logger.warn(`No user status found for user ID ${userId}.`);
     }
 };
 
@@ -158,7 +158,7 @@ app.get('/statuses', authMiddleware.adminAuth, (req, res) => {
 
 const PORT = process.env.SLACK_PORT || 4000;
 app.listen(PORT, () => {
-    console.log(`Server is running on ${PORT}`);
+    logger.log(`Server is running on ${PORT}`);
 });
 
 app.post('/reset', adminAuth, async (req, res) => {
@@ -174,11 +174,11 @@ app.post('/reset', adminAuth, async (req, res) => {
 
         return res.status(200).send('Database has been reset successfully.');
     } catch (error) {
-        console.error('Error resetting the database:', error);
+        logger.error('Error resetting the database:', error);
         return res.status(500).send('Failed to reset the database.');
     }
 });
 
 
 
-checkAppointmentsPeriodically().then(() => console.log("Started synchronization"));
+checkAppointmentsPeriodically().then(() => logger.log("Started synchronization"));

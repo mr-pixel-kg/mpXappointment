@@ -1,5 +1,6 @@
 const workerService = require('./workerService');
 const configService = require('./configService');
+const logger = require("../utils/logger");
 
 exports.setupDatabase = async () => {
     try {
@@ -7,7 +8,7 @@ exports.setupDatabase = async () => {
         await configService.createConfigTable();
         await configService.initializeDefaultConfigs();
     } catch (err) {
-        console.error('Error setting up database:', err.message);
+        logger.error('Error setting up database:', err.message);
         throw err;
     }
 };

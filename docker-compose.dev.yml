@@ -7,15 +7,15 @@ services:
       dockerfile: Dockerfile.dev
       context: ./frontend
       args:
-        - VUE_APP_API_URL=${VUE_APP_API_URL}
-        - VUE_APP_SLACK_API=${VUE_APP_SLACK_API}
+        VUE_APP_API_URL: ${VUE_APP_API_URL:-http://localhost:3000}
+        VUE_APP_SLACK_API: ${VUE_APP_SLACK_API:-https://slack.com/api}
     environment:
-      VUE_APP_API_URL: ${VUE_APP_API_URL}
-      TZ: ${TZ}
+      VUE_APP_API_URL: ${VUE_APP_API_URL:-http://localhost:3000}
+      TZ: ${TZ:-Europe/Berlin}
       CHOKIDAR_USEPOLLING: true
     ports:
-      - ${FRONTEND_PORT}:8080
-    pull_policy: ${PULL_POLICY}
+      - ${FRONTEND_PORT:-8080}:8080
+    pull_policy: ${PULL_POLICY:-always}
     volumes:
       - ./frontend/src:/app/src
     attach: false
@@ -28,17 +28,17 @@ services:
       context: ./api
       dockerfile: Dockerfile.dev
     ports:
-      - ${API_PORT}:${API_PORT}
+      - ${API_PORT:-3000}:${API_PORT:-3000}
     environment:
       NODE_ENV: dev
     env_file:
       - .env
-    pull_policy: ${PULL_POLICY}
+    pull_policy: ${PULL_POLICY:-always}
     volumes:
       - ./api/src:/app/src
     # dns needed if host docker daemon doesnt give a valid one
     dns:
-      - ${DNS_SERVER}
+      - ${DNS_SERVER:-8.8.8.8}
     extra_hosts:
       host.docker.internal: host-gateway
       localhost: host-gateway
@@ -50,18 +50,12 @@ services:
       context: ./slack
       dockerfile: Dockerfile.dev
     ports:
-      - ${SLACK_PORT}:${SLACK_PORT}
-    environment:
-      SLACK_PORT: ${SLACK_PORT}
-      CLIENT_ID: ${CLIENT_ID}
-      CLIENT_SECRET: ${CLIENT_SECRET}
-      REDIRECT_URI: ${REDIRECT_URI}
-      EMAIL: ${EMAIL}
-      PASSWORD: ${PASSWORD}
-      URL: ${URL}
-    pull_policy: ${PULL_POLICY}
+      - ${SLACK_PORT:-4000}:${SLACK_PORT:-4000}
+    env_file:
+      - .env
+    pull_policy: ${PULL_POLICY:-always}
     # dns needed if host docker daemon doesnt give a valid one
     dns:
-      - ${DNS_SERVER}
-    attach: false
+      - ${DNS_SERVER:-8.8.8.8}
+    attach: true
 

@@ -1,6 +1,7 @@
 const sqlite3 = require('sqlite3')
 const { open } = require('sqlite');
 const path = require('path');
+const logger = require("../utils/logger");
 
 const filepath = path.resolve(__dirname, '../../data/settings.db');
 
@@ -12,7 +13,7 @@ const openDb = async () => {
             driver: sqlite3.Database
         });
     } catch (error) {
-        console.error('Error establishing connection with SQLite:', error.message);
+        logger.error('Error establishing connection with SQLite:', error.message);
         throw error;
     }
 };

@@ -1,5 +1,5 @@
 const ews = require('ews-javascript-api');
-
+const logger = require('../utils/logger')
 const service = new ews.ExchangeService(ews.ExchangeVersion.Exchange2010);
 
 service.Credentials = new ews.WebCredentials(process.env.EMAIL, process.env.PASSWORD);
@@ -47,7 +47,7 @@ const checkUserAppointmentStatus = async (email) => {
 
         return false;
     } catch (error) {
-        console.error('Error checking appointment status:', error);
+        logger.error('Error checking appointment status:', error);
         return false;
     }
 };

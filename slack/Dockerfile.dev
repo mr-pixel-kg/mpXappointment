@@ -8,11 +8,12 @@ ARG NODE_ENV=development
 RUN npm install
 
 RUN npm install -g nodemon
+ENV FORCE_COLOR=1
 
 COPY ./src ./src
 
 EXPOSE ${SLACK_PORT}
 
-CMD ["nodemon", "--legacy-watch", "src/index.js"]
+CMD ["nodemon", "--legacy-watch", "--quiet", "src/index.js"]
 
 

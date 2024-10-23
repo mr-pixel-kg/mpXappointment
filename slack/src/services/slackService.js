@@ -1,5 +1,5 @@
 const axios = require('axios');
-
+const logger = require('../utils/logger');
 const fetchSlackUserEmail = async (token, userId) => {
     try {
         const response = await axios.get('https://slack.com/api/users.info', {
@@ -8,7 +8,7 @@ const fetchSlackUserEmail = async (token, userId) => {
         });
         return response.data.ok ? response.data.user.profile.email : null;
     } catch (error) {
-        console.error('Error fetching Slack user email:', error);
+        logger.error('Error fetching Slack user email:', error);
         return null;
     }
 };
@@ -21,7 +21,7 @@ const fetchSlackUserId = async (token, userId) => {
         });
         return response.data.ok ? response.data.user.profile : null;
     } catch (error) {
-        console.error('Error fetching Slack user email:', error);
+        logger.error('Error fetching Slack user email:', error);
         return null;
     }
 }
@@ -36,7 +36,7 @@ const fetchCurrentSlackStatus = async (token) => {
             statusEmoji: response.data.profile.status_emoji,
         } : { statusText: '', statusEmoji: '' };
     } catch (error) {
-        console.error('Error fetching Slack user status:', error);
+        logger.error('Error fetching Slack user status:', error);
         return { statusText: '', statusEmoji: '' };
     }
 };
@@ -49,7 +49,7 @@ const updateStatus = async (userId, token, statusText, statusEmoji) => {
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
         });
     } catch (error) {
-        console.error(`Error updating status for user ${userId}:`, error);
+        logger.error(`Error updating status for user ${userId}:`, error);
     }
 };
 

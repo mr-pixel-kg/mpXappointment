@@ -8,6 +8,7 @@ const {
 } = require('../services/databaseService');
 const { setupDatabase } = require("../database/setupService");
 const setupService = require("../database/setupService");
+const logger = require("../utils/logger");
 
 exports.importDb = async (req, res) => {
     try {
@@ -43,9 +44,9 @@ exports.factoryReset = async (req, res) => {
         await (async () => {
             try {
                 await setupService.setupDatabase();
-                console.log('Database factory reset was working correctly, database reset');
+                logger.custom("green", "SUCCESS", 'Database factory reset was working correctly, database reset');
             } catch (err) {
-                console.error('Database setup failed:', err);
+                logger.error('Database setup failed:', err);
                 process.exit(1);
             }
         })();

@@ -93,7 +93,7 @@ exports.getConfig = async (key) => {
         }
         return row.value;
     } catch (err) {
-        console.error('Error retrieving setting:', err.message);
+        logger.error('Error retrieving setting:', err.message);
         throw err;
     } finally {
         await db.close();
@@ -105,9 +105,9 @@ exports.deleteConfig = async (key) => {
     const deleteSql = `DELETE FROM config WHERE key = ?`;
     try {
         const result = await runAsync(db, deleteSql, [key]);
-        console.log(`Setting deleted with key ${key}`);
+        logger.log(`Setting deleted with key ${key}`);
     } catch (err) {
-        console.error('Error deleting setting:', err.message);
+        logger.error('Error deleting setting:', err.message);
         throw err;
     } finally {
         await db.close();
@@ -120,7 +120,7 @@ exports.listConfigs = async () => {
     try {
         return await allAsync(db, selectSql);
     } catch (err) {
-        console.error('Error retrieving settings:', err.message);
+        logger.error('Error retrieving settings:', err.message);
         throw err;
     } finally {
         await db.close();
