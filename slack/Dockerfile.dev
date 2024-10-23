@@ -1,0 +1,18 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+ARG NODE_ENV=development
+RUN npm install
+
+RUN npm install -g nodemon
+
+COPY ./src ./src
+
+EXPOSE ${SLACK_PORT}
+
+CMD ["nodemon", "--legacy-watch", "src/index.js"]
+
+
