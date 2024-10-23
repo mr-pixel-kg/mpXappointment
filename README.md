@@ -4,12 +4,12 @@
 mpXappointment allows customers to conveniently and easily schedule appointments with specific employees through a user friendly online form. With EWS integration that syncs the Outlook calendar via Exchange.
 ## Overview
 - [Links](#links)
+- [User Documentation](#user-documentation)
 - [Setup](#setup)
+    - [Environment setup](#environment-setup)
     - [Development](#development)
-        - [Environment setup](#environment-setup)
         - [Development Commands](#development-commands)
     - [Production](#production)
-        - [Environment setup](#environment-setup-1)
         - [Production Commands](#production-commands)
         - [Deployment](#deployment)
     - [All Commands](#all-commands)
@@ -21,10 +21,13 @@ mpXappointment allows customers to conveniently and easily schedule appointments
   - [Email Templates](#email-templates)
 
 ## Links
+- [API Documentation](https://mpxappointmentback.zion.mr-pixel.de/docs)
 - [Meistertask](https://www.meistertask.com/app/project/rlvuCLTQ/mpxappointment)
 - [Slack App](https://mr-pixel.slack.com/marketplace/A07N6SR4WKF-mpxappointment)
 - [mpXappointment Beta](https://mpxappointment.zion.mr-pixel.de)
 - [Postman](https://www.postman.com/sebastian-stepper/workspace/mpxappointment)
+
+## User Documentation
 
 
 ## Setup
@@ -105,7 +108,7 @@ Run default Docker production environment:
 ```
 npm run start:prod
 ```
-#### Deployment
+### Deployment
 When you want to deploy, be sure to use the correct docker-compose file. Multible compose files are available for diffrent deployment envirnments:
 ```
 docker-compose.yml          # default deployment (can be used as template for other needed deployment compose files)
@@ -131,7 +134,8 @@ docker-compose.zion.yml     # mr. pixel zion envirnment, supports the specific m
     ├── start:prod           (starts the whole project in docker enviroment)
     ├── npm run dev:api      (starts api in dev mode)
     ├── npm run dev:slack    (starts slack app in dev mode)
-    └── npm run dev:frontend (starts frontend in dev mode)
+    ├── npm run dev:frontend (starts frontend in dev mode)
+    └── npm run start:dev    (starts the whole project in dev docker enviroment)
 ```
 
 ## Project Structure
@@ -162,7 +166,7 @@ mpXappointment
 ├── package.json
 └── README.md
 ```
-### Database
+### Database (old, Please use [new Documentation](https://mpxappointmentback.zion.mr-pixel.de/docs))
 | Tables      |     |       |          |       |                 |      |
 |-------------|-----|-------|----------|-------|-----------------|------|
 | **workers** | id  | link  | username | email | profile_picture | role |
