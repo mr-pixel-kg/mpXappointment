@@ -47,7 +47,7 @@ const checkUserAppointmentStatus = async (email) => {
 
         return false;
     } catch (error) {
-        logger.error('Error checking appointment status:', error);
+        logger.error('Error checking appointment status: ' + error);
         return false;
     }
 };

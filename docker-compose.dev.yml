@@ -56,10 +56,15 @@ services:
     env_file:
       - .env
     volumes:
-      - ./slack/data:/app/data
+      - slack_data:/app/data
     pull_policy: ${PULL_POLICY:-always}
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - ${DNS_SERVER:-8.8.8.8}
     attach: true
+
+
+volumes:
+  api_data:
+  slack_data:
 
