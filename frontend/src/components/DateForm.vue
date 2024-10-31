@@ -27,29 +27,28 @@
           :disabled="!disabledDatesArray"
       />
     </div>
-<div style="display: block; width: 100%; position: relative;">
-  <div v-if="timeLoading" class="loading-overlay">
-    <img class="loading-spinner" src="../assets/logo.png" alt="">
-  </div>
-  <div v-if="!timeLoading" class="time-picker-container" :class="{ 'disabled-container': !disabledDatesArray }">
+    <div style="display: block; width: 100%; position: relative;">
+      <div v-if="timeLoading" class="loading-overlay">
+        <img class="loading-spinner" src="../assets/logo.png" alt="">
+      </div>
+      <div v-if="!timeLoading" class="time-picker-container" :class="{ 'disabled-container': !disabledDatesArray }">
 
-    <button v-for="(time, index) in times"
-            :key="index"
-            :disabled="!selectedDate || !time[1].available"
-            type="button"
-            @click="toggleTimeSelection(time)"
-            :class="{
-                'time-picker-button': selectedDate && time[1].available,
-                'time-picker-button-fully-disabled': !selectedDate || !time[1].available,
-                'selected': selectedTimes.includes(time)
-              }"
-    >
-      <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">local_cafe</span>
-      {{ time[0] }}
-    </button>
-  </div>
-</div>
-
+        <button v-for="(time, index) in times"
+                :key="index"
+                :disabled="!selectedDate || !time[1].available"
+                type="button"
+                @click="toggleTimeSelection(time)"
+                :class="{
+                    'time-picker-button': selectedDate && time[1].available,
+                    'time-picker-button-fully-disabled': !selectedDate || !time[1].available,
+                    'selected': selectedTimes.includes(time)
+                  }"
+        >
+          <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">local_cafe</span>
+          {{ time[0] }}
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -94,7 +93,7 @@ export default {
 
         const futureMinDate = new Date(today);
         if (this.config && this.config.futureMin) {
-          futureMinDate.setDate(today.getDate() + parseInt(this.config.futureMin, 10))
+          futureMinDate.setDate(today.getDate() + parseInt(this.config.futureMin, 10));
         }
 
         const futureLimitDate = new Date(today);
@@ -144,14 +143,28 @@ export default {
   methods: {
     async loadTimes() {
       this.selectedTimes = [];
+      this.timeLoading = true; // Start loading
 
       const config = this.config;
-      const workday = config.workday;
-      const lunchBreak = config.lunchBreak;
       const timeSpan = parseInt(config.timeSpan, 10);
 
-      const [workdayStart, workdayEnd] = workday.split('-').map(time => this.convertTimeToMinutes(time));
-      const [lunchBreakStart, lunchBreakEnd] = lunchBreak.split('-').map(time => this.convertTimeToMinutes(time));
+      const workdayConfig = config.workday;
+      const lunchBreakConfig = config.lunchBreak;
+
+      const appointmentDate = new Date(this.selectedDate);
+      const dayOfWeek = appointmentDate.toLocaleString('en-US', { weekday: 'long' });
+
+      const workday = workdayConfig[dayOfWeek];
+      const lunchBreak = lunchBreakConfig[dayOfWeek];
+
+      if (!workday || workday.disabled === true || !lunchBreak || lunchBreak.disabled === true) {
+        this.times = [];
+        this.timeLoading = false;
+        return;
+      }
+
+      const [workdayStart, workdayEnd] = [workday.startTime, workday.endTime].map(time => this.convertTimeToMinutes(time));
+      const [lunchBreakStart, lunchBreakEnd] = [lunchBreak.startTime, lunchBreak.endTime].map(time => this.convertTimeToMinutes(time));
 
       const totalDayMinutes = workdayEnd - workdayStart;
       const timeSlots = Math.floor(totalDayMinutes / timeSpan);
@@ -159,22 +172,19 @@ export default {
       let times = [];
 
       for (let i = 0; i < timeSlots; i++) {
-
         const startMinutes = workdayStart + i * timeSpan;
         const endMinutes = startMinutes + (this.selectedDuration || timeSpan);
 
-
         if (endMinutes > workdayEnd) continue;
+
         let isValidTimeSlot = true;
 
         const isDuringLunchBreak = startMinutes < lunchBreakEnd && endMinutes > lunchBreakStart;
 
-
         isValidTimeSlot = !isDuringLunchBreak && !this.isTimeSlotBooked(startMinutes, endMinutes);
 
-
-        if(new Date(this.selectedDate).setHours(0,0,0,0) === new Date().setHours(0,0,0,0)) {
-          if (startMinutes < (new Date().getHours() * 60 +  new Date().getMinutes())){
+        if (new Date(this.selectedDate).setHours(0, 0, 0, 0) === new Date().setHours(0, 0, 0, 0)) {
+          if (startMinutes < (new Date().getHours() * 60 + new Date().getMinutes())) {
             isValidTimeSlot = false;
           }
         }
@@ -188,6 +198,7 @@ export default {
       this.times = times;
       this.timeLoading = false;
     },
+
     isTimeSlotBooked(startMinutes, endMinutes) {
       const startDate = this.getDateTimeFromMinutes(startMinutes);
       const endDate = this.getDateTimeFromMinutes(endMinutes);
@@ -215,7 +226,7 @@ export default {
     convertMinutesToTime(minutes) {
       const hours = Math.floor(minutes / 60);
       const mins = minutes % 60;
-      return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+      return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
     },
     toggleTimeSelection(time) {
       if (this.selectedTimes.includes(time)) {
@@ -226,8 +237,21 @@ export default {
       this.emitSelection();
     },
     async getDisabledDays() {
-      return this.config.weekendDisable === true ? [0, 6] : [];
+      const disabledDays = this.config.disabledDays || [];
+      const disabledDaysOfWeek = [];
+
+      const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+      daysOfWeek.forEach((day, index) => {
+        const workday = this.config.workday[day];
+        if (workday && workday.disabled) {
+          disabledDaysOfWeek.push(index);
+        }
+      });
+
+      return [...new Set([...disabledDays, ...disabledDaysOfWeek])];
     },
+
     emitSelection() {
       const jsonData = {
         date: this.selectedDateTime,
@@ -238,6 +262,7 @@ export default {
   },
 };
 </script>
+
 
 
 
