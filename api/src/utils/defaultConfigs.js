@@ -6,8 +6,8 @@ exports.defaultConfigs = [
             Wednesday: { startTime: "08:00", endTime: "17:00", disabled: false },
             Thursday: { startTime: "08:00", endTime: "17:00", disabled: false },
             Friday: { startTime: "08:00", endTime: "15:00", disabled: false },
-            Saturday: { startTime: "closed", endTime: "closed", disabled: true },
-            Sunday: { startTime: "closed", endTime: "closed", disabled: true }
+            Saturday: { startTime: "08:00", endTime: "17:00", disabled: true },
+            Sunday: { startTime: "08:00", endTime: "17:00", disabled: true }
         })
     },
     { key: 'lunchBreak', value: JSON.stringify({
@@ -16,8 +16,8 @@ exports.defaultConfigs = [
             Wednesday: { startTime: "12:00", endTime: "12:30", disabled: false },
             Thursday: { startTime: "12:00", endTime: "12:30", disabled: false },
             Friday: { startTime: "12:00", endTime: "13:00", disabled: false },
-            Saturday: { startTime: "closed", endTime: "closed", disabled: true },
-            Sunday: { startTime: "closed", endTime: "closed", disabled: true }
+            Saturday: { startTime: "08:00", endTime: "17:00", disabled: true },
+            Sunday: { startTime: "08:00", endTime: "17:00", disabled: true }
         })
     },
     { key: 'weekendDisable', value: "true" },
