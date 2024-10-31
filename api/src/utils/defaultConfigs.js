@@ -11,13 +11,13 @@ exports.defaultConfigs = [
         })
     },
     { key: 'lunchBreak', value: JSON.stringify({
-            Monday: { startTime: "12:00", endTime: "12:30", disabled: false },
-            Tuesday: { startTime: "12:00", endTime: "12:30", disabled: false },
-            Wednesday: { startTime: "12:00", endTime: "12:30", disabled: false },
-            Thursday: { startTime: "12:00", endTime: "12:30", disabled: false },
-            Friday: { startTime: "12:00", endTime: "13:00", disabled: false },
-            Saturday: { startTime: "08:00", endTime: "17:00", disabled: true },
-            Sunday: { startTime: "08:00", endTime: "17:00", disabled: true }
+            Monday: { startTime: "13:00", endTime: "14:00", disabled: false },
+            Tuesday: { startTime: "13:00", endTime: "14:00", disabled: false },
+            Wednesday: { startTime: "13:00", endTime: "14:00", disabled: false },
+            Thursday: { startTime: "13:00", endTime: "14:00", disabled: false },
+            Friday: { startTime: "13:00", endTime: "14:00", disabled: false },
+            Saturday: { startTime: "13:00", endTime: "14:00", disabled: true },
+            Sunday: { startTime: "13:00", endTime: "14:00", disabled: true }
         })
     },
     { key: 'weekendDisable', value: "true" },
