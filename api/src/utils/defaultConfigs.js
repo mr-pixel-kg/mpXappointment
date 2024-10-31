@@ -5,7 +5,7 @@ exports.defaultConfigs = [
             Tuesday: { startTime: "08:00", endTime: "17:00", disabled: false },
             Wednesday: { startTime: "08:00", endTime: "17:00", disabled: false },
             Thursday: { startTime: "08:00", endTime: "17:00", disabled: false },
-            Friday: { startTime: "08:00", endTime: "15:00", disabled: false },
+            Friday: { startTime: "08:00", endTime: "14:00", disabled: false },
             Saturday: { startTime: "08:00", endTime: "17:00", disabled: true },
             Sunday: { startTime: "08:00", endTime: "17:00", disabled: true }
         })
@@ -15,7 +15,7 @@ exports.defaultConfigs = [
             Tuesday: { startTime: "13:00", endTime: "14:00", disabled: false },
             Wednesday: { startTime: "13:00", endTime: "14:00", disabled: false },
             Thursday: { startTime: "13:00", endTime: "14:00", disabled: false },
-            Friday: { startTime: "13:00", endTime: "14:00", disabled: false },
+            Friday: { startTime: "14:00", endTime: "14:00", disabled: false },
             Saturday: { startTime: "13:00", endTime: "14:00", disabled: true },
             Sunday: { startTime: "13:00", endTime: "14:00", disabled: true }
         })
