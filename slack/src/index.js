@@ -56,12 +56,16 @@ const checkAppointmentAndSetStatus = async (userId) => {
                 let statusEmoji = ':spiral_calendar_pad:';
                 let statusText = 'In einem Meeting' + INVISIBLE_CHAR;
 
-                const newEmoji = emoji.unemojify(emojiInput);
-                if (newEmoji && splitter.countGraphemes(emojiInput) === 1) {
-                    statusEmoji = newEmoji;
+                const emojiCodeRegex = /^:.+:/;
+
+                if (emojiCodeRegex.test(emojiInput)) {
+                    statusEmoji = emojiInput;
+                } else {
+                    const newEmoji = emoji.unemojify(emojiInput);
+                    if (newEmoji && splitter.countGraphemes(emojiInput) === 1) {
+                        statusEmoji = newEmoji;
+                    }
                 }
-
-
 
                 if (statusInput.trim()) {
                     statusText = statusInput.endsWith(INVISIBLE_CHAR) ? statusInput : statusInput + INVISIBLE_CHAR;

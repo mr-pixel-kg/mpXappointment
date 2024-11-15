@@ -38,6 +38,7 @@ services:
     pull_policy: ${PULL_POLICY:-always}
     volumes:
       - ./api/src:/app/src
+      - ./api/data:/app/data
     # dns needed if host docker daemon doesnt give a valid one
     dns:
       - ${DNS_SERVER:-8.8.8.8}

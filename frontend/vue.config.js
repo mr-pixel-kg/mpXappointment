@@ -7,14 +7,17 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 module.exports = defineConfig({
   transpileDependencies: true,
   devServer: {
-    allowedHosts: ['host.docker.internal', process.env.VUE_APP_API_URL],
+    host: '0.0.0.0',
+    port: 8080,
     hot: true,
+    client: {
+      webSocketURL: 'auto://0.0.0.0:0/ws'
+    },
     watchFiles: {
-      paths: ['src/**/*'],
       options: {
         usePolling: true,
-        interval: 1000,
-      },
-    },
-  },
+        poll: 1000
+      }
+    }
+  }
 });
