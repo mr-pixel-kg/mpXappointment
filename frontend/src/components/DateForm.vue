@@ -143,7 +143,7 @@ export default {
   methods: {
     async loadTimes() {
       this.selectedTimes = [];
-      this.timeLoading = true; // Start loading
+      this.timeLoading = true;
 
       const config = this.config;
       const timeSpan = parseInt(config.timeSpan, 10);
