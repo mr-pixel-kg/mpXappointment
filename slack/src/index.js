@@ -9,6 +9,10 @@ const {adminAuth} = require("./middlewares/authMiddleware");
 const app = express();
 require('./utils/envValidator');
 const logger = require('./utils/logger');
+const emoji = require('node-emoji');
+const Graphemer = require('graphemer').default;
+const splitter = new Graphemer();
+
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
         const row = await new Promise((resolve, reject) => {
@@ -33,23 +37,52 @@ const checkAppointmentAndSetStatus = async (userId) => {
             };
 
             if (user && user.email) {
-                const inMeeting = await ewsService.checkUserAppointmentStatus(user.email);
+                const {hasAppointment, wantedEmoji, wantedStatusText} = await ewsService.checkUserAppointmentStatus(user.email);
                 const currentStatus = await slackService.fetchCurrentSlackStatus(token);
+                const emojiInput = wantedEmoji || '';
+                const statusInput = wantedStatusText || '';
 
                 userData = {
                     userId: userId,
                     username: user.real_name,
                     email: user.email,
-                    inMeeting: inMeeting,
+                    inMeeting: hasAppointment,
                     currentStatusText: currentStatus.statusText,
                     currentStatusEmoji: currentStatus.statusEmoji,
 
                 };
+                const INVISIBLE_CHAR = '‎';
 
-                if (inMeeting) {
-                    if (currentStatus.statusText === 'Heute in mr. pixel KG (Neumarkt i.d.OPf) ' || currentStatus.statusText === 'Home-Office' || currentStatus.statusText === 'Heute im Homeoffice ') {
-                        if (currentStatus.statusText !== 'In einem Meeting' || currentStatus.statusEmoji !== ':spiral_calendar_pad:') {
-                            await slackService.updateStatus(userId, token, 'In einem Meeting', ':spiral_calendar_pad:');
+                let statusEmoji = ':spiral_calendar_pad:';
+                let statusText = 'In einem Meeting' + INVISIBLE_CHAR;
+
+                const emojiCodeRegex = /^:.+:/;
+
+                if (emojiCodeRegex.test(emojiInput)) {
+                    statusEmoji = emojiInput;
+                } else {
+                    const newEmoji = emoji.unemojify(emojiInput);
+                    if (newEmoji && splitter.countGraphemes(emojiInput) === 1) {
+                        statusEmoji = newEmoji;
+                    }
+                }
+
+                if (statusInput.trim()) {
+                    statusText = statusInput.endsWith(INVISIBLE_CHAR) ? statusInput : statusInput + INVISIBLE_CHAR;
+                }
+
+                if (hasAppointment) {
+                    const allowedStatusTexts = [
+                        'Heute in mr. pixel KG (Neumarkt i.d.OPf) ',
+                        'Home-Office',
+                        'Heute im Homeoffice '
+                    ];
+
+                    const isCurrentStatusAllowed = allowedStatusTexts.includes(currentStatus.statusText) || currentStatus.statusText.endsWith(INVISIBLE_CHAR);
+
+                    if (isCurrentStatusAllowed) {
+                        if (currentStatus.statusText !== statusText || currentStatus.statusEmoji !== statusEmoji) {
+                            await slackService.updateStatus(userId, token, statusText, statusEmoji);
 
                             const newStatus = await slackService.fetchCurrentSlackStatus(token);
 
@@ -57,16 +90,14 @@ const checkAppointmentAndSetStatus = async (userId) => {
                                 userId: userId,
                                 username: user.real_name,
                                 email: user.email,
-                                inMeeting: inMeeting,
+                                inMeeting: hasAppointment,
                                 currentStatusText: newStatus.statusText,
                                 currentStatusEmoji: newStatus.statusEmoji,
-                            }
-
-
+                            };
                         }
                     }
                 } else {
-                    if (currentStatus.statusText === 'In einem Meeting' && currentStatus.statusEmoji === ':spiral_calendar_pad:') {
+                    if (currentStatus.statusText.endsWith(INVISIBLE_CHAR)) {
                         await slackService.updateStatus(userId, token, '', '');
 
                         const newStatus = await slackService.fetchCurrentSlackStatus(token);
@@ -75,13 +106,14 @@ const checkAppointmentAndSetStatus = async (userId) => {
                             userId: userId,
                             username: user.real_name,
                             email: user.email,
-                            inMeeting: inMeeting,
+                            inMeeting: hasAppointment,
                             currentStatusText: newStatus.statusText,
                             currentStatusEmoji: newStatus.statusEmoji,
-                        }
-
+                        };
                     }
                 }
+
+
 
                 return userData;
 
@@ -91,7 +123,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
         }
     } catch (error) {
-        logger.error('Error in checkAppointmentAndSetStatus:', error);
+        logger.error('Error in checkAppointmentAndSetStatus: ' + error);
     }
     return null;
 };
@@ -108,10 +140,8 @@ const checkAppointmentsPeriodically = async () => {
 
         const userStatuses = await Promise.all(rows.map(row => checkAppointmentAndSetStatus(row.userId)));
 
-        const filteredStatuses = userStatuses.filter(status => status !== null);
-
         //console.table(filteredStatuses);
-        latestUserStatuses = filteredStatuses;
+        latestUserStatuses = userStatuses.filter(status => status !== null);
 
     } catch (error) {
         logger.error('Error during appointment check:', error);

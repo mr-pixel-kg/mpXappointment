@@ -8,7 +8,7 @@ const fetchSlackUserEmail = async (token, userId) => {
         });
         return response.data.ok ? response.data.user.profile.email : null;
     } catch (error) {
-        logger.error('Error fetching Slack user email:', error);
+        logger.error('Error fetching Slack user email: ' + error);
         return null;
     }
 };
@@ -21,7 +21,7 @@ const fetchSlackUserId = async (token, userId) => {
         });
         return response.data.ok ? response.data.user.profile : null;
     } catch (error) {
-        logger.error('Error fetching Slack user email:', error);
+        logger.error('Error fetching Slack user email: ' + error);
         return null;
     }
 }
@@ -36,7 +36,7 @@ const fetchCurrentSlackStatus = async (token) => {
             statusEmoji: response.data.profile.status_emoji,
         } : { statusText: '', statusEmoji: '' };
     } catch (error) {
-        logger.error('Error fetching Slack user status:', error);
+        logger.error('Error fetching Slack user status: ' + error);
         return { statusText: '', statusEmoji: '' };
     }
 };

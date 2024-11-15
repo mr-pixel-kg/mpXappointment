@@ -17,7 +17,9 @@ const checkUserAppointmentStatus = async (email) => {
             ews.BasePropertySet.IdOnly,
             ews.AppointmentSchema.Subject
         );
-
+        let hasAppointment = false;
+        let wantedEmoji = null;
+        let wantedStatusText = null;
         const findResults = await service.FindItems(folderId, calendarView);
 
         for (let appointment of findResults.Items) {
@@ -32,6 +34,25 @@ const checkUserAppointmentStatus = async (email) => {
                 continue;
             }
 
+            try {
+                const emojiMatch = bodyText ? bodyText.match(/mpxemoji\((.*?)\)/i) : null;
+                if (emojiMatch) {
+                    wantedEmoji = emojiMatch[1];
+                }
+            }catch (error){
+
+            }
+
+            try {
+                const statusMatch = bodyText ? bodyText.match(/mpxstatus\((.*?)\)/i) : null;
+                if (statusMatch) {
+                    wantedStatusText = statusMatch[1];
+                }
+            }catch (error){
+
+            }
+
+
             const appointmentStatus = appointment.LegacyFreeBusyStatus;
 
             if (appointmentStatus === ews.LegacyFreeBusyStatus.Free) {
@@ -41,13 +62,17 @@ const checkUserAppointmentStatus = async (email) => {
 
 
             if (appointment.Start && appointment.End && now < appointment.End && oneHourLater > appointment.Start) {
-                return true;
+                hasAppointment = true;
             }
+
+            return { hasAppointment, wantedEmoji, wantedStatusText };
+
+
         }
 
         return false;
     } catch (error) {
-        logger.error('Error checking appointment status:', error);
+        logger.error('Error checking appointment status: ' + error);
         return false;
     }
 };

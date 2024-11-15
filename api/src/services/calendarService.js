@@ -95,29 +95,38 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     const workday = await configService.getConfig('workday');
     const lunchBreak = await configService.getConfig('lunchBreak');
 
-    const [workdayStartStr, workdayEndStr] = workday.split('-');
-    const [lunchBreakStartStr, lunchBreakEndStr] = lunchBreak.split('-');
+    const workdayConfig = JSON.parse(workday);
+    const lunchBreakConfig = JSON.parse(lunchBreak);
+
+    const appointmentDate = new Date(date);
+    const dayOfWeek = appointmentDate.toLocaleString('en-US', { weekday: 'long' });
+
+    const workdayTimes = workdayConfig[dayOfWeek];
+    const lunchBreakTimes = lunchBreakConfig[dayOfWeek];
+
+    if (workdayTimes.disabled) {
+        throw new Error('Appointments cannot be booked on this day as it is disabled.');
+    }
 
     const workdayStart = new Date(startDate);
-    workdayStart.setHours(...workdayStartStr.split(':'), 0, 0);
-
     const workdayEnd = new Date(startDate);
-    workdayEnd.setHours(...workdayEndStr.split(':'), 0, 0);
+    workdayStart.setHours(...workdayTimes.startTime.split(':'), 0, 0);
+    workdayEnd.setHours(...workdayTimes.endTime.split(':'), 0, 0);
 
-    const lunchBreakStart = new Date(startDate);
-    lunchBreakStart.setHours(...lunchBreakStartStr.split(':'), 0, 0);
+    const lunchBreakStart = lunchBreakTimes.startTime ? new Date(startDate) : null;
+    const lunchBreakEnd = lunchBreakTimes.endTime ? new Date(startDate) : null;
 
-    const lunchBreakEnd = new Date(startDate);
-    lunchBreakEnd.setHours(...lunchBreakEndStr.split(':'), 0, 0);
+    if (lunchBreakStart) lunchBreakStart.setHours(...lunchBreakTimes.startTime.split(':'), 0, 0);
+    if (lunchBreakEnd) lunchBreakEnd.setHours(...lunchBreakTimes.endTime.split(':'), 0, 0);
 
     const isWithinWorkday = (startDate >= workdayStart && endDate <= workdayEnd);
     if (!isWithinWorkday) {
-        throw new Error('Appointment must be within the workday time');
+        throw new Error('Appointment must be within the workday time.');
     }
 
-    const isOverlappingLunchBreak = (startDate < lunchBreakEnd && endDate > lunchBreakStart);
+    const isOverlappingLunchBreak = lunchBreakStart && lunchBreakEnd && (startDate < lunchBreakEnd && endDate > lunchBreakStart);
     if (isOverlappingLunchBreak) {
-        throw new Error('Appointment must be outside a lunch break');
+        throw new Error('Appointment must be outside of lunch break time.');
     }
 
     const calendarView = new ews.CalendarView(startDate, endDate);
@@ -151,7 +160,6 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
     if (hasOverlap.some(overlap => overlap)) {
         throw new Error('Appointment conflicts with an existing one');
     }
-
 
     const { token, hash } = generateToken();
     const appointmentBody = bodyGenerator.generateAppointmentBody({
