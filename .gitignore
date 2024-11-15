@@ -20,3 +20,5 @@ slack/.env.slack
 slack/data
 
 node_modules/.package-lock.json
+/api/docs/.openapi-generator
+api/docs/.openapi-generator-ignore

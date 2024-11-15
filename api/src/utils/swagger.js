@@ -25,6 +25,11 @@ const swaggerDocs = swaggerJsDoc(swaggerOptions);
 
 
 const setupSwagger = (app) => {
+    app.get('/docs/openapi.json', (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.send(swaggerDocs);
+    });
+
     app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs, {
         swaggerOptions: {
             docExpansion: 'none',
