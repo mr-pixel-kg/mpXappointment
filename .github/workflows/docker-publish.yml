@@ -1,0 +1,40 @@
+name: Test Docker Compose
+
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+    branches:
+    - main
+
+jobs:
+  docker:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v1
+
+    - name: Start normal containers
+      run: |
+        docker-compose -f "docker-compose.yml" up -d --build
+        docker ps
+
+    - name: Start Zion containers
+      run: |
+        docker-compose -f "docker-compose.zion.yml" up -d --build
+        docker ps
+
+    - name: Check if Docker containers are running
+      run: |
+        docker ps -a
+
+    - name: Stop normal containers
+      if: always()
+      run: docker-compose -f "docker-compose.yml" down
+
+    - name: Stop Zion containers
+      if: always()
+      run: docker-compose -f "docker-compose.zion.yml" down
