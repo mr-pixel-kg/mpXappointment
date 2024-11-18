@@ -29,8 +29,6 @@ services:
       NODE_ENV: prod
     env_file:
       - .env
-      - .env.example
-
     pull_policy: ${PULL_POLICY}
     # dns needed if host docker daemon doesnt give a valid one
     dns:

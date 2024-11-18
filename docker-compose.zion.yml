@@ -19,7 +19,6 @@ services:
       - ${DNS_SERVER}
     env_file:
       - stack.env
-      - .env.example
     ports:
       - ${FRONTEND_PORT}:80
     labels:
@@ -74,7 +73,6 @@ services:
       - internal
     env_file:
       - stack.env
-      - .env.example
 
     pull_policy: ${PULL_POLICY}
     labels:
