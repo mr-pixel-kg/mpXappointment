@@ -16,11 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: adambirds/docker-compose-action@v1.5.0
+      - name: Start Docker Compose
+        uses: adambirds/docker-compose-action@v1.5.0
         with:
           compose-file: "./docker-compose.yml"
           up-flags: "--build"
           down-flags: "--volumes"
           test-container: "test-container"
           env-file: "./.env.example"
-
+          annotate: true
