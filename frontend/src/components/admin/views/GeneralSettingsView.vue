@@ -9,7 +9,7 @@
 
 <script>
 
-import TimeSettings from "@/components/admin/TimeSettings.vue";
+import TimeSettings from "@/components/admin/GeneralSettings.vue";
 
 export default {
   name: 'GeneralSettingsView',
