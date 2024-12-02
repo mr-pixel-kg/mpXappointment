@@ -68,7 +68,31 @@
               </div>
             </div>
           </div>
+
+          <div class="form-group">
+            <label>Meeting Types</label>
+            <div class="type-container">
+              <div v-for="(meeting, index) in config.meetingTypes" :key="index" class="type-input">
+                <input
+                    :id="'type-' + index"
+                    v-model="config.meetingTypes[index].name"
+                    type="text"
+                    placeholder="Enter Type"
+                    class="input-field type-input-field"
+                />
+                <button type="button" @click="removeType(index)" class="remove-button">Remove</button>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" @click="addType" class="add-button">Add Type</button>
+                <button type="button" @click="resetTypes" class="reset-button">Reset All</button>
+              </div>
+            </div>
+          </div>
         </div>
+
+
+
+
 
         <div class="field">
           <h2>Schedule Configuration</h2>
@@ -181,6 +205,7 @@ export default {
         weekendDisable: false,
         futureLimit: null,
         futureMin: null,
+        meetingTypes: [],
         durations: []
       },
       loadingSave: false,
@@ -231,6 +256,15 @@ export default {
     resetDurations() {
       this.config.durations = [];
     },
+    addType() {
+      this.config.meetingTypes.push({name: ''});
+    },
+    removeType(index) {
+      this.config.meetingTypes.splice(index, 1);
+    },
+    resetTypes() {
+      this.config.meetingTypes = [];
+    },
     showNotification(message, type) {
       this.$refs.notificationStack.pushNotification(message, type);
     },
@@ -247,6 +281,12 @@ export default {
   margin: auto;
 }
 .duration-input{
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 10px;
+}
+
+.type-input{
   display: flex;
   flex-direction: row;
   margin-bottom: 10px;
@@ -334,6 +374,10 @@ button:hover {
   color: white;
 }
 .duration-input-field{
+  border-bottom-right-radius: 0;
+  border-top-right-radius: 0;
+}
+.type-input-field{
   border-bottom-right-radius: 0;
   border-top-right-radius: 0;
 }

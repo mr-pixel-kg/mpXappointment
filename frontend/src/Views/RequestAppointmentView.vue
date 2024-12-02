@@ -48,6 +48,28 @@
               />
             </template>
           </FormKit>
+          <FormKit name="Typ" type="step">
+            <div class="pre-form-container">
+              <TypeForm @updateType="handleTypeUpdate" />
+            </div>
+            <template #stepNext="{ handlers }">
+              <FormKit
+                  data-next="true"
+                  label="Weiter"
+                  outer-class="next-button"
+                  type="button"
+                  :disabled="!isTypeComplete"
+                  @click="() => handlers.incrementStep(1)()"
+              />
+            </template>
+            <template #stepPrevious="{ handlers }">
+              <FormKit
+                  type="button"
+                  @click="() => handlers.incrementStep(-1)()"
+                  label="Zurück"
+              />
+            </template>
+          </FormKit>
           <FormKit name="Termin Vereinbaren" type="step">
             <div class="pre-form-container">
               <SubmitAppointmentForm
@@ -99,15 +121,18 @@ import SubmitAppointmentForm from "@/components/SubmitAppointmentForm.vue";
 import workerService from "@/services/workerService";
 import requestService from "@/services/requestService";
 import validator from "email-validator";
+import TypeForm from "@/components/TypeForm.vue";
 export default {
   name: "RequestAppointmentView",
   components: {
+    TypeForm,
     IdentityForm,
     DateForm,
     SubmitAppointmentForm,
   },
   data() {
     return {
+      selectedType: null,
       worker: {},
       selectedDateTime: null,
       identityInfo: {
@@ -134,6 +159,9 @@ export default {
           this.identityInfo.email !== ""
       );
     },
+    isTypeComplete() {
+      return this.selectedType !== null;
+    },
     statusMessage() {
       return this.success
           ? "Termin wurde erfolgreich vereinbart!"
@@ -144,6 +172,9 @@ export default {
     await this.fetchWorkerData();
   },
   methods: {
+    handleTypeUpdate(selectedType) {
+      this.selectedType = selectedType;
+    },
     async fetchWorkerData() {
       try {
         const workerData = await workerService.fetchWorker(
@@ -168,6 +199,10 @@ export default {
         return;
       }
 
+      if (!this.isTypeComplete) {
+        this.showStatusMessageWithError("Kein Meeting Typ ausgewählt.");
+        return;
+      }
 
 
 
@@ -188,6 +223,7 @@ export default {
           duration,
           worker_email: this.worker.email,
           identityInfo: this.identityInfo,
+          type: this.selectedType,
         });
 
         this.success = true;

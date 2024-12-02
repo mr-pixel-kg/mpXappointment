@@ -1,6 +1,6 @@
 const { google, outlook, office365, yahoo, ics } = require("calendar-link");
 
-const appointmentSummaryTemplate = (name, appointmentDate, duration, token, worker) => {
+const appointmentSummaryTemplate = (name, appointmentDate, duration, token, worker, type) => {
     const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
     const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
@@ -69,6 +69,7 @@ body {
                 <p style="margin: 10px 0;"><strong>Datum:</strong> ${formattedDateGerman}</p>
                 <p style="margin: 10px 0;"><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
                 <p style="margin: 10px 0;"><strong>Dauer:</strong> ${duration} min</p>
+                <p style="margin: 10px 0;"><strong>Typ:</strong> ${type}</p>
             </div>
             
             <div class="button-container" style="text-align: center;margin: 20px 0;">
@@ -201,7 +202,7 @@ body {
 };
 
 
-const appointmentSummaryWorkerTemplate = (name, appointmentDate, duration, token, worker, additionalInfo) => {
+const appointmentSummaryWorkerTemplate = (name, appointmentDate, duration, token, worker, additionalInfo, type) => {
     const formattedDateGerman = appointmentDate.toLocaleDateString('de-DE', { year: 'numeric', month: 'long', day: 'numeric' });
     const formattedTimeGerman = appointmentDate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     let additionalInfoElement
@@ -209,7 +210,7 @@ const appointmentSummaryWorkerTemplate = (name, appointmentDate, duration, token
 
     const cancelUrl = `${process.env.BASE_URL}/cancel?token=${token}&workerEmail=${worker.email}`;
     if (additionalInfo) {
-        additionalInfoElement = `<p style="margin: 10px 0;"><strong>Zusätzliche Informationen:</strong><br>${additionalInfo}</p>`
+        additionalInfoElement = `<p style="margin: 10px 0; word-break: break-word;"><strong>Zusätzliche Informationen:</strong><br>${additionalInfo}</p>`
 
     }else{
         additionalInfoElement = ""
@@ -257,6 +258,8 @@ body {
                 <p style="margin: 10px 0;"><strong>Datum:</strong> ${formattedDateGerman}</p>
                 <p style="margin: 10px 0;"><strong>Uhrzeit:</strong> ${formattedTimeGerman} Uhr</p>
                 <p style="margin: 10px 0;"><strong>Dauer:</strong> ${duration} min</p>
+                <p style="margin: 10px 0;"><strong>Typ:</strong> ${type}</p>
+
                    ${additionalInfoElement}
             </div>
             

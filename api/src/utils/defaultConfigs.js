@@ -21,6 +21,12 @@ exports.defaultConfigs = [
         })
     },
     { key: 'weekendDisable', value: "true" },
+    { key: 'meetingTypes', value: JSON.stringify([
+            { name: "Zoom" },
+            { name: "Microsoft Teams" },
+            { name: "Telefon" },
+        ])
+    },
     { key: 'futureLimit', value: 30 },
     { key: 'futureMin', value: 1 },
     { key: 'durations', value: "[15,30,45,60]" }
