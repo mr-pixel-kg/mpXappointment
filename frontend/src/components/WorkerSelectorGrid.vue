@@ -104,6 +104,7 @@ export default {
 }
 
 .worker-pfp {
+  will-change: transform;
   width: 100%;
   height: 200px;
   object-fit: cover;
