@@ -63,9 +63,9 @@ exports.getAppointments = async (email) => {
 
     return appointments;
 };
-exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
-    if (!date || !duration || !worker_email) {
-        throw new Error('Date, duration, and worker_email are required');
+exports.addAppointment = async (date, duration, worker_email, identityInfo, AppointmentType) => {
+    if (!date || !duration || !worker_email, !AppointmentType) {
+        throw new Error('Date, duration, worker_email and AppointmentType are required');
     }
 
     const mailbox = new ews.Mailbox(worker_email);
@@ -166,6 +166,7 @@ exports.addAppointment = async (date, duration, worker_email, identityInfo) => {
         Name: `${identityInfo.firstName} ${identityInfo.lastName}`,
         Email: identityInfo.email,
         Informationen: `${identityInfo.additionalInfo}`,
+        Typ: `${AppointmentType}`,
         Token: hash,
     }, token, worker_email);
 

@@ -21,15 +21,15 @@ exports.getAppointments = async (req, res) => {
 };
 
 exports.addAppointment = async (req, res) => {
-    const { date, duration, worker_email, identityInfo } = req.body;
-    if (!date || !duration || !worker_email || !identityInfo) {
-        return res.status(400).json({ message: 'Date, duration, and worker_email are required' });
+    const { date, duration, worker_email, identityInfo, type } = req.body;
+    if (!date || !duration || !worker_email || !identityInfo || !type) {
+        return res.status(400).json({ message: 'Date, duration, worker_email and type are required' });
     }
 
     try {
         let token;
         try {
-            const result = await calendarService.addAppointment(date, duration, worker_email, identityInfo);
+            const result = await calendarService.addAppointment(date, duration, worker_email, identityInfo, type);
             token = result.token;
         } catch (error) {
             logger.error(error)
@@ -58,7 +58,8 @@ exports.addAppointment = async (req, res) => {
                     appointmentDate,
                     duration,
                     token,
-                    worker
+                    worker,
+                    type
                 ),
 
                 "Termin Vereinbart"
@@ -72,7 +73,8 @@ exports.addAppointment = async (req, res) => {
                     duration,
                     token,
                     worker,
-                    identityInfo.additionalInfo
+                    identityInfo.additionalInfo,
+                    type
                 ),
 
                 "Neuer Termin"
