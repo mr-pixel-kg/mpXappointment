@@ -4,10 +4,19 @@
   <div class="duration-selector-container">
     <FormKit
         type="hidden"
-        name="appointmentValidation"
-        :validation="selectedDateTime ? 'finished' : 'required'"
+        name="DateValidation"
+        :validation="selectedDate ? 'finished' : 'required'"
     />
-
+    <FormKit
+        type="hidden"
+        name="DurationValidation"
+        :validation="selectedDuration ? 'finished' : 'required'"
+    />
+    <FormKit
+        type="hidden"
+        name="TimeValidation"
+        :validation="selectedTimes.length === 0 ? 'required' : 'finished'"
+    />
     <button v-for="duration in durations"
             :key="duration"
             @click="setDuration(duration)"

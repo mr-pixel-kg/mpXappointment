@@ -1,5 +1,11 @@
 <template>
   <div class="type-form-container">
+    <FormKit
+        type="hidden"
+        name="appointmentValidation"
+        :validation="selectedType ? 'finished' : 'required'"
+    />
+
     <p class="form-title">Wählen Sie bitte eine Art, wie Sie sprechen möchten:</p>
     <div v-if="loading" class="loading">Laden...</div>
     <div v-else-if="error" class="error">
@@ -40,7 +46,8 @@ export default {
       const configs = await configService.getConfigs();
       if (Array.isArray(configs.meetingTypes) && configs.meetingTypes.length) {
         this.meetingTypes = configs.meetingTypes;
-        this.selectedType = this.meetingTypes[0]?.name;
+        this.selectedType = null;
+        // this.selectedType = this.meetingTypes[0]?.name;
       } else {
         this.error = "Keine verfügbaren Meeting-Typen gefunden.";
       }
