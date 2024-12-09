@@ -14,12 +14,12 @@
       <div class="worker-info">
         <div v-if="!worker.isEditing" class="username">{{ worker.username }}</div>
         <div v-if="worker.isEditing">
-          <input class="text-input" v-model="worker.username" type="text" />
+          <input class="text-input" placeholder="Name" v-model="worker.username" type="text" />
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.role }}</div>
         <div v-if="worker.isEditing">
-          <input class="text-input" v-model="worker.role" type="text" />
+          <input class="text-input" placeholder="Role" v-model="worker.role" type="text" />
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.link }}
@@ -30,12 +30,12 @@
           </a>
         </div>
         <div v-if="worker.isEditing">
-          <input class="text-input" v-model="worker.link" type="text" />
+          <input class="text-input" placeholder="Link" v-model="worker.link" type="text" />
         </div>
 
         <div v-if="!worker.isEditing">{{ worker.email }}</div>
         <div v-if="worker.isEditing">
-          <input class="text-input" v-model="worker.email" type="email" />
+          <input class="text-input" placeholder="Email" v-model="worker.email" type="email" />
         </div>
 
       </div>
