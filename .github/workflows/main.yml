@@ -9,7 +9,7 @@ on:
       - main
 
 jobs:
-  test:
+  Test:
     runs-on: ubuntu-latest
     steps:
       # Step 1: Checkout the code
