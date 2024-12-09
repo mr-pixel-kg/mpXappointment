@@ -2,6 +2,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
         rel="stylesheet"/>
   <div class="duration-selector-container">
+    <FormKit
+        type="hidden"
+        name="DateValidation"
+        :validation="selectedDate ? 'finished' : 'required'"
+    />
+    <FormKit
+        type="hidden"
+        name="DurationValidation"
+        :validation="selectedDuration ? 'finished' : 'required'"
+    />
+    <FormKit
+        type="hidden"
+        name="TimeValidation"
+        :validation="selectedTimes.length === 0 ? 'required' : 'finished'"
+    />
     <button v-for="duration in durations"
             :key="duration"
             @click="setDuration(duration)"
