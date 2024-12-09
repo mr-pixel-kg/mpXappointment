@@ -8,17 +8,24 @@
       <div class="date-card">
         <div class="date-icon">📅</div>
         <div class="date-text">
-          <p><strong>Datum:</strong> {{ formattedDate.date }}</p>
-          <p><strong>Uhrzeit:</strong> {{ formattedDate.time }}</p>
+          <p><strong>Datum:</strong> {{ formattedDate.date || 'Nicht angegeben' }}</p>
+          <p><strong>Uhrzeit:</strong> {{ formattedDate.time || 'Nicht angegeben' }}</p>
         </div>
       </div>
       <div class="time-duration">
         <div class="time-duration-icon">⏳</div>
         <div class="time-duration-text">
-          <p><strong>Dauer:</strong> {{ selectedDateTime?.duration || 'Nicht angegeben' }} Minuten</p>
+          <p><strong>Dauer:</strong> {{ selectedDateTime?.duration ? selectedDateTime.duration + ' Minuten' : 'Nicht angegeben' }}</p>
+        </div>
+      </div>
+      <div class="type">
+        <div class="type-icon">🗣️</div>
+        <div class="type-text">
+          <p><strong>Typ:</strong> {{ selectedType || 'Nicht angegeben' }}</p>
         </div>
       </div>
     </div>
+
   </div>
 </template>
 
@@ -33,6 +40,10 @@ export default {
     selectedDateTime: {
       type: Object,
       default: () => ({})
+    },
+    selectedType: {
+      type: String,
+      default: () => ('')
     },
     worker: {
       type: Object,
@@ -94,7 +105,7 @@ export default {
   gap: 1em;
 }
 
-.date-card, .time-duration {
+.date-card, .time-duration, .type {
   display: flex;
   align-items: center;
   padding: 1em;
@@ -106,12 +117,12 @@ export default {
 
 
 
-.date-icon, .time-duration-icon {
+.date-icon, .time-duration-icon, .type-icon {
   font-size: 28px;
   margin-right: 1em;
 }
 
-.date-text, .time-duration-text {
+.date-text, .time-duration-text, .type-text {
   font-size: 16px;
 }
 

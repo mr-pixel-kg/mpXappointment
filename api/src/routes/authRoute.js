@@ -61,13 +61,14 @@ router.post('/login', authController.login);
  *     tags: [Auth]
  *     summary: Check authentication status
  *     description: Verify the validity of the current user's session.
+ *     security:
+ *       - Token: []
  *     parameters:
- *       - in: header
- *         name: Authorization
+ *       - name: Token
+ *         in: header
+ *         description: an authorization header
  *         required: true
- *         schema:
- *           type: string
- *         description: "token to authorize the request. Format: '{token}'"
+ *         type: string
  *     responses:
  *       200:
  *         description: User is authenticated

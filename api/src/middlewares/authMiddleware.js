@@ -1,8 +1,7 @@
 const {verify} = require("jsonwebtoken");
 
 exports.adminAuth = async (req, res, next) => {
-    const token = req.headers['authorization'];
-
+    let token = req.headers['token'] || req.headers['authorization'];
     if (!token) {
         return res.status(403).json({ message: 'No token provided' });
     }

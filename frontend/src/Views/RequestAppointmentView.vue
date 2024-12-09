@@ -76,6 +76,7 @@
                   :identityInfo="identityInfo"
                   :selectedDateTime="selectedDateTime"
                   :worker="worker"
+                  :selectedType="selectedType"
               />
             </div>
             <template #stepNext>
