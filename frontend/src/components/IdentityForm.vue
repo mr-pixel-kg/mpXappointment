@@ -27,7 +27,7 @@
     </div>
 
     <FormKit
-        label="Email"
+        label="E-Mail"
         validation="required|email"
 
         :validation-messages="{

@@ -70,7 +70,7 @@
               />
             </template>
           </FormKit>
-          <FormKit name="Termin Vereinbaren" type="step">
+          <FormKit name="Termin vereinbaren" type="step">
             <div class="pre-form-container">
               <SubmitAppointmentForm
                   :identityInfo="identityInfo"
