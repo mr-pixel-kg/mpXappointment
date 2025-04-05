@@ -15,7 +15,12 @@
 
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap');
+@font-face {
+  font-family: 'Alexandria';
+  src: url('/Alexandria-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+}
 
 #app {
   font-family: Alexandria, Arial, sans-serif;
