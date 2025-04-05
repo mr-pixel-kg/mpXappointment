@@ -17,7 +17,7 @@
 <style>
 @font-face {
   font-family: 'Alexandria';
-  src: url('/Alexandria-VariableFont_wght.ttf') format('truetype');
+  src: url('../public/Alexandria-VariableFont_wght.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
 }
