@@ -57,7 +57,7 @@
                     'selected': selectedTimes.includes(time)
                   }"
         >
-          <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">local_cafe</span>
+          <span v-if="time[1].break" class="material-symbols-outlined cafe-icon">☕</span>
           {{ time[0] }}
         </button>
       </div>
