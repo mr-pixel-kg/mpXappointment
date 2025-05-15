@@ -28,22 +28,22 @@ export class OrganizationsService {
   ): Promise<Organization> {
     const organization = this.orgRepo.create({
       ...dto,
-      created_by: userId,
+      createdBy: userId,
     });
     await this.orgRepo.save(organization);
     await this.userOrgRepo.save({
       user: { id: userId } as User,
       organization,
       role: 'admin',
-      is_active: true,
-      joined_at: new Date(),
+      isActive: true,
+      joinedAt: new Date(),
     });
     return organization;
   }
 
   async getUserOrganizations(userId: string) {
     const memberships = await this.userOrgRepo.find({
-      where: { user: { id: userId }, is_active: true },
+      where: { user: { id: userId }, isActive: true },
       relations: ['organization'],
     });
     return memberships.map((m) => m.organization);
@@ -102,6 +102,15 @@ export class OrganizationsService {
     await this.orgRepo.remove(organization);
   }
 
+  async getMembershipByUserId(
+    orgId: string,
+    userId: string,
+  ): Promise<UserOrganization | null> {
+    return this.userOrgRepo.findOne({
+      where: { user: { id: userId }, organization: { id: orgId } },
+    });
+  }
+
   async createInvitation(
     orgId: string,
     inviteeUserId: string,
@@ -111,7 +120,7 @@ export class OrganizationsService {
       where: {
         user: { id: inviterUserId },
         organization: { id: orgId },
-        is_active: true,
+        isActive: true,
       },
     });
 
@@ -124,7 +133,7 @@ export class OrganizationsService {
     });
 
     if (existing) {
-      if (existing.is_active)
+      if (existing.isActive)
         throw new ForbiddenException('User is already a member');
       else throw new ConflictException('User is already invited');
     }
@@ -133,8 +142,8 @@ export class OrganizationsService {
       user: { id: inviteeUserId } as User,
       organization: { id: orgId } as Organization,
       role: 'member',
-      is_active: false,
-      joined_at: null,
+      isActive: false,
+      joinedAt: null,
     });
 
     return await this.userOrgRepo.save(invitation);
@@ -148,7 +157,7 @@ export class OrganizationsService {
       where: {
         user: { id: userId },
         organization: { id: orgId },
-        is_active: false,
+        isActive: false,
       },
     });
 
@@ -156,8 +165,8 @@ export class OrganizationsService {
       throw new NotFoundException('No pending invitation found');
     }
 
-    invitation.is_active = true;
-    invitation.joined_at = new Date();
+    invitation.isActive = true;
+    invitation.joinedAt = new Date();
     return await this.userOrgRepo.save(invitation);
   }
 
@@ -207,6 +216,11 @@ export class OrganizationsService {
     if (!membership) {
       throw new ForbiddenException('Only admins can remove members');
     }
+
+    if (membership.organization.isOwner(userId)) {
+      throw new ForbiddenException('You cant leave your own organization, transfer ownership');
+    }
+
 
     const member = await this.userOrgRepo.findOne({
       where: { user: { id: userId }, organization: { id: orgId } },

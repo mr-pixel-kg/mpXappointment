@@ -33,7 +33,7 @@ export class UserOrganization {
   role: 'admin' | 'member';
 
   @Column({ default: true })
-  is_active: boolean;
+  isActive: boolean;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -42,5 +42,5 @@ export class UserOrganization {
   updatedAt: Date;
 
   @Column({ type: 'timestamp', nullable: true })
-  joined_at: Date | null;
+  joinedAt: Date | null;
 }

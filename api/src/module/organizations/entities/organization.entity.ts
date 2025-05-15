@@ -7,6 +7,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { UserOrganization } from './user-organization.entity';
+import { Calendar } from '@/module/calendars/entities/calendar.entity';
 
 @Entity('organizations')
 export class Organization {
@@ -17,13 +18,21 @@ export class Organization {
   name: string;
 
   @Column()
-  created_by: string;
+  createdBy: string;
+
+  @Column({ default: 1 })
+  calendarLimit: number;
 
   @CreateDateColumn()
   createdAt: Date;
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @OneToMany(() => Calendar, (calendar) => calendar.organization, {
+    cascade: true,
+  })
+  calendars: Calendar[];
 
   @OneToMany(() => UserOrganization, (userOrg) => userOrg.organization, {
     cascade: true,
@@ -34,7 +43,7 @@ export class Organization {
   isMember(userId: string): boolean {
     return (
       this.members?.some(
-        (userOrg) => userOrg.user.id === userId && userOrg.is_active,
+        (userOrg) => userOrg.user.id === userId && userOrg.isActive,
       ) ?? false
     );
   }
@@ -43,16 +52,19 @@ export class Organization {
     return this.members.some(
       (userOrg) =>
         userOrg.user.id === userId &&
-        userOrg.is_active &&
+        userOrg.isActive &&
         userOrg.role === 'admin',
     );
+  }
+
+  canCreateCalendar(): boolean {
+    return (this.calendars?.length || 0) < this.calendarLimit;
   }
 
   isOwner(userId: string): boolean {
     return this.members.some(
       (userOrg) =>
-        userOrg.user.id === userId &&
-        userOrg.organization.created_by === userId,
+        userOrg.user.id === userId && userOrg.organization.createdBy === userId,
     );
   }
 }
