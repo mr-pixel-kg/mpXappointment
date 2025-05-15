@@ -6,11 +6,17 @@ import { Organization } from '@/module/organizations/entities/organization.entit
 import { UserOrganization } from '@/module/organizations/entities/user-organization.entity';
 import { OrganizationsModule } from '@/module/organizations/organizations.module';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
+import { Appointment } from '@/module/calendars/entities/appointment.entity';
 
 @Module({
   imports: [
     OrganizationsModule,
-    TypeOrmModule.forFeature([Organization, UserOrganization, Calendar]),
+    TypeOrmModule.forFeature([
+      Organization,
+      UserOrganization,
+      Calendar,
+      Appointment,
+    ]),
   ],
   controllers: [CalendarsController],
   providers: [CalendarsService],

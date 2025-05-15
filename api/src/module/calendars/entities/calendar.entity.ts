@@ -5,9 +5,12 @@ import {
   ManyToOne,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { UserOrganization } from '@/module/organizations/entities/user-organization.entity';
+import { TimeSegment } from '@/module/time-segments/entities/time-segment.entity';
+import { Appointment } from '@/module/calendars/entities/appointment.entity';
 
 @Entity('calendars')
 export class Calendar {
@@ -17,8 +20,8 @@ export class Calendar {
   @Column()
   name: string;
 
-  @Column({ nullable: true })
-  description: string;
+  @Column({ default: true })
+  isPublic: boolean;
 
   @ManyToOne(() => Organization, (organization) => organization.calendars, {
     onDelete: 'CASCADE',
@@ -35,4 +38,19 @@ export class Calendar {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  // minuten
+  @Column({ default: 0 })
+  bufferTime: number;
+
+  // Arbeitszeit, pausen, urlaub etc
+  @OneToMany(() => TimeSegment, (timeSegment) => timeSegment.calendar, {
+    cascade: true,
+  })
+  timeSegments: TimeSegment[];
+
+  @OneToMany(() => Appointment, (appointment) => appointment.calendar, {
+    cascade: true,
+  })
+  appointments: Appointment[];
 }

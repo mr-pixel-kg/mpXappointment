@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -26,8 +27,8 @@ export class OrganizationsController {
   @Auth('User')
   @ApiOperation({ summary: 'Create a new organization' })
   async createOrganization(
-    @Body() dto: CreateOrganizationDto,
-    @GetUser() user: User,
+      @Body() dto: CreateOrganizationDto,
+      @GetUser() user: User,
   ) {
     return this.organizationsService.createOrganization(dto, user.id);
   }
@@ -52,7 +53,7 @@ export class OrganizationsController {
     required: false,
     example: 'createdAt:DESC',
     description:
-      'Sort results by field in the format "Field:Direction" (e.g., "createdAt:DESC", "name:ASC").',
+        'Sort results by field in the format "Field:Direction" (e.g., "createdAt:DESC", "name:ASC").',
   })
   @ApiQuery({
     name: 'limit',
@@ -69,55 +70,64 @@ export class OrganizationsController {
     example: 1,
   })
   async getAllOrganizations(
-    @Paginate() query: PaginateQuery,
+      @Paginate() query: PaginateQuery,
   ): Promise<Paginated<Organization>> {
     return this.organizationsService.findAllOrganizations(query);
   }
 
-  @Get(':id')
+  @Get(':orgId')
   @Auth('User')
   @ApiOperation({ summary: 'Get organization details by ID' })
-  async getOrganizationById(@Param('id') id: string, @GetUser() user: User) {
-    return this.organizationsService.getOrganizationById(id, user.id);
+  async getOrganizationById(
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @GetUser() user: User,
+  ) {
+    return this.organizationsService.getOrganizationById(orgId, user.id);
   }
 
-  @Patch(':id')
+  @Patch(':orgId')
   @Auth('User')
   @ApiOperation({ summary: 'Update organization details' })
   async updateOrganization(
-    @Param('id') id: string,
-    @Body() dto: UpdateOrganizationDto,
-    @GetUser() user: User,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Body() dto: UpdateOrganizationDto,
+      @GetUser() user: User,
   ) {
-    return this.organizationsService.updateOrganization(id, dto, user.id);
+    return this.organizationsService.updateOrganization(orgId, dto, user.id);
   }
 
-  @Delete(':id')
+  @Delete(':orgId')
   @Auth('User')
   @ApiOperation({ summary: 'Delete an organization' })
-  async deleteOrganization(@Param('id') id: string, @GetUser() user: User) {
-    return this.organizationsService.deleteOrganization(id, user.id);
+  async deleteOrganization(
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @GetUser() user: User,
+  ) {
+    return this.organizationsService.deleteOrganization(orgId, user.id);
   }
 
-  @Post(':id/members/accept')
+  @Post(':orgId/members/accept')
   @Auth('User')
   @ApiOperation({ summary: 'Accept an invitation to join organization' })
-  async acceptInvitation(@Param('id') orgId: string, @GetUser() user: User) {
+  async acceptInvitation(
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @GetUser() user: User,
+  ) {
     return this.organizationsService.acceptInvitation(orgId, user.id);
   }
 
-  @Post(':id/members/:userId')
+  @Post(':orgId/members/:userId')
   @Auth('User')
   @ApiOperation({ summary: 'Invite a member to organization' })
   async inviteMember(
-    @Param('id') orgId: string,
-    @Param('userId') userId: string,
-    @GetUser() user: User,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Param('userId', new ParseUUIDPipe()) userId: string,
+      @GetUser() user: User,
   ) {
     const invitation = await this.organizationsService.createInvitation(
-      orgId,
-      userId,
-      user.id,
+        orgId,
+        userId,
+        user.id,
     );
     return {
       message: 'User invitation created successfully',
@@ -127,35 +137,35 @@ export class OrganizationsController {
     };
   }
 
-  @Patch(':id/members/:userId')
+  @Patch(':orgId/members/:userId')
   @Auth('User')
   @ApiOperation({ summary: 'Update the role of an organization member' })
   async updateMemberRole(
-    @Param('id') id: string,
-    @Param('userId') userId: string,
-    @Body() dto: UpdateMemberRoleDto,
-    @GetUser() user: User,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Param('userId', new ParseUUIDPipe()) userId: string,
+      @Body() dto: UpdateMemberRoleDto,
+      @GetUser() user: User,
   ) {
     return this.organizationsService.updateMemberRole(
-      id,
-      userId,
-      dto.role,
-      user.id,
+        orgId,
+        userId,
+        dto.role,
+        user.id,
     );
   }
 
-  @Delete(':id/members/:userId')
+  @Delete(':orgId/members/:userId')
   @Auth('User')
   @ApiOperation({ summary: 'Remove a member from the organization' })
   async removeMember(
-    @Param('id') id: string,
-    @Param('userId') userId: string,
-    @GetUser() user: User,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Param('userId', new ParseUUIDPipe()) userId: string,
+      @GetUser() user: User,
   ) {
     return this.organizationsService.removeMemberFromOrganization(
-      id,
-      userId,
-      user.id,
+        orgId,
+        userId,
+        user.id,
     );
   }
 }

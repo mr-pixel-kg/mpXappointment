@@ -5,6 +5,7 @@ import { UsersModule } from '@/module/users/users.module';
 import { AuthModule } from './module/auth/auth.module';
 import { OrganizationsModule } from '@/module/organizations/organizations.module';
 import { CalendarsModule } from './module/calendars/calendars.module';
+import { TimeSegmentsModule } from './module/time-segments/time-segments.module';
 @Module({
   imports: [
     ConfigModule,
@@ -13,6 +14,7 @@ import { CalendarsModule } from './module/calendars/calendars.module';
     AuthModule,
     OrganizationsModule,
     CalendarsModule,
+    TimeSegmentsModule,
   ],
 })
 export class AppModule {}

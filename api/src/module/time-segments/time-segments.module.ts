@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { TimeSegmentsService } from './time-segments.service';
+import { TimeSegmentsController } from './time-segments.controller';
+import { TimeSegment } from './entities/time-segment.entity';
+import { Calendar } from '@/module/calendars/entities/calendar.entity';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([TimeSegment, Calendar])],
+  controllers: [TimeSegmentsController],
+  providers: [TimeSegmentsService],
+  exports: [TimeSegmentsService],
+})
+export class TimeSegmentsModule {}

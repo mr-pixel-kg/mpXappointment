@@ -25,58 +25,59 @@ export class CalendarsController {
   @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
   @Post()
   async create(
-    @Param('orgId') orgId: string,
-    @Body() createCalendarDto: CreateCalendarDto,
-    @GetUser() user: User,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Body() createCalendarDto: CreateCalendarDto,
+      @GetUser() user: User,
   ) {
     return this.calendarService.createCalendar(
-      orgId,
-      user.id,
-      createCalendarDto.name,
-      createCalendarDto.description,
+        orgId,
+        user.id,
+        createCalendarDto.name,
     );
   }
 
   @ApiOperation({ summary: 'Get all calendars for an organization' })
   @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
   @Get()
-  async findAll(@Param('orgId') orgId: string) {
+  async findAll(@Param('orgId', new ParseUUIDPipe()) orgId: string) {
     return this.calendarService.getCalendars(orgId);
   }
 
   @ApiOperation({ summary: 'Get calendar by Id' })
   @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
-  @ApiParam({ name: 'id', type: String, description: 'id of calendar' })
-  @Get(':id')
+  @ApiParam({ name: 'calendarId', type: String, description: 'Calendar ID' })
+  @Get(':calendarId')
   async findById(
-    @Param('orgId') orgId: string,
-    @Param('id') calendarId: string,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
   ) {
     return this.calendarService.getCalendarById(orgId, calendarId);
   }
 
   @ApiOperation({ summary: 'Update a calendar' })
+  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
   @ApiParam({ name: 'calendarId', type: String, description: 'Calendar ID' })
   @Patch(':calendarId')
   async update(
-    @Param('calendarId') calendarId: string,
-    @Param('orgId') orgId: string,
-    @Body() updateCalendarDto: UpdateCalendarDto,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
+      @Body() updateCalendarDto: UpdateCalendarDto,
   ) {
     return this.calendarService.updateCalendar(
-      orgId,
-      calendarId,
-      updateCalendarDto,
+        orgId,
+        calendarId,
+        updateCalendarDto,
     );
   }
 
   @ApiOperation({ summary: 'Delete a calendar' })
+  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
   @ApiParam({ name: 'calendarId', type: String, description: 'Calendar ID' })
   @Delete(':calendarId')
   async remove(
-    @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
-    @GetUser() user: User,
+      @Param('orgId', new ParseUUIDPipe()) orgId: string,
+      @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
+      @GetUser() user: User,
   ) {
     await this.calendarService.deleteCalendar(orgId, calendarId, user.id);
     return { message: 'Calendar deleted' };

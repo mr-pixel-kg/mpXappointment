@@ -18,12 +18,7 @@ export class CalendarsService {
     private organizationRepository: Repository<Organization>,
   ) {}
 
-  async createCalendar(
-    orgId: string,
-    userId: string,
-    name: string,
-    description: string,
-  ) {
+  async createCalendar(orgId: string, userId: string, name: string) {
     const organization = await this.organizationRepository.findOne({
       where: { id: orgId },
       relations: ['calendars', 'members', 'members.user'],
@@ -40,7 +35,6 @@ export class CalendarsService {
     );
     const newCalendar = this.calendarRepository.create({
       name,
-      description,
       organization: { id: orgId },
       createdBy: userOrg,
     });
