@@ -8,7 +8,7 @@ import {
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../guard/jwt-auth.guard';
 import { RolesGuard } from '@/module/auth/guard/roles.guard';
-import type { Role, User } from '@/module/user/entity/user.entity';
+import type { Role, User } from '@/module/users/entities/user.entity';
 
 export function Auth(...roles: (keyof typeof Role)[]) {
   return applyDecorators(

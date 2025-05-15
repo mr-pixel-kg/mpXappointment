@@ -1,46 +1,43 @@
 import {
   Controller,
   Get,
-  Post,
   Put,
   Delete,
   Body,
   Param,
+  NotFoundException,
 } from '@nestjs/common';
-import { UserService } from './user.service';
-import { User } from './entity/user.entity';
+import { UsersService } from './users.service';
+import { User } from '@/module/users/entities/user.entity';
 import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
-import {
-  ApiBody,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
-import { UpdateUserDto } from '@/module/user/dto/update-user.dto';
+import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { UpdateUserDto } from '@/module/users/dto/update-user.dto';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 
 @Controller('users')
-export class UserController {
-  constructor(private readonly userService: UserService) {}
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
 
   @Get(':id')
   @Auth('Admin')
-  async getUserById(@Param('id') id: string): Promise<User> {
-    return this.userService.findUserById(id);
+  async getUserById(@Param('id') id: string): Promise<User | null> {
+    const user = await this.usersService.findUserById(id);
+    if (!user) {
+      throw new NotFoundException(`User not found`);
+    }
+    return user;
   }
-
 
   @Put('me')
   @Auth('User')
   @ApiOperation({ summary: 'Update authenticated user' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
   async updateMe(
-      @GetUser() user: User,
-      @Body() updates: Partial<User>,
+    @GetUser() user: User,
+    @Body() updates: Partial<User>,
   ): Promise<User> {
-    return this.userService.updateUser(user, updates);
+    return this.usersService.updateUser(user, updates);
   }
-
 
   @Put(':id')
   @Auth('Admin')
@@ -51,15 +48,21 @@ export class UserController {
     @Param('id') id: string,
     @Body() updates: Partial<User>,
   ): Promise<User> {
-    const user = await this.userService.findUserById(id);
-    return this.userService.updateUser(user, updates);
+    const user = await this.usersService.findUserById(id);
+    if (!user) {
+      throw new NotFoundException(`User not found`);
+    }
+    return this.usersService.updateUser(user, updates);
   }
 
   @Delete(':id')
   @Auth('Admin')
   async deleteUser(@Param('id') id: string): Promise<void> {
-    const user = await this.userService.findUserById(id);
-    return this.userService.deleteUser(user);
+    const user = await this.usersService.findUserById(id);
+    if (!user) {
+      throw new NotFoundException(`User not found`);
+    }
+    return this.usersService.deleteUser(user);
   }
 
   @Get()
@@ -94,6 +97,6 @@ export class UserController {
     example: 1,
   })
   public findAll(@Paginate() query: PaginateQuery): Promise<Paginated<User>> {
-    return this.userService.findAll(query);
+    return this.usersService.findAll(query);
   }
 }

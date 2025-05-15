@@ -1,9 +1,16 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
-import { UserModule } from '@/module/user/user.module';
+import { UsersModule } from '@/module/users/users.module';
 import { AuthModule } from './module/auth/auth.module';
+import { OrganizationsModule } from '@/module/organizations/organizations.module';
 @Module({
-  imports: [ConfigModule, DatabaseModule, UserModule, AuthModule],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    UsersModule,
+    AuthModule,
+    OrganizationsModule,
+  ],
 })
 export class AppModule {}

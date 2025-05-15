@@ -5,7 +5,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Role } from '@/module/user/entity/user.entity';
+import { Role } from '@/module/users/entities/user.entity';
 import { Request } from 'express';
 
 interface AuthenticatedRequest extends Request {
@@ -29,7 +29,6 @@ export class RolesGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-
     if (!request.user || !request.user.role) {
       throw new ForbiddenException('User not authenticated or role missing');
     }

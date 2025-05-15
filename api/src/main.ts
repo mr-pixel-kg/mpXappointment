@@ -30,7 +30,6 @@ async function server() {
       'token',
     )
     .addServer(apiUrl)
-    .addApiKey({ type: 'apiKey' }, 'key')
     .build();
 
   app.enableCors({

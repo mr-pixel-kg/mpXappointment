@@ -4,10 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  BeforeInsert,
-  BeforeUpdate,
+  OneToMany,
+  JoinColumn,
 } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import { UserOrganization } from '@/module/organizations/entities/user-organization.entity';
 
 export enum Role {
   Admin = 'admin',
@@ -28,7 +28,7 @@ export class User {
   @Column()
   lastName: string;
 
-  @Column()
+  @Column({ select: false })
   password: string;
 
   @Column({
@@ -43,4 +43,11 @@ export class User {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @OneToMany(
+    () => UserOrganization,
+    (userOrganization) => userOrganization.user,
+  )
+  @JoinColumn()
+  organizations: UserOrganization[];
 }

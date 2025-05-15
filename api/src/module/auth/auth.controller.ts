@@ -12,7 +12,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
-import { User } from '@/module/user/entity/user.entity';
+import { User } from '@/module/users/entities/user.entity';
 
 @ApiTags('Auth')
 @Controller('auth')

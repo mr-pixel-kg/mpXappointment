@@ -1,16 +1,16 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, ILike, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User, Role } from './entity/user.entity';
+import { Role, User } from '@/module/users/entities/user.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 
 @Injectable()
-export class UserService {
+export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
@@ -41,19 +41,17 @@ export class UserService {
   }
 
   async findUserByEmail(email: string): Promise<User | null> {
-    const user = await this.userRepository.findOne({ where: { email } });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    return user;
+    return await this.userRepository.findOne({
+      where: { email },
+      select: ['id', 'email', 'password', 'firstName', 'lastName', 'role'],
+    });
   }
 
-  async findUserById(id: string): Promise<User> {
-    const user = await this.userRepository.findOne({ where: { id } });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    return user;
+  async findUserById(id: string): Promise<User | null> {
+    return await this.userRepository.findOne({
+      where: { id },
+      select: ['id', 'email', 'password', 'firstName', 'lastName', 'role'],
+    });
   }
 
   async findAll(query: PaginateQuery): Promise<Paginated<User>> {
@@ -78,7 +76,11 @@ export class UserService {
 
   async updateUser(user: User, updates: Partial<User>): Promise<User> {
     await this.userRepository.update(user.id, updates);
-    return this.findUserById(user.id);
+    const updatedUser = await this.findUserById(user.id);
+    if (!updatedUser) {
+      throw new NotFoundException('User not found');
+    }
+    return updatedUser;
   }
 
   async deleteUser(user: User): Promise<void> {

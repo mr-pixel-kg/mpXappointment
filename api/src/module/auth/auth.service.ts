@@ -5,15 +5,15 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UserService } from '@/module/user/user.service';
+import { UsersService } from '@/module/users/users.service';
 import bcrypt from 'bcrypt';
-import { User } from '@/module/user/entity/user.entity';
+import { User } from '@/module/users/entities/user.entity';
 import { DataSource } from 'typeorm';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly userService: UserService,
+    private readonly userService: UsersService,
     private readonly jwtService: JwtService,
     private readonly dataSource: DataSource,
   ) {}
