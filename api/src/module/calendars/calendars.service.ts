@@ -41,7 +41,7 @@ export class CalendarsService {
     const newCalendar = this.calendarRepository.create({
       name,
       description,
-      organization,
+      organization: { id: orgId },
       createdBy: userOrg,
     });
 
@@ -52,6 +52,24 @@ export class CalendarsService {
     return await this.calendarRepository.find({
       where: { organization: { id: orgId } },
     });
+  }
+
+  async getCalendarById(orgId: string, calendarId: string) {
+    const calendar = await this.calendarRepository.findOne({
+      where: {
+        id: calendarId,
+        organization: { id: orgId },
+      },
+      relations: ['organization', 'createdBy', 'createdBy.user'],
+    });
+
+    if (!calendar) {
+      throw new NotFoundException(
+        'Calendar not found for the given organization',
+      );
+    }
+
+    return calendar;
   }
 
   async updateCalendar(
@@ -73,17 +91,37 @@ export class CalendarsService {
     return this.calendarRepository.findOne({ where: { id: calendarId } });
   }
 
-  async deleteCalendar(orgId: string, calendarId: string) {
-    const result = await this.calendarRepository.delete({
-      id: calendarId,
-      organization: { id: orgId },
+  async deleteCalendar(orgId: string, calendarId: string, userId: string) {
+    const isAdmin = await this.organizationRepository.findOne({
+      where: {
+        id: orgId,
+        members: {
+          user: { id: userId },
+          role: 'admin',
+        },
+      },
     });
 
-    if (result.affected === 0) {
-      throw new NotFoundException(
-        'Calendar not found for the given organization',
+    if (!isAdmin) {
+      throw new ForbiddenException(
+        'User does not have permission to delete the calendar',
       );
     }
+    const calendar = await this.calendarRepository.findOne({
+      where: {
+        id: calendarId,
+        organization: { id: orgId },
+        createdBy: { user: { id: userId } },
+      },
+      relations: ['organization', 'createdBy', 'createdBy.user'],
+    });
+    if (!calendar) {
+      throw new NotFoundException(
+        'Calendar not found for the given organization or not created by the user',
+      );
+    }
+
+    await this.calendarRepository.remove(calendar);
 
     return { message: 'Calendar deleted successfully' };
   }

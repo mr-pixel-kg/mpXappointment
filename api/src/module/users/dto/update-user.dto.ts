@@ -16,7 +16,6 @@ export class UpdateUserDto {
   @IsString()
   lastName?: string;
 
-
   @ApiPropertyOptional({
     description: 'Email of the user',
     example: 'john.doe@example.com',

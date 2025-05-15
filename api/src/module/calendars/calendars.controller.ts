@@ -44,6 +44,17 @@ export class CalendarsController {
     return this.calendarService.getCalendars(orgId);
   }
 
+  @ApiOperation({ summary: 'Get calendar by Id' })
+  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
+  @ApiParam({ name: 'id', type: String, description: 'id of calendar' })
+  @Get(':id')
+  async findById(
+    @Param('orgId') orgId: string,
+    @Param('id') calendarId: string,
+  ) {
+    return this.calendarService.getCalendarById(orgId, calendarId);
+  }
+
   @ApiOperation({ summary: 'Update a calendar' })
   @ApiParam({ name: 'calendarId', type: String, description: 'Calendar ID' })
   @Patch(':calendarId')
@@ -65,8 +76,9 @@ export class CalendarsController {
   async remove(
     @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
     @Param('orgId', new ParseUUIDPipe()) orgId: string,
+    @GetUser() user: User,
   ) {
-    await this.calendarService.deleteCalendar(orgId, calendarId);
+    await this.calendarService.deleteCalendar(orgId, calendarId, user.id);
     return { message: 'Calendar deleted' };
   }
 }

@@ -218,9 +218,10 @@ export class OrganizationsService {
     }
 
     if (membership.organization.isOwner(userId)) {
-      throw new ForbiddenException('You cant leave your own organization, transfer ownership');
+      throw new ForbiddenException(
+        'You cant leave your own organization, transfer ownership',
+      );
     }
-
 
     const member = await this.userOrgRepo.findOne({
       where: { user: { id: userId }, organization: { id: orgId } },
