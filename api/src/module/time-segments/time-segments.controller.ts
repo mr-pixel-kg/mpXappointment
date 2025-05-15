@@ -20,46 +20,51 @@ export class TimeSegmentsController {
 
   @Post()
   async create(
-      @Param('orgId') orgId: string,
-      @Param('calendarId') calendarId: string,
-      @Body() createDto: CreateTimeSegmentDto,
+    @Param('orgId') orgId: string,
+    @Param('calendarId') calendarId: string,
+    @Body() createDto: CreateTimeSegmentDto,
   ): Promise<TimeSegment> {
     return this.timeSegmentsService.create(orgId, calendarId, createDto);
   }
 
   @Get()
   async findAll(
-      @Param('orgId') orgId: string,
-      @Param('calendarId') calendarId: string,
+    @Param('orgId') orgId: string,
+    @Param('calendarId') calendarId: string,
   ): Promise<TimeSegment[]> {
     return this.timeSegmentsService.findAll(orgId, calendarId);
   }
 
   @Get(':timeSegmentId')
   async findOne(
-      @Param('orgId') orgId: string,
-      @Param('calendarId') calendarId: string,
-      @Param('timeSegmentId') timeSegmentId: string,
+    @Param('orgId') orgId: string,
+    @Param('calendarId') calendarId: string,
+    @Param('timeSegmentId') timeSegmentId: string,
   ): Promise<TimeSegment> {
     return this.timeSegmentsService.findOne(orgId, calendarId, timeSegmentId);
   }
 
   @Put(':timeSegmentId')
   async update(
-      @Param('orgId') orgId: string,
-      @Param('calendarId') calendarId: string,
-      @Param('timeSegmentId') timeSegmentId: string,
-      @Body() updateDto: UpdateTimeSegmentDto,
+    @Param('orgId') orgId: string,
+    @Param('calendarId') calendarId: string,
+    @Param('timeSegmentId') timeSegmentId: string,
+    @Body() updateDto: UpdateTimeSegmentDto,
   ): Promise<TimeSegment> {
-    return this.timeSegmentsService.update(orgId, calendarId, timeSegmentId, updateDto);
+    return this.timeSegmentsService.update(
+      orgId,
+      calendarId,
+      timeSegmentId,
+      updateDto,
+    );
   }
 
   @Delete(':timeSegmentId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(
-      @Param('orgId') orgId: string,
-      @Param('calendarId') calendarId: string,
-      @Param('timeSegmentId') timeSegmentId: string,
+    @Param('orgId') orgId: string,
+    @Param('calendarId') calendarId: string,
+    @Param('timeSegmentId') timeSegmentId: string,
   ): Promise<void> {
     return this.timeSegmentsService.remove(orgId, calendarId, timeSegmentId);
   }

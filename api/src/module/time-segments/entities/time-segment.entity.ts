@@ -7,12 +7,8 @@ import {
   UpdateDateColumn,
   Unique,
   Index,
-  BeforeInsert,
-  BeforeUpdate,
 } from 'typeorm';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
-import { rrulestr } from 'rrule';
-import { BadRequestException } from '@nestjs/common';
 
 @Entity('time_segments')
 @Unique(['calendar', 'startDateTime', 'endDateTime', 'recurrence'])
