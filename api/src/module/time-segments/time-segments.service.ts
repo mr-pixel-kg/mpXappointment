@@ -4,12 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, LessThan, MoreThan, Not, Repository } from 'typeorm';
+import { Repository, Not, IsNull, LessThan, MoreThan } from 'typeorm';
+import { rrulestr, RRule } from 'rrule';
 import { TimeSegment } from './entities/time-segment.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
 import { CreateTimeSegmentDto } from './dto/create-time-segment.dto';
 import { UpdateTimeSegmentDto } from './dto/update-time-segment.dto';
-import { rrulestr } from 'rrule';
 
 @Injectable()
 export class TimeSegmentsService {
@@ -18,14 +18,18 @@ export class TimeSegmentsService {
     private readonly timeSegmentRepository: Repository<TimeSegment>,
 
     @InjectRepository(Calendar)
-    private readonly calendarRepo: Repository<Calendar>,
+    private readonly calendarRepository: Repository<Calendar>,
   ) {}
 
+  /**
+   * validates existence calendar by org and calendar ids
+   * @throws NotFoundException if calendar not found
+   */
   private async findCalendar(
     orgId: string,
     calendarId: string,
   ): Promise<Calendar> {
-    const calendar = await this.calendarRepo.findOne({
+    const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId, organization: { id: orgId } },
       relations: ['organization'],
     });
@@ -35,6 +39,7 @@ export class TimeSegmentsService {
     return calendar;
   }
 
+
   async create(
     orgId: string,
     calendarId: string,
@@ -42,9 +47,10 @@ export class TimeSegmentsService {
   ): Promise<TimeSegment> {
     const calendar = await this.findCalendar(orgId, calendarId);
     const timeSegment = this.timeSegmentRepository.create({ ...dto, calendar });
-    await this.validateAndCheckOverlap(timeSegment);
+    await this.validateTimeSegment(timeSegment);
     return this.timeSegmentRepository.save(timeSegment);
   }
+
 
   async findAll(orgId: string, calendarId: string): Promise<TimeSegment[]> {
     await this.findCalendar(orgId, calendarId);
@@ -54,20 +60,22 @@ export class TimeSegmentsService {
     });
   }
 
+  /**
+   * Retrieves a single time segment by id
+   * @throws NotFoundException if not found
+   */
   async findOne(
     orgId: string,
     calendarId: string,
     id: string,
   ): Promise<TimeSegment> {
     await this.findCalendar(orgId, calendarId);
-
     const segment = await this.timeSegmentRepository.findOne({
       where: { id, calendar: { id: calendarId } },
-      relations: ['calendar'],
     });
-
-    if (!segment)
+    if (!segment) {
       throw new NotFoundException('Time segment not found for this calendar');
+    }
     return segment;
   }
 
@@ -79,7 +87,7 @@ export class TimeSegmentsService {
   ): Promise<TimeSegment> {
     const segment = await this.findOne(orgId, calendarId, id);
     Object.assign(segment, dto);
-    await this.validateAndCheckOverlap(segment);
+    await this.validateTimeSegment(segment);
     return this.timeSegmentRepository.save(segment);
   }
 
@@ -88,26 +96,22 @@ export class TimeSegmentsService {
     await this.timeSegmentRepository.remove(segment);
   }
 
-  async validateAndCheckOverlap(timeSegment: TimeSegment): Promise<void> {
-    this.validateDates(timeSegment);
-
-    if (timeSegment.recurrence) {
-      this.validateRecurrence(timeSegment.recurrence);
-      await this.checkOverlapForRecurrence(timeSegment);
-    } else {
-      await this.checkOverlapForOneTime(timeSegment);
-    }
+  private async validateTimeSegment(timeSegment: TimeSegment): Promise<void> {
+    this.validateDates(timeSegment.startDateTime, timeSegment.endDateTime);
+    const recurrence = this.validateRecurrence(timeSegment.recurrence);
+    await this.checkOverlap(timeSegment, recurrence);
   }
 
-  private validateDates(timeSegment: TimeSegment): void {
-    if (timeSegment.startDateTime >= timeSegment.endDateTime) {
+  private validateDates(startDateTime: Date, endDateTime: Date): void {
+    if (startDateTime >= endDateTime) {
       throw new BadRequestException('Start time must be before end time');
     }
   }
 
-  private validateRecurrence(recurrence: string): void {
+  private validateRecurrence(recurrence: string | null): RRule | null {
+    if (!recurrence) return null;
     try {
-      rrulestr(recurrence);
+      return rrulestr(recurrence);
     } catch (error) {
       throw new BadRequestException(
         `Invalid recurrence format: ${error.message}`,
@@ -115,43 +119,33 @@ export class TimeSegmentsService {
     }
   }
 
-  private async checkOverlapForRecurrence(
+
+  private async checkOverlap(
     timeSegment: TimeSegment,
+    recurrence: RRule | null,
   ): Promise<void> {
-    const count = await this.timeSegmentRepository.count({
-      where: {
-        calendar: { id: timeSegment.calendar.id },
-        recurrence: Not(IsNull()),
-        startDateTime: LessThan(timeSegment.endDateTime),
-        endDateTime: MoreThan(timeSegment.startDateTime),
-        ...(timeSegment.id ? { id: Not(timeSegment.id) } : {}),
-      },
+    const whereCondition = {
+      calendar: { id: timeSegment.calendar.id },
+      startDateTime: LessThan(timeSegment.endDateTime),
+      endDateTime: MoreThan(timeSegment.startDateTime),
+      recurrence: recurrence ? Not(IsNull()) : IsNull(),
+      ...(timeSegment.id ? { id: Not(timeSegment.id) } : {}),
+    };
+
+    const overlapCount = await this.timeSegmentRepository.count({
+      where: whereCondition,
     });
 
-    if (count > 0) {
-      throw new BadRequestException(
-        'Recurring time segment overlaps with an existing recurring segment',
-      );
+    if (overlapCount > 0) {
+      this.throwOverlapError(!!recurrence);
     }
   }
 
-  private async checkOverlapForOneTime(
-    timeSegment: TimeSegment,
-  ): Promise<void> {
-    const count = await this.timeSegmentRepository.count({
-      where: {
-        calendar: { id: timeSegment.calendar.id },
-        recurrence: IsNull(),
-        startDateTime: LessThan(timeSegment.endDateTime),
-        endDateTime: MoreThan(timeSegment.startDateTime),
-        ...(timeSegment.id ? { id: Not(timeSegment.id) } : {}),
-      },
-    });
 
-    if (count > 0) {
-      throw new BadRequestException(
-        'One-time time segment overlaps with an existing one-time segment',
-      );
-    }
+  private throwOverlapError(isRecurring: boolean): never {
+    const type = isRecurring ? 'recurring' : 'one-time';
+    throw new BadRequestException(
+      `Time segment overlaps with an existing ${type} segment.`,
+    );
   }
 }
