@@ -8,7 +8,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Organization } from '@/module/organizations/entities/organization.entity';
-import { UserOrganization } from '@/module/organizations/entities/user-organization.entity';
+import { UserOrganization } from '@/module/members/entities/user-organization.entity';
 import { TimeSegment } from '@/module/time-segments/entities/time-segment.entity';
 import { Appointment } from '@/module/calendars/entities/appointment.entity';
 

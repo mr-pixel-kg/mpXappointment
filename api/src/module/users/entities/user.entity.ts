@@ -7,7 +7,7 @@ import {
   OneToMany,
   JoinColumn,
 } from 'typeorm';
-import { UserOrganization } from '@/module/organizations/entities/user-organization.entity';
+import { UserOrganization } from '@/module/members/entities/user-organization.entity';
 
 export enum Role {
   Admin = 'admin',

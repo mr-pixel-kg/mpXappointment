@@ -6,7 +6,7 @@ import {
   UpdateDateColumn,
   CreateDateColumn,
 } from 'typeorm';
-import { UserOrganization } from './user-organization.entity';
+import { UserOrganization } from '@/module/members/entities/user-organization.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
 
 @Entity('organizations')

@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from '@/module/users/entities/user.entity';
-import { Organization } from './organization.entity';
+import { Organization } from '@/module/organizations/entities/organization.entity';
 
 @Entity('users_organizations')
 export class UserOrganization {

@@ -6,14 +6,14 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { OrganizationsService } from '@/module/organizations/organizations.service';
 import { User } from '@/module/users/entities/user.entity';
+import { MembersService } from '@/module/members/members.service';
 
 @Injectable()
 export class OrganizationMembershipGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly organizationsService: OrganizationsService,
+    private readonly membersService: MembersService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -28,7 +28,7 @@ export class OrganizationMembershipGuard implements CanActivate {
         throw new ForbiddenException('User not authenticated');
       }
 
-      const membership = await this.organizationsService.getMembershipByUserId(
+      const membership = await this.membersService.getMembershipByUserId(
         orgId,
         user.id,
       );
