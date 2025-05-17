@@ -39,6 +39,10 @@ export class TimeSegmentsService {
     return calendar;
   }
 
+  async findById(id: string): Promise<TimeSegment | null> {
+    return this.timeSegmentRepository.findOne({ where: { id } });
+  }
+
 
   async create(
     orgId: string,
