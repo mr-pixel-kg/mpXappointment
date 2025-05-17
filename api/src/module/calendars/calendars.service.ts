@@ -52,7 +52,6 @@ export class CalendarsService {
     return this.calendarRepository.findOne({ where: { id } });
   }
 
-
   async getCalendarById(orgId: string, calendarId: string) {
     const calendar = await this.calendarRepository.findOne({
       where: {

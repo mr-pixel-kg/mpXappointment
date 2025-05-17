@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { MembersService } from './members.service';
 import { UpdateMemberRoleDto } from '../organizations/dto/update-member-role.dto';
-import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
+import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 import { User } from '../users/entities/user.entity';
 
 @Controller('organizations/:orgId/members')

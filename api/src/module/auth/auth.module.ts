@@ -7,16 +7,13 @@ import { AuthService } from './auth.service';
 import { ConfigService } from '@nestjs/config';
 import { UsersModule } from '@/module/users/users.module';
 import { PassportModule } from '@nestjs/passport';
-import { JwtStrategy } from '@/module/auth/strategy/jwt.strategy';
+import { JwtStrategy } from '@/module/auth/strategies/jwt.strategy';
 import { OrganizationsModule } from '@/module/organizations/organizations.module';
-import { OrganizationMembershipGuard } from '@/module/auth/guard/organization-membership.guard';
-import { MembersModule } from '@/module/members/members.module';
 
 @Module({
   imports: [
     UsersModule,
     OrganizationsModule,
-    MembersModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -27,7 +24,7 @@ import { MembersModule } from '@/module/members/members.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, OrganizationMembershipGuard],
+  providers: [AuthService, JwtStrategy],
   exports: [AuthService],
 })
 export class AuthModule {}

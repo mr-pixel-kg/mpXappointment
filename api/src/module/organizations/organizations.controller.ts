@@ -12,7 +12,7 @@ import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { User } from '../users/entities/user.entity';
-import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
+import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import { Organization } from './entities/organization.entity';

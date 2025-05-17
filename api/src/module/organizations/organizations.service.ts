@@ -1,12 +1,16 @@
-import {ForbiddenException, Injectable, NotFoundException,} from '@nestjs/common';
-import {InjectRepository} from '@nestjs/typeorm';
-import {Repository} from 'typeorm';
-import {CreateOrganizationDto} from './dto/create-organization.dto';
-import {UpdateOrganizationDto} from './dto/update-organization.dto';
-import {Organization} from './entities/organization.entity';
-import {User} from '../users/entities/user.entity';
-import {UserOrganization} from '@/module/members/entities/user-organization.entity';
-import {paginate, Paginated, PaginateQuery} from 'nestjs-paginate';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import { Organization } from './entities/organization.entity';
+import { User } from '../users/entities/user.entity';
+import { UserOrganization } from '@/module/members/entities/user-organization.entity';
+import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 
 @Injectable()
 export class OrganizationsService {
@@ -73,14 +77,16 @@ export class OrganizationsService {
 
   async findById(id: string): Promise<Organization | null> {
     return await this.orgRepo.findOne({
-      where: {id}
+      where: { id },
     });
   }
 
-
-  async checkUserMembership(organizationId: string, userId: string): Promise<boolean> {
+  async checkUserMembership(
+    organizationId: string,
+    userId: string,
+  ): Promise<boolean> {
     const member = await this.userOrgRepo.findOne({
-      where: { organization: {id: organizationId}, user: {id: userId} }
+      where: { organization: { id: organizationId }, user: { id: userId } },
     });
     return !!member;
   }

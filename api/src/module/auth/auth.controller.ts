@@ -11,7 +11,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
+import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 import { User } from '@/module/users/entities/user.entity';
 
 @ApiTags('Auth')

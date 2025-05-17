@@ -4,13 +4,9 @@ import { OrganizationsService } from './organizations.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { UserOrganization } from '@/module/members/entities/user-organization.entity';
-import { MembersModule } from '@/module/members/members.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Organization, UserOrganization]),
-    MembersModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Organization, UserOrganization])],
   controllers: [OrganizationsController],
   providers: [OrganizationsService],
   exports: [OrganizationsService],

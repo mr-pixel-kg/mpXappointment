@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from '@/module/users/entities/user.entity';
-import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
+import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateUserDto } from '@/module/users/dto/update-user.dto';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
