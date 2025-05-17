@@ -15,7 +15,6 @@ import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { User } from '@/module/users/entities/user.entity';
 import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 
-@Auth('User')
 @ApiTags('Calendars')
 @Controller('organizations/:orgId/calendars')
 export class CalendarsController {

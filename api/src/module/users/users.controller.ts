@@ -19,7 +19,6 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get(':id')
-  @Auth('Admin')
   async getUserById(@Param('id') id: string): Promise<User | null> {
     const user = await this.usersService.findUserById(id);
     if (!user) {
@@ -29,7 +28,6 @@ export class UsersController {
   }
 
   @Put('me')
-  @Auth('User')
   @ApiOperation({ summary: 'Update authenticated user' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
   async updateMe(
@@ -40,7 +38,6 @@ export class UsersController {
   }
 
   @Put(':id')
-  @Auth('Admin')
   @ApiOperation({ summary: 'Update user details' })
   @ApiParam({ name: 'id', description: 'The ID of the user to update' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
@@ -56,7 +53,6 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Auth('Admin')
   async deleteUser(@Param('id') id: string): Promise<void> {
     const user = await this.usersService.findUserById(id);
     if (!user) {
@@ -66,7 +62,6 @@ export class UsersController {
   }
 
   @Get()
-  @Auth('Admin')
   @ApiOperation({
     summary: 'Get all users with advanced search, sorting, and pagination',
   })

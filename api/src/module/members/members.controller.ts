@@ -17,7 +17,6 @@ export class MembersController {
   constructor(private readonly membersService: MembersService) {}
 
   @Post('accept')
-  @Auth('User')
   async acceptInvitation(
     @Param('orgId', new ParseUUIDPipe()) orgId: string,
     @GetUser() user: User,
@@ -26,7 +25,6 @@ export class MembersController {
   }
 
   @Post(':userId')
-  @Auth('User')
   async inviteMember(
     @Param('orgId', new ParseUUIDPipe()) orgId: string,
     @Param('userId', new ParseUUIDPipe()) userId: string,
@@ -46,7 +44,6 @@ export class MembersController {
   }
 
   @Patch(':userId')
-  @Auth('User')
   async updateMemberRole(
     @Param('orgId', new ParseUUIDPipe()) orgId: string,
     @Param('userId', new ParseUUIDPipe()) userId: string,
@@ -62,7 +59,6 @@ export class MembersController {
   }
 
   @Delete(':userId')
-  @Auth('User')
   async removeMember(
     @Param('orgId', new ParseUUIDPipe()) orgId: string,
     @Param('userId', new ParseUUIDPipe()) userId: string,

@@ -23,7 +23,6 @@ export class OrganizationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}
 
   @Post()
-  @Auth('User')
   @ApiOperation({ summary: 'Create a new organization' })
   async createOrganization(
     @Body() dto: CreateOrganizationDto,
@@ -33,14 +32,12 @@ export class OrganizationsController {
   }
 
   @Get()
-  @Auth('User')
   @ApiOperation({ summary: "Get user's organizations" })
   async getUserOrganizations(@GetUser() user: User) {
     return this.organizationsService.getUserOrganizations(user.id);
   }
 
   @Get('all')
-  @Auth('Admin')
   @ApiOperation({ summary: 'Get all organizations' })
   @ApiQuery({
     name: 'search',
@@ -75,7 +72,6 @@ export class OrganizationsController {
   }
 
   @Get(':orgId')
-  @Auth('User')
   @ApiOperation({ summary: 'Get organization details by ID' })
   async getOrganizationById(
     @Param('orgId', new ParseUUIDPipe()) orgId: string,
@@ -85,7 +81,6 @@ export class OrganizationsController {
   }
 
   @Patch(':orgId')
-  @Auth('User')
   @ApiOperation({ summary: 'Update organization details' })
   async updateOrganization(
     @Param('orgId', new ParseUUIDPipe()) orgId: string,
@@ -96,7 +91,6 @@ export class OrganizationsController {
   }
 
   @Delete(':orgId')
-  @Auth('User')
   @ApiOperation({ summary: 'Delete an organization' })
   async deleteOrganization(
     @Param('orgId', new ParseUUIDPipe()) orgId: string,

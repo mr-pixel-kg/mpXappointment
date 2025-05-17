@@ -73,7 +73,6 @@ export class AuthController {
       "Returns the authenticated user's profile information based on the provided JWT token.",
   })
   @HttpCode(HttpStatus.OK)
-  @Auth()
   me(@GetUser() user: User) {
     if (!user) {
       throw new UnauthorizedException('User not authorized');
