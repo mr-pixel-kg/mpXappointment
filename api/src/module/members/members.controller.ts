@@ -19,12 +19,9 @@ export class MembersController {
   constructor(private readonly membersService: MembersService) {}
 
   @Post('accept')
-  @Auth(
-      [Role.User],
-      [{ param: 'orgId', type: 'organization' }],
-  )
+  @Auth([Role.User], [{ param: 'orgId', type: 'organization' }])
   async acceptInvitation(
-      @Resource('organization') organization: Organization,
+    @Resource('organization') organization: Organization,
     @GetUser() user: User,
   ) {
     return this.membersService.acceptInvitation(organization, user);
@@ -55,17 +52,17 @@ export class MembersController {
 
   @Patch(':userId')
   @Auth(
-      [Role.User],
-      [{ param: 'orgId', type: 'organization', ownershipRequired: true }],
+    [Role.User],
+    [{ param: 'orgId', type: 'organization', ownershipRequired: true }],
   )
   async updateMemberRole(
-      @Resource('organization') organization: Organization,
+    @Resource('organization') organization: Organization,
     @Param('userId', new ParseUUIDPipe()) userId: string,
     @Body() dto: UpdateMemberRoleDto,
     @GetUser() user: User,
   ) {
     return this.membersService.updateMemberRole(
-        organization,
+      organization,
       userId,
       dto.role,
       user.id,
@@ -74,16 +71,16 @@ export class MembersController {
 
   @Delete(':userId')
   @Auth(
-      [Role.User],
-      [{ param: 'orgId', type: 'organization', ownershipRequired: true }],
+    [Role.User],
+    [{ param: 'orgId', type: 'organization', ownershipRequired: true }],
   )
   async removeMember(
-      @Resource('organization') organization: Organization,
+    @Resource('organization') organization: Organization,
     @Param('userId', new ParseUUIDPipe()) userId: string,
     @GetUser() user: User,
   ) {
     return this.membersService.removeMemberFromOrganization(
-        organization,
+      organization,
       userId,
       user.id,
     );

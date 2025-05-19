@@ -8,7 +8,7 @@ import { Repository } from 'typeorm';
 import { Calendar } from './entities/calendar.entity';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { UpdateCalendarDto } from '@/module/calendars/dto/update-calendar.dto';
-import {User} from "@/module/users/entities/user.entity";
+import { User } from '@/module/users/entities/user.entity';
 
 @Injectable()
 export class CalendarsService {
@@ -30,10 +30,11 @@ export class CalendarsService {
       throw new ForbiddenException('Calendar limit reached');
 
     const userOrg = organization.members.find(
-        (member) => member.user.id === user.id,
+      (member) => member.user.id === user.id,
     );
 
-    if (!userOrg) throw new ForbiddenException('User is not a member of organization');
+    if (!userOrg)
+      throw new ForbiddenException('User is not a member of organization');
 
     const newCalendar = this.calendarRepository.create({
       name,
@@ -47,7 +48,6 @@ export class CalendarsService {
       where: { id: savedCalendar.id },
     });
   }
-
 
   async getCalendars(orgId: string) {
     return await this.calendarRepository.find({

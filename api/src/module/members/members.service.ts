@@ -26,9 +26,9 @@ export class MembersService {
     });
   }
   async createInvitation(
-      organization: Organization,
-      inviteeUserId: string,
-      inviterUser: User,
+    organization: Organization,
+    inviteeUserId: string,
+    inviterUser: User,
   ): Promise<UserOrganization> {
     const membership = await this.userOrganizationRepository.findOne({
       where: {
@@ -69,7 +69,7 @@ export class MembersService {
   }
 
   async acceptInvitation(
-      organization: Organization,
+    organization: Organization,
     user: User,
   ): Promise<UserOrganization> {
     const invitation = await this.userOrganizationRepository.findOne({
@@ -91,7 +91,7 @@ export class MembersService {
   }
 
   async updateMemberRole(
-      organization: Organization,
+    organization: Organization,
     userId: string,
     role: 'member' | 'admin',
     adminId: string,
@@ -121,7 +121,7 @@ export class MembersService {
   }
 
   async removeMemberFromOrganization(
-      organization: Organization,
+    organization: Organization,
     userId: string,
     adminId: string,
   ): Promise<void> {

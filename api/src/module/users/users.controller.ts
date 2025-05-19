@@ -5,7 +5,7 @@ import {
   Get,
   NotFoundException,
   Param,
-  Put,
+  Patch,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { Role, User } from '@/module/users/entities/user.entity';
@@ -19,6 +19,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get(':id')
+  @Auth([Role.Admin])
   async getUserById(@Param('id') id: string): Promise<User | null> {
     const user = await this.usersService.findUserById(id);
     if (!user) {
@@ -27,7 +28,7 @@ export class UsersController {
     return user;
   }
 
-  @Put('me')
+  @Patch('me')
   @Auth([Role.User])
   @ApiOperation({ summary: 'Update authenticated user' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
@@ -38,7 +39,8 @@ export class UsersController {
     return this.usersService.updateUser(user, updates);
   }
 
-  @Put(':id')
+  @Patch(':id')
+  @Auth([Role.Admin])
   @ApiOperation({ summary: 'Update user details' })
   @ApiParam({ name: 'id', description: 'The ID of the user to update' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
@@ -54,6 +56,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @Auth([Role.Admin])
   async deleteUser(@Param('id') id: string): Promise<void> {
     const user = await this.usersService.findUserById(id);
     if (!user) {
@@ -63,6 +66,7 @@ export class UsersController {
   }
 
   @Get()
+  @Auth([Role.Admin])
   @ApiOperation({
     summary: 'Get all users with advanced search, sorting, and pagination',
   })

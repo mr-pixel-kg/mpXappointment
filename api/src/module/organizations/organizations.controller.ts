@@ -72,10 +72,7 @@ export class OrganizationsController {
     [{ param: 'orgId', type: 'organization', membershipRequired: true }],
   )
   @ApiOperation({ summary: 'Get organization details by ID' })
-  getOrganization(
-    @Resource('organization') organization: Organization,
-    @GetUser() user: User,
-  ) {
+  getOrganization(@Resource('organization') organization: Organization) {
     return this.organizationsService.getOrganization(organization);
   }
 
