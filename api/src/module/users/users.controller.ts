@@ -1,15 +1,15 @@
 import {
-  Controller,
-  Get,
-  Put,
-  Delete,
   Body,
-  Param,
+  Controller,
+  Delete,
+  Get,
   NotFoundException,
+  Param,
+  Patch,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { User } from '@/module/users/entities/user.entity';
-import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
+import { Role, User } from '@/module/users/entities/user.entity';
+import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateUserDto } from '@/module/users/dto/update-user.dto';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
@@ -19,7 +19,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get(':id')
-  @Auth('Admin')
+  @Auth([Role.Admin])
   async getUserById(@Param('id') id: string): Promise<User | null> {
     const user = await this.usersService.findUserById(id);
     if (!user) {
@@ -28,19 +28,19 @@ export class UsersController {
     return user;
   }
 
-  @Put('me')
-  @Auth('User')
+  @Patch('me')
+  @Auth([Role.User])
   @ApiOperation({ summary: 'Update authenticated user' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
   async updateMe(
     @GetUser() user: User,
-    @Body() updates: Partial<User>,
+    @Body() updates: UpdateUserDto,
   ): Promise<User> {
     return this.usersService.updateUser(user, updates);
   }
 
-  @Put(':id')
-  @Auth('Admin')
+  @Patch(':id')
+  @Auth([Role.Admin])
   @ApiOperation({ summary: 'Update user details' })
   @ApiParam({ name: 'id', description: 'The ID of the user to update' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
@@ -56,7 +56,7 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Auth('Admin')
+  @Auth([Role.Admin])
   async deleteUser(@Param('id') id: string): Promise<void> {
     const user = await this.usersService.findUserById(id);
     if (!user) {
@@ -66,7 +66,7 @@ export class UsersController {
   }
 
   @Get()
-  @Auth('Admin')
+  @Auth([Role.Admin])
   @ApiOperation({
     summary: 'Get all users with advanced search, sorting, and pagination',
   })

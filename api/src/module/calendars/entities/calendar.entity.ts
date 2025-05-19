@@ -30,6 +30,7 @@ export class Calendar {
 
   @ManyToOne(() => UserOrganization, (userOrg) => userOrg.user, {
     nullable: false,
+    onDelete: 'SET NULL',
   })
   createdBy: UserOrganization;
 

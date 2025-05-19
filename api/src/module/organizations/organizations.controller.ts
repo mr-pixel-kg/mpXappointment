@@ -1,21 +1,13 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Patch,
-  Delete,
-  Body,
-  Param,
-  ParseUUIDPipe,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
-import { User } from '../users/entities/user.entity';
-import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { Role, User } from '../users/entities/user.entity';
+import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import { Organization } from './entities/organization.entity';
+import { Resource } from '@/module/auth/decorators/resource.decorator';
 
 @ApiTags('Organizations')
 @Controller('organizations')
@@ -23,24 +15,24 @@ export class OrganizationsController {
   constructor(private readonly organizationsService: OrganizationsService) {}
 
   @Post()
-  @Auth('User')
+  @Auth([Role.User])
   @ApiOperation({ summary: 'Create a new organization' })
   async createOrganization(
     @Body() dto: CreateOrganizationDto,
     @GetUser() user: User,
   ) {
-    return this.organizationsService.createOrganization(dto, user.id);
+    return this.organizationsService.createOrganization(dto, user);
   }
 
   @Get()
-  @Auth('User')
+  @Auth([Role.User])
   @ApiOperation({ summary: "Get user's organizations" })
   async getUserOrganizations(@GetUser() user: User) {
-    return this.organizationsService.getUserOrganizations(user.id);
+    return this.organizationsService.getUserOrganizations(user);
   }
 
   @Get('all')
-  @Auth('Admin')
+  @Auth([Role.Admin])
   @ApiOperation({ summary: 'Get all organizations' })
   @ApiQuery({
     name: 'search',
@@ -75,33 +67,37 @@ export class OrganizationsController {
   }
 
   @Get(':orgId')
-  @Auth('User')
+  @Auth(
+    [Role.User],
+    [{ param: 'orgId', type: 'organization', membershipRequired: true }],
+  )
   @ApiOperation({ summary: 'Get organization details by ID' })
-  async getOrganizationById(
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
-    @GetUser() user: User,
-  ) {
-    return this.organizationsService.getOrganizationById(orgId, user.id);
+  getOrganization(@Resource('organization') organization: Organization) {
+    return this.organizationsService.getOrganization(organization);
   }
 
   @Patch(':orgId')
-  @Auth('User')
+  @Auth(
+    [Role.User],
+    [{ param: 'orgId', type: 'organization', ownershipRequired: true }],
+  )
   @ApiOperation({ summary: 'Update organization details' })
   async updateOrganization(
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
+    @Resource('organization') organization: Organization,
     @Body() dto: UpdateOrganizationDto,
-    @GetUser() user: User,
   ) {
-    return this.organizationsService.updateOrganization(orgId, dto, user.id);
+    return this.organizationsService.updateOrganization(organization, dto);
   }
 
   @Delete(':orgId')
-  @Auth('User')
+  @Auth(
+    [Role.User],
+    [{ param: 'orgId', type: 'organization', ownershipRequired: true }],
+  )
   @ApiOperation({ summary: 'Delete an organization' })
   async deleteOrganization(
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
-    @GetUser() user: User,
+    @Resource('organization') organization: Organization,
   ) {
-    return this.organizationsService.deleteOrganization(orgId, user.id);
+    return this.organizationsService.deleteOrganization(organization);
   }
 }

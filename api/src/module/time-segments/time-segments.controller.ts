@@ -13,59 +13,116 @@ import { TimeSegmentsService } from './time-segments.service';
 import { CreateTimeSegmentDto } from './dto/create-time-segment.dto';
 import { UpdateTimeSegmentDto } from './dto/update-time-segment.dto';
 import { TimeSegment } from './entities/time-segment.entity';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Auth } from '@/module/auth/decorators/auth.decorator';
+import { Resource } from '@/module/auth/decorators/resource.decorator';
+import { Role } from '@/module/users/entities/user.entity';
 
+@ApiTags('Time Segments')
 @Controller('organizations/:orgId/calendars/:calendarId/time-segments')
 export class TimeSegmentsController {
   constructor(private readonly timeSegmentsService: TimeSegmentsService) {}
 
+  @ApiOperation({ summary: 'Create a time segment' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Post()
   async create(
-    @Param('orgId') orgId: string,
-    @Param('calendarId') calendarId: string,
+    @Resource('organization') organization: any,
+    @Resource('calendar') calendar: any,
     @Body() createDto: CreateTimeSegmentDto,
   ): Promise<TimeSegment> {
-    return this.timeSegmentsService.create(orgId, calendarId, createDto);
+    return this.timeSegmentsService.create(
+      organization.id,
+      calendar.id,
+      createDto,
+    );
   }
 
+  @ApiOperation({ summary: 'Get all time segments' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Get()
   async findAll(
-    @Param('orgId') orgId: string,
-    @Param('calendarId') calendarId: string,
+    @Resource('organization') organization: any,
+    @Resource('calendar') calendar: any,
   ): Promise<TimeSegment[]> {
-    return this.timeSegmentsService.findAll(orgId, calendarId);
+    return this.timeSegmentsService.findAll(organization.id, calendar.id);
   }
 
+  @ApiOperation({ summary: 'Get a time segment by ID' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Get(':timeSegmentId')
   async findOne(
-    @Param('orgId') orgId: string,
-    @Param('calendarId') calendarId: string,
+    @Resource('organization') organization: any,
+    @Resource('calendar') calendar: any,
     @Param('timeSegmentId') timeSegmentId: string,
   ): Promise<TimeSegment> {
-    return this.timeSegmentsService.findOne(orgId, calendarId, timeSegmentId);
+    return this.timeSegmentsService.findOne(
+      organization.id,
+      calendar.id,
+      timeSegmentId,
+    );
   }
 
+  @ApiOperation({ summary: 'Update a time segment' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Put(':timeSegmentId')
   async update(
-    @Param('orgId') orgId: string,
-    @Param('calendarId') calendarId: string,
+    @Resource('organization') organization: any,
+    @Resource('calendar') calendar: any,
     @Param('timeSegmentId') timeSegmentId: string,
     @Body() updateDto: UpdateTimeSegmentDto,
   ): Promise<TimeSegment> {
     return this.timeSegmentsService.update(
-      orgId,
-      calendarId,
+      organization.id,
+      calendar.id,
       timeSegmentId,
       updateDto,
     );
   }
 
+  @ApiOperation({ summary: 'Delete a time segment' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Delete(':timeSegmentId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(
-    @Param('orgId') orgId: string,
-    @Param('calendarId') calendarId: string,
+    @Resource('organization') organization: any,
+    @Resource('calendar') calendar: any,
     @Param('timeSegmentId') timeSegmentId: string,
   ): Promise<void> {
-    return this.timeSegmentsService.remove(orgId, calendarId, timeSegmentId);
+    return this.timeSegmentsService.remove(
+      organization.id,
+      calendar.id,
+      timeSegmentId,
+    );
   }
 }

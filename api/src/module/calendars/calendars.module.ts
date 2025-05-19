@@ -5,14 +5,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
 import { Appointment } from '@/module/calendars/entities/appointment.entity';
-import { MembersModule } from '@/module/members/members.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Organization, Calendar, Appointment]),
-    MembersModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Organization, Calendar, Appointment])],
   controllers: [CalendarsController],
   providers: [CalendarsService],
+  exports: [CalendarsService],
 })
 export class CalendarsModule {}

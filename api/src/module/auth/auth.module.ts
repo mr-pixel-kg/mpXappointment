@@ -1,22 +1,22 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { ConfigService } from '@nestjs/config';
 
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { JwtStrategy } from './strategies/jwt.strategy';
+import { ResourcesGuard } from './guards/resources.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
-import { ConfigService } from '@nestjs/config';
 import { UsersModule } from '@/module/users/users.module';
-import { PassportModule } from '@nestjs/passport';
-import { JwtStrategy } from '@/module/auth/strategy/jwt.strategy';
 import { OrganizationsModule } from '@/module/organizations/organizations.module';
-import { OrganizationMembershipGuard } from '@/module/auth/guard/organization-membership.guard';
-import { MembersModule } from '@/module/members/members.module';
-
+import { CalendarsModule } from '@/module/calendars/calendars.module';
+import { TimeSegmentsModule } from '@/module/time-segments/time-segments.module';
+@Global()
 @Module({
   imports: [
-    UsersModule,
-    OrganizationsModule,
-    MembersModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -25,9 +25,28 @@ import { MembersModule } from '@/module/members/members.module';
         signOptions: { expiresIn: configService.get<string>('jwt.expiresIn') },
       }),
     }),
+    forwardRef(() => UsersModule),
+    forwardRef(() => OrganizationsModule),
+    forwardRef(() => CalendarsModule),
+    forwardRef(() => TimeSegmentsModule),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, OrganizationMembershipGuard],
-  exports: [AuthService],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    JwtAuthGuard,
+    RolesGuard,
+    ResourcesGuard,
+  ],
+  exports: [
+    AuthService,
+    JwtAuthGuard,
+    RolesGuard,
+    ResourcesGuard,
+    UsersModule,
+    OrganizationsModule,
+    CalendarsModule,
+    TimeSegmentsModule,
+  ],
 })
 export class AuthModule {}

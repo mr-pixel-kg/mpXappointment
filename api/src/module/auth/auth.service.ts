@@ -3,17 +3,19 @@ import {
   ConflictException,
   UnauthorizedException,
   InternalServerErrorException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '@/module/users/users.service';
-import bcrypt from 'bcrypt';
 import { User } from '@/module/users/entities/user.entity';
 import { DataSource } from 'typeorm';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly userService: UsersService,
+    @Inject(forwardRef(() => UsersService))
+    private userService: UsersService,
     private readonly jwtService: JwtService,
     private readonly dataSource: DataSource,
   ) {}
@@ -31,12 +33,18 @@ export class AuthService {
     lastName: string;
     email: string;
   }> {
-    const user = await this.userService.findUserByEmail(email);
+    let user = await this.userService.findUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    user = await this.userService.findUserPasswordById(user.id);
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid email or password');
     }
@@ -70,7 +78,7 @@ export class AuthService {
         newUser.email = email;
         newUser.firstName = firstName;
         newUser.lastName = lastName;
-        newUser.password = await bcrypt.hash(password, 10);
+        newUser.password = await newUser.hashPassword(password);
 
         await transactionalEntityManager.save(User, newUser);
 

@@ -39,6 +39,9 @@ export class TimeSegmentsService {
     return calendar;
   }
 
+  async findById(id: string): Promise<TimeSegment | null> {
+    return this.timeSegmentRepository.findOne({ where: { id } });
+  }
 
   async create(
     orgId: string,
@@ -50,7 +53,6 @@ export class TimeSegmentsService {
     await this.validateTimeSegment(timeSegment);
     return this.timeSegmentRepository.save(timeSegment);
   }
-
 
   async findAll(orgId: string, calendarId: string): Promise<TimeSegment[]> {
     await this.findCalendar(orgId, calendarId);
@@ -119,7 +121,6 @@ export class TimeSegmentsService {
     }
   }
 
-
   private async checkOverlap(
     timeSegment: TimeSegment,
     recurrence: RRule | null,
@@ -140,7 +141,6 @@ export class TimeSegmentsService {
       this.throwOverlapError(!!recurrence);
     }
   }
-
 
   private throwOverlapError(isRecurring: boolean): never {
     const type = isRecurring ? 'recurring' : 'one-time';

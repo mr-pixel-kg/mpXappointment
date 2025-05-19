@@ -8,6 +8,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { UserOrganization } from '@/module/members/entities/user-organization.entity';
+import bcrypt from 'bcrypt';
 
 export enum Role {
   Admin = 'admin',
@@ -50,4 +51,13 @@ export class User {
   )
   @JoinColumn()
   organizations: UserOrganization[];
+
+  async hashPassword(plainPassword: string): Promise<string> {
+    const saltRounds = 10;
+    return await bcrypt.hash(plainPassword, saltRounds);
+  }
+
+  async comparePassword(attempt: string): Promise<boolean> {
+    return await bcrypt.compare(attempt, this.password);
+  }
 }

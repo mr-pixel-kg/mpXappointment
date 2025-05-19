@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -16,22 +12,22 @@ import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 export class OrganizationsService {
   constructor(
     @InjectRepository(Organization)
-    private readonly orgRepo: Repository<Organization>,
+    private readonly organizationRepository: Repository<Organization>,
     @InjectRepository(UserOrganization)
-    private readonly userOrgRepo: Repository<UserOrganization>,
+    private readonly userOrganizationRepository: Repository<UserOrganization>,
   ) {}
 
   async createOrganization(
     dto: CreateOrganizationDto,
-    userId: string,
+    user: User,
   ): Promise<Organization> {
-    const organization = this.orgRepo.create({
+    const organization = this.organizationRepository.create({
       ...dto,
-      createdBy: userId,
+      createdBy: user,
     });
-    await this.orgRepo.save(organization);
-    await this.userOrgRepo.save({
-      user: { id: userId } as User,
+    await this.organizationRepository.save(organization);
+    await this.userOrganizationRepository.save({
+      user,
       organization,
       role: 'admin',
       isActive: true,
@@ -40,9 +36,9 @@ export class OrganizationsService {
     return organization;
   }
 
-  async getUserOrganizations(userId: string) {
-    const memberships = await this.userOrgRepo.find({
-      where: { user: { id: userId }, isActive: true },
+  async getUserOrganizations(user: User) {
+    const memberships = await this.userOrganizationRepository.find({
+      where: { user, isActive: true },
       relations: ['organization'],
     });
     return memberships.map((m) => m.organization);
@@ -50,7 +46,7 @@ export class OrganizationsService {
   async findAllOrganizations(
     query: PaginateQuery,
   ): Promise<Paginated<Organization>> {
-    return paginate<Organization>(query, this.orgRepo, {
+    return paginate<Organization>(query, this.organizationRepository, {
       nullSort: 'last',
       defaultSortBy: [['createdAt', 'DESC']],
       sortableColumns: ['createdAt', 'updatedAt', 'id', 'name'],
@@ -58,46 +54,55 @@ export class OrganizationsService {
     });
   }
 
-  async getOrganizationById(id: string, userId: string): Promise<Organization> {
-    const organization = await this.orgRepo.findOne({
+  async getOrganization(organization: Organization): Promise<Organization> {
+    let orgWithRelations: Organization | null = organization;
+
+    if (!orgWithRelations.members) {
+      orgWithRelations = await this.organizationRepository.findOne({
+        where: { id: organization.id },
+        relations: ['members'],
+      });
+
+      if (!orgWithRelations) {
+        throw new NotFoundException(`Organization not found`);
+      }
+    }
+    return orgWithRelations;
+  }
+
+  async findById(id: string): Promise<Organization | null> {
+    return await this.organizationRepository.findOne({
       where: { id },
-      relations: ['members'],
+      relations: ['createdBy'],
     });
+  }
 
-    if (!organization) {
-      throw new NotFoundException(`Organization not found`);
-    }
-
-    if (!organization.isMember(userId)) {
-      throw new ForbiddenException('User is not part of this organization');
-    }
-
-    return organization;
+  async checkUserMembership(
+    organizationId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const member = await this.userOrganizationRepository.findOne({
+      where: {
+        organization: { id: organizationId },
+        user: { id: userId },
+        isActive: true,
+      },
+    });
+    return !!member;
   }
 
   async updateOrganization(
-    id: string,
+    organization: Organization,
     dto: UpdateOrganizationDto,
-    userId: string,
   ): Promise<Organization> {
-    await this.orgRepo.update(id, dto);
-    return await this.getOrganizationById(id, userId);
+    await this.organizationRepository.update(organization.id, dto);
+    return await this.getOrganization(organization);
   }
 
-  async deleteOrganization(id: string, userId: string): Promise<void> {
-    const organization = await this.orgRepo.findOne({
-      where: { id },
-      relations: ['members'],
-    });
+  async deleteOrganization(organization: Organization): Promise<void> {
     if (!organization) {
       throw new NotFoundException(`Organization not found`);
     }
-    if (!organization.isMember(userId)) {
-      throw new ForbiddenException('You are not part of this organization');
-    }
-    if (!organization.isOwner(userId)) {
-      throw new ForbiddenException('You are not allowed to do this');
-    }
-    await this.orgRepo.remove(organization);
+    await this.organizationRepository.remove(organization);
   }
 }

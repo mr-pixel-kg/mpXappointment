@@ -1,85 +1,103 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Patch,
-  Delete,
-  Body,
-  Param,
-  ParseUUIDPipe,
-} from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Body } from '@nestjs/common';
 import { CalendarsService } from '@/module/calendars/calendars.service';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
-import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
-import { User } from '@/module/users/entities/user.entity';
-import { Auth, GetUser } from '@/module/auth/decorator/auth.decorator';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Role, User } from '@/module/users/entities/user.entity';
+import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
+import { Resource } from '@/module/auth/decorators/resource.decorator';
+import { Organization } from '@/module/organizations/entities/organization.entity';
+import { Calendar } from '@/module/calendars/entities/calendar.entity';
 
-@Auth('User')
 @ApiTags('Calendars')
 @Controller('organizations/:orgId/calendars')
 export class CalendarsController {
   constructor(private readonly calendarService: CalendarsService) {}
 
   @ApiOperation({ summary: 'Create a calendar for an organization' })
-  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
+  @Auth(
+    [Role.User],
+    [{ param: 'orgId', type: 'organization', membershipRequired: true }],
+  )
   @Post()
   async create(
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
+    @Resource('organization') organization: Organization,
     @Body() createCalendarDto: CreateCalendarDto,
     @GetUser() user: User,
   ) {
     return this.calendarService.createCalendar(
-      orgId,
-      user.id,
+      organization.id,
+      user,
       createCalendarDto.name,
     );
   }
 
   @ApiOperation({ summary: 'Get all calendars for an organization' })
-  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
+  @Auth(
+    [Role.User],
+    [{ param: 'orgId', type: 'organization', membershipRequired: true }],
+  )
   @Get()
-  async findAll(@Param('orgId', new ParseUUIDPipe()) orgId: string) {
-    return this.calendarService.getCalendars(orgId);
+  async findAll(@Resource('organization') organization: Organization) {
+    return this.calendarService.getCalendars(organization);
   }
 
   @ApiOperation({ summary: 'Get calendar by Id' })
-  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
-  @ApiParam({ name: 'calendarId', type: String, description: 'Calendar ID' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Get(':calendarId')
   async findById(
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
-    @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
+    @Resource('organization') organization: Organization,
+    @Resource('calendar') calendar: Calendar,
   ) {
-    return this.calendarService.getCalendarById(orgId, calendarId);
+    return this.calendarService.getCalendarById(organization.id, calendar.id);
   }
 
   @ApiOperation({ summary: 'Update a calendar' })
-  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
-  @ApiParam({ name: 'calendarId', type: String, description: 'Calendar ID' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Patch(':calendarId')
   async update(
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
-    @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
+    @Resource('organization') organization: Organization,
+    @Resource('calendar') calendar: Calendar,
     @Body() updateCalendarDto: UpdateCalendarDto,
   ) {
     return this.calendarService.updateCalendar(
-      orgId,
-      calendarId,
+      organization.id,
+      calendar.id,
       updateCalendarDto,
     );
   }
 
   @ApiOperation({ summary: 'Delete a calendar' })
-  @ApiParam({ name: 'orgId', type: String, description: 'Organization ID' })
-  @ApiParam({ name: 'calendarId', type: String, description: 'Calendar ID' })
+  @Auth(
+    [Role.User],
+    [
+      { param: 'orgId', type: 'organization', membershipRequired: true },
+      { param: 'calendarId', type: 'calendar' },
+    ],
+  )
   @Delete(':calendarId')
   async remove(
-    @Param('orgId', new ParseUUIDPipe()) orgId: string,
-    @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
+    @Resource('organization') organization: Organization,
+    @Resource('calendar') calendar: Calendar,
     @GetUser() user: User,
   ) {
-    await this.calendarService.deleteCalendar(orgId, calendarId, user.id);
+    await this.calendarService.deleteCalendar(
+      organization.id,
+      calendar.id,
+      user.id,
+    );
     return { message: 'Calendar deleted' };
   }
 }

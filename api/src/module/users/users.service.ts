@@ -1,12 +1,7 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
-import { Role, User } from '@/module/users/entities/user.entity';
+import { User } from '@/module/users/entities/user.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 
 @Injectable()
@@ -16,38 +11,21 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  async createUser(
-    email: string,
-    password: string,
-    firstName: string,
-    lastName: string,
-    role: Role = Role.User,
-  ): Promise<User> {
-    const existingUser = await this.userRepository.findOne({
-      where: { email },
-    });
-    if (existingUser) {
-      throw new BadRequestException('Email already in use');
-    }
-
-    const user = this.userRepository.create({
-      email,
-      password,
-      firstName,
-      lastName,
-      role,
-    });
-    return this.userRepository.save(user);
-  }
-
   async findUserByEmail(email: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { email },
-      select: ['id', 'email', 'password', 'firstName', 'lastName', 'role'],
+      select: ['id', 'email', 'firstName', 'lastName', 'role'],
     });
   }
 
   async findUserById(id: string): Promise<User | null> {
+    return await this.userRepository.findOne({
+      where: { id },
+      select: ['id', 'email', 'firstName', 'lastName', 'role'],
+    });
+  }
+
+  async findUserPasswordById(id: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { id },
       select: ['id', 'email', 'password', 'firstName', 'lastName', 'role'],
@@ -70,11 +48,12 @@ export class UsersService {
     });
   }
 
-  async validatePassword(user: User, password: string): Promise<boolean> {
-    return bcrypt.compare(password, user.password);
-  }
-
   async updateUser(user: User, updates: Partial<User>): Promise<User> {
+    if (updates.password) {
+      const tempUser = new User();
+      updates.password = await tempUser.hashPassword(updates.password);
+    }
+
     await this.userRepository.update(user.id, updates);
     const updatedUser = await this.findUserById(user.id);
     if (!updatedUser) {
