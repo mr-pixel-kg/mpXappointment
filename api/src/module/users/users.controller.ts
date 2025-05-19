@@ -34,7 +34,7 @@ export class UsersController {
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
   async updateMe(
     @GetUser() user: User,
-    @Body() updates: Partial<User>,
+    @Body() updates: UpdateUserDto,
   ): Promise<User> {
     return this.usersService.updateUser(user, updates);
   }

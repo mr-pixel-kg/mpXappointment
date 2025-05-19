@@ -23,7 +23,7 @@ export class OrganizationsService {
   ): Promise<Organization> {
     const organization = this.organizationRepository.create({
       ...dto,
-      createdBy: user.id,
+      createdBy: user,
     });
     await this.organizationRepository.save(organization);
     await this.userOrganizationRepository.save({

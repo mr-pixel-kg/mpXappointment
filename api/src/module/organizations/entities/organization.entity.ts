@@ -4,10 +4,11 @@ import {
   Column,
   OneToMany,
   UpdateDateColumn,
-  CreateDateColumn,
+  CreateDateColumn, JoinColumn, ManyToOne,
 } from 'typeorm';
 import { UserOrganization } from '@/module/members/entities/user-organization.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
+import {User} from "@/module/users/entities/user.entity";
 
 @Entity('organizations')
 export class Organization {
@@ -17,8 +18,9 @@ export class Organization {
   @Column()
   name: string;
 
-  @Column()
-  createdBy: string;
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'created_by' })
+  createdBy: User;
 
   @Column({ default: 1 })
   calendarLimit: number;
@@ -36,7 +38,6 @@ export class Organization {
 
   @OneToMany(() => UserOrganization, (userOrg) => userOrg.organization, {
     cascade: true,
-    onDelete: 'CASCADE',
   })
   members: UserOrganization[];
 
@@ -45,6 +46,6 @@ export class Organization {
   }
 
   isOwner(userId: string): boolean {
-    return this.createdBy === userId;
+    return this.createdBy.id === userId;
   }
 }

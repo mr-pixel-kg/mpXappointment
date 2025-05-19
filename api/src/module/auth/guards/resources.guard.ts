@@ -94,7 +94,7 @@ export class ResourcesGuard implements CanActivate {
         }
 
         if (requirement.ownershipRequired) {
-          const isOwner = user.id === resource.createdBy;
+          const isOwner = user.id === resource.createdBy.id;
           if (!isOwner) {
             throw new ForbiddenException('User does not own this organization');
           }
