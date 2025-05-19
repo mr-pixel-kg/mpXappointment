@@ -73,12 +73,8 @@ export class TimeSegmentsController {
     @Resource('organization') organization: any,
     @Resource('calendar') calendar: any,
     @Param('timeSegmentId') timeSegmentId: string,
-  ): Promise<TimeSegment> {
-    return this.timeSegmentsService.findOne(
-      organization.id,
-      calendar.id,
-      timeSegmentId,
-    );
+  ): Promise<TimeSegment | null> {
+    return this.timeSegmentsService.findById(timeSegmentId);
   }
 
   @ApiOperation({ summary: 'Update a time segment' })
@@ -95,7 +91,7 @@ export class TimeSegmentsController {
     @Resource('calendar') calendar: any,
     @Param('timeSegmentId') timeSegmentId: string,
     @Body() updateDto: UpdateTimeSegmentDto,
-  ): Promise<TimeSegment> {
+  ): Promise<TimeSegment | null> {
     return this.timeSegmentsService.update(
       organization.id,
       calendar.id,
@@ -114,15 +110,7 @@ export class TimeSegmentsController {
   )
   @Delete(':timeSegmentId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(
-    @Resource('organization') organization: any,
-    @Resource('calendar') calendar: any,
-    @Param('timeSegmentId') timeSegmentId: string,
-  ): Promise<void> {
-    return this.timeSegmentsService.remove(
-      organization.id,
-      calendar.id,
-      timeSegmentId,
-    );
+  async remove(@Param('timeSegmentId') timeSegmentId: string): Promise<void> {
+    return this.timeSegmentsService.remove(timeSegmentId);
   }
 }
