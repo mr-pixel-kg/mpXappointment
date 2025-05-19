@@ -16,8 +16,16 @@ export enum AppointmentStatus {
   COMPLETED = 'COMPLETED',
 }
 
+export class Attendee {
+  @Column({ length: 100 })
+  name: string;
+
+  @Column({ length: 100 })
+  email: string;
+}
+
 @Entity('appointments')
-@Index(['calendar', 'startTime'])
+@Index(['calendar', 'startDateTime'])
 export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -27,11 +35,11 @@ export class Appointment {
   })
   calendar: Calendar;
 
-  @Column({ type: 'timestamp with time zone' })
-  startTime: Date;
+  @Column({ type: 'timestamp' })
+  startDateTime: Date;
 
-  @Column({ type: 'timestamp with time zone' })
-  endTime: Date;
+  @Column({ type: 'timestamp' })
+  endDateTime: Date;
 
   @Column({ length: 255 })
   title: string;
@@ -46,8 +54,8 @@ export class Appointment {
   })
   status: AppointmentStatus;
 
-  @Column({ type: 'jsonb', nullable: true })
-  attendees?: Array<{ name: string; email: string }>;
+  @Column(() => Attendee, { array: true })
+  attendees?: Attendee[];
 
   @Column({ type: 'jsonb', nullable: true })
   meta?: Record<string, any>;

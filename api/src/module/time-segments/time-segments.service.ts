@@ -10,6 +10,7 @@ import { TimeSegment } from './entities/time-segment.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
 import { CreateTimeSegmentDto } from './dto/create-time-segment.dto';
 import { UpdateTimeSegmentDto } from './dto/update-time-segment.dto';
+import { Appointment } from '@/module/appointments/entities/appointment.entity';
 
 @Injectable()
 export class TimeSegmentsService {
@@ -18,6 +19,8 @@ export class TimeSegmentsService {
     private readonly timeSegmentRepo: Repository<TimeSegment>,
     @InjectRepository(Calendar)
     private readonly calendarRepo: Repository<Calendar>,
+    @InjectRepository(Appointment)
+    private readonly appointmentRepo: Repository<Appointment>,
   ) {}
 
   private async findCalendar(
@@ -46,13 +49,72 @@ export class TimeSegmentsService {
     const segments = await this.timeSegmentRepo.find({
       where: { calendar: { id: calendarId } },
     });
+    const bookedAppointments = await this.appointmentRepo.find({
+      where: {
+        calendar: { id: calendarId },
+        startDateTime: LessThan(end),
+        endDateTime: MoreThan(start),
+      },
+    });
     const availability = segments.flatMap((segment) =>
       this.mapSegmentToAvailability(segment, start, end),
     );
-    availability.sort(
+    const freeSlots = availability.flatMap((slot) =>
+      this.splitSegment(slot, bookedAppointments),
+    );
+    freeSlots.sort(
       (a, b) => a.startDateTime.getTime() - b.startDateTime.getTime(),
     );
-    return availability;
+    return freeSlots;
+  }
+
+  private splitSegment(
+    segment: { startDateTime: Date; endDateTime: Date },
+    bookedAppointments: Array<{ startDateTime: Date; endDateTime: Date }>,
+  ): Array<{ startDateTime: Date; endDateTime: Date }> {
+    const freeSlots: Array<{ startDateTime: Date; endDateTime: Date }> = [
+      segment,
+    ];
+    for (const appointment of bookedAppointments) {
+      for (let i = 0; i < freeSlots.length; i++) {
+        const slot = freeSlots[i];
+        if (
+          !this.isOverlapping(
+            slot.startDateTime,
+            slot.endDateTime,
+            appointment.startDateTime,
+            appointment.endDateTime,
+          )
+        )
+          continue;
+        freeSlots.splice(i, 1);
+        if (slot.startDateTime < appointment.startDateTime) {
+          freeSlots.push({
+            startDateTime: slot.startDateTime,
+            endDateTime: new Date(
+              Math.min(
+                slot.endDateTime.getTime(),
+                appointment.startDateTime.getTime(),
+              ),
+            ),
+          });
+        }
+        if (slot.endDateTime > appointment.endDateTime) {
+          freeSlots.push({
+            startDateTime: new Date(
+              Math.max(
+                slot.startDateTime.getTime(),
+                appointment.endDateTime.getTime(),
+              ),
+            ),
+            endDateTime: slot.endDateTime,
+          });
+        }
+      }
+    }
+    return freeSlots.sort(
+      (a, b) => a.startDateTime.getTime() - b.startDateTime.getTime(),
+    );
   }
 
   async generateDiscreteSlots(
@@ -68,28 +130,30 @@ export class TimeSegmentsService {
       start,
       end,
     );
-
     const slotDurationMs = slotDurationMinutes * 60 * 1000;
-
     const slots: Array<{ startDateTime: Date; endDateTime: Date }> = [];
-
     for (const segment of availability) {
       let slotStart = new Date(segment.startDateTime);
       const segmentEnd = segment.endDateTime;
-
       while (slotStart.getTime() + slotDurationMs <= segmentEnd.getTime()) {
         const slotEnd = new Date(slotStart.getTime() + slotDurationMs);
-
         slots.push({
           startDateTime: new Date(slotStart),
           endDateTime: slotEnd,
         });
-
         slotStart = slotEnd;
       }
     }
-
     return slots;
+  }
+
+  private isOverlapping(
+    start1: Date,
+    end1: Date,
+    start2: Date,
+    end2: Date,
+  ): boolean {
+    return start1 < end2 && start2 < end1;
   }
 
   private mapSegmentToAvailability(
@@ -100,12 +164,37 @@ export class TimeSegmentsService {
     if (!segment.recurrence)
       return this.checkNonRecurringSegment(segment, start, end);
     const rule = rrulestr(segment.recurrence);
-    const duration =
-      segment.endDateTime.getTime() - segment.startDateTime.getTime();
-    return rule.between(start, end, true).map((occurrence) => ({
-      startDateTime: occurrence,
-      endDateTime: new Date(occurrence.getTime() + duration),
-    }));
+    return rule
+      .between(start, end, true)
+      .map((occurrence) => {
+        const segmentStart = segment.startDateTime;
+        const segmentEnd = segment.endDateTime;
+        const occurrenceStart = new Date(
+          occurrence.getFullYear(),
+          occurrence.getMonth(),
+          occurrence.getDate(),
+          segmentStart.getHours(),
+          segmentStart.getMinutes(),
+          segmentStart.getSeconds(),
+          segmentStart.getMilliseconds(),
+        );
+        const occurrenceEnd = new Date(
+          occurrence.getFullYear(),
+          occurrence.getMonth(),
+          occurrence.getDate(),
+          segmentEnd.getHours(),
+          segmentEnd.getMinutes(),
+          segmentEnd.getSeconds(),
+          segmentEnd.getMilliseconds(),
+        );
+        const clippedStart = occurrenceStart > start ? occurrenceStart : start;
+        const clippedEnd = occurrenceEnd < end ? occurrenceEnd : end;
+        if (clippedEnd > clippedStart) {
+          return { startDateTime: clippedStart, endDateTime: clippedEnd };
+        }
+        return null;
+      })
+      .filter(Boolean) as Array<{ startDateTime: Date; endDateTime: Date }>;
   }
 
   private checkNonRecurringSegment(
@@ -113,14 +202,13 @@ export class TimeSegmentsService {
     start: Date,
     end: Date,
   ): Array<{ startDateTime: Date; endDateTime: Date }> {
-    return segment.startDateTime <= end && segment.endDateTime >= start
-      ? [
-          {
-            startDateTime: segment.startDateTime,
-            endDateTime: segment.endDateTime,
-          },
-        ]
-      : [];
+    const clippedStart =
+      segment.startDateTime > start ? segment.startDateTime : start;
+    const clippedEnd = segment.endDateTime < end ? segment.endDateTime : end;
+    if (clippedEnd > clippedStart) {
+      return [{ startDateTime: clippedStart, endDateTime: clippedEnd }];
+    }
+    return [];
   }
 
   async create(
@@ -178,7 +266,6 @@ export class TimeSegmentsService {
       recurrence: recurrence ? Not(IsNull()) : IsNull(),
       ...(segment.id ? { id: Not(segment.id) } : {}),
     };
-
     const overlapCount = await this.timeSegmentRepo.count({
       where: whereCondition,
     });

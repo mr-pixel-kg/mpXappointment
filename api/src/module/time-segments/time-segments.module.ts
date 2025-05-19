@@ -4,7 +4,7 @@ import { TimeSegmentsService } from './time-segments.service';
 import { TimeSegmentsController } from './time-segments.controller';
 import { TimeSegment } from './entities/time-segment.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
-import { Appointment } from '@/module/calendars/entities/appointment.entity';
+import { Appointment } from '@/module/appointments/entities/appointment.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([TimeSegment, Calendar, Appointment])],

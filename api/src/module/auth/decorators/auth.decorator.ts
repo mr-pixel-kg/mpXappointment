@@ -33,14 +33,20 @@ export function Auth(
   roles: Role[] = [],
   resourceRequirements: ResourceRequirement[] = [],
 ) {
-  return applyDecorators(
+  const decorators = [
     SetMetadata(ROLES_KEY, roles),
     SetMetadata(RESOURCE_REQUIREMENTS_KEY, resourceRequirements),
     UseGuards(JwtAuthGuard, RolesGuard, ResourcesGuard),
-    ApiBearerAuth('token'),
     ApiUnauthorizedResponse({ description: 'Unauthorized' }),
-  );
+  ];
+
+  if (roles.length > 0) {
+    decorators.push(ApiBearerAuth('token'));
+  }
+
+  return applyDecorators(...decorators);
 }
+
 export const GetUser = createParamDecorator(
   (data: unknown, ctx: ExecutionContext) => {
     const request = ctx.switchToHttp().getRequest();
