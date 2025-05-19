@@ -40,31 +40,11 @@ export class Organization {
   })
   members: UserOrganization[];
 
-  isMember(userId: string): boolean {
-    return (
-      this.members?.some(
-        (userOrg) => userOrg.user.id === userId && userOrg.isActive,
-      ) ?? false
-    );
-  }
-
-  isAdmin(userId: string): boolean {
-    return this.members.some(
-      (userOrg) =>
-        userOrg.user.id === userId &&
-        userOrg.isActive &&
-        userOrg.role === 'admin',
-    );
-  }
-
   canCreateCalendar(): boolean {
     return (this.calendars?.length || 0) < this.calendarLimit;
   }
 
   isOwner(userId: string): boolean {
-    return this.members.some(
-      (userOrg) =>
-        userOrg.user.id === userId && userOrg.organization.createdBy === userId,
-    );
+    return this.createdBy === userId;
   }
 }

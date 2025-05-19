@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { Calendar } from './entities/calendar.entity';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { UpdateCalendarDto } from '@/module/calendars/dto/update-calendar.dto';
+import {User} from "@/module/users/entities/user.entity";
 
 @Injectable()
 export class CalendarsService {
@@ -18,29 +19,35 @@ export class CalendarsService {
     private organizationRepository: Repository<Organization>,
   ) {}
 
-  async createCalendar(orgId: string, userId: string, name: string) {
+  async createCalendar(organizationId: string, user: User, name: string) {
     const organization = await this.organizationRepository.findOne({
-      where: { id: orgId },
-      relations: ['calendars', 'members', 'members.user'],
+      where: { id: organizationId },
+      relations: ['members', 'members.user'],
     });
 
     if (!organization) throw new NotFoundException('Organization not found');
-    if (!organization.isMember(userId))
-      throw new ForbiddenException('User is not a member');
     if (!organization.canCreateCalendar())
       throw new ForbiddenException('Calendar limit reached');
 
     const userOrg = organization.members.find(
-      (member) => member.user.id === userId,
+        (member) => member.user.id === user.id,
     );
+
+    if (!userOrg) throw new ForbiddenException('User is not a member of organization');
+
     const newCalendar = this.calendarRepository.create({
       name,
-      organization: { id: orgId },
+      organization,
       createdBy: userOrg,
     });
 
-    return await this.calendarRepository.save(newCalendar);
+    const savedCalendar = await this.calendarRepository.save(newCalendar);
+
+    return await this.calendarRepository.findOne({
+      where: { id: savedCalendar.id },
+    });
   }
+
 
   async getCalendars(orgId: string) {
     return await this.calendarRepository.find({

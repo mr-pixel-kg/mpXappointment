@@ -12,7 +12,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
-import { User } from '@/module/users/entities/user.entity';
+import { Role, User } from '@/module/users/entities/user.entity';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -67,6 +67,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @Auth([Role.User])
   @ApiOperation({
     summary: 'Get current user profile',
     description:

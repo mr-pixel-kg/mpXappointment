@@ -10,5 +10,6 @@ import { Appointment } from '@/module/calendars/entities/appointment.entity';
   imports: [TypeOrmModule.forFeature([Organization, Calendar, Appointment])],
   controllers: [CalendarsController],
   providers: [CalendarsService],
+  exports: [CalendarsService],
 })
 export class CalendarsModule {}

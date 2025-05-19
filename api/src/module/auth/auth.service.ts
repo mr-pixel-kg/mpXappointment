@@ -3,6 +3,8 @@ import {
   ConflictException,
   UnauthorizedException,
   InternalServerErrorException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '@/module/users/users.service';
@@ -13,7 +15,8 @@ import { DataSource } from 'typeorm';
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly userService: UsersService,
+    @Inject(forwardRef(() => UsersService))
+    private userService: UsersService,
     private readonly jwtService: JwtService,
     private readonly dataSource: DataSource,
   ) {}

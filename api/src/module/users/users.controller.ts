@@ -1,14 +1,14 @@
 import {
-  Controller,
-  Get,
-  Put,
-  Delete,
   Body,
-  Param,
+  Controller,
+  Delete,
+  Get,
   NotFoundException,
+  Param,
+  Put,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { User } from '@/module/users/entities/user.entity';
+import { Role, User } from '@/module/users/entities/user.entity';
 import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateUserDto } from '@/module/users/dto/update-user.dto';
@@ -28,6 +28,7 @@ export class UsersController {
   }
 
   @Put('me')
+  @Auth([Role.User])
   @ApiOperation({ summary: 'Update authenticated user' })
   @ApiBody({ description: 'The user data to update', type: UpdateUserDto })
   async updateMe(
