@@ -4,11 +4,13 @@ import {
   Column,
   OneToMany,
   UpdateDateColumn,
-  CreateDateColumn, JoinColumn, ManyToOne,
+  CreateDateColumn,
+  JoinColumn,
+  ManyToOne,
 } from 'typeorm';
 import { UserOrganization } from '@/module/members/entities/user-organization.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
-import {User} from "@/module/users/entities/user.entity";
+import { User } from '@/module/users/entities/user.entity';
 
 @Entity('organizations')
 export class Organization {

@@ -49,12 +49,11 @@ export class CalendarsService {
     });
   }
 
-  async getCalendars(orgId: string) {
+  async getCalendars(organization: Organization) {
     return await this.calendarRepository.find({
-      where: { organization: { id: orgId } },
+      where: { organization: { id: organization.id } },
     });
   }
-
   async findById(id: string): Promise<Calendar | null> {
     return this.calendarRepository.findOne({ where: { id } });
   }

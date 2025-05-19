@@ -73,6 +73,7 @@ export class OrganizationsService {
   async findById(id: string): Promise<Organization | null> {
     return await this.organizationRepository.findOne({
       where: { id },
+      relations: ['createdBy'],
     });
   }
 

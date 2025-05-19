@@ -125,10 +125,16 @@ export class MembersService {
     userId: string,
     adminId: string,
   ): Promise<void> {
+    if (userId === adminId) {
+      throw new ConflictException(
+        'You cant remove yourself from this organization',
+      );
+    }
+
     const membership = await this.userOrganizationRepository.findOne({
       where: {
         user: { id: adminId },
-        organization,
+        organization: { id: organization.id },
         role: 'admin',
       },
     });
@@ -137,14 +143,8 @@ export class MembersService {
       throw new ForbiddenException('Only admins can remove members');
     }
 
-    if (membership.organization.isOwner(userId)) {
-      throw new ForbiddenException(
-        'You cant leave your own organization, transfer ownership',
-      );
-    }
-
     const member = await this.userOrganizationRepository.findOne({
-      where: { user: { id: userId }, organization },
+      where: { user: { id: userId }, organization: { id: organization.id } },
     });
 
     if (!member) {
