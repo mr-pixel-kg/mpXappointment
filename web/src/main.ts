@@ -1,21 +1,17 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import './assets/styles/global.css'
-import PrimeVue from 'primevue/config';
-import 'primeicons/primeicons.css'
-import Preset from './preset'
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+
+import "./style.css";
+import router from "./routers";
+import App from "./App.vue";
+
+import { useAuthStore } from "@/stores/auth.store.ts";
 
 const app = createApp(App);
-app.use(PrimeVue, {
-    theme: {
-        preset: Preset,
-        options:{
-            darkModeSelector: false,
-            cssLayer: false
 
-        }
-    }
-});
+app.use(createPinia());
+app.use(router);
 
-
-app.mount('#app')
+app.mount("#app");
+const auth = useAuthStore();
+await auth.hydrate();
