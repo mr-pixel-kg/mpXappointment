@@ -14,9 +14,11 @@
               >
                 <BreadcrumbLink
                   v-if="index !== breadcrumbs.length - 1"
-                  :href="crumb.path"
+                  as-child
                 >
-                  {{ crumb.breadcrumb }}
+                  <router-link :to="crumb.path">
+                    {{ crumb.breadcrumb }}
+                  </router-link>
                 </BreadcrumbLink>
                 <BreadcrumbPage v-else>
                   {{ crumb.breadcrumb }}
@@ -48,6 +50,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar/index.js";
+import { Separator } from "@/components/ui/separator";
 
 const route = useRoute();
 const breadcrumbs = computed(() => {

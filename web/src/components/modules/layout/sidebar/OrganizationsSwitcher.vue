@@ -18,6 +18,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { OrganizationService } from "@/services";
+import CreateOrganizationModal from "@/components/modules/organization/CreateOrganizationModal.vue";
 
 const { isMobile } = useSidebar();
 const route = useRoute();
@@ -29,10 +30,15 @@ interface SimpleOrganization {
   plan: string;
 }
 
+const dialogOpen = ref(false);
+function openDialog() {
+  dialogOpen.value = true;
+}
+
 const organizations = ref<SimpleOrganization[]>([]);
 const activeOrganization = ref<SimpleOrganization | null>(null);
 
-onMounted(async () => {
+async function fetchOrganizations() {
   try {
     const orgs = await OrganizationService.getUserOrganizations();
     organizations.value = orgs.map((org) => ({
@@ -50,24 +56,38 @@ onMounted(async () => {
 
     activeOrganization.value = matchedOrg;
 
-    if (!orgIdFromUrl && matchedOrg) {
-      router.replace({
-        ...route,
-        params: { ...route.params, orgId: matchedOrg.id },
+    if (!orgIdFromUrl && matchedOrg && route.name) {
+      await router.replace({
+        name: route.name,
+        params: { ...(route.params || {}), orgId: matchedOrg.id },
+        query: route.query,
       });
     }
   } catch (error) {
     console.error("Failed to fetch organizations", error);
   }
-});
+}
+
+onMounted(fetchOrganizations);
 
 const getInitials = (name: string) => name.slice(0, 2).toUpperCase();
 
 watch(activeOrganization, (org) => {
   if (org && org.id !== route.params.orgId) {
-    router.push({ ...route, params: { ...route.params, orgId: org.id } });
+    router.push({
+      name: route.name as string,
+      params: {
+        ...(route.params || {}),
+        orgId: org.id,
+      },
+    });
   }
 });
+
+async function onCreated() {
+  await fetchOrganizations();
+  dialogOpen.value = false;
+}
 </script>
 
 <template>
@@ -126,7 +146,7 @@ watch(activeOrganization, (org) => {
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem class="gap-2 p-2">
+          <DropdownMenuItem class="gap-2 p-2" @click="openDialog">
             <div
               class="flex size-6 items-center justify-center rounded-md border bg-background"
             >
@@ -140,4 +160,10 @@ watch(activeOrganization, (org) => {
       </DropdownMenu>
     </SidebarMenuItem>
   </SidebarMenu>
+
+  <CreateOrganizationModal
+    :open="dialogOpen"
+    @update:open="dialogOpen = $event"
+    @created="onCreated"
+  />
 </template>

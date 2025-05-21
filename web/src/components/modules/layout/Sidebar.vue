@@ -20,9 +20,8 @@
     </SidebarContent>
   </Sidebar>
 </template>
-
 <script setup>
-import { Home } from "lucide-vue-next";
+import { Home, Users } from "lucide-vue-next";
 
 import {
   Sidebar,
@@ -35,5 +34,8 @@ import {
 } from "@/components/ui/sidebar";
 import OrganizationsSwitcher from "@/components/modules/layout/sidebar/OrganizationsSwitcher.vue";
 
-const menuItems = [{ label: "Home", name: "Organization", icon: Home }];
+const menuItems = [
+  { label: "Home", name: "Home", icon: Home },
+  { label: "Members", name: "Members", icon: Users },
+];
 </script>

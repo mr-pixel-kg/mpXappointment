@@ -1,22 +1,34 @@
 import { RouteRecordRaw } from "vue-router";
 
-import Dashboard from "@/views/dashboard/HomeView.vue";
+import HomeView from "@/views/dashboard/organizations/HomeView.vue";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
+import MembersView from "@/views/dashboard/members/MembersView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
-  path: "/dashboard/:orgId",
-  name: "Organization",
-  redirect: { name: "Home" },
+  path: "/dashboard",
+  name: "Dashboard",
+  redirect: { name: "Organization", params: { orgId: "none" } },
   component: DashboardLayout,
   meta: { requiresAuth: true },
   children: [
     {
-      path: "home",
-      name: "Home",
-      component: Dashboard,
+      path: "organization/:orgId",
+      name: "Organization",
+      redirect: { name: "Home" },
+      children: [
+        {
+          path: "home",
+          name: "Home",
+          component: HomeView,
+        },
+        {
+          path: "members",
+          name: "Members",
+          component: MembersView,
+        },
+      ],
     },
   ],
-
 };
 
 export default dashboardRoutes;
