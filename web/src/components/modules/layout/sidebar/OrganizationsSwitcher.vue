@@ -21,8 +21,6 @@ import { OrganizationService } from "@/services";
 import CreateOrganizationModal from "@/components/modules/organization/CreateOrganizationModal.vue";
 
 const { isMobile } = useSidebar();
-const route = useRoute();
-const router = useRouter();
 
 interface SimpleOrganization {
   id: string;
@@ -37,6 +35,8 @@ function openDialog() {
 
 const organizations = ref<SimpleOrganization[]>([]);
 const activeOrganization = ref<SimpleOrganization | null>(null);
+const route = useRoute();
+const router = useRouter();
 
 async function fetchOrganizations() {
   try {
@@ -47,21 +47,25 @@ async function fetchOrganizations() {
       plan: org.plan,
     }));
 
-    const orgIdFromUrl = route.params.orgId as string | undefined;
+    if (route.params.orgId) {
+      const orgIdFromUrl = route.params.orgId as string | undefined;
 
-    const matchedOrg =
-      organizations.value.find((org) => org.id === orgIdFromUrl) ??
-      organizations.value[0] ??
-      null;
+      const matchedOrg =
+        organizations.value.find((org) => org.id === orgIdFromUrl) ??
+        organizations.value[0] ??
+        null;
 
-    activeOrganization.value = matchedOrg;
+      activeOrganization.value = matchedOrg;
 
-    if (!orgIdFromUrl && matchedOrg && route.name) {
-      await router.replace({
-        name: route.name,
-        params: { ...(route.params || {}), orgId: matchedOrg.id },
-        query: route.query,
-      });
+      if (!orgIdFromUrl && matchedOrg && route.name) {
+        await router.replace({
+          name: route.name,
+          params: { ...(route.params || {}), orgId: matchedOrg.id },
+          query: route.query,
+        });
+      }
+    } else {
+      activeOrganization.value = null;
     }
   } catch (error) {
     console.error("Failed to fetch organizations", error);
@@ -73,16 +77,44 @@ onMounted(fetchOrganizations);
 const getInitials = (name: string) => name.slice(0, 2).toUpperCase();
 
 watch(activeOrganization, (org) => {
-  if (org && org.id !== route.params.orgId) {
-    router.push({
-      name: route.name as string,
-      params: {
-        ...(route.params || {}),
-        orgId: org.id,
-      },
-    });
+  if (!route.params.orgId) {
+    if (org && org.id !== route.params.orgId) {
+      router.push({
+        name: "Organization",
+        params: {
+          ...(route.params || {}),
+          orgId: org.id,
+        },
+      });
+    }
+  } else {
+    if (org && org.id !== route.params.orgId) {
+      router.push({
+        name: route.name as string,
+        params: {
+          ...(route.params || {}),
+          orgId: org.id,
+        },
+      });
+    }
   }
 });
+watch(
+  () => route.params.orgId,
+  (newOrgId) => {
+    if (!newOrgId) {
+      activeOrganization.value = null;
+      return;
+    }
+
+    const matchedOrg = organizations.value.find((org) => org.id === newOrgId);
+    if (matchedOrg) {
+      activeOrganization.value = matchedOrg;
+    } else {
+      activeOrganization.value = null;
+    }
+  },
+);
 
 async function onCreated() {
   await fetchOrganizations();

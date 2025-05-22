@@ -1,7 +1,9 @@
 <template>
   <Sidebar side="left" variant="sidebar" collapsible="icon">
     <SidebarHeader>
-      <OrganizationsSwitcher />
+      <div>
+        <OrganizationsSwitcher />
+      </div>
     </SidebarHeader>
 
     <SidebarContent>
@@ -27,8 +29,9 @@
     </SidebarFooter>
   </Sidebar>
 </template>
-
 <script setup>
+import { computed } from "vue";
+import { useRoute } from "vue-router";
 import { Home, Users } from "lucide-vue-next";
 
 import {
@@ -48,7 +51,9 @@ import {
 } from "@/components/ui/sidebar/index.js";
 import UserProfile from "@/components/modules/layout/navbar/UserProfile.vue";
 
-const menuGroups = [
+const route = useRoute();
+
+const allMenuGroups = [
   {
     label: "Organization",
     items: [
@@ -58,9 +63,15 @@ const menuGroups = [
   },
   {
     label: "Account",
-    items: [
-      { label: "Profile", name: "Profile", icon: Home },
-    ],
+    items: [{ label: "Profile", name: "Profile", icon: Home }],
   },
 ];
+
+const menuGroups = computed(() => {
+  if (route.params.orgId) {
+    return allMenuGroups;
+  } else {
+    return allMenuGroups.filter((group) => group.label !== "Organization");
+  }
+});
 </script>
