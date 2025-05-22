@@ -163,7 +163,7 @@ async function onCreated() {
           <DropdownMenuItem
             v-for="organization in organizations"
             :key="organization.id"
-            class="gap-2 p-2"
+            class="gap-2 p-2 cursor-pointer"
             @click="activeOrganization = organization"
           >
             <div
@@ -176,7 +176,7 @@ async function onCreated() {
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem class="gap-2 p-2" @click="openDialog">
+          <DropdownMenuItem class="gap-2 p-2 cursor-pointer" @click="openDialog">
             <div
               class="flex size-6 items-center justify-center rounded-md border bg-background"
             >
