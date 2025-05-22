@@ -42,7 +42,7 @@ const onSubmit = handleSubmit(
     try {
       await authStore.login({ email: values.email, password: values.password });
       toast.success("Successfully signed in!");
-      await router.push({ name: "Home", params: { orgId: "none" } });
+      await router.push({ name: "Dashboard" });
     } catch (error: any) {
       const errorMessage = Array.isArray(error?.response?.data?.message)
         ? error?.response?.data?.message[0]

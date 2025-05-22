@@ -28,7 +28,7 @@ router.beforeEach((to, from, next) => {
     (to.name === "Login" || to.path === "/login") &&
     authStore.isAuthenticated
   ) {
-    next({ name: "Home", params: { orgId: "none" } });
+    next({ name: "Dashboard" });
   } else {
     next();
   }
