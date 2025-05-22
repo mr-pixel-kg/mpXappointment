@@ -140,7 +140,7 @@ async function onCreated() {
             </div>
             <div class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-semibold">
-                {{ activeOrganization?.name || "No Organizations" }}
+                {{ activeOrganization?.name || "Select a Organization" }}
               </span>
               <span class="truncate text-xs">
                 {{ activeOrganization?.plan || "" }}
