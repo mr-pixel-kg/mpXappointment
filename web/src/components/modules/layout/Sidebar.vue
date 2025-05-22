@@ -7,16 +7,31 @@
     </SidebarHeader>
 
     <SidebarContent>
-      <SidebarGroup v-for="(group, index) in menuGroups" :key="index">
+      <SidebarGroup v-for="(group, index) in allMenuGroups" :key="index">
         <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
-            <SidebarMenuItem v-for="item in group.items" :key="item.label">
+            <SidebarMenuItem
+              v-for="item in group.items"
+              :key="item.label"
+              :class="{
+                'opacity-50 pointer-events-none':
+                  group.label === 'Organization' && !hasOrg,
+              }"
+            >
               <SidebarMenuButton as-child>
-                <router-link :to="{ name: item.name }">
+                <router-link
+                  v-if="!(group.label === 'Organization' && !hasOrg)"
+                  :to="{ name: item.name }"
+                >
                   <component :is="item.icon" class="h-4 w-4 mr-2" />
                   <span>{{ item.label }}</span>
                 </router-link>
+
+                <span v-else class="flex items-center">
+                  <component :is="item.icon" class="h-4 w-4 mr-2" />
+                  <span>{{ item.label }}</span>
+                </span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -29,10 +44,11 @@
     </SidebarFooter>
   </Sidebar>
 </template>
+
 <script setup>
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { Home, Users } from "lucide-vue-next";
+import { Home, Users, User } from "lucide-vue-next";
 
 import {
   Sidebar,
@@ -52,6 +68,7 @@ import {
 import UserProfile from "@/components/modules/layout/navbar/UserProfile.vue";
 
 const route = useRoute();
+const hasOrg = computed(() => !!route.params.orgId);
 
 const allMenuGroups = [
   {
@@ -63,15 +80,7 @@ const allMenuGroups = [
   },
   {
     label: "Account",
-    items: [{ label: "Profile", name: "Profile", icon: Home }],
+    items: [{ label: "Profile", name: "Profile", icon: User }],
   },
 ];
-
-const menuGroups = computed(() => {
-  if (route.params.orgId) {
-    return allMenuGroups;
-  } else {
-    return allMenuGroups.filter((group) => group.label !== "Organization");
-  }
-});
 </script>
