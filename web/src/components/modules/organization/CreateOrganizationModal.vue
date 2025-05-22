@@ -40,8 +40,8 @@ const formSchema = toTypedSchema(
 const { handleSubmit, isSubmitting, resetForm } = useForm({
   validationSchema: formSchema,
   initialValues: {
-    name: "",
-    description: "",
+    name: undefined,
+    description: undefined,
   },
 });
 
@@ -51,10 +51,12 @@ function updateOpen(value: boolean) {
 }
 const onSubmit = handleSubmit(async (values) => {
   try {
-    await OrganizationService.createOrganization({
-      name: values.name.trim(),
-      description: values.description?.trim() || undefined,
-    });
+    if (values.description && values.name) {
+      await OrganizationService.createOrganization({
+        name: values.name.trim(),
+        description: values.description?.trim() || undefined,
+      });
+    }
     toast.success(`"${values.name}" was created successfully.`);
     emit("created");
     emit("update:open", false);

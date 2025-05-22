@@ -1,7 +1,10 @@
 import apiClient from "./client.ts";
 
+import { Pfp } from "@/services/member.service.ts";
+
 export interface User {
   id: string;
+  pfp: Pfp | null;
   firstName: string;
   lastName: string;
   email: string;
@@ -13,7 +16,7 @@ export interface LoginResponse {
 }
 export interface RegisterResponse {
   message: string;
-  userId: string;
+  id: string;
   email: string;
   firstName: string;
   lastName: string;

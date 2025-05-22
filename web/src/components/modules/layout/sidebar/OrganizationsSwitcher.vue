@@ -97,7 +97,6 @@ async function onCreated() {
         <DropdownMenuTrigger as-child>
           <SidebarMenuButton
             size="lg"
-            :disabled="organizations.length === 0"
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <div
@@ -120,7 +119,6 @@ async function onCreated() {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
-          v-if="organizations.length > 0"
           class="w-[--reka-dropdown-menu-trigger-width] min-w-56 rounded-lg"
           align="start"
           :side="isMobile ? 'bottom' : 'right'"

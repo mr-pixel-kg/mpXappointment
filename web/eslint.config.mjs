@@ -74,10 +74,9 @@ export default defineConfigWithVueTs([
           },
         },
       ],
+      "sonarjs/no-duplicate-string": "off",
       "unicorn/no-abusive-eslint-disable": "error",
       "unicorn/prefer-query-selector": "warn",
-
-      "sonarjs/no-duplicate-string": "warn",
       "sonarjs/no-identical-functions": "warn",
       "sonarjs/no-collapsible-if": "warn",
     },
