@@ -7,10 +7,21 @@ import MembersView from "@/views/dashboard/members/MembersView.vue";
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
   name: "Dashboard",
-  redirect: { name: "Organization", params: { orgId: "none" } },
   component: DashboardLayout,
   meta: { requiresAuth: true },
   children: [
+    {
+      path: "account",
+      name: "Account",
+      redirect: { name: "Profile" },
+      children: [
+        {
+          path: "profile",
+          name: "Profile",
+          component: HomeView,
+        },
+      ],
+    },
     {
       path: "organization/:orgId",
       name: "Organization",
