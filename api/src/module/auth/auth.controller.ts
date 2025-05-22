@@ -34,11 +34,13 @@ export class AuthController {
 
     return {
       message: 'Login Successfully',
+      user: {
+        id: loginResult.id,
+        firstName: loginResult.firstName,
+        lastName: loginResult.lastName,
+        email: loginResult.email,
+      },
       token: loginResult.token,
-      userId: loginResult.userId,
-      email: loginResult.email,
-      firstName: loginResult.firstName,
-      lastName: loginResult.lastName,
     };
   }
 
@@ -59,7 +61,7 @@ export class AuthController {
 
     return {
       message: 'User registered successfully',
-      userId: user.id,
+      id: user.id,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
@@ -80,15 +82,13 @@ export class AuthController {
     }
 
     return {
-      message: 'User details retrieved successfully',
-      user: {
-        userId: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      pfp: user.pfp,
 
-        role: user.role,
-      },
+      role: user.role,
     };
   }
 }

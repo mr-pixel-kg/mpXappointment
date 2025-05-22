@@ -5,10 +5,11 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
-  JoinColumn,
+  JoinColumn, AfterLoad, OneToOne,
 } from 'typeorm';
-import { UserOrganization } from '@/module/members/entities/user-organization.entity';
+import { Membership } from '@/module/members/entities/membership.entity';
 import bcrypt from 'bcrypt';
+import {Pfp} from "@/module/users/entities/pfp.entity";
 
 export enum Role {
   Admin = 'admin',
@@ -29,6 +30,12 @@ export class User {
   @Column()
   lastName: string;
 
+  @OneToOne(() => Pfp, (pfp) => pfp.user, {
+    cascade: true,
+    eager: true,
+  })
+  pfp: Pfp;
+
   @Column({ select: false })
   password: string;
 
@@ -46,11 +53,11 @@ export class User {
   updatedAt: Date;
 
   @OneToMany(
-    () => UserOrganization,
-    (userOrganization) => userOrganization.user,
+    () => Membership,
+    (membership) => membership.user,
   )
   @JoinColumn()
-  organizations: UserOrganization[];
+  organizations: Membership[];
 
   async hashPassword(plainPassword: string): Promise<string> {
     const saltRounds = 10;

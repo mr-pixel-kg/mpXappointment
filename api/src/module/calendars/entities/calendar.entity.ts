@@ -8,7 +8,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Organization } from '@/module/organizations/entities/organization.entity';
-import { UserOrganization } from '@/module/members/entities/user-organization.entity';
+import { Membership } from '@/module/members/entities/membership.entity';
 import { TimeSegment } from '@/module/time-segments/entities/time-segment.entity';
 import { Appointment } from '@/module/appointments/entities/appointment.entity';
 
@@ -28,11 +28,11 @@ export class Calendar {
   })
   organization: Organization;
 
-  @ManyToOne(() => UserOrganization, (userOrg) => userOrg.user, {
+  @ManyToOne(() => Membership, (membership) => membership.user, {
     nullable: false,
     onDelete: 'SET NULL',
   })
-  createdBy: UserOrganization;
+  createdBy: Membership;
 
   @CreateDateColumn()
   createdAt: Date;

@@ -27,8 +27,8 @@ export class OrganizationsController {
   @Get()
   @Auth([Role.User])
   @ApiOperation({ summary: "Get user's organizations" })
-  async getUserOrganizations(@GetUser() user: User) {
-    return this.organizationsService.getUserOrganizations(user);
+  async getMembershipsMe(@GetUser() user: User) {
+    return this.organizationsService.getUsersMemberships(user);
   }
 
   @Get('all')

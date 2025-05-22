@@ -1,14 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {BadRequestException, Injectable, NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '@/module/users/entities/user.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+import {Pfp} from "@/module/users/entities/pfp.entity";
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Pfp)
+    private readonly pfpRepository: Repository<Pfp>,
   ) {}
 
   async findUserByEmail(email: string): Promise<User | null> {
@@ -21,7 +24,7 @@ export class UsersService {
   async findUserById(id: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { id },
-      select: ['id', 'email', 'firstName', 'lastName', 'role'],
+      select: ['id', 'email', 'firstName', 'lastName', 'role', 'pfp'],
     });
   }
 
@@ -46,6 +49,45 @@ export class UsersService {
       ],
       searchableColumns: ['firstName', 'lastName', 'email'],
     });
+  }
+
+  async updateProfilePicture(
+      userId: string,
+      buffer: Buffer,
+  ): Promise<User | null> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['pfp'],
+    });
+
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    if (user.pfp) {
+      await this.pfpRepository.remove(user.pfp);
+    }
+
+    const newPfp = this.pfpRepository.create({
+      data: buffer,
+      user: user,
+    });
+
+    await this.pfpRepository.save(newPfp);
+
+    return this.findUserById(userId);
+  }
+
+  async getPfpById(pfpId: string): Promise<Buffer | null> {
+    try {
+      const pfp = await this.pfpRepository.findOne({
+        where: { id: pfpId },
+        select: ['data'],
+      });
+      return pfp?.data ?? null;
+    } catch {
+      return null;
+    }
   }
 
   async updateUser(user: User, updates: Partial<User>): Promise<User> {

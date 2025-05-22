@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { UserOrganization } from '@/module/members/entities/user-organization.entity';
+import { Membership } from '@/module/members/entities/membership.entity';
 import { User } from '@/module/users/entities/user.entity';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -13,24 +13,26 @@ import { Repository } from 'typeorm';
 @Injectable()
 export class MembersService {
   constructor(
-    @InjectRepository(UserOrganization)
-    private readonly userOrganizationRepository: Repository<UserOrganization>,
+    @InjectRepository(Membership)
+    private readonly membershipRepository: Repository<Membership>,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
   ) {}
 
   async getMembershipByUserId(
     orgId: string,
     userId: string,
-  ): Promise<UserOrganization | null> {
-    return this.userOrganizationRepository.findOne({
+  ): Promise<Membership | null> {
+    return this.membershipRepository.findOne({
       where: { user: { id: userId }, organization: { id: orgId } },
     });
   }
   async createInvitation(
     organization: Organization,
-    inviteeUserId: string,
+    inviteeUserEmail: string,
     inviterUser: User,
-  ): Promise<UserOrganization> {
-    const membership = await this.userOrganizationRepository.findOne({
+  ): Promise<Membership> {
+    const membership = await this.membershipRepository.findOne({
       where: {
         user: { id: inviterUser.id },
         organization: { id: organization.id },
@@ -42,9 +44,17 @@ export class MembersService {
       throw new ForbiddenException('Only admins can invite members');
     }
 
-    const existing = await this.userOrganizationRepository.findOne({
+    const inviteeUser = await this.userRepo.findOne({
+      where: { email: inviteeUserEmail.toLowerCase() },
+    });
+
+    if (!inviteeUser) {
+      throw new NotFoundException('User with this email does not exist');
+    }
+
+    const existing = await this.membershipRepository.findOne({
       where: {
-        user: { id: inviteeUserId },
+        user: { id: inviteeUser.id },
         organization: { id: organization.id },
       },
     });
@@ -57,22 +67,22 @@ export class MembersService {
       }
     }
 
-    const invitation = this.userOrganizationRepository.create({
-      user: { id: inviteeUserId } as User,
+    const invitation = this.membershipRepository.create({
+      user: inviteeUser,
       organization,
       role: 'member',
       isActive: false,
       joinedAt: null,
     });
 
-    return await this.userOrganizationRepository.save(invitation);
+    return await this.membershipRepository.save(invitation);
   }
 
   async acceptInvitation(
     organization: Organization,
     user: User,
-  ): Promise<UserOrganization> {
-    const invitation = await this.userOrganizationRepository.findOne({
+  ): Promise<Membership> {
+    const invitation = await this.membershipRepository.findOne({
       where: {
         user: { id: user.id },
         organization: { id: organization.id },
@@ -87,7 +97,7 @@ export class MembersService {
 
     invitation.isActive = true;
     invitation.joinedAt = new Date();
-    return await this.userOrganizationRepository.save(invitation);
+    return await this.membershipRepository.save(invitation);
   }
 
   async updateMemberRole(
@@ -95,21 +105,26 @@ export class MembersService {
     userId: string,
     role: 'member' | 'admin',
     adminId: string,
-  ): Promise<UserOrganization> {
-    const membership = await this.userOrganizationRepository.findOne({
+  ): Promise<Membership> {
+    const membership = await this.membershipRepository.findOne({
       where: {
         user: { id: adminId },
-        organization,
+        organization: { id: organization.id },
         role: 'admin',
       },
     });
 
     if (!membership) {
-      throw new ForbiddenException('You are not part of this organization');
+      throw new ForbiddenException(
+        'You are not part of this organization or dont have permissions',
+      );
+    }
+    if (adminId === userId) {
+      throw new ForbiddenException('You cant update yourself');
     }
 
-    const member = await this.userOrganizationRepository.findOne({
-      where: { user: { id: userId }, organization },
+    const member = await this.membershipRepository.findOne({
+      where: { user: { id: userId }, organization: { id: organization.id } },
     });
 
     if (!member) {
@@ -117,7 +132,17 @@ export class MembersService {
     }
 
     member.role = role;
-    return await this.userOrganizationRepository.save(member);
+    return await this.membershipRepository.save(member);
+  }
+
+  async getOrganizationMembers(
+    organization: Organization,
+  ): Promise<Membership[]> {
+    return this.membershipRepository.find({
+      where: { organization: { id: organization.id } },
+      relations: ['user'],
+      order: { joinedAt: 'ASC' },
+    });
   }
 
   async removeMemberFromOrganization(
@@ -131,7 +156,7 @@ export class MembersService {
       );
     }
 
-    const membership = await this.userOrganizationRepository.findOne({
+    const membership = await this.membershipRepository.findOne({
       where: {
         user: { id: adminId },
         organization: { id: organization.id },
@@ -143,7 +168,7 @@ export class MembersService {
       throw new ForbiddenException('Only admins can remove members');
     }
 
-    const member = await this.userOrganizationRepository.findOne({
+    const member = await this.membershipRepository.findOne({
       where: { user: { id: userId }, organization: { id: organization.id } },
     });
 
@@ -151,6 +176,6 @@ export class MembersService {
       throw new NotFoundException('Member not found');
     }
 
-    await this.userOrganizationRepository.remove(member);
+    await this.membershipRepository.remove(member);
   }
 }

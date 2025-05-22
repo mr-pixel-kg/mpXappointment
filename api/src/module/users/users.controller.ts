@@ -1,18 +1,22 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
   NotFoundException,
   Param,
-  Patch,
+  Patch, Put, Res, UploadedFile, UseInterceptors,
 } from '@nestjs/common';
+import { Response } from 'express';
 import { UsersService } from './users.service';
 import { Role, User } from '@/module/users/entities/user.entity';
 import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
-import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
+import {ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery} from '@nestjs/swagger';
 import { UpdateUserDto } from '@/module/users/dto/update-user.dto';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+import {FileInterceptor} from "@nestjs/platform-express";
+import sharp from "sharp";
 
 @Controller('users')
 export class UsersController {
@@ -37,6 +41,56 @@ export class UsersController {
     @Body() updates: UpdateUserDto,
   ): Promise<User> {
     return this.usersService.updateUser(user, updates);
+  }
+
+  @Put('pfp')
+  @ApiOperation({
+    summary: 'Update user profile picture',
+    description: 'Allows the user to update their profile picture.',
+  })
+  @Auth([Role.User])
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @UseInterceptors(FileInterceptor('file'))
+  async updateUserProfilePicture(
+      @GetUser() user: User,
+      @UploadedFile() file: Express.Multer.File,
+  ): Promise<User | null> {
+    if (!user || !file?.buffer) {
+      throw new BadRequestException('User or file missing');
+    }
+
+    const processedBuffer = await sharp(file.buffer).jpeg().toBuffer();
+    return this.usersService.updateProfilePicture(user.id, processedBuffer);
+  }
+
+  @Get('/pfp/:id')
+  @ApiOperation({
+    summary: 'Get user profile picture',
+    description: 'Fetches the profile picture of a user by ID.',
+  })
+  async getUserProfilePicture(@Param('id') id: string, @Res() res: Response) {
+    const pfp = await this.usersService.getPfpById(id);
+
+    if (!pfp) {
+      return res.status(404).json({ message: 'Profile picture not found' });
+    }
+
+    res.set({
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Content-Disposition': `inline; filename="${id}.jpeg"`,
+      'Accept-Ranges': 'bytes',
+    });
+
+    return res.send(pfp);
   }
 
   @Patch(':id')

@@ -5,7 +5,7 @@ import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 import { User } from '../users/entities/user.entity';
-import { UserOrganization } from '@/module/members/entities/user-organization.entity';
+import { Membership } from '@/module/members/entities/membership.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 
 @Injectable()
@@ -13,8 +13,8 @@ export class OrganizationsService {
   constructor(
     @InjectRepository(Organization)
     private readonly organizationRepository: Repository<Organization>,
-    @InjectRepository(UserOrganization)
-    private readonly userOrganizationRepository: Repository<UserOrganization>,
+    @InjectRepository(Membership)
+    private readonly membershipRepository: Repository<Membership>,
   ) {}
 
   async createOrganization(
@@ -26,7 +26,7 @@ export class OrganizationsService {
       createdBy: user,
     });
     await this.organizationRepository.save(organization);
-    await this.userOrganizationRepository.save({
+    await this.membershipRepository.save({
       user,
       organization,
       role: 'admin',
@@ -36,9 +36,9 @@ export class OrganizationsService {
     return organization;
   }
 
-  async getUserOrganizations(user: User) {
-    const memberships = await this.userOrganizationRepository.find({
-      where: { user, isActive: true },
+  async getUsersMemberships(user: User) {
+    const memberships = await this.membershipRepository.find({
+      where: { user: {id: user.id}, isActive: true },
       relations: ['organization'],
     });
     return memberships.map((m) => m.organization);
@@ -81,7 +81,7 @@ export class OrganizationsService {
     organizationId: string,
     userId: string,
   ): Promise<boolean> {
-    const member = await this.userOrganizationRepository.findOne({
+    const member = await this.membershipRepository.findOne({
       where: {
         organization: { id: organizationId },
         user: { id: userId },

@@ -1,7 +1,7 @@
 import { Role } from '@/module/users/entities/user.entity';
 
 export interface JwtPayload {
-  userId: string;
+  id: string;
   type: string;
 }
 

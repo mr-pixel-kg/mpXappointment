@@ -14,7 +14,7 @@ import { JwtPayload } from '@/module/auth/types/auth.types';
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     @Inject(forwardRef(() => UsersService)) private usersService: UsersService,
-    private readonly configService: ConfigService,
+    public readonly configService: ConfigService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -26,7 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (payload.type !== 'auth') {
       throw new UnauthorizedException('Invalid token type');
     }
-    const user = await this.usersService.findUserById(payload.userId);
+    const user = await this.usersService.findUserById(payload.id);
     if (!user) {
       throw new Error('User not found');
     }

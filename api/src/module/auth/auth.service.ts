@@ -28,7 +28,7 @@ export class AuthService {
     password: string,
   ): Promise<{
     token: string;
-    userId: string;
+    id: string;
     firstName: string;
     lastName: string;
     email: string;
@@ -52,7 +52,7 @@ export class AuthService {
     return {
       token: this.generateToken(user),
       email: user.email,
-      userId: user.id,
+      id: user.id,
       firstName: user.firstName,
       lastName: user.lastName,
     };
@@ -95,7 +95,7 @@ export class AuthService {
    * Generate a JWT token for authentication.
    */
   private generateToken(user: User): string {
-    const payload = { userId: user.id, type: 'auth' };
+    const payload = { id: user.id, type: 'auth' };
     return this.jwtService.sign(payload);
   }
 }
