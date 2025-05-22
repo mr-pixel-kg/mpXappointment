@@ -154,7 +154,7 @@ async function onCreated() {
           class="w-[--reka-dropdown-menu-trigger-width] min-w-56 rounded-lg"
           align="start"
           :side="isMobile ? 'bottom' : 'right'"
-          :side-offset="4"
+          :side-offset="17"
         >
           <DropdownMenuLabel class="text-xs text-muted-foreground">
             Organizations
@@ -176,7 +176,10 @@ async function onCreated() {
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem class="gap-2 p-2 cursor-pointer" @click="openDialog">
+          <DropdownMenuItem
+            class="gap-2 p-2 cursor-pointer"
+            @click="openDialog"
+          >
             <div
               class="flex size-6 items-center justify-center rounded-md border bg-background"
             >
