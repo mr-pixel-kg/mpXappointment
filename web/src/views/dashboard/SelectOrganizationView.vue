@@ -41,7 +41,7 @@ onMounted(loadOrganizations);
 </script>
 <template>
   <div class="max-w-4xl m-auto p-6">
-    <h2 class="text-2xl font-semibold mb-4">Your Organizations</h2>
+    <h2 class="text-4xl font-bold mb-4">Your Organizations</h2>
 
     <Input
       v-model="searchQuery"
