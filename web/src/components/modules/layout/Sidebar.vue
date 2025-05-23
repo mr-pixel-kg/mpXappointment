@@ -185,6 +185,7 @@ const allMenuGroups = [
         name: "Profile",
         icon: User,
       },
+      { label: "2FA", name: "2FA", icon: Shield },
       {
         label: "Organizations",
         name: "Organizations",

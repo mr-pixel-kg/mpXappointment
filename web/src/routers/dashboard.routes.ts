@@ -8,6 +8,7 @@ import SelectOrganizationView from "@/views/dashboard/SelectOrganizationView.vue
 import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
 import BillingSettingsView from "@/views/dashboard/organizations/settings/BillingSettingsView.vue";
 import SecuritySettingsView from "@/views/dashboard/organizations/settings/SecuritySettingsView.vue";
+import TwoFactorAuthentificationView from "@/views/account/TwoFactorAuthentificationView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -25,6 +26,11 @@ const dashboardRoutes: RouteRecordRaw = {
           path: "organizations",
           name: "Organizations",
           component: SelectOrganizationView,
+        },
+        {
+          path: "2fa",
+          name: "2FA",
+          component: TwoFactorAuthentificationView,
         },
         {
           path: "profile",

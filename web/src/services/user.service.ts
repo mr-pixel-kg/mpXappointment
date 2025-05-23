@@ -38,6 +38,26 @@ export async function updateProfilePicture(file: File): Promise<User> {
   return response.data;
 }
 
+export async function get2FASecret(): Promise<{ secret: string }> {
+  const response = await apiClient.get("/users/setup/secret");
+  return response.data;
+}
+
+export async function get2FAQRCode(): Promise<Blob> {
+  const response = await apiClient.get("/users/setup/qrcode", {
+    responseType: "blob",
+  });
+  return response.data;
+}
+
+export async function enable2FA(token: string): Promise<void> {
+  await apiClient.post("/users/2fa/enable", { token });
+}
+
+export async function disable2FA(): Promise<void> {
+  await apiClient.delete("/users/2fa/disable");
+}
+
 export async function getProfilePicture(userId: string): Promise<Blob> {
   const response = await apiClient.get(`/users/pfp/${userId}`, {
     responseType: "blob",
