@@ -23,21 +23,38 @@ export class UsersService {
   async findUserByEmail(email: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { email },
-      select: ['id', 'email', 'firstName', 'lastName', 'role'],
+      select: [
+        'id',
+        'email',
+        'firstName',
+        'lastName',
+        'role',
+        'isTwoFactorEnabled',
+        'twoFactorSecret',
+      ],
     });
   }
 
   async findUserById(id: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { id },
-      select: ['id', 'email', 'firstName', 'lastName', 'role', 'pfp'],
+      select: ['id', 'email', 'firstName', 'lastName', 'role', 'pfp', 'isTwoFactorEnabled'],
     });
   }
 
   async findUserPasswordById(id: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { id },
-      select: ['id', 'email', 'password', 'firstName', 'lastName', 'role'],
+      select: [
+        'id',
+        'email',
+        'password',
+        'firstName',
+        'lastName',
+        'role',
+        'twoFactorSecret',
+        'isTwoFactorEnabled',
+      ],
     });
   }
 
@@ -139,9 +156,14 @@ export class UsersService {
     const fetchedUser = await this.userRepository.findOneOrFail({
       where: { id: user.id },
     });
-    const secret = fetchedUser.twoFactorSecret;
-    if (!secret || fetchedUser.isTwoFactorEnabled) {
+    let secret = fetchedUser.twoFactorSecret;
+    if (fetchedUser.isTwoFactorEnabled) {
       throw new ForbiddenException('2FA secret not found or already enabled.');
+    }
+    if (!secret) {
+      const { secret: generatedSecret } =
+        await this.generateTwoFactorSecret(user);
+      secret = generatedSecret;
     }
 
     const otpauthUrl = speakeasy.otpauthURL({
@@ -152,12 +174,24 @@ export class UsersService {
 
     return await qrcode.toBuffer(otpauthUrl);
   }
-  async enableTwoFactor(user: User, token: string): Promise<User> {
+  async enableTwoFactor(
+    user: User,
+    token: string,
+  ): Promise<{ message: string }> {
     const fetchedUser = await this.userRepository.findOneOrFail({
       where: { id: user.id },
     });
+
     if (!fetchedUser.twoFactorSecret) {
-      throw new BadRequestException('2FA secret not generated');
+      throw new BadRequestException(
+        'Two-factor authentication secret has not been generated yet.',
+      );
+    }
+
+    if (fetchedUser.isTwoFactorEnabled) {
+      throw new BadRequestException(
+        'Two-factor authentication is already enabled.',
+      );
     }
 
     const isValid = speakeasy.totp.verify({
@@ -168,16 +202,30 @@ export class UsersService {
     });
 
     if (!isValid) {
-      throw new BadRequestException('Invalid 2FA token');
+      throw new BadRequestException('Invalid two-factor authentication code.');
     }
 
-    return this.updateUser(user, { isTwoFactorEnabled: true });
+    await this.updateUser(user, { isTwoFactorEnabled: true });
+
+    return {
+      message: 'Two-factor authentication has been successfully enabled.',
+    };
   }
 
-  async disableTwoFactor(user: User): Promise<User> {
-    return this.updateUser(user, {
+  async disableTwoFactor(user: User): Promise<{ message: string }> {
+    if (!user.isTwoFactorEnabled) {
+      throw new BadRequestException(
+        'Two-factor authentication is already disabled.',
+      );
+    }
+
+    await this.updateUser(user, {
       isTwoFactorEnabled: false,
       twoFactorSecret: undefined,
     });
+
+    return {
+      message: 'Two-factor authentication has been successfully disabled.',
+    };
   }
 }

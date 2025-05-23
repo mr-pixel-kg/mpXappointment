@@ -26,35 +26,50 @@ export class AuthService {
   async login(
     email: string,
     password: string,
-  ): Promise<{
-    token: string;
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-  }> {
+    otp?: string,
+  ): Promise<
+    | {
+        user: Partial<User>;
+        token: string;
+      }
+    | { requiresTwoFactor: true }
+  > {
     let user = await this.userService.findUserByEmail(email);
-    if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
+    if (!user) throw new UnauthorizedException('Invalid email or password');
 
     user = await this.userService.findUserPasswordById(user.id);
-
-    if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
+    if (!user) throw new UnauthorizedException('Invalid email or password');
 
     const isPasswordValid = await user.comparePassword(password);
-    if (!isPasswordValid) {
+    if (!isPasswordValid)
       throw new UnauthorizedException('Invalid email or password');
+
+    if (user.isTwoFactorEnabled) {
+      if (!user.twoFactorSecret) {
+        throw new InternalServerErrorException('Two-factor secret is missing');
+      }
+
+      if (!otp) return { requiresTwoFactor: true };
+
+      const speakeasy = await import('speakeasy');
+      const verified = speakeasy.totp.verify({
+        secret: user.twoFactorSecret,
+        encoding: 'base32',
+        token: otp,
+        window: 1,
+      });
+
+      if (!verified) throw new UnauthorizedException('Invalid two-factor code');
     }
 
     return {
+      user: {
+        email: user.email,
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+      },
       token: this.generateToken(user),
-      email: user.email,
-      id: user.id,
-      firstName: user.firstName,
-      lastName: user.lastName,
     };
   }
 

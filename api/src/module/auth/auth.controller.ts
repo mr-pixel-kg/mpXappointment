@@ -27,21 +27,11 @@ export class AuthController {
   })
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: LoginDto) {
-    const loginResult = await this.authService.login(
+    return await this.authService.login(
       loginDto.email,
       loginDto.password,
+      loginDto.otp,
     );
-
-    return {
-      message: 'Login Successfully',
-      user: {
-        id: loginResult.id,
-        firstName: loginResult.firstName,
-        lastName: loginResult.lastName,
-        email: loginResult.email,
-      },
-      token: loginResult.token,
-    };
   }
 
   @Post('register')
@@ -87,7 +77,7 @@ export class AuthController {
       firstName: user.firstName,
       lastName: user.lastName,
       pfp: user.pfp,
-
+      isTwoFactorEnabled: user.isTwoFactorEnabled,
       role: user.role,
     };
   }
