@@ -96,17 +96,6 @@ const onEnable2FA = handleSubmit(async ({ token }) => {
   }
 });
 
-async function disable2FA() {
-  try {
-    await UserService.disable2FA();
-    toast.success("Two-Factor Authentication disabled.");
-    isEnabled.value = false;
-    currentStep.value = 1;
-  } catch {
-    toast.error("Failed to disable 2FA.");
-  }
-}
-
 onUnmounted(() => {
   if (qrCodeUrl.value) URL.revokeObjectURL(qrCodeUrl.value);
 });
@@ -276,10 +265,6 @@ fetchQRCode();
           >
             Next
             <ArrowRight class="h-4 w-4 ml-2" />
-          </Button>
-
-          <Button v-if="isEnabled" variant="destructive" @click="disable2FA">
-            Disable 2FA
           </Button>
         </div>
       </CardFooter>

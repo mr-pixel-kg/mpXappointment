@@ -8,6 +8,7 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
+  isTwoFactorEnabled: boolean;
 }
 
 export interface LoginResponse {
