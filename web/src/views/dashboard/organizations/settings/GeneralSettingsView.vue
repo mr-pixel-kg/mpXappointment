@@ -207,7 +207,6 @@ watch(
             </FormItem>
           </FormField>
 
-
           <FormField v-slot="{ value, componentField }" name="color">
             <FormItem>
               <FormLabel>Color</FormLabel>
