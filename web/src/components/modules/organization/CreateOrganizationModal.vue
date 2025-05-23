@@ -68,7 +68,13 @@ const initials = computed(() => {
 
 function updateOpen(value: boolean) {
   emit("update:open", value);
-  if (!value) resetForm();
+  resetForm({
+    values: {
+      name: undefined,
+      description: undefined,
+      color: "#c7d400",
+    },
+  });
 }
 const onSubmit = handleSubmit(async (values) => {
   try {
@@ -179,14 +185,13 @@ const onSubmit = handleSubmit(async (values) => {
             <FormMessage />
           </FormItem>
         </FormField>
-        <FormField v-slot="{ value, componentField }" name="color">
+        <FormField v-slot="{ componentField }" name="color">
           <FormItem>
             <FormLabel>Color</FormLabel>
             <FormControl>
               <input
                 type="color"
                 class="h-10 w-20 rounded-md border px-2"
-                :value="value || '#c7d400'"
                 v-bind="componentField"
               />
             </FormControl>
