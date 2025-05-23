@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 
 import { OrganizationService } from "@/services";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
 
 const organizations = ref<OrganizationService.Organization[]>([]);
 const selectedOrgId = ref<string | null>(null);
 const loading = ref(true);
+const searchQuery = ref("");
+
+const filteredOrganizations = computed(() => {
+  const query = searchQuery.value.toLowerCase();
+  return organizations.value.filter((org) =>
+    org.name.toLowerCase().includes(query),
+  );
+});
 
 async function loadOrganizations() {
   loading.value = true;
@@ -21,8 +30,9 @@ async function loadOrganizations() {
 }
 
 function getInitials(name: string) {
-  return name.charAt(0).toUpperCase() + name.charAt(1).toUpperCase();
+  return name.charAt(0).toUpperCase() + (name.charAt(1)?.toUpperCase() || "");
 }
+
 function selectOrg(id: string) {
   selectedOrgId.value = id;
 }
@@ -30,24 +40,25 @@ function selectOrg(id: string) {
 onMounted(loadOrganizations);
 </script>
 <template>
-  <div class="max-w-4xl m-auto mt-20 p-6">
-    <h2 class="text-2xl font-semibold mb-4">Select an Organization</h2>
+  <div class="max-w-4xl m-auto p-6">
+    <h2 class="text-2xl font-semibold mb-4">Your Organizations</h2>
+
+    <Input
+      v-model="searchQuery"
+      type="text"
+      placeholder="Search organizations..."
+      class="w-full"
+    />
+
     <div
       v-if="loading"
-      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-6"
     >
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
-      <Skeleton class="h-55" />
+      <Skeleton v-for="n in 9" :key="n" class="h-55" />
     </div>
+
     <div
-      v-else-if="organizations.length === 0"
+      v-else-if="filteredOrganizations.length === 0"
       class="text-center py-4 text-muted-foreground"
     >
       No organizations found.
@@ -55,10 +66,10 @@ onMounted(loadOrganizations);
 
     <div
       v-else
-      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-6"
     >
       <RouterLink
-        v-for="org in organizations"
+        v-for="org in filteredOrganizations"
         :key="org.id"
         :to="`/dashboard/organization/${org.id}`"
         tabindex="0"

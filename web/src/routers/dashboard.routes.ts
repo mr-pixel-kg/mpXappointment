@@ -9,19 +9,20 @@ import SelectOrganizationView from "@/views/dashboard/SelectOrganizationView.vue
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
   name: "Dashboard",
+  redirect: "/dashboard/account/organizations",
   component: DashboardLayout,
   meta: { requiresAuth: true },
   children: [
-    {
-      path: "",
-      name: "Select Organization",
-      component: SelectOrganizationView,
-    },
     {
       path: "account",
       name: "Account",
       redirect: { name: "Profile" },
       children: [
+        {
+          path: "organizations",
+          name: "Organizations",
+          component: SelectOrganizationView,
+        },
         {
           path: "profile",
           name: "Profile",

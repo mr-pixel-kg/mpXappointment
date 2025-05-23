@@ -48,7 +48,7 @@
 <script setup>
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { Home, Users, User } from "lucide-vue-next";
+import { Home, Users, User, Building } from "lucide-vue-next";
 
 import {
   Sidebar,
@@ -80,7 +80,10 @@ const allMenuGroups = [
   },
   {
     label: "Account",
-    items: [{ label: "Profile", name: "Profile", icon: User }],
+    items: [
+      { label: "Profile", name: "Profile", icon: User },
+      { label: "Organizations", name: "Organizations", icon: Building },
+    ],
   },
 ];
 </script>
