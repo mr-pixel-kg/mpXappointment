@@ -3,6 +3,7 @@ import apiClient from "./client.ts";
 export interface Organization {
   id: string;
   name: string;
+  website: string;
   pfp: OrgPfp;
   plan: string;
   color: string;

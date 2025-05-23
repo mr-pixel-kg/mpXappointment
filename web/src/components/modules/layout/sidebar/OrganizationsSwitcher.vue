@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ChevronsUpDown, Plus } from "lucide-vue-next";
 
@@ -65,8 +65,6 @@ async function fetchOrganizations() {
 
 onMounted(fetchOrganizations);
 
-const getInitials = (name: string) => name.slice(0, 2).toUpperCase();
-
 watch(activeOrganization, (org) => {
   if (!route.params.orgId) {
     if (org && org.id !== route.params.orgId) {
@@ -89,13 +87,6 @@ watch(activeOrganization, (org) => {
       });
     }
   }
-});
-
-const avatarUrl = computed(() => {
-  if (activeOrganization.value?.pfp?.url) {
-    return activeOrganization.value.pfp.url;
-  }
-  return null;
 });
 
 watch(
@@ -132,14 +123,20 @@ async function onCreated() {
             size="lg"
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
-            <Avatar class="h-8 w-8 rounded-lg">
+            <Avatar
+              :key="activeOrganization?.id"
+              class="h-8 w-8 border-1 rounded-lg"
+            >
               <template v-if="activeOrganization">
                 <AvatarImage
-                  :src="avatarUrl || ''"
+                  v-if="activeOrganization.pfp"
+                  :src="activeOrganization?.pfp?.url"
                   :alt="activeOrganization?.name"
                 />
-                <AvatarFallback class="border-1 border-gray-200 rounded-lg">
-                  {{ getInitials(activeOrganization?.name || "") }}
+                <AvatarFallback class="rounded-lg">
+                  {{
+                    activeOrganization?.name?.slice(0, 2).toUpperCase() || ""
+                  }}
                 </AvatarFallback>
               </template>
               <template v-else>

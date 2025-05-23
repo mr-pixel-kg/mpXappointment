@@ -5,6 +5,9 @@ import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import MembersView from "@/views/dashboard/members/MembersView.vue";
 import ProfileView from "@/views/account/ProfileView.vue";
 import SelectOrganizationView from "@/views/dashboard/SelectOrganizationView.vue";
+import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
+import BillingSettingsView from "@/views/dashboard/organizations/settings/BillingSettingsView.vue";
+import SecuritySettingsView from "@/views/dashboard/organizations/settings/SecuritySettingsView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -35,6 +38,28 @@ const dashboardRoutes: RouteRecordRaw = {
       name: "Organization",
       redirect: { name: "Home" },
       children: [
+        {
+          path: "settings",
+          name: "Settings",
+          redirect: { name: "General" },
+          children: [
+            {
+              path: "general",
+              name: "General",
+              component: GeneralSettingsView,
+            },
+            {
+              path: "billing",
+              name: "Billing",
+              component: BillingSettingsView,
+            },
+            {
+              path: "security",
+              name: "Security",
+              component: SecuritySettingsView,
+            },
+          ],
+        },
         {
           path: "home",
           name: "Home",
