@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {BadRequestException, Injectable, NotFoundException} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -7,6 +7,7 @@ import { Organization } from './entities/organization.entity';
 import { User } from '../users/entities/user.entity';
 import { Membership } from '@/module/members/entities/membership.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+import {OrganizationPfp} from "@/module/organizations/entities/organization-pfp.entity";
 
 @Injectable()
 export class OrganizationsService {
@@ -15,6 +16,8 @@ export class OrganizationsService {
     private readonly organizationRepository: Repository<Organization>,
     @InjectRepository(Membership)
     private readonly membershipRepository: Repository<Membership>,
+    @InjectRepository(OrganizationPfp)
+    private readonly organizationPfpRepository: Repository<OrganizationPfp>,
   ) {}
 
   async createOrganization(
@@ -105,4 +108,45 @@ export class OrganizationsService {
     }
     await this.organizationRepository.remove(organization);
   }
+
+
+  async updateProfilePicture(
+      orgId: string,
+      buffer: Buffer,
+  ): Promise<Organization | null> {
+    const organization = await this.organizationRepository.findOne({
+      where: { id: orgId },
+      relations: ['pfp'],
+    });
+
+    if (!organization) {
+      throw new BadRequestException('Organization not found');
+    }
+
+    if (organization.pfp) {
+      await this.organizationPfpRepository.remove(organization.pfp);
+    }
+
+    const newPfp = this.organizationPfpRepository.create({
+      data: buffer,
+      organization: organization,
+    });
+
+    await this.organizationPfpRepository.save(newPfp);
+
+    return this.findById(orgId);
+  }
+
+  async getOrgPfpById(pfpId: string): Promise<Buffer | null> {
+    try {
+      const pfp = await this.organizationPfpRepository.findOne({
+        where: { id: pfpId },
+        select: ['data'],
+      });
+      return pfp?.data ?? null;
+    } catch {
+      return null;
+    }
+  }
+
 }

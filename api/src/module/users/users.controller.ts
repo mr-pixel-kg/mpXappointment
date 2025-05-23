@@ -67,7 +67,15 @@ export class UsersController {
       throw new BadRequestException('User or file missing');
     }
 
-    const processedBuffer = await sharp(file.buffer).jpeg().toBuffer();
+    const processedBuffer = await sharp(file.buffer)
+        .resize({
+          width: 500,
+          height: 500,
+          fit: sharp.fit.cover,
+          position: sharp.strategy.entropy
+        })
+        .jpeg()
+        .toBuffer();
     return this.usersService.updateProfilePicture(user.id, processedBuffer);
   }
 
