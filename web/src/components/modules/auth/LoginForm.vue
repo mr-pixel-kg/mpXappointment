@@ -4,8 +4,12 @@ import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
+import { ref } from "vue";
+
+import OtpForm from "./OtpForm.vue";
 
 import { useAuthStore } from "@/stores/auth.store";
+import { LoginPayload } from "@/services/auth.service.ts";
 import {
   Card,
   CardHeader,
@@ -26,6 +30,8 @@ import {
 
 const router = useRouter();
 const authStore = useAuthStore();
+const requiresTwoFactor = ref(false);
+const userCredentials = ref({ email: "", password: "" });
 
 const formSchema = toTypedSchema(
   z.object({
@@ -40,7 +46,23 @@ const { handleSubmit, isSubmitting } = form;
 const onSubmit = handleSubmit(
   async (values) => {
     try {
-      await authStore.login({ email: values.email, password: values.password });
+      const loginPayload: LoginPayload = {
+        email: values.email,
+        password: values.password,
+      };
+
+      const result = await authStore.login(loginPayload);
+
+      if ("requiresTwoFactor" in result && result.requiresTwoFactor) {
+        userCredentials.value = {
+          email: values.email,
+          password: values.password,
+        };
+        requiresTwoFactor.value = true;
+        toast("Two-factor authentication required. Please enter your OTP.");
+        return;
+      }
+
       toast.success("Successfully signed in!");
       await router.push({ name: "Dashboard" });
     } catch (error: any) {
@@ -59,17 +81,22 @@ const onSubmit = handleSubmit(
     }
   },
 );
+
+const handleOtpSuccess = async () => {
+  await router.push({ name: "Dashboard" });
+};
 </script>
 
 <template>
   <div class="w-full h-screen flex items-center justify-center px-4">
-    <Card class="w-full max-w-sm">
+    <Card v-if="!requiresTwoFactor" class="w-full max-w-sm">
       <CardHeader>
         <CardTitle class="text-2xl">Login</CardTitle>
         <CardDescription>
           Enter your email and password to access your account.
         </CardDescription>
       </CardHeader>
+
       <form @submit="onSubmit">
         <CardContent class="grid gap-4 pb-6">
           <FormField v-slot="{ componentField }" name="email">
@@ -106,6 +133,7 @@ const onSubmit = handleSubmit(
             <Button type="submit" class="w-full" :disabled="isSubmitting">
               {{ isSubmitting ? "Signing in..." : "Login" }}
             </Button>
+
             <div class="text-center mt-4">
               <p class="text-sm text-gray-600">
                 Don't have an account?
@@ -121,5 +149,12 @@ const onSubmit = handleSubmit(
         </CardFooter>
       </form>
     </Card>
+
+    <OtpForm
+      v-else
+      :email="userCredentials.email"
+      :password="userCredentials.password"
+      @success="handleOtpSuccess"
+    />
   </div>
 </template>

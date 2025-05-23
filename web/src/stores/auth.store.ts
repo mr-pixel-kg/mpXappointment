@@ -20,9 +20,11 @@ export const useAuthStore = defineStore("auth", () => {
 
   async function login(payload: AuthService.LoginPayload) {
     const response = await AuthService.login(payload);
-    user.value = response.user;
-    token.value = response.token;
-    Cookie.set("token", response.token);
+    if ("user" in response && response.user) {
+      user.value = response.user;
+      token.value = response.token;
+      Cookie.set("token", response.token);
+    }
     return response;
   }
 

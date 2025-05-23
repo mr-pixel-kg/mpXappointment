@@ -25,6 +25,7 @@ export interface RegisterResponse {
 export interface LoginPayload {
   email: string;
   password: string;
+  otp?: string;
 }
 
 export interface RegisterPayload {
@@ -34,7 +35,9 @@ export interface RegisterPayload {
   password: string;
 }
 
-export async function login(payload: LoginPayload): Promise<LoginResponse> {
+export async function login(
+  payload: LoginPayload,
+): Promise<LoginResponse | { requiresTwoFactor: boolean }> {
   const response = await apiClient.post<LoginResponse>("/auth/login", payload);
   return response.data;
 }
