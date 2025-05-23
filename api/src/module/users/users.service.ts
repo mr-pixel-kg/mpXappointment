@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,7 +9,8 @@ import { Repository } from 'typeorm';
 import { User } from '@/module/users/entities/user.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import { Pfp } from '@/module/users/entities/pfp.entity';
-
+import speakeasy from 'speakeasy';
+import qrcode from 'qrcode';
 @Injectable()
 export class UsersService {
   constructor(
