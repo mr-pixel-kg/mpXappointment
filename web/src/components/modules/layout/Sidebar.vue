@@ -19,7 +19,7 @@
                   group.label === 'Organization' && !hasOrg,
               }"
             >
-              <SidebarMenuButton as-child>
+              <SidebarMenuButton :is-active="route.name === item.name" as-child>
                 <router-link
                   v-if="!(group.label === 'Organization' && !hasOrg)"
                   :to="{ name: item.name }"
