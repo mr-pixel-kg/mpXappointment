@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ChevronsUpDown, Plus } from "lucide-vue-next";
 
@@ -19,34 +19,25 @@ import {
 } from "@/components/ui/sidebar";
 import { OrganizationService } from "@/services";
 import CreateOrganizationModal from "@/components/modules/organization/CreateOrganizationModal.vue";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Organization } from "@/services/organization.service.ts";
 
 const { isMobile } = useSidebar();
-
-interface SimpleOrganization {
-  id: string;
-  name: string;
-  plan: string;
-}
 
 const dialogOpen = ref(false);
 function openDialog() {
   dialogOpen.value = true;
 }
 
-const organizations = ref<SimpleOrganization[]>([]);
-const activeOrganization = ref<SimpleOrganization | null>(null);
+const organizations = ref<Organization[]>([]);
+const activeOrganization = ref<Organization | null>(null);
 const route = useRoute();
 const router = useRouter();
 
 async function fetchOrganizations() {
   try {
-    const orgs = await OrganizationService.getUserOrganizations();
-    organizations.value = orgs.map((org) => ({
-      id: org.id,
-      name: org.name,
-      plan: org.plan,
-    }));
-
+    organizations.value = await OrganizationService.getUserOrganizations();
     if (route.params.orgId) {
       const orgIdFromUrl = route.params.orgId as string | undefined;
 
@@ -99,6 +90,14 @@ watch(activeOrganization, (org) => {
     }
   }
 });
+
+const avatarUrl = computed(() => {
+  if (activeOrganization.value?.pfp?.url) {
+    return activeOrganization.value.pfp.url;
+  }
+  return null;
+});
+
 watch(
   () => route.params.orgId,
   (newOrgId) => {
@@ -107,7 +106,9 @@ watch(
       return;
     }
 
-    const matchedOrg = organizations.value.find((org) => org.id === newOrgId);
+    const matchedOrg = organizations.value.find(
+      (org: Organization) => org.id === newOrgId,
+    );
     if (matchedOrg) {
       activeOrganization.value = matchedOrg;
     } else {
@@ -131,18 +132,35 @@ async function onCreated() {
             size="lg"
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
-            <div
-              class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground text-xs font-bold"
-            >
-              {{
-                activeOrganization ? getInitials(activeOrganization.name) : "NA"
-              }}
-            </div>
+            <Avatar class="h-8 w-8 rounded-lg">
+              <template v-if="activeOrganization">
+                <AvatarImage
+                  :src="avatarUrl || ''"
+                  :alt="activeOrganization?.name"
+                />
+                <AvatarFallback class="border-1 border-gray-200 rounded-lg">
+                  {{ getInitials(activeOrganization?.name || "") }}
+                </AvatarFallback>
+              </template>
+              <template v-else>
+                <Skeleton class="h-8 w-8 rounded-lg" />
+              </template>
+            </Avatar>
+
             <div class="grid flex-1 text-left text-sm leading-tight">
-              <span class="truncate font-semibold">
+              <span
+                class="truncate font-semibold"
+                :class="{
+                  'text-foreground': activeOrganization,
+                  'text-muted-foreground': !activeOrganization,
+                }"
+              >
                 {{ activeOrganization?.name || "Select a Organization" }}
               </span>
-              <span class="truncate text-xs">
+              <span
+                class="truncate text-xs"
+                :class="{ 'text-muted-foreground': !activeOrganization }"
+              >
                 {{ activeOrganization?.plan || "" }}
               </span>
             </div>
@@ -166,11 +184,24 @@ async function onCreated() {
             class="gap-2 p-2 cursor-pointer"
             @click="activeOrganization = organization"
           >
-            <div
-              class="flex size-6 items-center justify-center rounded-sm border text-xs font-bold"
-            >
-              {{ getInitials(organization.name) }}
-            </div>
+            <Avatar class="h-8 w-8 rounded-lg">
+              <template v-if="organizations">
+                <AvatarImage
+                  v-if="organization.pfp"
+                  :src="organization.pfp?.url"
+                  :alt="organization.name"
+                />
+                <AvatarFallback class="border-1 border-gray-200 rounded-lg">
+                  {{
+                    organization?.name?.charAt(0).toUpperCase() +
+                      organization?.name?.charAt(0).toUpperCase() || ""
+                  }}
+                </AvatarFallback>
+              </template>
+              <template v-else>
+                <Skeleton class="h-8 w-8 rounded-lg" />
+              </template>
+            </Avatar>
             {{ organization.name }}
           </DropdownMenuItem>
 

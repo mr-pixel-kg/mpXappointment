@@ -63,9 +63,9 @@ function handleLogout() {
         </Avatar>
         <div class="grid flex-1 text-left text-sm leading-tight">
           <template v-if="user">
-            <span class="truncate font-semibold">{{
-              user.firstName + user.lastName
-            }}</span>
+            <span class="truncate font-semibold">
+              {{ `${user.firstName} ${user.lastName}` }}
+            </span>
             <span class="truncate text-xs">{{ user.email }}</span>
           </template>
           <template v-else>
@@ -101,9 +101,10 @@ function handleLogout() {
             </AvatarFallback>
           </Avatar>
           <div class="grid flex-1 text-left text-sm leading-tight">
-            <span class="truncate font-semibold">{{
-              user.firstName + user.lastName
-            }}</span>
+            <span class="truncate font-semibold">
+              {{ `${user.firstName} ${user.lastName}` }}
+            </span>
+
             <span class="truncate text-xs">{{ user.email }}</span>
           </div>
         </div>

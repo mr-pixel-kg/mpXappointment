@@ -3,6 +3,8 @@ import { RouteRecordRaw } from "vue-router";
 import HomeView from "@/views/dashboard/organizations/HomeView.vue";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import MembersView from "@/views/dashboard/members/MembersView.vue";
+import ProfileView from "@/views/account/ProfileView.vue";
+import SelectOrganizationView from "@/views/dashboard/SelectOrganizationView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -11,6 +13,11 @@ const dashboardRoutes: RouteRecordRaw = {
   meta: { requiresAuth: true },
   children: [
     {
+      path: "",
+      name: "Select Organization",
+      component: SelectOrganizationView,
+    },
+    {
       path: "account",
       name: "Account",
       redirect: { name: "Profile" },
@@ -18,7 +25,7 @@ const dashboardRoutes: RouteRecordRaw = {
         {
           path: "profile",
           name: "Profile",
-          component: HomeView,
+          component: ProfileView,
         },
       ],
     },

@@ -65,7 +65,7 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
 } from "@/components/ui/sidebar/index.js";
-import UserProfile from "@/components/modules/layout/navbar/UserProfile.vue";
+import UserProfile from "@/components/modules/layout/sidebar/UserProfile.vue";
 
 const route = useRoute();
 const hasOrg = computed(() => !!route.params.orgId);
