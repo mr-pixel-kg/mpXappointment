@@ -1,4 +1,8 @@
-import {BadRequestException, Injectable, NotFoundException} from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -7,7 +11,7 @@ import { Organization } from './entities/organization.entity';
 import { User } from '../users/entities/user.entity';
 import { Membership } from '@/module/members/entities/membership.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import {OrganizationPfp} from "@/module/organizations/entities/organization-pfp.entity";
+import { OrganizationPfp } from '@/module/organizations/entities/organization-pfp.entity';
 
 @Injectable()
 export class OrganizationsService {
@@ -41,7 +45,7 @@ export class OrganizationsService {
 
   async getUsersMemberships(user: User) {
     const memberships = await this.membershipRepository.find({
-      where: { user: {id: user.id}, isActive: true },
+      where: { user: { id: user.id }, isActive: true },
       relations: ['organization'],
     });
     return memberships.map((m) => m.organization);
@@ -109,10 +113,9 @@ export class OrganizationsService {
     await this.organizationRepository.remove(organization);
   }
 
-
   async updateProfilePicture(
-      orgId: string,
-      buffer: Buffer,
+    orgId: string,
+    buffer: Buffer,
   ): Promise<Organization | null> {
     const organization = await this.organizationRepository.findOne({
       where: { id: orgId },
@@ -148,5 +151,4 @@ export class OrganizationsService {
       return null;
     }
   }
-
 }

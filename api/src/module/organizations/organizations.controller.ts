@@ -3,24 +3,33 @@ import {
   Body,
   Controller,
   Delete,
-  Get, Param,
+  Get,
+  Param,
   Patch,
-  Post, Put, Res,
+  Post,
+  Put,
+  Res,
   UploadedFile,
-  UseInterceptors
+  UseInterceptors,
 } from '@nestjs/common';
-import { Response} from "express";
+import { Response } from 'express';
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Role, User } from '../users/entities/user.entity';
 import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
-import {ApiBody, ApiConsumes, ApiOperation, ApiQuery, ApiTags} from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import { Organization } from './entities/organization.entity';
 import { Resource } from '@/module/auth/decorators/resource.decorator';
-import {FileInterceptor} from "@nestjs/platform-express";
-import sharp from "sharp";
+import { FileInterceptor } from '@nestjs/platform-express';
+import sharp from 'sharp';
 
 @ApiTags('Organizations')
 @Controller('organizations')
@@ -114,13 +123,15 @@ export class OrganizationsController {
     return this.organizationsService.deleteOrganization(organization);
   }
 
-
   @Put(':orgId/pfp')
   @ApiOperation({
     summary: 'Update organization profile picture',
     description: 'Allows the organization to update its profile picture.',
   })
-  @Auth([Role.User], [{ type: 'organization', ownershipRequired: true, param: 'orgId' }])
+  @Auth(
+    [Role.User],
+    [{ type: 'organization', ownershipRequired: true, param: 'orgId' }],
+  )
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -132,9 +143,9 @@ export class OrganizationsController {
   })
   @UseInterceptors(FileInterceptor('file'))
   async updateOrganizationProfilePicture(
-      @GetUser() user: User,
-      @Resource('organization') organization: Organization,
-      @UploadedFile() file: Express.Multer.File,
+    @GetUser() user: User,
+    @Resource('organization') organization: Organization,
+    @UploadedFile() file: Express.Multer.File,
   ): Promise<Organization | null> {
     if (!user || !file?.buffer) {
       throw new BadRequestException('User or file missing');
@@ -146,15 +157,18 @@ export class OrganizationsController {
     }
 
     const processedBuffer = await sharp(file.buffer)
-        .resize({
-          width: 500,
-          height: 500,
-          fit: sharp.fit.cover,
-          position: sharp.strategy.entropy
-        })
-        .jpeg()
-        .toBuffer();
-    return this.organizationsService.updateProfilePicture(orgId, processedBuffer);
+      .resize({
+        width: 500,
+        height: 500,
+        fit: sharp.fit.cover,
+        position: sharp.strategy.entropy,
+      })
+      .jpeg()
+      .toBuffer();
+    return this.organizationsService.updateProfilePicture(
+      orgId,
+      processedBuffer,
+    );
   }
 
   @Get('/pfp/:id')
@@ -162,7 +176,10 @@ export class OrganizationsController {
     summary: 'Get organization profile picture',
     description: 'Fetches the profile picture of an organization by ID.',
   })
-  async getOrganizationProfilePicture(@Param('id') id: string, @Res() res: Response) {
+  async getOrganizationProfilePicture(
+    @Param('id') id: string,
+    @Res() res: Response,
+  ) {
     const pfp = await this.organizationsService.getOrgPfpById(id);
 
     if (!pfp) {
@@ -178,5 +195,4 @@ export class OrganizationsController {
 
     return res.send(pfp);
   }
-
 }

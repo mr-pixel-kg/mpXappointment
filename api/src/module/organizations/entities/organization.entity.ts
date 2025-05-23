@@ -6,13 +6,14 @@ import {
   UpdateDateColumn,
   CreateDateColumn,
   JoinColumn,
-  ManyToOne, OneToOne,
+  ManyToOne,
+  OneToOne,
 } from 'typeorm';
 import { Membership } from '@/module/members/entities/membership.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
 import { User } from '@/module/users/entities/user.entity';
-import {OrganizationPfp} from "@/module/organizations/entities/organization-pfp.entity";
-import {IsUrl} from "class-validator";
+import { OrganizationPfp } from '@/module/organizations/entities/organization-pfp.entity';
+import { IsUrl } from 'class-validator';
 
 export enum PlanType {
   FREE = 'Free',

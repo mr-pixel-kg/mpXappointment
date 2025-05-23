@@ -7,7 +7,7 @@ import {
   AfterLoad,
   CreateDateColumn,
 } from 'typeorm';
-import {Organization} from "@/module/organizations/entities/organization.entity";
+import { Organization } from '@/module/organizations/entities/organization.entity';
 
 @Entity('organization_profile_pictures')
 export class OrganizationPfp {
@@ -20,7 +20,9 @@ export class OrganizationPfp {
   @CreateDateColumn()
   createdAt: Date;
 
-  @OneToOne(() => Organization, (organization) => organization.pfp, { onDelete: 'CASCADE' })
+  @OneToOne(() => Organization, (organization) => organization.pfp, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;
 

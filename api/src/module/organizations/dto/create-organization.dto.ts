@@ -1,4 +1,4 @@
-import {IsHexColor, IsOptional, IsString, IsUrl} from 'class-validator';
+import { IsHexColor, IsOptional, IsString, IsUrl } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateOrganizationDto {

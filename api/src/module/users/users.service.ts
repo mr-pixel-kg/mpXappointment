@@ -1,9 +1,13 @@
-import {BadRequestException, Injectable, NotFoundException} from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '@/module/users/entities/user.entity';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import {Pfp} from "@/module/users/entities/pfp.entity";
+import { Pfp } from '@/module/users/entities/pfp.entity';
 
 @Injectable()
 export class UsersService {
@@ -52,8 +56,8 @@ export class UsersService {
   }
 
   async updateProfilePicture(
-      userId: string,
-      buffer: Buffer,
+    userId: string,
+    buffer: Buffer,
   ): Promise<User | null> {
     const user = await this.userRepository.findOne({
       where: { id: userId },

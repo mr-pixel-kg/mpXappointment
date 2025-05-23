@@ -5,11 +5,12 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
-  JoinColumn, AfterLoad, OneToOne,
+  JoinColumn,
+  OneToOne,
 } from 'typeorm';
 import { Membership } from '@/module/members/entities/membership.entity';
 import bcrypt from 'bcrypt';
-import {Pfp} from "@/module/users/entities/pfp.entity";
+import { Pfp } from '@/module/users/entities/pfp.entity';
 
 export enum Role {
   Admin = 'admin',
@@ -52,10 +53,7 @@ export class User {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @OneToMany(
-    () => Membership,
-    (membership) => membership.user,
-  )
+  @OneToMany(() => Membership, (membership) => membership.user)
   @JoinColumn()
   organizations: Membership[];
 

@@ -6,17 +6,27 @@ import {
   Get,
   NotFoundException,
   Param,
-  Patch, Put, Res, UploadedFile, UseInterceptors,
+  Patch,
+  Put,
+  Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { UsersService } from './users.service';
 import { Role, User } from '@/module/users/entities/user.entity';
 import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
-import {ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery} from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { UpdateUserDto } from '@/module/users/dto/update-user.dto';
 import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import {FileInterceptor} from "@nestjs/platform-express";
-import sharp from "sharp";
+import { FileInterceptor } from '@nestjs/platform-express';
+import sharp from 'sharp';
 
 @Controller('users')
 export class UsersController {
@@ -60,22 +70,22 @@ export class UsersController {
   })
   @UseInterceptors(FileInterceptor('file'))
   async updateUserProfilePicture(
-      @GetUser() user: User,
-      @UploadedFile() file: Express.Multer.File,
+    @GetUser() user: User,
+    @UploadedFile() file: Express.Multer.File,
   ): Promise<User | null> {
     if (!user || !file?.buffer) {
       throw new BadRequestException('User or file missing');
     }
 
     const processedBuffer = await sharp(file.buffer)
-        .resize({
-          width: 500,
-          height: 500,
-          fit: sharp.fit.cover,
-          position: sharp.strategy.entropy
-        })
-        .jpeg()
-        .toBuffer();
+      .resize({
+        width: 500,
+        height: 500,
+        fit: sharp.fit.cover,
+        position: sharp.strategy.entropy,
+      })
+      .jpeg()
+      .toBuffer();
     return this.usersService.updateProfilePicture(user.id, processedBuffer);
   }
 

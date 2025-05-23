@@ -8,7 +8,6 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
-import {Expose} from "class-transformer";
 
 @Entity('profile_pictures')
 export class Pfp {
