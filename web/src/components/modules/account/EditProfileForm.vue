@@ -144,7 +144,10 @@ async function handleFileChange(event: Event) {
                   :src="profilePic"
                   alt="Profile picture"
                 />
-                <AvatarFallback class="rounded-lg">U</AvatarFallback>
+                <AvatarFallback class="rounded-lg text-4xl">{{
+                  placeholders.firstName.charAt(0).toUpperCase() +
+                  placeholders.lastName.charAt(0).toUpperCase()
+                }}</AvatarFallback>
               </Avatar>
               <span class="text-xs text-gray-500 mt-1 group-hover:underline">
                 Click to change profile picture
