@@ -14,4 +14,6 @@ app.use(router);
 
 app.mount("#app");
 const auth = useAuthStore();
-await auth.hydrate();
+(async () => {
+  await auth.hydrate();
+})();
