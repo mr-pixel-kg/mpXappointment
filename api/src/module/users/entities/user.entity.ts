@@ -31,6 +31,12 @@ export class User {
   @Column()
   lastName: string;
 
+  @Column({ nullable: true })
+  twoFactorSecret?: string;
+
+  @Column({ default: false })
+  isTwoFactorEnabled: boolean;
+
   @OneToOne(() => Pfp, (pfp) => pfp.user, {
     cascade: true,
     eager: true,

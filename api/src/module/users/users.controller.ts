@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   Patch,
+  Post,
   Put,
   Res,
   UploadedFile,
@@ -170,5 +171,42 @@ export class UsersController {
   })
   public findAll(@Paginate() query: PaginateQuery): Promise<Paginated<User>> {
     return this.usersService.findAll(query);
+  }
+
+  @Get('setup/secret')
+  @Auth([Role.User])
+  @ApiOperation({ summary: 'Generate 2FA secret (text only)' })
+  async get2FASecret(@GetUser() user: User) {
+    return await this.usersService.generateTwoFactorSecret(user);
+  }
+
+  @Get('setup/qrcode')
+  @Auth([Role.User])
+  @ApiOperation({ summary: 'Generate 2FA QR Code image (as PNG)' })
+  async get2FAQRCode(@GetUser() user: User, @Res() res: Response) {
+    const imgBuffer = await this.usersService.getTwoFactorQRCode(user);
+
+    res.set({
+      'Content-Type': 'image/png',
+      'Content-Disposition': 'inline; filename="2fa-setup.png"',
+    });
+    res.send(imgBuffer);
+  }
+
+  @Post('2fa/enable')
+  @Auth([Role.User])
+  @ApiOperation({ summary: 'Enable 2FA after verifying the code' })
+  @ApiBody({
+    schema: { type: 'object', properties: { token: { type: 'string' } } },
+  })
+  async enable2FA(@GetUser() user: User, @Body('token') token: string) {
+    return this.usersService.enableTwoFactor(user, token);
+  }
+
+  @Delete('2fa/disable')
+  @Auth([Role.User])
+  @ApiOperation({ summary: 'Disable 2FA for the user' })
+  async disable2FA(@GetUser() user: User) {
+    return this.usersService.disableTwoFactor(user);
   }
 }

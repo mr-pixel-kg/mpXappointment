@@ -25,10 +25,7 @@ export class MembersController {
     [Role.User],
     [{ param: 'orgId', type: 'organization', membershipRequired: true }],
   )
-  async getMembers(
-    @Resource('organization') organization: Organization,
-    @GetUser() user: User,
-  ) {
+  async getMembers(@Resource('organization') organization: Organization) {
     const members =
       await this.membersService.getOrganizationMembers(organization);
     return members.map((member) => ({

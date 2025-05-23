@@ -114,4 +114,68 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
   }
+
+  async generateTwoFactorSecret(user: User) {
+    const fetchedUser = await this.userRepository.findOneOrFail({
+      where: { id: user.id },
+    });
+    if (fetchedUser.twoFactorSecret && fetchedUser.isTwoFactorEnabled) {
+      throw new ForbiddenException('2FA already enabled.');
+    }
+    const secret = speakeasy.generateSecret({
+      name: `mpXappointment (${user.email})`,
+    });
+
+    await this.userRepository.update(user.id, {
+      twoFactorSecret: secret.base32,
+      isTwoFactorEnabled: false,
+    });
+
+    return { secret: secret.base32 };
+  }
+  async getTwoFactorQRCode(user: User): Promise<Buffer> {
+    const fetchedUser = await this.userRepository.findOneOrFail({
+      where: { id: user.id },
+    });
+    const secret = fetchedUser.twoFactorSecret;
+    if (!secret || fetchedUser.isTwoFactorEnabled) {
+      throw new ForbiddenException('2FA secret not found or already enabled.');
+    }
+
+    const otpauthUrl = speakeasy.otpauthURL({
+      secret,
+      label: `mpXappointment (${user.email})`,
+      encoding: 'base32',
+    });
+
+    return await qrcode.toBuffer(otpauthUrl);
+  }
+  async enableTwoFactor(user: User, token: string): Promise<User> {
+    const fetchedUser = await this.userRepository.findOneOrFail({
+      where: { id: user.id },
+    });
+    if (!fetchedUser.twoFactorSecret) {
+      throw new BadRequestException('2FA secret not generated');
+    }
+
+    const isValid = speakeasy.totp.verify({
+      secret: fetchedUser.twoFactorSecret,
+      encoding: 'base32',
+      token,
+      window: 1,
+    });
+
+    if (!isValid) {
+      throw new BadRequestException('Invalid 2FA token');
+    }
+
+    return this.updateUser(user, { isTwoFactorEnabled: true });
+  }
+
+  async disableTwoFactor(user: User): Promise<User> {
+    return this.updateUser(user, {
+      isTwoFactorEnabled: false,
+      twoFactorSecret: undefined,
+    });
+  }
 }
