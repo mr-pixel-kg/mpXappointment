@@ -150,7 +150,7 @@ watch(
                   :src="logo"
                   alt="Organization Logo"
                 />
-                <AvatarFallback class="rounded-lg">ORG</AvatarFallback>
+                <AvatarFallback class="rounded-lg text-4xl">{{ placeholders.name.substring(0,2).toUpperCase() }}</AvatarFallback>
               </Avatar>
               <span class="text-xs text-gray-500 mt-1">
                 Click to change organization logo
