@@ -66,7 +66,7 @@ export async function updateOrganizationProfilePicture(
   formData.append("file", file);
 
   const response = await apiClient.put<Organization>(
-    `/organizations/${orgId}/pfp`,
+    `/organizations/pfp/${orgId}`,
     formData,
     {
       headers: {

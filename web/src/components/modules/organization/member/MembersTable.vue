@@ -64,6 +64,11 @@ async function confirmRemove() {
   confirmDialogOpen.value = false;
   memberToRemove.value = null;
 }
+const currentUserMembership = computed(() => {
+  return (
+    members.value.find((member) => member.id === authStore.user?.id) || null
+  );
+});
 
 const filteredData = computed(() =>
   members.value.filter((member: MemberService.Member) =>
@@ -213,7 +218,10 @@ function handleMemberUpdated() {
               {{ header.column.columnDef.header }}
             </div>
           </TableHead>
-          <TableHead class="w-15"></TableHead>
+          <TableHead
+            v-if="currentUserMembership?.role === 'admin'"
+            class="w-15"
+          ></TableHead>
         </TableRow>
       </TableHeader>
 
@@ -231,7 +239,7 @@ function handleMemberUpdated() {
               />
             </TableCell>
 
-            <TableCell>
+            <TableCell v-if="currentUserMembership?.role === 'admin'">
               <DropdownMenu v-if="authStore?.user?.id !== row.original.id">
                 <DropdownMenuTrigger>
                   <Button variant="ghost" size="icon">
@@ -250,9 +258,7 @@ function handleMemberUpdated() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Badge v-else>
-                You
-              </Badge>
+              <Badge v-else> You </Badge>
             </TableCell>
           </TableRow>
         </template>

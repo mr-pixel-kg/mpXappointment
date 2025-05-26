@@ -120,6 +120,7 @@ import {
   Settings,
   CreditCard,
   Shield,
+  CalendarCog,
 } from "lucide-vue-next";
 
 import {
@@ -160,6 +161,16 @@ const allMenuGroups = [
         icon: Home,
       },
       {
+        label: "Calendars",
+        name: "Calendars",
+        icon: CalendarCog,
+      },
+      {
+        label: "Members",
+        name: "Members",
+        icon: Users,
+      },
+      {
         label: "Settings",
         name: "Settings",
         icon: Settings,
@@ -169,11 +180,6 @@ const allMenuGroups = [
           { label: "Billing", name: "Billing", icon: CreditCard },
           { label: "Security", name: "Security", icon: Shield },
         ],
-      },
-      {
-        label: "Members",
-        name: "Members",
-        icon: Users,
       },
     ],
   },

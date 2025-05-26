@@ -2,13 +2,14 @@ import { RouteRecordRaw } from "vue-router";
 
 import HomeView from "@/views/dashboard/organizations/HomeView.vue";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
-import MembersView from "@/views/dashboard/organizations/members/MembersView.vue";
+import MembersView from "@/views/dashboard/organizations/MembersView.vue";
 import ProfileView from "@/views/dashboard/account/ProfileView.vue";
-import SelectOrganizationView from "@/views/dashboard/SelectOrganizationView.vue";
+import SelectOrganizationView from "@/views/dashboard/account/SelectOrganizationView.vue";
 import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
 import BillingSettingsView from "@/views/dashboard/organizations/settings/BillingSettingsView.vue";
 import SecuritySettingsView from "@/views/dashboard/organizations/settings/SecuritySettingsView.vue";
 import TwoFactorAuthentificationView from "@/views/dashboard/account/TwoFactorAuthentificationView.vue";
+import ListCalendarsView from "@/views/dashboard/organizations/calendars/ListCalendarsView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -44,6 +45,11 @@ const dashboardRoutes: RouteRecordRaw = {
       name: "Organization",
       redirect: { name: "Home" },
       children: [
+        {
+          path: "calendars",
+          name: "Calendars",
+          component: ListCalendarsView,
+        },
         {
           path: "settings",
           name: "Settings",
