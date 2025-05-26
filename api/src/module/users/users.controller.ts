@@ -173,14 +173,14 @@ export class UsersController {
     return this.usersService.findAll(query);
   }
 
-  @Get('setup/secret')
+  @Get('2fa/setup/secret')
   @Auth([Role.User])
   @ApiOperation({ summary: 'Generate 2FA secret (text only)' })
   async get2FASecret(@GetUser() user: User) {
     return await this.usersService.generateTwoFactorSecret(user);
   }
 
-  @Get('setup/qrcode')
+  @Get('2fa/setup/qrcode')
   @Auth([Role.User])
   @ApiOperation({ summary: 'Generate 2FA QR Code image (as PNG)' })
   async get2FAQRCode(@GetUser() user: User, @Res() res: Response) {
