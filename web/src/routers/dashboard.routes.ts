@@ -2,13 +2,13 @@ import { RouteRecordRaw } from "vue-router";
 
 import HomeView from "@/views/dashboard/organizations/HomeView.vue";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
-import MembersView from "@/views/dashboard/members/MembersView.vue";
-import ProfileView from "@/views/account/ProfileView.vue";
+import MembersView from "@/views/dashboard/organizations/members/MembersView.vue";
+import ProfileView from "@/views/dashboard/account/ProfileView.vue";
 import SelectOrganizationView from "@/views/dashboard/SelectOrganizationView.vue";
 import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
 import BillingSettingsView from "@/views/dashboard/organizations/settings/BillingSettingsView.vue";
 import SecuritySettingsView from "@/views/dashboard/organizations/settings/SecuritySettingsView.vue";
-import TwoFactorAuthentificationView from "@/views/account/TwoFactorAuthentificationView.vue";
+import TwoFactorAuthentificationView from "@/views/dashboard/account/TwoFactorAuthentificationView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",

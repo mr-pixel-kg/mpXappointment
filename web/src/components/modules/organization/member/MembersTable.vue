@@ -250,6 +250,9 @@ function handleMemberUpdated() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+              <Badge v-else>
+                You
+              </Badge>
             </TableCell>
           </TableRow>
         </template>
