@@ -1,26 +1,29 @@
 <template>
   <div>
-    <TwoFactorAuthentificationForm v-if="!authStore?.user?.isTwoFactorEnabled && authStore.user" />
-    <button
-      v-else-if="authStore?.user?.isTwoFactorEnabled"
-      class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition"
-      @click="disable2FA"
-    >
-      Disable 2FA
-    </button>
+    <div v-if="loading" class="w-full max-w-3xl mx-auto p-6">
+      <Skeleton class="max-w-3xl rounded-lg h-150 w-full mx-auto" />
+    </div>
+
+    <div v-else>
+      <TwoFactorDisableForm v-if="isTwoFactorEnabled" />
+      <TwoFactorAuthentificationForm v-else />
+    </div>
   </div>
 </template>
 
-<script setup>
-import { useAuthStore } from "@/stores/auth.store.js";
+<script setup lang="ts">
+import { computed } from "vue";
+
+import { useAuthStore } from "@/stores/auth.store";
 import TwoFactorAuthentificationForm from "@/components/modules/account/TwoFactorAuthentificationForm.vue";
-import { UserService } from "@/services";
-import router from "@/routers";
+import { Skeleton } from "@/components/ui/skeleton";
+import TwoFactorDisableForm from "@/components/modules/account/TwoFactorDisableForm.vue";
 
 const authStore = useAuthStore();
 
-function disable2FA() {
-  UserService.disable2FA();
-  router.go(0);
-}
+const loading = computed(() => !authStore.user);
+
+const isTwoFactorEnabled = computed(
+  () => authStore.user?.isTwoFactorEnabled === true,
+);
 </script>

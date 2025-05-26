@@ -6,7 +6,7 @@
       <div class="flex items-center gap-2 px-4">
         <SidebarTrigger class="-ml-1" />
         <Separator orientation="vertical" class="mr-2 h-4" />
-        <Breadcrumb />
+        <BreadcrumbComponent />
       </div>
     </header>
   </SidebarInset>
@@ -15,5 +15,5 @@
 <script setup>
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar/index.js";
 import { Separator } from "@/components/ui/separator";
-import Breadcrumb from "@/components/modules/layout/navbar/Breadcrumb.vue";
+import BreadcrumbComponent from "@/components/modules/layout/navbar/BreadcrumbComponent.vue";
 </script>
