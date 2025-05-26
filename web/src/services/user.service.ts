@@ -39,12 +39,12 @@ export async function updateProfilePicture(file: File): Promise<User> {
 }
 
 export async function get2FASecret(): Promise<{ secret: string }> {
-  const response = await apiClient.get("/users/setup/secret");
+  const response = await apiClient.get("/users/2fa/setup/secret");
   return response.data;
 }
 
 export async function get2FAQRCode(): Promise<Blob> {
-  const response = await apiClient.get("/users/setup/qrcode", {
+  const response = await apiClient.get("/users/2fa/setup/qrcode", {
     responseType: "blob",
   });
   return response.data;
