@@ -1,16 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-  ConflictException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Calendar } from './entities/calendar.entity';
-import { Organization } from '@/module/organizations/entities/organization.entity';
-import { CreateCalendarDto } from '@/module/calendars/dto/create-calendar.dto';
-import { User } from '@/module/users/entities/user.entity';
-import { UpdateCalendarDto } from '@/module/calendars/dto/update-calendar.dto';
+import {ConflictException, ForbiddenException, Injectable, NotFoundException,} from '@nestjs/common';
+import {InjectRepository} from '@nestjs/typeorm';
+import {Repository} from 'typeorm';
+import {Calendar} from './entities/calendar.entity';
+import {Organization} from '@/module/organizations/entities/organization.entity';
+import {CreateCalendarDto} from '@/module/calendars/dto/create-calendar.dto';
+import {Role, User} from '@/module/users/entities/user.entity';
+import {UpdateCalendarDto} from '@/module/calendars/dto/update-calendar.dto';
+import {Membership} from "@/module/members/entities/membership.entity";
 
 @Injectable()
 export class CalendarsService {
@@ -20,6 +16,9 @@ export class CalendarsService {
 
     @InjectRepository(Organization)
     private organizationRepository: Repository<Organization>,
+
+    @InjectRepository(Membership)
+    private membershipRepository: Repository<Membership>,
   ) {}
 
   async createCalendar(
@@ -60,11 +59,35 @@ export class CalendarsService {
     });
   }
 
-  async getCalendars(organization: Organization) {
-    return await this.calendarRepository.find({
-      where: { organization: { id: organization.id } },
+  async getCalendars(organization: Organization, user: User) {
+    const membership = await this.membershipRepository.findOne({
+      where: {
+        user: { id: user.id },
+        organization: { id: organization.id },
+        isActive: true,
+      },
     });
+
+    if (!membership) {
+      return [];
+    }
+
+    if (membership.role === 'admin') {
+      return this.calendarRepository.find({
+        where: { organization: { id: organization.id } },
+        relations: ['createdBy', 'organization'],
+      });
+    } else {
+      return this.calendarRepository.find({
+        where: {
+          organization: { id: organization.id },
+          createdBy: { id: membership.id },
+        },
+        relations: ['createdBy', 'organization'],
+      });
+    }
   }
+
 
   async findById(id: string): Promise<Calendar | null> {
     return this.calendarRepository.findOne({

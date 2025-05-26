@@ -52,8 +52,8 @@ export class CalendarsController {
     [{ param: 'orgId', type: 'organization', membershipRequired: true }],
   )
   @Get()
-  async findAll(@Resource('organization') organization: Organization) {
-    return this.calendarService.getCalendars(organization);
+  async findAll(@Resource('organization') organization: Organization, @GetUser() user: User) {
+    return this.calendarService.getCalendars(organization, user);
   }
 
   @ApiOperation({ summary: 'Get calendar by Id' })
