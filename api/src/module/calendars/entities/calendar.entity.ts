@@ -20,6 +20,11 @@ export class Calendar {
   @Column()
   name: string;
 
+
+  @Column({type: 'text', nullable: true})
+  description: string;
+
+
   @Column({ default: true })
   isPublic: boolean;
 

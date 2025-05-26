@@ -75,7 +75,7 @@ export class CalendarsService {
     if (membership.role === 'admin') {
       return this.calendarRepository.find({
         where: { organization: { id: organization.id } },
-        relations: ['createdBy', 'organization'],
+        relations: ['createdBy', 'organization', 'createdBy.user.pfp'],
       });
     } else {
       return this.calendarRepository.find({
