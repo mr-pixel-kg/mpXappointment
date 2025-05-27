@@ -13,6 +13,7 @@ import { Membership } from '@/module/members/entities/membership.entity';
 import { TimeSegment } from '@/module/time-segments/entities/time-segment.entity';
 import { Appointment } from '@/module/appointments/entities/appointment.entity';
 import { CalendarPfp } from '@/module/calendars/entities/calendar-pfp.entity';
+import { CalendarAccess } from '@/module/calendars/entities/calendar-access.entity';
 
 @Entity('calendars')
 export class Calendar {
@@ -51,6 +52,12 @@ export class Calendar {
     onDelete: 'SET NULL',
   })
   createdBy: Membership;
+
+  @OneToMany(() => CalendarAccess, (access) => access.calendar, {
+    cascade: true,
+    eager: true,
+  })
+  accessList: CalendarAccess[];
 
   @CreateDateColumn()
   createdAt: Date;

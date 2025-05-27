@@ -1,6 +1,6 @@
 import {
   BadRequestException,
-  Body,
+  Body, ConflictException,
   Controller,
   Delete,
   Get,
@@ -26,6 +26,7 @@ import { Calendar } from '@/module/calendars/entities/calendar.entity';
 import { TimeSegmentsService } from '@/module/time-segments/time-segments.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Response } from 'express';
+import {CalendarAccessLevel} from "@/module/calendars/entities/calendar-access.entity";
 
 @ApiTags('Calendars')
 @Controller('organizations/:orgId/calendars')
@@ -256,5 +257,59 @@ export class CalendarsController {
     });
 
     return res.send(pfpData.data);
+  }
+
+
+
+  @Post(':calendarId/access/:userId')
+  @ApiOperation({ summary: 'Grant calendar access to a member' })
+  @Auth(
+      [Role.User],
+      [
+        { param: 'orgId', type: 'organization', membershipRequired: true },
+        { param: 'calendarId', type: 'calendar' },
+      ],
+  )
+  async grantAccess(
+      @Resource('calendar') calendar: Calendar,
+      @Resource('organization') organization: Organization,
+      @Param('userId') userId: string,
+      @Body('accessLevel') accessLevel: CalendarAccessLevel,
+  ) {
+    return this.calendarService.grantCalendarAccess(
+        organization,
+        calendar,
+        userId,
+        accessLevel,
+    );
+  }
+
+  @Delete(':calendarId/access/:memberId')
+  @ApiOperation({ summary: 'Revoke calendar access from a member' })
+  @Auth(
+      [Role.User],
+      [
+        { param: 'orgId', type: 'organization', membershipRequired: true },
+        { param: 'calendarId', type: 'calendar' },
+      ],
+  )
+  async revokeAccess(
+      @Param('calendarId') calendarId: string,
+      @Param('memberId') memberId: string,
+  ) {
+    return this.calendarService.revokeCalendarAccess(calendarId, memberId);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List all members with access to a calendar' })
+  @Auth(
+      [Role.User],
+      [
+        { param: 'orgId', type: 'organization', membershipRequired: true },
+        { param: 'calendarId', type: 'calendar' },
+      ],
+  )
+  async listAccess(@Param('calendarId') calendarId: string) {
+    return this.calendarService.listCalendarAccess(calendarId);
   }
 }

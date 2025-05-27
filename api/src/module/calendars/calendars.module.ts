@@ -7,6 +7,7 @@ import { Calendar } from '@/module/calendars/entities/calendar.entity';
 import { Appointment } from '@/module/appointments/entities/appointment.entity';
 import { Membership } from '@/module/members/entities/membership.entity';
 import { CalendarPfp } from '@/module/calendars/entities/calendar-pfp.entity';
+import { CalendarAccess } from '@/module/calendars/entities/calendar-access.entity';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { CalendarPfp } from '@/module/calendars/entities/calendar-pfp.entity';
       Appointment,
       Membership,
       CalendarPfp,
+      CalendarAccess,
     ]),
   ],
   controllers: [CalendarsController],

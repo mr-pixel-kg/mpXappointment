@@ -98,6 +98,21 @@ export class OrganizationsService {
     return !!member;
   }
 
+  async checkUserAdmin(
+    organizationId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const admin = await this.membershipRepository.findOne({
+      where: {
+        organization: { id: organizationId },
+        user: { id: userId },
+        isActive: true,
+        role: 'admin',
+      },
+    });
+    return !!admin;
+  }
+
   async updateOrganization(
     organization: Organization,
     dto: UpdateOrganizationDto,

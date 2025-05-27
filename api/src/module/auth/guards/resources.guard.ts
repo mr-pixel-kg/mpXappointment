@@ -100,7 +100,37 @@ export class ResourcesGuard implements CanActivate {
           }
         }
       } else if (requirement.type === 'calendar') {
-        resource = await this.loadCalendar(paramValue);
+        const calendar = await this.loadCalendar(paramValue);
+
+        if (!calendar.isPublic) {
+          const isOwner = user.id === calendar.createdBy?.id;
+
+          const hasAccess = await this.calendarsService.hasCalendarAccess(
+            calendar.id,
+            user.id,
+          );
+
+          const isAdmin = await this.organizationsService.checkUserAdmin(
+            calendar.organization.id,
+            user.id,
+          );
+
+          if (!isOwner && !hasAccess && !isAdmin) {
+            throw new ForbiddenException('Access to this calendar is denied');
+          }
+        } else {
+          const sameOrg = await this.organizationsService.checkUserMembership(
+            calendar.organization.id,
+            user.id,
+          );
+          if (!sameOrg) {
+            throw new ForbiddenException(
+              'User must be a member of the calendar’s organization',
+            );
+          }
+        }
+
+        resource = calendar;
       } else if (requirement.type === 'timeSegment') {
         resource = await this.loadTimeSegment(paramValue);
       } else {
