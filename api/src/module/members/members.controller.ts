@@ -35,6 +35,7 @@ export class MembersController {
       email: member.user.email,
       role: member.role,
       joinedAt: member.joinedAt,
+      isActive: member.isActive,
       pfp: member.user.pfp,
     }));
   }
