@@ -109,6 +109,7 @@ export class OrganizationsService {
         isActive: true,
         role: 'admin',
       },
+      relations: ['organization', 'user']
     });
     return !!admin;
   }

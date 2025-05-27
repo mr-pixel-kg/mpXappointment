@@ -294,10 +294,11 @@ export class CalendarsController {
       ],
   )
   async revokeAccess(
-      @Param('calendarId') calendarId: string,
-      @Param('memberId') memberId: string,
+      @Resource('calendar') calendar: Calendar,
+      @Resource('organization') organization: Organization,
+      @Param('userId') userId: string,
   ) {
-    return this.calendarService.revokeCalendarAccess(calendarId, memberId);
+    return this.calendarService.revokeCalendarAccess(organization, calendar, userId);
   }
 
   @Get()

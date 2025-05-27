@@ -83,6 +83,7 @@ export class CalendarsService {
         organization: { id: organization.id },
         isActive: true,
       },
+      relations: ['user', 'organization'],
     });
 
     if (!membership) {
@@ -108,28 +109,24 @@ export class CalendarsService {
 
     // normal mamber: calendars by ownership, access list, or public inside the org
     return this.calendarRepository
-      .createQueryBuilder('calendar')
-      .leftJoinAndSelect('calendar.organization', 'organization')
-      .leftJoinAndSelect('calendar.createdBy', 'createdBy')
-      .leftJoinAndSelect('createdBy.user', 'creatorUser')
-      .leftJoinAndSelect('creatorUser.pfp', 'creatorPfp')
-      .leftJoinAndSelect('calendar.pfp', 'pfp')
-      .leftJoinAndSelect('calendar.accessList', 'accessList')
-      .leftJoinAndSelect('accessList.member', 'accessMember')
-      .leftJoinAndSelect('accessMember.user', 'accessUser')
-      .where('calendar.organization.id = :orgId', { orgId: organization.id })
-      .andWhere(
-        new Brackets((qb) => {
-          qb.where('calendar.isPublic = true')
-            .orWhere('createdBy.id = :membershipId', {
-              membershipId: membership.id,
-            })
-            .orWhere('accessMember.id = :membershipId', {
-              membershipId: membership.id,
-            });
-        }),
-      )
-      .getMany();
+        .createQueryBuilder('calendar')
+        .leftJoinAndSelect('calendar.organization', 'organization')
+        .leftJoinAndSelect('calendar.createdBy', 'createdBy')
+        .leftJoinAndSelect('createdBy.user', 'creatorUser')
+        .leftJoinAndSelect('creatorUser.pfp', 'creatorPfp')
+        .leftJoinAndSelect('calendar.pfp', 'pfp')
+        .leftJoinAndSelect('calendar.accessList', 'accessList')
+        .leftJoinAndSelect('accessList.member', 'accessMember')
+        .leftJoinAndSelect('accessMember.user', 'accessUser')
+        .where('calendar.organization.id = :orgId', { orgId: organization.id })
+        .andWhere(
+            new Brackets((qb) => {
+              qb.where('calendar.isPublic = true')
+                  .orWhere('creatorUser.id = :userId', { userId: user.id })
+                  .orWhere('accessUser.id = :userId', { userId: user.id });
+            }),
+        )
+        .getMany();
   }
 
   async findById(id: string): Promise<Calendar | null> {
@@ -304,11 +301,11 @@ export class CalendarsService {
     return this.findById(calendar.id);
   }
 
-  async revokeCalendarAccess(calendarId: string, memberId: string) {
+  async revokeCalendarAccess(organization: Organization, calendar: Calendar, userId: string) {
     const access = await this.calendarAccessRepository.findOne({
       where: {
-        calendar: { id: calendarId },
-        member: { id: memberId },
+        calendar: { id: calendar.id, organization: {id: organization.id} },
+        member: { user: {id: userId} },
       },
     });
 
