@@ -132,7 +132,7 @@ const columns = [
       const member = row.original as MemberService.Member;
       const name = `${member.firstName} ${member.lastName}`;
 
-      if (member.joinedAt === null) {
+      if (!member.isActive) {
         return h("div", { class: "flex items-center gap-2" }, [
           h("span", name),
           h(Badge, { variant: "outline" }, () => "Invited"),

@@ -2,6 +2,7 @@ import apiClient from "./client.ts";
 
 export interface Member {
   id: string;
+  isActive: boolean;
   pfp?: Pfp;
   firstName: string;
   lastName: string;
