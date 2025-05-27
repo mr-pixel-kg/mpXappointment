@@ -43,7 +43,7 @@ const hasActiveFilters = computed(
       <Input
         :model-value="searchQuery"
         type="text"
-        placeholder="Search calendars by name, creator, or organization..."
+        placeholder="Search calendars by name, tag or creator..."
         class="flex-1"
         @update:model-value="(val) => emit('update:searchQuery', val as string)"
       />

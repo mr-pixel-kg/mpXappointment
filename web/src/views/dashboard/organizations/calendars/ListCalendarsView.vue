@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 
 import { CalendarService } from "@/services";
@@ -47,7 +47,14 @@ async function handleCalendarCreated() {
   showCreateDialog.value = false;
   await loadCalendars();
 }
-
+watch(
+  () => route.params.orgId as string,
+  async (newOrgId: string, oldOrgId: string) => {
+    if (newOrgId !== oldOrgId) {
+      await loadCalendars();
+    }
+  }
+);
 onMounted(loadCalendars);
 </script>
 

@@ -29,14 +29,21 @@ const filteredCalendars = computed(() => {
 
   if (query) {
     filtered = filtered.filter((c) => {
-      const creator = getFullName(c.createdBy?.user);
-      if (creator) {
-        return [c.name, creator].some((f) => f?.toLowerCase().includes(query));
-      }
-      return null;
+      const creatorName = getFullName(c.createdBy?.user) || "";
+      const creatorEmail = c.createdBy?.user?.email || "";
+      const nameMatch = c.name?.toLowerCase().includes(query);
+
+      const creatorMatch =
+        creatorName.toLowerCase().includes(query) ||
+        creatorEmail.toLowerCase().includes(query);
+
+      const tagsMatch = c.tags?.some((tag) =>
+        tag.toLowerCase().includes(query),
+      );
+
+      return nameMatch || tagsMatch || creatorMatch;
     });
   }
-
   if (props.ownershipFilter !== "all") {
     const isOwned = (c: CalendarService.Calendar) =>
       c.createdBy?.user.id === props.authStore.user?.id;

@@ -64,12 +64,13 @@ function formatDate(dateString: string) {
       </div>
 
       <div class="flex items-start gap-3 mb-3">
-        <div
-          class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-semibold text-sm flex-shrink-0"
-          :style="{ backgroundColor: calendar.organization?.color }"
-        >
-          {{ getInitials(calendar.name) }}
-        </div>
+        <Avatar class="w-10 rounded-md h-10">
+          <AvatarImage class="rounded-none" :src="calendar.pfp?.url || ''" />
+          <AvatarFallback class="text-xs rounded-none">
+            {{ getInitials(calendar.name) }}
+          </AvatarFallback>
+        </Avatar>
+
         <div class="flex-1 min-w-0">
           <CardTitle class="text-base leading-tight truncate transition-colors">
             {{ calendar.name }}

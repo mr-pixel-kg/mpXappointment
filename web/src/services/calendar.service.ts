@@ -9,6 +9,7 @@ export type VisibilityFilter = "all" | "public" | "private";
 
 export interface Calendar {
   id: string;
+  pfp: CalendarPfp;
   name: string;
   description: string;
   isPublic: boolean;
@@ -29,6 +30,15 @@ export interface Calendar {
     joinedAt: string;
     user: User;
   };
+}
+
+export interface CalendarPfp {
+  id: string;
+  mimeType: string;
+  originalName: string;
+  size: string;
+  createdAt: string;
+  url: string;
 }
 
 export interface CreateCalendarPayload {
@@ -132,4 +142,25 @@ export async function removeCalendar(
   calendarId: string,
 ): Promise<void> {
   await apiClient.delete(`/organizations/${orgId}/calendars/${calendarId}`);
+}
+
+export async function updateCalendarProfilePicture(
+  orgId: string,
+  calendarId: string,
+  file: File | Blob,
+): Promise<Organization> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await apiClient.put<Organization>(
+    `/organizations/${orgId}/calendars/${calendarId}/pfp`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    },
+  );
+
+  return response.data;
 }
