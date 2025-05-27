@@ -151,7 +151,7 @@ export class CalendarsService {
         id: calendarId,
         organization: { id: orgId },
       },
-      relations: ['pfp', 'organization', 'pfp.calendar.organization'],
+      relations: ['pfp', 'organization', 'pfp.calendar.organization', 'accessList'],
       select: {
         pfp: {
           id: true,
