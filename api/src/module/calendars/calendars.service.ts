@@ -1,12 +1,19 @@
-import {ConflictException, ForbiddenException, Injectable, NotFoundException,} from '@nestjs/common';
-import {InjectRepository} from '@nestjs/typeorm';
-import {Repository} from 'typeorm';
-import {Calendar} from './entities/calendar.entity';
-import {Organization} from '@/module/organizations/entities/organization.entity';
-import {CreateCalendarDto} from '@/module/calendars/dto/create-calendar.dto';
-import {Role, User} from '@/module/users/entities/user.entity';
-import {UpdateCalendarDto} from '@/module/calendars/dto/update-calendar.dto';
-import {Membership} from "@/module/members/entities/membership.entity";
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Calendar } from './entities/calendar.entity';
+import { Organization } from '@/module/organizations/entities/organization.entity';
+import { CreateCalendarDto } from '@/module/calendars/dto/create-calendar.dto';
+import { User } from '@/module/users/entities/user.entity';
+import { UpdateCalendarDto } from '@/module/calendars/dto/update-calendar.dto';
+import { Membership } from '@/module/members/entities/membership.entity';
+import { CalendarPfp } from '@/module/calendars/entities/calendar-pfp.entity';
+import sharp from 'sharp';
 
 @Injectable()
 export class CalendarsService {
@@ -16,6 +23,9 @@ export class CalendarsService {
 
     @InjectRepository(Organization)
     private organizationRepository: Repository<Organization>,
+
+    @InjectRepository(CalendarPfp)
+    private calendarPfpRepository: Repository<CalendarPfp>,
 
     @InjectRepository(Membership)
     private membershipRepository: Repository<Membership>,
@@ -75,7 +85,7 @@ export class CalendarsService {
     if (membership.role === 'admin') {
       return this.calendarRepository.find({
         where: { organization: { id: organization.id } },
-        relations: ['createdBy', 'organization', 'createdBy.user.pfp'],
+        relations: ['createdBy', 'organization', 'createdBy.user.pfp', 'pfp', 'pfp.calendar.organization'],
       });
     } else {
       return this.calendarRepository.find({
@@ -83,37 +93,38 @@ export class CalendarsService {
           organization: { id: organization.id },
           createdBy: { id: membership.id },
         },
-        relations: ['createdBy', 'organization'],
+        relations: ['createdBy', 'organization', 'pfp', 'pfp.calendar.organization'],
       });
     }
   }
 
-
   async findById(id: string): Promise<Calendar | null> {
     return this.calendarRepository.findOne({
       where: { id },
-      relations: ['organization', 'createdBy', 'createdBy.user'],
+      relations: ['organization', 'createdBy', 'createdBy.user', 'pfp', 'pfp.calendar.organization'],
     });
   }
 
-  async getCalendarById(orgId: string, calendarId: string) {
-    const calendar = await this.calendarRepository.findOne({
+  async getCalendarById(
+    orgId: string,
+    calendarId: string,
+  ): Promise<Calendar | null> {
+    return this.calendarRepository.findOne({
       where: {
         id: calendarId,
         organization: { id: orgId },
       },
-      relations: ['organization', 'createdBy', 'createdBy.user'],
+      relations: ['pfp', 'organization', 'pfp.calendar.organization'],
+      select: {
+        pfp: {
+          id: true,
+          mimeType: true,
+          size: true,
+          createdAt: true,
+        },
+      },
     });
-
-    if (!calendar) {
-      throw new NotFoundException(
-        'Calendar not found for the given organization',
-      );
-    }
-
-    return calendar;
   }
-
   async updateCalendar(
     orgId: string,
     calendarId: string,
@@ -168,5 +179,62 @@ export class CalendarsService {
     await this.calendarRepository.remove(calendar);
 
     return { message: 'Calendar deleted successfully' };
+  }
+
+  async updateCalendarProfilePicture(
+    calendarId: string,
+    file: Express.Multer.File,
+  ): Promise<Calendar | null> {
+    const calendar = await this.calendarRepository.findOne({
+      where: { id: calendarId },
+      relations: ['pfp', 'organization'],
+    });
+
+    if (!calendar) {
+      throw new NotFoundException('Calendar not found');
+    }
+
+    const processedBuffer = await sharp(file.buffer)
+      .resize(500, 500, {
+        fit: sharp.fit.cover,
+        position: sharp.strategy.entropy,
+      })
+      .jpeg({ quality: 90 })
+      .toBuffer();
+
+    if (calendar.pfp) {
+      await this.calendarPfpRepository.remove(calendar.pfp);
+    }
+
+    const newPfp = this.calendarPfpRepository.create({
+      data: processedBuffer,
+      mimeType: 'image/jpeg',
+      originalName: file.originalname,
+      size: processedBuffer.length,
+      calendar,
+    });
+
+    await this.calendarPfpRepository.save(newPfp);
+
+    return await this.calendarRepository.findOne({
+      where: { id: calendarId },
+      relations: ['pfp', 'pfp.calendar.organization'],
+    });
+  }
+
+  async getCalendarProfilePicture(
+    orgId: string,
+    calendarId: string,
+    pfpId: string,
+  ): Promise<CalendarPfp | null | undefined> {
+    return await this.calendarPfpRepository
+      .createQueryBuilder('pfp')
+      .innerJoin('pfp.calendar', 'calendar')
+      .innerJoin('calendar.organization', 'organization')
+      .where('calendar.id = :calendarId', { calendarId })
+      .andWhere('organization.id = :orgId', { orgId })
+      .andWhere('pfp.id = :pfpId', { pfpId })
+      .select(['pfp.data', 'pfp.mimeType', 'pfp.size', 'pfp.createdAt'])
+      .getOne();
   }
 }

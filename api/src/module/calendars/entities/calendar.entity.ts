@@ -6,11 +6,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  OneToOne,
 } from 'typeorm';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { Membership } from '@/module/members/entities/membership.entity';
 import { TimeSegment } from '@/module/time-segments/entities/time-segment.entity';
 import { Appointment } from '@/module/appointments/entities/appointment.entity';
+import { CalendarPfp } from '@/module/calendars/entities/calendar-pfp.entity';
 
 @Entity('calendars')
 export class Calendar {
@@ -20,16 +22,27 @@ export class Calendar {
   @Column()
   name: string;
 
-
-  @Column({type: 'text', nullable: true})
+  @Column({ type: 'text', nullable: true })
   description: string;
 
+  @Column({ default: false })
+  isActive: boolean;
+
+  @OneToOne(() => CalendarPfp, (pfp) => pfp.calendar, {
+    cascade: true,
+    eager: true,
+  })
+  pfp: CalendarPfp;
 
   @Column({ default: true })
   isPublic: boolean;
 
+  @Column('simple-array', { nullable: true })
+  tags: string[];
+
   @ManyToOne(() => Organization, (organization) => organization.calendars, {
     onDelete: 'CASCADE',
+    eager: true,
   })
   organization: Organization;
 

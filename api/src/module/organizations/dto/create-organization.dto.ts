@@ -17,8 +17,8 @@ export class CreateOrganizationDto {
   description: string;
 
   @ApiProperty({
-  description: 'Your Companies website',
-  example: 'https://mr-pixel.de',
+    description: 'Your Companies website',
+    example: 'https://mr-pixel.de',
   })
   @IsUrl()
   @IsOptional()

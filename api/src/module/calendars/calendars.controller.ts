@@ -1,24 +1,31 @@
 import {
-  Controller,
-  Post,
-  Get,
-  Patch,
-  Delete,
-  Body,
-  Query,
-  Param,
   BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { CalendarsService } from '@/module/calendars/calendars.service';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Role, User } from '@/module/users/entities/user.entity';
 import { Auth, GetUser } from '@/module/auth/decorators/auth.decorator';
 import { Resource } from '@/module/auth/decorators/resource.decorator';
 import { Organization } from '@/module/organizations/entities/organization.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
 import { TimeSegmentsService } from '@/module/time-segments/time-segments.service';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Response } from 'express';
 
 @ApiTags('Calendars')
 @Controller('organizations/:orgId/calendars')
@@ -52,7 +59,10 @@ export class CalendarsController {
     [{ param: 'orgId', type: 'organization', membershipRequired: true }],
   )
   @Get()
-  async findAll(@Resource('organization') organization: Organization, @GetUser() user: User) {
+  async findAll(
+    @Resource('organization') organization: Organization,
+    @GetUser() user: User,
+  ) {
     return this.calendarService.getCalendars(organization, user);
   }
 
@@ -155,5 +165,96 @@ export class CalendarsController {
       user.id,
     );
     return { message: 'Calendar deleted' };
+  }
+
+  @Put(':calendarId/pfp')
+  @ApiOperation({
+    summary: 'Update calendar profile picture',
+    description: 'Upload or update the profile picture for a calendar.',
+  })
+  @Auth(
+    [Role.User],
+    [
+      { type: 'calendar', param: 'calendarId' },
+      { type: 'organization', param: 'orgId', membershipRequired: true },
+    ],
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'Image file (JPEG, PNG, WebP). Max 5MB.',
+        },
+      },
+      required: ['file'],
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+        files: 1,
+      },
+      fileFilter: (req, file, cb) => {
+        if (!file.mimetype.match(/^image\/(jpeg|png|webp)$/)) {
+          return cb(
+            new BadRequestException(
+              'Only JPEG, PNG, and WebP images are allowed',
+            ),
+            false,
+          );
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  async updateCalendarProfilePicture(
+    @GetUser() user: User,
+    @Resource('calendar') calendar: Calendar,
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<Calendar | null> {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    return await this.calendarService.updateCalendarProfilePicture(
+      calendar.id,
+      file,
+    );
+  }
+
+  @Get(':calendarId/pfp/:pfpId')
+  @ApiOperation({
+    summary: 'Get calendar profile picture',
+    description: 'Retrieve the profile picture for a calendar.',
+  })
+  async getCalendarProfilePicture(
+    @Param('pfpId') pfpId: string,
+    @Param('orgId') orgId: string,
+    @Param('calendarId') calendarId: string,
+    @Res() res: Response,
+  ) {
+    const pfpData = await this.calendarService.getCalendarProfilePicture(
+      orgId,
+      calendarId,
+      pfpId,
+    );
+    if (!pfpData) {
+      throw new NotFoundException('Profile picture not found');
+    }
+
+    res.set({
+      'Content-Type': pfpData.mimeType,
+      'Content-Length': pfpData.size.toString(),
+      'Cache-Control': 'public, max-age=86400',
+      ETag: `"${calendarId}-${pfpData.createdAt.getTime()}"`,
+      'Last-Modified': pfpData.createdAt.toUTCString(),
+    });
+
+    return res.send(pfpData.data);
   }
 }

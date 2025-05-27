@@ -38,7 +38,15 @@ export class UsersService {
   async findUserById(id: string): Promise<User | null> {
     return await this.userRepository.findOne({
       where: { id },
-      select: ['id', 'email', 'firstName', 'lastName', 'role', 'pfp', 'isTwoFactorEnabled'],
+      select: [
+        'id',
+        'email',
+        'firstName',
+        'lastName',
+        'role',
+        'pfp',
+        'isTwoFactorEnabled',
+      ],
     });
   }
 
