@@ -225,110 +225,108 @@ const closeDeleteAlert = () => {
       />
     </div>
 
-    <div class="rounded-md">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead class="w-12">Avatar</TableHead>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Access Level</TableHead>
-            <TableHead>Granted</TableHead>
-            <TableHead v-if="canManageAccess" class="w-12">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow
-            v-for="access in filteredAccessList"
-            :key="access.member.user.id"
-            class="h-16"
-          >
-            <TableCell>
-              <Avatar class="h-8 rounded-md w-8">
-                <AvatarImage
-                  class="rounded-none"
-                  :src="access.member.user.pfp?.url || ''"
-                  :alt="`${access.member.user.firstName} ${access.member.user.lastName}`"
-                />
-                <AvatarFallback class="text-xs rounded-none">
-                  {{
-                    getUserInitials(
-                      access.member.user.firstName,
-                      access.member.user.lastName,
-                    )
-                  }}
-                </AvatarFallback>
-              </Avatar>
-            </TableCell>
-
-            <TableCell class="font-medium">
-              {{ access.member.user.firstName }}
-              {{ access.member.user.lastName }}
-              <Badge
-                v-if="access.member.user.id === authStore.user?.id"
-                variant="outline"
-                class="ml-2"
-              >
-                You
-              </Badge>
-            </TableCell>
-
-            <TableCell class="text-muted-foreground">
-              {{ access.member.user.email }}
-            </TableCell>
-
-            <TableCell>
-              <Badge :variant="getAccessLevelBadgeVariant(access.accessLevel)">
-                {{ getAccessLevelLabel(access.accessLevel) }}
-              </Badge>
-            </TableCell>
-
-            <TableCell class="text-muted-foreground">
-              {{ formatDate(access.createdAt) }}
-            </TableCell>
-
-            <TableCell v-if="canManageAccess">
-              <DropdownMenu v-if="access.member.user.id !== authStore.user?.id">
-                <DropdownMenuTrigger as-child>
-                  <Button variant="ghost" size="icon" class="h-8 w-8">
-                    <MoreHorizontal class="h-4 w-4" />
-                    <span class="sr-only">Open menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem class="gap-2" @click="handleEdit(access)">
-                    <Edit class="h-4 w-4" />
-                    Edit Access
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    class="gap-2 text-destructive focus:text-destructive"
-                    @click="handleDelete(access)"
-                  >
-                    <Trash2 class="h-4 w-4" />
-                    Revoke Access
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </TableCell>
-          </TableRow>
-
-          <TableRow v-if="filteredAccessList.length === 0">
-            <TableCell
-              :colspan="canManageAccess ? 6 : 5"
-              class="text-center py-8"
-            >
-              <div class="text-muted-foreground">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead class="w-12">Avatar</TableHead>
+          <TableHead>Name</TableHead>
+          <TableHead>Email</TableHead>
+          <TableHead>Access Level</TableHead>
+          <TableHead>Granted</TableHead>
+          <TableHead v-if="canManageAccess" class="w-12">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow
+          v-for="access in filteredAccessList"
+          :key="access.member.user.id"
+          class="h-16"
+        >
+          <TableCell>
+            <Avatar class="h-8 rounded-md w-8">
+              <AvatarImage
+                class="rounded-none"
+                :src="access.member.user.pfp?.url || ''"
+                :alt="`${access.member.user.firstName} ${access.member.user.lastName}`"
+              />
+              <AvatarFallback class="text-xs rounded-none">
                 {{
-                  nameFilter
-                    ? "No access records match your search."
-                    : "No access records found."
+                  getUserInitials(
+                    access.member.user.firstName,
+                    access.member.user.lastName,
+                  )
                 }}
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
+              </AvatarFallback>
+            </Avatar>
+          </TableCell>
+
+          <TableCell class="font-medium">
+            {{ access.member.user.firstName }}
+            {{ access.member.user.lastName }}
+            <Badge
+              v-if="access.member.user.id === authStore.user?.id"
+              variant="outline"
+              class="ml-2"
+            >
+              You
+            </Badge>
+          </TableCell>
+
+          <TableCell class="text-muted-foreground">
+            {{ access.member.user.email }}
+          </TableCell>
+
+          <TableCell>
+            <Badge :variant="getAccessLevelBadgeVariant(access.accessLevel)">
+              {{ getAccessLevelLabel(access.accessLevel) }}
+            </Badge>
+          </TableCell>
+
+          <TableCell class="text-muted-foreground">
+            {{ formatDate(access.createdAt) }}
+          </TableCell>
+
+          <TableCell v-if="canManageAccess">
+            <DropdownMenu v-if="access.member.user.id !== authStore.user?.id">
+              <DropdownMenuTrigger as-child>
+                <Button variant="ghost" size="icon" class="h-8 w-8">
+                  <MoreHorizontal class="h-4 w-4" />
+                  <span class="sr-only">Open menu</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem class="gap-2" @click="handleEdit(access)">
+                  <Edit class="h-4 w-4" />
+                  Edit Access
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  class="gap-2 text-destructive focus:text-destructive"
+                  @click="handleDelete(access)"
+                >
+                  <Trash2 class="h-4 w-4" />
+                  Revoke Access
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </TableCell>
+        </TableRow>
+
+        <TableRow v-if="filteredAccessList.length === 0">
+          <TableCell
+            :colspan="canManageAccess ? 6 : 5"
+            class="text-center py-8"
+          >
+            <div class="text-muted-foreground">
+              {{
+                nameFilter
+                  ? "No access records match your search."
+                  : "No access records found."
+              }}
+            </div>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
 
     <CalendarAccessModal
       v-model:open="grantAccessDialogOpen"

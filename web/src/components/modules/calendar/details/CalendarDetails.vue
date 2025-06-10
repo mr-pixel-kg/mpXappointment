@@ -19,7 +19,6 @@
     </div>
   </div>
 
-
   <div
     v-else
     class="flex w-full max-w-7xl mx-auto gap-10 flex-row h-240 justify-center"
@@ -28,7 +27,6 @@
     <Skeleton class="h-full w-1/2 rounded-md" />
   </div>
 </template>
-
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
