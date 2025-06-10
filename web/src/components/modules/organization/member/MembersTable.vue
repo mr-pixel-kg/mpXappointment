@@ -66,13 +66,14 @@ async function confirmRemove() {
 }
 const currentUserMembership = computed(() => {
   return (
-    members.value.find((member) => member.id === authStore.user?.id) || null
+    members.value.find((member) => member.user.id === authStore.user?.id) ||
+    null
   );
 });
 
 const filteredData = computed(() =>
   members.value.filter((member: MemberService.Member) =>
-    `${member.firstName} ${member.lastName}`
+    `${member.user.firstName} ${member.user.lastName}`
       .toLowerCase()
       .includes(nameFilter.value.toLowerCase()),
   ),
@@ -102,7 +103,7 @@ const columns = [
     header: "Avatar",
     cell: ({ row }: any) => {
       const member = row.original as MemberService.Member;
-      const pfpUrl = member.pfp?.url;
+      const pfpUrl = member.user.pfp?.url;
 
       return h(
         Avatar,
@@ -117,8 +118,8 @@ const columns = [
               AvatarFallback,
               {},
               () =>
-                member.firstName.charAt(0).toUpperCase() +
-                member.lastName.charAt(0).toUpperCase(),
+                member.user.firstName.charAt(0).toUpperCase() +
+                member.user.lastName.charAt(0).toUpperCase(),
             ),
           ],
         },
@@ -130,7 +131,7 @@ const columns = [
     header: "Name",
     cell: ({ row }: any) => {
       const member = row.original as MemberService.Member;
-      const name = `${member.firstName} ${member.lastName}`;
+      const name = `${member.user.firstName} ${member.user.lastName}`;
 
       if (!member.isActive) {
         return h("div", { class: "flex items-center gap-2" }, [
@@ -145,7 +146,7 @@ const columns = [
   {
     accessorKey: "email",
     header: "Email",
-    cell: ({ row }: any) => row.getValue("email"),
+    cell: ({ row }: any) => row.original.user.email,
   },
   {
     accessorKey: "role",
@@ -240,7 +241,7 @@ function handleMemberUpdated() {
             </TableCell>
 
             <TableCell v-if="currentUserMembership?.role === 'admin'">
-              <DropdownMenu v-if="authStore?.user?.id !== row.original.id">
+              <DropdownMenu v-if="authStore?.user?.id !== row.original.user.id">
                 <DropdownMenuTrigger>
                   <Button variant="ghost" size="icon">
                     <Ellipsis />

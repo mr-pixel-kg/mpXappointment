@@ -32,11 +32,7 @@ const emit = defineEmits<{
 
 const formSchema = toTypedSchema(
   z.object({
-    email: z
-      .string()
-      .email("Invalid email address")
-      .optional()
-      .or(z.literal("")),
+    email: z.string().email("Invalid email address").or(z.literal("")),
   }),
 );
 
@@ -54,10 +50,7 @@ function updateOpen(value: boolean) {
 
 const onSubmit = handleSubmit(async (values) => {
   try {
-    await MemberService.inviteMember(
-      props.organizationId,
-      values?.email?.trim(),
-    );
+    await MemberService.inviteMember(props.organizationId, values.email.trim());
     toast.success(`Invitation sent to ${values.email}.`);
     emit("invited");
     emit("update:open", false);

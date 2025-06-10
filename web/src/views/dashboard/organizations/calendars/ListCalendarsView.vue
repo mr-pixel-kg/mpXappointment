@@ -53,7 +53,7 @@ watch(
     if (newOrgId !== oldOrgId) {
       await loadCalendars();
     }
-  }
+  },
 );
 onMounted(loadCalendars);
 </script>

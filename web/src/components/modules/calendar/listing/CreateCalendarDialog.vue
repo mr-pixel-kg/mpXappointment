@@ -4,6 +4,7 @@ import { X, Plus, Loader2 } from "lucide-vue-next";
 import { toTypedSchema } from "@vee-validate/zod";
 import { useForm } from "vee-validate";
 import * as z from "zod";
+import { toast } from "vue-sonner";
 
 import { CalendarService } from "@/services";
 import {
@@ -139,6 +140,7 @@ const onSubmit = handleSubmit(async (formValues) => {
     emit("calendar-created");
     resetAllForm();
   } catch (error) {
+    toast.error((error as any)?.response?.data?.message?.[0] || error);
     console.error("Failed to create calendar:", error);
   }
 });

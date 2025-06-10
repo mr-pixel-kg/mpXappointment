@@ -1,18 +1,17 @@
 import apiClient from "./client.ts";
 
+import { User } from "@/services/user.service.ts";
+
 export interface Member {
   id: string;
   isActive: boolean;
-  pfp?: Pfp;
-  firstName: string;
-  lastName: string;
-  email: string;
+  user: User;
   role: "admin" | "member";
   joinedAt: Date;
 }
 
 export interface UpdateMemberPayload {
-  role: "owner" | "admin" | "member";
+  role: "admin" | "member";
 }
 
 export interface Pfp {

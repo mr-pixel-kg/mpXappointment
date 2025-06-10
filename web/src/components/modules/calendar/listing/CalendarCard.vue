@@ -40,7 +40,7 @@ function formatDate(dateString: string) {
 
 <template>
   <RouterLink
-    :to="`/dashboard/calendar/${calendar.id}`"
+    :to="{ name: 'Details', params: { calendarId: calendar.id } }"
     class="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
   >
     <Card

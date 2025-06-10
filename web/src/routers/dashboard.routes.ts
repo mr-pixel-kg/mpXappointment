@@ -10,6 +10,7 @@ import BillingSettingsView from "@/views/dashboard/organizations/settings/Billin
 import SecuritySettingsView from "@/views/dashboard/organizations/settings/SecuritySettingsView.vue";
 import TwoFactorAuthentificationView from "@/views/dashboard/account/TwoFactorAuthentificationView.vue";
 import ListCalendarsView from "@/views/dashboard/organizations/calendars/ListCalendarsView.vue";
+import CalendarDetails from "@/views/dashboard/organizations/calendars/CalendarDetails.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -47,8 +48,23 @@ const dashboardRoutes: RouteRecordRaw = {
       children: [
         {
           path: "calendars",
-          name: "Calendars",
-          component: ListCalendarsView,
+          children: [
+            {
+              path: "",
+              name: "Calendars",
+              component: ListCalendarsView,
+            },
+            {
+              path: ":calendarId",
+              children: [
+                {
+                  path: "details",
+                  name: "Details",
+                  component: CalendarDetails,
+                },
+              ],
+            },
+          ],
         },
         {
           path: "settings",

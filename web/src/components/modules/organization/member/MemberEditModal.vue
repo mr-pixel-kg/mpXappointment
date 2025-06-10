@@ -65,18 +65,33 @@ watch(
   { immediate: true },
 );
 
+watch(
+  () => props.open,
+  (open) => {
+    if (open && props.member) {
+      resetForm({
+        values: { role: props.member.role },
+      });
+    }
+  },
+  { immediate: true },
+);
+
 function updateOpen(value: boolean) {
   emit("update:open", value);
-  if (!value) resetForm();
 }
 
 const onSubmit = handleSubmit(async (values) => {
   if (!props.member) return;
 
   try {
-    await MemberService.updateMember(props.organizationId, props.member.id, {
-      role: values.role,
-    });
+    await MemberService.updateMember(
+      props.organizationId,
+      props.member.user.id,
+      {
+        role: values.role,
+      },
+    );
     toast.success(`Role updated successfully.`);
     emit("updated");
     emit("update:open", false);

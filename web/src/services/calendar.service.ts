@@ -2,10 +2,7 @@ import apiClient from "./client.ts";
 
 import { Organization } from "@/services/organization.service.ts";
 import { User } from "@/services/user.service.ts";
-
-export type OwnershipFilter = "all" | "mine" | "shared";
-export type ActiveFilter = "all" | "active" | "inactive";
-export type VisibilityFilter = "all" | "public" | "private";
+import { Member } from "@/services/member.service.ts";
 
 export interface Calendar {
   id: string;
@@ -16,6 +13,7 @@ export interface Calendar {
   bufferTime: number;
   createdAt: string;
   updatedAt: string;
+  accessList: CalendarAccess[];
   tags: string[];
   isActive: boolean;
 
@@ -58,6 +56,60 @@ export interface UpdateCalendarPayload {
 export interface DiscreteSlot {
   start: string;
   end: string;
+}
+
+export type CalendarAccessLevel = "read" | "write";
+
+export interface CalendarAccess {
+  id: string;
+  accessLevel: CalendarAccessLevel;
+  createdAt: string;
+  member: Member;
+}
+
+/**
+ * Grant calendar access to a user
+ */
+export async function grantCalendarAccess(
+  orgId: string,
+  calendarId: string,
+  userId: string,
+  accessLevel: CalendarAccessLevel,
+): Promise<CalendarAccess> {
+  const response = await apiClient.post<CalendarAccess>(
+    `/organizations/${orgId}/calendars/${calendarId}/access/${userId}`,
+    { accessLevel },
+  );
+  return response.data;
+}
+
+/**
+ * Edit calendar access to a user
+ */
+export async function editCalendarAccess(
+  orgId: string,
+  calendarId: string,
+  userId: string,
+  accessLevel: CalendarAccessLevel,
+): Promise<CalendarAccess> {
+  const response = await apiClient.patch<CalendarAccess>(
+    `/organizations/${orgId}/calendars/${calendarId}/access/${userId}`,
+    { accessLevel },
+  );
+  return response.data;
+}
+
+/**
+ * Revoke calendar access from a user
+ */
+export async function revokeCalendarAccess(
+  orgId: string,
+  calendarId: string,
+  userId: string,
+): Promise<void> {
+  await apiClient.delete(
+    `/organizations/${orgId}/calendars/${calendarId}/access/${userId}`,
+  );
 }
 
 /**
@@ -108,28 +160,6 @@ export async function updateCalendar(
   const response = await apiClient.patch<Calendar>(
     `/organizations/${orgId}/calendars/${calendarId}`,
     payload,
-  );
-  return response.data;
-}
-
-/**
- * Generate discrete time slots for a calendar
- */
-export async function getDiscreteSlots(
-  orgId: string,
-  calendarId: string,
-  start: Date,
-  end: Date,
-  slotDuration: number,
-): Promise<DiscreteSlot[]> {
-  const params = new URLSearchParams({
-    start: start.toISOString(),
-    end: end.toISOString(),
-    slotDuration: slotDuration.toString(),
-  });
-
-  const response = await apiClient.get<DiscreteSlot[]>(
-    `/organizations/${orgId}/calendars/${calendarId}/slots?${params.toString()}`,
   );
   return response.data;
 }
