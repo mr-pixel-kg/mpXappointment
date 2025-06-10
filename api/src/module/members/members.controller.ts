@@ -28,16 +28,7 @@ export class MembersController {
   async getMembers(@Resource('organization') organization: Organization) {
     const members =
       await this.membersService.getOrganizationMembers(organization);
-    return members.map((member) => ({
-      id: member.user.id,
-      firstName: member.user.firstName,
-      lastName: member.user.lastName,
-      email: member.user.email,
-      role: member.role,
-      joinedAt: member.joinedAt,
-      isActive: member.isActive,
-      pfp: member.user.pfp,
-    }));
+   return members;
   }
 
   @Post('accept')

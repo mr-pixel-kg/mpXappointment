@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Not, IsNull, LessThan, MoreThan } from 'typeorm';
+import {Repository, Not, IsNull, LessThan, MoreThan, DataSource} from 'typeorm';
 import { rrulestr, RRule } from 'rrule';
 import { TimeSegment } from './entities/time-segment.entity';
 import { Calendar } from '@/module/calendars/entities/calendar.entity';
@@ -21,6 +21,8 @@ export class TimeSegmentsService {
     private readonly calendarRepo: Repository<Calendar>,
     @InjectRepository(Appointment)
     private readonly appointmentRepo: Repository<Appointment>,
+    private readonly dataSource: DataSource,
+
   ) {}
 
   private async findCalendar(
@@ -274,6 +276,72 @@ export class TimeSegmentsService {
         'Time segment overlaps with an existing segment',
       );
   }
+  async replaceAll(
+      orgId: string,
+      calendarId: string,
+      segmentsDto: CreateTimeSegmentDto[],
+  ): Promise<TimeSegment[]> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const calendar = await this.findCalendar(orgId, calendarId);
+
+      for (const dto of segmentsDto) {
+        this.validateDates(dto.startDateTime, dto.endDateTime);
+        if (dto.recurrence) this.validateRecurrence(dto.recurrence);
+      }
+
+      this.validateSegmentsNoOverlap(segmentsDto);
+
+      await queryRunner.manager.delete(TimeSegment, {
+        calendar: { id: calendarId }
+      });
+
+      if (segmentsDto.length === 0) {
+        await queryRunner.commitTransaction();
+        return [];
+      }
+
+      const newSegments = segmentsDto.map(dto =>
+          this.timeSegmentRepo.create({
+            startDateTime: dto.startDateTime,
+            endDateTime: dto.endDateTime,
+            recurrence: dto.recurrence,
+            calendar,
+          })
+      );
+
+      const savedSegments = await queryRunner.manager.save(TimeSegment, newSegments);
+      await queryRunner.commitTransaction();
+      return savedSegments;
+
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      console.error('Error in replaceAll:', error);
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+
+  private validateSegmentsNoOverlap(segments: CreateTimeSegmentDto[]): void {
+    const intervals = segments.map(s => ({
+      start: s.startDateTime.getTime(),
+      end: s.endDateTime.getTime(),
+    }));
+
+    intervals.sort((a, b) => a.start - b.start);
+
+    for (let i = 1; i < intervals.length; i++) {
+      if (intervals[i].start < intervals[i - 1].end) {
+        throw new BadRequestException('Provided time segments overlap each other');
+      }
+    }
+  }
+
 
   async remove(id: string): Promise<void> {
     const segment = await this.findById(id);

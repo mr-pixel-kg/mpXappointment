@@ -301,8 +301,8 @@ export class CalendarsController {
     return this.calendarService.revokeCalendarAccess(organization, calendar, userId);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'List all members with access to a calendar' })
+  @Patch(':calendarId/access/:userId')
+  @ApiOperation({ summary: 'Edit calendar access for a member' })
   @Auth(
       [Role.User],
       [
@@ -310,7 +310,17 @@ export class CalendarsController {
         { param: 'calendarId', type: 'calendar' },
       ],
   )
-  async listAccess(@Param('calendarId') calendarId: string) {
-    return this.calendarService.listCalendarAccess(calendarId);
+  async editAccess(
+      @Resource('calendar') calendar: Calendar,
+      @Resource('organization') organization: Organization,
+      @Param('userId') userId: string,
+      @Body('accessLevel') accessLevel: CalendarAccessLevel,
+  ) {
+    return this.calendarService.editCalendarAccess(
+        organization,
+        calendar,
+        userId,
+        accessLevel,
+    );
   }
 }

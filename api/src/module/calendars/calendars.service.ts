@@ -151,7 +151,7 @@ export class CalendarsService {
         id: calendarId,
         organization: { id: orgId },
       },
-      relations: ['pfp', 'organization', 'pfp.calendar.organization', 'accessList'],
+      relations: ['pfp', 'organization', 'pfp.calendar.organization', 'accessList', 'createdBy'],
       select: {
         pfp: {
           id: true,
@@ -315,13 +315,6 @@ export class CalendarsService {
     return { message: 'Access revoked' };
   }
 
-  async listCalendarAccess(calendarId: string) {
-    return this.calendarAccessRepository.find({
-      where: { calendar: { id: calendarId } },
-      relations: ['member', 'member.user'],
-    });
-  }
-
   async checkCalendarAccess(
     calendarId: string,
     userId: string,
@@ -357,4 +350,32 @@ export class CalendarsService {
 
     return !!result;
   }
+
+  async editCalendarAccess(
+      organization: Organization,
+      calendar: Calendar,
+      userId: string,
+      accessLevel: CalendarAccessLevel,
+  ) {
+    const access = await this.calendarAccessRepository.findOne({
+      where: {
+        calendar: { id: calendar.id },
+        member: {
+          user: { id: userId },
+          organization: { id: organization.id },
+        },
+      },
+      relations: ['member', 'calendar'],
+    });
+
+    if (!access) {
+      throw new NotFoundException('Access record not found');
+    }
+
+    access.accessLevel = accessLevel;
+    await this.calendarAccessRepository.save(access);
+
+    return this.findById(calendar.id);
+  }
+
 }
