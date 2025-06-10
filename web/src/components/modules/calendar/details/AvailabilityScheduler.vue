@@ -15,8 +15,8 @@ import {
 const STORAGE_KEY_MIN = "availabilityMinTime";
 const STORAGE_KEY_MAX = "availabilityMaxTime";
 
-const minTime = ref("06:00:00");
-const maxTime = ref("18:00:00");
+const minTime = ref("08:00:00");
+const maxTime = ref("17:00:00");
 
 watch(minTime, (newVal) => {
   localStorage.setItem(STORAGE_KEY_MIN, newVal);
@@ -222,7 +222,7 @@ onMounted(() => {
     </div>
 
     <main class="flex-grow bg-white overflow-auto">
-      <Skeleton v-if="loading" class="max-w-6xl w-full h-[650px] mx-auto" />
+      <Skeleton v-if="loading" class="max-w-6xl w-full h-[1000px] mx-auto" />
 
       <KeepAlive>
         <component
