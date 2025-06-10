@@ -1,23 +1,34 @@
 <template>
   <div
     v-if="calendar"
-    class="flex h-240 w-full gap-10 mx-auto max-w-7xl flex-row"
+    class="flex w-full max-w-7xl mx-auto gap-10 flex-row h-240"
   >
-    <CalendarGeneralDetailsForm :calendar="calendar" />
-    <CalendarAccessTable
-      v-if="calendar"
-      :calendar="calendar"
-      @refresh-data="onRefreshData"
-    />
+    <div class="w-1/2 flex flex-col">
+      <div class="w-full overflow-x-auto rounded-md">
+        <CalendarGeneralDetailsForm class="w-full" :calendar="calendar" />
+      </div>
+    </div>
+
+    <div class="w-1/2 flex flex-col">
+      <div class="w-full overflow-x-auto rounded-md">
+        <CalendarAccessTable
+          :calendar="calendar"
+          @refresh-data="onRefreshData"
+        />
+      </div>
+    </div>
   </div>
+
+
   <div
     v-else
-    class="flex w-full h-240 gap-10 mx-auto max-w-7xl justify-center flex-row"
+    class="flex w-full max-w-7xl mx-auto gap-10 flex-row h-240 justify-center"
   >
-    <Skeleton class="h-full w-full" />
-    <Skeleton class="h-full w-full" />
+    <Skeleton class="h-full w-1/2 rounded-md" />
+    <Skeleton class="h-full w-1/2 rounded-md" />
   </div>
 </template>
+
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
