@@ -22,10 +22,10 @@ export class TimeSegment {
   })
   calendar: Calendar;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   startDateTime: Date;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   endDateTime: Date;
 
   @Column({ type: 'text', nullable: true })

@@ -28,7 +28,7 @@ export class MembersController {
   async getMembers(@Resource('organization') organization: Organization) {
     const members =
       await this.membersService.getOrganizationMembers(organization);
-   return members;
+    return members;
   }
 
   @Post('accept')

@@ -35,10 +35,10 @@ export class Appointment {
   })
   calendar: Calendar;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   startDateTime: Date;
 
-  @Column({ type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   endDateTime: Date;
 
   @Column({ length: 255 })

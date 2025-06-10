@@ -33,7 +33,7 @@ export class CreateAppointmentDto {
   @ApiProperty({
     type: String,
     format: 'date-time',
-    example: '2025-05-20T10:00:00Z',
+    example: '2025-09-09T13:00:00.000Z',
     description: 'Start date and time of the appointment',
   })
   @IsDateString()
@@ -42,7 +42,7 @@ export class CreateAppointmentDto {
   @ApiProperty({
     type: String,
     format: 'date-time',
-    example: '2025-05-20T11:00:00Z',
+    example: '2025-09-09T13:30:00.000Z',
     description: 'End date and time of the appointment',
   })
   @IsDateString()

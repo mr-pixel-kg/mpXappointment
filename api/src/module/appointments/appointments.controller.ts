@@ -8,6 +8,7 @@ import {
   Param,
   HttpStatus,
   ValidationPipe,
+  Query,
 } from '@nestjs/common';
 import { AppointmentsService } from '@/module/appointments/appointments.service';
 import { CreateAppointmentDto } from '@/module/appointments/dto/create-appointment.dto';
@@ -26,17 +27,8 @@ export class AppointmentsController {
   constructor(private readonly appointmentsService: AppointmentsService) {}
 
   @ApiOperation({ summary: 'Create a new appointment' })
-  @Auth(
-    [],
-    [
-      { param: 'orgId', type: 'organization', membershipRequired: true },
-      { param: 'calendarId', type: 'calendar' },
-    ],
-  )
   @Post()
   async create(
-    @Resource('organization') organization: Organization,
-    @Resource('calendar') calendar: Calendar,
     @Body(
       new ValidationPipe({
         whitelist: true,
@@ -45,8 +37,9 @@ export class AppointmentsController {
       }),
     )
     data: CreateAppointmentDto,
+    @Query('calendarId') calendarId: string,
   ) {
-    return await this.appointmentsService.create(calendar.id, data);
+    return await this.appointmentsService.create(calendarId, data);
   }
 
   @ApiOperation({ summary: 'Get all appointments for a calendar' })

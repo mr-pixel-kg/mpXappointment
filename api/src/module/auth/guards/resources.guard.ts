@@ -78,6 +78,7 @@ export class ResourcesGuard implements CanActivate {
       }
 
       let resource: Organization | Calendar | TimeSegment;
+
       if (requirement.type === 'organization') {
         resource = await this.loadOrganization(paramValue);
 
@@ -94,7 +95,8 @@ export class ResourcesGuard implements CanActivate {
         }
 
         if (requirement.ownershipRequired) {
-          const isOwner = user.id === resource.createdBy.id;
+          const isOwner =
+            resource.createdBy && user.id === resource.createdBy.id;
           if (!isOwner) {
             throw new ForbiddenException('User does not own this organization');
           }
@@ -102,31 +104,34 @@ export class ResourcesGuard implements CanActivate {
       } else if (requirement.type === 'calendar') {
         const calendar = await this.loadCalendar(paramValue);
 
-        if (!calendar.isPublic) {
-          const isOwner = user.id === calendar.createdBy?.id;
+        if (user) {
+          if (!calendar.isPublic) {
+            const isOwner =
+              calendar.createdBy && user.id === calendar.createdBy.id;
 
-          const hasAccess = await this.calendarsService.hasCalendarAccess(
-            calendar.id,
-            user.id,
-          );
-
-          const isAdmin = await this.organizationsService.checkUserAdmin(
-            calendar.organization.id,
-            user.id,
-          );
-
-          if (!isOwner && !hasAccess && !isAdmin) {
-            throw new ForbiddenException('Access to this calendar is denied');
-          }
-        } else {
-          const sameOrg = await this.organizationsService.checkUserMembership(
-            calendar.organization.id,
-            user.id,
-          );
-          if (!sameOrg) {
-            throw new ForbiddenException(
-              'User must be a member of the calendar’s organization',
+            const hasAccess = await this.calendarsService.hasCalendarAccess(
+              calendar.id,
+              user.id,
             );
+
+            const isAdmin = await this.organizationsService.checkUserAdmin(
+              calendar.organization.id,
+              user.id,
+            );
+
+            if (!isOwner && !hasAccess && !isAdmin) {
+              throw new ForbiddenException('Access to this calendar is denied');
+            }
+          } else {
+            const sameOrg = await this.organizationsService.checkUserMembership(
+              calendar.organization.id,
+              user.id,
+            );
+            if (!sameOrg) {
+              throw new ForbiddenException(
+                "User must be a member of the calendar's organization",
+              );
+            }
           }
         }
 

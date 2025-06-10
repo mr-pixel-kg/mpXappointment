@@ -109,24 +109,24 @@ export class CalendarsService {
 
     // normal mamber: calendars by ownership, access list, or public inside the org
     return this.calendarRepository
-        .createQueryBuilder('calendar')
-        .leftJoinAndSelect('calendar.organization', 'organization')
-        .leftJoinAndSelect('calendar.createdBy', 'createdBy')
-        .leftJoinAndSelect('createdBy.user', 'creatorUser')
-        .leftJoinAndSelect('creatorUser.pfp', 'creatorPfp')
-        .leftJoinAndSelect('calendar.pfp', 'pfp')
-        .leftJoinAndSelect('calendar.accessList', 'accessList')
-        .leftJoinAndSelect('accessList.member', 'accessMember')
-        .leftJoinAndSelect('accessMember.user', 'accessUser')
-        .where('calendar.organization.id = :orgId', { orgId: organization.id })
-        .andWhere(
-            new Brackets((qb) => {
-              qb.where('calendar.isPublic = true')
-                  .orWhere('creatorUser.id = :userId', { userId: user.id })
-                  .orWhere('accessUser.id = :userId', { userId: user.id });
-            }),
-        )
-        .getMany();
+      .createQueryBuilder('calendar')
+      .leftJoinAndSelect('calendar.organization', 'organization')
+      .leftJoinAndSelect('calendar.createdBy', 'createdBy')
+      .leftJoinAndSelect('createdBy.user', 'creatorUser')
+      .leftJoinAndSelect('creatorUser.pfp', 'creatorPfp')
+      .leftJoinAndSelect('calendar.pfp', 'pfp')
+      .leftJoinAndSelect('calendar.accessList', 'accessList')
+      .leftJoinAndSelect('accessList.member', 'accessMember')
+      .leftJoinAndSelect('accessMember.user', 'accessUser')
+      .where('calendar.organization.id = :orgId', { orgId: organization.id })
+      .andWhere(
+        new Brackets((qb) => {
+          qb.where('calendar.isPublic = true')
+            .orWhere('creatorUser.id = :userId', { userId: user.id })
+            .orWhere('accessUser.id = :userId', { userId: user.id });
+        }),
+      )
+      .getMany();
   }
 
   async findById(id: string): Promise<Calendar | null> {
@@ -137,7 +137,7 @@ export class CalendarsService {
         'createdBy',
         'createdBy.user',
         'pfp',
-        'pfp.calendar.organization'
+        'pfp.calendar.organization',
       ],
     });
   }
@@ -151,7 +151,13 @@ export class CalendarsService {
         id: calendarId,
         organization: { id: orgId },
       },
-      relations: ['pfp', 'organization', 'pfp.calendar.organization', 'accessList', 'createdBy'],
+      relations: [
+        'pfp',
+        'organization',
+        'pfp.calendar.organization',
+        'accessList',
+        'createdBy',
+      ],
       select: {
         pfp: {
           id: true,
@@ -276,18 +282,21 @@ export class CalendarsService {
   }
 
   async grantCalendarAccess(
-      organization: Organization,
+    organization: Organization,
     calendar: Calendar,
-      userId: string,
+    userId: string,
     accessLevel: CalendarAccessLevel,
   ) {
     const member = await this.membershipRepository.findOne({
-      where: { user: {id: userId} },
+      where: { user: { id: userId } },
     });
     if (!member) throw new NotFoundException('Member not found');
 
     const existing = await this.calendarAccessRepository.findOne({
-      where: { calendar: {id: calendar.id}, member: {id: member.id, organization: {id: organization.id} }},
+      where: {
+        calendar: { id: calendar.id },
+        member: { id: member.id, organization: { id: organization.id } },
+      },
     });
     if (existing) throw new ConflictException('Access already granted');
 
@@ -301,11 +310,15 @@ export class CalendarsService {
     return this.findById(calendar.id);
   }
 
-  async revokeCalendarAccess(organization: Organization, calendar: Calendar, userId: string) {
+  async revokeCalendarAccess(
+    organization: Organization,
+    calendar: Calendar,
+    userId: string,
+  ) {
     const access = await this.calendarAccessRepository.findOne({
       where: {
-        calendar: { id: calendar.id, organization: {id: organization.id} },
-        member: { user: {id: userId} },
+        calendar: { id: calendar.id, organization: { id: organization.id } },
+        member: { user: { id: userId } },
       },
     });
 
@@ -352,10 +365,10 @@ export class CalendarsService {
   }
 
   async editCalendarAccess(
-      organization: Organization,
-      calendar: Calendar,
-      userId: string,
-      accessLevel: CalendarAccessLevel,
+    organization: Organization,
+    calendar: Calendar,
+    userId: string,
+    accessLevel: CalendarAccessLevel,
   ) {
     const access = await this.calendarAccessRepository.findOne({
       where: {
@@ -377,5 +390,4 @@ export class CalendarsService {
 
     return this.findById(calendar.id);
   }
-
 }
