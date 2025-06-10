@@ -313,9 +313,9 @@ export class TimeSegmentsService {
           })
       );
 
-      const savedSegments = await queryRunner.manager.save(TimeSegment, newSegments);
+      await queryRunner.manager.save(TimeSegment, newSegments);
       await queryRunner.commitTransaction();
-      return savedSegments;
+      return this.findAll(orgId, calendarId);
 
     } catch (error) {
       await queryRunner.rollbackTransaction();
