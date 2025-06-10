@@ -55,14 +55,9 @@ const dashboardRoutes: RouteRecordRaw = {
               component: ListCalendarsView,
             },
             {
-              path: ":calendarId",
-              children: [
-                {
-                  path: "details",
-                  name: "Details",
-                  component: CalendarDetails,
-                },
-              ],
+              path: ":calendarId/:tab?",
+              name: "Details",
+              component: CalendarDetails,
             },
           ],
         },

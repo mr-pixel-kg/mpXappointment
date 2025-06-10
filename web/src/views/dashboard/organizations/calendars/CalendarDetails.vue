@@ -1,17 +1,51 @@
 <script setup lang="ts">
+import { ref, watch, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CalendarDetails from "@/components/modules/calendar/details/CalendarDetails.vue";
 import AvailabilityScheduler from "@/components/modules/calendar/details/AvailabilityScheduler.vue";
+
+const route = useRoute();
+const router = useRouter();
+
+const validTabs = ["details", "schedule", "automation"];
+const activeTab = ref("details");
+
+function syncTabWithRoute() {
+  const tabParam = route.params.tab as string | undefined;
+  if (tabParam && validTabs.includes(tabParam)) {
+    activeTab.value = tabParam;
+  } else {
+    activeTab.value = "details";
+  }
+}
+
+onMounted(syncTabWithRoute);
+watch(() => route.params.tab, syncTabWithRoute);
+
+function onTabChange(newTab: string) {
+  if (newTab === activeTab.value) return;
+  activeTab.value = newTab;
+  router.replace({
+    params: { tab: newTab },
+  });
+}
 </script>
 
 <template>
   <div class="w-full h-full max-w-6xl mx-auto">
-    <Tabs default-value="details">
+    <Tabs
+      :model-value="activeTab"
+      activation-mode="manual"
+      @update:model-value="onTabChange"
+    >
       <TabsList class="w-full">
-        <TabsTrigger value="details"> Details </TabsTrigger>
-        <TabsTrigger value="schedule"> Schedule </TabsTrigger>
-        <TabsTrigger value="automation"> Automation </TabsTrigger>
+        <TabsTrigger value="details">Details</TabsTrigger>
+        <TabsTrigger value="schedule">Schedule</TabsTrigger>
+        <TabsTrigger value="automation">Automation</TabsTrigger>
       </TabsList>
+
       <TabsContent class="w-full" value="details">
         <CalendarDetails />
       </TabsContent>

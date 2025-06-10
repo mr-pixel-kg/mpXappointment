@@ -59,7 +59,30 @@ const emit = defineEmits<{
   refreshData: [];
 }>();
 
-const accessList = computed(() => props.calendar.accessList || []);
+const accessList = computed<CalendarService.CalendarAccess[]>(() => {
+  const list = props.calendar.accessList || [];
+  const creator = props.calendar.createdBy.user;
+
+  const creatorInList = list.some(
+    (access) => access.member.user.id === creator.id,
+  );
+
+  if (!creatorInList) {
+    return [
+      ...list,
+      {
+        id: creator.id,
+        accessLevel: "write",
+        createdAt: props.calendar.createdAt,
+        member: {
+          user: creator,
+        },
+      } as CalendarService.CalendarAccess,
+    ];
+  }
+
+  return list;
+});
 
 const canManageAccess = computed(
   () => authStore.user?.id === props.calendar.createdBy.user.id,
@@ -174,10 +197,10 @@ const closeDeleteAlert = () => {
 </script>
 
 <template>
-  <div class="space-y-4 w-full">
+  <div class="space-y-4 mt-5 w-full">
     <div class="flex items-center justify-between">
       <div class="space-y-1">
-        <h3 class="text-lg font-semibold">Calendar Access</h3>
+        <h3 class="text-xl font-semibold">Calendar Access</h3>
         <p class="text-sm text-muted-foreground">
           Manage who can access this calendar and their permission levels
         </p>

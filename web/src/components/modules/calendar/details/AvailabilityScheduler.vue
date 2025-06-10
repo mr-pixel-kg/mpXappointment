@@ -54,6 +54,7 @@ const calendarRef = ref<InstanceType<typeof FullCalendar> | null>(null);
 const eventToSegment = (event: any) => ({
   startDateTime: event.start.toISOString(),
   endDateTime: event.end?.toISOString() || event.start.toISOString(),
+  recurrence: "FREQ=WEEKLY",
 });
 
 const loadEvents = async () => {
@@ -158,6 +159,7 @@ const calendarOptions = ref<CalendarOptions>({
   selectable: true,
   selectMirror: true,
   contentHeight: 1000,
+  timeZone: "UTC",
   height: 1000,
   expandRows: true,
   weekends: true,
