@@ -26,7 +26,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
         const isAppManagedText = (text) => {
             const normalized = (text || '');
-            return normalized.endsWith('‎') || allowedStatusTexts.includes(normalized);
+            return normalized.endsWith(' ') || allowedStatusTexts.includes(normalized);
         };
 
         const row = await new Promise((resolve, reject) => {
@@ -60,9 +60,9 @@ const checkAppointmentAndSetStatus = async (userId) => {
         }
 
         if (wantedStatusText) {
-            statusText = wantedStatusText + '‎';
+            statusText = wantedStatusText + ' ';
         } else {
-            statusText = 'In einem Meeting' + '‎';
+            statusText = 'In einem Meeting' + ' ';
         }
 
         const currentText = (currentStatus.statusText || '');
