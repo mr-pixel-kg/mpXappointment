@@ -18,6 +18,12 @@ let latestUserStatuses = [];
 
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
+        const allowedStatusTexts = [
+            'Heute in mr. pixel KG (Neumarkt i.d.OPf) ',
+            'Home-Office',
+            'Heute im Homeoffice '
+        ];
+
         const row = await new Promise((resolve, reject) => {
             databaseService.getTokenByUserId(userId, (err, row) => {
                 if (err) return reject(err);
@@ -52,16 +58,18 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
         const currentText = currentStatus.statusText || '';
         const currentEmoji = currentStatus.statusEmoji || '';
-        const isAppManaged = currentText.endsWith(INVISIBLE_CHAR);
+        const isAppManaged = currentText.endsWith(INVISIBLE_CHAR) || allowedStatusTexts.includes(currentText.trim());
 
         if (hasAppointment) {
-            if (!isAppManaged || currentText !== statusText || currentEmoji !== statusEmoji) {
+            if (isAppManaged && (currentText !== statusText || currentEmoji !== statusEmoji)) {
                 logger.info(`Setting Slack status for user ${userId}`);
                 await slackService.updateStatus(userId, token, statusText, statusEmoji);
             }
         } else if (isAppManaged) {
             logger.info(`Clearing Slack status for user ${userId}`);
             await slackService.updateStatus(userId, token, '', '');
+        } else {
+            logger.info(`Skipping status update for user ${userId}; user-managed status detected.`);
         }
 
         const updatedStatus = await slackService.fetchCurrentSlackStatus(token);
