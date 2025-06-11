@@ -158,6 +158,47 @@ app.post('/reset', authMiddleware.adminAuth, async (req, res) => {
     }
 });
 
+const clearAllSlackStatuses = async () => {
+    try {
+        const rows = await new Promise((resolve, reject) => {
+            databaseService.fetchAllUserIds((err, rows) => {
+                if (err) return reject(err);
+                resolve(rows);
+            });
+        });
+
+        await Promise.all(rows.map(async ({ userId }) => {
+            try {
+                const row = await new Promise((resolve, reject) => {
+                    databaseService.getTokenByUserId(userId, (err, data) => {
+                        if (err) return reject(err);
+                        resolve(data);
+                    });
+                });
+
+                const token = row?.accessToken;
+                if (token) {
+                    await slackService.updateStatus(userId, token, '', '');
+                    logger.info(`Cleared Slack status for user ${userId}`);
+                }
+            } catch (err) {
+                logger.error(`Failed to clear Slack status for user ${userId}:`, err);
+            }
+        }));
+
+        logger.info('All Slack statuses have been cleared due to RESET_SLACK');
+    } catch (err) {
+        logger.error('Error clearing Slack statuses on startup:', err);
+    }
+};
+(async () => {
+    if (process.env.RESET_SLACK === 'true') {
+        await clearAllSlackStatuses();
+    }
+    await checkAppointmentsPeriodically();
+    logger.log('Started Slack sync');
+})();
+
 const PORT = process.env.SLACK_PORT || 4000;
 app.listen(PORT, () => {
     logger.log(`Server running on port ${PORT}`);
