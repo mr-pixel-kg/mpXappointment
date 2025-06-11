@@ -60,9 +60,8 @@ const checkAppointmentAndSetStatus = async (userId) => {
             if (converted !== wantedEmoji) statusEmoji = converted;
         }
 
-        if (wantedStatusText?.trim()) {
-            const clean = wantedStatusText.trim().replace(INVISIBLE_CHAR, '');
-            statusText = clean + INVISIBLE_CHAR;
+        if (wantedStatusText) {
+            statusText = wantedStatusText + INVISIBLE_CHAR;
         } else {
             statusText = 'In einem Meeting' + INVISIBLE_CHAR;
         }
