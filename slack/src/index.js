@@ -204,4 +204,4 @@ app.listen(PORT, () => {
     logger.log(`Server running on port ${PORT}`);
 });
 
-checkAppointmentsPeriodically().then(() => logger.log('Started Slack sync'));
+//checkAppointmentsPeriodically().then(() => logger.log('Started Slack sync'));
