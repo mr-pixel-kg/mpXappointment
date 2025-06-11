@@ -5,13 +5,16 @@ const slackService = require('./services/slackService');
 const slackRoute = require('./routes/slackRoute');
 const authMiddleware = require('./middlewares/authMiddleware');
 const cors = require('cors');
-const {adminAuth} = require("./middlewares/authMiddleware");
-const app = express();
-require('./utils/envValidator');
 const logger = require('./utils/logger');
 const emoji = require('node-emoji');
 const Graphemer = require('graphemer').default;
+
+const app = express();
+require('./utils/envValidator');
+
 const splitter = new Graphemer();
+const INVISIBLE_CHAR = '\u200B';
+let latestUserStatuses = [];
 
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
@@ -22,100 +25,61 @@ const checkAppointmentAndSetStatus = async (userId) => {
             });
         });
 
-        const token = row ? row.accessToken : null;
-        if (token) {
-            const user = await slackService.fetchSlackUserId(token, userId);
+        const token = row?.accessToken;
+        if (!token) return null;
 
-            let userData = {
-                userId: userId,
-                username: "unknown",
-                email: "unknown",
-                inMeeting: "unknown",
-                currentStatusText: "unknown",
-                currentStatusEmoji: "unknown",
+        const user = await slackService.fetchSlackUserId(token, userId);
+        if (!user?.email) return null;
 
-            };
+        const { hasAppointment, wantedEmoji, wantedStatusText } = await ewsService.checkUserAppointmentStatus(user.email);
+        const currentStatus = await slackService.fetchCurrentSlackStatus(token);
 
-            if (user && user.email) {
-                const {hasAppointment, wantedEmoji, wantedStatusText} = await ewsService.checkUserAppointmentStatus(user.email);
-                const currentStatus = await slackService.fetchCurrentSlackStatus(token);
-                const emojiInput = wantedEmoji || '';
-                const statusInput = wantedStatusText || '';
+        let statusEmoji = ':spiral_calendar_pad:';
+        let statusText = 'In einem Meeting' + INVISIBLE_CHAR;
 
-                userData = {
-                    userId: userId,
-                    username: user.real_name,
-                    email: user.email,
-                    inMeeting: hasAppointment,
-                    currentStatusText: currentStatus.statusText,
-                    currentStatusEmoji: currentStatus.statusEmoji,
-
-                };
-                const INVISIBLE_CHAR = '‎';
-
-                let statusEmoji = ':spiral_calendar_pad:';
-                let statusText = 'In einem Meeting' + INVISIBLE_CHAR;
-
-                const emojiCodeRegex = /^:.+:/;
-
-                if (emojiCodeRegex.test(emojiInput)) {
-                    statusEmoji = emojiInput;
-                } else {
-                    const newEmoji = emoji.unemojify(emojiInput);
-                    if (newEmoji && splitter.countGraphemes(emojiInput) === 1) {
-                        statusEmoji = newEmoji;
-                    }
-                }
-
-                if (statusInput.trim()) {
-                    statusText = statusInput.endsWith(INVISIBLE_CHAR) ? statusInput : statusInput + INVISIBLE_CHAR;
-                }
-
-                if (hasAppointment) {
-                    if (currentStatus.statusText !== statusText || currentStatus.statusEmoji !== statusEmoji) {
-                        await slackService.updateStatus(userId, token, statusText, statusEmoji);
-
-                        const newStatus = await slackService.fetchCurrentSlackStatus(token);
-                        userData = {
-                            ...userData,
-                            currentStatusText: newStatus.statusText,
-                            currentStatusEmoji: newStatus.statusEmoji,
-                        };
-                    }
-                } else {
-                    const previouslySetStatus = statusText;
-                    const previouslySetEmoji = statusEmoji;
-
-                    const isAppManagedStatus = currentStatus.statusText === previouslySetStatus && currentStatus.statusEmoji === previouslySetEmoji;
-                    const endsWithInvisibleChar = currentStatus.statusText.endsWith(INVISIBLE_CHAR);
-
-                    if (isAppManagedStatus || endsWithInvisibleChar) {
-                        await slackService.updateStatus(userId, token, '', '');
-
-                        const newStatus = await slackService.fetchCurrentSlackStatus(token);
-                        userData = {
-                            ...userData,
-                            currentStatusText: newStatus.statusText,
-                            currentStatusEmoji: newStatus.statusEmoji,
-                        };
-                    }
-                }
-
-
-
-                return userData;
-
-            }
-
-            return userData;
-
+        if (/^:.+?:$/.test(wantedEmoji)) {
+            statusEmoji = wantedEmoji;
+        } else if (wantedEmoji && splitter.countGraphemes(wantedEmoji) === 1) {
+            const converted = emoji.unemojify(wantedEmoji);
+            if (converted !== wantedEmoji) statusEmoji = converted;
         }
+
+        if (wantedStatusText?.trim()) {
+            statusText = wantedStatusText.endsWith(INVISIBLE_CHAR)
+                ? wantedStatusText
+                : wantedStatusText + INVISIBLE_CHAR;
+        }
+
+        const currentText = currentStatus.statusText || '';
+        const currentEmoji = currentStatus.statusEmoji || '';
+        const isAppManaged = currentText.endsWith(INVISIBLE_CHAR);
+
+        if (hasAppointment) {
+            if (!isAppManaged || currentText !== statusText || currentEmoji !== statusEmoji) {
+                logger.info(`Setting Slack status for user ${userId}`);
+                await slackService.updateStatus(userId, token, statusText, statusEmoji);
+            }
+        } else if (isAppManaged) {
+            logger.info(`Clearing Slack status for user ${userId}`);
+            await slackService.updateStatus(userId, token, '', '');
+        }
+
+        const updatedStatus = await slackService.fetchCurrentSlackStatus(token);
+
+        return {
+            userId,
+            username: user.real_name || 'unknown',
+            email: user.email,
+            inMeeting: hasAppointment,
+            currentStatusText: updatedStatus.statusText,
+            currentStatusEmoji: updatedStatus.statusEmoji,
+        };
+
     } catch (error) {
-        logger.error('Error in checkAppointmentAndSetStatus: ' + error);
+        logger.error(`Error in checkAppointmentAndSetStatus for ${userId}: ${error}`);
+        return null;
     }
-    return null;
 };
-let latestUserStatuses;
 
 const checkAppointmentsPeriodically = async () => {
     try {
@@ -126,44 +90,34 @@ const checkAppointmentsPeriodically = async () => {
             });
         });
 
-        const userStatuses = await Promise.all(rows.map(row => checkAppointmentAndSetStatus(row.userId)));
-
-        //console.table(filteredStatuses);
-        latestUserStatuses = userStatuses.filter(status => status !== null);
-
+        const statuses = await Promise.all(rows.map(r => checkAppointmentAndSetStatus(r.userId)));
+        latestUserStatuses = statuses.filter(Boolean);
     } catch (error) {
-        logger.error('Error during appointment check:', error);
+        logger.error('Error during periodic appointment check:', error);
     } finally {
-        setTimeout(checkAppointmentsPeriodically, 10000);
+        setTimeout(checkAppointmentsPeriodically, 10_000); // 10 sek
     }
 };
 
 exports.removeUserStatusById = (userId) => {
-    if (!latestUserStatuses) {
-        logger.warn('latestUserStatuses is not initialized or is empty.');
-        return;
-    }
+    if (!latestUserStatuses) return;
 
-    const initialLength = latestUserStatuses.length;
-    latestUserStatuses = latestUserStatuses.filter(status => status.userId !== userId);
+    const before = latestUserStatuses.length;
+    latestUserStatuses = latestUserStatuses.filter(s => s.userId !== userId);
+    const after = latestUserStatuses.length;
 
-    if (latestUserStatuses.length < initialLength) {
-        logger.log(`User status for user ID ${userId} has been removed.`);
+    if (before > after) {
+        logger.info(`User status for ${userId} removed`);
     } else {
-        logger.warn(`No user status found for user ID ${userId}.`);
+        logger.warn(`User status for ${userId} not found`);
     }
 };
 
-
-
-const allowedOrigins = [process.env.BASE_URL];
+// CORS config
 app.use(cors({
-    origin: (origin, callback) => {
-        if (allowedOrigins.includes(origin) || !origin) {
-            callback(null, true);
-        } else {
-            callback(new Error('Not allowed by CORS'));
-        }
+    origin: (origin, cb) => {
+        if (!origin || process.env.BASE_URL?.includes(origin)) cb(null, true);
+        else cb(new Error('Not allowed by CORS'));
     },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
 }));
@@ -172,31 +126,24 @@ app.use('/', slackRoute);
 
 app.get('/statuses', authMiddleware.adminAuth, (req, res) => {
     res.status(200).json(latestUserStatuses);
-})
-
-const PORT = process.env.SLACK_PORT || 4000;
-app.listen(PORT, () => {
-    logger.log(`Server is running on ${PORT}`);
 });
 
-app.post('/reset', adminAuth, async (req, res) => {
+app.post('/reset', authMiddleware.adminAuth, async (req, res) => {
     try {
         await new Promise((resolve, reject) => {
-            databaseService.resetDatabase((err) => {
-                if (err) return reject(err);
-                resolve();
-            });
+            databaseService.resetDatabase(err => err ? reject(err) : resolve());
         });
-
         latestUserStatuses = [];
-
-        return res.status(200).send('Database has been reset successfully.');
+        res.status(200).send('Database reset successfully.');
     } catch (error) {
-        logger.error('Error resetting the database:', error);
-        return res.status(500).send('Failed to reset the database.');
+        logger.error('Failed to reset database:', error);
+        res.status(500).send('Reset failed.');
     }
 });
 
+const PORT = process.env.SLACK_PORT || 4000;
+app.listen(PORT, () => {
+    logger.log(`Server running on port ${PORT}`);
+});
 
-
-checkAppointmentsPeriodically().then(() => logger.log("Started synchronization"));
+checkAppointmentsPeriodically().then(() => logger.log('Started Slack sync'));
