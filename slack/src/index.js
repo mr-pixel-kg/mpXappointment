@@ -77,7 +77,6 @@ const checkAppointmentAndSetStatus = async (userId) => {
         } else {
             statusText = 'In einem Meeting' + INVISIBLE_CHAR;
         }
-
         const currentText = currentStatus.statusText || '';
         const currentEmoji = currentStatus.statusEmoji || '';
         const isAppManaged = isAppManagedText(currentText);
