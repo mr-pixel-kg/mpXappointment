@@ -72,41 +72,29 @@ const checkAppointmentAndSetStatus = async (userId) => {
                 }
 
                 if (hasAppointment) {
-                    const allowedStatusTexts = [
-                        'Heute in mr. pixel KG (Neumarkt i.d.OPf) ',
-                        'Home-Office',
-                        'Heute im Homeoffice '
-                    ];
+                    if (currentStatus.statusText !== statusText || currentStatus.statusEmoji !== statusEmoji) {
+                        await slackService.updateStatus(userId, token, statusText, statusEmoji);
 
-                    const isCurrentStatusAllowed = allowedStatusTexts.includes(currentStatus.statusText) || currentStatus.statusText.endsWith(INVISIBLE_CHAR);
-
-                    if (isCurrentStatusAllowed) {
-                        if (currentStatus.statusText !== statusText || currentStatus.statusEmoji !== statusEmoji) {
-                            await slackService.updateStatus(userId, token, statusText, statusEmoji);
-
-                            const newStatus = await slackService.fetchCurrentSlackStatus(token);
-
-                            userData = {
-                                userId: userId,
-                                username: user.real_name,
-                                email: user.email,
-                                inMeeting: hasAppointment,
-                                currentStatusText: newStatus.statusText,
-                                currentStatusEmoji: newStatus.statusEmoji,
-                            };
-                        }
+                        const newStatus = await slackService.fetchCurrentSlackStatus(token);
+                        userData = {
+                            ...userData,
+                            currentStatusText: newStatus.statusText,
+                            currentStatusEmoji: newStatus.statusEmoji,
+                        };
                     }
                 } else {
-                    if (currentStatus.statusText.endsWith(INVISIBLE_CHAR)) {
+                    const previouslySetStatus = statusText;
+                    const previouslySetEmoji = statusEmoji;
+
+                    const isAppManagedStatus = currentStatus.statusText === previouslySetStatus && currentStatus.statusEmoji === previouslySetEmoji;
+                    const endsWithInvisibleChar = currentStatus.statusText.endsWith(INVISIBLE_CHAR);
+
+                    if (isAppManagedStatus || endsWithInvisibleChar) {
                         await slackService.updateStatus(userId, token, '', '');
 
                         const newStatus = await slackService.fetchCurrentSlackStatus(token);
-
                         userData = {
-                            userId: userId,
-                            username: user.real_name,
-                            email: user.email,
-                            inMeeting: hasAppointment,
+                            ...userData,
                             currentStatusText: newStatus.statusText,
                             currentStatusEmoji: newStatus.statusEmoji,
                         };
