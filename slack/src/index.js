@@ -15,15 +15,20 @@ require('./utils/envValidator');
 const splitter = new Graphemer();
 const INVISIBLE_CHAR = '\u200B';
 let latestUserStatuses = [];
-
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
-        const allowedStatusTexts = [
+        const baseManagedStatuses = [
             'Heute in mr. pixel KG (Neumarkt i.d.OPf)',
             'Home-Office',
             'Heute im Homeoffice'
-        ].map(text => text + INVISIBLE_CHAR);
+        ];
 
+        const allowedStatusTexts = baseManagedStatuses.map(text => text + INVISIBLE_CHAR);
+
+        const isAppManagedText = (text) => {
+            const normalized = (text || '').normalize('NFC');
+            return normalized.endsWith(INVISIBLE_CHAR) || allowedStatusTexts.includes(normalized);
+        };
 
         const row = await new Promise((resolve, reject) => {
             databaseService.getTokenByUserId(userId, (err, row) => {
@@ -38,9 +43,13 @@ const checkAppointmentAndSetStatus = async (userId) => {
         const user = await slackService.fetchSlackUserId(token, userId);
         if (!user?.email) return null;
 
-        const { hasAppointment, wantedEmoji, wantedStatusText } = await ewsService.checkUserAppointmentStatus(user.email);
-        const currentStatus = await slackService.fetchCurrentSlackStatus(token);
+        const {
+            hasAppointment,
+            wantedEmoji,
+            wantedStatusText
+        } = await ewsService.checkUserAppointmentStatus(user.email);
 
+        const currentStatus = await slackService.fetchCurrentSlackStatus(token);
         let statusEmoji = ':spiral_calendar_pad:';
         let statusText;
 
@@ -51,28 +60,21 @@ const checkAppointmentAndSetStatus = async (userId) => {
             if (converted !== wantedEmoji) statusEmoji = converted;
         }
 
-
         if (wantedStatusText?.trim()) {
-            statusText = wantedStatusText.endsWith(INVISIBLE_CHAR)
-                ? wantedStatusText
-                : wantedStatusText + INVISIBLE_CHAR;
+            const clean = wantedStatusText.trim().replace(INVISIBLE_CHAR, '');
+            statusText = clean + INVISIBLE_CHAR;
         } else {
             statusText = 'In einem Meeting' + INVISIBLE_CHAR;
         }
 
         const currentText = (currentStatus.statusText || '').normalize('NFC');
         const currentEmoji = currentStatus.statusEmoji || '';
-        const isAppManaged = currentText === statusText;
+        const isAppManaged = isAppManagedText(currentText);
 
         if (hasAppointment) {
             if (isAppManaged && (currentText !== statusText || currentEmoji !== statusEmoji)) {
                 logger.info(`Setting Slack status for user ${userId}`);
-                await slackService.updateStatus(
-                    userId,
-                    token,
-                    statusText.normalize('NFC'),
-                    statusEmoji
-                );
+                await slackService.updateStatus(userId, token, statusText, statusEmoji);
             }
         } else if (isAppManaged) {
             logger.info(`Clearing Slack status for user ${userId}`);
@@ -97,6 +99,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
         return null;
     }
 };
+
 
 const checkAppointmentsPeriodically = async () => {
     try {
