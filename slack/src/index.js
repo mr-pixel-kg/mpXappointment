@@ -41,7 +41,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
         const currentStatus = await slackService.fetchCurrentSlackStatus(token);
 
         let statusEmoji = ':spiral_calendar_pad:';
-        let statusText = 'In einem Meeting' + INVISIBLE_CHAR;
+        let statusText;
 
         if (/^:.+?:$/.test(wantedEmoji)) {
             statusEmoji = wantedEmoji;
@@ -50,10 +50,13 @@ const checkAppointmentAndSetStatus = async (userId) => {
             if (converted !== wantedEmoji) statusEmoji = converted;
         }
 
-        if (wantedStatusText) {
+
+        if (wantedStatusText?.trim()) {
             statusText = wantedStatusText.endsWith(INVISIBLE_CHAR)
                 ? wantedStatusText
                 : wantedStatusText + INVISIBLE_CHAR;
+        } else {
+            statusText = 'In einem Meeting' + INVISIBLE_CHAR;
         }
 
         const currentText = currentStatus.statusText || '';
@@ -63,7 +66,12 @@ const checkAppointmentAndSetStatus = async (userId) => {
         if (hasAppointment) {
             if (isAppManaged && (currentText !== statusText || currentEmoji !== statusEmoji)) {
                 logger.info(`Setting Slack status for user ${userId}`);
-                await slackService.updateStatus(userId, token, statusText, statusEmoji);
+                await slackService.updateStatus(
+                    userId,
+                    token,
+                    statusText.normalize('NFC'),
+                    statusEmoji
+                );
             }
         } else if (isAppManaged) {
             logger.info(`Clearing Slack status for user ${userId}`);
