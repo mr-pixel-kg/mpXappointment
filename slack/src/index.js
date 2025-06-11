@@ -13,7 +13,6 @@ const app = express();
 require('./utils/envValidator');
 
 const splitter = new Graphemer();
-const INVISIBLE_CHAR = '‎';
 let latestUserStatuses = [];
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
@@ -27,7 +26,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
         const isAppManagedText = (text) => {
             const normalized = (text || '');
-            return normalized.endsWith(INVISIBLE_CHAR) || allowedStatusTexts.includes(normalized);
+            return normalized.endsWith('‎') || allowedStatusTexts.includes(normalized);
         };
 
         const row = await new Promise((resolve, reject) => {
@@ -61,9 +60,9 @@ const checkAppointmentAndSetStatus = async (userId) => {
         }
 
         if (wantedStatusText) {
-            statusText = wantedStatusText + INVISIBLE_CHAR;
+            statusText = wantedStatusText + '‎';
         } else {
-            statusText = 'In einem Meeting' + INVISIBLE_CHAR;
+            statusText = 'In einem Meeting' + '‎';
         }
 
         const currentText = (currentStatus.statusText || '');
