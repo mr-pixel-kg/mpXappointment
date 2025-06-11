@@ -19,10 +19,11 @@ let latestUserStatuses = [];
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
         const allowedStatusTexts = [
-            'Heute in mr. pixel KG (Neumarkt i.d.OPf) ',
+            'Heute in mr. pixel KG (Neumarkt i.d.OPf)',
             'Home-Office',
-            'Heute im Homeoffice '
-        ];
+            'Heute im Homeoffice'
+        ].map(text => text + INVISIBLE_CHAR);
+
 
         const row = await new Promise((resolve, reject) => {
             databaseService.getTokenByUserId(userId, (err, row) => {
@@ -51,17 +52,17 @@ const checkAppointmentAndSetStatus = async (userId) => {
         }
 
 
-        if (wantedStatusText) {
+        if (wantedStatusText?.trim()) {
             statusText = wantedStatusText.endsWith(INVISIBLE_CHAR)
-                ? wantedStatusText + INVISIBLE_CHAR
+                ? wantedStatusText
                 : wantedStatusText + INVISIBLE_CHAR;
         } else {
             statusText = 'In einem Meeting' + INVISIBLE_CHAR;
         }
 
-        const currentText = currentStatus.statusText || '';
+        const currentText = (currentStatus.statusText || '').normalize('NFC');
         const currentEmoji = currentStatus.statusEmoji || '';
-        const isAppManaged = currentText.endsWith(INVISIBLE_CHAR) || allowedStatusTexts.includes(currentText);
+        const isAppManaged = currentText === statusText;
 
         if (hasAppointment) {
             if (isAppManaged && (currentText !== statusText || currentEmoji !== statusEmoji)) {
