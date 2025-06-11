@@ -195,7 +195,6 @@ const clearAllSlackStatuses = async () => {
     if (process.env.RESET_SLACK === 'true') {
         await clearAllSlackStatuses();
     }
-    await checkAppointmentsPeriodically();
     logger.log('Started Slack sync');
 })();
 
