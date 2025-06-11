@@ -23,10 +23,10 @@ const checkAppointmentAndSetStatus = async (userId) => {
             'Heute im Homeoffice '
         ];
 
-        const allowedStatusTexts = baseManagedStatuses.map(text => text + INVISIBLE_CHAR);
+        const allowedStatusTexts = baseManagedStatuses;
 
         const isAppManagedText = (text) => {
-            const normalized = (text || '').normalize('NFC');
+            const normalized = (text || '');
             return normalized.endsWith(INVISIBLE_CHAR) || allowedStatusTexts.includes(normalized);
         };
 
@@ -67,7 +67,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
             statusText = 'In einem Meeting' + INVISIBLE_CHAR;
         }
 
-        const currentText = (currentStatus.statusText || '').normalize('NFC');
+        const currentText = (currentStatus.statusText || '');
         const currentEmoji = currentStatus.statusEmoji || '';
         const isAppManaged = isAppManagedText(currentText);
 
