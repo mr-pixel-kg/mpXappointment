@@ -58,7 +58,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
 
         const currentText = currentStatus.statusText || '';
         const currentEmoji = currentStatus.statusEmoji || '';
-        const isAppManaged = currentText.endsWith(INVISIBLE_CHAR) || allowedStatusTexts.includes(currentText.trim());
+        const isAppManaged = currentText.endsWith(INVISIBLE_CHAR) || allowedStatusTexts.includes(currentText);
 
         if (hasAppointment) {
             if (isAppManaged && (currentText !== statusText || currentEmoji !== statusEmoji)) {
