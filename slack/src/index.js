@@ -51,9 +51,9 @@ const checkAppointmentAndSetStatus = async (userId) => {
         }
 
 
-        if (wantedStatusText?.trim()) {
+        if (wantedStatusText) {
             statusText = wantedStatusText.endsWith(INVISIBLE_CHAR)
-                ? wantedStatusText
+                ? wantedStatusText + INVISIBLE_CHAR
                 : wantedStatusText + INVISIBLE_CHAR;
         } else {
             statusText = 'In einem Meeting' + INVISIBLE_CHAR;
