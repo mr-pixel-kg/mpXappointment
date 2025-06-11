@@ -18,9 +18,9 @@ let latestUserStatuses = [];
 const checkAppointmentAndSetStatus = async (userId) => {
     try {
         const baseManagedStatuses = [
-            'Heute in mr. pixel KG (Neumarkt i.d.OPf)',
+            'Heute in mr. pixel KG (Neumarkt i.d.OPf) ',
             'Home-Office',
-            'Heute im Homeoffice'
+            'Heute im Homeoffice '
         ];
 
         const allowedStatusTexts = baseManagedStatuses.map(text => text + INVISIBLE_CHAR);
