@@ -50,7 +50,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
             if (converted !== wantedEmoji) statusEmoji = converted;
         }
 
-        if (wantedStatusText?.trim()) {
+        if (wantedStatusText) {
             statusText = wantedStatusText.endsWith(INVISIBLE_CHAR)
                 ? wantedStatusText
                 : wantedStatusText + INVISIBLE_CHAR;
