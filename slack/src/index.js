@@ -191,16 +191,11 @@ const clearAllSlackStatuses = async () => {
         logger.error('Error clearing Slack statuses on startup:', err);
     }
 };
-(async () => {
-    if (process.env.RESET_SLACK === 'true') {
-        await clearAllSlackStatuses();
-    }
-    logger.log('Started Slack sync');
-})();
+
 
 const PORT = process.env.SLACK_PORT || 4000;
 app.listen(PORT, () => {
     logger.log(`Server running on port ${PORT}`);
 });
 
-//checkAppointmentsPeriodically().then(() => logger.log('Started Slack sync'));
+checkAppointmentsPeriodically().then(() => logger.log('Started Slack sync'));
