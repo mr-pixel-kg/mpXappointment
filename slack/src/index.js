@@ -73,7 +73,7 @@ const checkAppointmentAndSetStatus = async (userId) => {
                 logger.info(`Setting Slack status for user ${userId}`);
                 await slackService.updateStatus(userId, token, statusText, statusEmoji);
             }
-        } else if (isAppManaged) {
+        } else if (isAppManaged && !allowedStatusTexts.includes(currentText)) {
             logger.info(`Clearing Slack status for user ${userId}`);
             await slackService.updateStatus(userId, token, '', '');
         } else {
