@@ -20,8 +20,7 @@ export class AppointmentsService {
     private readonly appointmentRepository: Repository<Appointment>,
     @InjectRepository(Calendar)
     private readonly calendarRepository: Repository<Calendar>,
-    @InjectRepository(TimeSegment)
-    private readonly timeSegmentRepository: Repository<TimeSegment>,
+
     private readonly timeSegmentsService: TimeSegmentsService,
   ) {}
 
@@ -108,10 +107,8 @@ export class AppointmentsService {
     });
     if (!calendar)
       throw new NotFoundException(`Calendar with id ${calendarId} not found`);
-
     return this.appointmentRepository.find({
       where: { calendar: { id: calendarId } },
-      relations: ['calendar'],
       order: { startDateTime: 'ASC' },
     });
   }

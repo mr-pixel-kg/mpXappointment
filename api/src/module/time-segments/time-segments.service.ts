@@ -62,10 +62,10 @@ export class TimeSegmentsService {
    * Get all available time slots for a calendar within a date range
    */
   async getAvailability(
-    orgId: string,
-    calendarId: string,
-    start: Date,
-    end: Date,
+      orgId: string,
+      calendarId: string,
+      start: Date,
+      end: Date,
   ): Promise<TimeSlot[]> {
     await this.findCalendar(orgId, calendarId);
 
@@ -84,16 +84,16 @@ export class TimeSegmentsService {
     });
 
     const availableSlots = segments.flatMap((segment) =>
-      this.mapSegmentToAvailability(segment, start, end),
+        this.mapSegmentToAvailability(segment, start, end),
     );
 
     const freeSlots = this.removeBookedSlotsFromAvailability(
-      availableSlots,
-      bookedAppointments,
+        availableSlots,
+        bookedAppointments,
     );
 
     freeSlots.sort(
-      (a, b) => a.startDateTime.getTime() - b.startDateTime.getTime(),
+        (a, b) => a.startDateTime.getTime() - b.startDateTime.getTime(),
     );
 
     return freeSlots;
@@ -103,11 +103,11 @@ export class TimeSegmentsService {
    * Generate discrete time slots of specified duration from available time
    */
   async generateDiscreteSlots(
-    orgId: string,
-    calendarId: string,
-    start: Date,
-    end: Date,
-    slotDurationMinutes: number,
+      orgId: string,
+      calendarId: string,
+      start: Date,
+      end: Date,
+      slotDurationMinutes: number,
   ): Promise<TimeSlot[]> {
     if (start >= end) {
       throw new BadRequestException('Start time must be before end time');
@@ -118,10 +118,10 @@ export class TimeSegmentsService {
     }
 
     const availability = await this.getAvailability(
-      orgId,
-      calendarId,
-      start,
-      end,
+        orgId,
+        calendarId,
+        start,
+        end,
     );
 
     if (availability.length === 0) {
@@ -131,135 +131,83 @@ export class TimeSegmentsService {
     const slotDurationMs = slotDurationMinutes * 60 * 1000;
     const discreteSlots: TimeSlot[] = [];
 
-    for (const segment of availability) {
-      const segmentSlots = this.generateSlotsFromSegment(
-        segment,
-        slotDurationMs,
-        start,
-        end,
+    for (const availableBlock of availability) {
+      const blockSlots = this.generateSlotsFromTimeBlock(
+          availableBlock,
+          slotDurationMs,
       );
-      discreteSlots.push(...segmentSlots);
+      discreteSlots.push(...blockSlots);
     }
 
-    return discreteSlots.sort(
-      (a, b) => a.startDateTime.getTime() - b.startDateTime.getTime(),
+    const uniqueSlots = discreteSlots.filter((slot, index, array) => {
+      return !array.slice(0, index).some(existingSlot =>
+          existingSlot.startDateTime.getTime() === slot.startDateTime.getTime() &&
+          existingSlot.endDateTime.getTime() === slot.endDateTime.getTime()
+      );
+    });
+
+    return uniqueSlots.sort(
+        (a, b) => a.startDateTime.getTime() - b.startDateTime.getTime(),
     );
   }
 
   /**
-   * Generate discrete slots from a single time segment
+   * Generate discrete slots from a single available time block
    */
-  private generateSlotsFromSegment(
-    segment: TimeSlot,
-    slotDurationMs: number,
-    globalStart: Date,
-    globalEnd: Date,
+  private generateSlotsFromTimeBlock(
+      timeBlock: TimeSlot,
+      slotDurationMs: number,
   ): TimeSlot[] {
     const slots: TimeSlot[] = [];
+    let currentTimeMs = timeBlock.startDateTime.getTime();
+    const endTimeMs = timeBlock.endDateTime.getTime();
 
-    const segmentStart = new Date(
-      Math.max(segment.startDateTime.getTime(), globalStart.getTime()),
-    );
-    const segmentEnd = new Date(
-      Math.min(segment.endDateTime.getTime(), globalEnd.getTime()),
-    );
-
-    if (segmentStart >= segmentEnd) {
-      return slots;
-    }
-
-    let currentSlotStart = new Date(segmentStart);
-
-    while (
-      currentSlotStart.getTime() + slotDurationMs <=
-      segmentEnd.getTime()
-    ) {
-      const currentSlotEnd = new Date(
-        currentSlotStart.getTime() + slotDurationMs,
-      );
+    while (currentTimeMs + slotDurationMs <= endTimeMs) {
+      const slotStartTime = new Date(currentTimeMs);
+      const slotEndTime = new Date(currentTimeMs + slotDurationMs);
 
       slots.push({
-        startDateTime: new Date(currentSlotStart),
-        endDateTime: currentSlotEnd,
+        startDateTime: slotStartTime,
+        endDateTime: slotEndTime,
       });
 
-      currentSlotStart = currentSlotEnd;
+      currentTimeMs += slotDurationMs;
     }
 
     return slots;
   }
 
   /**
-   * Remove booked appointments from available time slots
+   * Remove booked appointments from available time slots using interval subtraction
    */
   private removeBookedSlotsFromAvailability(
-    availableSlots: TimeSlot[],
-    bookedAppointments: { startDateTime: Date; endDateTime: Date }[],
+      availableSlots: TimeSlot[],
+      bookedAppointments: { startDateTime: Date; endDateTime: Date }[],
   ): TimeSlot[] {
     if (bookedAppointments.length === 0) {
       return availableSlots;
     }
 
-    let freeSlots = [...availableSlots];
+    let result: TimeSlot[] = [];
 
-    for (const appointment of bookedAppointments) {
-      freeSlots = this.subtractAppointmentFromSlots(freeSlots, appointment);
-    }
+    for (const slot of availableSlots) {
+      let intervals = [{ start: slot.startDateTime, end: slot.endDateTime }];
 
-    return freeSlots.filter((slot) => slot.startDateTime < slot.endDateTime);
-  }
-
-  /**
-   * Subtract a single appointment from all time slots
-   */
-  private subtractAppointmentFromSlots(
-    slots: TimeSlot[],
-    appointment: { startDateTime: Date; endDateTime: Date },
-  ): TimeSlot[] {
-    const result: TimeSlot[] = [];
-
-    for (const slot of slots) {
-      if (
-        !this.isOverlapping(
-          slot.startDateTime,
-          slot.endDateTime,
-          appointment.startDateTime,
-          appointment.endDateTime,
-        )
-      ) {
-        result.push(slot);
-        continue;
+      for (const appointment of bookedAppointments) {
+        intervals = this.subtractIntervalFromIntervals(
+            intervals,
+            appointment.startDateTime,
+            appointment.endDateTime
+        );
       }
 
-      if (
-        appointment.startDateTime <= slot.startDateTime &&
-        appointment.endDateTime >= slot.endDateTime
-      ) {
-        continue;
-      }
-
-      if (slot.startDateTime < appointment.startDateTime) {
-        result.push({
-          startDateTime: slot.startDateTime,
-          endDateTime: new Date(
-            Math.min(
-              slot.endDateTime.getTime(),
-              appointment.startDateTime.getTime(),
-            ),
-          ),
-        });
-      }
-
-      if (slot.endDateTime > appointment.endDateTime) {
-        result.push({
-          startDateTime: new Date(
-            Math.max(
-              slot.startDateTime.getTime(),
-              appointment.endDateTime.getTime(),
-            ),
-          ),
-          endDateTime: slot.endDateTime,
-        });
+      for (const interval of intervals) {
+        if (interval.start < interval.end) {
+          result.push({
+            startDateTime: interval.start,
+            endDateTime: interval.end,
+          });
+        }
       }
     }
 
@@ -267,24 +215,47 @@ export class TimeSegmentsService {
   }
 
   /**
-   * Check if two time ranges overlap
+   * Subtract a time interval from a list of intervals
    */
-  private isOverlapping(
-    start1: Date,
-    end1: Date,
-    start2: Date,
-    end2: Date,
-  ): boolean {
-    return start1 < end2 && start2 < end1;
+  private subtractIntervalFromIntervals(
+      intervals: { start: Date; end: Date }[],
+      subtractStart: Date,
+      subtractEnd: Date,
+  ): { start: Date; end: Date }[] {
+    const result: { start: Date; end: Date }[] = [];
+
+    for (const interval of intervals) {
+      if (subtractEnd <= interval.start || subtractStart >= interval.end) {
+        result.push(interval);
+        continue;
+      }
+
+      if (interval.start < subtractStart) {
+        result.push({
+          start: interval.start,
+          end: new Date(Math.min(interval.end.getTime(), subtractStart.getTime())),
+        });
+      }
+
+      if (interval.end > subtractEnd) {
+        result.push({
+          start: new Date(Math.max(interval.start.getTime(), subtractEnd.getTime())),
+          end: interval.end,
+        });
+      }
+
+    }
+
+    return result;
   }
 
   /**
    * Map a time segment to available time slots, handling recurrence
    */
   private mapSegmentToAvailability(
-    segment: TimeSegment,
-    start: Date,
-    end: Date,
+      segment: TimeSegment,
+      start: Date,
+      end: Date,
   ): TimeSlot[] {
     if (!segment.recurrence) {
       return this.checkNonRecurringSegment(segment, start, end);
@@ -298,10 +269,10 @@ export class TimeSegmentsService {
 
       for (const occurrence of occurrences) {
         const slot = this.createSlotFromOccurrence(
-          segment,
-          occurrence,
-          start,
-          end,
+            segment,
+            occurrence,
+            start,
+            end,
         );
         if (slot) {
           slots.push(slot);
@@ -319,10 +290,10 @@ export class TimeSegmentsService {
    * Create a time slot from a recurring segment occurrence
    */
   private createSlotFromOccurrence(
-    segment: TimeSegment,
-    occurrence: Date,
-    globalStart: Date,
-    globalEnd: Date,
+      segment: TimeSegment,
+      occurrence: Date,
+      globalStart: Date,
+      globalEnd: Date,
   ): TimeSlot | null {
     const segmentStart = segment.startDateTime;
     const segmentEnd = segment.endDateTime;
@@ -330,22 +301,22 @@ export class TimeSegmentsService {
     const segmentDuration = segmentEnd.getTime() - segmentStart.getTime();
 
     const occurrenceStart = new Date(
-      occurrence.getFullYear(),
-      occurrence.getMonth(),
-      occurrence.getDate(),
-      segmentStart.getHours(),
-      segmentStart.getMinutes(),
-      segmentStart.getSeconds(),
-      segmentStart.getMilliseconds(),
+        occurrence.getFullYear(),
+        occurrence.getMonth(),
+        occurrence.getDate(),
+        segmentStart.getHours(),
+        segmentStart.getMinutes(),
+        segmentStart.getSeconds(),
+        segmentStart.getMilliseconds(),
     );
 
     const occurrenceEnd = new Date(occurrenceStart.getTime() + segmentDuration);
 
     const clippedStart = new Date(
-      Math.max(occurrenceStart.getTime(), globalStart.getTime()),
+        Math.max(occurrenceStart.getTime(), globalStart.getTime()),
     );
     const clippedEnd = new Date(
-      Math.min(occurrenceEnd.getTime(), globalEnd.getTime()),
+        Math.min(occurrenceEnd.getTime(), globalEnd.getTime()),
     );
 
     if (clippedStart < clippedEnd) {
@@ -362,15 +333,15 @@ export class TimeSegmentsService {
    * Check non-recurring segment against date range
    */
   private checkNonRecurringSegment(
-    segment: TimeSegment,
-    start: Date,
-    end: Date,
+      segment: TimeSegment,
+      start: Date,
+      end: Date,
   ): TimeSlot[] {
     const clippedStart = new Date(
-      Math.max(segment.startDateTime.getTime(), start.getTime()),
+        Math.max(segment.startDateTime.getTime(), start.getTime()),
     );
     const clippedEnd = new Date(
-      Math.min(segment.endDateTime.getTime(), end.getTime()),
+        Math.min(segment.endDateTime.getTime(), end.getTime()),
     );
 
     if (clippedStart < clippedEnd) {
@@ -384,6 +355,18 @@ export class TimeSegmentsService {
 
     return [];
   }
+  /**
+   * Check if two time ranges overlap
+   */
+  private isOverlapping(
+    start1: Date,
+    end1: Date,
+    start2: Date,
+    end2: Date,
+  ): boolean {
+    return start1 < end2 && start2 < end1;
+  }
+
 
   private async validateTimeSegment(segment: TimeSegment): Promise<void> {
     this.validateDates(segment.startDateTime, segment.endDateTime);

@@ -54,7 +54,7 @@ export class Appointment {
   })
   status: AppointmentStatus;
 
-  @Column(() => Attendee, { array: true })
+  @Column({ type: 'jsonb', nullable: true })
   attendees?: Attendee[];
 
   @Column({ type: 'jsonb', nullable: true })

@@ -37,6 +37,7 @@ export class AppointmentsController {
       }),
     )
     data: CreateAppointmentDto,
+    @Query('orgId') orgId: string,
     @Query('calendarId') calendarId: string,
   ) {
     return await this.appointmentsService.create(calendarId, data);
