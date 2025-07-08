@@ -16,13 +16,18 @@
     "start": "nest start",
     "dev": "nest start --watch",
     "typeorm": "npx env-cmd -f ./stack.env npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js",
-    "database:up": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml up postgres -d",
-    "database:down": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres",
-    "database:destroy": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres -v",
+    "database:up": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml up postgres minio -d",
+    "database:down": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio",
+    "database:destroy": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio -v",
     "docker:up": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml up -d",
     "docker:down": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down",
     "docker:destroy": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down -v",
-    "docker:build": "COMPOSE_BAKE=true docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml build"
+    "docker:build": "COMPOSE_BAKE=true docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml build",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -32,18 +37,22 @@
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/swagger": "^11.1.0",
+    "@nestjs/testing": "^11.1.3",
     "@nestjs/typeorm": "^11.0.0",
     "@types/multer": "^1.4.12",
     "bcrypt": "^6.0.0",
     "chalk": "^5.4.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "date-fns": "^4.1.0",
     "env-cmd": "^10.1.0",
     "eslint-plugin-unused-imports": "^4.1.4",
     "express": "^5.1.0",
     "figlet": "^1.8.1",
     "gradient-string": "^3.0.0",
     "joi": "^17.13.3",
+    "luxon": "^3.6.1",
+    "minio": "^8.0.5",
     "nestjs-paginate": "^12.5.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
@@ -54,6 +63,8 @@
     "rxjs": "^7.8.1",
     "sharp": "^0.34.2",
     "speakeasy": "^2.0.0",
+    "sqlite3": "^5.1.7",
+    "supertest": "^7.1.1",
     "typeorm": "^0.3.23"
   },
   "devDependencies": {
@@ -63,34 +74,22 @@
     "@swc/core": "^1.10.7",
     "@types/bcrypt": "^5.0.2",
     "@types/express": "^5.0.1",
+    "@types/jest": "^30.0.0",
+    "@types/luxon": "^3.6.2",
     "@types/node": "^22.10.7",
     "@types/passport-jwt": "^4.0.1",
     "@types/qrcode": "^1.5.5",
     "@types/speakeasy": "^2.0.10",
+    "@types/supertest": "^6.0.3",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
     "globals": "^16.0.0",
+    "jest": "^30.0.4",
     "prettier": "^3.4.2",
+    "ts-jest": "^29.4.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
-    },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
   }
 }

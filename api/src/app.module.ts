@@ -1,23 +1,25 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
-import { UsersModule } from '@/module/users/users.module';
-import { AuthModule } from './module/auth/auth.module';
-import { OrganizationsModule } from '@/module/organizations/organizations.module';
-import { CalendarsModule } from './module/calendars/calendars.module';
-import { TimeSegmentsModule } from './module/time-segments/time-segments.module';
-import { MembersModule } from './module/members/members.module';
-import { AppointmentsModule } from './module/appointments/appointments.module';
+import { UsersModule } from '@/modules/users/users.module';
+import { AuthModule } from '@/modules/auth/auth.module';
+import { OrganizationsModule } from '@/modules/organizations/organizations.module';
+import { CalendarsModule } from '@/modules/calendars/calendars.module';
+import {MinioModule} from "@/minio/minio.module";
+import {MembershipsModule} from "@/modules/memberships/memberships.module";
+import { TimeSegmentsModule } from './modules/time-segments/time-segments.module';
+import { AppointmentsModule } from './modules/appointments/appointments.module';
 @Module({
   imports: [
     ConfigModule,
     DatabaseModule,
+    MinioModule,
     UsersModule,
     AuthModule,
     OrganizationsModule,
+    MembershipsModule,
     CalendarsModule,
     TimeSegmentsModule,
-    MembersModule,
     AppointmentsModule,
   ],
 })
