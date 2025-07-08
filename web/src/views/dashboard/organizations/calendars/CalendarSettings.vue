@@ -5,11 +5,12 @@ import { useRoute, useRouter } from "vue-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CalendarDetails from "@/components/modules/calendar/details/CalendarDetails.vue";
 import AvailabilityScheduler from "@/components/modules/calendar/details/AvailabilityScheduler.vue";
+import CalendarAppointments from "@/components/modules/calendar/details/CalendarAppointments.vue";
 
 const route = useRoute();
 const router = useRouter();
 
-const validTabs = ["details", "schedule", "automation"];
+const validTabs = ["details", "schedule", "automation", "appointments"];
 const activeTab = ref("details");
 
 function syncTabWithRoute() {
@@ -24,7 +25,8 @@ function syncTabWithRoute() {
 onMounted(syncTabWithRoute);
 watch(() => route.params.tab, syncTabWithRoute);
 
-function onTabChange(newTab: string) {
+function onTabChange(newTab: string | number) {
+  if (typeof newTab !== "string") return;
   if (newTab === activeTab.value) return;
   activeTab.value = newTab;
   router.replace({
@@ -43,6 +45,7 @@ function onTabChange(newTab: string) {
       <TabsList class="w-full">
         <TabsTrigger value="details">Details</TabsTrigger>
         <TabsTrigger value="schedule">Schedule</TabsTrigger>
+        <TabsTrigger value="appointments">Appointments</TabsTrigger>
         <TabsTrigger value="automation">Automation</TabsTrigger>
       </TabsList>
 
@@ -51,6 +54,9 @@ function onTabChange(newTab: string) {
       </TabsContent>
       <TabsContent class="w-full" value="schedule">
         <AvailabilityScheduler />
+      </TabsContent>
+      <TabsContent class="w-full" value="appointments">
+        <CalendarAppointments />
       </TabsContent>
       <TabsContent class="w-full" value="automation"> Automation </TabsContent>
     </Tabs>

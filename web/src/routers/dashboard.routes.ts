@@ -10,7 +10,7 @@ import BillingSettingsView from "@/views/dashboard/organizations/settings/Billin
 import SecuritySettingsView from "@/views/dashboard/organizations/settings/SecuritySettingsView.vue";
 import TwoFactorAuthentificationView from "@/views/dashboard/account/TwoFactorAuthentificationView.vue";
 import ListCalendarsView from "@/views/dashboard/organizations/calendars/ListCalendarsView.vue";
-import CalendarDetails from "@/views/dashboard/organizations/calendars/CalendarDetails.vue";
+import CalendarDetails from "@/views/dashboard/organizations/calendars/CalendarSettings.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",

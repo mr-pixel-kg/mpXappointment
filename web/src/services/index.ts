@@ -4,6 +4,7 @@ import * as MemberService from "./member.service.ts";
 import * as UserService from "./user.service.ts";
 import * as CalendarService from "./calendar.service.ts";
 import * as TimeSegmentsService from "./time-segments.service.ts";
+import * as AppointmentsService from "./appointments.service.ts";
 export {
   AuthService,
   OrganizationService,
@@ -11,4 +12,5 @@ export {
   UserService,
   CalendarService,
   TimeSegmentsService,
+  AppointmentsService
 };

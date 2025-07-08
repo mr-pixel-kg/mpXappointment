@@ -24,21 +24,6 @@ export interface UpdateTimeSegmentPayload {
 }
 
 /**
- * Create a new time segment in a calendar
- */
-export async function createTimeSegment(
-  orgId: string,
-  calendarId: string,
-  payload: CreateTimeSegmentPayload,
-): Promise<TimeSegment> {
-  const response = await apiClient.post<TimeSegment>(
-    `/organizations/${orgId}/calendars/${calendarId}/time-segments`,
-    payload,
-  );
-  return response.data;
-}
-
-/**
  * Get all time segments for a calendar
  */
 export async function fetchTimeSegments(
@@ -47,36 +32,6 @@ export async function fetchTimeSegments(
 ): Promise<TimeSegment[]> {
   const response = await apiClient.get<TimeSegment[]>(
     `/organizations/${orgId}/calendars/${calendarId}/time-segments`,
-  );
-  return response.data;
-}
-
-/**
- * Get a specific time segment by ID
- */
-export async function fetchTimeSegmentById(
-  orgId: string,
-  calendarId: string,
-  timeSegmentId: string,
-): Promise<TimeSegment> {
-  const response = await apiClient.get<TimeSegment>(
-    `/organizations/${orgId}/calendars/${calendarId}/time-segments/${timeSegmentId}`,
-  );
-  return response.data;
-}
-
-/**
- * Update a specific time segment
- */
-export async function updateTimeSegment(
-  orgId: string,
-  calendarId: string,
-  timeSegmentId: string,
-  payload: UpdateTimeSegmentPayload,
-): Promise<TimeSegment> {
-  const response = await apiClient.put<TimeSegment>(
-    `/organizations/${orgId}/calendars/${calendarId}/time-segments/${timeSegmentId}`,
-    payload,
   );
   return response.data;
 }
@@ -91,17 +46,4 @@ export async function replaceAllTimeSegments(
     segments,
   );
   return response.data;
-}
-
-/**
- * delete a specific time segment
- */
-export async function removeTimeSegment(
-  orgId: string,
-  calendarId: string,
-  timeSegmentId: string,
-): Promise<void> {
-  await apiClient.delete(
-    `/organizations/${orgId}/calendars/${calendarId}/time-segments/${timeSegmentId}`,
-  );
 }
