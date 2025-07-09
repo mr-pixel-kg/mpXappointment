@@ -2,7 +2,7 @@ import {
   Injectable,
   CanActivate,
   ExecutionContext,
-  NotFoundException, ForbiddenException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { OrganizationsService } from '@/modules/organizations/organizations.service';
 

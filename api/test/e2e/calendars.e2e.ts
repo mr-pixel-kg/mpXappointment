@@ -7,148 +7,152 @@ import { User } from '@/modules/users/entities/user.entity';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 
 describe('CalendarsController (e2e)', () => {
-    let app: INestApplication;
-    let dataSource: DataSource;
-    let userJwtToken: string;
-    let organizationId: string;
-    let calendarId: string;
+  let app: INestApplication;
+  let dataSource: DataSource;
+  let userJwtToken: string;
+  let organizationId: string;
+  let calendarId: string;
 
-    const testUser = {
-        email: 'calendartestuser@calendars.de',
-        password: 'Password123!',
-        firstName: 'Calendar',
-        lastName: 'Tester',
-    };
+  const testUser = {
+    email: 'calendartestuser@calendars.de',
+    password: 'Password123!',
+    firstName: 'Calendar',
+    lastName: 'Tester',
+  };
 
-    const testOrganization = {
-        name: 'CalendarTestOrganization',
-        description: 'Organization for calendar tests',
-    };
+  const testOrganization = {
+    name: 'CalendarTestOrganization',
+    description: 'Organization for calendar tests',
+  };
 
-    const testCalendar = {
-        name: 'CalendarTestCalendar',
-        tags: ['work', 'events'],
-        allowedSlotSizes: [15, 30, 60],
-    };
+  const testCalendar = {
+    name: 'CalendarTestCalendar',
+    tags: ['work', 'events'],
+    allowedSlotSizes: [15, 30, 60],
+  };
 
-    beforeAll(async () => {
-        const moduleFixture: TestingModule = await Test.createTestingModule({
-            imports: [AppModule],
-        }).compile();
+  beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
 
-        app = moduleFixture.createNestApplication();
-        app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
-        await app.init();
+    app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+    await app.init();
 
-        dataSource = app.get(DataSource);
+    dataSource = app.get(DataSource);
 
-        const userRepo = dataSource.getRepository(User);
-        const orgRepo = dataSource.getRepository(Organization);
-        const calendarRepo = dataSource.getRepository('Calendar');
+    const userRepo = dataSource.getRepository(User);
+    const orgRepo = dataSource.getRepository(Organization);
+    const calendarRepo = dataSource.getRepository('Calendar');
 
-        await userRepo.delete({ email: testUser.email });
+    await userRepo.delete({ email: testUser.email });
 
-        const existingOrg = await orgRepo.findOne({ where: { name: testOrganization.name } });
-        if (existingOrg) {
-            await calendarRepo.delete({ organization: { id: existingOrg.id } });
-
-            await orgRepo.delete({ id: existingOrg.id });
-        }
-
-        await request(app.getHttpServer())
-            .post('/auth/sign-up')
-            .send(testUser)
-            .expect(201);
-
-        const signInRes = await request(app.getHttpServer())
-            .post('/auth/sign-in')
-            .send({ email: testUser.email, password: testUser.password })
-            .expect(200);
-
-        userJwtToken = signInRes.body.token;
-
-        const orgRes = await request(app.getHttpServer())
-            .post('/organizations')
-            .set('Authorization', `Bearer ${userJwtToken}`)
-            .send(testOrganization)
-            .expect(201);
-
-        organizationId = orgRes.body.id;
+    const existingOrg = await orgRepo.findOne({
+      where: { name: testOrganization.name },
     });
+    if (existingOrg) {
+      await calendarRepo.delete({ organization: { id: existingOrg.id } });
 
-    afterAll(async () => {
-        await app.close();
-    });
+      await orgRepo.delete({ id: existingOrg.id });
+    }
 
-    it('POST /organizations/:organizationId/calendars - create calendar', async () => {
-        const response = await request(app.getHttpServer())
-            .post(`/organizations/${organizationId}/calendars`)
-            .set('Authorization', `Bearer ${userJwtToken}`)
-            .send(testCalendar)
-            .expect(201);
+    await request(app.getHttpServer())
+      .post('/auth/sign-up')
+      .send(testUser)
+      .expect(201);
 
-        expect(response.body).toHaveProperty('id');
-        expect(response.body.name).toBe(testCalendar.name);
-        expect(response.body.allowedSlotSizes).toEqual(expect.arrayContaining(testCalendar.allowedSlotSizes));
-        calendarId = response.body.id;
-    });
+    const signInRes = await request(app.getHttpServer())
+      .post('/auth/sign-in')
+      .send({ email: testUser.email, password: testUser.password })
+      .expect(200);
 
-    it('GET /organizations/:organizationId/calendars - get all calendars', async () => {
-        const response = await request(app.getHttpServer())
-            .get(`/organizations/${organizationId}/calendars`)
-            .set('Authorization', `Bearer ${userJwtToken}`)
-            .expect(200);
+    userJwtToken = signInRes.body.token;
 
-        expect(Array.isArray(response.body.data)).toBe(true);
-        expect(response.body.data.find((c) => c.id === calendarId)).toBeDefined();
-    });
+    const orgRes = await request(app.getHttpServer())
+      .post('/organizations')
+      .set('Authorization', `Bearer ${userJwtToken}`)
+      .send(testOrganization)
+      .expect(201);
 
-    it('GET /organizations/:organizationId/calendars/:calendarId - get calendar by id', async () => {
-        const response = await request(app.getHttpServer())
-            .get(`/organizations/${organizationId}/calendars/${calendarId}`)
-            .set('Authorization', `Bearer ${userJwtToken}`)
-            .expect(200);
+    organizationId = orgRes.body.id;
+  });
 
-        expect(response.body.id).toBe(calendarId);
-        expect(response.body.name).toBe(testCalendar.name);
-    });
+  afterAll(async () => {
+    await app.close();
+  });
 
-    it('PATCH /organizations/:organizationId/calendars/:calendarId - update calendar', async () => {
-        const updatedName = 'Updated Calendar Name';
+  it('POST /organizations/:organizationId/calendars - create calendar', async () => {
+    const response = await request(app.getHttpServer())
+      .post(`/organizations/${organizationId}/calendars`)
+      .set('Authorization', `Bearer ${userJwtToken}`)
+      .send(testCalendar)
+      .expect(201);
 
-        const response = await request(app.getHttpServer())
-            .patch(`/organizations/${organizationId}/calendars/${calendarId}`)
-            .set('Authorization', `Bearer ${userJwtToken}`)
-            .send({ name: updatedName })
-            .expect(200);
+    expect(response.body).toHaveProperty('id');
+    expect(response.body.name).toBe(testCalendar.name);
+    expect(response.body.allowedSlotSizes).toEqual(
+      expect.arrayContaining(testCalendar.allowedSlotSizes),
+    );
+    calendarId = response.body.id;
+  });
 
-        expect(response.body.id).toBe(calendarId);
-        expect(response.body.name).toBe(updatedName);
-    });
+  it('GET /organizations/:organizationId/calendars - get all calendars', async () => {
+    const response = await request(app.getHttpServer())
+      .get(`/organizations/${organizationId}/calendars`)
+      .set('Authorization', `Bearer ${userJwtToken}`)
+      .expect(200);
 
-    it('GET /:organizationId/calendars/:calendarId/available-slots - get available slots', async () => {
-        const from = new Date().toISOString();
-        const to = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    expect(Array.isArray(response.body.data)).toBe(true);
+    expect(response.body.data.find((c) => c.id === calendarId)).toBeDefined();
+  });
 
-        const response = await request(app.getHttpServer())
-            .get(`/${organizationId}/calendars/${calendarId}/available-slots`)
-            .query({ from, to, slotSize: 30 })
-            .expect(200);
+  it('GET /organizations/:organizationId/calendars/:calendarId - get calendar by id', async () => {
+    const response = await request(app.getHttpServer())
+      .get(`/organizations/${organizationId}/calendars/${calendarId}`)
+      .set('Authorization', `Bearer ${userJwtToken}`)
+      .expect(200);
 
-        expect(response.body).toBeDefined();
-    });
+    expect(response.body.id).toBe(calendarId);
+    expect(response.body.name).toBe(testCalendar.name);
+  });
 
-    it('DELETE /organizations/:organizationId/calendars/:calendarId - delete calendar', async () => {
-        await request(app.getHttpServer())
-            .delete(`/organizations/${organizationId}/calendars/${calendarId}`)
-            .set('Authorization', `Bearer ${userJwtToken}`)
-            .expect(200);
-    });
+  it('PATCH /organizations/:organizationId/calendars/:calendarId - update calendar', async () => {
+    const updatedName = 'Updated Calendar Name';
 
-    it('GET deleted calendar should return 404', async () => {
-        await request(app.getHttpServer())
-            .get(`/organizations/${organizationId}/calendars/${calendarId}`)
-            .set('Authorization', `Bearer ${userJwtToken}`)
-            .expect(404);
-    });
+    const response = await request(app.getHttpServer())
+      .patch(`/organizations/${organizationId}/calendars/${calendarId}`)
+      .set('Authorization', `Bearer ${userJwtToken}`)
+      .send({ name: updatedName })
+      .expect(200);
+
+    expect(response.body.id).toBe(calendarId);
+    expect(response.body.name).toBe(updatedName);
+  });
+
+  it('GET /:organizationId/calendars/:calendarId/available-slots - get available slots', async () => {
+    const from = new Date().toISOString();
+    const to = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+
+    const response = await request(app.getHttpServer())
+      .get(`/${organizationId}/calendars/${calendarId}/available-slots`)
+      .query({ from, to, slotSize: 30 })
+      .expect(200);
+
+    expect(response.body).toBeDefined();
+  });
+
+  it('DELETE /organizations/:organizationId/calendars/:calendarId - delete calendar', async () => {
+    await request(app.getHttpServer())
+      .delete(`/organizations/${organizationId}/calendars/${calendarId}`)
+      .set('Authorization', `Bearer ${userJwtToken}`)
+      .expect(200);
+  });
+
+  it('GET deleted calendar should return 404', async () => {
+    await request(app.getHttpServer())
+      .get(`/organizations/${organizationId}/calendars/${calendarId}`)
+      .set('Authorization', `Bearer ${userJwtToken}`)
+      .expect(404);
+  });
 });

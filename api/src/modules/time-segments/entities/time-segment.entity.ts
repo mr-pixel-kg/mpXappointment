@@ -1,37 +1,40 @@
 import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    ManyToOne,
-    JoinColumn,
-    CreateDateColumn,
-    UpdateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
-import {Exclude} from "class-transformer";
+import { Exclude } from 'class-transformer';
 
 @Entity('time_segments')
 export class TimeSegment {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @ManyToOne(() => Calendar, (calendar) => calendar.timeSegments, { onDelete: 'CASCADE', eager: false })
-    @JoinColumn()
-    @Exclude()
-    calendar: Calendar;
+  @ManyToOne(() => Calendar, (calendar) => calendar.timeSegments, {
+    onDelete: 'CASCADE',
+    eager: false,
+  })
+  @JoinColumn()
+  @Exclude()
+  calendar: Calendar;
 
-    @Column('text')
-    rrule: string;
+  @Column('text')
+  rrule: string;
 
-    @Column('time')
-    startTime: string;
+  @Column('time')
+  startTime: string;
 
-    @Column('time')
-    endTime: string;
+  @Column('time')
+  endTime: string;
 
-    @CreateDateColumn()
-    createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @UpdateDateColumn()
-    updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

@@ -8,35 +8,63 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import {ApiOperation, ApiParam, ApiQuery, ApiTags} from '@nestjs/swagger';
-import {CalendarsService} from './calendars.service';
-import {CreateCalendarDto} from './dto/create-calendar.dto';
-import {UpdateCalendarDto} from './dto/update-calendar.dto';
-import {Calendar} from './entities/calendar.entity';
-import {Auth} from '@/modules/auth/decorators/auth.decorator';
-import {AuthType} from '@/modules/auth/enums/auth-type.enum';
-import {ApiPaginationQuery} from '@/common/decorators/api-pagination-query.decorator';
-import {RequiredMembershipRole} from '@/modules/memberships/decorators/membership-role.decorator';
-import {MembershipRole} from '@/modules/memberships/enums/membership-role.enum';
-import {CurrentOrganization} from '@/modules/organizations/decorators/current-organization.decorator';
-import {Organization} from '@/modules/organizations/entities/organization.entity';
-import {Paginate, Paginated, PaginateQuery} from 'nestjs-paginate';
-import {CurrentMembership} from '@/modules/memberships/decorators/current-membership.decorator';
-import {Membership} from '@/modules/memberships/entities/membership.entity';
-import {TimeSegmentsService} from "@/modules/time-segments/time-segments.service";
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CalendarsService } from './calendars.service';
+import { CreateCalendarDto } from './dto/create-calendar.dto';
+import { UpdateCalendarDto } from './dto/update-calendar.dto';
+import { Calendar } from './entities/calendar.entity';
+import { Auth } from '@/modules/auth/decorators/auth.decorator';
+import { AuthType } from '@/modules/auth/enums/auth-type.enum';
+import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
+import { RequiredMembershipRole } from '@/modules/memberships/decorators/membership-role.decorator';
+import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
+import { CurrentOrganization } from '@/modules/organizations/decorators/current-organization.decorator';
+import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+import { CurrentMembership } from '@/modules/memberships/decorators/current-membership.decorator';
+import { Membership } from '@/modules/memberships/entities/membership.entity';
+import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
+import {
+  Contributor,
+  ContributorRole,
+} from '@/modules/calendars/entities/contributor.entity';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
+import { User } from '@/modules/users/entities/user.entity';
+import { Response } from 'express';
+import { CurrentCalendar } from '@/modules/calendars/decorators/current-calendar.decorator';
 
 @ApiTags('Calendars')
 @Controller()
 @Auth(AuthType.Bearer)
 export class CalendarsController {
   constructor(
-      private readonly calendarsService: CalendarsService,
-  private readonly timeSegmentsService: TimeSegmentsService
+    private readonly calendarsService: CalendarsService,
+    private readonly timeSegmentsService: TimeSegmentsService,
+  ) {}
+  @Auth(AuthType.None)
+  @Get('organizations/:organizationId/calendars/tags')
+  @RequiredMembershipRole(MembershipRole.MEMBER)
+  async getAllTagsForOrganization(
+    @CurrentOrganization() organization: Organization,
+  ): Promise<string[]> {
+    return this.calendarsService.getAllTagsForOrganization(organization.id);
+  }
 
-) {}
-
+  @Auth(AuthType.Bearer)
   @Post('/organizations/:organizationId/calendars')
   @ApiParam({
     name: 'organizationId',
@@ -48,17 +76,46 @@ export class CalendarsController {
   @ApiOperation({ summary: 'Create a new calendar' })
   @RequiredMembershipRole(MembershipRole.MEMBER)
   async create(
-      @Body() createCalendarDto: CreateCalendarDto,
-      @Param('organizationId', ParseUUIDPipe) organizationId: string,
-      @CurrentMembership() membership: Membership,
+    @Body() createCalendarDto: CreateCalendarDto,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @CurrentMembership() membership: Membership,
   ): Promise<Calendar> {
     return this.calendarsService.create(
-        createCalendarDto,
-        organizationId,
-        membership,
+      createCalendarDto,
+      organizationId,
+      membership,
     );
   }
 
+  @Get('/organizations/:organizationId/calendars/:calendarId/icons/:iconId')
+  @Auth(AuthType.None)
+  @ApiOperation({ summary: 'Get calendar icon' })
+  async getCalendarIcon(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @Param('iconId', ParseUUIDPipe) iconId: string,
+    @Res() res: Response,
+  ) {
+    const icon = await this.calendarsService.getCalendarIcon(
+      organizationId,
+      calendarId,
+      iconId,
+    );
+
+    const stream = await this.calendarsService.getCalendarIconStream(
+      icon.filePath,
+    );
+
+    res.setHeader('Content-Type', icon.mimeType || 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+
+    stream.on('error', (err) => {
+      console.error('Stream error:', err);
+      res.status(500).send('Error streaming file.');
+    });
+
+    stream.pipe(res);
+  }
   @Get('/organizations/:organizationId/calendars')
   @ApiOperation({ summary: 'Get all calendars for the current organization' })
   @ApiPaginationQuery()
@@ -71,27 +128,18 @@ export class CalendarsController {
   })
   @RequiredMembershipRole(MembershipRole.MEMBER)
   async findAll(
-      @Paginate() query: PaginateQuery,
-      @CurrentOrganization() organization: Organization,
+    @Paginate() query: PaginateQuery,
+    @CurrentOrganization() organization: Organization,
   ): Promise<Paginated<Calendar>> {
     return this.calendarsService.findAll(query, organization);
   }
 
   @Get('/organizations/:organizationId/calendars/:calendarId')
-  @ApiOperation({ summary: 'Get a calendar by ID' })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
+  @ApiOperation({ summary: 'Get calendar by ID' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar UUID' })
   @RequiredMembershipRole(MembershipRole.MEMBER)
-  async findOne(
-      @Param('calendarId', ParseUUIDPipe) calendarId: string,
-      @CurrentOrganization() organization: Organization,
-  ): Promise<Calendar> {
-    return this.calendarsService.findOne(calendarId, organization);
+  get(@CurrentCalendar() calendar: Calendar) {
+    return calendar;
   }
 
   @Patch('/organizations/:organizationId/calendars/:calendarId')
@@ -104,14 +152,14 @@ export class CalendarsController {
     required: true,
   })
   async update(
-      @Param('calendarId', ParseUUIDPipe) calendarId: string,
-      @CurrentOrganization() organization: Organization,
-      @Body() updateCalendarDto: UpdateCalendarDto,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @CurrentOrganization() organization: Organization,
+    @Body() updateCalendarDto: UpdateCalendarDto,
   ): Promise<Calendar> {
     return this.calendarsService.update(
-        calendarId,
-        updateCalendarDto,
-        organization,
+      calendarId,
+      updateCalendarDto,
+      organization,
     );
   }
 
@@ -126,8 +174,8 @@ export class CalendarsController {
   })
   @RequiredMembershipRole(MembershipRole.MEMBER)
   async remove(
-      @Param('calendarId', ParseUUIDPipe) calendarId: string,
-      @CurrentOrganization() organization: Organization,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @CurrentOrganization() organization: Organization,
   ): Promise<{ message: string }> {
     await this.calendarsService.remove(calendarId, organization);
     return { message: 'Calendar deleted successfully' };
@@ -173,30 +221,111 @@ export class CalendarsController {
   })
   @Auth(AuthType.None)
   async getAvailableSlots(
-      @Param('calendarId', ParseUUIDPipe) calendarId: string,
-      @Query('from') from: string,
-      @Query('to') to: string,
-      @Query('slotSize') slotSize: string,
-      @CurrentOrganization() organization: Organization,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @Query('from') from: string,
+    @Query('to') to: string,
+    @Query('slotSize') slotSize: string,
+    @CurrentOrganization() organization: Organization,
   ) {
     const slotSizeMinutes = slotSize ? parseInt(slotSize, 10) : 30;
 
-    const calendar = await this.calendarsService.findOne(calendarId, organization);
+    const calendar = await this.calendarsService.findOne(
+      calendarId,
+      organization,
+    );
 
     if (
-        calendar.allowedSlotSizes &&
-        !calendar.allowedSlotSizes.includes(slotSizeMinutes)
+      calendar.allowedSlotSizes &&
+      !calendar.allowedSlotSizes.includes(slotSizeMinutes)
     ) {
       throw new BadRequestException(
-          `Slot size ${slotSizeMinutes} is not allowed for this calendar. Allowed: [${calendar.allowedSlotSizes.join(', ')}]`,
+        `Slot size ${slotSizeMinutes} is not allowed for this calendar. Allowed: [${calendar.allowedSlotSizes.join(', ')}]`,
       );
     }
 
     return this.timeSegmentsService.getAvailableSlots(
-        calendarId,
-        from,
-        to,
-        slotSizeMinutes,
+      calendarId,
+      from,
+      to,
+      slotSizeMinutes,
+    );
+  }
+
+  @Post('/organizations/:organizationId/calendars/:calendarId/contributors')
+  @ApiOperation({ summary: 'Add a contributor to a calendar' })
+  @RequiredMembershipRole(MembershipRole.MEMBER)
+  async addContributor(
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @CurrentMembership() membership: Membership,
+    @Body('role') role: ContributorRole,
+  ): Promise<Contributor> {
+    return this.calendarsService.addContributor(calendarId, membership, role);
+  }
+
+  @Patch(
+    '/organizations/:organizationId/calendars/:calendarId/contributors/:membershipId',
+  )
+  @ApiOperation({ summary: 'Update a contributor role' })
+  @RequiredMembershipRole(MembershipRole.MEMBER)
+  async updateContributor(
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @Param('membershipId', ParseUUIDPipe) targetMembershipId: string,
+    @CurrentMembership() membership: Membership,
+    @Body('role') role: ContributorRole,
+  ): Promise<Contributor> {
+    return this.calendarsService.updateContributorRole(
+      calendarId,
+      targetMembershipId,
+      membership,
+      role,
+    );
+  }
+
+  @Delete(
+    '/organizations/:organizationId/calendars/:calendarId/contributors/:membershipId',
+  )
+  @ApiOperation({ summary: 'Remove a contributor from a calendar' })
+  @RequiredMembershipRole(MembershipRole.MEMBER)
+  async removeContributor(
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @Param('membershipId', ParseUUIDPipe) targetMembershipId: string,
+    @CurrentMembership() membership: Membership,
+  ): Promise<void> {
+    return this.calendarsService.removeContributor(
+      calendarId,
+      targetMembershipId,
+      membership,
+    );
+  }
+
+  @Put('/organizations/:organizationId/calendars/:calendarId/icon')
+  @Auth(AuthType.Bearer)
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Update calendar icon' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'Calendar icon file',
+        },
+      },
+    },
+  })
+  async uploadCalendarIcon(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @ActiveUser() user: User,
+  ) {
+    return this.calendarsService.updateCalendarIcon(
+      organizationId,
+      calendarId,
+      user.id,
+      file,
     );
   }
 }

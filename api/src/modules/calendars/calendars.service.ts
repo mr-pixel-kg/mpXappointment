@@ -1,31 +1,47 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Calendar } from './entities/calendar.entity';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { PaginateQuery, paginate, Paginated } from 'nestjs-paginate';
+import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import {
   Contributor,
   ContributorRole,
 } from '@/modules/calendars/entities/contributor.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
+import sharp from 'sharp';
+import { MinioService } from '@/minio/minio.service';
+import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
+import { OrganizationsService } from '@/modules/organizations/organizations.service';
 
 @Injectable()
 export class CalendarsService {
-  constructor(
-      @InjectRepository(Calendar)
-      private readonly calendarRepository: Repository<Calendar>,
+  private readonly logger = new Logger(OrganizationsService.name);
 
-      @InjectRepository(Contributor)
-      private readonly contributorRepository: Repository<Contributor>,
+  constructor(
+    @InjectRepository(Calendar)
+    private readonly calendarRepository: Repository<Calendar>,
+
+    @InjectRepository(Contributor)
+    private readonly contributorRepository: Repository<Contributor>,
+    private readonly minioService: MinioService,
+    @InjectRepository(CalendarIcon)
+    private readonly calendarIconRepository: Repository<CalendarIcon>,
   ) {}
 
   async create(
-      createCalendarDto: CreateCalendarDto,
-      organizationId: string,
-      membership: Membership,
+    createCalendarDto: CreateCalendarDto,
+    organizationId: string,
+    membership: Membership,
   ): Promise<Calendar> {
     const calendar = this.calendarRepository.create({
       ...createCalendarDto,
@@ -47,17 +63,29 @@ export class CalendarsService {
       relations: ['contributors', 'contributors.membership'],
     });
   }
+  async getAllTagsForOrganization(organizationId: string): Promise<string[]> {
+    const rawResults = await this.calendarRepository
+      .createQueryBuilder('calendar')
+      .select('DISTINCT UNNEST(calendar.tags)', 'tag')
+      .where('calendar.organizationId = :organizationId', { organizationId })
+      .andWhere('calendar.tags IS NOT NULL')
+      .getRawMany();
 
+    return rawResults.map((row) => row.tag);
+  }
   async findAll(
-      query: PaginateQuery,
-      organization: Organization,
+    query: PaginateQuery,
+    organization: Organization,
   ): Promise<Paginated<Calendar>> {
-    return paginate(query, this.calendarRepository, {
+    return await paginate(query, this.calendarRepository, {
       where: { organization: { id: organization.id } },
       relations: [
         'contributors',
         'contributors.membership.user',
-        'contributors.membership.user.profilePicture'
+        'contributors.membership.user.profilePicture',
+        'icon',
+        'icon.calendar',
+        'icon.calendar.organization',
       ],
       sortableColumns: ['id', 'name', 'createdAt', 'updatedAt'],
       searchableColumns: ['name'],
@@ -73,31 +101,90 @@ export class CalendarsService {
     });
   }
 
+  async findById(id: string): Promise<Calendar> {
+    const org = await this.calendarRepository.findOne({
+      where: {
+        id,
+      },
+      relations: {
+        icon: {
+          calendar: {
+            organization: true,
+          },
+        },
+      },
+    });
+
+    if (!org) {
+      throw new NotFoundException('Calendar not found');
+    }
+
+    return org;
+  }
   async findOne(id: string, organization: Organization): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({
       where: {
         id,
         organization: { id: organization.id },
       },
-      relations: ['contributors', 'organization'],
+      relations: [
+        'contributors',
+        'organization',
+        'contributors.membership',
+        'contributors.membership.user',
+        'icon',
+        'icon.calendar',
+        'icon.calendar.organization',
+      ],
     });
-
     if (!calendar) {
       throw new NotFoundException('Calendar not found');
     }
-
     return calendar;
   }
-
   async addContributor(
-      calendarId: string,
-      membership: Membership,
-      role?: ContributorRole,
+    calendarId: string,
+    membership: Membership,
+    role: ContributorRole = ContributorRole.CONTRIBUTOR,
   ): Promise<Contributor> {
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId },
+      relations: ['contributors'],
     });
     if (!calendar) throw new NotFoundException('Calendar not found');
+
+    const inviter = await this.contributorRepository.findOne({
+      where: {
+        calendar: { id: calendarId },
+        membership: { id: membership.id },
+      },
+    });
+    if (!inviter)
+      throw new ForbiddenException(
+        'You are not a contributor of this calendar',
+      );
+
+    // Role rules
+    if (
+      inviter.role === ContributorRole.MANAGER &&
+      role !== ContributorRole.CONTRIBUTOR
+    ) {
+      throw new ForbiddenException('Managers can only invite contributors');
+    }
+    if (inviter.role === ContributorRole.CONTRIBUTOR) {
+      throw new ForbiddenException('Contributors cannot invite others');
+    }
+
+    const existing = await this.contributorRepository.findOne({
+      where: {
+        calendar: { id: calendarId },
+        membership: { id: membership.id },
+      },
+    });
+
+    if (existing) {
+      throw new ConflictException('This membership is already a contributor');
+    }
 
     const contributor = this.contributorRepository.create({
       calendar,
@@ -108,10 +195,95 @@ export class CalendarsService {
     return this.contributorRepository.save(contributor);
   }
 
+  async updateContributorRole(
+    calendarId: string,
+    targetMembershipId: string,
+    requester: Membership,
+    newRole: ContributorRole,
+  ): Promise<Contributor> {
+    const requesterContributor = await this.contributorRepository.findOne({
+      where: {
+        calendar: { id: calendarId },
+        membership: { id: requester.id },
+      },
+    });
+    if (!requesterContributor)
+      throw new ForbiddenException(
+        'You are not a contributor of this calendar',
+      );
+
+    const targetContributor = await this.contributorRepository.findOne({
+      where: {
+        calendar: { id: calendarId },
+        membership: { id: targetMembershipId },
+      },
+      relations: ['membership'],
+    });
+    if (!targetContributor)
+      throw new NotFoundException('Target contributor not found');
+
+    if (requesterContributor.role === ContributorRole.CONTRIBUTOR) {
+      throw new ForbiddenException('Contributors cannot update roles');
+    }
+
+    if (
+      requesterContributor.role === ContributorRole.MANAGER &&
+      newRole !== ContributorRole.CONTRIBUTOR
+    ) {
+      throw new ForbiddenException(
+        'Managers can only assign contributor roles',
+      );
+    }
+
+    targetContributor.role = newRole;
+    return this.contributorRepository.save(targetContributor);
+  }
+
+  async removeContributor(
+    calendarId: string,
+    targetMembershipId: string,
+    requester: Membership,
+  ): Promise<void> {
+    const requesterContributor = await this.contributorRepository.findOne({
+      where: {
+        calendar: { id: calendarId },
+        membership: { id: requester.id },
+      },
+    });
+
+    if (!requesterContributor)
+      throw new ForbiddenException('You are not a contributor');
+
+    const targetContributor = await this.contributorRepository.findOne({
+      where: {
+        calendar: { id: calendarId },
+        membership: { id: targetMembershipId },
+      },
+    });
+
+    if (!targetContributor)
+      throw new NotFoundException('Contributor not found');
+
+    if (requesterContributor.role === ContributorRole.CONTRIBUTOR) {
+      throw new ForbiddenException(
+        'You are not allowed to remove contributors',
+      );
+    }
+
+    if (
+      requesterContributor.role === ContributorRole.MANAGER &&
+      targetContributor.role !== ContributorRole.CONTRIBUTOR
+    ) {
+      throw new ForbiddenException('Managers can only remove contributors');
+    }
+
+    await this.contributorRepository.remove(targetContributor);
+  }
+
   async update(
-      id: string,
-      updateCalendarDto: UpdateCalendarDto,
-      organization: Organization,
+    id: string,
+    updateCalendarDto: UpdateCalendarDto,
+    organization: Organization,
   ): Promise<Calendar> {
     const calendar = await this.findOne(id, organization);
 
@@ -122,5 +294,87 @@ export class CalendarsService {
   async remove(id: string, organization: Organization): Promise<void> {
     const calendar = await this.findOne(id, organization);
     await this.calendarRepository.remove(calendar);
+  }
+
+  async updateCalendarIcon(
+    organizationId: string,
+    calendarId: string,
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<Calendar> {
+    const calendar = await this.calendarRepository.findOne({
+      where: { id: calendarId, organization: { id: organizationId } },
+      relations: [
+        'icon',
+        'icon.calendar',
+        'icon.calendar.organization',
+        'icon.calendar.organization.profilePicture',
+        'icon.calendar.organization.profilePicture.organization',
+        'organization',
+      ],
+    });
+
+    if (!calendar) throw new NotFoundException('Calendar not found');
+
+    if (!file.mimetype.startsWith('image/')) {
+      throw new BadRequestException('Only image files are allowed');
+    }
+
+    const processedBuffer = await sharp(file.buffer)
+      .resize(512, 512, { fit: 'cover' })
+      .jpeg({ quality: 80 })
+      .toBuffer();
+
+    const filePath = `organizations/${organizationId}/calendars/${calendarId}/icon.jpeg`;
+
+    if (calendar.icon) {
+      try {
+        await this.minioService.deleteFile(calendar.icon.filePath);
+      } catch (err) {
+        this.logger.warn(`Failed to delete old icon: ${err.message}`);
+      }
+
+      await this.calendarIconRepository.remove(calendar.icon);
+    }
+
+    await this.minioService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+
+    const newIcon = this.calendarIconRepository.create({
+      filePath,
+      fileName: file.originalname,
+      mimeType: 'image/jpeg',
+      fileSize: processedBuffer.length,
+      uploadedBy: { id: userId },
+      calendar: { id: calendarId },
+    });
+
+    await this.calendarIconRepository.save(newIcon);
+
+    calendar.icon = newIcon;
+    await this.calendarRepository.save(calendar);
+
+    return this.findById(calendar.id);
+  }
+  async getCalendarIcon(
+    organizationId: string,
+    calendarId: string,
+    iconId: string,
+  ): Promise<CalendarIcon> {
+    const icon = await this.calendarIconRepository.findOne({
+      where: {
+        id: iconId,
+        calendar: {
+          id: calendarId,
+          organization: { id: organizationId },
+        },
+      },
+      relations: ['calendar', 'calendar.organization'],
+    });
+
+    if (!icon) throw new NotFoundException('Calendar icon not found');
+    return icon;
+  }
+  getCalendarIconStream(filePath: string) {
+    return this.minioService.getFile(filePath);
   }
 }

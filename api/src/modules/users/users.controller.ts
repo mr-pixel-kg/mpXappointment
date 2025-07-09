@@ -63,7 +63,7 @@ export class UsersController {
   @Get(':userId/pfp/:pfpId')
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get organization profile picture' })
-  async getOrganizationPfp(
+  async getUserPfp(
     @Param('userId', ParseUUIDPipe) userId: string,
     @Param('pfpId', ParseUUIDPipe) pfpId: string,
     @Res() res: Response,

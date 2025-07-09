@@ -1,8 +1,8 @@
 import {
   CanActivate,
-  ExecutionContext, ForbiddenException,
+  ExecutionContext,
+  ForbiddenException,
   Injectable,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AccessTokenGuard } from './access-token.guard';

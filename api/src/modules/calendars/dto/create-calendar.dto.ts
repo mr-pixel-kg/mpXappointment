@@ -4,7 +4,8 @@ import {
   IsOptional,
   IsString,
   MaxLength,
-  IsObject, IsNumber,
+  IsNumber,
+  IsBoolean,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -14,6 +15,11 @@ export class CreateCalendarDto {
   @IsString()
   @MaxLength(255)
   name: string;
+
+  @ApiProperty({ description: 'Name of the calendar' })
+  @IsOptional()
+  @IsString()
+  description: string;
 
   @ApiPropertyOptional({
     description: 'Tags associated with the calendar',
@@ -34,4 +40,16 @@ export class CreateCalendarDto {
   @IsArray()
   @IsNumber({}, { each: true })
   allowedSlotSizes?: number[];
+
+  @ApiProperty({
+    description: 'makes calendar visable for other organization members',
+  })
+  @IsBoolean()
+  @IsOptional()
+  isPublic: boolean;
+
+  @ApiProperty({ description: 'sets if its externaly available' })
+  @IsBoolean()
+  @IsOptional()
+  isActive: boolean;
 }

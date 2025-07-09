@@ -112,7 +112,6 @@ export class OrganizationsService {
     updates: Partial<Organization>,
     userId: string,
   ): Promise<Organization> {
-
     if (updates.name) {
       const conflict = await this.organizationRepository.findOneBy({
         name: updates.name,
@@ -135,8 +134,6 @@ export class OrganizationsService {
   }
 
   async deactivateOrganization(id: string, userId: string): Promise<void> {
-
-
     const result = await this.organizationRepository.update(id, {
       isActive: false,
       updatedAt: new Date(),

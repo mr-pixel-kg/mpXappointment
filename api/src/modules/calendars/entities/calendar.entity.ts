@@ -7,12 +7,14 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
+  OneToOne,
 } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { Exclude } from 'class-transformer';
 import { Contributor } from '@/modules/calendars/entities/contributor.entity';
-import {TimeSegment} from "@/modules/time-segments/entities/time-segment.entity";
-import {Appointment} from "@/modules/appointments/entities/appointment.entity";
+import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
+import { Appointment } from '@/modules/appointments/entities/appointment.entity';
+import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 
 @Entity('calendars')
 export class Calendar {
@@ -30,12 +32,30 @@ export class Calendar {
   @Column({ length: 255, unique: false })
   name: string;
 
+  @Column({ unique: false, nullable: true })
+  description: string;
+
+  @Column({ default: false })
+  isPublic: boolean;
+
+  @Column({ default: false })
+  isActive: boolean;
+
+  @OneToOne(() => CalendarIcon, (icon) => icon.calendar, {
+    cascade: true,
+    onDelete: 'SET NULL',
+    nullable: true,
+    eager: true,
+  })
+  @JoinColumn()
+  icon?: CalendarIcon;
+
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn()
   @Exclude()
   organization: Organization;
 
-  @OneToMany(() => Appointment, appointment => appointment.calendar)
+  @OneToMany(() => Appointment, (appointment) => appointment.calendar)
   appointments: Appointment[];
 
   @OneToMany(() => Contributor, (contributor) => contributor.calendar, {

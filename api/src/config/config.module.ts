@@ -4,7 +4,7 @@ import databaseConfig from '@/config/database.config';
 import appConfig from '@/config/app.config';
 import { configValidate } from '@/config/config.schema';
 import jwtConfig from '@/config/jwt.config';
-import minioConfig from "@/config/minio.config";
+import minioConfig from '@/config/minio.config';
 
 @Module({
   imports: [

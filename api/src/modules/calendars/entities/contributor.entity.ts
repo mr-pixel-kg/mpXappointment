@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { Calendar } from './calendar.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
+import { Exclude } from 'class-transformer';
 
 export enum ContributorRole {
   CREATOR = 'creator',
@@ -25,6 +26,7 @@ export class Contributor {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'calendarId' })
+  @Exclude()
   calendar: Calendar;
 
   @ManyToOne(() => Membership, { eager: true, onDelete: 'CASCADE' })
