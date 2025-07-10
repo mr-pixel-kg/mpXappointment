@@ -2,43 +2,23 @@ name: Testing
 
 on:
   pull_request:
+    branches:
+      - '**'
 
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: mpxappointment
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-      minio:
-        image: fclairamb/minio-github-actions
-        ports:
-          - 9000:9000
-        env:
-          MINIO_ROOT_USER: minioadmin
-          MINIO_ROOT_PASSWORD: minioadmin
-        options: >-
-          --health-cmd "curl -f http://minio:9000/minio/health/live || exit 1"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-          ref: ${{ github.head_ref }}
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy testing.env to stack.env
+        run: cp ./docker/testing.env ./stack.env
+
+      - name: Set up Docker Compose
+        run: docker compose version
+
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
@@ -48,22 +28,27 @@ jobs:
         run: npm install -g yarn
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install
+
+
+      - name: Start services with Docker Compose
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.yml up postgres minio -d
 
       - name: Run E2E tests
-        env:
-          APP_PORT: 3000
-          JWT_SECRET: secretfortesting
-          JWT_EXPIRES_IN: 2d
-          DATABASE_LOGGING: false
-          DATABASE_SYNC: false
-          MINIO_BUCKET_NAME: mpxappointment
-          DATABASE_HOST: 127.0.0.1
-          DATABASE_PORT: 5432
-          DATABASE_USERNAME: postgres
-          DATABASE_PASSWORD: postgres
-          DATABASE_NAME: mpxappointment
-          MINIO_ENDPOINT: 127.0.0.1
-          MINIO_ACCESS_KEY: minioadmin
-          MINIO_SECRET_KEY: minioadmin
-        run: yarn test:e2e
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+          yarn test:e2e
+
+      - name: Tear down Docker Compose
+        if: always()
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.yml down
