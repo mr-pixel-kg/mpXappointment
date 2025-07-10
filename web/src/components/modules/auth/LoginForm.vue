@@ -9,7 +9,7 @@ import { ref } from "vue";
 import OtpForm from "./OtpForm.vue";
 
 import { useAuthStore } from "@/stores/auth.store";
-import { LoginPayload } from "@/services/auth.service.ts";
+import { SignInPayload } from "@/services/auth.service.ts";
 import {
   Card,
   CardHeader,
@@ -46,7 +46,7 @@ const { handleSubmit, isSubmitting } = form;
 const onSubmit = handleSubmit(
   async (values) => {
     try {
-      const loginPayload: LoginPayload = {
+      const loginPayload: SignInPayload = {
         email: values.email,
         password: values.password,
       };

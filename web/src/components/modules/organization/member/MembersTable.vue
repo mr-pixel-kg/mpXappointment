@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { MemberService } from "@/services";
+import MemberService, { Membership } from "@/services/membership.service.ts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import MemberInviteModal from "@/components/modules/organization/member/MemberInviteModal.vue";
@@ -35,26 +35,26 @@ import { useAuthStore } from "@/stores/auth.store.ts";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 const authStore = useAuthStore();
 const route = useRoute();
-const members = ref<MemberService.Member[]>([]);
+const members = ref<Membership[]>([]);
 const nameFilter = ref("");
 const inviteDialogOpen = ref(false);
 const confirmDialogOpen = ref(false);
 const editDialogOpen = ref(false);
-const memberToRemove = ref<MemberService.Member | null>(null);
-const memberToEdit = ref<MemberService.Member | null>(null);
+const memberToRemove = ref<Membership | null>(null);
+const memberToEdit = ref<Membership | null>(null);
 
-function handleEdit(member: MemberService.Member) {
+function handleEdit(member: Membership) {
   memberToEdit.value = member;
   editDialogOpen.value = true;
 }
-function handleRemove(member: MemberService.Member) {
+function handleRemove(member: Membership) {
   memberToRemove.value = member;
   confirmDialogOpen.value = true;
 }
 
 async function confirmRemove() {
   if (memberToRemove.value) {
-    await MemberService.removeMember(
+    await MemberService.remove(
       route.params.orgId as string,
       memberToRemove.value.id,
     );
@@ -72,7 +72,7 @@ const currentUserMembership = computed(() => {
 });
 
 const filteredData = computed(() =>
-  members.value.filter((member: MemberService.Member) =>
+  members.value.filter((member: Membership) =>
     `${member.user.firstName} ${member.user.lastName}`
       .toLowerCase()
       .includes(nameFilter.value.toLowerCase()),
@@ -84,7 +84,8 @@ const fetchMembers = async () => {
   const orgId = Array.isArray(orgIdParam) ? orgIdParam[0] : orgIdParam;
 
   if (orgId) {
-    members.value = await MemberService.fetchMembers(orgId);
+    const paginatedMembers = await MemberService.list(orgId);
+    members.value = paginatedMembers.data;
   }
 };
 
@@ -102,8 +103,8 @@ const columns = [
     accessorKey: "pfp",
     header: "Avatar",
     cell: ({ row }: any) => {
-      const member = row.original as MemberService.Member;
-      const pfpUrl = member.user.pfp?.url;
+      const member = row.original as Membership;
+      const pfpUrl = member.user.profilePicture?.url;
 
       return h(
         Avatar,
@@ -130,10 +131,10 @@ const columns = [
     accessorKey: "name",
     header: "Name",
     cell: ({ row }: any) => {
-      const member = row.original as MemberService.Member;
+      const member = row.original as Membership;
       const name = `${member.user.firstName} ${member.user.lastName}`;
 
-      if (!member.isActive) {
+      if (member.status !== "active") {
         return h("div", { class: "flex items-center gap-2" }, [
           h("span", name),
           h(Badge, { variant: "outline" }, () => "Invited"),

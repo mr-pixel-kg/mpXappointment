@@ -1,311 +1,213 @@
 <script setup lang="ts">
-import { ref, watch, computed } from "vue";
-import { X, Plus, Loader2 } from "lucide-vue-next";
-import { toTypedSchema } from "@vee-validate/zod";
+import { ref, computed } from "vue";
 import { useForm } from "vee-validate";
+import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
+import { FolderOpen, Loader2 } from "lucide-vue-next";
 
-import { CalendarService } from "@/services";
+import CalendarService, {
+  Calendar,
+  CreateCalendarPayload,
+} from "@/services/calendar.service.ts";
+import { useOrganizationStore } from "@/stores/organization.store.ts";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   FormControl,
-  FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormField,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import OrganizationTagsInput from "@/components/common/CalendarTagInput.vue";
 
 interface Props {
   open: boolean;
-  orgId: string;
 }
 
-const props = defineProps<Props>();
-const emit = defineEmits<{
-  "update:open": [value: boolean];
-  "calendar-created": [];
-}>();
+interface Emits {
+  (e: "update:open", value: boolean): void;
+  (e: "created", calendar: Calendar): void;
+}
 
-const profilePic = ref<string | null>(null);
+const { open } = defineProps<Props>();
+const emit = defineEmits<Emits>();
+
+const organizationStore = useOrganizationStore();
+const calendarIcon = ref<string | null>(null);
 const selectedFile = ref<File | null>(null);
+
+const formSchema = toTypedSchema(
+  z.object({
+    name: z.string().min(1, "Calendar name is required").max(100),
+    tags: z.array(z.string()).max(10, "Maximum 10 tags allowed"),
+  }),
+);
+
+const { handleSubmit, isSubmitting, resetForm, values } = useForm({
+  validationSchema: formSchema,
+  initialValues: {
+    name: "",
+    tags: [],
+  },
+});
 
 function handleFileChange(event: Event) {
   const files = (event.target as HTMLInputElement).files;
   if (!files || files.length === 0) return;
-
   selectedFile.value = files[0];
-  profilePic.value = URL.createObjectURL(selectedFile.value);
-}
-
-const formSchema = toTypedSchema(
-  z.object({
-    name: z
-      .string()
-      .min(3, "Calendar name must be at least 3 characters")
-      .max(100, "Calendar name must be less than 100 characters"),
-    description: z
-      .string()
-      .max(500, "Description must be less than 500 characters")
-      .optional(),
-    isPublic: z.boolean().default(false),
-  }),
-);
-
-const { handleSubmit, resetForm, values, isSubmitting } = useForm({
-  validationSchema: formSchema,
-  initialValues: {
-    name: "",
-    description: "",
-    isPublic: false,
-  },
-});
-
-const tags = ref<string[]>([]);
-const newTag = ref("");
-
-const initials = computed(() => {
-  if (!values.name) return "CA";
-  return values.name
-    .split(" ")
-    .map((word) => word.charAt(0))
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-});
-
-function addTag() {
-  const tag = newTag.value.trim();
-  if (tag && !tags.value.includes(tag) && tags.value.length < 10) {
-    tags.value.push(tag);
-    newTag.value = "";
-  }
-}
-
-function removeTag(index: number) {
-  tags.value.splice(index, 1);
-}
-
-function handleTagKeydown(event: KeyboardEvent) {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    addTag();
-  }
-}
-
-function resetAllForm() {
-  resetForm();
-  tags.value = [];
-  newTag.value = "";
-  profilePic.value = null;
-  selectedFile.value = null;
+  calendarIcon.value = URL.createObjectURL(selectedFile.value);
 }
 
 function updateOpen(value: boolean) {
   emit("update:open", value);
+  if (!value) {
+    resetForm({ values: { name: "", tags: [] } });
+    calendarIcon.value = null;
+    selectedFile.value = null;
+  }
 }
 
-const onSubmit = handleSubmit(async (formValues) => {
-  try {
-    const createdCalendar = await CalendarService.createCalendar(props.orgId, {
-      name: formValues.name.trim(),
-      description: formValues.description?.trim() || undefined,
-      isPublic: formValues.isPublic,
-      tags: tags.value,
-    });
-
-    if (selectedFile.value) {
-      await CalendarService.updateCalendarProfilePicture(
-        createdCalendar.organization.id,
-        createdCalendar.id,
-        selectedFile.value,
-      );
-    }
-
-    emit("calendar-created");
-    resetAllForm();
-  } catch (error) {
-    toast.error((error as any)?.response?.data?.message?.[0] || error);
-    console.error("Failed to create calendar:", error);
-  }
+const initials = computed(() => {
+  if (!values.name) return "PR";
+  return values.name.substring(0, 2).toUpperCase();
 });
 
-watch(
-  () => props.open,
-  (newOpen) => {
-    if (!newOpen) {
-      resetAllForm();
+const onSubmit = handleSubmit(async (formValues) => {
+  if (!organizationStore.currentOrganization?.id) {
+    toast.error("No organization selected");
+    return;
+  }
+
+  try {
+    const payload: CreateCalendarPayload = {
+      name: formValues.name.trim(),
+      tags: formValues.tags,
+    };
+
+    const createdCalendar = await CalendarService.create(
+      organizationStore.currentOrganization.id,
+      payload,
+    );
+
+    if (selectedFile.value) {
+      try {
+        await CalendarService.uploadCalendarIcon(
+          organizationStore.currentOrganization.id,
+          createdCalendar.id,
+          selectedFile.value,
+        );
+      } catch {
+        toast.error("Calendar created but icon upload failed");
+      }
     }
-  },
-);
+
+    toast.success(`"${formValues.name}" was created successfully.`);
+    emit("created", createdCalendar);
+    updateOpen(false);
+  } catch (error: any) {
+    toast.error(
+      error?.message || "Failed to create calendar. Please try again.",
+    );
+  }
+});
 </script>
 
 <template>
   <Dialog :open="open" @update:open="updateOpen">
-    <DialogContent class="sm:max-w-[500px]">
+    <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Create New Calendar</DialogTitle>
         <DialogDescription>
-          Create a new calendar to organize your events and schedules.
+          Create a new calendar to organize your work and collaborate with your
+          team.
         </DialogDescription>
       </DialogHeader>
 
       <form class="space-y-6" @submit.prevent="onSubmit">
-        <!-- Profile Picture Upload -->
-        <FormField name="avatar">
-          <FormItem>
-            <FormLabel>Calendar Picture</FormLabel>
-            <FormControl>
-              <div class="flex flex-col items-start space-y-4">
-                <Avatar class="h-24 w-24 rounded-lg">
-                  <AvatarImage
-                    class="rounded-lg object-cover"
-                    :src="profilePic || ''"
-                    alt="Calendar Preview"
-                  />
-                  <AvatarFallback class="rounded-lg text-lg">
-                    {{ initials }}
-                  </AvatarFallback>
-                </Avatar>
+        <div class="space-y-2">
+          <label
+            class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          >
+            Calendar Icon
+          </label>
+          <div class="flex flex-col items-start space-y-4">
+            <Avatar class="h-20 w-20 rounded-lg">
+              <AvatarImage
+                class="rounded-lg object-cover"
+                :src="calendarIcon || ''"
+                alt="Calendar Icon Preview"
+              />
+              <AvatarFallback class="rounded-lg bg-primary/10">
+                <FolderOpen v-if="!values.name" class="h-8 w-8 text-primary" />
+                <span v-else class="text-sm font-semibold">{{ initials }}</span>
+              </AvatarFallback>
+            </Avatar>
 
-                <input
-                  type="file"
-                  accept="image/*"
-                  class="block cursor-pointer rounded-md border border-input bg-background px-3 py-1.5 text-sm shadow-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  @change="handleFileChange"
-                />
-              </div>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+            <input
+              type="file"
+              accept="image/*"
+              class="block cursor-pointer rounded-md border border-input bg-background px-3 py-1.5 text-sm shadow-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              @change="handleFileChange"
+            />
+          </div>
+        </div>
 
-        <!-- Calendar Name -->
-        <FormField v-slot="{ componentField }" name="name">
+        <FormField v-slot="{ field, errorMessage }" name="name">
           <FormItem>
             <FormLabel>Calendar Name *</FormLabel>
             <FormControl>
               <Input
-                placeholder="Enter calendar name..."
-                v-bind="componentField"
+                placeholder="Enter calendar name"
+                autocomplete="off"
+                v-bind="field"
               />
             </FormControl>
-            <FormMessage />
+            <FormMessage>{{ errorMessage }}</FormMessage>
           </FormItem>
         </FormField>
 
-        <!-- Description -->
-        <FormField v-slot="{ componentField }" name="description">
+        <FormField v-slot="{ componentField, errorMessage }" name="tags">
           <FormItem>
-            <FormLabel>Description</FormLabel>
+            <FormLabel>Tags</FormLabel>
             <FormControl>
-              <Textarea
-                placeholder="Optional description for your calendar..."
-                rows="3"
-                v-bind="componentField"
+              <OrganizationTagsInput
+                :model-value="componentField.modelValue"
+                placeholder="Add tags..."
+                :max-tags="10"
+                class="w-full"
+                @update:model-value="componentField['onUpdate:modelValue']"
               />
             </FormControl>
-            <div class="flex justify-end">
-              <p class="text-sm text-muted-foreground">
-                {{ (values.description || "").length }}/500
-              </p>
+            <FormMessage>{{ errorMessage }}</FormMessage>
+            <div class="text-xs text-muted-foreground">
+              {{ componentField.modelValue?.length ?? 0 }}/10 tags
             </div>
-            <FormMessage />
           </FormItem>
         </FormField>
 
-        <!-- Tags -->
-        <div class="space-y-2">
-          <Label for="calendar-tags">Tags</Label>
-          <div class="flex gap-2">
-            <Input
-              id="calendar-tags"
-              v-model="newTag"
-              placeholder="Add a tag..."
-              class="flex-1"
-              @keydown="handleTagKeydown"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              :disabled="!newTag.trim() || tags.length >= 10"
-              @click="addTag"
-            >
-              <Plus class="h-4 w-4" />
+        <div class="flex justify-end gap-2 pt-4">
+          <DialogClose as-child>
+            <Button type="button" variant="outline" :disabled="isSubmitting">
+              Cancel
             </Button>
-          </div>
-
-          <div v-if="tags.length > 0" class="flex flex-wrap gap-2 mt-2">
-            <Badge
-              v-for="(tag, index) in tags"
-              :key="index"
-              variant="secondary"
-              class="flex items-center gap-1"
-            >
-              {{ tag }}
-              <button
-                type="button"
-                class="ml-1 hover:bg-destructive/20 rounded-full p-0.5"
-                @click="removeTag(index)"
-              >
-                <X class="h-3 w-3" />
-              </button>
-            </Badge>
-          </div>
-
-          <p class="text-sm text-muted-foreground">{{ tags.length }}/10 tags</p>
-        </div>
-
-        <!-- Public Calendar Toggle -->
-        <FormField v-slot="{ value, handleChange }" name="isPublic">
-          <FormItem>
-            <div class="flex items-center justify-between">
-              <div class="space-y-0.5">
-                <FormLabel>Public Calendar</FormLabel>
-                <p class="text-sm text-muted-foreground">
-                  Make this calendar visible to other organization members
-                </p>
-              </div>
-              <FormControl>
-                <Switch :checked="value" @update:checked="handleChange" />
-              </FormControl>
-            </div>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-      </form>
-
-      <DialogFooter>
-        <DialogClose as-child>
-          <Button type="button" variant="outline" :disabled="isSubmitting">
-            Cancel
+          </DialogClose>
+          <Button type="submit" :disabled="isSubmitting">
+            <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />
+            {{ isSubmitting ? "Creating..." : "Create Calendar" }}
           </Button>
-        </DialogClose>
-        <Button
-          type="submit"
-          :disabled="isSubmitting || !values.name?.trim()"
-          @click="onSubmit"
-        >
-          <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />
-          {{ isSubmitting ? "Creating..." : "Create Calendar" }}
-        </Button>
-      </DialogFooter>
+        </div>
+      </form>
     </DialogContent>
   </Dialog>
 </template>

@@ -2,7 +2,7 @@
 import { RouterLink } from "vue-router";
 import { Globe, Lock } from "lucide-vue-next";
 
-import { CalendarService } from "@/services";
+import { Calendar } from "@/services/calendar.service.ts";
 import {
   Card,
   CardTitle,
@@ -13,11 +13,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
 interface Props {
-  calendar: CalendarService.Calendar;
+  calendar: Calendar;
   authStore: any;
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 
 function getInitials(name: string) {
   if (!name) return "";
@@ -28,19 +28,11 @@ function getFullName(user?: { firstName: string; lastName: string }) {
   if (!user) return "";
   return `${user.firstName} ${user.lastName}`.trim();
 }
-
-function isOwner(calendar: CalendarService.Calendar) {
-  return calendar.createdBy?.user?.id === props.authStore.user?.id;
-}
-
-function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString();
-}
 </script>
 
 <template>
   <RouterLink
-    :to="{ name: 'Details', params: { calendarId: calendar.id } }"
+    :to="{ name: 'CalendarDetails', params: { calendarId: calendar.id } }"
     class="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
   >
     <Card
@@ -53,7 +45,6 @@ function formatDate(dateString: string) {
             :class="
               calendar.isActive ? 'bg-green-400 animate-ping' : 'bg-gray-400'
             "
-            aria-hidden="true"
           />
           <span
             class="relative inline-flex rounded-full h-3 w-3"
@@ -65,7 +56,7 @@ function formatDate(dateString: string) {
 
       <div class="flex items-start gap-3 mb-3">
         <Avatar class="w-10 rounded-md h-10">
-          <AvatarImage class="rounded-none" :src="calendar.pfp?.url || ''" />
+          <AvatarImage class="rounded-none" :src="calendar.icon?.url || ''" />
           <AvatarFallback class="text-xs rounded-none">
             {{ getInitials(calendar.name) }}
           </AvatarFallback>
@@ -111,27 +102,26 @@ function formatDate(dateString: string) {
 
       <CardFooter class="w-full mt-auto p-0">
         <div class="w-full">
-          <div class="flex items-center gap-2">
-            <Avatar class="h-6 rounded-md w-6">
-              <AvatarImage
-                class="rounded-none"
-                :src="calendar.createdBy?.user.pfp?.url || ''"
-              />
-              <AvatarFallback class="text-xs rounded-none">
-                {{ getInitials(getFullName(calendar.createdBy?.user)) }}
-              </AvatarFallback>
-            </Avatar>
-            <span class="text-xs text-muted-foreground truncate flex-1">
-              {{
-                isOwner(calendar)
-                  ? "You"
-                  : getFullName(calendar.createdBy?.user)
-              }}
-            </span>
-          </div>
-          <div class="flex justify-between">
-            <div class="text-xs mt-1 text-muted-foreground">
-              Created {{ formatDate(calendar.createdAt) }}
+          <div class="flex items-end justify-between">
+            <div class="flex items-center gap-2">
+              <div class="flex -space-x-3">
+                <Avatar
+                  v-for="(contributor, index) in calendar.contributors"
+                  :key="contributor.id"
+                  class="w-8 h-8 rounded-full border-2 border-white"
+                  :style="{ zIndex: calendar.contributors.length - index }"
+                >
+                  <AvatarImage
+                    class="rounded-none"
+                    :src="contributor.membership.user.profilePicture?.url || ''"
+                  />
+                  <AvatarFallback
+                    class="text-xs rounded-none bg-muted text-muted-foreground"
+                  >
+                    {{ getInitials(getFullName(contributor.membership.user)) }}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
             </div>
             <Badge
               :variant="calendar.isPublic ? 'default' : 'secondary'"

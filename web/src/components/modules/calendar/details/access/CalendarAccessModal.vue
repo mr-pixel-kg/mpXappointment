@@ -6,7 +6,14 @@ import * as z from "zod";
 import { toast } from "vue-sonner";
 import { Loader2 } from "lucide-vue-next";
 
-import { CalendarService, MemberService } from "@/services";
+import CalendarService from "@/services/calendar.service.ts";
+import MembershipService, {
+  Membership,
+} from "@/services/membership.service.ts";
+import {
+  Contributor,
+  ContributorRole,
+} from "@/services/contributor.service.ts";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +41,7 @@ interface Props {
   open: boolean;
   organizationId: string;
   calendarId: string;
-  existingAccess: CalendarService.CalendarAccess[];
+  existingAccess: Contributor[];
 }
 
 interface Emits {
@@ -45,37 +52,45 @@ interface Emits {
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
-const members = ref<MemberService.Member[]>([]);
+const members = ref<Membership[]>([]);
 const isLoadingMembers = ref(false);
 
 const formSchema = toTypedSchema(
   z.object({
-    userId: z.string().min(1, "Please select a member"),
-    accessLevel: z.enum(["read", "write"]),
+    membershipId: z.string().min(1, "Please select a member"),
+    role: z.nativeEnum(ContributorRole),
   }),
 );
 
-const { handleSubmit, isSubmitting, resetForm } = useForm({
+const form = useForm({
   validationSchema: formSchema,
   initialValues: {
-    userId: "",
-    accessLevel: "read",
+    membershipId: "",
+    role: ContributorRole.CONTRIBUTOR,
   },
 });
 
 const availableMembers = computed(() => {
-  const existingIds = new Set(
-    props.existingAccess.map((a) => a.member.user.id),
+  const existingMembershipIds = new Set(
+    props.existingAccess
+      .map((contributor) => contributor.membership?.id)
+      .filter(Boolean),
   );
-  return members.value.filter((m) => m.isActive && !existingIds.has(m.user.id));
+  return members.value.filter(
+    (member) =>
+      member.status === "active" && !existingMembershipIds.has(member.id),
+  );
 });
 
 const fetchMembers = async () => {
   if (!props.organizationId) return;
+
   isLoadingMembers.value = true;
   try {
-    members.value = await MemberService.fetchMembers(props.organizationId);
-  } catch {
+    const paginatedMembers = await MembershipService.list(props.organizationId);
+    members.value = paginatedMembers.data;
+  } catch (error) {
+    console.error("Failed to fetch members:", error);
     toast.error("Failed to load members");
   } finally {
     isLoadingMembers.value = false;
@@ -84,32 +99,59 @@ const fetchMembers = async () => {
 
 const handleOpenChange = (value: boolean) => {
   emit("update:open", value);
-  if (!value) resetForm();
+  if (!value) {
+    form.resetForm();
+  }
 };
 
-const onSubmit = handleSubmit(async (values) => {
+const onSubmit = form.handleSubmit(async (values) => {
   try {
-    await CalendarService.grantCalendarAccess(
+    await CalendarService.addContributor(
       props.organizationId,
       props.calendarId,
-      values.userId,
-      values.accessLevel,
+      values.membershipId,
+      values.role,
     );
 
-    const selected = members.value.find((m) => m.user.id === values.userId);
-    toast.success(
-      `Access granted to ${selected?.user.firstName} ${selected?.user.lastName}`,
+    const selectedMember = members.value.find(
+      (m) => m.id === values.membershipId,
     );
+    if (selectedMember) {
+      toast.success(
+        `Access granted to ${selectedMember.user.firstName} ${selectedMember.user.lastName}`,
+      );
+    } else {
+      toast.success("Access granted successfully");
+    }
+
     emit("success");
     emit("update:open", false);
-  } catch (err: any) {
-    toast.error(err?.response?.data?.message || "Failed to grant access");
+  } catch (error: any) {
+    console.error("Failed to grant access:", error);
+    toast.error(error?.message || "Failed to grant access");
   }
 });
 
+const getRoleLabel = (role: ContributorRole) => {
+  switch (role) {
+    case ContributorRole.CREATOR:
+      return "Creator";
+    case ContributorRole.MANAGER:
+      return "Manager";
+    case ContributorRole.CONTRIBUTOR:
+    default:
+      return "Contributor";
+  }
+};
+
 watch(
   () => props.open,
-  (isOpen) => isOpen && fetchMembers(),
+  (isOpen) => {
+    if (isOpen) {
+      fetchMembers();
+    }
+  },
+  { immediate: true },
 );
 </script>
 
@@ -118,30 +160,36 @@ watch(
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Grant Calendar Access</DialogTitle>
-        <DialogDescription
-          >Give a member access to this calendar</DialogDescription
-        >
+        <DialogDescription>
+          Give a member access to this calendar
+        </DialogDescription>
       </DialogHeader>
 
       <form class="space-y-4" @submit.prevent="onSubmit">
-        <FormField v-slot="{ componentField }" name="userId">
+        <FormField v-slot="{ componentField }" name="membershipId">
           <FormItem>
             <FormLabel>Member</FormLabel>
             <FormControl>
-              <Select v-bind="componentField">
+              <Select v-bind="componentField" :disabled="isLoadingMembers">
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a member" />
+                  <SelectValue
+                    :placeholder="
+                      isLoadingMembers
+                        ? 'Loading members...'
+                        : 'Select a member'
+                    "
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem
                     v-for="member in availableMembers"
                     :key="member.id"
-                    :value="member.user.id"
+                    :value="member.id"
                   >
                     {{ member.user.firstName }} {{ member.user.lastName }}
-                    <span class="text-muted-foreground ml-1"
-                      >({{ member.user.email }})</span
-                    >
+                    <span class="text-muted-foreground ml-1">
+                      ({{ member.user.email }})
+                    </span>
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -150,7 +198,7 @@ watch(
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="accessLevel">
+        <FormField v-slot="{ componentField }" name="role">
           <FormItem>
             <FormLabel>Access Level</FormLabel>
             <FormControl>
@@ -159,20 +207,13 @@ watch(
                   <SelectValue placeholder="Select access level" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="read">
+                  <SelectItem
+                    v-for="role in Object.values(ContributorRole)"
+                    :key="role"
+                    :value="role"
+                  >
                     <div class="flex flex-col">
-                      <span class="font-medium">Read</span>
-                      <span class="text-sm text-muted-foreground"
-                        >View calendar and events</span
-                      >
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="write">
-                    <div class="flex flex-col">
-                      <span class="font-medium">Write</span>
-                      <span class="text-sm text-muted-foreground"
-                        >Create and edit events</span
-                      >
+                      <span class="font-medium">{{ getRoleLabel(role) }}</span>
                     </div>
                   </SelectItem>
                 </SelectContent>
@@ -187,11 +228,18 @@ watch(
             type="button"
             variant="outline"
             @click="handleOpenChange(false)"
-            >Cancel</Button
           >
-          <Button type="submit" :disabled="isSubmitting || isLoadingMembers">
-            <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />
-            {{ isSubmitting ? "Granting..." : "Grant Access" }}
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            :disabled="form.isSubmitting.value || isLoadingMembers"
+          >
+            <Loader2
+              v-if="form.isSubmitting.value"
+              class="mr-2 h-4 w-4 animate-spin"
+            />
+            {{ form.isSubmitting.value ? "Granting..." : "Grant Access" }}
           </Button>
         </div>
       </form>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
 import { ChevronsUpDown, Plus } from "lucide-vue-next";
 
+import { useOrganizationStore } from "@/stores/organization.store";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,103 +17,38 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { OrganizationService } from "@/services";
 import CreateOrganizationModal from "@/components/modules/organization/CreateOrganizationModal.vue";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Organization } from "@/services/organization.service.ts";
 
 const { isMobile } = useSidebar();
+const organizationStore = useOrganizationStore();
 
 const dialogOpen = ref(false);
 function openDialog() {
   dialogOpen.value = true;
 }
 
-const organizations = ref<Organization[]>([]);
-const activeOrganization = ref<Organization | null>(null);
-const route = useRoute();
-const router = useRouter();
-
-async function fetchOrganizations() {
-  try {
-    organizations.value = await OrganizationService.getUserOrganizations();
-    if (route.params.orgId) {
-      const orgIdFromUrl = route.params.orgId as string | undefined;
-
-      const matchedOrg =
-        organizations.value.find((org) => org.id === orgIdFromUrl) ??
-        organizations.value[0] ??
-        null;
-
-      activeOrganization.value = matchedOrg;
-
-      if (!orgIdFromUrl && matchedOrg && route.name) {
-        await router.replace({
-          name: route.name,
-          params: { ...(route.params || {}), orgId: matchedOrg.id },
-          query: route.query,
-        });
-      }
-    } else {
-      activeOrganization.value = null;
-    }
-  } catch (error) {
-    console.error("Failed to fetch organizations", error);
-  }
-}
-
-onMounted(fetchOrganizations);
-
-watch(activeOrganization, (org) => {
-  if (!route.params.orgId) {
-    if (org && org.id !== route.params.orgId) {
-      router.push({
-        name: "Organization",
-        params: {
-          ...(route.params || {}),
-          orgId: org.id,
-        },
-      });
-    }
-  } else {
-    if (org && org.id !== route.params.orgId) {
-      router.push({
-        name: route.name as string,
-        params: {
-          ...(route.params || {}),
-          orgId: org.id,
-        },
-      });
-    }
-  }
+onMounted(() => {
+  organizationStore.loadOrganizations();
 });
 
 watch(
-  () => route.params.orgId,
-  (newOrgId) => {
-    if (!newOrgId) {
-      activeOrganization.value = null;
-      return;
-    }
-
-    const matchedOrg = organizations.value.find(
-      (org: Organization) => org.id === newOrgId,
-    );
-    if (matchedOrg) {
-      activeOrganization.value = matchedOrg;
-    } else {
-      activeOrganization.value = null;
+  () => organizationStore.currentOrganization,
+  async (org) => {
+    if (!org) return;
+    const orgId = org.id;
+    if (orgId !== organizationStore.currentOrgId) {
+      await organizationStore.switchOrganization(orgId);
     }
   },
 );
 
 async function onCreated() {
-  await fetchOrganizations();
+  await organizationStore.loadOrganizations();
   dialogOpen.value = false;
 }
 </script>
-
 <template>
   <SidebarMenu>
     <SidebarMenuItem>
@@ -124,18 +59,22 @@ async function onCreated() {
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <Avatar
-              :key="activeOrganization?.id"
+              :key="organizationStore.currentOrganization?.id"
               class="h-8 w-8 border-1 rounded-lg"
             >
-              <template v-if="activeOrganization">
+              <template v-if="organizationStore.currentOrganization">
                 <AvatarImage
-                  v-if="activeOrganization.pfp"
-                  :src="activeOrganization?.pfp?.url"
-                  :alt="activeOrganization?.name"
+                  v-if="organizationStore.currentOrganization.profilePicture"
+                  :src="
+                    organizationStore.currentOrganization.profilePicture?.url
+                  "
+                  :alt="organizationStore.currentOrganization.name"
                 />
                 <AvatarFallback class="rounded-lg">
                   {{
-                    activeOrganization?.name?.slice(0, 2).toUpperCase() || ""
+                    organizationStore.currentOrganization?.name
+                      ?.slice(0, 2)
+                      .toUpperCase() || ""
                   }}
                 </AvatarFallback>
               </template>
@@ -148,17 +87,24 @@ async function onCreated() {
               <span
                 class="truncate font-semibold"
                 :class="{
-                  'text-foreground': activeOrganization,
-                  'text-muted-foreground': !activeOrganization,
+                  'text-foreground': organizationStore.currentOrganization,
+                  'text-muted-foreground':
+                    !organizationStore.currentOrganization,
                 }"
               >
-                {{ activeOrganization?.name || "Select a Organization" }}
+                {{
+                  organizationStore.currentOrganization?.name ||
+                  "Select an Organization"
+                }}
               </span>
               <span
                 class="truncate text-xs"
-                :class="{ 'text-muted-foreground': !activeOrganization }"
+                :class="{
+                  'text-muted-foreground':
+                    !organizationStore.currentOrganization,
+                }"
               >
-                {{ activeOrganization?.plan || "" }}
+                {{ organizationStore.currentOrganization?.plan || "" }}
               </span>
             </div>
             <ChevronsUpDown class="ml-auto" />
@@ -176,28 +122,23 @@ async function onCreated() {
           </DropdownMenuLabel>
 
           <DropdownMenuItem
-            v-for="organization in organizations"
+            v-for="organization in organizationStore.organizations"
             :key="organization.id"
             class="gap-2 p-2 cursor-pointer"
-            @click="activeOrganization = organization"
+            @click="organizationStore.switchOrganization(organization.id)"
           >
             <Avatar class="h-8 w-8 rounded-lg">
-              <template v-if="organizations">
-                <AvatarImage
-                  v-if="organization.pfp"
-                  :src="organization.pfp?.url"
-                  :alt="organization.name"
-                />
-                <AvatarFallback class="border-1 border-gray-200 rounded-lg">
-                  {{
-                    organization?.name?.charAt(0).toUpperCase() +
-                      organization?.name?.charAt(0).toUpperCase() || ""
-                  }}
-                </AvatarFallback>
-              </template>
-              <template v-else>
-                <Skeleton class="h-8 w-8 rounded-lg" />
-              </template>
+              <AvatarImage
+                v-if="organization.profilePicture"
+                :src="organization.profilePicture?.url"
+                :alt="organization.name"
+              />
+              <AvatarFallback class="border-1 border-gray-200 rounded-lg">
+                {{
+                  organization.name.charAt(0).toUpperCase() +
+                    organization.name.charAt(1)?.toUpperCase() || ""
+                }}
+              </AvatarFallback>
             </Avatar>
             {{ organization.name }}
           </DropdownMenuItem>

@@ -5,7 +5,7 @@ import { QrCode, Copy, Check } from "lucide-vue-next";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { UserService } from "@/services";
+import UserService from "@/services/user.service.ts";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const loading = ref(true);

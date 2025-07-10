@@ -31,9 +31,9 @@ const calendarStats = computed(() => {
 <template>
   <header class="flex items-center justify-between mb-4">
     <div>
-      <h1 class="text-4xl font-bold mb-2">Your Calendars</h1>
+      <h1 class="text-4xl font-bold mb-2">Calendars</h1>
       <p class="text-muted-foreground">
-        Manage and access all your calendars in one place
+        Manage all Calendars you have access to
       </p>
     </div>
 

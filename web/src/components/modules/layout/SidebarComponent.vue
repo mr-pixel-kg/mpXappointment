@@ -1,19 +1,17 @@
 <template>
   <Sidebar side="left" variant="sidebar" collapsible="icon">
     <SidebarHeader>
-      <div>
-        <OrganizationsSwitcher />
-      </div>
+      <OrganizationsSwitcher />
     </SidebarHeader>
 
     <SidebarContent>
-      <SidebarGroup v-for="(group, index) in allMenuGroups" :key="index">
+      <SidebarGroup v-for="group in menuGroups" :key="group.label">
         <SidebarGroupLabel>{{ group.label }}</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             <template v-for="item in group.items" :key="item.label">
               <Collapsible
-                v-if="item.subitems"
+                v-if="item.items"
                 :default-open="item.defaultOpen || false"
                 class="group/collapsible"
               >
@@ -22,7 +20,7 @@
                     <SidebarMenuButton
                       :class="{
                         'opacity-50 pointer-events-none':
-                          group.label === 'Organization' && !hasOrg,
+                          isDisabledGroup(group),
                       }"
                     >
                       <component :is="item.icon" class="h-4 w-4 mr-2" />
@@ -32,38 +30,42 @@
                       />
                     </SidebarMenuButton>
                   </CollapsibleTrigger>
+
                   <CollapsibleContent>
                     <SidebarMenuSub>
                       <SidebarMenuSubItem
-                        v-for="subitem in item.subitems"
+                        v-for="subitem in item.items"
                         :key="subitem.label"
                         :class="{
                           'opacity-50 pointer-events-none':
-                            group.label === 'Organization' && !hasOrg,
+                            isDisabledGroup(group),
                         }"
                       >
                         <SidebarMenuSubButton
-                          :is-active="route.name === subitem.name"
+                          :is-active="isActiveRoute(subitem.name)"
                           as-child
                         >
-                          <router-link
-                            v-if="!(group.label === 'Organization' && !hasOrg)"
-                            :to="{ name: subitem.name }"
-                          >
-                            <component
-                              :is="subitem.icon"
-                              class="h-4 w-4 mr-2"
-                            />
-                            <span>{{ subitem.label }}</span>
-                          </router-link>
-
-                          <span v-else class="flex items-center">
-                            <component
-                              :is="subitem.icon"
-                              class="h-4 w-4 mr-2"
-                            />
-                            <span>{{ subitem.label }}</span>
-                          </span>
+                          <template v-if="!isDisabledGroup(group)">
+                            <router-link
+                              :to="getRoute(group, item, subitem)"
+                              class="flex items-center"
+                            >
+                              <component
+                                :is="subitem.icon"
+                                class="h-4 w-4 mr-2"
+                              />
+                              <span>{{ subitem.label }}</span>
+                            </router-link>
+                          </template>
+                          <template v-else>
+                            <span class="flex items-center">
+                              <component
+                                :is="subitem.icon"
+                                class="h-4 w-4 mr-2"
+                              />
+                              <span>{{ subitem.label }}</span>
+                            </span>
+                          </template>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     </SidebarMenuSub>
@@ -74,26 +76,28 @@
               <SidebarMenuItem
                 v-else
                 :class="{
-                  'opacity-50 pointer-events-none':
-                    group.label === 'Organization' && !hasOrg,
+                  'opacity-50 pointer-events-none': isDisabledGroup(group),
                 }"
               >
                 <SidebarMenuButton
-                  :is-active="route.name === item.name"
+                  :is-active="isActiveRoute(item.name)"
                   as-child
                 >
-                  <router-link
-                    v-if="!(group.label === 'Organization' && !hasOrg)"
-                    :to="{ name: item.name }"
-                  >
-                    <component :is="item.icon" class="h-4 w-4 mr-2" />
-                    <span>{{ item.label }}</span>
-                  </router-link>
-
-                  <span v-else class="flex items-center">
-                    <component :is="item.icon" class="h-4 w-4 mr-2" />
-                    <span>{{ item.label }}</span>
-                  </span>
+                  <template v-if="!isDisabledGroup(group)">
+                    <router-link
+                      :to="getRoute(group, item)"
+                      class="flex items-center"
+                    >
+                      <component :is="item.icon" class="h-4 w-4 mr-2" />
+                      <span>{{ item.label }}</span>
+                    </router-link>
+                  </template>
+                  <template v-else>
+                    <span class="flex items-center">
+                      <component :is="item.icon" class="h-4 w-4 mr-2" />
+                      <span>{{ item.label }}</span>
+                    </span>
+                  </template>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </template>
@@ -112,14 +116,11 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import {
-  Home,
   Users,
-  User,
   Building,
   ChevronRight,
   Settings,
-  CreditCard,
-  Shield,
+  User,
   CalendarCog,
 } from "lucide-vue-next";
 
@@ -134,6 +135,9 @@ import {
   SidebarMenuSub,
   SidebarMenuSubItem,
   SidebarMenuSubButton,
+  SidebarFooter,
+  SidebarGroupContent,
+  SidebarGroupLabel,
 } from "@/components/ui/sidebar";
 import {
   Collapsible,
@@ -141,25 +145,39 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import OrganizationsSwitcher from "@/components/modules/layout/sidebar/OrganizationsSwitcher.vue";
-import {
-  SidebarFooter,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-} from "@/components/ui/sidebar/index.js";
 import UserProfile from "@/components/modules/layout/sidebar/UserProfileDropdown.vue";
+import { useOrganizationStore } from "@/stores/organization.store.js";
 
+const orgStore = useOrganizationStore();
 const route = useRoute();
-const hasOrg = computed(() => !!route.params.orgId);
 
-const allMenuGroups = [
+const hasOrganization = computed(() => Boolean(orgStore.currentOrgId));
+
+function isDisabledGroup(group) {
+  return group?.label === "Organization" && !hasOrganization.value;
+}
+
+function isActiveRoute(name) {
+  return route.name === name;
+}
+
+function getRoute(group, item, subitem = null) {
+  const routeName = subitem ? subitem.name : item.name;
+
+  if (group.label === "Organization") {
+    return {
+      name: routeName,
+      params: { orgId: orgStore.currentOrganization.id },
+    };
+  }
+
+  return { name: routeName };
+}
+
+const menuGroups = [
   {
     label: "Organization",
     items: [
-      {
-        label: "Home",
-        name: "Home",
-        icon: Home,
-      },
       {
         label: "Calendars",
         name: "Calendars",
@@ -172,14 +190,8 @@ const allMenuGroups = [
       },
       {
         label: "Settings",
-        name: "Settings",
+        name: "OrganizationSettings",
         icon: Settings,
-        defaultOpen: false,
-        subitems: [
-          { label: "General", name: "General", icon: Settings },
-          { label: "Billing", name: "Billing", icon: CreditCard },
-          { label: "Security", name: "Security", icon: Shield },
-        ],
       },
     ],
   },
@@ -191,7 +203,6 @@ const allMenuGroups = [
         name: "Profile",
         icon: User,
       },
-      { label: "2FA", name: "2FA", icon: Shield },
       {
         label: "Organizations",
         name: "Organizations",

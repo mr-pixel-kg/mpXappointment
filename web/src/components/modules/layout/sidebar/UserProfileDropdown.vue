@@ -46,8 +46,8 @@ function handleLogout() {
         <Avatar class="h-8 w-8 rounded-lg">
           <template v-if="user">
             <AvatarImage
-              v-if="user.pfp"
-              :src="user.pfp?.url"
+              v-if="user.profilePicture"
+              :src="user.profilePicture?.url"
               :alt="user.firstName"
             />
             <AvatarFallback class="border-1 border-gray-200 rounded-lg">
@@ -89,8 +89,8 @@ function handleLogout() {
         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
           <Avatar class="h-8 w-8 rounded-lg">
             <AvatarImage
-              v-if="user.pfp"
-              :src="user.pfp?.url"
+              v-if="user.profilePicture"
+              :src="user.profilePicture?.url"
               :alt="user.firstName"
             />
             <AvatarFallback class="border-1 border-gray-200 rounded-lg">

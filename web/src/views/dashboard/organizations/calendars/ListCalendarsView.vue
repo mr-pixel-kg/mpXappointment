@@ -2,7 +2,7 @@
 import { ref, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 
-import { CalendarService } from "@/services";
+import CalendarService, { Calendar } from "@/services/calendar.service";
 import { useAuthStore } from "@/stores/auth.store.ts";
 import CalendarsHeader from "@/components/modules/calendar/listing/CalendarsHeader.vue";
 import CalendarsFilters from "@/components/modules/calendar/listing/CalendarsFilters.vue";
@@ -12,7 +12,7 @@ import CreateCalendarDialog from "@/components/modules/calendar/listing/CreateCa
 const route = useRoute();
 const authStore = useAuthStore();
 
-const calendars = ref<CalendarService.Calendar[]>([]);
+const calendars = ref<Calendar[]>([]);
 const loading = ref(true);
 const showCreateDialog = ref(false);
 
@@ -24,9 +24,10 @@ const visibilityFilter = ref("all");
 async function loadCalendars() {
   loading.value = true;
   try {
-    calendars.value = await CalendarService.fetchCalendars(
+    const paginatedCalendars = await CalendarService.list(
       route.params.orgId as string,
     );
+    calendars.value = paginatedCalendars.data;
   } finally {
     loading.value = false;
   }
