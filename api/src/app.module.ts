@@ -9,6 +9,7 @@ import { MinioModule } from '@/minio/minio.module';
 import { MembershipsModule } from '@/modules/memberships/memberships.module';
 import { TimeSegmentsModule } from './modules/time-segments/time-segments.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 @Module({
   imports: [
     ConfigModule,
@@ -21,6 +22,7 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
     CalendarsModule,
     TimeSegmentsModule,
     AppointmentsModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}
