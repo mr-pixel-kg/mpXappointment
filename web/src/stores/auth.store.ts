@@ -3,33 +3,36 @@ import { computed, ref } from "vue";
 import Cookie from "js-cookie";
 import { toast } from "vue-sonner";
 
+import router from "@/routers";
+import AuthService, {
+  SignInPayload,
+  SignUpPayload,
+} from "@/services/auth.service";
+import { User } from "@/services/user.service.ts";
+
 interface LogoutOptions {
   silent?: boolean;
   type?: "success" | "error" | "info";
   message?: string;
 }
 
-import router from "@/routers";
-import { AuthService } from "@/services";
-
 export const useAuthStore = defineStore("auth", () => {
-  const user = ref<AuthService.User | null>(null);
+  const user = ref<User | null>(null);
   const token = ref<string | null>(Cookie.get("token") || null);
 
   const isAuthenticated = computed(() => !!token.value);
 
-  async function login(payload: AuthService.LoginPayload) {
-    const response = await AuthService.login(payload);
-    if ("user" in response && response.user) {
-      user.value = response.user;
-      token.value = response.token;
-      Cookie.set("token", response.token);
-    }
+  async function login(payload: SignInPayload) {
+    const response = await AuthService.signIn(payload);
+    user.value = response.user;
+    token.value = response.token;
+    Cookie.set("token", response.token);
+    await hydrate();
     return response;
   }
 
-  async function register(payload: AuthService.RegisterPayload) {
-    return await AuthService.register(payload);
+  async function register(payload: SignUpPayload) {
+    return await AuthService.signUp(payload);
   }
 
   function logout({
@@ -44,9 +47,7 @@ export const useAuthStore = defineStore("auth", () => {
       .push("/login")
       .then(() => {
         if (silent) return;
-        if (type === "success") toast.success(message);
-        else if (type === "error") toast.error(message);
-        else toast.info(message);
+        toast[type](message);
       })
       .catch(() => {
         if (!silent) toast.error("Logout failed.");
@@ -56,10 +57,7 @@ export const useAuthStore = defineStore("auth", () => {
   async function hydrate() {
     if (isAuthenticated.value) {
       try {
-        const fetchedUser = await AuthService.fetchMe();
-        if (isAuthenticated.value && fetchedUser) {
-          user.value = fetchedUser;
-        }
+        user.value = await AuthService.fetchMe();
       } catch {
         logout();
       }

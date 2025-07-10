@@ -23,12 +23,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { UserService } from "@/services";
+import UserService from "@/services/user.service.ts";
 import { useAuthStore } from "@/stores/auth.store.ts";
 
 const authStore = useAuthStore();
 
-const profilePic = ref(authStore?.user?.pfp?.url || "");
+const profilePic = ref(authStore?.user?.profilePicture?.url || "");
+const selectedFile = ref<File | null>(null);
+
 const placeholders = ref({
   firstName: authStore?.user?.firstName || "",
   lastName: authStore?.user?.lastName || "",
@@ -39,7 +41,7 @@ watch(
   () => authStore.user,
   (newUser) => {
     if (newUser) {
-      profilePic.value = newUser.pfp?.url || "";
+      profilePic.value = newUser.profilePicture?.url || "";
       placeholders.value = {
         firstName: newUser.firstName || "",
         lastName: newUser.lastName || "",
@@ -87,39 +89,41 @@ const onSubmit = handleSubmit(async (values) => {
       Object.entries(values).filter(([_, v]) => v !== ""),
     );
 
-    const updatedUser = await UserService.updateMe({
-      firstName: payload.firstName,
-      lastName: payload.lastName,
-      password: payload.password,
-      email: payload.email,
-    });
+    const promises = [];
+
+    if (
+      payload.firstName ||
+      payload.lastName ||
+      payload.email ||
+      payload.password
+    ) {
+      promises.push(UserService.updateMe(payload));
+    }
+
+    if (selectedFile.value) {
+      promises.push(UserService.updateProfilePicture(selectedFile.value));
+    }
+
+    await Promise.all(promises);
     await authStore.hydrate();
     resetForm();
+    selectedFile.value = null;
     toast.success("Profile updated successfully!");
-    console.log(updatedUser);
   } catch (error) {
     toast.error("Failed to update profile.");
     console.error(error);
   }
 });
 
-async function handleFileChange(event: Event) {
+function handleFileChange(event: Event) {
   const file = (event.target as HTMLInputElement)?.files?.[0];
   if (file) {
+    selectedFile.value = file;
     const reader = new FileReader();
     reader.onload = () => {
       profilePic.value = reader.result as string;
     };
     reader.readAsDataURL(file);
-
-    try {
-      await UserService.updateProfilePicture(file);
-      await authStore.hydrate();
-      toast.success("Profile picture updated!");
-    } catch (error) {
-      toast.error("Failed to upload profile picture.");
-      console.error(error);
-    }
   }
 }
 </script>
@@ -129,28 +133,33 @@ async function handleFileChange(event: Event) {
     <Card>
       <CardHeader>
         <CardTitle class="text-2xl">Update Profile</CardTitle>
-        <CardDescription
-          >Change your personal information below.</CardDescription
-        >
+        <CardDescription>
+          Change your personal information below. Your picture will only be
+          saved when you click "Update Profile".
+        </CardDescription>
       </CardHeader>
 
       <form @submit="onSubmit">
         <CardContent class="grid gap-6">
           <div class="flex flex-col items-center gap-2">
-            <label for="pfp-input" class="cursor-pointer">
-              <Avatar class="h-40 w-40 border-1 rounded-lg">
+            <label for="pfp-input" class="cursor-pointer group">
+              <Avatar
+                class="h-40 w-40 border-1 rounded-lg group-hover:opacity-80 transition-all"
+              >
                 <AvatarImage
                   class="object-cover object-center"
                   :src="profilePic"
                   alt="Profile picture"
                 />
-                <AvatarFallback class="rounded-lg text-4xl">{{
-                  placeholders.firstName.charAt(0).toUpperCase() +
-                  placeholders.lastName.charAt(0).toUpperCase()
-                }}</AvatarFallback>
+                <AvatarFallback class="rounded-lg text-4xl">
+                  {{
+                    placeholders.firstName.charAt(0).toUpperCase() +
+                    placeholders.lastName.charAt(0).toUpperCase()
+                  }}
+                </AvatarFallback>
               </Avatar>
               <span class="text-xs text-gray-500 mt-1 group-hover:underline">
-                Click to change profile picture
+                Click to select a new profile picture
               </span>
               <input
                 id="pfp-input"

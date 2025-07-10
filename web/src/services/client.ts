@@ -1,9 +1,12 @@
 import axios, { type AxiosInstance, InternalAxiosRequestConfig } from "axios";
 
 import { useAuthStore } from "@/stores/auth.store";
-
+const baseURL =
+  import.meta.env.MODE === "development"
+    ? "http://localhost:3000"
+    : window.location.origin + "/api";
 const apiClient: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000",
+  baseURL,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",

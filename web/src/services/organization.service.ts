@@ -3,19 +3,17 @@ import apiClient from "./client.ts";
 export interface Organization {
   id: string;
   name: string;
-  website: string;
-  pfp: OrgPfp;
-  plan: string;
-  color: string;
+  profilePicture: Pfp;
   description?: string;
   createdAt: string;
   updatedAt: string;
+  color: string;
+  plan: string;
 }
-export interface OrgPfp {
+export interface Pfp {
   url: string;
   updatedAt: string;
 }
-
 export interface CreateOrganizationPayload {
   name: string;
   description?: string;
@@ -28,67 +26,105 @@ export interface UpdateOrganizationPayload {
   color?: string;
 }
 
-export async function createOrganization(
-  payload: CreateOrganizationPayload,
-): Promise<Organization> {
-  const response = await apiClient.post<Organization>(
-    "/organizations",
-    payload,
-  );
-  return response.data;
+export interface PaginatedOrganizations {
+  data: Organization[];
+  meta: {
+    totalItems: number;
+    itemCount: number;
+    itemsPerPage: number;
+    totalPages: number;
+    currentPage: number;
+  };
 }
 
-export async function getUserOrganizations(): Promise<Organization[]> {
-  const response = await apiClient.get<Organization[]>("/organizations");
-  return response.data;
-}
+const OrganizationService = {
+  async create(payload: CreateOrganizationPayload): Promise<Organization> {
+    try {
+      const response = await apiClient.post<Organization>(
+        "/organizations",
+        payload,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 
-export async function getOrganization(orgId: string): Promise<Organization> {
-  const response = await apiClient.get<Organization>(`/organizations/${orgId}`);
-  return response.data;
-}
+  async list(
+    params: Record<string, any> = {},
+  ): Promise<PaginatedOrganizations> {
+    try {
+      const response = await apiClient.get<PaginatedOrganizations>(
+        "/organizations",
+        { params },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 
-export async function getOrganizationProfilePicture(
-  orgId: string,
-): Promise<Blob> {
-  const response = await apiClient.get<Blob>(`/organizations/pfp/${orgId}`, {
-    responseType: "blob",
-  });
+  async getById(organizationId: string): Promise<Organization> {
+    try {
+      const response = await apiClient.get<Organization>(
+        `/organizations/${organizationId}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 
-  return response.data;
-}
+  async update(
+    organizationId: string,
+    payload: UpdateOrganizationPayload,
+  ): Promise<Organization> {
+    try {
+      const response = await apiClient.patch<Organization>(
+        `/organizations/${organizationId}`,
+        payload,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 
-export async function updateOrganizationProfilePicture(
-  orgId: string,
-  file: File | Blob,
-): Promise<Organization> {
-  const formData = new FormData();
-  formData.append("file", file);
+  async deactivate(organizationId: string): Promise<void> {
+    try {
+      await apiClient.delete(`/organizations/${organizationId}`);
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 
-  const response = await apiClient.put<Organization>(
-    `/organizations/pfp/${orgId}`,
-    formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
+  async updateProfilePicture(
+    orgId: string,
+    file: File | Blob,
+  ): Promise<Organization> {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await apiClient.put<Organization>(
+      `/organizations/${orgId}/pfp`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       },
-    },
-  );
+    );
 
-  return response.data;
+    return response.data;
+  },
+};
+
+function formatApiError(error: any): Error {
+  const message =
+    error?.response?.data?.message ||
+    error?.message ||
+    "An unexpected error occurred";
+  return new Error(message);
 }
 
-export async function updateOrganization(
-  orgId: string,
-  payload: UpdateOrganizationPayload,
-): Promise<Organization> {
-  const response = await apiClient.patch<Organization>(
-    `/organizations/${orgId}`,
-    payload,
-  );
-  return response.data;
-}
-
-export async function deleteOrganization(orgId: string): Promise<void> {
-  await apiClient.delete(`/organizations/${orgId}`);
-}
+export default OrganizationService;

@@ -5,7 +5,7 @@ import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
 
-import { AuthService } from "@/services";
+import AuthService from "@/services/auth.service.ts";
 import {
   Card,
   CardHeader,
@@ -47,7 +47,7 @@ const { handleSubmit, isSubmitting } = form;
 const onSubmit = handleSubmit(
   async (values) => {
     try {
-      await AuthService.register({
+      await AuthService.signUp({
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,

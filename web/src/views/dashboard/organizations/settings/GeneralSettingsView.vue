@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from "vue";
-import { useRoute } from "vue-router";
+import { ref, computed, watch } from "vue";
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
@@ -24,110 +23,128 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { OrganizationService } from "@/services";
-import router from "@/routers";
+import OrganizationService from "@/services/organization.service";
+import { useOrganizationStore } from "@/stores/organization.store";
 
-const route = useRoute();
-const logo = ref("");
-const placeholders = ref({
-  name: "",
-  website: "",
-  color: "",
-  description: "",
-});
+const organizationStore = useOrganizationStore();
+const organization = computed(() => organizationStore.currentOrganization);
+const organizationId = computed(() => organizationStore.currentOrgId);
+
+const profilePic = ref("");
+const selectedFile = ref<File | null>(null);
 
 const formSchema = toTypedSchema(
   z.object({
-    name: z.string().min(1, "Organization name is required"),
-    website: z.string().url("Invalid website URL").optional().or(z.literal("")),
-    description: z.string().optional(),
-    color: z.string().optional(),
+    name: z.string().trim().optional(),
+    description: z.string().trim().optional(),
+    color: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/, "Please enter a valid hex color")
+      .optional(),
   }),
 );
 
 const form = useForm({ validationSchema: formSchema });
-const { handleSubmit, isSubmitting, resetForm, setValues } = form;
 
-async function fetchOrganization(orgId: string) {
-  try {
-    const org = await OrganizationService.getOrganization(orgId);
-    logo.value = org.pfp?.url || "";
-    placeholders.value = {
-      name: org.name || "",
-      color: org.color || "#00000",
-      website: org.website || "",
-      description: org.description || "",
-    };
+const { handleSubmit, isSubmitting, values: formValues, resetForm } = form;
 
-    setValues({
-      name: org.name || "",
-      website: org.website || "",
-      color: org.color || "#00000",
-      description: org.description || "",
-    });
-  } catch (error) {
-    toast.error("Failed to load organization.");
-    console.error(error);
-  }
-}
-
-const onSubmit = handleSubmit(async (values) => {
-  try {
-    const payload = Object.fromEntries(
-      Object.entries(values).filter(([_, v]) => v !== ""),
-    );
-
-    const updated = await OrganizationService.updateOrganization(
-      route.params.orgId as string,
-      payload,
-    );
-    toast.success("Organization updated successfully!");
-    resetForm({ values });
-    router.go(0);
-    console.log(updated);
-  } catch (error) {
-    toast.error("Failed to update organization.");
-    console.error(error);
-  }
-});
-
-async function handleLogoChange(event: Event) {
-  const file = (event.target as HTMLInputElement)?.files?.[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      logo.value = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-
-    try {
-      await OrganizationService.updateOrganizationProfilePicture(
-        route.params.orgId as string,
-        file,
-      );
-      router.go(0);
-      toast.success("Logo updated!");
-    } catch (error) {
-      toast.error("Failed to upload logo.");
-      console.error(error);
+function getChangedFields(formData: any, originalData: any) {
+  const changes: Record<string, any> = {};
+  for (const [key, value] of Object.entries(formData)) {
+    const trimmedValue = typeof value === "string" ? value.trim() : value;
+    const originalValue = originalData[key];
+    if (trimmedValue && trimmedValue !== originalValue) {
+      changes[key] = trimmedValue;
     }
   }
+  return changes;
 }
-
-onMounted(() => {
-  if (route.params.orgId) {
-    fetchOrganization(route.params.orgId as string);
-  }
-});
-
 watch(
-  () => route.params.orgId,
-  (newOrgId, oldOrgId) => {
-    if (newOrgId && newOrgId !== oldOrgId) {
-      fetchOrganization(newOrgId as string);
+  () => organization.value,
+  (org) => {
+    if (org) {
+      resetForm({
+        values: {
+          color: org.color,
+        },
+      });
     }
   },
+  { immediate: true },
 );
+
+const onSubmit = handleSubmit(async (values) => {
+  if (!organization.value || !organizationId.value) {
+    toast.error("Organization not found");
+    return;
+  }
+
+  const changes = getChangedFields(values, organization.value);
+  const updatePromises: Promise<any>[] = [];
+
+  if (Object.keys(changes).length > 0) {
+    updatePromises.push(
+      OrganizationService.update(organizationId.value, changes),
+    );
+  }
+
+  if (selectedFile.value) {
+    updatePromises.push(
+      OrganizationService.updateProfilePicture(
+        organizationId.value,
+        selectedFile.value,
+      ),
+    );
+  }
+
+  if (updatePromises.length === 0) {
+    toast.info("No changes to save");
+    return;
+  }
+
+  await Promise.all(updatePromises);
+  await organizationStore.loadOrganizations();
+
+  const updatedFields = Object.keys(changes);
+  const hasProfilePic = selectedFile.value !== null;
+
+  let message = "Organization updated successfully!";
+  if (updatedFields.length > 0 && hasProfilePic) {
+    message = `Updated ${updatedFields.join(", ")} and profile picture`;
+  } else if (updatedFields.length > 0) {
+    message = `Updated ${updatedFields.join(", ")}`;
+  } else if (hasProfilePic) {
+    message = "Profile picture updated successfully!";
+  }
+
+  toast.success(message);
+  selectedFile.value = null;
+  profilePic.value = "";
+  resetForm();
+});
+
+function handleFileChange(event: Event) {
+  const file = (event.target as HTMLInputElement)?.files?.[0];
+  if (file) {
+    selectedFile.value = file;
+    const reader = new FileReader();
+    reader.onload = () => {
+      profilePic.value = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function resetProfilePicture() {
+  selectedFile.value = null;
+  profilePic.value = "";
+}
+
+const hasChanges = computed(() => {
+  if (!organization.value) return false;
+  const changes = getChangedFields(formValues, organization.value);
+  return Object.keys(changes).length > 0 || selectedFile.value !== null;
+});
 </script>
 
 <template>
@@ -135,60 +152,65 @@ watch(
     <Card>
       <CardHeader>
         <CardTitle class="text-2xl">Organization Settings</CardTitle>
-        <CardDescription
-          >Update general information about your organization.</CardDescription
-        >
+        <CardDescription>
+          Update your organization's public info and branding below.
+        </CardDescription>
       </CardHeader>
 
       <form @submit="onSubmit">
         <CardContent class="grid gap-6">
           <div class="flex flex-col items-center gap-2">
-            <label for="logo-input" class="cursor-pointer">
-              <Avatar class="h-40 w-40 border-1 rounded-lg">
+            <label for="org-pfp" class="cursor-pointer group">
+              <Avatar
+                class="h-40 w-40 border rounded-lg group-hover:opacity-80 transition-all"
+              >
                 <AvatarImage
                   class="object-cover object-center"
-                  :src="logo"
-                  alt="Organization Logo"
+                  :src="
+                    selectedFile
+                      ? profilePic
+                      : (organization?.profilePicture?.url ?? '')
+                  "
+                  alt="Organization picture"
                 />
-                <AvatarFallback class="rounded-lg text-4xl">{{
-                  placeholders.name.substring(0, 2).toUpperCase()
-                }}</AvatarFallback>
+                <AvatarFallback class="rounded-lg text-4xl">
+                  {{ organization?.name?.charAt(0).toUpperCase() ?? "?" }}
+                </AvatarFallback>
               </Avatar>
-              <span class="text-xs text-gray-500 mt-1">
-                Click to change organization logo
+              <span
+                class="text-xs text-gray-500 mt-2 group-hover:underline text-center block"
+              >
+                Click to select a new organization picture
               </span>
               <input
-                id="logo-input"
+                id="org-pfp"
                 type="file"
                 accept="image/*"
                 class="hidden"
-                @change="handleLogoChange"
+                @change="handleFileChange"
               />
             </label>
+
+            <div class="mt-2">
+              <Button
+                v-if="selectedFile"
+                type="button"
+                variant="outline"
+                size="sm"
+                @click="resetProfilePicture"
+              >
+                Cancel Picture Change
+              </Button>
+            </div>
           </div>
 
           <FormField v-slot="{ componentField }" name="name">
             <FormItem>
-              <FormLabel>Organization Name</FormLabel>
+              <FormLabel>Name *</FormLabel>
               <FormControl>
                 <Input
-                  type="text"
                   v-bind="componentField"
-                  :placeholder="placeholders.name"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-
-          <FormField v-slot="{ componentField }" name="website">
-            <FormItem>
-              <FormLabel>Website</FormLabel>
-              <FormControl>
-                <Input
-                  type="url"
-                  v-bind="componentField"
-                  :placeholder="placeholders.website"
+                  :placeholder="organization?.name ?? 'Organization Name'"
                 />
               </FormControl>
               <FormMessage />
@@ -200,34 +222,49 @@ watch(
               <FormLabel>Description</FormLabel>
               <FormControl>
                 <Input
-                  type="text"
                   v-bind="componentField"
-                  :placeholder="placeholders.description"
+                  :placeholder="
+                    organization?.description ?? 'Describe your organization...'
+                  "
                 />
               </FormControl>
               <FormMessage />
             </FormItem>
           </FormField>
 
-          <FormField v-slot="{ value, componentField }" name="color">
+          <FormField v-slot="{ componentField }" name="color">
             <FormItem>
-              <FormLabel>Color</FormLabel>
+              <FormLabel>Brand Color</FormLabel>
               <FormControl>
-                <input
-                  type="color"
-                  class="h-10 w-20 rounded-md border px-2"
-                  :value="value"
-                  v-bind="componentField"
-                />
+                <div class="flex items-center gap-3">
+                  <Input
+                    type="color"
+                    class="w-16 h-10 p-1 border-2"
+                    v-bind="componentField"
+                  />
+                  <Input
+                    type="text"
+                    class="flex-1"
+                    v-bind="componentField"
+                    :placeholder="
+                      organization?.color ?? 'Describe your organization...'
+                    "
+                    maxlength="7"
+                  />
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
           </FormField>
         </CardContent>
 
-        <CardFooter>
-          <Button type="submit" class="w-full mt-10" :disabled="isSubmitting">
-            {{ isSubmitting ? "Saving..." : "Save Settings" }}
+        <CardFooter class="flex flex-col mt-10 gap-2">
+          <Button
+            type="submit"
+            class="w-full"
+            :disabled="isSubmitting || !hasChanges"
+          >
+            {{ isSubmitting ? "Updating..." : "Update Organization" }}
           </Button>
         </CardFooter>
       </form>

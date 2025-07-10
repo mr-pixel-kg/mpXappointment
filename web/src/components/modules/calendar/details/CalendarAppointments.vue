@@ -5,49 +5,33 @@ import FullCalendar from "@fullcalendar/vue3";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
+import multiMonthPlugin from "@fullcalendar/multimonth";
 import { CalendarOptions, EventClickArg } from "@fullcalendar/core";
-import { AppointmentsService } from "@/services";
+import { Calendar } from "lucide-vue-next";
 
-interface Attendee {
-  name: string;
-  email: string;
-}
-
-interface Appointment {
-  id: string;
-  startDateTime: string; // iso
-  endDateTime: string;   // ISO string
-  title: string;
-  description: string;
-  status: string;
-  attendees: Attendee[];
-  meta: any;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface CalendarEvent {
-  id: string;
-  title: string;
-  start: string;
-  end: string;
-  extendedProps: {
-    description: string;
-    status: string;
-    attendees: Attendee[];
-  };
-}
+import AppointmentService, {
+  Appointment,
+  Attendee,
+  CalendarEvent,
+} from "@/services/appointment.service.ts";
+import {
+  EventInfo,
+  statusColors,
+  StatusType,
+} from "@/components/modules/calendar/details/appointments/appointments.types.ts";
+import AppointmentsHeader from "@/components/modules/calendar/details/appointments/AppointmentsHeader.vue";
+import EventDetailsDisplay from "@/components/modules/calendar/details/appointments/EventDetailsDisplay.vue";
 
 const route = useRoute();
-const orgId = route.params.orgId as string;
 const calendarId = route.params.calendarId as string;
-
 
 const calendarEvents = ref<CalendarEvent[]>([]);
 const loading = ref(true);
+const dropdownPosition = ref<{ x: number; y: number } | null>(null);
+const currentView = ref("dayGridMonth");
+const calendarRef = ref();
 
-const eventInfo = reactive({
-  visible: false,
+const eventInfo: EventInfo = reactive({
   title: "",
   description: "",
   status: "",
@@ -56,120 +40,205 @@ const eventInfo = reactive({
   end: null as Date | null,
 });
 
+const currentTitle = ref("");
+
 function mapToCalendarEvents(data: Appointment[]): CalendarEvent[] {
   return data.map((item) => ({
     id: item.id,
-    title: item.title,
-    start: item.startDateTime,
-    end: item.endDateTime,
+    title: item.title || "Appointment",
+    start: item.start,
+    end: item.end,
+    backgroundColor: getStatusColor(item.status),
+    borderColor: getStatusColor(item.status),
+    textColor: "#ffffff",
     extendedProps: {
-      description: item.description,
-      status: item.status,
-      attendees: item.attendees,
+      description: item.description || "",
+      status: item.status || "",
+      attendees: item.attendees || [],
     },
   }));
 }
 
+function getStatusColor(status: string): string {
+  const key = (status?.toLowerCase() as StatusType) || "default";
+  return statusColors[key] || statusColors.default;
+}
+
 function handleEventClick(info: EventClickArg) {
   const event = info.event;
-  if (eventInfo.visible && eventInfo.title === event.title) {
-    eventInfo.visible = false;
-    return;
+  const rect = info.el.getBoundingClientRect();
+
+  Object.assign(eventInfo, {
+    title: event.title,
+    description: event.extendedProps.description || "",
+    status: event.extendedProps.status || "",
+    attendees: event.extendedProps.attendees || [],
+    start: event.start,
+    end: event.end,
+  });
+
+  dropdownPosition.value = {
+    x: rect.left + rect.width / 2,
+    y: rect.bottom + 10,
+  };
+}
+
+function changeView(view: string) {
+  const calendarApi = calendarRef.value?.getApi();
+  if (!calendarApi) return;
+
+  calendarApi.changeView(view);
+  currentView.value = view;
+}
+
+function navigateCalendar(direction: "prev" | "next" | "today") {
+  const calendarApi = calendarRef.value?.getApi();
+  if (calendarApi) {
+    calendarApi[direction]();
   }
-  eventInfo.title = event.title;
-  eventInfo.description = event.extendedProps.description || "";
-  eventInfo.status = event.extendedProps.status || "";
-  eventInfo.attendees = event.extendedProps.attendees || [];
-  eventInfo.start = event.start;
-  eventInfo.end = event.end;
-  eventInfo.visible = true;
+}
+function handleDateClick(info: { dateStr: string }) {
+  const calendarApi = calendarRef.value?.getApi();
+  if (calendarApi && currentView.value === "dayGridMonth") {
+    calendarApi.changeView("timeGridWeek", info.dateStr);
+    currentView.value = "timeGridWeek";
+  } else if (calendarApi && currentView.value === "multiMonthYear") {
+    calendarApi.changeView("timeGridWeek", info.dateStr);
+    currentView.value = "timeGridWeek";
+  }
 }
 
 const calendarOptions = reactive<CalendarOptions>({
-  plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
-  initialView: "timeGridWeek",
+  plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin, multiMonthPlugin],
+  initialView: "dayGridMonth",
   events: calendarEvents.value,
-  contentHeight: 1000,
+  height: "auto",
   timeZone: "UTC",
-  headerToolbar: {
-    left: "prev,next today",
-    center: "title",
-    right: "dayGridMonth,timeGridWeek,timeGridDay",
-  },
+  headerToolbar: false,
   eventTimeFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
   editable: false,
-  selectable: false,
+  selectable: true,
   allDaySlot: false,
   nowIndicator: true,
   eventClick: handleEventClick,
+  dateClick: handleDateClick,
+  dayMaxEvents: 3,
+  moreLinkClick: "popover",
+  eventDisplay: "block",
+  displayEventTime: true,
+  eventClassNames: "cursor-pointer",
+  multiMonthMaxColumns: 2,
+  views: {
+    multiMonthYear: {
+      type: "multiMonth",
+      duration: { months: 12 },
+    },
+  },
 });
-
+calendarOptions.datesSet = () => {
+  currentTitle.value = calendarRef.value?.getApi()?.view?.title || "";
+};
 onMounted(async () => {
-  loading.value = true;
   try {
-    const data = await AppointmentsService.fetchAppointments(orgId, calendarId);
-    calendarEvents.value = mapToCalendarEvents(data);
+    const data = await AppointmentService.list(calendarId);
+    calendarEvents.value = mapToCalendarEvents(data.data);
     calendarOptions.events = calendarEvents.value;
   } catch (error) {
-    console.error("Failed to fetch appointments:", error);
+    console.error("fail to fetch appointments:", error);
   } finally {
     loading.value = false;
   }
 });
 </script>
 
-
 <template>
-  <div>
-    <FullCalendar :options="calendarOptions" />
+  <div class="w-full max-w-7xl mx-auto p-6 space-y-6">
+    <AppointmentsHeader
+      :current-title="currentTitle"
+      :current-view="currentView"
+      @change-view="changeView"
+      @navigate="navigateCalendar"
+    />
 
-    <div v-if="loading" class="p-4 text-center text-gray-500">
-      Loading appointments...
-    </div>
+    <div class="relative">
+      <FullCalendar
+        ref="calendarRef"
+        :options="calendarOptions"
+        class="overflow-hidden"
+      />
 
-    <div v-if="!loading && calendarEvents.length === 0" class="p-4 text-center text-gray-600">
-      No appointments available.
-    </div>
-
-    <transition name="fade">
       <div
-        v-if="eventInfo.visible"
-        class="mt-6 p-4 border rounded bg-gray-50 shadow-md max-w-lg mx-auto"
+        v-if="loading"
+        class="absolute inset-0 bg-white/80 flex items-center justify-center"
       >
-        <h3 class="text-xl font-semibold mb-2">{{ eventInfo.title }}</h3>
-        <p><strong>Description:</strong> {{ eventInfo.description || "No description" }}</p>
-        <p><strong>Status:</strong> {{ eventInfo.status || "N/A" }}</p>
-        <p>
-          <strong>Attendees:</strong>
-          <span v-if="eventInfo.attendees.length === 0">None</span>
-          <ul v-else class="list-disc list-inside">
-            <li v-for="attendee in eventInfo.attendees" :key="attendee.email">
-              {{ attendee.name }} ({{ attendee.email }})
-            </li>
-          </ul>
-        </p>
-        <p class="mt-2">
-          <strong>Start:</strong> {{ eventInfo.start?.toLocaleString() }}<br />
-          <strong>End:</strong> {{ eventInfo.end?.toLocaleString() }}
-        </p>
-        <button
-          class="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-          @click="eventInfo.visible = false"
-        >
-          Close
-        </button>
+        <div class="text-center space-y-4">
+          <div
+            class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"
+          ></div>
+          <p class="text-gray-600">Loading appointments...</p>
+        </div>
       </div>
-    </transition>
+
+      <div
+        v-if="!loading && calendarEvents.length === 0"
+        class="text-center py-12"
+      >
+        <Calendar class="w-16 h-16 mx-auto mb-4 text-gray-300" />
+        <p class="text-lg font-medium text-gray-500">
+          No appointments available
+        </p>
+      </div>
+    </div>
+
+    <EventDetailsDisplay :event="eventInfo" :position="dropdownPosition" />
   </div>
 </template>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
+:deep(.fc-theme-standard td) {
+  border: 1px solid #e5e7eb;
 }
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+
+:deep(.fc-theme-standard th) {
+  border: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  font-weight: 600;
+}
+
+:deep(.fc-event) {
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+:deep(.fc-day-today) {
+  background-color: #fef3c7 !important;
+}
+
+:deep(.fc-button) {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: white;
+  font-weight: 500;
+}
+
+:deep(.fc-button:disabled) {
+  background-color: #9ca3af;
+  border-color: #9ca3af;
+}
+
+:deep(.fc-multimonth-month) {
+  padding: 10px !important;
+}
+
+:deep(.fc-more-link) {
+  color: #3b82f6;
+  font-weight: 500;
+}
+
+:deep(.fc-multimonth-header) {
+  background-color: #f3f4f6;
 }
 </style>

@@ -1,16 +1,16 @@
 <template>
   <div
     v-if="calendar"
-    class="flex w-full max-w-7xl mx-auto gap-10 flex-row h-240"
+    class="flex flex-col xl:flex-row w-full max-w-7xl mx-auto gap-6 md:gap-10"
   >
-    <div class="w-1/2 flex flex-col">
+    <div class="w-full xl:w-1/2 flex flex-col">
       <div class="w-full overflow-x-auto rounded-md">
         <CalendarGeneralDetailsForm class="w-full" :calendar="calendar" />
       </div>
     </div>
 
-    <div class="w-1/2 flex flex-col">
-      <div class="w-full overflow-x-auto rounded-md">
+    <div class="w-full xl:w-1/2 flex flex-col">
+      <div class="w-full rounded-md">
         <CalendarAccessTable
           :calendar="calendar"
           @refresh-data="onRefreshData"
@@ -21,10 +21,10 @@
 
   <div
     v-else
-    class="flex w-full max-w-7xl mx-auto gap-10 flex-row h-240 justify-center"
+    class="flex flex-col md:flex-row w-full max-w-7xl mx-auto gap-6 md:gap-10 justify-center"
   >
-    <Skeleton class="h-full w-1/2 rounded-md" />
-    <Skeleton class="h-full w-1/2 rounded-md" />
+    <Skeleton class="w-full md:w-1/2 rounded-md h-60 md:h-240" />
+    <Skeleton class="w-full md:w-1/2 rounded-md h-60 md:h-240" />
   </div>
 </template>
 
@@ -33,7 +33,7 @@ import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { toast } from "vue-sonner";
 
-import { CalendarService } from "@/services";
+import CalendarService, { Calendar } from "@/services/calendar.service.ts";
 import CalendarAccessTable from "@/components/modules/calendar/details/access/CalendarAccessTable.vue";
 import CalendarGeneralDetailsForm from "@/components/modules/calendar/details/CalendarGeneralDetailsForm.vue";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,11 +42,11 @@ const route = useRoute();
 const calendarId = route.params.calendarId as string;
 const orgId = route.params.orgId as string;
 
-const calendar = ref<CalendarService.Calendar | null>(null);
+const calendar = ref<Calendar | null>(null);
 
 const fetchCalendar = async () => {
   try {
-    calendar.value = await CalendarService.fetchCalendarById(orgId, calendarId);
+    calendar.value = await CalendarService.getById(orgId, calendarId);
   } catch {
     toast.error("Failed to load calendar details");
   }

@@ -1,11 +1,12 @@
-import apiClient from "./client";
+import apiClient from "./client.ts";
 
 export interface User {
   id: string;
-  pfp: Pfp | null;
   firstName: string;
   lastName: string;
   email: string;
+  role: string;
+  profilePicture: Pfp | null;
 }
 
 export interface UpdateUserPayload {
@@ -16,51 +17,59 @@ export interface UpdateUserPayload {
 }
 
 export interface Pfp {
-  url: string;
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  createdAt: Date;
   updatedAt: string;
+  url: string;
 }
 
-export async function updateMe(payload: UpdateUserPayload): Promise<User> {
-  const response = await apiClient.patch<User>("/users/me", payload);
-  return response.data;
+const UserService = {
+  async updateMe(payload: UpdateUserPayload): Promise<User> {
+    try {
+      const response = await apiClient.patch<User>("/users", payload);
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async updateProfilePicture(file: File): Promise<User> {
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await apiClient.put<User>("/users/pfp", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async getProfilePicture(userId: string): Promise<Blob> {
+    try {
+      const response = await apiClient.get(`/users/pfp/${userId}`, {
+        responseType: "blob",
+      });
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+};
+
+function formatApiError(error: any): Error {
+  const message =
+    error?.response?.data?.message ||
+    error?.message ||
+    "An unexpected error occurred";
+  return new Error(message);
 }
 
-export async function updateProfilePicture(file: File): Promise<User> {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  const response = await apiClient.put<User>("/users/pfp", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
-
-  return response.data;
-}
-
-export async function get2FASecret(): Promise<{ secret: string }> {
-  const response = await apiClient.get("/users/2fa/setup/secret");
-  return response.data;
-}
-
-export async function get2FAQRCode(): Promise<Blob> {
-  const response = await apiClient.get("/users/2fa/setup/qrcode", {
-    responseType: "blob",
-  });
-  return response.data;
-}
-
-export async function enable2FA(token: string): Promise<void> {
-  await apiClient.post("/users/2fa/enable", { token });
-}
-
-export async function disable2FA(): Promise<void> {
-  await apiClient.delete("/users/2fa/disable");
-}
-
-export async function getProfilePicture(userId: string): Promise<Blob> {
-  const response = await apiClient.get(`/users/pfp/${userId}`, {
-    responseType: "blob",
-  });
-  return response.data;
-}
+export default UserService;

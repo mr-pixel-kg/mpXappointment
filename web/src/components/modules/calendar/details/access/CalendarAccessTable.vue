@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import { Edit, Trash2, Plus, MoreHorizontal } from "lucide-vue-next";
+import { Edit, MoreHorizontal, Plus, Trash2 } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 
 import CalendarAccessModal from "./CalendarAccessModal.vue";
 import CalendarAccessEditModal from "./CalendarAccessEditModal.vue";
 
-import { CalendarService } from "@/services";
+import CalendarService, { Calendar } from "@/services/calendar.service.ts";
 import { useAuthStore } from "@/stores/auth.store";
 import { Input } from "@/components/ui/input";
 import {
@@ -38,132 +38,122 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Separator } from "@/components/ui/separator";
+import {
+  Contributor,
+  ContributorRole,
+} from "@/services/contributor.service.ts";
 
 interface Props {
-  calendar: CalendarService.Calendar;
+  calendar: Calendar;
 }
 
 const props = defineProps<Props>();
-
-const authStore = useAuthStore();
 const route = useRoute();
+const authStore = useAuthStore();
 
 const nameFilter = ref("");
 const grantAccessDialogOpen = ref(false);
 const editAccessDialogOpen = ref(false);
 const deleteAlertOpen = ref(false);
-const accessToEdit = ref<CalendarService.CalendarAccess | null>(null);
-const accessToDelete = ref<CalendarService.CalendarAccess | null>(null);
+const accessToEdit = ref<Contributor | null>(null);
+const accessToDelete = ref<Contributor | null>(null);
 
 const emit = defineEmits<{
   refreshData: [];
 }>();
 
-const accessList = computed<CalendarService.CalendarAccess[]>(() => {
-  const list = props.calendar.accessList || [];
-  const creator = props.calendar.createdBy.user;
-
-  const creatorInList = list.some(
-    (access) => access.member.user.id === creator.id,
-  );
-
-  if (!creatorInList) {
-    return [
-      ...list,
-      {
-        id: creator.id,
-        accessLevel: "write",
-        createdAt: props.calendar.createdAt,
-        member: {
-          user: creator,
-        },
-      } as CalendarService.CalendarAccess,
-    ];
-  }
-
-  return list;
+const accessList = computed<Contributor[]>(() => {
+  return props.calendar.contributors || [];
 });
 
-const canManageAccess = computed(
-  () => authStore.user?.id === props.calendar.createdBy.user.id,
-);
+const currentUserAccess = computed(() => {
+  return accessList.value.find(
+    (contributor) => contributor.membership?.user?.id === authStore.user?.id,
+  );
+});
+
+const canManageAccess = computed(() => {
+  return (
+    currentUserAccess.value?.role === ContributorRole.CREATOR ||
+    currentUserAccess.value?.role === ContributorRole.MANAGER
+  );
+});
 
 const filteredAccessList = computed(() => {
   if (!nameFilter.value.trim()) return accessList.value;
 
-  const searchTerm = nameFilter.value.toLowerCase();
-  return accessList.value.filter((access) => {
-    const fullName =
-      `${access.member.user.firstName} ${access.member.user.lastName}`.toLowerCase();
-    const email = access.member.user.email.toLowerCase();
-    return fullName.includes(searchTerm) || email.includes(searchTerm);
+  const term = nameFilter.value.toLowerCase();
+  return accessList.value.filter((contributor) => {
+    if (!contributor.membership?.user) return false;
+
+    const user = contributor.membership.user;
+    const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+    const email = user.email.toLowerCase();
+
+    return fullName.includes(term) || email.includes(term);
   });
 });
 
-const getAccessLevelBadgeVariant = (level: string) => {
-  switch (level) {
-    case "write":
-      return "default";
-    case "read":
+const getAccessLevelBadgeVariant = (role: ContributorRole) => {
+  switch (role) {
+    case ContributorRole.CREATOR:
+      return "outline";
+    case ContributorRole.MANAGER:
       return "secondary";
+    case ContributorRole.CONTRIBUTOR:
     default:
-      return "outline" as const;
+      return "default";
   }
 };
 
-const getAccessLevelLabel = (level: string) => {
-  switch (level) {
-    case "write":
-      return "Write";
-    case "read":
-      return "Read";
+const getAccessLevelLabel = (role: ContributorRole) => {
+  switch (role) {
+    case ContributorRole.CREATOR:
+      return "Creator";
+    case ContributorRole.MANAGER:
+      return "Manager";
+    case ContributorRole.CONTRIBUTOR:
     default:
-      return level.charAt(0).toUpperCase() + level.slice(1);
+      return "Contributor";
   }
-};
-
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 };
 
 const getUserInitials = (firstName: string, lastName: string) => {
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  return `${firstName[0] || ""}${lastName[0] || ""}`.toUpperCase();
 };
 
 const openGrantAccessModal = () => {
   grantAccessDialogOpen.value = true;
 };
 
-const handleEdit = (access: CalendarService.CalendarAccess) => {
+const handleEdit = (access: Contributor) => {
   accessToEdit.value = access;
   editAccessDialogOpen.value = true;
 };
 
-const handleDelete = (access: CalendarService.CalendarAccess) => {
+const handleDelete = (access: Contributor) => {
   accessToDelete.value = access;
   deleteAlertOpen.value = true;
 };
 
 const confirmDelete = async () => {
-  if (!accessToDelete.value) return;
+  if (!accessToDelete.value?.membership?.id) {
+    toast.error("Invalid access record");
+    return;
+  }
 
   try {
-    await CalendarService.revokeCalendarAccess(
+    await CalendarService.removeContributor(
       route.params.orgId as string,
       props.calendar.id,
-      accessToDelete.value.member.user.id,
+      accessToDelete.value.membership.id,
     );
+
     toast.success("Access revoked successfully");
     emit("refreshData");
   } catch (error: any) {
-    toast.error(
-      error?.response?.data?.message ||
-        "Failed to revoke access. Please try again.",
-    );
+    console.error("Failed to revoke access:", error);
+    toast.error(error?.message || "Failed to revoke access.");
   } finally {
     deleteAlertOpen.value = false;
     accessToDelete.value = null;
@@ -193,6 +183,10 @@ const closeEditAccessModal = () => {
 const closeDeleteAlert = () => {
   deleteAlertOpen.value = false;
   accessToDelete.value = null;
+};
+
+const isCurrentUser = (contributor: Contributor) => {
+  return contributor.membership?.user?.id === authStore.user?.id;
 };
 </script>
 
@@ -232,28 +226,31 @@ const closeDeleteAlert = () => {
           <TableHead>Name</TableHead>
           <TableHead>Email</TableHead>
           <TableHead>Access Level</TableHead>
-          <TableHead>Granted</TableHead>
           <TableHead v-if="canManageAccess" class="w-12">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow
           v-for="access in filteredAccessList"
-          :key="access.member.user.id"
+          :key="access.id"
           class="h-16"
         >
           <TableCell>
             <Avatar class="h-8 rounded-md w-8">
               <AvatarImage
+                v-if="access.membership?.user?.profilePicture?.url"
                 class="rounded-none"
-                :src="access.member.user.pfp?.url || ''"
-                :alt="`${access.member.user.firstName} ${access.member.user.lastName}`"
+                :src="access.membership.user.profilePicture.url"
+                :alt="`${access.membership.user.firstName} ${access.membership.user.lastName}`"
               />
-              <AvatarFallback class="text-xs rounded-none">
+              <AvatarFallback
+                v-if="access.membership?.user"
+                class="text-xs rounded-none"
+              >
                 {{
                   getUserInitials(
-                    access.member.user.firstName,
-                    access.member.user.lastName,
+                    access.membership.user.firstName,
+                    access.membership.user.lastName,
                   )
                 }}
               </AvatarFallback>
@@ -261,33 +258,32 @@ const closeDeleteAlert = () => {
           </TableCell>
 
           <TableCell class="font-medium">
-            {{ access.member.user.firstName }}
-            {{ access.member.user.lastName }}
-            <Badge
-              v-if="access.member.user.id === authStore.user?.id"
-              variant="outline"
-              class="ml-2"
-            >
+            <span v-if="access.membership?.user">
+              {{ access.membership.user.firstName }}
+              {{ access.membership.user.lastName }}
+            </span>
+            <Badge v-if="isCurrentUser(access)" variant="outline" class="ml-2">
               You
             </Badge>
           </TableCell>
 
           <TableCell class="text-muted-foreground">
-            {{ access.member.user.email }}
+            {{ access.membership?.user?.email || "N/A" }}
           </TableCell>
 
           <TableCell>
-            <Badge :variant="getAccessLevelBadgeVariant(access.accessLevel)">
-              {{ getAccessLevelLabel(access.accessLevel) }}
+            <Badge :variant="getAccessLevelBadgeVariant(access.role)">
+              {{ getAccessLevelLabel(access.role) }}
             </Badge>
           </TableCell>
 
-          <TableCell class="text-muted-foreground">
-            {{ formatDate(access.createdAt) }}
-          </TableCell>
-
           <TableCell v-if="canManageAccess">
-            <DropdownMenu v-if="access.member.user.id !== authStore.user?.id">
+            <DropdownMenu
+              v-if="
+                !isCurrentUser(access) &&
+                access.role !== ContributorRole.CREATOR
+              "
+            >
               <DropdownMenuTrigger as-child>
                 <Button variant="ghost" size="icon" class="h-8 w-8">
                   <MoreHorizontal class="h-4 w-4" />
@@ -352,16 +348,16 @@ const closeDeleteAlert = () => {
           <AlertDialogTitle>Revoke Calendar Access</AlertDialogTitle>
           <AlertDialogDescription>
             Are you sure you want to revoke calendar access for
-            <strong v-if="accessToDelete">
-              {{ accessToDelete.member.user.firstName }}
-              {{ accessToDelete.member.user.lastName }} </strong
+            <strong v-if="accessToDelete?.membership?.user">
+              {{ accessToDelete.membership.user.firstName }}
+              {{ accessToDelete.membership.user.lastName }} </strong
             >? This action cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel @click="closeDeleteAlert"
-            >Cancel</AlertDialogCancel
-          >
+          <AlertDialogCancel @click="closeDeleteAlert">
+            Cancel
+          </AlertDialogCancel>
           <AlertDialogAction
             class="bg-destructive hover:bg-destructive/90"
             @click="confirmDelete"

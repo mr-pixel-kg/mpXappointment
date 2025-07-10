@@ -6,7 +6,7 @@ import { toast } from "vue-sonner";
 import { Loader2 } from "lucide-vue-next";
 import { watch } from "vue";
 
-import { MemberService } from "@/services";
+import MemberService from "@/services/membership.service.ts";
 import {
   Dialog,
   DialogContent,

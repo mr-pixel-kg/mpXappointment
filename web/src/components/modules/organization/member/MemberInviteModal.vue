@@ -5,14 +5,16 @@ import * as z from "zod";
 import { toast } from "vue-sonner";
 import { Loader2 } from "lucide-vue-next";
 
-import { MemberService } from "@/services";
+import MembershipService, {
+  MembershipRole,
+} from "@/services/membership.service.ts";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogClose,
 } from "@/components/ui/dialog";
 import {
   FormControl,
@@ -32,15 +34,13 @@ const emit = defineEmits<{
 
 const formSchema = toTypedSchema(
   z.object({
-    email: z.string().email("Invalid email address").or(z.literal("")),
+    email: z.string().email("Invalid email address"),
   }),
 );
 
 const { handleSubmit, isSubmitting, resetForm } = useForm({
   validationSchema: formSchema,
-  initialValues: {
-    email: "",
-  },
+  initialValues: { email: "" },
 });
 
 function updateOpen(value: boolean) {
@@ -50,14 +50,16 @@ function updateOpen(value: boolean) {
 
 const onSubmit = handleSubmit(async (values) => {
   try {
-    await MemberService.inviteMember(props.organizationId, values.email.trim());
+    await MembershipService.invite(props.organizationId, {
+      email: values.email.trim(),
+      role: MembershipRole.MEMBER,
+    });
     toast.success(`Invitation sent to ${values.email}.`);
     emit("invited");
     emit("update:open", false);
   } catch (error: any) {
     toast.error(
-      error?.response?.data?.message ||
-        "Failed to send invitation. Please try again.",
+      error?.message || "Failed to send invitation. Please try again.",
     );
   }
 });
@@ -89,7 +91,7 @@ const onSubmit = handleSubmit(async (values) => {
         </FormField>
         <div class="flex justify-end gap-2 pt-2">
           <DialogClose as-child>
-            <Button type="button" variant="outline">Cancel</Button>
+            <Button type="button" variant="outline"> Cancel </Button>
           </DialogClose>
           <Button type="submit" :disabled="isSubmitting">
             <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />

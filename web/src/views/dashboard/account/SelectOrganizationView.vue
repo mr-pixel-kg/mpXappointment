@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 
-import { OrganizationService } from "@/services";
+import OrganizationService, {
+  Organization,
+} from "@/services/organization.service.ts";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 
-const organizations = ref<OrganizationService.Organization[]>([]);
+const organizations = ref<Organization[]>([]);
 const selectedOrgId = ref<string | null>(null);
 const loading = ref(true);
 const searchQuery = ref("");
@@ -23,7 +25,8 @@ const filteredOrganizations = computed(() => {
 async function loadOrganizations() {
   loading.value = true;
   try {
-    organizations.value = await OrganizationService.getUserOrganizations();
+    const paginatedOrganizations = await OrganizationService.list();
+    organizations.value = paginatedOrganizations.data;
   } finally {
     loading.value = false;
   }
@@ -90,7 +93,10 @@ onMounted(loadOrganizations);
 
           <div class="z-10 flex flex-col items-center justify-center">
             <Avatar class="size-26 border-1 rounded-lg">
-              <AvatarImage :src="org?.pfp?.url || ''" class="rounded-none" />
+              <AvatarImage
+                :src="org?.profilePicture?.url || ''"
+                class="rounded-none"
+              />
               <AvatarFallback class="text-3xl rounded-none">
                 {{ getInitials(org.name) }}
               </AvatarFallback>

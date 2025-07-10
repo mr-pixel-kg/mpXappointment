@@ -1,16 +1,12 @@
 import { RouteRecordRaw } from "vue-router";
 
-import HomeView from "@/views/dashboard/organizations/HomeView.vue";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
-import MembersView from "@/views/dashboard/organizations/MembersView.vue";
-import ProfileView from "@/views/dashboard/account/ProfileView.vue";
 import SelectOrganizationView from "@/views/dashboard/account/SelectOrganizationView.vue";
-import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
-import BillingSettingsView from "@/views/dashboard/organizations/settings/BillingSettingsView.vue";
-import SecuritySettingsView from "@/views/dashboard/organizations/settings/SecuritySettingsView.vue";
-import TwoFactorAuthentificationView from "@/views/dashboard/account/TwoFactorAuthentificationView.vue";
+import ProfileView from "@/views/dashboard/account/ProfileView.vue";
+import MembersView from "@/views/dashboard/organizations/MembersView.vue";
 import ListCalendarsView from "@/views/dashboard/organizations/calendars/ListCalendarsView.vue";
-import CalendarDetails from "@/views/dashboard/organizations/calendars/CalendarSettings.vue";
+import CalendarSettings from "@/views/dashboard/organizations/calendars/CalendarSettings.vue";
+import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -22,21 +18,19 @@ const dashboardRoutes: RouteRecordRaw = {
     {
       path: "account",
       name: "Account",
-      redirect: { name: "Profile" },
+      redirect: { name: "Organizations" },
+      meta: { breadcrumb: "Account" },
       children: [
         {
           path: "organizations",
           name: "Organizations",
+          meta: { breadcrumb: "Organizations" },
           component: SelectOrganizationView,
-        },
-        {
-          path: "2fa",
-          name: "2FA",
-          component: TwoFactorAuthentificationView,
         },
         {
           path: "profile",
           name: "Profile",
+          meta: { breadcrumb: "Profile" },
           component: ProfileView,
         },
       ],
@@ -44,10 +38,25 @@ const dashboardRoutes: RouteRecordRaw = {
     {
       path: "organization/:orgId",
       name: "Organization",
-      redirect: { name: "Home" },
+      redirect: { name: "Members" },
+      meta: { breadcrumb: "Organization" },
       children: [
         {
+          path: "members",
+          name: "Members",
+          meta: { breadcrumb: "Members" },
+          component: MembersView,
+        },
+        {
+          path: "settings",
+          name: "OrganizationSettings",
+          meta: { breadcrumb: "Settings" },
+          component: GeneralSettingsView,
+        },
+        {
           path: "calendars",
+          redirect: { name: "Calendars" },
+          meta: { breadcrumb: "Calendars" },
           children: [
             {
               path: "",
@@ -55,43 +64,12 @@ const dashboardRoutes: RouteRecordRaw = {
               component: ListCalendarsView,
             },
             {
-              path: ":calendarId/:tab?",
-              name: "Details",
-              component: CalendarDetails,
+              path: ":calendarId",
+              name: "CalendarDetails",
+              meta: { breadcrumb: "Details" },
+              component: CalendarSettings,
             },
           ],
-        },
-        {
-          path: "settings",
-          name: "Settings",
-          redirect: { name: "General" },
-          children: [
-            {
-              path: "general",
-              name: "General",
-              component: GeneralSettingsView,
-            },
-            {
-              path: "billing",
-              name: "Billing",
-              component: BillingSettingsView,
-            },
-            {
-              path: "security",
-              name: "Security",
-              component: SecuritySettingsView,
-            },
-          ],
-        },
-        {
-          path: "home",
-          name: "Home",
-          component: HomeView,
-        },
-        {
-          path: "members",
-          name: "Members",
-          component: MembersView,
         },
       ],
     },

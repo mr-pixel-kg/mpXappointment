@@ -3,10 +3,13 @@ import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
-import { Loader2 } from "lucide-vue-next";
 import { ref, computed } from "vue";
+import { Loader2 } from "lucide-vue-next";
 
-import { OrganizationService } from "@/services";
+import router from "@/routers";
+import OrganizationService, {
+  CreateOrganizationPayload,
+} from "@/services/organization.service.ts";
 import {
   Dialog,
   DialogContent,
@@ -25,8 +28,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import router from "@/routers";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{
   (e: "update:open", value: boolean): void;
@@ -41,7 +44,6 @@ function handleFileChange(event: Event) {
   if (!files || files.length === 0) return;
 
   selectedFile.value = files[0];
-
   profilePic.value = URL.createObjectURL(selectedFile.value);
 }
 
@@ -61,6 +63,7 @@ const { handleSubmit, isSubmitting, resetForm, values } = useForm({
     color: "#c7d400",
   },
 });
+
 const initials = computed(() => {
   if (!values.name) return "OR";
   return values.name.substring(0, 2).toUpperCase();
@@ -76,45 +79,46 @@ function updateOpen(value: boolean) {
     },
   });
 }
-const onSubmit = handleSubmit(async (values) => {
+
+const onSubmit = handleSubmit(async (formValues) => {
   try {
-    if (values.name) {
-      const createdOrg = await OrganizationService.createOrganization({
-        name: values.name.trim(),
-        description: values.description?.trim() || undefined,
-        color: values.color,
-      });
-      if (selectedFile.value) {
-        await OrganizationService.updateOrganizationProfilePicture(
-          createdOrg.id,
-          selectedFile.value,
-        );
-      }
-      toast.success(`"${values.name}" was created successfully.`);
+    const payload: CreateOrganizationPayload = {
+      name: formValues.name.trim(),
+      description: formValues.description?.trim() || undefined,
+      color: formValues.color,
+    };
 
-      await router.push({
-        name: "Organization",
-        params: { orgId: createdOrg.id },
-      });
+    const createdOrg = await OrganizationService.create(payload);
 
-      emit("created");
-      emit("update:open", false);
-      resetForm({
-        values: {
-          name: undefined,
-          description: undefined,
-          color: "#c7d400",
-        },
-      });
-
-      profilePic.value = null;
-      selectedFile.value = null;
+    if (selectedFile.value) {
+      await OrganizationService.updateProfilePicture(
+        createdOrg.id,
+        selectedFile.value,
+      );
     }
+
+    toast.success(`"${formValues.name}" was created successfully.`);
+
+    await router.push({
+      name: "Organization",
+      params: { orgId: createdOrg.id },
+    });
+
+    emit("created");
+    emit("update:open", false);
+
+    resetForm({
+      values: {
+        name: undefined,
+        description: undefined,
+        color: "#c7d400",
+      },
+    });
+
+    profilePic.value = null;
+    selectedFile.value = null;
   } catch (error: any) {
-    toast.error(
-      error?.response?.data?.message ||
-        "Something went wrong. Please try again.",
-    );
+    toast.error(error?.message || "Something went wrong. Please try again.");
   }
 });
 </script>
@@ -141,9 +145,9 @@ const onSubmit = handleSubmit(async (values) => {
                     :src="profilePic || ''"
                     alt="Avatar Preview"
                   />
-                  <AvatarFallback class="rounded-none">{{
-                    initials
-                  }}</AvatarFallback>
+                  <AvatarFallback class="rounded-none">
+                    {{ initials }}
+                  </AvatarFallback>
                 </Avatar>
 
                 <input
@@ -200,7 +204,7 @@ const onSubmit = handleSubmit(async (values) => {
         </FormField>
         <div class="flex justify-end gap-2 pt-2">
           <DialogClose as-child>
-            <Button type="button" variant="outline">Cancel</Button>
+            <Button type="button" variant="outline"> Cancel </Button>
           </DialogClose>
           <Button type="submit" :disabled="isSubmitting">
             <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />

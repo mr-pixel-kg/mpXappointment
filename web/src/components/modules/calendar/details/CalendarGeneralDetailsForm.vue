@@ -18,7 +18,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -27,15 +26,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { CalendarService } from "@/services";
-import router from "@/routers";
-import {
-  TagsInput,
-  TagsInputInput,
-  TagsInputItem,
-  TagsInputItemDelete,
-  TagsInputItemText,
-} from "@/components/ui/tags-input";
+import CalendarService from "@/services/calendar.service.ts";
+import CalendarTagInput from "@/components/common/CalendarTagInput.vue";
 
 const route = useRoute();
 
@@ -82,12 +74,12 @@ const initials = computed(() => {
 
 async function fetchCalendar(id: string) {
   try {
-    const calendar = await CalendarService.fetchCalendarById(
+    const calendar = await CalendarService.getById(
       route.params.orgId as string,
       id,
     );
 
-    profilePic.value = calendar.pfp?.url ?? null;
+    profilePic.value = calendar.icon?.url ?? null;
 
     setValues({
       name: calendar.name ?? "",
@@ -117,14 +109,14 @@ const onSubmit = handleSubmit(async (formValues) => {
       tags: formValues.tags,
     };
 
-    await CalendarService.updateCalendar(
+    await CalendarService.update(
       route.params.orgId as string,
       calendarId.value,
       payload,
     );
 
     if (selectedFile.value) {
-      await CalendarService.updateCalendarProfilePicture(
+      await CalendarService.uploadCalendarIcon(
         route.params.orgId as string,
         calendarId.value,
         selectedFile.value,
@@ -132,7 +124,7 @@ const onSubmit = handleSubmit(async (formValues) => {
     }
 
     toast.success("Calendar updated successfully!");
-    router.go(0);
+    await fetchCalendar(calendarId.value);
   } catch (error) {
     toast.error("Failed to update calendar.");
     console.error(error);
@@ -170,7 +162,6 @@ watch(
           @submit.prevent="onSubmit"
         >
           <CardContent class="grid gap-6">
-            <!-- Profile Picture Upload -->
             <div class="flex flex-col items-center gap-4">
               <Avatar class="h-40 w-40 border rounded-lg">
                 <AvatarImage
@@ -197,7 +188,6 @@ watch(
               </div>
             </div>
 
-            <!-- Calendar Name -->
             <FormField v-slot="{ componentField }" name="name">
               <FormItem>
                 <FormLabel>Calendar Name *</FormLabel>
@@ -212,7 +202,6 @@ watch(
               </FormItem>
             </FormField>
 
-            <!-- Description -->
             <FormField v-slot="{ componentField }" name="description">
               <FormItem>
                 <FormLabel>Description</FormLabel>
@@ -232,7 +221,6 @@ watch(
               </FormItem>
             </FormField>
 
-            <!-- Public Calendar Toggle -->
             <FormField v-slot="{ value, handleChange }" name="isPublic">
               <FormItem>
                 <div
@@ -256,30 +244,22 @@ watch(
                 <FormMessage />
               </FormItem>
             </FormField>
-
-            <FormField v-slot="{ componentField }" name="tags">
+            <FormField v-slot="{ componentField, errorMessage }" name="tags">
               <FormItem>
                 <FormLabel>Tags</FormLabel>
                 <FormControl>
-                  <TagsInput
+                  <CalendarTagInput
                     :model-value="componentField.modelValue"
+                    placeholder="Add tags..."
+                    :max-tags="10"
+                    class="w-full"
                     @update:model-value="componentField['onUpdate:modelValue']"
-                  >
-                    <TagsInputItem
-                      v-for="item in componentField.modelValue"
-                      :key="item"
-                      :value="item"
-                    >
-                      <TagsInputItemText />
-                      <TagsInputItemDelete />
-                    </TagsInputItem>
-                    <TagsInputInput placeholder="Add a tag..." />
-                  </TagsInput>
+                  />
                 </FormControl>
-                <FormDescription>
-                  You can add up to 10 tags to categorize your calendar.
-                </FormDescription>
-                <FormMessage />
+                <FormMessage>{{ errorMessage }}</FormMessage>
+                <div class="text-xs text-muted-foreground">
+                  {{ componentField.modelValue?.length ?? 0 }}/10 tags
+                </div>
               </FormItem>
             </FormField>
           </CardContent>

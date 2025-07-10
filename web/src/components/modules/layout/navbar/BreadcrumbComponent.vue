@@ -23,7 +23,6 @@
     </BreadcrumbList>
   </Breadcrumb>
 </template>
-
 <script setup>
 import { computed } from "vue";
 import { useRoute } from "vue-router";
@@ -43,7 +42,7 @@ const breadcrumbs = computed(() => {
   const params = route.params;
 
   return route.matched
-    .filter((record) => record.name)
+    .filter((record) => record.meta && record.meta.breadcrumb)
     .map((record) => {
       let path = record.path;
 
@@ -53,8 +52,7 @@ const breadcrumbs = computed(() => {
 
       return {
         path,
-        breadcrumb: record.name,
-        name: record.name,
+        breadcrumb: record.meta.breadcrumb,
       };
     });
 });

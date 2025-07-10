@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { watch } from "vue";
+import { watch, computed } from "vue";
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
 import { Loader2 } from "lucide-vue-next";
 
-import { CalendarService } from "@/services";
+import CalendarService from "@/services/calendar.service";
+import {
+  Contributor,
+  ContributorRole,
+} from "@/services/contributor.service.ts";
 import {
   Dialog,
   DialogContent,
@@ -29,13 +33,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CalendarAccessLevel } from "@/services/calendar.service.ts";
 
 interface Props {
   open: boolean;
   organizationId: string;
   calendarId: string;
-  accessRecord: CalendarService.CalendarAccess | null;
+  accessRecord: Contributor | null;
 }
 
 interface Emits {
@@ -48,15 +51,21 @@ const emit = defineEmits<Emits>();
 
 const formSchema = toTypedSchema(
   z.object({
-    accessLevel: z.enum(["read", "write"]),
+    role: z.nativeEnum(ContributorRole),
   }),
 );
 
 const form = useForm({
   validationSchema: formSchema,
   initialValues: {
-    accessLevel: "read" as CalendarService.CalendarAccessLevel,
+    role: ContributorRole.CONTRIBUTOR,
   },
+});
+
+const userDisplayName = computed(() => {
+  if (!props.accessRecord?.membership?.user) return "";
+  const user = props.accessRecord.membership.user;
+  return `${user.firstName} ${user.lastName}`;
 });
 
 const handleOpenChange = (value: boolean) => {
@@ -64,32 +73,47 @@ const handleOpenChange = (value: boolean) => {
 };
 
 const onSubmit = form.handleSubmit(async (values) => {
-  if (!props.accessRecord) return;
+  if (!props.accessRecord?.membership?.id) {
+    toast.error("Invalid access record");
+    return;
+  }
 
   try {
-    await CalendarService.editCalendarAccess(
+    await CalendarService.updateContributorRole(
       props.organizationId,
       props.calendarId,
-      props.accessRecord.member.user.id,
-      values.accessLevel as CalendarAccessLevel,
+      props.accessRecord.membership.id,
+      values.role,
     );
 
     toast.success("Access level updated successfully");
     emit("success");
     emit("update:open", false);
   } catch (error: any) {
+    console.error("Failed to update access level:", error);
     toast.error(
-      error?.response?.data?.message ||
-        "Failed to update access level. Please try again.",
+      error?.message || "Failed to update access level. Please try again.",
     );
   }
 });
 
+const getRoleLabel = (role: ContributorRole) => {
+  switch (role) {
+    case ContributorRole.CREATOR:
+      return "Creator";
+    case ContributorRole.MANAGER:
+      return "Manager";
+    case ContributorRole.CONTRIBUTOR:
+    default:
+      return "Contributor";
+  }
+};
+
 watch(
   () => props.accessRecord,
   (accessRecord) => {
-    if (accessRecord) {
-      form.setValues({ accessLevel: accessRecord.accessLevel });
+    if (accessRecord?.role) {
+      form.setValues({ role: accessRecord.role });
     }
   },
   { immediate: true },
@@ -98,9 +122,9 @@ watch(
 watch(
   () => props.open,
   (open) => {
-    if (open && props.accessRecord) {
+    if (open && props.accessRecord?.role) {
       form.resetForm({
-        values: { accessLevel: props.accessRecord.accessLevel },
+        values: { role: props.accessRecord.role },
       });
     }
   },
@@ -114,14 +138,13 @@ watch(
       <DialogHeader>
         <DialogTitle>Edit Calendar Access</DialogTitle>
         <DialogDescription v-if="accessRecord">
-          Update access level for {{ accessRecord.member.user.firstName }}
-          {{ accessRecord.member.user.lastName }}
+          Update access level for {{ userDisplayName }}
         </DialogDescription>
       </DialogHeader>
 
       <form v-if="accessRecord" @submit.prevent="onSubmit">
         <div class="space-y-4">
-          <FormField v-slot="{ componentField }" name="accessLevel">
+          <FormField v-slot="{ componentField }" name="role">
             <FormItem>
               <FormLabel>Access Level</FormLabel>
               <FormControl>
@@ -130,20 +153,16 @@ watch(
                     <SelectValue placeholder="Select access level" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="read">
+                    <SelectItem
+                      v-for="role in Object.values(ContributorRole)"
+                      :key="role"
+                      :value="role"
+                      :disabled="role === ContributorRole.CREATOR"
+                    >
                       <div class="flex flex-col">
-                        <span class="font-medium">Read </span>
-                        <span class="text-sm text-muted-foreground"
-                          >View calendar and events</span
-                        >
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="write">
-                      <div class="flex flex-col">
-                        <span class="font-medium">Write </span>
-                        <span class="text-sm text-muted-foreground"
-                          >Create and edit events</span
-                        >
+                        <span class="font-medium">{{
+                          getRoleLabel(role)
+                        }}</span>
                       </div>
                     </SelectItem>
                   </SelectContent>
