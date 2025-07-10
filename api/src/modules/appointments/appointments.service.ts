@@ -29,6 +29,9 @@ export class AppointmentsService {
   async create(calendarId: string, dto: CreateAppointmentDto) {
     const calendar = await this.calendarRepo.findOne({
       where: { id: calendarId },
+      relations: [
+          "icon", "icon.calendar", "icon.calendar.organization",
+      ]
     });
 
     if (!calendar) {

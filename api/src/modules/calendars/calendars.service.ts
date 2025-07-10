@@ -112,6 +112,13 @@ export class CalendarsService {
             organization: true,
           },
         },
+        contributors: {
+          membership: {
+            user:{
+              profilePicture: true
+            }
+          }
+        },
       },
     });
 
@@ -144,7 +151,7 @@ export class CalendarsService {
   }
   async addContributor(
     calendarId: string,
-    membership: Membership,
+    membershipId: string,
     role: ContributorRole = ContributorRole.CONTRIBUTOR,
   ): Promise<Contributor> {
     const calendar = await this.calendarRepository.findOne({
@@ -153,32 +160,11 @@ export class CalendarsService {
     });
     if (!calendar) throw new NotFoundException('Calendar not found');
 
-    const inviter = await this.contributorRepository.findOne({
-      where: {
-        calendar: { id: calendarId },
-        membership: { id: membership.id },
-      },
-    });
-    if (!inviter)
-      throw new ForbiddenException(
-        'You are not a contributor of this calendar',
-      );
-
-    // Role rules
-    if (
-      inviter.role === ContributorRole.MANAGER &&
-      role !== ContributorRole.CONTRIBUTOR
-    ) {
-      throw new ForbiddenException('Managers can only invite contributors');
-    }
-    if (inviter.role === ContributorRole.CONTRIBUTOR) {
-      throw new ForbiddenException('Contributors cannot invite others');
-    }
 
     const existing = await this.contributorRepository.findOne({
       where: {
         calendar: { id: calendarId },
-        membership: { id: membership.id },
+        membership: { id: membershipId },
       },
     });
 
@@ -188,7 +174,7 @@ export class CalendarsService {
 
     const contributor = this.contributorRepository.create({
       calendar,
-      membership,
+      membership: { id: membershipId },
       role,
     });
 
