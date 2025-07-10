@@ -1,13 +1,13 @@
 import 'reflect-metadata';
 
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { pastel } from 'gradient-string';
 import chalk from 'chalk';
 import figlet from 'figlet';
-import { ValidationPipe } from '@nestjs/common';
+import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 async function server() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -22,6 +22,7 @@ async function server() {
   const configService = app.get(ConfigService);
   const corsOrigin: string = configService.getOrThrow('app.web_url');
   const apiUrl: string = configService.getOrThrow('app.base_url');
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   const config = new DocumentBuilder()
     .setTitle('mpXappointment API')

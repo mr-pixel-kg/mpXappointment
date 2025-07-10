@@ -1,0 +1,54 @@
+name: Testing
+
+on:
+  pull_request:
+    branches:
+      - '**'
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy testing.env to stack.env
+        run: cp ./docker/testing.env ./stack.env
+
+      - name: Set up Docker Compose
+        run: docker compose version
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+
+      - name: Install Yarn
+        run: npm install -g yarn
+
+      - name: Install dependencies
+        run: yarn install
+
+
+      - name: Start services with Docker Compose
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.yml up postgres minio -d
+
+      - name: Run E2E tests
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+          yarn test:e2e
+
+      - name: Tear down Docker Compose
+        if: always()
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.yml down

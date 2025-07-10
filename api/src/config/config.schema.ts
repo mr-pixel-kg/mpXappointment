@@ -17,4 +17,12 @@ export const configValidate = Joi.object({
   DATABASE_NAME: Joi.string().required(),
   DATABASE_LOGGING: Joi.boolean().required().default(false),
   DATABASE_SYNC: Joi.boolean().required().default(false),
+
+  // Minio Configuration
+  MINIO_ENDPOINT: Joi.string().required(),
+  MINIO_PORT: Joi.number().default(9000),
+  MINIO_ACCESS_KEY: Joi.string().required(),
+  MINIO_SECRET_KEY: Joi.string().required(),
+  MINIO_BUCKET_NAME: Joi.string().required(),
+  MINIO_USE_SSL: Joi.boolean().default(false),
 });
