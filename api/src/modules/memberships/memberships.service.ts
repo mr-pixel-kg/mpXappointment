@@ -23,6 +23,13 @@ export class MembershipsService {
     private readonly membershipRepo: Repository<Membership>,
   ) {}
 
+  async findOne(id: string): Promise<Membership> {
+    return this.membershipRepo.findOneOrFail({
+      where: { id },
+      relations: ['user', 'organization', 'invitedBy'],
+    });
+  }
+
   async inviteUserToOrganization(
     user: User,
     organization: Organization,

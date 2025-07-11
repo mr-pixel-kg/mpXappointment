@@ -7,14 +7,25 @@ import {
     ManyToOne,
     JoinColumn,
     Index,
+    Check,
 } from 'typeorm';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
+import { User } from '@/modules/users/entities/user.entity';
 
 export enum NotificationType {
     GENERAL = 'general',
     INVITE = 'invite',
     ALERT = 'alert',
     SYSTEM = 'system',
+    ORGANIZATION = 'organization',
+    USER = 'user',
+}
+
+export enum NotificationPriority {
+    LOW = 'low',
+    NORMAL = 'normal',
+    HIGH = 'high',
+    URGENT = 'urgent',
 }
 
 @Entity('notifications')
@@ -35,19 +46,36 @@ export class Notification {
     })
     type: NotificationType;
 
+    @Column({
+        type: 'enum',
+        enum: NotificationPriority,
+        default: NotificationPriority.NORMAL,
+    })
+    priority: NotificationPriority;
+
     @Column('jsonb', { nullable: true })
     payload?: Record<string, any>;
 
-    @Column({ default: false })
-    read: boolean;
+    @Column({ nullable: true })
+    readAt?: Date;
 
-    @ManyToOne(() => Membership, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'membershipId' })
+    @Column('text', { nullable: true })
+    actionUrl?: string;
+
+    @Column({ nullable: true })
+    expiresAt?: Date;
+
+
+    @ManyToOne(() => Membership, { onDelete: 'CASCADE', nullable: true })
+    @JoinColumn()
     @Index()
-    membership: Membership;
+    membership?: Membership;
 
-    @Column('uuid')
-    membershipId: string;
+    @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
+    @JoinColumn()
+    @Index()
+    user?: User;
+
 
     @CreateDateColumn()
     createdAt: Date;

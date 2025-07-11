@@ -22,5 +22,6 @@ import { CalendarsModule } from '@/modules/calendars/calendars.module';
     { provide: APP_GUARD, useClass: MembershipGuard },
   ],
   controllers: [MembershipsController],
+  exports: [MembershipsService],
 })
 export class MembershipsModule {}

@@ -1,10 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Notification } from './entities/notification.entity';
 import { Repository } from 'typeorm';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import {paginate, Paginated, PaginateQuery} from "nestjs-paginate";
-import {Membership} from "@/modules/memberships/entities/membership.entity";
+import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+
+import { Notification, NotificationPriority, NotificationType } from './entities/notification.entity';
+import { Membership } from '@/modules/memberships/entities/membership.entity';
+import { User } from '@/modules/users/entities/user.entity';
+
+import { CreateNotificationDto } from './dto/create-notification.dto';
 
 @Injectable()
 export class NotificationsService {
@@ -13,67 +16,87 @@ export class NotificationsService {
         private readonly notificationRepo: Repository<Notification>,
     ) {}
 
-    async findAll(
+    async findNotifications(
         query: PaginateQuery,
-        organization: Organization,
-        membership: Membership,
-        readFilter?: boolean,
+        recipient: User | Membership,
+        filters: { unreadOnly?: boolean; type?: NotificationType; priority?: NotificationPriority },
     ): Promise<Paginated<Notification>> {
-        const qb = this.notificationRepo
-            .createQueryBuilder('notification')
-            .innerJoin('notification.membership', 'membership')
-            .where('membership.organizationId = :orgId', { orgId: organization.id })
-            .andWhere('notification.membershipId = :membershipId', { membershipId: membership.id });
-
-        if (readFilter === true) {
-            qb.andWhere('notification.read = :read', { read: false });
+        const qb = this.notificationRepo.createQueryBuilder('notification');
+        if (recipient instanceof User) {
+            qb.where('notification.user.id = :id', { id: recipient.id });
+        } else {
+            qb.where('notification.membership.id = :id', { id: recipient.id });
         }
+
+        if (filters.unreadOnly) qb.andWhere('notification.readAt IS NULL');
+        if (filters.type) qb.andWhere('notification.type = :type', { type: filters.type });
+        if (filters.priority) qb.andWhere('notification.priority = :priority', { priority: filters.priority });
+
+        qb.orderBy('notification.createdAt', 'DESC');
 
         return paginate(query, qb, {
-            sortableColumns: ['createdAt', 'title', 'read'],
-            searchableColumns: ['title', 'message'],
+            sortableColumns: ['createdAt', 'type', 'priority', 'readAt'],
             defaultSortBy: [['createdAt', 'DESC']],
+            searchableColumns: ['type', 'priority'],
         });
     }
 
-
-    async create(data: {
-        title: string;
-        message: string;
-        membershipId: string;
-    }): Promise<Notification> {
-        const notification = this.notificationRepo.create(data);
+    async createNotification(
+        dto: CreateNotificationDto | CreateNotificationDto,
+        recipient: User | Membership,
+    ): Promise<Notification> {
+        const notification = this.notificationRepo.create({
+            ...dto,
+            user: recipient instanceof User ? recipient : undefined,
+            membership: recipient instanceof Membership ? recipient : undefined,
+        });
         return this.notificationRepo.save(notification);
     }
 
-    async update(id: string, updates: Partial<Notification>): Promise<Notification> {
-        const notification = await this.notificationRepo.findOne({ where: { id } });
-        if (!notification) throw new NotFoundException('Notification not found');
-        Object.assign(notification, updates);
-        return this.notificationRepo.save(notification);
-    }
-
-    async markAsRead(id: string, membership: Membership): Promise<Notification> {
+    async markAsRead(id: string, recipient: User | Membership): Promise<Notification> {
         const notification = await this.notificationRepo.findOne({
-            where: {
-                id,
-                membership: { id: membership.id },
-            },
-            relations: {
-                membership: true
-            }
+            where: { id },
+            relations: ['user', 'membership'],
         });
-
         if (!notification) throw new NotFoundException('Notification not found');
+        if (!this.isRecipient(notification, recipient)) throw new ForbiddenException('Not allowed to mark this notification');
 
-        notification.read = true;
-        return this.notificationRepo.save(notification);
+        if (!notification.readAt) {
+            notification.readAt = new Date();
+            await this.notificationRepo.save(notification);
+        }
+        return notification;
     }
 
-    async delete(id: string): Promise<void> {
-        const result = await this.notificationRepo.delete(id);
-        if (result.affected === 0) {
-            throw new NotFoundException('Notification not found');
+    async markAllAsRead(recipient: User | Membership): Promise<{ affected: number }> {
+        const qb = this.notificationRepo.createQueryBuilder()
+            .update(Notification)
+            .set({ readAt: () => 'NOW()' })
+            .where('readAt IS NULL');
+
+        if (recipient instanceof User) {
+            qb.andWhere('userId = :id', { id: recipient.id });
+        } else {
+            qb.andWhere('membershipId = :id', { id: recipient.id });
         }
+
+        const result = await qb.execute();
+        return { affected: result.affected || 0 };
+    }
+
+    async delete(id: string, recipient: User | Membership): Promise<void> {
+        const notification = await this.notificationRepo.findOne({
+            where: { id },
+            relations: ['user', 'membership'],
+        });
+        if (!notification) throw new NotFoundException('Notification not found');
+        if (!this.isRecipient(notification, recipient)) throw new ForbiddenException('Not allowed to delete this notification');
+
+        await this.notificationRepo.remove(notification);
+    }
+
+    private isRecipient(notification: Notification, recipient: User | Membership): boolean {
+        if (recipient instanceof User) return notification.user?.id === recipient.id;
+        return notification.membership?.id === recipient.id;
     }
 }
