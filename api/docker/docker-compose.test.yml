@@ -1,0 +1,52 @@
+services:
+  app:
+    container_name: mpxappointment-app
+    build:
+      context: ../
+      dockerfile: ./docker/Dockerfile.test
+    environment:
+      APP_NODE_ENV: production
+      DATABASE_HOST: postgres
+    env_file:
+      - ../stack.env
+    depends_on:
+      - postgres
+      - minio
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: mpxappointment-postgres
+    environment:
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+      POSTGRES_DB: ${DATABASE_NAME:-mpxappointment}
+      PGDATA: /data/postgres
+    volumes:
+      - postgres_data:/data/postgres
+    restart: unless-stopped
+    healthcheck:
+      test: /usr/bin/pg_isready
+      interval: 5s
+      timeout: 10s
+      retries: 120
+
+
+  minio:
+    image: minio/minio:latest
+    container_name: brandzip-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+    volumes:
+      - minio_data:/data
+    command: server /data --address ":${MINIO_PORT}" --console-address ":${MINIO_CONSOLE_PORT}"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${MINIO_PORT}/minio/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  minio_data:
