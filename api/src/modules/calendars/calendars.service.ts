@@ -114,10 +114,10 @@ export class CalendarsService {
         },
         contributors: {
           membership: {
-            user:{
-              profilePicture: true
-            }
-          }
+            user: {
+              profilePicture: true,
+            },
+          },
         },
       },
     });
@@ -159,7 +159,6 @@ export class CalendarsService {
       relations: ['contributors'],
     });
     if (!calendar) throw new NotFoundException('Calendar not found');
-
 
     const existing = await this.contributorRepository.findOne({
       where: {
