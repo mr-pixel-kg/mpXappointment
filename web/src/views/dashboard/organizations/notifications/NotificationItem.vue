@@ -73,6 +73,30 @@
             </Button>
           </template>
 
+          <template v-else-if="notification.type === 'organization'">
+            <div v-if="notification?.payload?.calendarId">
+              <router-link
+                :to="{
+                  name: 'CalendarDetails',
+                  params: {
+                    calendarId: notification?.payload?.calendarId,
+                    orgId: organizationStore.currentOrgId,
+                  },
+                }"
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label="Open action link"
+                  @click="handleAction"
+                >
+                  <Calendar class="h-3 w-3 mr-1" />
+                  Open
+                </Button>
+              </router-link>
+            </div>
+          </template>
+
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button variant="ghost" size="sm">
@@ -124,6 +148,7 @@ import {
   Trash2,
   MoreHorizontal,
   ExternalLink,
+  Calendar,
 } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 

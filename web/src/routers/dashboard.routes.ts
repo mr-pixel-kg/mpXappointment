@@ -71,7 +71,7 @@ const dashboardRoutes: RouteRecordRaw = {
               component: ListCalendarsView,
             },
             {
-              path: ":calendarId",
+              path: ":calendarId/:tab?",
               name: "CalendarDetails",
               meta: { breadcrumb: "Details" },
               component: CalendarSettings,

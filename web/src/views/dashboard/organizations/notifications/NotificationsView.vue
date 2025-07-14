@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, computed, nextTick } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import { CheckCheck, User, Users, AlertCircle } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 
@@ -12,13 +12,22 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import notificationService from "@/services/notification.service.ts";
-import { useMembershipStore } from "@/stores/membership.store.ts";
 
 const notificationStore = useNotificationStore();
 const activeTab = ref<"user" | "membership">("user");
 const isInitialized = ref(false);
 const error = ref<string | null>(null);
+const LOCAL_STORAGE_KEY = "notification_active_tab";
+onMounted(() => {
+  const savedTab = localStorage.getItem(LOCAL_STORAGE_KEY);
+  if (savedTab === "user" || savedTab === "membership") {
+    activeTab.value = savedTab;
+  }
+});
 
+watch(activeTab, (newTab) => {
+  localStorage.setItem(LOCAL_STORAGE_KEY, newTab);
+});
 const defaultUserFilters = {
   page: 1,
   limit: undefined,
@@ -127,20 +136,6 @@ const handleDelete = async (id: string) => {
   }
 };
 
-const handleTabChange = async (value: "user" | "membership") => {
-  activeTab.value = value;
-
-  await nextTick();
-  if (value === "user" && !notificationStore.userNotifications.length) {
-    await fetchNotifications(userFilters.value, "user");
-  } else if (
-    value === "membership" &&
-    !notificationStore.membershipNotifications.length
-  ) {
-    await fetchNotifications(membershipFilters.value, "membership");
-  }
-};
-
 onMounted(async () => {
   try {
     await notificationStore.hydrate();
@@ -189,7 +184,7 @@ onMounted(async () => {
     <Tabs
       :model-value="activeTab"
       class="w-full"
-      @update:model-value="handleTabChange as 'user' | 'membership' | unknown"
+      @update:model-value="(val) => (activeTab = val as 'user' | 'membership')"
     >
       <TabsList class="grid w-full grid-cols-2">
         <TabsTrigger value="user">
