@@ -1,6 +1,6 @@
 import {BadRequestException, ConflictException, Injectable, Logger, NotFoundException,} from '@nestjs/common';
 import {InjectRepository} from '@nestjs/typeorm';
-import {QueryRunner, Repository} from 'typeorm';
+import {In, QueryRunner, Repository} from 'typeorm';
 import {Membership} from './entities/membership.entity';
 import {User} from '@/modules/users/entities/user.entity';
 import {Organization} from '@/modules/organizations/entities/organization.entity';
@@ -239,6 +239,24 @@ export class MembershipsService {
       relations: ['user', 'organization'],
     });
   }
+
+  async getPrivilegedMembers(
+      organizationId: string,
+  ): Promise<Membership[]> {
+    return this.membershipRepo.find({
+      where: {
+        organizationId,
+        status: MembershipStatus.ACTIVE,
+        role: In([MembershipRole.OWNER, MembershipRole.ADMIN]),
+      },
+      relations: ['user'],
+      order: {
+        role: 'ASC',
+        createdAt: 'ASC',
+      },
+    });
+  }
+
 
   async findActiveMembership(
     userId: string,

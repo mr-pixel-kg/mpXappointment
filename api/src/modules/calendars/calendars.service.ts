@@ -6,22 +6,24 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Calendar } from './entities/calendar.entity';
-import { CreateCalendarDto } from './dto/create-calendar.dto';
-import { UpdateCalendarDto } from './dto/update-calendar.dto';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import {
-  Contributor,
-  ContributorRole,
-} from '@/modules/calendars/entities/contributor.entity';
-import { Membership } from '@/modules/memberships/entities/membership.entity';
+
+import {InjectRepository} from '@nestjs/typeorm';
+import {In, Repository} from 'typeorm';
+import {Calendar} from './entities/calendar.entity';
+import {CreateCalendarDto} from './dto/create-calendar.dto';
+import {UpdateCalendarDto} from './dto/update-calendar.dto';
+import {Organization} from '@/modules/organizations/entities/organization.entity';
+import {paginate, Paginated, PaginateQuery} from 'nestjs-paginate';
+import {Contributor, ContributorRole,} from '@/modules/calendars/entities/contributor.entity';
+import {Membership} from '@/modules/memberships/entities/membership.entity';
 import sharp from 'sharp';
-import { MinioService } from '@/minio/minio.service';
-import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
-import { OrganizationsService } from '@/modules/organizations/organizations.service';
+import {MinioService} from '@/minio/minio.service';
+import {CalendarIcon} from '@/modules/calendars/entities/calendar-icon.entity';
+import {OrganizationsService} from '@/modules/organizations/organizations.service';
+import {CreateNotificationDto} from "@/modules/notifications/dto/create-notification.dto";
+import {NotificationPriority, NotificationType} from "@/modules/notifications/entities/notification.entity";
+import {NotificationsService} from "@/modules/notifications/notifications.service";
+import {MembershipsService} from "@/modules/memberships/memberships.service";
 
 @Injectable()
 export class CalendarsService {
@@ -34,6 +36,8 @@ export class CalendarsService {
     @InjectRepository(Contributor)
     private readonly contributorRepository: Repository<Contributor>,
     private readonly minioService: MinioService,
+    private readonly membershipsService: MembershipsService,
+    private readonly notificationsService: NotificationsService,
     @InjectRepository(CalendarIcon)
     private readonly calendarIconRepository: Repository<CalendarIcon>,
   ) {}
@@ -58,10 +62,32 @@ export class CalendarsService {
 
     await this.contributorRepository.save(contributor);
 
-    return this.calendarRepository.findOneOrFail({
-      where: { id: savedCalendar.id },
+    const newCalendar: Calendar = await this.calendarRepository.findOneOrFail({
+      where: {id: savedCalendar.id},
       relations: ['contributors', 'contributors.membership'],
     });
+
+    const newCalendarNotificationDto = new CreateNotificationDto()
+    newCalendarNotificationDto.type = NotificationType.ORGANIZATION
+    newCalendarNotificationDto.title = `A new Calendar got created named ${newCalendar.name}`;
+    newCalendarNotificationDto.message = `The Member ${membership.user.firstName} ${membership.user.lastName} created a new Calendar called ${newCalendar.name}, this can effect the monthly costs based on count of calendars`;
+    newCalendarNotificationDto.priority = NotificationPriority.HIGH
+    newCalendarNotificationDto.payload = {
+      calendarId: newCalendar.id,
+      organizationId,
+      createdBy: {
+        firstName: membership.user.firstName,
+        lastName: membership.user.lastName,
+        userId: membership.user.id,
+        membershipId: membership.id,
+      },
+    }
+
+    const privilagedMembers = await this.membershipsService.getPrivilegedMembers(calendar.organization.id)
+    for await (const member of privilagedMembers ) {
+      await this.notificationsService.createNotification(newCalendarNotificationDto, member);
+    }
+    return newCalendar;
   }
   async getAllTagsForOrganization(organizationId: string): Promise<string[]> {
     const rawResults = await this.calendarRepository
@@ -153,6 +179,7 @@ export class CalendarsService {
     calendarId: string,
     membershipId: string,
     role: ContributorRole = ContributorRole.CONTRIBUTOR,
+    invitee: Contributor,
   ): Promise<Contributor> {
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId },
@@ -177,7 +204,39 @@ export class CalendarsService {
       role,
     });
 
-    return this.contributorRepository.save(contributor);
+    let newContributor = await this.contributorRepository.save(contributor);
+    newContributor = await this.contributorRepository.findOneOrFail({
+      where: { id: newContributor.id },
+      relations: ['calendar', 'membership', 'membership.user'],
+    });
+
+    const newContributorNotificationDto = new CreateNotificationDto()
+    newContributorNotificationDto.type = NotificationType.ORGANIZATION
+    newContributorNotificationDto.title = `A new contributor ${newContributor.membership.user.firstName} ${newContributor.membership.user.lastName}`;
+    newContributorNotificationDto.message = `${newContributor.membership.user.firstName} ${newContributor.membership.user.lastName} got added to your maintained calendar named ${newContributor.calendar.name} by ${invitee.membership.user.firstName} ${invitee.membership.user.lastName} and got the role ${newContributor.role}`;
+    newContributorNotificationDto.priority = NotificationPriority.HIGH
+    newContributorNotificationDto.payload = {
+      contributorId: newContributor.id,
+      contributorMembershipId: newContributor.membership.id,
+      contributorUser: {
+        id: newContributor.membership.user.id,
+        firstName: newContributor.membership.user.firstName,
+        lastName: newContributor.membership.user.lastName,
+        profilePicture: newContributor.membership.user.profilePicture,
+      },
+      createdBy: {
+        firstName: invitee.membership.user.firstName,
+        lastName: invitee.membership.user.lastName,
+        userId: invitee.membership.user.id,
+        membershipId: invitee.membership.id,
+      },
+    }
+
+    const privilagedContributor = await this.getPrivilegedContributorsCalendar(calendar.id)
+    for await (const contributor of privilagedContributor ) {
+      await this.notificationsService.createNotification(newContributorNotificationDto, contributor.membership);
+    }
+    return newContributor;
   }
 
   async updateContributorRole(
@@ -361,5 +420,21 @@ export class CalendarsService {
   }
   getCalendarIconStream(filePath: string) {
     return this.minioService.getFile(filePath);
+  }
+
+
+  async getPrivilegedContributorsCalendar(
+      calendarId: string,
+  ): Promise<Contributor[]> {
+    return this.contributorRepository.find({
+      where: {
+        calendar: {id: calendarId},
+        role: In([ContributorRole.CREATOR, ContributorRole.MANAGER]),
+      },
+      relations: ['membership', 'calendar', 'membership.user'],
+      order: {
+        role: 'ASC',
+      },
+    });
   }
 }

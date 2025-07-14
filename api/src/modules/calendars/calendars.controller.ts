@@ -14,39 +14,30 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  ApiBody,
-  ApiConsumes,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
-import { CalendarsService } from './calendars.service';
-import { CreateCalendarDto } from './dto/create-calendar.dto';
-import { UpdateCalendarDto } from './dto/update-calendar.dto';
-import { Calendar } from './entities/calendar.entity';
-import { Auth } from '@/modules/auth/decorators/auth.decorator';
-import { AuthType } from '@/modules/auth/enums/auth-type.enum';
-import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
-import { RequiredMembershipRole } from '@/modules/memberships/decorators/membership-role.decorator';
-import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
-import { CurrentOrganization } from '@/modules/organizations/decorators/current-organization.decorator';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { Paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import { CurrentMembership } from '@/modules/memberships/decorators/current-membership.decorator';
-import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
-import {
-  Contributor,
-  ContributorRole,
-} from '@/modules/calendars/entities/contributor.entity';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
-import { User } from '@/modules/users/entities/user.entity';
-import { Response } from 'express';
-import { CurrentCalendar } from '@/modules/calendars/decorators/current-calendar.decorator';
-import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
+import {ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiTags,} from '@nestjs/swagger';
+import {CalendarsService} from './calendars.service';
+import {CreateCalendarDto} from './dto/create-calendar.dto';
+import {UpdateCalendarDto} from './dto/update-calendar.dto';
+import {Calendar} from './entities/calendar.entity';
+import {Auth} from '@/modules/auth/decorators/auth.decorator';
+import {AuthType} from '@/modules/auth/enums/auth-type.enum';
+import {ApiPaginationQuery} from '@/common/decorators/api-pagination-query.decorator';
+import {RequiredMembershipRole} from '@/modules/memberships/decorators/membership-role.decorator';
+import {MembershipRole} from '@/modules/memberships/enums/membership-role.enum';
+import {CurrentOrganization} from '@/modules/organizations/decorators/current-organization.decorator';
+import {Organization} from '@/modules/organizations/entities/organization.entity';
+import {Paginate, Paginated, PaginateQuery} from 'nestjs-paginate';
+import {CurrentMembership} from '@/modules/memberships/decorators/current-membership.decorator';
+import {Membership} from '@/modules/memberships/entities/membership.entity';
+import {TimeSegmentsService} from '@/modules/time-segments/time-segments.service';
+import {Contributor, ContributorRole,} from '@/modules/calendars/entities/contributor.entity';
+import {FileInterceptor} from '@nestjs/platform-express';
+import {ActiveUser} from '@/modules/auth/decorators/active-user.decorator';
+import {User} from '@/modules/users/entities/user.entity';
+import {Response} from 'express';
+import {CurrentCalendar} from '@/modules/calendars/decorators/current-calendar.decorator';
+import {RequireContributorRole} from '@/modules/calendars/decorators/contributor-role.decorator';
+import {CurrentContributor} from "@/modules/calendars/decorators/current-contributor.decorator";
 
 @ApiTags('Calendars')
 @Controller()
@@ -73,8 +64,9 @@ export class CalendarsController {
     @Param('calendarId', ParseUUIDPipe) calendarId: string,
     @Body('role') role: ContributorRole,
     @Body('membershipId', ParseUUIDPipe) membershipId: string,
+    @CurrentContributor() invitee: Contributor,
   ): Promise<Contributor> {
-    return this.calendarsService.addContributor(calendarId, membershipId, role);
+    return this.calendarsService.addContributor(calendarId, membershipId, role, invitee);
   }
 
   @Auth(AuthType.Bearer)
