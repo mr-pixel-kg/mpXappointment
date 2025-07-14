@@ -152,6 +152,8 @@ import {
 } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 
+import NotificationDetailsDialog from "./NotificationDetailsDialog.vue";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -167,7 +169,6 @@ import type {
   NotificationPriority,
 } from "@/services/notification.service";
 import membershipService from "@/services/membership.service.ts";
-import NotificationDetailsDialog from "@/views/dashboard/organizations/notifications/NotificationDetailsDialog.vue";
 import { useOrganizationStore } from "@/stores/organization.store.ts";
 const organizationStore = useOrganizationStore();
 const props = defineProps<{

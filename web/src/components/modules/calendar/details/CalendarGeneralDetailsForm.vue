@@ -33,6 +33,9 @@ const route = useRoute();
 
 const calendarId = ref(route.params.calendarId as string);
 const profilePic = ref<string | null>(null);
+const selectedFile = ref<File | null>(null);
+const isCalendarReady = ref(false);
+const hasImageChanged = ref(false);
 
 const formSchema = toTypedSchema(
   z.object({
@@ -46,21 +49,21 @@ const formSchema = toTypedSchema(
       .optional()
       .or(z.literal("")),
     isPublic: z.boolean(),
+    isActive: z.boolean(),
     tags: z.array(z.string()).max(10, "Maximum 10 tags allowed"),
   }),
 );
 
-const { handleSubmit, setValues, values, isSubmitting } = useForm({
+const { handleSubmit, resetForm, values, isSubmitting, meta } = useForm({
   validationSchema: formSchema,
   initialValues: {
     name: "",
     description: "",
     isPublic: false,
+    isActive: false,
     tags: [],
   },
 });
-
-const selectedFile = ref<File | null>(null);
 
 const initials = computed(() => {
   if (!values.name) return "CA";
@@ -72,6 +75,10 @@ const initials = computed(() => {
     .slice(0, 2);
 });
 
+const isDirty = computed(() => {
+  return meta.value.dirty || hasImageChanged.value;
+});
+
 async function fetchCalendar(id: string) {
   try {
     const calendar = await CalendarService.getById(
@@ -81,12 +88,22 @@ async function fetchCalendar(id: string) {
 
     profilePic.value = calendar.icon?.url ?? null;
 
-    setValues({
-      name: calendar.name ?? "",
-      description: calendar.description ?? "",
-      isPublic: calendar.isPublic ?? false,
-      tags: calendar.tags ?? [],
+    const formValues = {
+      name: calendar.name || "",
+      description: calendar.description || "",
+      isPublic: calendar.isPublic || false,
+      isActive: calendar.isActive || false,
+      tags: calendar.tags || [],
+    };
+
+    resetForm({
+      values: formValues,
     });
+
+    hasImageChanged.value = false;
+    selectedFile.value = null;
+
+    isCalendarReady.value = true;
   } catch (error) {
     toast.error("Failed to load calendar.");
     console.error(error);
@@ -99,13 +116,16 @@ function handleFileChange(event: Event) {
 
   selectedFile.value = files[0];
   profilePic.value = URL.createObjectURL(selectedFile.value);
+  hasImageChanged.value = true;
 }
+
 const onSubmit = handleSubmit(async (formValues) => {
   try {
     const payload = {
       name: formValues.name.trim(),
       description: formValues.description?.trim() || undefined,
       isPublic: formValues.isPublic,
+      isActive: formValues.isActive,
       tags: formValues.tags,
     };
 
@@ -147,7 +167,6 @@ watch(
   },
 );
 </script>
-
 <template>
   <div class="flex w-full flex-col">
     <div class="w-full h-full">
@@ -244,6 +263,29 @@ watch(
                 <FormMessage />
               </FormItem>
             </FormField>
+            <FormField v-slot="{ value, handleChange }" name="isActive">
+              <FormItem>
+                <div
+                  class="flex items-center justify-between rounded-md border p-4"
+                >
+                  <div class="space-y-0.5">
+                    <FormLabel class="cursor-pointer"
+                    >Active</FormLabel
+                    >
+                    <p class="text-sm text-muted-foreground">
+                      Publish the calendar to the public to access and use it externally
+                    </p>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      :model-value="value"
+                      @update:model-value="handleChange"
+                    />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            </FormField>
             <FormField v-slot="{ componentField, errorMessage }" name="tags">
               <FormItem>
                 <FormLabel>Tags</FormLabel>
@@ -268,7 +310,7 @@ watch(
             <Button
               type="submit"
               class="w-full"
-              :disabled="isSubmitting || !values.name?.trim()"
+              :disabled="isSubmitting || !values.name?.trim() || !isDirty"
             >
               {{ isSubmitting ? "Saving..." : "Save Settings" }}
             </Button>
