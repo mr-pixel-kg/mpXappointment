@@ -1,18 +1,15 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, QueryRunner } from 'typeorm';
-import { Membership } from './entities/membership.entity';
-import { User } from '@/modules/users/entities/user.entity';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { MembershipRole } from './enums/membership-role.enum';
-import { MembershipStatus } from './enums/membership-status.enum';
-import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+import {BadRequestException, ConflictException, Injectable, Logger, NotFoundException,} from '@nestjs/common';
+import {InjectRepository} from '@nestjs/typeorm';
+import {QueryRunner, Repository} from 'typeorm';
+import {Membership} from './entities/membership.entity';
+import {User} from '@/modules/users/entities/user.entity';
+import {Organization} from '@/modules/organizations/entities/organization.entity';
+import {MembershipRole} from './enums/membership-role.enum';
+import {MembershipStatus} from './enums/membership-status.enum';
+import {paginate, Paginated, PaginateQuery} from 'nestjs-paginate';
+import {NotificationsService} from "@/modules/notifications/notifications.service";
+import {CreateNotificationDto} from "@/modules/notifications/dto/create-notification.dto";
+import {NotificationPriority, NotificationType} from "@/modules/notifications/entities/notification.entity";
 
 @Injectable()
 export class MembershipsService {
@@ -21,6 +18,7 @@ export class MembershipsService {
   constructor(
     @InjectRepository(Membership)
     private readonly membershipRepo: Repository<Membership>,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   async findOne(id: string): Promise<Membership> {
@@ -58,6 +56,18 @@ export class MembershipsService {
       status: MembershipStatus.PENDING,
       invitedBy: { id: invitedById },
     });
+
+    if (newMembership) {
+      const NotificationDtoInvite = new CreateNotificationDto()
+      NotificationDtoInvite.title = `You got invited to Organization ${organization.name}`;
+      NotificationDtoInvite.message = `Somebody in the organization ${organization.name} invited you to be also a member of it with the role ${newMembership.role}`;
+      NotificationDtoInvite.type = NotificationType.INVITE
+      NotificationDtoInvite.payload = {
+        organizationId: organization.id,
+      }
+      NotificationDtoInvite.priority = NotificationPriority.NORMAL
+      await this.notificationsService.createNotification(NotificationDtoInvite, user)
+    }
 
     return this.membershipRepo.save(newMembership);
   }

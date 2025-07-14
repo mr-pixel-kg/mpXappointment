@@ -6,10 +6,11 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
-  Index,
+  Index, BeforeInsert, BeforeUpdate, DeleteDateColumn,
 } from 'typeorm';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { User } from '@/modules/users/entities/user.entity';
+import {BadRequestException} from "@nestjs/common";
 
 export enum NotificationType {
   GENERAL = 'general',
@@ -79,4 +80,19 @@ export class Notification {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @DeleteDateColumn({ nullable: true })
+  deletedAt?: Date;
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  validatePayload() {
+    if (this.type === NotificationType.INVITE) {
+      if (!this.payload || !this.payload.organizationId) {
+        throw new BadRequestException(
+            'Payload must include organizationId for invite notifications',
+        );
+      }
+    }
+  }
 }

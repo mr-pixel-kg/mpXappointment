@@ -9,6 +9,8 @@ import { OrganizationsModule } from '@/modules/organizations/organizations.modul
 import { APP_GUARD } from '@nestjs/core';
 import { MembershipGuard } from '@/modules/memberships/guards/membership.guard';
 import { CalendarsModule } from '@/modules/calendars/calendars.module';
+import {NotificationsService} from "@/modules/notifications/notifications.service";
+import {NotificationsModule} from "@/modules/notifications/notifications.module";
 
 @Module({
   imports: [
@@ -16,6 +18,7 @@ import { CalendarsModule } from '@/modules/calendars/calendars.module';
     UsersModule,
     OrganizationsModule,
     CalendarsModule,
+    NotificationsModule
   ],
   providers: [
     MembershipsService,

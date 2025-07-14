@@ -3,7 +3,7 @@ import {
   Controller,
   DefaultValuePipe,
   Delete,
-  Get,
+  Get, NotFoundException,
   Param,
   ParseBoolPipe,
   ParseUUIDPipe,
@@ -129,27 +129,18 @@ export class NotificationsController {
   async markAllUserNotificationsAsRead(@ActiveUser() user: User) {
     return this.notificationsService.markAllAsRead(user);
   }
-
-  @Delete('/memberships/:membershipId/:id')
-  @Roles(UserRole.ADMIN)
+  @Delete('/:id')
+  @Roles(UserRole.USER)
   @ApiOperation({ summary: 'Delete membership notification' })
   async deleteMembershipNotification(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('membershipId') membershipId: string,
+      @Param('id', ParseUUIDPipe) id: string,
+      @ActiveUser() user: User,
   ) {
-    const membership = await this.membershipsService.findOne(membershipId);
-    return this.notificationsService.delete(id, membership);
-  }
-
-  @Delete('/users/:userId/:id')
-  @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Delete user notification' })
-  async deleteUserNotification(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('userId', ParseUUIDPipe) userId: string,
-  ) {
-    const user = await this.usersService.findOne(userId);
-    return this.notificationsService.delete(id, user);
+    try {
+      return this.notificationsService.delete(id, user);
+    }catch (error) {
+      return new NotFoundException(error);
+    }
   }
 
   @Post('/memberships/:membershipId')

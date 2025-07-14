@@ -12,7 +12,7 @@ import {
 } from '@/modules/notifications/entities/notification.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
-import { MembershipRole } from '../../src/modules/memberships/enums/membership-role.enum';
+import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 
 describe('NotificationsController (e2e)', () => {
   let app: INestApplication;
@@ -468,8 +468,8 @@ describe('NotificationsController (e2e)', () => {
     });
   });
 
-  describe('DELETE /notifications/memberships/:membershipId/:id', () => {
-    it('should delete membership notification (admin only)', async () => {
+  describe('DELETE /notifications/:id', () => {
+    it('should delete membership notification (only if belongs to authentificated user)', async () => {
       const notificationToDelete = dataSource
         .getRepository(Notification)
         .create({
@@ -479,13 +479,22 @@ describe('NotificationsController (e2e)', () => {
           type: NotificationType.SYSTEM,
           priority: NotificationPriority.LOW,
         });
+      const notificationToDeleteAdmin = dataSource
+          .getRepository(Notification)
+          .create({
+            user: {id: adminUser.id},
+            title: 'Notification to Delete Admin',
+            message: 'This notification will be deleted only by admin',
+            type: NotificationType.SYSTEM,
+            priority: NotificationPriority.LOW,
+          });
       await dataSource.getRepository(Notification).save(notificationToDelete);
-
+      await dataSource.getRepository(Notification).save(notificationToDeleteAdmin);
       await request(app.getHttpServer())
         .delete(
-          `/notifications/memberships/${membership.id}/${notificationToDelete.id}`,
+          `/notifications/${notificationToDelete.id}`,
         )
-        .set('Authorization', `Bearer ${adminJwtToken}`)
+        .set('Authorization', `Bearer ${jwtToken}`)
         .expect(200);
 
       const deletedNotification = await dataSource
@@ -495,44 +504,25 @@ describe('NotificationsController (e2e)', () => {
     });
 
     it('should reject deletion by non-admin user', async () => {
-      await request(app.getHttpServer())
-        .delete(
-          `/notifications/memberships/${membership.id}/${membershipNotification.id}`,
-        )
-        .set('Authorization', `Bearer ${jwtToken}`)
-        .expect(403);
-    });
-  });
+      const notificationToDeleteRejectAdmin = dataSource
+          .getRepository(Notification)
+          .create({
+            user: adminUser,
+            title: 'Notification to Delete',
+            message: 'This notification will be deleted',
+            type: NotificationType.SYSTEM,
+            priority: NotificationPriority.LOW,
+          });
 
-  describe('DELETE /notifications/users/:userId/:id', () => {
-    it('should delete user notification (admin only)', async () => {
-      const notificationToDelete = dataSource
-        .getRepository(Notification)
-        .create({
-          user,
-          title: 'User Notification to Delete',
-          message: 'This user notification will be deleted',
-          type: NotificationType.SYSTEM,
-          priority: NotificationPriority.LOW,
-        });
-      await dataSource.getRepository(Notification).save(notificationToDelete);
+      await dataSource.getRepository(Notification).save(notificationToDeleteRejectAdmin);
 
       await request(app.getHttpServer())
-        .delete(`/notifications/users/${user.id}/${notificationToDelete.id}`)
-        .set('Authorization', `Bearer ${adminJwtToken}`)
-        .expect(200);
+          .delete(
+              `/notifications/${notificationToDeleteRejectAdmin.id}`,
+          )
+          .set('Authorization', `Bearer ${jwtToken}`)
+          .expect(404);
 
-      const deletedNotification = await dataSource
-        .getRepository(Notification)
-        .findOneBy({ id: notificationToDelete.id });
-      expect(deletedNotification).toBeNull();
-    });
-
-    it('should reject deletion by non-admin user', async () => {
-      await request(app.getHttpServer())
-        .delete(`/notifications/users/${user.id}/${userNotification.id}`)
-        .set('Authorization', `Bearer ${jwtToken}`)
-        .expect(403);
     });
   });
 

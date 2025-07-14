@@ -7,14 +7,15 @@ import { User } from '@/modules/users/entities/user.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { UsersModule } from '@/modules/users/users.module';
 import { MembershipsModule } from '@/modules/memberships/memberships.module';
+import {MembershipsService} from "@/modules/memberships/memberships.service";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Notification, User, Membership]),
-    UsersModule,
-    MembershipsModule,
+    UsersModule
   ],
   controllers: [NotificationsController],
-  providers: [NotificationsService],
+  providers: [NotificationsService, MembershipsService],
+  exports: [NotificationsService],
 })
 export class NotificationsModule {}
