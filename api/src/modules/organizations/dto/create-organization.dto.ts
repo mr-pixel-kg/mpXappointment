@@ -15,6 +15,13 @@ export class CreateOrganizationDto {
   @MaxLength(255)
   name: string;
 
+  @ApiProperty({ example: 'acme-corporation' })
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(1)
+  slug: string;
+
+
   @ApiPropertyOptional({ example: 'A leading technology company' })
   @IsOptional()
   @IsString()

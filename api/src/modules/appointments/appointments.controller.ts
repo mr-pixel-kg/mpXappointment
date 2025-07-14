@@ -12,6 +12,8 @@ import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
+import {RequireContributorRole} from "@/modules/calendars/decorators/contributor-role.decorator";
+import {ContributorRole} from "@/modules/calendars/entities/contributor.entity";
 
 @Auth(AuthType.None)
 @Controller('appointments')
@@ -26,7 +28,9 @@ export class AppointmentsController {
     return this.appointmentsService.create(calendarId, dto);
   }
 
+  @Auth(AuthType.Bearer)
   @Get(':calendarId')
+  @RequireContributorRole(ContributorRole.CONTRIBUTOR)
   @ApiPaginationQuery()
   async list(
     @Param('calendarId', new ParseUUIDPipe()) calendarId: string,

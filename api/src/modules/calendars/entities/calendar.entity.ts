@@ -7,7 +7,7 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
-  OneToOne,
+  OneToOne, BeforeInsert, BeforeUpdate,
 } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { Exclude } from 'class-transformer';
@@ -15,6 +15,7 @@ import { Contributor } from '@/modules/calendars/entities/contributor.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
+import slugify from "slugify";
 
 @Entity('calendars')
 export class Calendar {
@@ -31,6 +32,9 @@ export class Calendar {
 
   @Column({ length: 255, unique: false })
   name: string;
+
+  @Column({ length: 255, unique: true })
+  slug: string;
 
   @Column({ unique: false, nullable: true })
   description: string;
@@ -71,4 +75,12 @@ export class Calendar {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  generateSlug() {
+    if (!this.slug && this.name) {
+      this.slug = slugify(this.name, { lower: true, strict: true });
+    }
+  }
 }

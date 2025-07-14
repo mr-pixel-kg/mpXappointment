@@ -7,12 +7,13 @@ import {
   OneToMany,
   Index,
   OneToOne,
-  JoinColumn,
+  JoinColumn, BeforeInsert, BeforeUpdate,
 } from 'typeorm';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { OrganizationProfilePicture } from './organization-pfp.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { Exclude } from 'class-transformer';
+import slugify from "slugify";
 
 @Entity('organizations')
 @Index(['name'])
@@ -22,6 +23,9 @@ export class Organization {
 
   @Column({ length: 255 })
   name: string;
+
+  @Column({ length: 255, unique: true })
+  slug: string;
 
   @Column({ type: 'text', nullable: true })
   description: string | null;
@@ -59,4 +63,13 @@ export class Organization {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  generateSlug() {
+    if (!this.slug && this.name) {
+      this.slug = slugify(this.name, { lower: true, strict: true });
+    }
+  }
 }

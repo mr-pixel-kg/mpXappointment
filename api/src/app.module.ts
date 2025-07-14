@@ -11,6 +11,7 @@ import { TimeSegmentsModule } from './modules/time-segments/time-segments.module
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { NotificationSeeder } from '@/database/seeds/notification.seed';
+import { ExternalModule } from './modules/external/external.module';
 @Module({
   providers: [NotificationSeeder],
   imports: [
@@ -25,6 +26,7 @@ import { NotificationSeeder } from '@/database/seeds/notification.seed';
     TimeSegmentsModule,
     AppointmentsModule,
     NotificationsModule,
+    ExternalModule,
   ],
 })
 export class AppModule {}

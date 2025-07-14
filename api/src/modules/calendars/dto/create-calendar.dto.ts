@@ -16,6 +16,12 @@ export class CreateCalendarDto {
   @MaxLength(255)
   name: string;
 
+  @ApiProperty({ description: 'Slug of the calendar' })
+  @IsNotEmpty()
+  @IsString()
+  slug: string;
+
+
   @ApiProperty({ description: 'Name of the calendar' })
   @IsOptional()
   @IsString()
