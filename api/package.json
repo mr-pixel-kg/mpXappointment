@@ -19,6 +19,7 @@
     "database:up": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml up postgres minio -d",
     "database:down": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio",
     "database:destroy": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio -v",
+    "seed": "ts-node -r tsconfig-paths/register src/database/seeds/main.ts",
     "docker:up": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml up -d",
     "docker:down": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down",
     "docker:destroy": "docker-compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down -v",
@@ -30,6 +31,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@faker-js/faker": "^9.9.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.1",
     "@nestjs/core": "^11.1.3",

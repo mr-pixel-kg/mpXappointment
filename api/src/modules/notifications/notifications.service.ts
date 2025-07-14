@@ -53,7 +53,7 @@ export class NotificationsService {
     return paginate(query, qb, {
       sortableColumns: ['createdAt', 'type', 'priority', 'readAt'],
       defaultSortBy: [['createdAt', 'DESC']],
-      searchableColumns: ['type', 'priority'],
+      searchableColumns: ['title', 'message'],
     });
   }
 
