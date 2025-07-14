@@ -9,7 +9,7 @@ import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { APP_GUARD } from '@nestjs/core';
 import { OrganizationGuard } from '@/modules/organizations/guards/organization.guard';
 import { OrganizationProfilePicture } from '@/modules/organizations/entities/organization-pfp.entity';
-import {NotificationsModule} from "@/modules/notifications/notifications.module";
+import { NotificationsModule } from '@/modules/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -18,7 +18,7 @@ import {NotificationsModule} from "@/modules/notifications/notifications.module"
       Membership,
       OrganizationProfilePicture,
     ]),
-    NotificationsModule
+    NotificationsModule,
   ],
   providers: [
     MembershipsService,

@@ -3,7 +3,8 @@ import {
   Controller,
   DefaultValuePipe,
   Delete,
-  Get, NotFoundException,
+  Get,
+  NotFoundException,
   Param,
   ParseBoolPipe,
   ParseUUIDPipe,
@@ -133,12 +134,12 @@ export class NotificationsController {
   @Roles(UserRole.USER)
   @ApiOperation({ summary: 'Delete membership notification' })
   async deleteMembershipNotification(
-      @Param('id', ParseUUIDPipe) id: string,
-      @ActiveUser() user: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @ActiveUser() user: User,
   ) {
     try {
       return this.notificationsService.delete(id, user);
-    }catch (error) {
+    } catch (error) {
       return new NotFoundException(error);
     }
   }

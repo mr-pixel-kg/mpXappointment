@@ -1,14 +1,22 @@
-import {ForbiddenException, Injectable, NotFoundException,} from '@nestjs/common';
-import {InjectRepository} from '@nestjs/typeorm';
-import {Repository} from 'typeorm';
-import {paginate, Paginated, PaginateQuery} from 'nestjs-paginate';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 
-import {Notification, NotificationPriority, NotificationType,} from './entities/notification.entity';
-import {Membership} from '@/modules/memberships/entities/membership.entity';
-import {User} from '@/modules/users/entities/user.entity';
+import {
+  Notification,
+  NotificationPriority,
+  NotificationType,
+} from './entities/notification.entity';
+import { Membership } from '@/modules/memberships/entities/membership.entity';
+import { User } from '@/modules/users/entities/user.entity';
 
-import {CreateNotificationDto} from './dto/create-notification.dto';
-import {UserRole} from "@/modules/users/enums/user-role.enum";
+import { CreateNotificationDto } from './dto/create-notification.dto';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 
 @Injectable()
 export class NotificationsService {
@@ -110,11 +118,15 @@ export class NotificationsService {
       throw new NotFoundException('Notification not found');
     }
 
-    if (notification?.user?.id !== executer.id && notification.membership?.user?.id !== executer.id && executer.role !== UserRole.ADMIN) throw new NotFoundException('Notification not found');
+    if (
+      notification?.user?.id !== executer.id &&
+      notification.membership?.user?.id !== executer.id &&
+      executer.role !== UserRole.ADMIN
+    )
+      throw new NotFoundException('Notification not found');
 
     await this.notificationRepo.softRemove(notification);
   }
-
 
   private isRecipient(
     notification: Notification,
