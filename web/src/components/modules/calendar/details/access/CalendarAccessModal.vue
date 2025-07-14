@@ -210,6 +210,7 @@ watch(
                   <SelectItem
                     v-for="role in Object.values(ContributorRole)"
                     :key="role"
+                    :disabled="role === ContributorRole.CREATOR"
                     :value="role"
                   >
                     <div class="flex flex-col">

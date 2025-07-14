@@ -44,10 +44,11 @@ function handleCreateCalendar() {
   showCreateDialog.value = true;
 }
 
-async function handleCalendarCreated() {
-  showCreateDialog.value = false;
+async function handleCalendarCreated(newCalendar: Calendar) {
+  calendars.value.unshift(newCalendar);
   await loadCalendars();
 }
+
 watch(
   () => route.params.orgId as string,
   async (newOrgId: string, oldOrgId: string) => {
@@ -88,8 +89,7 @@ onMounted(loadCalendars);
 
     <CreateCalendarDialog
       v-model:open="showCreateDialog"
-      :org-id="route.params.orgId as string"
-      @calendar-created="handleCalendarCreated"
+      @created="handleCalendarCreated"
     />
   </div>
 </template>

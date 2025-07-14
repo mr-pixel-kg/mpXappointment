@@ -7,6 +7,7 @@ import MembersView from "@/views/dashboard/organizations/MembersView.vue";
 import ListCalendarsView from "@/views/dashboard/organizations/calendars/ListCalendarsView.vue";
 import CalendarSettings from "@/views/dashboard/organizations/calendars/CalendarSettings.vue";
 import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
+import NotificationsView from "@/views/dashboard/organizations/notifications/NotificationsView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -32,6 +33,12 @@ const dashboardRoutes: RouteRecordRaw = {
           name: "Profile",
           meta: { breadcrumb: "Profile" },
           component: ProfileView,
+        },
+        {
+          path: "notifications",
+          name: "Notifications",
+          meta: { breadcrumb: "Notifications" },
+          component: NotificationsView,
         },
       ],
     },
@@ -64,7 +71,7 @@ const dashboardRoutes: RouteRecordRaw = {
               component: ListCalendarsView,
             },
             {
-              path: ":calendarId",
+              path: ":calendarId/:tab?",
               name: "CalendarDetails",
               meta: { breadcrumb: "Details" },
               component: CalendarSettings,

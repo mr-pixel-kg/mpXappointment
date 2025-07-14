@@ -28,7 +28,7 @@ function isMobile(): boolean {
   return window.innerWidth <= 768;
 }
 onMounted(() => {
-  if (isMobile()){
+  if (isMobile()) {
     toast.warning(
       "Schedule setup is recommended on desktop for best experience.",
     );

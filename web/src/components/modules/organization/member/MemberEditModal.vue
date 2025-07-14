@@ -6,7 +6,10 @@ import { toast } from "vue-sonner";
 import { Loader2 } from "lucide-vue-next";
 import { watch } from "vue";
 
-import MemberService from "@/services/membership.service.ts";
+import MemberService, {
+  Membership,
+  MembershipRole,
+} from "@/services/membership.service.ts";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +37,7 @@ import {
 const props = defineProps<{
   open: boolean;
   organizationId: string;
-  member: MemberService.Member | null;
+  member: Membership | null;
 }>();
 
 const emit = defineEmits<{
@@ -44,14 +47,14 @@ const emit = defineEmits<{
 
 const formSchema = toTypedSchema(
   z.object({
-    role: z.enum(["admin", "member"]),
+    role: z.enum(Object.values(MembershipRole) as [string, ...string[]]),
   }),
 );
 
 const { handleSubmit, isSubmitting, resetForm, setValues } = useForm({
   validationSchema: formSchema,
   initialValues: {
-    role: undefined,
+    role: MembershipRole.MEMBER,
   },
 });
 
@@ -85,13 +88,9 @@ const onSubmit = handleSubmit(async (values) => {
   if (!props.member) return;
 
   try {
-    await MemberService.updateMember(
-      props.organizationId,
-      props.member.user.id,
-      {
-        role: values.role,
-      },
-    );
+    await MemberService.updateRole(props.organizationId, props.member.user.id, {
+      role: values.role as MembershipRole,
+    });
     toast.success(`Role updated successfully.`);
     emit("updated");
     emit("update:open", false);
@@ -110,8 +109,8 @@ const onSubmit = handleSubmit(async (values) => {
       <DialogHeader>
         <DialogTitle>Edit Membership</DialogTitle>
         <DialogDescription>
-          of {{ props.member?.firstName }}
-          {{ props.member?.lastName }}
+          of {{ props.member?.user.firstName }}
+          {{ props.member?.user.lastName }}
         </DialogDescription>
       </DialogHeader>
 

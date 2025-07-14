@@ -11,26 +11,34 @@ const route = useRoute();
 const router = useRouter();
 
 const validTabs = ["details", "schedule", "automation", "appointments"];
-const activeTab = ref("details");
+const defaultTab = "details";
+const activeTab = ref(defaultTab);
 
 function syncTabWithRoute() {
-  const tabParam = route.params.tab as string | undefined;
-  if (tabParam && validTabs.includes(tabParam)) {
-    activeTab.value = tabParam;
-  } else {
-    activeTab.value = "details";
-  }
+  const tabParam = route.params.tab as string;
+  activeTab.value = validTabs.includes(tabParam) ? tabParam : defaultTab;
 }
 
-onMounted(syncTabWithRoute);
+onMounted(() => {
+  const tabParam = route.params.tab as string | undefined;
+  if (!tabParam || !validTabs.includes(tabParam)) {
+    router.replace({
+      name: route.name!,
+      params: { ...route.params, tab: "details" },
+    });
+  }
+  syncTabWithRoute();
+});
 watch(() => route.params.tab, syncTabWithRoute);
 
 function onTabChange(newTab: string | number) {
-  if (typeof newTab !== "string") return;
-  if (newTab === activeTab.value) return;
+  if (typeof newTab !== "string" || newTab === activeTab.value) return;
   activeTab.value = newTab;
-  router.replace({
-    params: { tab: newTab },
+
+  router.push({
+    name: route.name!,
+    params: { ...route.params, tab: newTab },
+    query: route.query,
   });
 }
 </script>

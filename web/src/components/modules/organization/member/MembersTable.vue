@@ -33,6 +33,7 @@ import ConfirmDialog from "@/components/common/ConfirmDialogDelete.vue";
 import MemberEditModal from "@/components/modules/organization/member/MemberEditModal.vue";
 import { useAuthStore } from "@/stores/auth.store.ts";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useMembershipStore } from "@/stores/membership.store.ts";
 const authStore = useAuthStore();
 const route = useRoute();
 const members = ref<Membership[]>([]);
@@ -42,7 +43,7 @@ const confirmDialogOpen = ref(false);
 const editDialogOpen = ref(false);
 const memberToRemove = ref<Membership | null>(null);
 const memberToEdit = ref<Membership | null>(null);
-
+const membershipStore = useMembershipStore();
 function handleEdit(member: Membership) {
   memberToEdit.value = member;
   editDialogOpen.value = true;
@@ -56,7 +57,7 @@ async function confirmRemove() {
   if (memberToRemove.value) {
     await MemberService.remove(
       route.params.orgId as string,
-      memberToRemove.value.id,
+      memberToRemove.value.user.id,
     );
     await fetchMembers();
     toast.success("User Successfully removed");
@@ -64,12 +65,6 @@ async function confirmRemove() {
   confirmDialogOpen.value = false;
   memberToRemove.value = null;
 }
-const currentUserMembership = computed(() => {
-  return (
-    members.value.find((member) => member.user.id === authStore.user?.id) ||
-    null
-  );
-});
 
 const filteredData = computed(() =>
   members.value.filter((member: Membership) =>
@@ -221,7 +216,10 @@ function handleMemberUpdated() {
             </div>
           </TableHead>
           <TableHead
-            v-if="currentUserMembership?.role === 'admin'"
+            v-if="
+              membershipStore.currentMembership?.role === 'owner' ||
+              membershipStore.currentMembership?.role === 'admin'
+            "
             class="w-15"
           ></TableHead>
         </TableRow>
@@ -241,26 +239,40 @@ function handleMemberUpdated() {
               />
             </TableCell>
 
-            <TableCell v-if="currentUserMembership?.role === 'admin'">
-              <DropdownMenu v-if="authStore?.user?.id !== row.original.user.id">
-                <DropdownMenuTrigger>
-                  <Button variant="ghost" size="icon">
-                    <Ellipsis />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem @click="handleEdit(row.original)">
-                    Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    class="text-red-600"
-                    @click="handleRemove(row.original)"
-                  >
-                    Remove
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Badge v-else> You </Badge>
+            <TableCell
+              v-if="
+                membershipStore.currentMembership?.role === 'owner' ||
+                membershipStore.currentMembership?.role === 'admin'
+              "
+            >
+              <div
+                v-if="
+                  row.original.role !== 'owner' ||
+                  membershipStore.currentMembership?.role === 'owner'
+                "
+              >
+                <DropdownMenu
+                  v-if="authStore?.user?.id !== row.original.user.id"
+                >
+                  <DropdownMenuTrigger>
+                    <Button variant="ghost" size="icon">
+                      <Ellipsis />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem @click="handleEdit(row.original)">
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      class="text-red-600"
+                      @click="handleRemove(row.original)"
+                    >
+                      Remove
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Badge v-else> You </Badge>
+              </div>
             </TableCell>
           </TableRow>
         </template>
