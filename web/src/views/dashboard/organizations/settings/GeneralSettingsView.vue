@@ -25,6 +25,8 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import OrganizationService from "@/services/organization.service";
 import { useOrganizationStore } from "@/stores/organization.store";
+import slugify from "slugify";
+import { WandSparkles } from "lucide-vue-next";
 
 const organizationStore = useOrganizationStore();
 const organization = computed(() => organizationStore.currentOrganization);
@@ -36,6 +38,7 @@ const selectedFile = ref<File | null>(null);
 const formSchema = toTypedSchema(
   z.object({
     name: z.string().trim().optional(),
+    slug: z.string().trim().optional(),
     description: z.string().trim().optional(),
     color: z
       .string()
@@ -46,7 +49,7 @@ const formSchema = toTypedSchema(
 
 const form = useForm({ validationSchema: formSchema });
 
-const { handleSubmit, isSubmitting, values: formValues, resetForm } = form;
+const { handleSubmit, setValues, isSubmitting, values: formValues, resetForm } = form;
 
 function getChangedFields(formData: any, originalData: any) {
   const changes: Record<string, any> = {};
@@ -72,7 +75,11 @@ watch(
   },
   { immediate: true },
 );
-
+function generateSlug() {
+  if (formValues.name) {
+    setValues({ slug: slugify(formValues.name, { lower: true, strict: true }) });
+  }
+}
 const onSubmit = handleSubmit(async (values) => {
   if (!organization.value || !organizationId.value) {
     toast.error("Organization not found");
@@ -212,6 +219,26 @@ const hasChanges = computed(() => {
                   v-bind="componentField"
                   :placeholder="organization?.name ?? 'Organization Name'"
                 />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+
+          <FormField v-slot="{ componentField }" name="slug">
+            <FormItem>
+              <FormLabel>Slug *</FormLabel>
+              <FormControl>
+                <div class="flex gap-1">
+                  <Input
+                    type="text"
+                    v-bind="componentField"
+                    :placeholder="organization?.slug ?? 'Organization Slug'"
+
+                  />
+                  <Button type="button" @click="generateSlug"
+                  ><WandSparkles
+                  /></Button>
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>

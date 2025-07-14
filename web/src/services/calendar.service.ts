@@ -8,6 +8,8 @@ import {
 export interface Calendar {
   id: string;
   name: string;
+  slug: string;
+  durations: number[];
   description: string;
   createdAt: string;
   updatedAt: string;

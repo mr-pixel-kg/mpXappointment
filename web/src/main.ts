@@ -14,19 +14,27 @@ import { useMembershipStore } from "@/stores/membership.store.ts";
 const app = createApp(App);
 const pinia = createPinia();
 
-app.use(pinia);
-app.use(router);
 pinia.use(piniaPluginPersistedstate);
 
+app.use(pinia);
+app.use(router);
+
 app.mount("#app");
-const auth = useAuthStore();
-useOrganizationStore();
-useMembershipStore();
-const notificationStore = useNotificationStore();
-(async () => {
-  await auth.hydrate();
-  await notificationStore.hydrate();
-  setInterval(() => {
-    notificationStore.hydrate();
-  }, 60 * 1000);
-})();
+
+router.isReady().then(async () => {
+  const currentRoute = router.currentRoute.value;
+
+  if (currentRoute.meta.requiresAuth) {
+    const auth = useAuthStore();
+    const notificationStore = useNotificationStore();
+    useOrganizationStore();
+    useMembershipStore();
+
+    await auth.hydrate();
+    await notificationStore.hydrate();
+
+    setInterval(() => {
+      notificationStore.hydrate();
+    }, 60 * 1000);
+  }
+});
