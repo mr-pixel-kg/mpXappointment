@@ -8,6 +8,8 @@ import App from "./App.vue";
 
 import { useAuthStore } from "@/stores/auth.store.ts";
 import { useOrganizationStore } from "@/stores/organization.store.ts";
+import { useNotificationStore } from "@/stores/notification.store.ts";
+import { useMembershipStore } from "@/stores/membership.store.ts";
 
 const app = createApp(App);
 const pinia = createPinia();
@@ -19,6 +21,12 @@ pinia.use(piniaPluginPersistedstate);
 app.mount("#app");
 const auth = useAuthStore();
 useOrganizationStore();
+useMembershipStore();
+const notificationStore = useNotificationStore();
 (async () => {
   await auth.hydrate();
+  await notificationStore.hydrate();
+  setInterval(() => {
+    notificationStore.hydrate();
+  }, 60 * 1000);
 })();

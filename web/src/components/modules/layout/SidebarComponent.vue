@@ -23,7 +23,13 @@
                           isDisabledGroup(group),
                       }"
                     >
-                      <component :is="item.icon" class="h-4 w-4 mr-2" />
+                      <div class="relative">
+                        <component :is="item.icon" class="h-4 w-4 mr-2" />
+                        <div
+                          v-if="item.signal || hasSubItemSignal(item)"
+                          class="absolute -top-1 -right-0 w-2 h-2 bg-red-500 rounded-full"
+                        ></div>
+                      </div>
                       <span>{{ item.label }}</span>
                       <ChevronRight
                         class="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-90"
@@ -50,10 +56,16 @@
                               :to="getRoute(group, item, subitem)"
                               class="flex items-center"
                             >
-                              <component
-                                :is="subitem.icon"
-                                class="h-4 w-4 mr-2"
-                              />
+                              <div class="relative">
+                                <component
+                                  :is="subitem.icon"
+                                  class="h-4 w-4 mr-2"
+                                />
+                                <div
+                                  v-if="subitem.signal"
+                                  class="absolute -top-1 -right-0 w-2 h-2 bg-red-500 rounded-full"
+                                ></div>
+                              </div>
                               <span>{{ subitem.label }}</span>
                             </router-link>
                           </template>
@@ -63,6 +75,10 @@
                                 :is="subitem.icon"
                                 class="h-4 w-4 mr-2"
                               />
+                              <span
+                                v-if="subitem.signal"
+                                class="absolute -top-1 -right-0 w-2 h-2 bg-red-500 rounded-full"
+                              ></span>
                               <span>{{ subitem.label }}</span>
                             </span>
                           </template>
@@ -88,13 +104,25 @@
                       :to="getRoute(group, item)"
                       class="flex items-center"
                     >
-                      <component :is="item.icon" class="h-4 w-4 mr-2" />
+                      <div class="relative">
+                        <component :is="item.icon" class="h-4 w-4 mr-2" />
+                        <div
+                          v-if="item.signal"
+                          class="absolute -top-1 -right-0 w-2 h-2 bg-red-500 rounded-full"
+                        ></div>
+                      </div>
                       <span>{{ item.label }}</span>
                     </router-link>
                   </template>
                   <template v-else>
                     <span class="flex items-center">
-                      <component :is="item.icon" class="h-4 w-4 mr-2" />
+                      <span class="relative">
+                        <component :is="item.icon" class="h-4 w-4 mr-2" />
+                        <span
+                          v-if="item.signal"
+                          class="absolute -top-1 -right-0 w-2 h-2 bg-red-500 rounded-full"
+                        ></span>
+                      </span>
                       <span>{{ item.label }}</span>
                     </span>
                   </template>
@@ -121,6 +149,7 @@ import {
   ChevronRight,
   Settings,
   User,
+  Bell,
   CalendarCog,
 } from "lucide-vue-next";
 
@@ -147,16 +176,18 @@ import {
 import OrganizationsSwitcher from "@/components/modules/layout/sidebar/OrganizationsSwitcher.vue";
 import UserProfile from "@/components/modules/layout/sidebar/UserProfileDropdown.vue";
 import { useOrganizationStore } from "@/stores/organization.store.js";
+import { useNotificationStore } from "@/stores/notification.store.ts";
 
 const orgStore = useOrganizationStore();
 const route = useRoute();
+
+const notificationStore = useNotificationStore();
 
 const hasOrganization = computed(() => Boolean(orgStore.currentOrgId));
 
 function isDisabledGroup(group) {
   return group?.label === "Organization" && !hasOrganization.value;
 }
-
 function isActiveRoute(name) {
   return route.name === name;
 }
@@ -167,14 +198,17 @@ function getRoute(group, item, subitem = null) {
   if (group.label === "Organization") {
     return {
       name: routeName,
-      params: { orgId: orgStore.currentOrganization.id },
+      params: { orgId: orgStore.currentOrgId },
     };
   }
 
   return { name: routeName };
 }
 
-const menuGroups = [
+function hasSubItemSignal(item) {
+  return item.items && item.items.some((subitem) => subitem.signal);
+}
+const menuGroups = computed(() => [
   {
     label: "Organization",
     items: [
@@ -182,16 +216,19 @@ const menuGroups = [
         label: "Calendars",
         name: "Calendars",
         icon: CalendarCog,
+        signal: false,
       },
       {
         label: "Members",
         name: "Members",
         icon: Users,
+        signal: false,
       },
       {
         label: "Settings",
         name: "OrganizationSettings",
         icon: Settings,
+        signal: false,
       },
     ],
   },
@@ -202,13 +239,21 @@ const menuGroups = [
         label: "Profile",
         name: "Profile",
         icon: User,
+        signal: false,
       },
       {
         label: "Organizations",
         name: "Organizations",
         icon: Building,
+        signal: false,
+      },
+      {
+        label: "Notifications",
+        name: "Notifications",
+        icon: Bell,
+        signal: notificationStore.totalUnreadCount > 0,
       },
     ],
   },
-];
+]);
 </script>

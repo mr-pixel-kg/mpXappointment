@@ -34,6 +34,9 @@ const user = computed(() => auth.user);
 function handleLogout() {
   router.push("/logout");
 }
+function handleNotifications() {
+  router.push({ name: "Notifications" });
+}
 </script>
 
 <template>
@@ -130,7 +133,7 @@ function handleLogout() {
           <CreditCard class="mr-2 h-4 w-4" />
           Billing
         </DropdownMenuItem>
-        <DropdownMenuItem>
+        <DropdownMenuItem @click="handleNotifications">
           <Bell class="mr-2 h-4 w-4" />
           Notifications
         </DropdownMenuItem>

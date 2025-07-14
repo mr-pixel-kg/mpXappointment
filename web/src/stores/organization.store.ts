@@ -71,8 +71,8 @@ export const useOrganizationStore = defineStore(
           name: route.name!,
           params: { ...route.params, orgId },
         });
-      } else if (!isOnOrgRoute) {
-        await router.push({ name: "Members", params: { orgId } });
+      } else {
+        await loadOrganization(orgId);
       }
     }
     watch(
