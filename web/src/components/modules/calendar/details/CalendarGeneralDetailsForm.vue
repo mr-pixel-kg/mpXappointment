@@ -269,11 +269,10 @@ watch(
                   class="flex items-center justify-between rounded-md border p-4"
                 >
                   <div class="space-y-0.5">
-                    <FormLabel class="cursor-pointer"
-                    >Active</FormLabel
-                    >
+                    <FormLabel class="cursor-pointer">Active</FormLabel>
                     <p class="text-sm text-muted-foreground">
-                      Publish the calendar to the public to access and use it externally
+                      Publish the calendar to the public to access and use it
+                      externally
                     </p>
                   </div>
                   <FormControl>
