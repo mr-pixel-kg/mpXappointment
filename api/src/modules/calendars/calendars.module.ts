@@ -11,11 +11,13 @@ import { APP_GUARD } from '@nestjs/core';
 import { ContributorAccessGuard } from '@/modules/calendars/guards/contributor-access.guard';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { CalendarGuard } from '@/modules/calendars/guards/calendar.guard';
+import { NotificationsModule } from '@/modules/notifications/notifications.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Calendar, Contributor, Membership, CalendarIcon]),
     TimeSegmentsModule,
+    NotificationsModule,
   ],
   controllers: [CalendarsController],
   providers: [

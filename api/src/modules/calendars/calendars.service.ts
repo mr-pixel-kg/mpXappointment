@@ -6,8 +6,9 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Calendar } from './entities/calendar.entity';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
@@ -22,6 +23,13 @@ import sharp from 'sharp';
 import { MinioService } from '@/minio/minio.service';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import { OrganizationsService } from '@/modules/organizations/organizations.service';
+import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
+import {
+  NotificationPriority,
+  NotificationType,
+} from '@/modules/notifications/entities/notification.entity';
+import { NotificationsService } from '@/modules/notifications/notifications.service';
+import { MembershipsService } from '@/modules/memberships/memberships.service';
 
 @Injectable()
 export class CalendarsService {
@@ -34,6 +42,8 @@ export class CalendarsService {
     @InjectRepository(Contributor)
     private readonly contributorRepository: Repository<Contributor>,
     private readonly minioService: MinioService,
+    private readonly membershipsService: MembershipsService,
+    private readonly notificationsService: NotificationsService,
     @InjectRepository(CalendarIcon)
     private readonly calendarIconRepository: Repository<CalendarIcon>,
   ) {}
@@ -58,10 +68,38 @@ export class CalendarsService {
 
     await this.contributorRepository.save(contributor);
 
-    return this.calendarRepository.findOneOrFail({
+    const newCalendar: Calendar = await this.calendarRepository.findOneOrFail({
       where: { id: savedCalendar.id },
       relations: ['contributors', 'contributors.membership'],
     });
+
+    const newCalendarNotificationDto = new CreateNotificationDto();
+    newCalendarNotificationDto.type = NotificationType.ORGANIZATION;
+    newCalendarNotificationDto.title = `A new Calendar got created named ${newCalendar.name}`;
+    newCalendarNotificationDto.message = `The Member ${membership.user.firstName} ${membership.user.lastName} created a new Calendar called ${newCalendar.name}, this can effect the monthly costs based on count of calendars`;
+    newCalendarNotificationDto.priority = NotificationPriority.HIGH;
+    newCalendarNotificationDto.payload = {
+      calendarId: newCalendar.id,
+      organizationId,
+      createdBy: {
+        firstName: membership.user.firstName,
+        lastName: membership.user.lastName,
+        userId: membership.user.id,
+        membershipId: membership.id,
+      },
+    };
+
+    const privilagedMembers =
+      await this.membershipsService.getPrivilegedMembers(
+        calendar.organization.id,
+      );
+    for (const member of privilagedMembers) {
+      await this.notificationsService.createNotification(
+        newCalendarNotificationDto,
+        member,
+      );
+    }
+    return newCalendar;
   }
   async getAllTagsForOrganization(organizationId: string): Promise<string[]> {
     const rawResults = await this.calendarRepository
@@ -114,10 +152,10 @@ export class CalendarsService {
         },
         contributors: {
           membership: {
-            user:{
-              profilePicture: true
-            }
-          }
+            user: {
+              profilePicture: true,
+            },
+          },
         },
       },
     });
@@ -153,13 +191,13 @@ export class CalendarsService {
     calendarId: string,
     membershipId: string,
     role: ContributorRole = ContributorRole.CONTRIBUTOR,
+    invitee: Contributor,
   ): Promise<Contributor> {
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId },
       relations: ['contributors'],
     });
     if (!calendar) throw new NotFoundException('Calendar not found');
-
 
     const existing = await this.contributorRepository.findOne({
       where: {
@@ -178,7 +216,44 @@ export class CalendarsService {
       role,
     });
 
-    return this.contributorRepository.save(contributor);
+    let newContributor = await this.contributorRepository.save(contributor);
+    newContributor = await this.contributorRepository.findOneOrFail({
+      where: { id: newContributor.id },
+      relations: ['calendar', 'membership', 'membership.user'],
+    });
+
+    const newContributorNotificationDto = new CreateNotificationDto();
+    newContributorNotificationDto.type = NotificationType.ORGANIZATION;
+    newContributorNotificationDto.title = `A new contributor ${newContributor.membership.user.firstName} ${newContributor.membership.user.lastName}`;
+    newContributorNotificationDto.message = `${newContributor.membership.user.firstName} ${newContributor.membership.user.lastName} got added to your maintained calendar named ${newContributor.calendar.name} by ${invitee.membership.user.firstName} ${invitee.membership.user.lastName} and got the role ${newContributor.role}`;
+    newContributorNotificationDto.priority = NotificationPriority.HIGH;
+    newContributorNotificationDto.payload = {
+      contributorId: newContributor.id,
+      contributorMembershipId: newContributor.membership.id,
+      contributorUser: {
+        id: newContributor.membership.user.id,
+        firstName: newContributor.membership.user.firstName,
+        lastName: newContributor.membership.user.lastName,
+        profilePicture: newContributor.membership.user.profilePicture,
+      },
+      createdBy: {
+        firstName: invitee.membership.user.firstName,
+        lastName: invitee.membership.user.lastName,
+        userId: invitee.membership.user.id,
+        membershipId: invitee.membership.id,
+      },
+    };
+
+    const privilegedContributor = await this.getPrivilegedContributorsCalendar(
+      calendar.id,
+    );
+    for (const contributor of privilegedContributor) {
+      await this.notificationsService.createNotification(
+        newContributorNotificationDto,
+        contributor.membership,
+      );
+    }
+    return newContributor;
   }
 
   async updateContributorRole(
@@ -203,7 +278,7 @@ export class CalendarsService {
         calendar: { id: calendarId },
         membership: { id: targetMembershipId },
       },
-      relations: ['membership'],
+      relations: ['membership', 'membership.user', 'calendar'],
     });
     if (!targetContributor)
       throw new NotFoundException('Target contributor not found');
@@ -222,7 +297,33 @@ export class CalendarsService {
     }
 
     targetContributor.role = newRole;
-    return this.contributorRepository.save(targetContributor);
+    const updatedContributor =
+      await this.contributorRepository.save(targetContributor);
+
+    const notification = new CreateNotificationDto();
+    notification.type = NotificationType.ORGANIZATION;
+    notification.title = `Role updated for ${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName}`;
+    notification.message = `${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName}'s role was changed to ${newRole} by ${requester.user.firstName} ${requester.user.lastName}`;
+    notification.priority = NotificationPriority.NORMAL;
+    notification.payload = {
+      calendarId,
+      contributorId: targetContributor.id,
+      updatedBy: {
+        userId: requester.user.id,
+        firstName: requester.user.firstName,
+        lastName: requester.user.lastName,
+      },
+    };
+
+    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
+    for (const contributor of privileged) {
+      await this.notificationsService.createNotification(
+        notification,
+        contributor.membership,
+      );
+    }
+
+    return updatedContributor;
   }
 
   async removeContributor(
@@ -236,7 +337,6 @@ export class CalendarsService {
         membership: { id: requester.id },
       },
     });
-
     if (!requesterContributor)
       throw new ForbiddenException('You are not a contributor');
 
@@ -245,6 +345,7 @@ export class CalendarsService {
         calendar: { id: calendarId },
         membership: { id: targetMembershipId },
       },
+      relations: ['membership', 'membership.user', 'calendar'],
     });
 
     if (!targetContributor)
@@ -264,6 +365,28 @@ export class CalendarsService {
     }
 
     await this.contributorRepository.remove(targetContributor);
+
+    const notification = new CreateNotificationDto();
+    notification.type = NotificationType.ORGANIZATION;
+    notification.title = `Contributor removed`;
+    notification.message = `${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName} was removed from the calendar ${targetContributor.calendar.name} by ${requester.user.firstName} ${requester.user.lastName}`;
+    notification.priority = NotificationPriority.HIGH;
+    notification.payload = {
+      calendarId,
+      removedContributor: {
+        id: targetContributor.membership.id,
+        userId: targetContributor.membership.user.id,
+        name: `${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName}`,
+      },
+    };
+
+    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
+    for (const contributor of privileged) {
+      await this.notificationsService.createNotification(
+        notification,
+        contributor.membership,
+      );
+    }
   }
 
   async update(
@@ -272,9 +395,28 @@ export class CalendarsService {
     organization: Organization,
   ): Promise<Calendar> {
     const calendar = await this.findOne(id, organization);
-
     Object.assign(calendar, updateCalendarDto);
-    return this.calendarRepository.save(calendar);
+    const updated = await this.calendarRepository.save(calendar);
+
+    const notification = new CreateNotificationDto();
+    notification.type = NotificationType.ORGANIZATION;
+    notification.title = `Calendar updated`;
+    notification.message = `Calendar "${calendar.name}" was updated`;
+    notification.priority = NotificationPriority.LOW;
+    notification.payload = {
+      calendarId: id,
+      updatedFields: Object.keys(updateCalendarDto),
+    };
+
+    const privileged = await this.getPrivilegedContributorsCalendar(id);
+    for (const contributor of privileged) {
+      await this.notificationsService.createNotification(
+        notification,
+        contributor.membership,
+      );
+    }
+
+    return updated;
   }
 
   async remove(id: string, organization: Organization): Promise<void> {
@@ -290,18 +432,10 @@ export class CalendarsService {
   ): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId, organization: { id: organizationId } },
-      relations: [
-        'icon',
-        'icon.calendar',
-        'icon.calendar.organization',
-        'icon.calendar.organization.profilePicture',
-        'icon.calendar.organization.profilePicture.organization',
-        'organization',
-      ],
+      relations: ['icon', 'organization'],
     });
 
     if (!calendar) throw new NotFoundException('Calendar not found');
-
     if (!file.mimetype.startsWith('image/')) {
       throw new BadRequestException('Only image files are allowed');
     }
@@ -319,7 +453,6 @@ export class CalendarsService {
       } catch (err) {
         this.logger.warn(`Failed to delete old icon: ${err.message}`);
       }
-
       await this.calendarIconRepository.remove(calendar.icon);
     }
 
@@ -335,12 +468,27 @@ export class CalendarsService {
     });
 
     await this.calendarIconRepository.save(newIcon);
-
     calendar.icon = newIcon;
     await this.calendarRepository.save(calendar);
 
+    const notification = new CreateNotificationDto();
+    notification.type = NotificationType.ORGANIZATION;
+    notification.title = `Calendar icon updated`;
+    notification.message = `The icon for calendar "${calendar.name}" has been updated.`;
+    notification.priority = NotificationPriority.LOW;
+    notification.payload = { calendarId: calendar.id, iconPath: filePath };
+
+    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
+    for (const contributor of privileged) {
+      await this.notificationsService.createNotification(
+        notification,
+        contributor.membership,
+      );
+    }
+
     return this.findById(calendar.id);
   }
+
   async getCalendarIcon(
     organizationId: string,
     calendarId: string,
@@ -362,5 +510,20 @@ export class CalendarsService {
   }
   getCalendarIconStream(filePath: string) {
     return this.minioService.getFile(filePath);
+  }
+
+  async getPrivilegedContributorsCalendar(
+    calendarId: string,
+  ): Promise<Contributor[]> {
+    return this.contributorRepository.find({
+      where: {
+        calendar: { id: calendarId },
+        role: In([ContributorRole.CREATOR, ContributorRole.MANAGER]),
+      },
+      relations: ['membership', 'calendar', 'membership.user'],
+      order: {
+        role: 'ASC',
+      },
+    });
   }
 }

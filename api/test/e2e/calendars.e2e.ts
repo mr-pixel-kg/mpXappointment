@@ -5,8 +5,8 @@ import { AppModule } from '@/app.module';
 import { DataSource } from 'typeorm';
 import { User } from '@/modules/users/entities/user.entity';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
-import * as fs from "node:fs";
-import * as path from "node:path";
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
 describe('CalendarsController (e2e)', () => {
   let app: INestApplication;
@@ -156,10 +156,10 @@ describe('CalendarsController (e2e)', () => {
 
     it('uploads a calendar icon', async () => {
       const res = await request(app.getHttpServer())
-          .put(`/organizations/${organizationId}/calendars/${calendarId}/icon`)
-          .set('Authorization', `Bearer ${userJwtToken}`)
-          .attach('file', fs.createReadStream(iconPath))
-          .expect(200);
+        .put(`/organizations/${organizationId}/calendars/${calendarId}/icon`)
+        .set('Authorization', `Bearer ${userJwtToken}`)
+        .attach('file', fs.createReadStream(iconPath))
+        .expect(200);
 
       expect(res.body.icon).toHaveProperty('id');
       uploadedIconId = res.body.icon.id;
@@ -168,10 +168,10 @@ describe('CalendarsController (e2e)', () => {
 
     it('fetches the uploaded calendar icon by ID', async () => {
       const res = await request(app.getHttpServer())
-          .get(
-              `/organizations/${organizationId}/calendars/${calendarId}/icons/${uploadedIconId}`,
-          )
-          .expect(200);
+        .get(
+          `/organizations/${organizationId}/calendars/${calendarId}/icons/${uploadedIconId}`,
+        )
+        .expect(200);
 
       expect(res.headers['content-type']).toMatch(/image\/(jpeg|png)/);
       expect(res.headers['cache-control']).toBe('public, max-age=86400');
@@ -179,13 +179,12 @@ describe('CalendarsController (e2e)', () => {
 
     it('returns 404 for non-existent calendar icon', async () => {
       await request(app.getHttpServer())
-          .get(
-              `/organizations/${organizationId}/calendars/${calendarId}/icons/00000000-0000-0000-0000-000000000000`,
-          )
-          .expect(404);
+        .get(
+          `/organizations/${organizationId}/calendars/${calendarId}/icons/00000000-0000-0000-0000-000000000000`,
+        )
+        .expect(404);
     });
   });
-
 
   it('DELETE /organizations/:organizationId/calendars/:calendarId - delete calendar', async () => {
     await request(app.getHttpServer())

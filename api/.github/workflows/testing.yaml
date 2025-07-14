@@ -19,31 +19,24 @@ jobs:
       - name: Set up Docker Compose
         run: docker compose version
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 22
-
-      - name: Install Yarn
-        run: npm install -g yarn
-
-      - name: Install dependencies
-        run: yarn install
-
-
-      - name: Start services with Docker Compose
+      - name: Load environment variables
         run: |
           set -a
           source ./stack.env
           set +a
-          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.yml up postgres minio -d
 
-      - name: Run E2E tests
+      - name: Start postgres and minio services
         run: |
-          set -a
-          source ./stack.env
-          set +a
-          yarn test:e2e
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml up postgres minio -d --build
+
+      - name: Build app service image
+        run: |
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml build app
+
+      - name: Run app tests with logs shown
+        run: |
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml run --rm app npm run test:e2e
+      
 
       - name: Tear down Docker Compose
         if: always()
@@ -51,4 +44,4 @@ jobs:
           set -a
           source ./stack.env
           set +a
-          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.yml down
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml down

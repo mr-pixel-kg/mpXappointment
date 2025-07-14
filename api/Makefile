@@ -4,14 +4,18 @@ MIGRATION_NAME ?=
 ENV ?= development
 TYPEORM_CMD = typeorm
 
-prompt-name = @if [ -z "$(MIGRATION_NAME)" ]; then \
-	read -p "Enter migration name: " name; \
-	if [ -z "$$name" ]; then \
-		echo "Migration name cannot be empty!"; exit 1; \
+.PHONY: migration-generate
+migration-generate:
+	@if [ -z "$(MIGRATION_NAME)" ]; then \
+		read -p "Enter migration name: " name; \
+		if [ -z "$$name" ]; then \
+			echo "Migration name cannot be empty!"; exit 1; \
+		else \
+			$(MAKE) migration-generate MIGRATION_NAME=$$name; \
+		fi; \
 	else \
-		$(MAKE) migration-generate MIGRATION_NAME=$$name; \
-	fi; \
-fi
+		npm run typeorm -- --dataSource=src/database/data-source.ts migration:generate ./src/database/migrations/$(MIGRATION_NAME); \
+	fi
 
 .PHONY: help
 help:
@@ -23,10 +27,7 @@ help:
 	@echo "  make migration-status                 - Show migration status"
 
 
-.PHONY: migration-generate
-migration-generate:
-	$(prompt-name)
-	npm run typeorm -- --dataSource=src/database/data-source.ts migration:generate ./src/database/migrations/$(MIGRATION_NAME)
+
 
 .PHONY: migration-run
 migration-run:

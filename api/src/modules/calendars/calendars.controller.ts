@@ -46,7 +46,8 @@ import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
 import { User } from '@/modules/users/entities/user.entity';
 import { Response } from 'express';
 import { CurrentCalendar } from '@/modules/calendars/decorators/current-calendar.decorator';
-import {RequireContributorRole} from "@/modules/calendars/decorators/contributor-role.decorator";
+import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
+import { CurrentContributor } from '@/modules/calendars/decorators/current-contributor.decorator';
 
 @ApiTags('Calendars')
 @Controller()
@@ -65,17 +66,22 @@ export class CalendarsController {
     return this.calendarsService.getAllTagsForOrganization(organization.id);
   }
 
-
   @Post('/organizations/:organizationId/calendars/:calendarId/contributors')
   @ApiOperation({ summary: 'Add a contributor to a calendar' })
   @RequireContributorRole(ContributorRole.MANAGER)
   @RequiredMembershipRole(MembershipRole.MEMBER)
   async addContributor(
-      @Param('calendarId', ParseUUIDPipe) calendarId: string,
-      @Body('role') role: ContributorRole,
-      @Body('membershipId', ParseUUIDPipe) membershipId: string,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @Body('role') role: ContributorRole,
+    @Body('membershipId', ParseUUIDPipe) membershipId: string,
+    @CurrentContributor() invitee: Contributor,
   ): Promise<Contributor> {
-    return this.calendarsService.addContributor(calendarId, membershipId, role);
+    return this.calendarsService.addContributor(
+      calendarId,
+      membershipId,
+      role,
+      invitee,
+    );
   }
 
   @Auth(AuthType.Bearer)
@@ -264,7 +270,6 @@ export class CalendarsController {
       slotSizeMinutes,
     );
   }
-
 
   @Patch(
     '/organizations/:organizationId/calendars/:calendarId/contributors/:membershipId',

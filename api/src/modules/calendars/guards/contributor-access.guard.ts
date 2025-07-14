@@ -66,7 +66,7 @@ export class ContributorAccessGuard implements CanActivate {
         calendar: { id: calendar.id },
         membership: { id: membership.id },
       },
-      relations: ['calendar', 'membership'],
+      relations: ['calendar', 'membership', 'membership.user'],
     });
 
     if (!contributor) {
