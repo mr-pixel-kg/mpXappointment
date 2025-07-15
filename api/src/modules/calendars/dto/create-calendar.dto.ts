@@ -28,6 +28,16 @@ export class CreateCalendarDto {
   description: string;
 
   @ApiPropertyOptional({
+    description: 'Durations in minutes (e.g. [30, 45, 60])',
+    type: [Number],
+    example: [30, 45, 60],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsNumber({}, { each: true })
+  durations?: number[];
+
+  @ApiPropertyOptional({
     description: 'Tags associated with the calendar',
     type: [String],
     example: ['work', 'holidays', 'events'],

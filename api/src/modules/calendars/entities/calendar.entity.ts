@@ -33,6 +33,9 @@ export class Calendar {
   @Column({ length: 255, unique: false })
   name: string;
 
+  @Column('int', { array: true, nullable: true })
+  durations: number[];
+
   @Column({ length: 255, unique: true })
   slug: string;
 
