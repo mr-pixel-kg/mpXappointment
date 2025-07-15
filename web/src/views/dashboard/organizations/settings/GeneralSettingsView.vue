@@ -4,6 +4,8 @@ import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
+import slugify from "slugify";
+import { WandSparkles } from "lucide-vue-next";
 
 import {
   Card,
@@ -25,8 +27,6 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import OrganizationService from "@/services/organization.service";
 import { useOrganizationStore } from "@/stores/organization.store";
-import slugify from "slugify";
-import { WandSparkles } from "lucide-vue-next";
 
 const organizationStore = useOrganizationStore();
 const organization = computed(() => organizationStore.currentOrganization);
@@ -49,7 +49,13 @@ const formSchema = toTypedSchema(
 
 const form = useForm({ validationSchema: formSchema });
 
-const { handleSubmit, setValues, isSubmitting, values: formValues, resetForm } = form;
+const {
+  handleSubmit,
+  setValues,
+  isSubmitting,
+  values: formValues,
+  resetForm,
+} = form;
 
 function getChangedFields(formData: any, originalData: any) {
   const changes: Record<string, any> = {};
@@ -77,7 +83,9 @@ watch(
 );
 function generateSlug() {
   if (formValues.name) {
-    setValues({ slug: slugify(formValues.name, { lower: true, strict: true }) });
+    setValues({
+      slug: slugify(formValues.name, { lower: true, strict: true }),
+    });
   }
 }
 const onSubmit = handleSubmit(async (values) => {
@@ -233,10 +241,9 @@ const hasChanges = computed(() => {
                     type="text"
                     v-bind="componentField"
                     :placeholder="organization?.slug ?? 'Organization Slug'"
-
                   />
                   <Button type="button" @click="generateSlug"
-                  ><WandSparkles
+                    ><WandSparkles
                   /></Button>
                 </div>
               </FormControl>
