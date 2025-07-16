@@ -1,8 +1,24 @@
 import apiClient from "./client.ts";
 
+export type BookingSource = "web" | "mobile" | "api" | "other";
+
+export interface BookingMetadata {
+  ip?: string;
+  deviceType?: string;
+  userAgent?: string;
+  source?: BookingSource;
+  ulmCode?: string;
+}
+
 export interface Attendee {
-  name: string;
-  email: string;
+  userId?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  role?: string;
+  organization?: string;
+  notifyByEmail?: boolean;
 }
 
 export interface Appointment {
@@ -29,12 +45,13 @@ export interface CalendarEvent {
     attendees: Attendee[];
   };
 }
+
 export interface CreateAppointmentPayload {
   start: string;
   end: string;
-  description?: string;
-  status?: string;
   attendees?: Attendee[];
+  metadata?: BookingMetadata;
+  formStepsData?: Record<string, any>;
 }
 
 export interface PaginatedAppointments {

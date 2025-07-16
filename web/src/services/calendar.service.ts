@@ -10,6 +10,7 @@ export interface Calendar {
   name: string;
   slug: string;
   durations: number[];
+  formSteps: FormStep[];
   description: string;
   createdAt: string;
   updatedAt: string;
@@ -20,6 +21,80 @@ export interface Calendar {
   isActive: boolean;
   tags?: string[];
 }
+
+export enum CommonFormStepName {
+  DateTimePicker = "dateTimePickerStep",
+  PersonalInformation = "PersonalInformation",
+}
+
+export const commonStepOptions = Object.entries(CommonFormStepName).map(
+  ([key, value]) => ({
+    label: key,
+    value,
+  }),
+);
+
+export enum FormFieldType {
+  TEXT = "text",
+  EMAIL = "email",
+  NUMBER = "number",
+  DATE = "date",
+  SELECT = "select",
+  RADIO = "radio",
+  CHECKBOX = "checkbox",
+  TEXTAREA = "textarea",
+  PASSWORD = "password",
+  FILE = "file",
+  GROUP = "group",
+  REPEATER = "repeater",
+}
+
+export interface FieldValidationRules {
+  required?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  matchesField?: string;
+  errorMessage?: string;
+}
+
+interface CalendarOption {
+  label: string;
+  value: string;
+}
+
+interface CalendarSettings {
+  options?: CalendarOption[];
+  placeholder?: string;
+}
+export interface CalendarFormField {
+  name: string;
+  label: string;
+  description?: string;
+  type: FormFieldType;
+  settings: CalendarSettings;
+  validation: FieldValidationRules;
+}
+
+export interface FormStep {
+  stepName: string | CommonFormStepName;
+  title?: string;
+  description?: string;
+  fields: CalendarFormField[];
+}
+
+export interface UpdateFormStepsPayload {
+  formSteps: FormStep[];
+}
+
+export interface FormStep {
+  stepName: string | CommonFormStepName;
+  fields: CalendarFormField[];
+}
+
+export interface UpdateFormStepsPayload {
+  formSteps: FormStep[];
+}
 export interface CalendarIcon {
   url: string;
   updatedAt: string;
@@ -27,6 +102,7 @@ export interface CalendarIcon {
 export interface CreateCalendarPayload {
   name: string;
   tags?: string[];
+  slug: string;
   allowedSlotSizes?: number[];
 }
 
@@ -193,6 +269,22 @@ const CalendarService = {
     try {
       const response = await apiClient.get<string[]>(
         `/organizations/${orgId}/calendars/tags`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async updateFormSteps(
+    organizationId: string,
+    calendarId: string,
+    payload: UpdateFormStepsPayload,
+  ): Promise<Calendar> {
+    try {
+      const response = await apiClient.patch<Calendar>(
+        `/organizations/${organizationId}/calendars/${calendarId}/schema`,
+        payload,
       );
       return response.data;
     } catch (error: any) {

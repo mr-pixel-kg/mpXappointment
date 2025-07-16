@@ -1,6 +1,6 @@
 import { RouteRecordRaw } from "vue-router";
 
-import CalendarView from "@/views/external/CalendarView.vue";
+import CalendarView from "@/views/external/BookingView.vue";
 
 const externalRoutes: RouteRecordRaw[] = [
   {

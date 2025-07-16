@@ -5,6 +5,7 @@ import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
 import { FolderOpen, Loader2 } from "lucide-vue-next";
+import slugify from "slugify";
 
 import CalendarService, {
   Calendar,
@@ -93,6 +94,7 @@ const onSubmit = handleSubmit(async (formValues) => {
     const payload: CreateCalendarPayload = {
       name: formValues.name.trim(),
       tags: formValues.tags,
+      slug: slugify(formValues.name.trim()),
     };
 
     const createdCalendar = await CalendarService.create(
