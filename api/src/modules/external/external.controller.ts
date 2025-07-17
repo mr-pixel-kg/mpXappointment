@@ -56,6 +56,18 @@ export class ExternalController {
         }
     }
 
+    @Get('id-to-slug')
+    async getIdToSlug(
+        @Query('calendarId') calendarId: string,
+        @Query('organizationId') organizationId: string
+    ) {
+        if (!calendarId || !organizationId) {
+            throw new BadRequestException('calendarId and organizationId are required');
+        }
+
+        return this.externalService.idToSlug(calendarId, organizationId);
+    }
+
 
 
     @Get('calendar/:calendarSlug/slots')

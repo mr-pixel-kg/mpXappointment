@@ -27,6 +27,31 @@ export class ExternalService {
         }
     }
 
+    async idToSlug(calendarId: string, organizationId: string): Promise<{ calendarSlug: string, organizationSlug: string }> {
+        const calendar = await this.calendarRepository.findOne({
+            where: { id: calendarId },
+            select: ['slug', 'id'],
+        });
+
+        if (!calendar) {
+            throw new NotFoundException('Calendar not found');
+        }
+
+        const organization = await this.organizationRepository.findOne({
+            where: { id: organizationId },
+            select: ['slug', 'id'],
+        });
+
+        if (!organization) {
+            throw new NotFoundException('Organization not found');
+        }
+
+        return {
+            calendarSlug: calendar.slug,
+            organizationSlug: organization.slug,
+        };
+    }
+
 
     async findCalendarBySlug(slug: string): Promise<Calendar> {
         const calendar = await this.calendarRepository.findOne({

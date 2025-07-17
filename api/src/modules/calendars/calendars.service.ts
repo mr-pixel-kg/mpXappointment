@@ -13,7 +13,7 @@ import { Calendar } from './entities/calendar.entity';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+import {paginate, PaginateConfig, Paginated, PaginateQuery} from 'nestjs-paginate';
 import {
   Contributor,
   ContributorRole,
@@ -31,6 +31,7 @@ import {
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
 import {UpdateFormSchemaDto} from "@/modules/calendars/dto/update-form-steps";
+import {MembershipRole} from "@/modules/memberships/enums/membership-role.enum";
 
 @Injectable()
 export class CalendarsService {
@@ -113,11 +114,13 @@ export class CalendarsService {
     return rawResults.map((row) => row.tag);
   }
   async findAll(
-    query: PaginateQuery,
-    organization: Organization,
+      query: PaginateQuery,
+      organization: Organization,
+      membership: Membership,
   ): Promise<Paginated<Calendar>> {
-    return await paginate(query, this.calendarRepository, {
-      where: { organization: { id: organization.id } },
+    const isAdmin = [MembershipRole.ADMIN, MembershipRole.OWNER].includes(membership.role);
+
+    const baseOptions: PaginateConfig<Calendar> = {
       relations: [
         'contributors',
         'contributors.membership.user',
@@ -130,6 +133,25 @@ export class CalendarsService {
       searchableColumns: ['name'],
       defaultSortBy: [['createdAt', 'DESC']],
       nullSort: 'last',
+    };
+
+    if (isAdmin) {
+      return paginate(query, this.calendarRepository, {
+        ...baseOptions,
+        where: { organization: { id: organization.id } },
+      });
+    }
+
+    return paginate(query, this.calendarRepository, {
+      ...baseOptions,
+      where: {
+        organization: { id: organization.id },
+        contributors: {
+          membership: {
+            id: membership.id,
+          },
+        },
+      },
     });
   }
 

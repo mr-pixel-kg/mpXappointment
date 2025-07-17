@@ -149,10 +149,11 @@ export class CalendarsController {
   })
   @RequiredMembershipRole(MembershipRole.MEMBER)
   async findAll(
-    @Paginate() query: PaginateQuery,
-    @CurrentOrganization() organization: Organization,
+      @Paginate() query: PaginateQuery,
+      @CurrentOrganization() organization: Organization,
+      @CurrentMembership() membership: Membership,
   ): Promise<Paginated<Calendar>> {
-    return this.calendarsService.findAll(query, organization);
+    return this.calendarsService.findAll(query, organization, membership);
   }
 
   @Get('/organizations/:organizationId/calendars/:calendarId')
