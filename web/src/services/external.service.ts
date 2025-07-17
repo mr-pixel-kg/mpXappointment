@@ -14,6 +14,13 @@ export interface TimeSlot {
   end: string;
 }
 
+
+export interface IdToSlugResponse {
+  calendarSlug: string;
+  organizationSlug: string;
+}
+
+
 const ExternalService = {
   async getOrganizationBySlug(organizationSlug: string): Promise<Organization> {
     try {
@@ -30,6 +37,25 @@ const ExternalService = {
     try {
       const response = await apiClient.get<Calendar>(
         `/external/calendar/${calendarSlug}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async getSlugsById(
+    calendarId: string,
+    organizationId: string,
+  ): Promise<IdToSlugResponse> {
+    try {
+      const params = new URLSearchParams({
+        calendarId,
+        organizationId,
+      });
+
+      const response = await apiClient.get<IdToSlugResponse>(
+        `/external/id-to-slug?${params.toString()}`,
       );
       return response.data;
     } catch (error: any) {

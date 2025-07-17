@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { ExternalLink } from "lucide-vue-next";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CalendarDetails from "@/components/modules/calendar/details/CalendarDetails.vue";
 import AvailabilityScheduler from "@/components/modules/calendar/details/AvailabilityScheduler.vue";
 import CalendarAppointments from "@/components/modules/calendar/details/CalendarAppointments.vue";
 import FormBuilder from "@/components/modules/calendar/details/FormBuilder.vue";
+import { Button } from "@/components/ui/button";
 
 const route = useRoute();
 const router = useRouter();
@@ -57,13 +59,27 @@ function onTabChange(newTab: string | number) {
       activation-mode="manual"
       @update:model-value="onTabChange"
     >
-      <TabsList class="w-full">
-        <TabsTrigger value="details">Details</TabsTrigger>
-        <TabsTrigger value="schedule">Schedule</TabsTrigger>
-        <TabsTrigger value="schema">Form Builder</TabsTrigger>
-        <TabsTrigger value="appointments">Appointments</TabsTrigger>
-        <TabsTrigger value="automation">Automation</TabsTrigger>
-      </TabsList>
+      <div class="w-full flex flex-row gap-2">
+        <TabsList class="w-full">
+          <TabsTrigger value="details">Details</TabsTrigger>
+          <TabsTrigger value="schedule">Schedule</TabsTrigger>
+          <TabsTrigger value="schema">Form Builder</TabsTrigger>
+          <TabsTrigger value="appointments">Appointments</TabsTrigger>
+          <TabsTrigger value="automation">Automation</TabsTrigger>
+        </TabsList>
+        <router-link
+          :to="{
+            name: 'CalendarView',
+            params: {
+              orgSlug: route.params.orgId as string,
+              calendarSlug: route.params.calendarId as string,
+            },
+          }"
+        >
+          <Button><ExternalLink /></Button>
+        </router-link>
+      </div>
+
 
       <TabsContent class="w-full" value="details">
         <CalendarDetails />
