@@ -108,7 +108,16 @@ export const useExternalStore = defineStore(
 
     const fetchCalendar = (slug: string) =>
       withLoader(async () => {
-        calendar.value = await ExternalService.getCalendarBySlug(slug);
+        const newCalendar = await ExternalService.getCalendarBySlug(slug);
+        const newSchema = JSON.stringify(newCalendar.formSteps || []);
+
+        const oldSchema = JSON.stringify(calendar.value?.formSteps || []);
+
+        if (newSchema !== oldSchema) {
+          resetForm();
+        }
+
+        calendar.value = newCalendar;
       });
 
     const fetchAvailableSlots = (slug: string, query: AvailableSlotsQuery) =>
@@ -184,7 +193,12 @@ export const useExternalStore = defineStore(
         touched: true,
       };
     };
-
+    const hasSavedFormData = computed(() => {
+      return (
+        !!formData.value.start ||
+        Object.keys(formData.value.stepData).length > 0
+      );
+    });
     const markStepTouched = (stepIndex: number) => {
       if (stepStates.value[stepIndex])
         stepStates.value[stepIndex].touched = true;
@@ -222,6 +236,7 @@ export const useExternalStore = defineStore(
 
       // ccomputed
       totalSteps,
+      hasSavedFormData,
       isCurrentStepValid,
       currentStepErrors,
       areAllStepsValid,
@@ -247,7 +262,13 @@ export const useExternalStore = defineStore(
   },
   {
     persist: {
-      pick: ["formData", "currentStep", "stepStates", "showSuccessDialog"],
+      pick: [
+        "formData",
+        "currentStep",
+        "stepStates",
+        "showSuccessDialog",
+        "calendar",
+      ],
       storage: localStorage,
     },
   },

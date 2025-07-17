@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { Check, CheckCircle, ChevronLeft, ChevronRight } from "lucide-vue-next";
 import { useRoute } from "vue-router";
 
@@ -14,6 +14,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import DynamicStep from "@/views/external/steps/DynamicStep.vue";
+import { CommonFormStepName } from "@/services/calendar.service.ts";
+import DateTimePickerStep from "@/views/external/steps/DateTimePickerStep.vue";
+import PersonalInformationStep from "@/views/external/steps/PersonalInformationStep.vue";
+import ContinueBookingDialog from "@/views/external/dialogs/ContinueBookingDialog.vue";
 
 const route = useRoute();
 const store = useExternalStore();
@@ -37,6 +41,13 @@ const canConfirm = computed(
   () => store.isReadyToSubmit && store.areAllStepsValid,
 );
 
+const showResumeDialog = ref(false);
+
+onMounted(() => {
+  if (store.hasSavedFormData) {
+    showResumeDialog.value = true;
+  }
+});
 const canProceed = computed(() => store.isCurrentStepValid);
 
 function nextStep() {
@@ -44,7 +55,19 @@ function nextStep() {
     store.nextStep();
   }
 }
+const stepToRender = computed(() => {
+  const step = store.calendar?.formSteps?.[currentStep.value - 1];
+  if (!step) return null;
 
+  switch (step.stepName) {
+    case CommonFormStepName.DateTimePicker:
+      return DateTimePickerStep;
+    case CommonFormStepName.PersonalInformation:
+      return PersonalInformationStep;
+    default:
+      return DynamicStep;
+  }
+});
 function previousStep() {
   store.prevStep();
 }
@@ -111,9 +134,10 @@ function handleConfirmBooking() {
       <Card class="border-0 shadow-lg">
         <CardContent class="p-8">
           <div class="relative">
-            <DynamicStep
-              v-if="store.calendar?.formSteps?.[currentStep - 1]"
-              :step="store.calendar.formSteps[currentStep - 1]"
+            <component
+              :is="stepToRender"
+              v-if="stepToRender"
+              :step="store.calendar?.formSteps[currentStep - 1]"
               :step-index="currentStep"
               :form-data="store.formData"
             />
@@ -208,4 +232,9 @@ function handleConfirmBooking() {
       </DialogContent>
     </Dialog>
   </div>
+  <ContinueBookingDialog
+    :open="showResumeDialog"
+    @update:open="(val) => (showResumeDialog = val)"
+    @start-new="store.resetForm"
+  />
 </template>

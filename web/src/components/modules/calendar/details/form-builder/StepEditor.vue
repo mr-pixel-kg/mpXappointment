@@ -186,7 +186,6 @@ watch(
   () => props.step,
   (newStep) => {
     localStep.value = { ...newStep };
-    console.log(localStep.value);
   },
   { deep: true },
 );

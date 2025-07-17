@@ -95,17 +95,10 @@ import {
   CollapsibleContent,
 } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
+import { CalendarFormField } from "@/services/calendar.service.ts";
 
 const props = defineProps<{
-  field: {
-    validation: {
-      required?: boolean;
-      pattern?: string;
-      minLength?: number | string;
-      maxLength?: number | string;
-    };
-    placeholder?: string;
-  };
+  field: CalendarFormField;
 }>();
 
 const emit = defineEmits<{
@@ -126,7 +119,7 @@ const localValidation = reactive({
 });
 
 const localSettings = reactive({
-  placeholder: props.field.placeholder ?? "",
+  placeholder: props.field.settings.placeholder ?? "",
 });
 
 watch(
@@ -146,7 +139,9 @@ watch(
         minLength: localValidation.minLength,
         maxLength: localValidation.maxLength,
       },
-      placeholder: localSettings.placeholder || undefined,
+      settings: {
+        placeholder: localSettings.placeholder || undefined,
+      },
     });
   },
   { deep: true },

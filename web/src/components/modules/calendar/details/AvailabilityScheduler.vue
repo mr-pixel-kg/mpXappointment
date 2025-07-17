@@ -69,9 +69,8 @@ const eventToSegment = (event: any): TimeSegment => {
     .toLocaleDateString("en-US", { weekday: "short" })
     .toUpperCase()
     .slice(0, 2);
-
-  const startTime = startDate.toTimeString().split(" ")[0];
-  const endTime = endDate.toTimeString().split(" ")[0];
+  const startTime = startDate.toISOString().split("T")[1].split(".")[0];
+  const endTime = endDate.toISOString().split("T")[1].split(".")[0];
 
   return {
     rrule: `FREQ=WEEKLY;BYDAY=${day}`,
@@ -80,7 +79,21 @@ const eventToSegment = (event: any): TimeSegment => {
     availabilityType: event.title,
   };
 };
+const createUtcDate = (dateStr: string, timeStr: string) => {
+  const [hours, minutes, seconds] = timeStr.split(":").map(Number);
+  const date = new Date(dateStr);
 
+  return new Date(
+    Date.UTC(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+      hours,
+      minutes,
+      seconds || 0,
+    ),
+  );
+};
 const loadEvents = async () => {
   try {
     loading.value = true;
@@ -97,9 +110,8 @@ const loadEvents = async () => {
       days.forEach((day) => {
         const nextDate = getWeekdayDateThisWeek(day);
 
-        const start = new Date(`${nextDate}T${segment.startTime}`);
-        const end = new Date(`${nextDate}T${segment.endTime}`);
-
+        const start = createUtcDate(nextDate, segment.startTime);
+        const end = createUtcDate(nextDate, segment.endTime);
         calendarApi.addEvent({
           title: segment.availabilityType || "Available",
           start,
@@ -161,8 +173,8 @@ const handleSave = async () => {
       const days = extractWeekdaysFromRRule(segment.rrule);
       days.forEach((day) => {
         const nextDate = getWeekdayDateThisWeek(day);
-        const start = new Date(`${nextDate}T${segment.startTime}`);
-        const end = new Date(`${nextDate}T${segment.endTime}`);
+        const start = createUtcDate(nextDate, segment.startTime);
+        const end = createUtcDate(nextDate, segment.endTime);
         calendarApi.addEvent({
           title: segment.availabilityType || "Available",
           start,
@@ -218,7 +230,7 @@ const calendarOptions = ref<CalendarOptions>({
   selectable: true,
   selectMirror: true,
   contentHeight: 1000,
-  timeZone: "UTC",
+  timeZone: "local",
   height: 1000,
   expandRows: true,
   weekends: true,
