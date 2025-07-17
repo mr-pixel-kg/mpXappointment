@@ -8,6 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
+import { BookingSource } from '@/modules/appointments/dto/booking-meta.dto';
 
 @Entity('appointments')
 export class Appointment {
@@ -25,6 +26,28 @@ export class Appointment {
   })
   @JoinColumn()
   calendar: Calendar;
+
+  @Column({ type: 'varchar', nullable: true })
+  ip?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  deviceType?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  userAgent?: string;
+
+  @Column({
+    type: 'enum',
+    enum: BookingSource,
+    nullable: true,
+  })
+  source?: BookingSource;
+
+  @Column({ type: 'varchar', nullable: true })
+  ulmCode?: string;
+
+  @Column({ type: 'jsonb', nullable: true })
+  formStepsData?: Record<string, any>;
 
   @CreateDateColumn()
   createdAt: Date;

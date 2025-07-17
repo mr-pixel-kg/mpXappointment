@@ -48,6 +48,7 @@ export class ExternalController {
                 slug: calendar.slug,
                 description: calendar.description,
                 icon: calendar.icon,
+                formSteps: calendar.formSteps,
             };
         } catch (error) {
             if (error instanceof NotFoundException) throw error;

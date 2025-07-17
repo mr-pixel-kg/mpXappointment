@@ -48,6 +48,7 @@ import { Response } from 'express';
 import { CurrentCalendar } from '@/modules/calendars/decorators/current-calendar.decorator';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
 import { CurrentContributor } from '@/modules/calendars/decorators/current-contributor.decorator';
+import {UpdateFormSchemaDto} from "@/modules/calendars/dto/update-form-steps";
 
 @ApiTags('Calendars')
 @Controller()
@@ -181,6 +182,30 @@ export class CalendarsController {
       updateCalendarDto,
       organization,
     );
+  }
+
+  @Patch('/organizations/:organizationId/calendars/:calendarId/schema')
+  @RequiredMembershipRole(MembershipRole.MEMBER)
+  @ApiParam({
+    name: 'organizationId',
+    type: 'string',
+    format: 'uuid',
+    description: 'Organization UUID',
+    required: true,
+  })
+  @ApiParam({
+    name: 'calendarId',
+    type: 'string',
+    format: 'uuid',
+    description: 'Calendar UUID',
+    required: true,
+  })
+  async updateFormSchema(
+      @Param('calendarId', ParseUUIDPipe) calendarId: string,
+      @CurrentOrganization() organization: Organization,
+      @Body() dto: UpdateFormSchemaDto,
+  ): Promise<Calendar> {
+    return this.calendarsService.updateFormSteps(calendarId, dto, organization);
   }
 
   @Delete('/organizations/:organizationId/calendars/:calendarId')

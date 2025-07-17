@@ -16,6 +16,7 @@ import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entit
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import slugify from "slugify";
+import {FormStepDto} from "@/modules/calendars/dto/update-form-steps";
 
 @Entity('calendars')
 export class Calendar {
@@ -61,6 +62,9 @@ export class Calendar {
   @JoinColumn()
   @Exclude()
   organization: Organization;
+
+  @Column('jsonb', { nullable: true })
+  formSteps?: FormStepDto[];
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
   appointments: Appointment[];

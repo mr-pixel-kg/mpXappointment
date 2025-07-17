@@ -30,6 +30,7 @@ import {
 } from '@/modules/notifications/entities/notification.entity';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
+import {UpdateFormSchemaDto} from "@/modules/calendars/dto/update-form-steps";
 
 @Injectable()
 export class CalendarsService {
@@ -525,5 +526,34 @@ export class CalendarsService {
         role: 'ASC',
       },
     });
+  }
+
+  async updateFormSteps(
+      calendarId: string,
+      schema: UpdateFormSchemaDto,
+      organization: Organization,
+  ): Promise<Calendar> {
+    const calendar = await this.findOne(calendarId, organization);
+
+    calendar.formSteps = schema.formSteps;
+
+    const updated = await this.calendarRepository.save(calendar);
+
+    const notification = new CreateNotificationDto();
+    notification.type = NotificationType.ORGANIZATION;
+    notification.title = `Custom form schema updated`;
+    notification.message = `Calendar "${calendar.name}" schema has been updated with ${schema?.formSteps?.length} steps.`;
+    notification.priority = NotificationPriority.LOW;
+    notification.payload = {
+      calendarId,
+      updatedFields: ['customFormSchema'],
+    };
+
+    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
+    for (const contributor of privileged) {
+      await this.notificationsService.createNotification(notification, contributor.membership);
+    }
+
+    return updated;
   }
 }
