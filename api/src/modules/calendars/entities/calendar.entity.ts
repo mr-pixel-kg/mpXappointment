@@ -16,7 +16,7 @@ import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entit
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import slugify from "slugify";
-import {FormStepDto} from "@/modules/calendars/dto/update-form-steps";
+import {FormStepDto} from "@/modules/calendars/dto/form/step.dto";
 
 @Entity('calendars')
 export class Calendar {
@@ -33,9 +33,6 @@ export class Calendar {
 
   @Column({ length: 255, unique: false })
   name: string;
-
-  @Column('int', { array: true, nullable: true })
-  durations: number[];
 
   @Column({ length: 255, unique: true })
   slug: string;

@@ -27,20 +27,14 @@ export class ExternalController {
     @ApiOperation({ summary: 'Get organization by Slug for external use anonymous' })
     @ApiParam({ name: 'organizationSlug', description: 'Organization Slug' })
     async getOrganization(@Param('organizationSlug') organizationSlug: string): Promise<any> {
-        try {
             return await this.externalService.getOrganizationBySlug(organizationSlug);
-        } catch (error) {
-            console.error(error);
-            if (error instanceof NotFoundException) throw error;
-            throw new InternalServerErrorException('Failed to fetch organization');
-        }
+
     }
 
     @Get('calendar/:calendarSlug')
     @ApiOperation({ summary: 'Get calendar by Slug for external use anonymous' })
     @ApiParam({ name: 'calendarSlug', description: 'Calendar Slug' })
     async getCalendar(@Param('calendarSlug') calendarSlug: string): Promise<any> {
-        try {
             const calendar = await this.externalService.findCalendarBySlug(calendarSlug);
             return {
                 id: calendar.id,
@@ -50,10 +44,6 @@ export class ExternalController {
                 icon: calendar.icon,
                 formSteps: calendar.formSteps,
             };
-        } catch (error) {
-            if (error instanceof NotFoundException) throw error;
-            throw new InternalServerErrorException('Failed to fetch calendar');
-        }
     }
 
     @Get('id-to-slug')

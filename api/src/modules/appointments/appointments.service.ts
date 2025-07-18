@@ -120,6 +120,7 @@ export class AppointmentsService {
       calendar,
       start: startJS,
       end: endJS,
+      formStepsData: dto.formStepsData,
     });
 
     return this.appointmentRepo.save(appointment);
