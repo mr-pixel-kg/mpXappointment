@@ -9,13 +9,13 @@
       <Label class="text-base font-medium">Duration</Label>
       <div class="flex gap-2">
         <Button
-          v-for="d in durations"
-          :key="d"
-          :variant="selectedDuration === d ? 'default' : 'outline'"
+          v-for="d in durationOptions"
+          :key="d.value"
+          :variant="selectedDuration === d.value ? 'default' : 'outline'"
           class="flex-1"
-          @click="selectedDuration = d"
+          @click="selectedDuration = d.value"
         >
-          {{ d }} min
+          {{ d.label }}
         </Button>
       </div>
     </div>
@@ -76,36 +76,56 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, Ref } from "vue";
+import { computed, ref, Ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { Clock } from "lucide-vue-next";
 import {
   today,
+  CalendarDate,
   getLocalTimeZone,
-  type DateValue,
+  DateValue,
 } from "@internationalized/date";
 
-import { useExternalStore } from "@/stores/external.store.js";
+import { Label } from "@/components/ui/label";
+import { useExternalStore } from "@/stores/external.store.ts";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Label } from "@/components/ui/label";
 
-const props = defineProps({
-  formData: Object,
-  stepIndex: { type: Number, required: true },
-});
+const props = defineProps<{
+  formData: any;
+  step: any;
+  stepIndex: number;
+}>();
+
 defineEmits(["update:formData"]);
 
 const store = useExternalStore();
 const calendarSlug = useRoute().params.calendarSlug as string;
 
-const durations = [15, 30, 45, 60, 90, 120];
+const stepData = computed(
+  () => store.formData.stepData?.[props.stepIndex] || {},
+);
 
-const selectedDuration = ref<number | null>(null);
-const selectedDate = ref(today(getLocalTimeZone())) as Ref<DateValue>;
-const selectedSlot = ref<{ start: string; end: string } | null>(null);
+const selectedDuration = ref<number | null>(stepData.value.duration ?? null);
+const selectedDate = ref<CalendarDate>(
+  stepData.value.date
+    ? new CalendarDate(
+        stepData.value.date.year,
+        stepData.value.date.month,
+        stepData.value.date.day,
+      )
+    : today(getLocalTimeZone()),
+) as Ref<CalendarDate>;
+const selectedSlot = ref<{ start: string; end: string } | null>(
+  stepData.value.time ?? null,
+);
 
-const slots = computed(() => store.slots || []);
+const durationOptions = computed(
+  () =>
+    props.step.fields?.find((f: any) => f.name === "duration")?.settings
+      ?.options ?? [],
+);
+const slots = computed(() => store.slots);
 const isLoading = computed(() => store.isLoading);
 
 const formatTime = (iso: string) =>
@@ -117,13 +137,31 @@ const formatTime = (iso: string) =>
 const isSelected = (slot: { start: string; end: string }) =>
   selectedSlot.value?.start === slot.start;
 
-const toggleSlot = (slot: { start: string; end: string }) => {
-  selectedSlot.value = isSelected(slot) ? null : slot;
-};
-const isDateDisabled = (date: DateValue) => {
-  const now = today(getLocalTimeZone());
-  return date.compare(now) < 0;
-};
+const toggleSlot = (slot: { start: string; end: string }) =>
+  (selectedSlot.value = isSelected(slot) ? null : slot);
+
+const isDateDisabled = (date: DateValue) =>
+  date.compare(today(getLocalTimeZone())) < 0;
+
+watch(
+  [selectedDuration, selectedDate, selectedSlot],
+  ([duration, date, time]) => {
+    const valid = !!(duration && date && time);
+    store.updateStepValidation(props.stepIndex, valid, {
+      ...(duration ? {} : { duration: "Duration is required" }),
+      ...(date ? {} : { date: "Date is required" }),
+      ...(time ? {} : { time: "Time slot is required" }),
+    });
+
+    if (valid) {
+      store.formData.start = time!.start;
+      store.formData.end = time!.end;
+      store.updateStepData(props.stepIndex, { duration, date, time });
+    }
+  },
+  { immediate: true },
+);
+
 watch(
   [selectedDate, selectedDuration],
   ([date, duration]) => {
@@ -133,14 +171,7 @@ watch(
       return;
     }
 
-    const from = new Date(
-      date.year,
-      date.month - 1,
-      date.day,
-      0,
-      0,
-      0,
-    ).toISOString();
+    const from = new Date(date.year, date.month - 1, date.day).toISOString();
     const to = new Date(
       date.year,
       date.month - 1,
@@ -150,27 +181,40 @@ watch(
       59,
       999,
     ).toISOString();
-
     store.fetchAvailableSlots(calendarSlug, { from, to, slotSize: duration });
     selectedSlot.value = null;
   },
   { immediate: true },
 );
 
-const isStepValid = computed(
-  () =>
-    !!selectedDuration.value && !!selectedDate.value && !!selectedSlot.value,
-);
-
 watch(
-  isStepValid,
-  (valid) => {
-    store.updateStepValidation(props.stepIndex, valid, {
-      ...(selectedDuration.value ? {} : { duration: "Duration is required" }),
-      ...(selectedDate.value ? {} : { date: "Date is required" }),
-      ...(selectedSlot.value ? {} : { time: "Time slot is required" }),
-    });
+  () => stepData.value,
+  (newData) => {
+    if (newData.duration !== selectedDuration.value) {
+      selectedDuration.value = newData.duration ?? null;
+    }
+
+    if (
+      newData.date &&
+      (newData.date.year !== selectedDate.value.year ||
+        newData.date.month !== selectedDate.value.month ||
+        newData.date.day !== selectedDate.value.day)
+    ) {
+      selectedDate.value = new CalendarDate(
+        newData.date.year,
+        newData.date.month,
+        newData.date.day,
+      );
+    }
+
+    if (
+      !newData.time ||
+      newData.time.start !== selectedSlot.value?.start ||
+      newData.time.end !== selectedSlot.value?.end
+    ) {
+      selectedSlot.value = newData.time ?? null;
+    }
   },
-  { immediate: true },
+  { deep: false, immediate: true },
 );
 </script>

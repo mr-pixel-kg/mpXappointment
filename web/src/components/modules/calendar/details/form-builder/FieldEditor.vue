@@ -15,7 +15,7 @@
             placeholder="field_name"
             :disabled="isCommonStep"
             class="font-mono text-sm"
-            @blur="updateField"
+            @blur="emitUpdate"
           />
         </div>
 
@@ -27,7 +27,7 @@
             v-model="localField.label"
             placeholder="Display Label"
             :disabled="isCommonStep"
-            @blur="updateField"
+            @blur="emitUpdate"
           />
         </div>
 
@@ -45,13 +45,16 @@
             </SelectTrigger>
             <SelectContent>
               <SelectItem
-                v-for="type in fieldTypes"
-                :key="type.value"
-                :value="type.value"
+                v-for="type in availableFieldTypes"
+                :key="type"
+                :value="type as FormFieldType"
               >
                 <div class="flex items-center">
-                  <component :is="type.icon" class="w-4 h-4 mr-2" />
-                  {{ type.label }}
+                  <component
+                    :is="getFieldTypeIcon(type)"
+                    class="w-4 h-4 mr-2"
+                  />
+                  {{ formatFieldTypeLabel(type) }}
                 </div>
               </SelectItem>
             </SelectContent>
@@ -59,7 +62,7 @@
         </div>
       </div>
 
-      <div class="flex items-start md:col-span-1">
+      <div class="flex items-start">
         <Button
           v-if="!isCommonStep"
           variant="ghost"
@@ -72,14 +75,11 @@
       </div>
     </div>
 
-    <div
-      v-if="currentFieldPropertyEditor"
-      class="mt-4 pt-4 border-t border-gray-200"
-    >
+    <div class="mt-4 pt-4 border-t border-gray-200">
       <component
-        :is="currentFieldPropertyEditor"
+        :is="getFieldEditor(localField.type)"
         :field="localField"
-        @update="handleValidationUpdate"
+        @update="onFieldUpdate"
       />
     </div>
   </div>
@@ -101,8 +101,21 @@ import {
   GripVertical,
 } from "lucide-vue-next";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import TextFieldEditor from "./field-editors/TextFieldEditor.vue";
+import TextareaFieldEditor from "./field-editors/TextareaFieldEditor.vue";
+import SelectFieldEditor from "./field-editors/SelectFieldEditor.vue";
+import CheckboxFieldEditor from "./field-editors/CheckboxFieldEditor.vue";
+import NumberFieldEditor from "./field-editors/NumberFieldEditor.vue";
+import EmailFieldEditor from "./field-editors/EmailFieldEditor.vue";
+import PasswordFieldEditor from "./field-editors/PasswordFieldEditor.vue";
+import DateFieldEditor from "./field-editors/DateFieldEditor.vue";
+import RadioFieldEditor from "./field-editors/RadioFieldEditor.vue";
+
+import {
+  CalendarFormField,
+  FormFieldType,
+} from "@/services/calendar.service.ts";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -110,20 +123,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import SelectFieldEditor from "@/components/modules/calendar/details/form-builder/property-editors/SelectFieldEditor.vue";
-import TextFieldEditor from "@/components/modules/calendar/details/form-builder/property-editors/TextFieldEditor.vue";
-import { Label } from "@/components/ui/label";
-import {
-  CalendarFormField,
-  FormFieldType,
-} from "@/services/calendar.service.ts";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   field: CalendarFormField;
+  fieldIndex: number;
   isCommonStep: boolean;
 }
 
 const props = defineProps<Props>();
+
 const emit = defineEmits<{
   (e: "updateField", field: CalendarFormField): void;
   (e: "removeField"): void;
@@ -132,7 +142,7 @@ const emit = defineEmits<{
 const localField = ref<CalendarFormField>({
   ...props.field,
   validation: { ...props.field.validation },
-  settings: props.field.settings,
+  settings: { ...props.field.settings },
 });
 
 watch(
@@ -141,61 +151,99 @@ watch(
     localField.value = {
       ...newField,
       validation: { ...newField.validation },
-      settings: newField.settings,
+      settings: { ...newField.settings },
     };
   },
   { deep: true },
 );
 
-const fieldTypes = [
-  { value: "text", label: "Text Input", icon: Type },
-  { value: "email", label: "Email Address", icon: Mail },
-  { value: "number", label: "Number Input", icon: Hash },
-  { value: "password", label: "Password", icon: Lock },
-  { value: "textarea", label: "Textarea", icon: FileText },
-  { value: "select", label: "Dropdown", icon: List },
-  { value: "radio", label: "Radio", icon: CircleDot },
-  { value: "checkbox", label: "Checkbox", icon: ToggleLeft },
-  { value: "date", label: "Date Picker", icon: Calendar },
-] as const;
+const availableFieldTypes = computed(() => [
+  "text",
+  "email",
+  "number",
+  "password",
+  "textarea",
+  "select",
+  "radio",
+  "checkbox",
+  "date",
+]);
 
-const fieldPropertyEditors: Record<string, any> = {
-  text: TextFieldEditor,
-  email: TextFieldEditor,
-  password: TextFieldEditor,
-  number: TextFieldEditor,
-  textarea: TextFieldEditor,
-  select: SelectFieldEditor,
-  radio: SelectFieldEditor,
+const fieldTypeIcons: Record<string, any> = {
+  text: Type,
+  email: Mail,
+  number: Hash,
+  password: Lock,
+  textarea: FileText,
+  select: List,
+  radio: CircleDot,
+  checkbox: ToggleLeft,
+  date: Calendar,
 };
-const currentFieldPropertyEditor = computed(() => {
-  return fieldPropertyEditors[localField.value.type] || null;
-});
 
-function updateField() {
-  emit("updateField", localField.value);
+const fieldTypeLabels: Record<string, string> = {
+  text: "Text Input",
+  email: "Email Address",
+  number: "Number Input",
+  password: "Password",
+  textarea: "Textarea",
+  select: "Dropdown",
+  radio: "Radio Buttons",
+  checkbox: "Checkbox",
+  date: "Date Picker",
+};
+
+function getFieldTypeIcon(type: string) {
+  return fieldTypeIcons[type] || Type;
 }
 
-function handleValidationUpdate(updated: Partial<CalendarFormField>) {
-  if (updated.validation) {
-    localField.value.validation = updated.validation;
-  }
+function formatFieldTypeLabel(type: string) {
+  return fieldTypeLabels[type] || type.charAt(0).toUpperCase() + type.slice(1);
+}
 
-  if (updated.settings) {
-    localField.value.settings = updated.settings;
-  }
+function getFieldEditor(type: string) {
+  const editors: Record<string, any> = {
+    text: TextFieldEditor,
+    email: EmailFieldEditor,
+    number: NumberFieldEditor,
+    password: PasswordFieldEditor,
+    textarea: TextareaFieldEditor,
+    select: SelectFieldEditor,
+    radio: RadioFieldEditor,
+    checkbox: CheckboxFieldEditor,
+    date: DateFieldEditor,
+  };
 
-  updateField();
+  return editors[type] || TextFieldEditor;
 }
 
 function onTypeChange(value: unknown) {
-  const val = String(value);
-  if (!val) return;
+  const newType = value as FormFieldType;
+  if (!newType) return;
 
-  localField.value.type = val as FormFieldType;
-  localField.value.validation = {};
+  localField.value.type = newType;
   localField.value.settings = {};
+  localField.value.validation = {};
+  emitUpdate();
+}
 
-  updateField();
+function onFieldUpdate(updates: Partial<CalendarFormField>) {
+  if (updates.validation) {
+    localField.value.validation = {
+      ...localField.value.validation,
+      ...updates.validation,
+    };
+  }
+  if (updates.settings) {
+    localField.value.settings = {
+      ...localField.value.settings,
+      ...updates.settings,
+    };
+  }
+  emitUpdate();
+}
+
+function emitUpdate() {
+  emit("updateField", { ...localField.value });
 }
 </script>

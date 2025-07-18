@@ -24,7 +24,7 @@ export interface Calendar {
 
 export enum CommonFormStepName {
   DateTimePicker = "dateTimePickerStep",
-  PersonalInformation = "PersonalInformation",
+  PersonalInformation = "personalInformation",
 }
 
 export const commonStepOptions = Object.entries(CommonFormStepName).map(
@@ -44,36 +44,15 @@ export enum FormFieldType {
   CHECKBOX = "checkbox",
   TEXTAREA = "textarea",
   PASSWORD = "password",
-  FILE = "file",
-  GROUP = "group",
-  REPEATER = "repeater",
 }
 
-export interface FieldValidationRules {
-  required?: boolean;
-  minLength?: number;
-  maxLength?: number;
-  pattern?: string;
-  matchesField?: string;
-  errorMessage?: string;
-}
-
-interface CalendarOption {
-  label: string;
-  value: string;
-}
-
-interface CalendarSettings {
-  options?: CalendarOption[];
-  placeholder?: string;
-}
 export interface CalendarFormField {
   name: string;
   label: string;
   description?: string;
   type: FormFieldType;
-  settings: CalendarSettings;
-  validation: FieldValidationRules;
+  settings: Record<string, any>;
+  validation: Record<string, any>;
 }
 
 export interface FormStep {

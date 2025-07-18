@@ -55,13 +55,19 @@ export const useExternalStore = defineStore(
     const currentStepErrors = computed(
       () => stepStates.value[currentStep.value]?.errors || {},
     );
-    const areAllStepsValid = computed(
-      () =>
-        totalSteps.value > 0 &&
-        Array.from({ length: totalSteps.value }, (_, i) => i + 1).every(
-          (i) => stepStates.value[i]?.isValid,
-        ),
-    );
+    const allStepsValid = computed(() => {
+      const states = Object.values(stepStates.value);
+      return states.length > 0 && states.every((step) => step.isValid);
+    });
+    const areAllStepsValid = computed(() => {
+      if (!formData.value.start) return false;
+      if (!formData.value.end) return false;
+      if (formData.value.attendees.length === 0) return false;
+
+      if (!areAllStepsValid.value) return false;
+
+      return true;
+    });
     const isReadyToSubmit = computed(
       () =>
         !!formData.value.start &&
@@ -126,9 +132,6 @@ export const useExternalStore = defineStore(
       });
 
     const submitBooking = (calendarId: string) => {
-      if (!isReadyToSubmit.value)
-        throw new Error("Form is not ready to submit");
-
       return withLoader(async () => {
         const flattenedStepData = Object.values(formData.value.stepData).reduce(
           (acc, step) => ({ ...acc, ...step }),
@@ -236,6 +239,7 @@ export const useExternalStore = defineStore(
 
       // ccomputed
       totalSteps,
+      allStepsValid,
       hasSavedFormData,
       isCurrentStepValid,
       currentStepErrors,

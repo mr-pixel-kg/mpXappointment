@@ -20,7 +20,7 @@ defineProps({
 <template>
   <div class="flex items-start space-x-2">
     <Checkbox
-      :model-value="slotProps.value"
+      :model-value="slotProps.componentField.value"
       @update:model-value="slotProps.handleChange"
     />
 

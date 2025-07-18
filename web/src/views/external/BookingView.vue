@@ -74,7 +74,7 @@ function previousStep() {
 
 function handleConfirmBooking() {
   const calendarId = store.calendar?.id;
-  if (calendarId && canConfirm.value) {
+  if (calendarId) {
     store.submitBooking(calendarId);
   }
 }
@@ -165,7 +165,7 @@ function handleConfirmBooking() {
 
               <Button
                 v-if="currentStep === totalSteps"
-                :disabled="!canConfirm || isBooking"
+                :disabled="!store.allStepsValid"
                 @click="handleConfirmBooking"
               >
                 <div v-if="isBooking" class="flex items-center">

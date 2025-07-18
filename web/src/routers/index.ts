@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { isUUID } from "validator";
 
 import publicRoutes from "./public.routes";
 import dashboardRoutes from "./dashboard.routes";
@@ -6,7 +7,6 @@ import dashboardRoutes from "./dashboard.routes";
 import { useAuthStore } from "@/stores/auth.store.ts";
 import NotFound from "@/views/NotFound.vue";
 import externalRoutes from "@/routers/external.routes.ts";
-import { isUUID } from 'validator';
 import externalService from "@/services/external.service.ts";
 
 const router = createRouter({
@@ -42,18 +42,18 @@ router.beforeEach((to, from, next) => {
   }
 });
 
-
 router.beforeEach(async (to, from, next) => {
   const { orgSlug, calendarSlug } = to.params;
 
-  const isOrgUUID = typeof orgSlug === 'string' && isUUID(orgSlug);
-  const isCalendarUUID = typeof calendarSlug === 'string' && isUUID(calendarSlug);
+  const isOrgUUID = typeof orgSlug === "string" && isUUID(orgSlug);
+  const isCalendarUUID =
+    typeof calendarSlug === "string" && isUUID(calendarSlug);
 
   if (isOrgUUID || isCalendarUUID) {
     try {
       const resolved = await externalService.getSlugsById(
-        isCalendarUUID ? String(calendarSlug) : '',
-        isOrgUUID ? String(orgSlug) : '',
+        isCalendarUUID ? String(calendarSlug) : "",
+        isOrgUUID ? String(orgSlug) : "",
       );
 
       return next({

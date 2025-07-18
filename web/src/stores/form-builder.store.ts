@@ -3,10 +3,10 @@ import { ref, computed } from "vue";
 import calendarService, {
   CommonFormStepName,
   FormStep,
-  CalendarFormField,
   UpdateFormStepsPayload,
   FormFieldType,
 } from "@/services/calendar.service";
+import { getDefaultFieldsForCommonStep } from "@/components/modules/calendar/details/form-builder/commonFormFields.ts";
 
 export function useFormBuilder(organizationId: string, calendarId: string) {
   const steps = ref<FormStep[]>([]);
@@ -138,55 +138,6 @@ export function useFormBuilder(organizationId: string, calendarId: string) {
     }
   };
 
-  const getDefaultFieldsForCommonStep = (
-    stepName: CommonFormStepName,
-  ): CalendarFormField[] => {
-    switch (stepName) {
-      case CommonFormStepName.PersonalInformation:
-        return [
-          {
-            name: "firstName",
-            label: "First Name",
-            type: FormFieldType.TEXT,
-            settings: {},
-            validation: { required: true },
-          },
-          {
-            name: "lastName",
-            label: "Last Name",
-            type: FormFieldType.TEXT,
-            validation: {},
-            settings: {},
-          },
-          {
-            name: "email",
-            label: "Email Address",
-            type: FormFieldType.EMAIL,
-            settings: {},
-            validation: { required: true },
-          },
-          {
-            name: "phone",
-            label: "Phone Number",
-            type: FormFieldType.TEXT,
-            settings: {},
-            validation: {},
-          },
-        ];
-      case CommonFormStepName.DateTimePicker:
-        return [
-          {
-            name: "selectedDateTime",
-            label: "Select Date & Time",
-            type: FormFieldType.DATE,
-            settings: {},
-            validation: { required: true },
-          },
-        ];
-      default:
-        return [];
-    }
-  };
   return {
     steps,
     selectedCommonStep,
