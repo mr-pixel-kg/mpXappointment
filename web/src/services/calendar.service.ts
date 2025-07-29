@@ -21,18 +21,10 @@ export interface Calendar {
   isActive: boolean;
   tags?: string[];
 }
-
 export enum CommonFormStepName {
   DateTimePicker = "dateTimePickerStep",
   PersonalInformation = "personalInformation",
 }
-
-export const commonStepOptions = Object.entries(CommonFormStepName).map(
-  ([key, value]) => ({
-    label: key,
-    value,
-  }),
-);
 
 export enum FormFieldType {
   TEXT = "text",
@@ -66,14 +58,6 @@ export interface UpdateFormStepsPayload {
   formSteps: FormStep[];
 }
 
-export interface FormStep {
-  stepName: string | CommonFormStepName;
-  fields: CalendarFormField[];
-}
-
-export interface UpdateFormStepsPayload {
-  formSteps: FormStep[];
-}
 export interface CalendarIcon {
   url: string;
   updatedAt: string;

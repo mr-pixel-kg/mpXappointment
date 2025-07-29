@@ -17,6 +17,7 @@ export interface Pfp {
 }
 export interface CreateOrganizationPayload {
   name: string;
+  slug: string;
   description?: string;
   color?: string;
 }

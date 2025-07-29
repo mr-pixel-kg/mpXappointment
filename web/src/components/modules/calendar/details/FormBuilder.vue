@@ -1,202 +1,114 @@
+<script setup lang="ts">
+import { computed, onMounted } from "vue";
+import { storeToRefs } from "pinia";
+import { toast } from "vue-sonner";
+import draggable from "vuedraggable";
+import { Save, Loader2, FileText, Plus } from "lucide-vue-next";
+
+import StepEditor from "./form-builder/StepEditor.vue";
+import FormStatsHeader from "./form-builder/FormStatsHeader.vue";
+import AddStepHeader from "./form-builder/AddStepHeader.vue";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useFormStore } from "@/stores/form-builder.store.ts";
+import { CommonFormStepName } from "@/services/calendar.service";
+
+const formStore = useFormStore();
+const { steps, loading, saving, error, hasChanges } = storeToRefs(formStore);
+const { loadForm, saveForm, addStep } = formStore;
+
+const totalFields = computed(() =>
+  steps.value.reduce((sum, step) => sum + step.fields.length, 0),
+);
+const commonStepsCount = computed(
+  () =>
+    steps.value.filter(
+      (step) =>
+        step.stepName === CommonFormStepName.PersonalInformation ||
+        step.stepName === CommonFormStepName.DateTimePicker,
+    ).length,
+);
+
+async function handleSave() {
+  try {
+    await saveForm();
+    toast.success("Form saved successfully");
+  } catch {
+    toast.error("Failed to save form");
+  }
+}
+
+onMounted(() => loadForm());
+</script>
+
 <template>
-  <div class="p-6 space-y-6">
-    <div class="flex items-center justify-between">
+  <div class="form-builder p-6 space-y-6">
+    <div
+      class="flex items-center justify-between border-b border-gray-200 pb-4"
+    >
       <div>
-        <h1 class="text-2xl font-bold">Form Builder</h1>
-        <p class="text-gray-600">Create and manage form steps</p>
+        <h1 class="text-2xl font-bold text-gray-900">Form Builder</h1>
+        <p class="text-gray-600 mt-1">
+          Create form steps for appointment bookings
+        </p>
       </div>
-      <div class="flex items-center gap-3">
-        <Button
-          :disabled="saving || !hasChanges"
-          class="min-w-[120px]"
-          @click="saveSchema"
+      <Button :disabled="!hasChanges || saving" size="sm" @click="handleSave">
+        <Loader2 v-if="saving" class="w-4 h-4 mr-2 animate-spin" />
+        <Save v-else class="w-4 h-4 mr-2" />
+        {{ saving ? "Saving..." : "Save Changes" }}
+      </Button>
+    </div>
+
+    <FormStatsHeader
+      :total-steps="steps.length"
+      :total-fields="totalFields"
+      :common-steps="commonStepsCount"
+    />
+
+    <div v-if="loading" class="flex items-center justify-center py-12">
+      <span class="text-sm text-gray-600">Loading</span>
+    </div>
+
+    <Alert v-if="error" variant="destructive" class="mb-6">
+      <AlertDescription>{{ error }}</AlertDescription>
+    </Alert>
+
+    <div v-if="!loading" class="space-y-6">
+      <AddStepHeader />
+
+      <div v-if="steps.length > 0" class="space-y-6">
+        <draggable
+          v-model="steps"
+          handle=".drag-handle"
+          class="space-y-6"
+          item-key=""
         >
-          <Loader2 v-if="saving" class="w-4 h-4 mr-2 animate-spin" />
-          <Save v-else class="w-4 h-4 mr-2" />
-          {{ saving ? "Saving..." : "Save Schema" }}
-        </Button>
+          <template #item="{ index }">
+            <StepEditor :key="`step-${index}`" :step-index="index" />
+          </template>
+        </draggable>
       </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <Card class="p-4">
-        <div class="flex items-center">
-          <div class="p-2 bg-blue-100 rounded-lg">
-            <Layers class="w-5 h-5 text-blue-600" />
-          </div>
-          <div class="ml-3">
-            <p class="text-sm text-gray-600">Total Steps</p>
-            <p class="text-xl font-semibold">{{ steps.length }}</p>
-          </div>
-        </div>
-      </Card>
-
-      <Card class="p-4">
-        <div class="flex items-center">
-          <div class="p-2 bg-green-100 rounded-lg">
-            <Settings class="w-5 h-5 text-green-600" />
-          </div>
-          <div class="ml-3">
-            <p class="text-sm text-gray-600">Total Fields</p>
-            <p class="text-xl font-semibold">{{ totalFields }}</p>
-          </div>
-        </div>
-      </Card>
-
-      <Card class="p-4">
-        <div class="flex items-center">
-          <div class="p-2 bg-purple-100 rounded-lg">
-            <Zap class="w-5 h-5 text-purple-600" />
-          </div>
-          <div class="ml-3">
-            <p class="text-sm text-gray-600">Common Steps</p>
-            <p class="text-xl font-semibold">{{ commonStepsCount }}</p>
-          </div>
-        </div>
-      </Card>
-    </div>
-
-    <div class="space-y-6">
-      <StepActions
-        v-model:selected-common-step="selectedCommonStep"
-        :common-step-options="availableCommonSteps"
-        @add-common-step="addCommonStep"
-        @add-custom-step="addCustomStep"
-      />
-
-      <draggable
-        v-model="steps"
-        :animation="300"
-        item-key="id"
-        handle=".drag-handle"
-        class="space-y-6"
-        @start="drag = true"
-        @end="drag = false"
-      >
-        <template #item="{ element: step, index }">
-          <div :key="`step-${index}`" class="relative">
-            <StepEditor
-              v-if="step"
-              :step="step"
-              :step-index="index"
-              :is-first="index === 0"
-              :is-last="index === steps.length - 1"
-              :is-common-step="isCommonStep(step?.stepName)"
-              @update-step="updateStep"
-              @remove-step="removeStep"
-              @move-step="moveStep"
-              @duplicate-step="duplicateStep"
-            />
-          </div>
-        </template>
-      </draggable>
 
       <Card
-        v-if="steps.length === 0"
+        v-else
         class="text-center py-12 bg-gray-50 border-2 border-dashed border-gray-300"
       >
-        <CardContent>
+        <CardContent class="pt-6">
           <FileText class="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h3 class="text-lg font-medium text-gray-900 mb-2">
-            No steps created yet
+            No form steps yet
           </h3>
           <p class="text-gray-600 mb-4">
             Get started by adding your first step
           </p>
-          <Button class="mr-2" @click="addCustomStep">
+          <Button @click="addStep()">
             <Plus class="w-4 h-4 mr-2" />
-            Add Custom Step
+            Add First Step
           </Button>
         </CardContent>
       </Card>
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
-import { toast } from "vue-sonner";
-import {
-  Save,
-  Loader2,
-  Layers,
-  Settings,
-  Zap,
-  FileText,
-  Plus,
-} from "lucide-vue-next";
-import draggable from "vuedraggable";
-
-import StepActions from "./form-builder/StepActions.vue";
-import StepEditor from "./form-builder/StepEditor.vue";
-
-import { Button } from "@/components/ui/button";
-import {
-  CommonFormStepName,
-  commonStepOptions,
-} from "@/services/calendar.service";
-import { useFormBuilder } from "@/stores/form-builder.store.ts";
-import { Card, CardContent } from "@/components/ui/card";
-const route = useRoute();
-const calendarId = route.params.calendarId as string;
-const organizationId = route.params.orgId as string;
-const drag = ref(false);
-const {
-  steps,
-  selectedCommonStep,
-  saving,
-  hasChanges,
-  addCommonStep,
-  addCustomStep,
-  updateStep,
-  removeStep,
-  moveStep,
-  duplicateStep,
-  loadSchema,
-  saveSchema: saveSchemaComposable,
-} = useFormBuilder(organizationId, calendarId);
-
-const totalFields = computed(() => {
-  return steps.value.reduce((total, step) => total + step.fields.length, 0);
-});
-
-const commonStepsCount = computed(() => {
-  return steps.value.filter((step) => isCommonStep(step.stepName)).length;
-});
-
-const availableCommonSteps = computed(() => {
-  const usedCommonSteps = steps.value
-    .filter((step) => isCommonStep(step.stepName))
-    .map((step) => step.stepName);
-
-  return commonStepOptions.filter(
-    (option) => !usedCommonSteps.includes(option.value as CommonFormStepName),
-  );
-});
-
-const isCommonStep = (stepName: string) => {
-  return Object.values(CommonFormStepName).includes(
-    stepName as CommonFormStepName,
-  );
-};
-
-const saveSchema = async () => {
-  try {
-    await saveSchemaComposable();
-    toast.success("Form schema saved successfully!");
-  } catch (error) {
-    console.error("Failed to save schema:", error);
-    toast.error("Failed to save form schema.");
-  }
-};
-
-onMounted(async () => {
-  try {
-    await loadSchema();
-  } catch (error) {
-    console.error("Failed to load schema:", error);
-    toast.error("Failed to load calendar schema.");
-  }
-});
-</script>

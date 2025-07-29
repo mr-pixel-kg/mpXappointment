@@ -5,6 +5,7 @@ import * as z from "zod";
 import { toast } from "vue-sonner";
 import { ref, computed } from "vue";
 import { Loader2 } from "lucide-vue-next";
+import slugify from "slugify";
 
 import router from "@/routers";
 import OrganizationService, {
@@ -84,6 +85,7 @@ const onSubmit = handleSubmit(async (formValues) => {
   try {
     const payload: CreateOrganizationPayload = {
       name: formValues.name.trim(),
+      slug: slugify(formValues.name),
       description: formValues.description?.trim() || undefined,
       color: formValues.color,
     };

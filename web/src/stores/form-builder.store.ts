@@ -1,155 +1,173 @@
+import { defineStore } from "pinia";
 import { ref, computed } from "vue";
+import { useRoute } from "vue-router";
 
 import calendarService, {
-  CommonFormStepName,
   FormStep,
-  UpdateFormStepsPayload,
+  CalendarFormField,
   FormFieldType,
+  CommonFormStepName,
 } from "@/services/calendar.service";
-import { getDefaultFieldsForCommonStep } from "@/components/modules/calendar/details/form-builder/commonFormFields.ts";
+import { getDefaultFieldsForCommonStep } from "@/components/modules/calendar/details/form-builder/common-form-fields.ts";
 
-export function useFormBuilder(organizationId: string, calendarId: string) {
+export const useFormStore = defineStore("form", () => {
+  const route = useRoute();
+
   const steps = ref<FormStep[]>([]);
-  const selectedCommonStep = ref<string | undefined>(undefined);
+  const loading = ref(false);
   const saving = ref(false);
-  const originalSchema = ref<FormStep[]>([]);
+  const error = ref("");
+  const originalSteps = ref<FormStep[]>([]);
 
-  const hasChanges = computed(() => {
-    return JSON.stringify(steps.value) !== JSON.stringify(originalSchema.value);
-  });
+  const hasChanges = computed(
+    () => JSON.stringify(steps.value) !== JSON.stringify(originalSteps.value),
+  );
 
-  const loadSchema = async () => {
-    try {
-      const data = await calendarService.getById(organizationId, calendarId);
-      const schema = data?.formSteps || [];
+  const orgId = computed(() => route.params.orgId as string);
+  const calendarId = computed(() => route.params.calendarId as string);
 
-      steps.value = schema.map((step: FormStep) => ({
-        stepName: step.stepName || "",
-        title: step.title || "",
-        description: step.description || "",
-        fields: (step.fields || []).map((field: any) => ({
-          name: field.name || "",
-          label: field.label || "",
-          type: field.type || FormFieldType.TEXT,
-          settings: field.settings,
-          validation: field.validation || {},
-        })),
-      }));
-
-      originalSchema.value = JSON.parse(JSON.stringify(steps.value));
-    } catch (error) {
-      console.error("Failed to load schema:", error);
-      throw error;
-    }
-  };
-
-  const saveSchema = async () => {
-    saving.value = true;
+  async function loadForm() {
+    loading.value = true;
+    error.value = "";
 
     try {
-      const payload: UpdateFormStepsPayload = {
-        formSteps: steps.value.map((step) => ({
-          stepName: step.stepName,
-          title: step.title,
-          description: step.description,
-          fields: step.fields.map((field) => ({
-            name: field.name,
-            label: field.label,
-            type: field.type,
-            settings: field.settings,
-            validation: field.validation || {},
-          })),
-        })),
-      };
-
-      await calendarService.updateFormSteps(
-        organizationId,
-        calendarId,
-        payload,
+      const calendar = await calendarService.getById(
+        orgId.value,
+        calendarId.value,
       );
+      steps.value = calendar.formSteps || [];
+      originalSteps.value = JSON.parse(
+        JSON.stringify(calendar.formSteps || []),
+      );
+    } catch (err) {
+      error.value = "Failed to load form";
+      console.error(err);
+    } finally {
+      loading.value = false;
+    }
+  }
 
-      originalSchema.value = JSON.parse(JSON.stringify(steps.value));
-    } catch (error) {
-      console.error("Failed to save schema:", error);
-      throw error;
+  async function saveForm() {
+    saving.value = true;
+    error.value = "";
+
+    try {
+      await calendarService.updateFormSteps(orgId.value, calendarId.value, {
+        formSteps: steps.value,
+      });
+
+      originalSteps.value = JSON.parse(JSON.stringify(steps.value));
+    } catch (err) {
+      error.value = "Failed to save form";
+      console.error(err);
+      throw err;
     } finally {
       saving.value = false;
     }
-  };
+  }
 
-  const addCommonStep = () => {
-    if (!selectedCommonStep.value) return;
-
+  function addStep(type?: CommonFormStepName) {
     const newStep: FormStep = {
-      stepName: selectedCommonStep.value as CommonFormStepName,
+      stepName: type || `Step ${steps.value.length + 1}`,
       title: "",
       description: "",
-      fields: getDefaultFieldsForCommonStep(
-        selectedCommonStep.value as CommonFormStepName,
-      ),
+      fields: type ? getDefaultFieldsForCommonStep(type) : [],
     };
-
     steps.value.push(newStep);
-    selectedCommonStep.value = undefined;
-  };
+  }
 
-  const addCustomStep = () => {
-    const newStep: FormStep = {
-      stepName: `Step ${steps.value.length + 1}`,
-      title: "",
-      description: "",
-      fields: [],
+  function removeStep(index: number) {
+    steps.value.splice(index, 1);
+  }
+
+  function moveStep(from: number, to: number) {
+    if (to < 0 || to >= steps.value.length) return;
+    const step = steps.value.splice(from, 1)[0];
+    steps.value.splice(to, 0, step);
+  }
+
+  function updateStep(index: number, step: FormStep) {
+    steps.value[index] = step;
+  }
+
+  function addField(stepIndex: number) {
+    const newField: CalendarFormField = {
+      name: "",
+      label: "",
+      type: FormFieldType.TEXT,
+      settings: {},
+      validation: {},
     };
-
-    steps.value.push(newStep);
-  };
-
-  const updateStep = (index: number, updatedStep: FormStep) => {
-    if (index >= 0 && index < steps.value.length) {
-      steps.value[index] = { ...updatedStep };
-    }
-  };
-
-  const removeStep = (index: number) => {
-    if (index >= 0 && index < steps.value.length) {
-      steps.value.splice(index, 1);
-    }
-  };
-
-  const moveStep = (index: number, direction: "up" | "down") => {
-    const newIndex = direction === "up" ? index - 1 : index + 1;
-    if (newIndex < 0 || newIndex >= steps.value.length) return;
-
-    const [movedStep] = steps.value.splice(index, 1);
-    steps.value.splice(newIndex, 0, movedStep);
-  };
-
-  const duplicateStep = (index: number) => {
-    if (index >= 0 && index < steps.value.length) {
-      const originalStep = steps.value[index];
-      const duplicatedStep: FormStep = {
-        stepName: `${originalStep.stepName} (Copy)`,
-        title: originalStep.title || "",
-        description: originalStep.description || "",
-        fields: originalStep.fields.map((field) => ({ ...field })),
+    if (steps.value[stepIndex]) {
+      const updatedFields = [...steps.value[stepIndex].fields, newField];
+      steps.value[stepIndex] = {
+        ...steps.value[stepIndex],
+        fields: updatedFields,
       };
-
-      steps.value.splice(index + 1, 0, duplicatedStep);
     }
-  };
+  }
+
+  function removeField(stepIndex: number, fieldIndex: number) {
+    if (steps.value[stepIndex]) {
+      const updatedFields = [...steps.value[stepIndex].fields];
+      updatedFields.splice(fieldIndex, 1);
+      steps.value[stepIndex] = {
+        ...steps.value[stepIndex],
+        fields: updatedFields,
+      };
+    }
+  }
+
+  function updateField(
+    stepIndex: number,
+    fieldIndex: number,
+    field: CalendarFormField,
+  ) {
+    if (steps.value[stepIndex] && steps.value[stepIndex].fields[fieldIndex]) {
+      const updatedFields = [...steps.value[stepIndex].fields];
+      updatedFields[fieldIndex] = field;
+      steps.value[stepIndex] = {
+        ...steps.value[stepIndex],
+        fields: updatedFields,
+      };
+    }
+  }
+
+  function updateStepName(stepIndex: number, name: string) {
+    if (steps.value[stepIndex]) {
+      steps.value[stepIndex] = { ...steps.value[stepIndex], stepName: name };
+    }
+  }
+
+  function updateStepTitle(stepIndex: number, title: string) {
+    if (steps.value[stepIndex]) {
+      steps.value[stepIndex] = { ...steps.value[stepIndex], title };
+    }
+  }
+
+  function updateStepDescription(stepIndex: number, description: string) {
+    if (steps.value[stepIndex]) {
+      steps.value[stepIndex] = { ...steps.value[stepIndex], description };
+    }
+  }
 
   return {
     steps,
-    selectedCommonStep,
+    loading,
     saving,
+    error,
     hasChanges,
-    loadSchema,
-    saveSchema,
-    addCommonStep,
-    addCustomStep,
-    updateStep,
+    loadForm,
+    saveForm,
+    addStep,
     removeStep,
     moveStep,
-    duplicateStep,
+    updateStep,
+    addField,
+    removeField,
+    updateField,
+    updateStepName,
+    updateStepTitle,
+    updateStepDescription,
   };
-}
+});
