@@ -24,6 +24,7 @@ export interface Calendar {
 export enum CommonFormStepName {
   DateTimePicker = "dateTimePickerStep",
   PersonalInformation = "personalInformation",
+  AttendeeManagement = "attendeeManagement",
 }
 
 export enum FormFieldType {

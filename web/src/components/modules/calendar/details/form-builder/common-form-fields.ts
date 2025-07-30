@@ -2,7 +2,7 @@ import {
   CalendarFormField,
   CommonFormStepName,
   FormFieldType,
-} from "@/services/calendar.service.ts";
+} from "@/services/calendar.service";
 
 export const personalInformationFields: CalendarFormField[] = [
   {
@@ -16,8 +16,8 @@ export const personalInformationFields: CalendarFormField[] = [
     name: "lastName",
     label: "Last Name",
     type: FormFieldType.TEXT,
-    validation: {},
     settings: {},
+    validation: { required: true },
   },
   {
     name: "email",
@@ -37,9 +37,23 @@ export const personalInformationFields: CalendarFormField[] = [
 
 export const dateTimePickerFields: CalendarFormField[] = [
   {
+    name: "duration",
+    label: "Duration",
+    type: FormFieldType.SELECT,
+    settings: {
+      options: [
+        { label: "30 minutes", value: 30 },
+        { label: "1 hour", value: 60 },
+        { label: "1.5 hours", value: 90 },
+        { label: "2 hours", value: 120 },
+      ],
+    },
+    validation: { required: true },
+  },
+  {
     name: "date",
     label: "Date",
-    type: FormFieldType.TEXT,
+    type: FormFieldType.DATE,
     settings: {},
     validation: { required: true },
   },
@@ -50,34 +64,15 @@ export const dateTimePickerFields: CalendarFormField[] = [
     settings: {},
     validation: { required: true },
   },
+];
+
+export const attendeeManagementFields: CalendarFormField[] = [
   {
-    name: "endTime",
-    label: "End Time",
-    type: FormFieldType.TEXT,
+    name: "attendeeCount",
+    label: "Number of Attendees",
+    type: FormFieldType.NUMBER,
     settings: {},
-    validation: { required: true },
-  },
-  {
-    name: "duration",
-    label: "Duration (minutes)",
-    type: FormFieldType.SELECT,
-    validation: { required: true },
-    settings: {
-      options: [
-        {
-          label: "10 Minuten",
-          value: 10,
-        },
-        {
-          label: "30 Minuten",
-          value: 30,
-        },
-        {
-          label: "60 Minuten",
-          value: 60,
-        },
-      ],
-    },
+    validation: { required: true, min: 1, max: 10 },
   },
 ];
 
@@ -86,9 +81,11 @@ export const getDefaultFieldsForCommonStep = (
 ): CalendarFormField[] => {
   switch (stepName) {
     case CommonFormStepName.PersonalInformation:
-      return personalInformationFields;
+      return [...personalInformationFields];
     case CommonFormStepName.DateTimePicker:
-      return dateTimePickerFields;
+      return [...dateTimePickerFields];
+    case CommonFormStepName.AttendeeManagement:
+      return [...attendeeManagementFields];
     default:
       return [];
   }
