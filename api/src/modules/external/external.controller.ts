@@ -107,7 +107,7 @@ export class ExternalController {
     @Query('from') from: string,
     @Query('to') to: string,
     @Query('slotSize') slotSize?: string,
-  ): Promise<TimeSlotDto[]> {
+  ): Promise<{ start: Date; end: Date }[]> {
     const slotSizeMinutes = slotSize ? parseInt(slotSize, 10) : 30;
 
     const calendar =
