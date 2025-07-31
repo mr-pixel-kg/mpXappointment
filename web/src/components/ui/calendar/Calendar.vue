@@ -17,7 +17,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
   <CalendarRoot
     v-slot="{ grid, weekDays }"
     data-slot="calendar"
-    :class="cn('p-3', props.class)"
+    :class="cn('p-4', props.class)"
     v-bind="forwarded"
   >
     <CalendarHeader>
