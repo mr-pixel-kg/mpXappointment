@@ -1,6 +1,11 @@
 import apiClient from "./client.ts";
 
-export type BookingSource = "web" | "mobile" | "api" | "other";
+export enum BookingSource {
+  WEB = "web",
+  MOBILE = "mobile",
+  API = "api",
+  OTHER = "other",
+}
 
 export interface BookingMetadata {
   ip?: string;

@@ -14,12 +14,10 @@ export interface TimeSlot {
   end: string;
 }
 
-
 export interface IdToSlugResponse {
   calendarSlug: string;
   organizationSlug: string;
 }
-
 
 const ExternalService = {
   async getOrganizationBySlug(organizationSlug: string): Promise<Organization> {

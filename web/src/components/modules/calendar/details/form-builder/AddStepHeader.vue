@@ -28,7 +28,7 @@ import {
   Users,
 } from "lucide-vue-next";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { CommonFormStepName } from "@/services/calendar.service";
 import { useFormStore } from "@/stores/form-builder.store.ts";
 const formStore = useFormStore();

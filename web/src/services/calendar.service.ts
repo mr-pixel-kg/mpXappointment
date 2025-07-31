@@ -31,21 +31,23 @@ export enum FormFieldType {
   TEXT = "text",
   EMAIL = "email",
   NUMBER = "number",
-  DATE = "date",
+  PASSWORD = "password",
+  TEXTAREA = "textarea",
   SELECT = "select",
   RADIO = "radio",
   CHECKBOX = "checkbox",
-  TEXTAREA = "textarea",
-  PASSWORD = "password",
+  DATE = "date",
 }
 
 export interface CalendarFormField {
+  id?: string;
   name: string;
   label: string;
   description?: string;
   type: FormFieldType;
-  settings: Record<string, any>;
-  validation: Record<string, any>;
+  settings?: Record<string, any>;
+  validation?: Record<string, any>;
+  options?: Array<{ label: string; value: string }>;
 }
 
 export interface FormStep {
