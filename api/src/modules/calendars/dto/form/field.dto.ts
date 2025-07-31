@@ -1,9 +1,4 @@
-import {
-    IsEnum,
-    IsOptional,
-    IsString,
-    ValidateNested,
-} from 'class-validator';
+import { IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -29,111 +24,111 @@ import { RadioValidationRulesDto } from './validations/radio-validation.dto';
 import { CheckboxValidationRulesDto } from './validations/checkbox-validation.dto';
 import { DateValidationRulesDto } from './validations/date-validation.dto';
 
-export type AllSettingsDto = 
-    | TextSettingsDto 
-    | EmailSettingsDto 
-    | NumberSettingsDto 
-    | PasswordSettingsDto 
-    | TextAreaSettingsDto 
-    | SelectSettingsDto 
-    | RadioSettingsDto 
-    | CheckboxSettingsDto 
-    | DateSettingsDto;
+export type AllSettingsDto =
+  | TextSettingsDto
+  | EmailSettingsDto
+  | NumberSettingsDto
+  | PasswordSettingsDto
+  | TextAreaSettingsDto
+  | SelectSettingsDto
+  | RadioSettingsDto
+  | CheckboxSettingsDto
+  | DateSettingsDto;
 
-export type AllValidationDto = 
-    | TextValidationRulesDto 
-    | EmailValidationRulesDto 
-    | NumberValidationRulesDto 
-    | PasswordValidationRulesDto 
-    | TextAreaValidationRulesDto 
-    | SelectValidationRulesDto 
-    | RadioValidationRulesDto 
-    | CheckboxValidationRulesDto 
-    | DateValidationRulesDto;
+export type AllValidationDto =
+  | TextValidationRulesDto
+  | EmailValidationRulesDto
+  | NumberValidationRulesDto
+  | PasswordValidationRulesDto
+  | TextAreaValidationRulesDto
+  | SelectValidationRulesDto
+  | RadioValidationRulesDto
+  | CheckboxValidationRulesDto
+  | DateValidationRulesDto;
 
 export const SettingsTypeMap: Record<FormFieldType, new () => unknown> = {
-    [FormFieldType.TEXT]: TextSettingsDto,
-    [FormFieldType.EMAIL]: EmailSettingsDto,
-    [FormFieldType.NUMBER]: NumberSettingsDto,
-    [FormFieldType.PASSWORD]: PasswordSettingsDto,
-    [FormFieldType.TEXTAREA]: TextAreaSettingsDto,
-    [FormFieldType.SELECT]: SelectSettingsDto,
-    [FormFieldType.RADIO]: RadioSettingsDto,
-    [FormFieldType.CHECKBOX]: CheckboxSettingsDto,
-    [FormFieldType.DATE]: DateSettingsDto,
+  [FormFieldType.TEXT]: TextSettingsDto,
+  [FormFieldType.EMAIL]: EmailSettingsDto,
+  [FormFieldType.NUMBER]: NumberSettingsDto,
+  [FormFieldType.PASSWORD]: PasswordSettingsDto,
+  [FormFieldType.TEXTAREA]: TextAreaSettingsDto,
+  [FormFieldType.SELECT]: SelectSettingsDto,
+  [FormFieldType.RADIO]: RadioSettingsDto,
+  [FormFieldType.CHECKBOX]: CheckboxSettingsDto,
+  [FormFieldType.DATE]: DateSettingsDto,
 };
 
 export const ValidationTypeMap: Record<FormFieldType, new () => unknown> = {
-    [FormFieldType.TEXT]: TextValidationRulesDto,
-    [FormFieldType.EMAIL]: EmailValidationRulesDto,
-    [FormFieldType.NUMBER]: NumberValidationRulesDto,
-    [FormFieldType.PASSWORD]: PasswordValidationRulesDto,
-    [FormFieldType.TEXTAREA]: TextAreaValidationRulesDto,
-    [FormFieldType.SELECT]: SelectValidationRulesDto,
-    [FormFieldType.RADIO]: RadioValidationRulesDto,
-    [FormFieldType.CHECKBOX]: CheckboxValidationRulesDto,
-    [FormFieldType.DATE]: DateValidationRulesDto,
+  [FormFieldType.TEXT]: TextValidationRulesDto,
+  [FormFieldType.EMAIL]: EmailValidationRulesDto,
+  [FormFieldType.NUMBER]: NumberValidationRulesDto,
+  [FormFieldType.PASSWORD]: PasswordValidationRulesDto,
+  [FormFieldType.TEXTAREA]: TextAreaValidationRulesDto,
+  [FormFieldType.SELECT]: SelectValidationRulesDto,
+  [FormFieldType.RADIO]: RadioValidationRulesDto,
+  [FormFieldType.CHECKBOX]: CheckboxValidationRulesDto,
+  [FormFieldType.DATE]: DateValidationRulesDto,
 };
 
 function resolveSettingsType(options: any) {
-    const object = options?.object as FormFieldDto;
-    return SettingsTypeMap[object?.type] || TextSettingsDto;
+  const object = options?.object as FormFieldDto;
+  return SettingsTypeMap[object?.type] || TextSettingsDto;
 }
 
 function resolveValidationType(options: any) {
-    const object = options?.object as FormFieldDto;
-    return ValidationTypeMap[object?.type] || TextValidationRulesDto;
+  const object = options?.object as FormFieldDto;
+  return ValidationTypeMap[object?.type] || TextValidationRulesDto;
 }
 
 export class FormFieldDto {
-    @ApiProperty({
-        description: 'Unique field name within the form step',
-        example: 'firstName'
-    })
-    @IsString()
-    name: string;
+  @ApiProperty({
+    description: 'Unique field name within the form step',
+    example: 'firstName',
+  })
+  @IsString()
+  name: string;
 
-    @ApiProperty({
-        description: 'Display label for the field',
-        example: 'First Name',
-        required: false
-    })
-    @IsOptional()
-    @IsString()
-    label?: string;
+  @ApiProperty({
+    description: 'Display label for the field',
+    example: 'First Name',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  label?: string;
 
-    @ApiProperty({
-        description: 'Help text or description for the field',
-        example: 'Enter your first name as it appears on official documents',
-        required: false
-    })
-    @IsOptional()
-    @IsString()
-    description?: string;
+  @ApiProperty({
+    description: 'Help text or description for the field',
+    example: 'Enter your first name as it appears on official documents',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  description?: string;
 
-    @ApiProperty({
-        description: 'Type of form field',
-        enum: FormFieldType,
-        example: FormFieldType.TEXT
-    })
-    @IsEnum(FormFieldType)
-    type: FormFieldType;
+  @ApiProperty({
+    description: 'Type of form field',
+    enum: FormFieldType,
+    example: FormFieldType.TEXT,
+  })
+  @IsEnum(FormFieldType)
+  type: FormFieldType;
 
-    @ApiProperty({
-        description: 'Field-specific settings (e.g., placeholder, options)',
-        required: false
-    })
-    @IsOptional()
-    @ValidateNested()
-    @Type(resolveSettingsType)
-    settings?: AllSettingsDto;
+  @ApiProperty({
+    description: 'Field-specific settings (e.g., placeholder, options)',
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(resolveSettingsType)
+  settings?: AllSettingsDto;
 
-    @ApiProperty({
-        description: 'Validation rules for the field',
-        required: false
-    })
-    @IsOptional()
-    @ValidateNested()
-    @Type(resolveValidationType)
-    validation?: AllValidationDto;
+  @ApiProperty({
+    description: 'Validation rules for the field',
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(resolveValidationType)
+  validation?: AllValidationDto;
 }

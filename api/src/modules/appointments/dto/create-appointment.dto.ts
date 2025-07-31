@@ -1,6 +1,5 @@
 import {
   IsISO8601,
-  IsString,
   IsOptional,
   ValidateNested,
   IsArray,
@@ -9,7 +8,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { AttendeeDto } from './attendee.dto';
-import {BookingMetadataDto} from "@/modules/appointments/dto/booking-meta.dto";
+import { BookingMetadataDto } from '@/modules/appointments/dto/booking-meta.dto';
 
 export class CreateAppointmentDto {
   @ApiProperty({
@@ -28,11 +27,12 @@ export class CreateAppointmentDto {
 
   @ApiProperty({
     type: [AttendeeDto],
-    description: 'List of attendees (can be registered users or anonymous guests)',
+    description:
+      'List of attendees (can be registered users or anonymous guests)',
     example: [
       { userId: 'uuid-user-1' },
-      { name: 'Guest User', email: 'guest@example.com' }
-    ]
+      { name: 'Guest User', email: 'guest@example.com' },
+    ],
   })
   @IsArray()
   @ValidateNested({ each: true })
@@ -40,9 +40,9 @@ export class CreateAppointmentDto {
   @IsOptional()
   attendees?: AttendeeDto[];
 
-
   @ApiProperty({
-    description: 'Technical metadata about the booking context (IP, device, source, etc.)',
+    description:
+      'Technical metadata about the booking context (IP, device, source, etc.)',
     type: () => BookingMetadataDto,
     required: false,
   })
@@ -59,7 +59,7 @@ export class CreateAppointmentDto {
         age: 28,
       },
       location: {
-        branch: 'office1'
+        branch: 'office1',
       },
     },
   })

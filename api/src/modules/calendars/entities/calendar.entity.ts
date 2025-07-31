@@ -7,7 +7,9 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
-  OneToOne, BeforeInsert, BeforeUpdate,
+  OneToOne,
+  BeforeInsert,
+  BeforeUpdate,
 } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { Exclude } from 'class-transformer';
@@ -15,8 +17,8 @@ import { Contributor } from '@/modules/calendars/entities/contributor.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
-import slugify from "slugify";
-import {FormStepDto} from "@/modules/calendars/dto/form/step.dto";
+import slugify from 'slugify';
+import { FormStepDto } from '@/modules/calendars/dto/form/step.dto';
 
 @Entity('calendars')
 export class Calendar {

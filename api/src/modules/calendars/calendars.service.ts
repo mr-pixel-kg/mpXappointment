@@ -13,7 +13,12 @@ import { Calendar } from './entities/calendar.entity';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
-import {paginate, PaginateConfig, Paginated, PaginateQuery} from 'nestjs-paginate';
+import {
+  paginate,
+  PaginateConfig,
+  Paginated,
+  PaginateQuery,
+} from 'nestjs-paginate';
 import {
   Contributor,
   ContributorRole,
@@ -30,8 +35,8 @@ import {
 } from '@/modules/notifications/entities/notification.entity';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
-import {UpdateFormSchemaDto} from "@/modules/calendars/dto/update-form-steps";
-import {MembershipRole} from "@/modules/memberships/enums/membership-role.enum";
+import { UpdateFormSchemaDto } from '@/modules/calendars/dto/update-form-steps';
+import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 
 @Injectable()
 export class CalendarsService {
@@ -114,11 +119,13 @@ export class CalendarsService {
     return rawResults.map((row) => row.tag);
   }
   async findAll(
-      query: PaginateQuery,
-      organization: Organization,
-      membership: Membership,
+    query: PaginateQuery,
+    organization: Organization,
+    membership: Membership,
   ): Promise<Paginated<Calendar>> {
-    const isAdmin = [MembershipRole.ADMIN, MembershipRole.OWNER].includes(membership.role);
+    const isAdmin = [MembershipRole.ADMIN, MembershipRole.OWNER].includes(
+      membership.role,
+    );
 
     const baseOptions: PaginateConfig<Calendar> = {
       relations: [
@@ -551,9 +558,9 @@ export class CalendarsService {
   }
 
   async updateFormSteps(
-      calendarId: string,
-      schema: UpdateFormSchemaDto,
-      organization: Organization,
+    calendarId: string,
+    schema: UpdateFormSchemaDto,
+    organization: Organization,
   ): Promise<Calendar> {
     const calendar = await this.findOne(calendarId, organization);
 
@@ -573,7 +580,10 @@ export class CalendarsService {
 
     const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
     for (const contributor of privileged) {
-      await this.notificationsService.createNotification(notification, contributor.membership);
+      await this.notificationsService.createNotification(
+        notification,
+        contributor.membership,
+      );
     }
 
     return updated;

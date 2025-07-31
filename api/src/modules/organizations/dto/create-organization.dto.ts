@@ -21,7 +21,6 @@ export class CreateOrganizationDto {
   @MinLength(1)
   slug: string;
 
-
   @ApiPropertyOptional({ example: 'A leading technology company' })
   @IsOptional()
   @IsString()

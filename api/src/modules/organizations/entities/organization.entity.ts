@@ -7,13 +7,15 @@ import {
   OneToMany,
   Index,
   OneToOne,
-  JoinColumn, BeforeInsert, BeforeUpdate,
+  JoinColumn,
+  BeforeInsert,
+  BeforeUpdate,
 } from 'typeorm';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { OrganizationProfilePicture } from './organization-pfp.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { Exclude } from 'class-transformer';
-import slugify from "slugify";
+import slugify from 'slugify';
 
 @Entity('organizations')
 @Index(['name'])
@@ -63,7 +65,6 @@ export class Organization {
 
   @UpdateDateColumn()
   updatedAt: Date;
-
 
   @BeforeInsert()
   @BeforeUpdate()

@@ -21,7 +21,6 @@ export class CreateCalendarDto {
   @IsString()
   slug: string;
 
-
   @ApiProperty({ description: 'Name of the calendar' })
   @IsOptional()
   @IsString()

@@ -48,7 +48,7 @@ import { Response } from 'express';
 import { CurrentCalendar } from '@/modules/calendars/decorators/current-calendar.decorator';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
 import { CurrentContributor } from '@/modules/calendars/decorators/current-contributor.decorator';
-import {UpdateFormSchemaDto} from "@/modules/calendars/dto/update-form-steps";
+import { UpdateFormSchemaDto } from '@/modules/calendars/dto/update-form-steps';
 
 @ApiTags('Calendars')
 @Controller()
@@ -149,9 +149,9 @@ export class CalendarsController {
   })
   @RequiredMembershipRole(MembershipRole.MEMBER)
   async findAll(
-      @Paginate() query: PaginateQuery,
-      @CurrentOrganization() organization: Organization,
-      @CurrentMembership() membership: Membership,
+    @Paginate() query: PaginateQuery,
+    @CurrentOrganization() organization: Organization,
+    @CurrentMembership() membership: Membership,
   ): Promise<Paginated<Calendar>> {
     return this.calendarsService.findAll(query, organization, membership);
   }
@@ -202,9 +202,9 @@ export class CalendarsController {
     required: true,
   })
   async updateFormSchema(
-      @Param('calendarId', ParseUUIDPipe) calendarId: string,
-      @CurrentOrganization() organization: Organization,
-      @Body() dto: UpdateFormSchemaDto,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+    @CurrentOrganization() organization: Organization,
+    @Body() dto: UpdateFormSchemaDto,
   ): Promise<Calendar> {
     return this.calendarsService.updateFormSteps(calendarId, dto, organization);
   }

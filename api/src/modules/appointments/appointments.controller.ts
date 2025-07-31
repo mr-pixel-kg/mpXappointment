@@ -12,8 +12,8 @@ import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
-import {RequireContributorRole} from "@/modules/calendars/decorators/contributor-role.decorator";
-import {ContributorRole} from "@/modules/calendars/entities/contributor.entity";
+import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
+import { ContributorRole } from '@/modules/calendars/entities/contributor.entity';
 
 @Auth(AuthType.None)
 @Controller('appointments')

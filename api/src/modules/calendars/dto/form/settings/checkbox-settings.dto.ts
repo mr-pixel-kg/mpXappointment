@@ -1,7 +1,7 @@
-import { IsOptional, IsBoolean, IsString } from 'class-validator';
+import { IsOptional, IsBoolean } from 'class-validator';
 
 export class CheckboxSettingsDto {
-    @IsOptional()
-    @IsBoolean()
-    defaultChecked: boolean = false;
+  @IsOptional()
+  @IsBoolean()
+  defaultChecked: boolean = false;
 }
