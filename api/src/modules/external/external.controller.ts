@@ -14,6 +14,8 @@ import {Auth} from "@/modules/auth/decorators/auth.decorator";
 import {AuthType} from "@/modules/auth/enums/auth-type.enum";
 import {Calendar} from "@/modules/calendars/entities/calendar.entity";
 import {TimeSegmentsService} from "@/modules/time-segments/time-segments.service";
+import { ExternalCalendarDto } from './dto/external-calendar.dto';
+import { TimeSlotDto } from './dto/time-slot.dto';
 
 @Controller('external')
 @Auth(AuthType.None)
@@ -24,26 +26,25 @@ export class ExternalController {
     ) {}
 
     @Get('organization/:organizationSlug')
-    @ApiOperation({ summary: 'Get organization by Slug for external use anonymous' })
-    @ApiParam({ name: 'organizationSlug', description: 'Organization Slug' })
-    async getOrganization(@Param('organizationSlug') organizationSlug: string): Promise<any> {
-            return await this.externalService.getOrganizationBySlug(organizationSlug);
-
+    @ApiOperation({ summary: 'Get organization by slug for external booking' })
+    @ApiParam({ name: 'organizationSlug', description: 'Organization slug identifier' })
+    async getOrganization(@Param('organizationSlug') organizationSlug: string): Promise<Organization> {
+        return await this.externalService.getOrganizationBySlug(organizationSlug);
     }
 
     @Get('calendar/:calendarSlug')
-    @ApiOperation({ summary: 'Get calendar by Slug for external use anonymous' })
-    @ApiParam({ name: 'calendarSlug', description: 'Calendar Slug' })
-    async getCalendar(@Param('calendarSlug') calendarSlug: string): Promise<any> {
-            const calendar = await this.externalService.findCalendarBySlug(calendarSlug);
-            return {
-                id: calendar.id,
-                name: calendar.name,
-                slug: calendar.slug,
-                description: calendar.description,
-                icon: calendar.icon,
-                formSteps: calendar.formSteps,
-            };
+    @ApiOperation({ summary: 'Get calendar by slug for external booking' })
+    @ApiParam({ name: 'calendarSlug', description: 'Calendar slug identifier' })
+    async getCalendar(@Param('calendarSlug') calendarSlug: string): Promise<ExternalCalendarDto> {
+        const calendar = await this.externalService.findCalendarBySlug(calendarSlug);
+        return {
+            id: calendar.id,
+            name: calendar.name,
+            slug: calendar.slug,
+            description: calendar.description,
+            icon: calendar.icon,
+            formSteps: calendar.formSteps,
+        };
     }
 
     @Get('id-to-slug')
@@ -94,8 +95,8 @@ export class ExternalController {
         @Param('calendarSlug') calendarSlug: string,
         @Query('from') from: string,
         @Query('to') to: string,
-        @Query('slotSize') slotSize: string,
-    ) {
+        @Query('slotSize') slotSize?: string,
+    ): Promise<TimeSlotDto[]> {
         const slotSizeMinutes = slotSize ? parseInt(slotSize, 10) : 30;
 
         const calendar = await this.externalService.findCalendarBySlug(
