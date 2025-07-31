@@ -7,11 +7,11 @@ export class TextValidationRulesDto {
 
     @IsOptional()
     @IsNumber()
-    minLength: number | null = null;
+    min: number | null = null;
 
     @IsOptional()
     @IsNumber()
-    maxLength: number | null = null;
+    max: number | null = null;
 
     @IsOptional()
     @IsString()
