@@ -15,7 +15,7 @@ import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { DateTime } from 'luxon';
 import { validateSync } from 'class-validator';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
-import { PluginManagerService } from '@/plugins/services/plugin-manager.service';
+import { PluginManager } from '@/plugins/services/plugin-manager.service';
 
 @Injectable()
 export class TimeSegmentsService {
@@ -28,7 +28,7 @@ export class TimeSegmentsService {
     private readonly appointmentRepo: Repository<Appointment>,
     @InjectRepository(Calendar)
     private readonly calendarRepo: Repository<Calendar>,
-    private readonly pluginManager: PluginManagerService,
+    private readonly pluginManager: PluginManager,
   ) {}
 
   async getAvailableSlots(

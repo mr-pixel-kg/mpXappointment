@@ -1,20 +1,20 @@
 import { Logger } from '@nestjs/common';
 import {
+  AvailabilitySlot,
+  ConflictResolution,
+  FetchOptions,
   Plugin,
   PluginConfiguration,
   PluginConfigurationSchema,
-  ValidationResult,
   PluginFeature,
   PluginType,
-  AvailabilitySlot,
-  FetchOptions,
-  ConflictResolution,
+  ValidationResult,
 } from '../../interfaces/plugin.interface';
 import { AppointmentSyncDto } from '../../dto/appointment-sync.dto';
 import { SyncResult } from '../../dto/sync-result.dto';
 import {
-  PluginHealthStatus,
   HealthDetail,
+  PluginHealthStatus,
 } from '../../dto/plugin-health-status.dto';
 import { PluginMetrics } from '../../dto/plugin-metrics.dto';
 
@@ -28,10 +28,10 @@ import { PluginValidationUtil } from '../../utils/plugin-validation.util';
 
 import { KerioConfig, KerioSettings } from './types/kerio.types';
 import {
+  CALENDAR_CONFIGURATION_SCHEMA,
   KERIO_CONSTANTS,
   KERIO_ERROR_CODES,
   ORGANIZATION_CONFIGURATION_SCHEMA,
-  CALENDAR_CONFIGURATION_SCHEMA,
 } from './constants/kerio.constants';
 
 export class KerioExchangePlugin implements Plugin {
@@ -225,16 +225,9 @@ export class KerioExchangePlugin implements Plugin {
     }
 
     try {
-      this.logger.debug(
-        `fetchAppointments called with fromDate: ${fromDate.toISOString()}, toDate: ${toDate.toISOString()}, options: ${JSON.stringify(options)}`,
-      );
-
       const effectiveSettings = this.mergeSettings(config);
 
       if (effectiveSettings.conflictResolution === ConflictResolution.IGNORE) {
-        this.logger.log(
-          `Conflict resolution is set to IGNORE - returning no appointments for slot blocking`,
-        );
         return [];
       }
 
@@ -244,23 +237,13 @@ export class KerioExchangePlugin implements Plugin {
         this.runtimeConfig!.username;
       const organizationId = this.config!.organizationId;
 
-      this.logger.debug(
-        `Using userEmail: ${userEmail}, organizationId: ${organizationId}, includePrivate: ${options?.includePrivate || false}, conflictResolution: ${effectiveSettings.conflictResolution}`,
-      );
-
-      const appointments = await this.appointmentService.fetchAppointments(
+      return await this.appointmentService.fetchAppointments(
         fromDate,
         toDate,
         userEmail,
         organizationId,
         options?.includePrivate || false,
       );
-
-      this.logger.debug(
-        `fetchAppointments returning ${appointments.length} appointments (conflictResolution: ${effectiveSettings.conflictResolution})`,
-      );
-
-      return appointments;
     } catch (error) {
       this.logger.error(`Failed to fetch appointments: ${error.message}`);
       throw error;
@@ -491,8 +474,6 @@ export class KerioExchangePlugin implements Plugin {
     return {
       ...this.settings!,
       ...config.settings,
-      targetMailbox:
-        config.settings.targetMailbox || this.settings!.targetMailbox,
     };
   }
 }

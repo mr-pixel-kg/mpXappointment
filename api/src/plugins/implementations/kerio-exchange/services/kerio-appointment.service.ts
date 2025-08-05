@@ -69,10 +69,6 @@ export class KerioAppointmentService {
     organizationId: string,
     includePrivate: boolean = false,
   ): Promise<AppointmentSyncDto[]> {
-    this.logger.log(
-      `KerioAppointmentService.fetchAppointments called: fromDate=${fromDate.toISOString()}, toDate=${toDate.toISOString()}, userEmail=${userEmail}, organizationId=${organizationId}, includePrivate=${includePrivate}`,
-    );
-
     if (!this.connectionService.isInitialized()) {
       throw new Error('Connection service not initialized');
     }
@@ -202,13 +198,13 @@ export class KerioAppointmentService {
   ): Promise<SyncResult> {
     const service = this.connectionService.getService();
     const config = this.connectionService.getConfig();
-    const targetEmail = config.targetMailbox || config.username;
+    const targetEmail =
+      settings.targetMailbox || config.targetMailbox || config.username;
     const mailbox = new ews.Mailbox(targetEmail);
     const folderId = new ews.FolderId(
       ews.WellKnownFolderName.Calendar,
       mailbox,
     );
-
     if (settings.conflictResolution !== ConflictResolution.IGNORE) {
       const { hasConflict, conflictingAppointments } =
         await this.conflictService.checkForConflicts(
@@ -256,7 +252,7 @@ export class KerioAppointmentService {
       body: htmlBody,
     });
 
-    await ewsAppointment.Save(folderId);
+    await ewsAppointment.Save(folderId, ews.SendInvitationsMode.SendToNone);
 
     this.logger.log(`Appointment "${appointment.title}" created successfully.`);
 
@@ -452,22 +448,6 @@ export class KerioAppointmentService {
 
       const targetEmail = config.targetMailbox || userEmail;
 
-      this.logger.log(
-        `performFetchAppointments: fromDate=${fromDate.toISOString()}, toDate=${toDate.toISOString()}, targetEmail=${targetEmail}, includePrivate=${includePrivate}`,
-      );
-
-      const fromDay = fromDate.toLocaleDateString('en-US', {
-        weekday: 'long',
-        timeZone: 'UTC',
-      });
-      const toDay = toDate.toLocaleDateString('en-US', {
-        weekday: 'long',
-        timeZone: 'UTC',
-      });
-      this.logger.log(
-        `Date range: ${fromDay} (${fromDate.toISOString()}) to ${toDay} (${toDate.toISOString()})`,
-      );
-
       const mailbox = new ews.Mailbox(targetEmail);
       const folderId = new ews.FolderId(
         ews.WellKnownFolderName.Calendar,
@@ -491,18 +471,10 @@ export class KerioAppointmentService {
 
       const findResults = await service.FindItems(folderId, calendarView);
 
-      this.logger.debug(
-        `EWS FindItems returned ${findResults.Items?.length || 0} items`,
-      );
-
       const appointments: AppointmentSyncDto[] = [];
 
       for (const item of findResults.Items) {
         try {
-          this.logger.debug(
-            `Processing item ${item.Id?.UniqueId}, type: ${item.constructor.name}`,
-          );
-
           if (!(item instanceof ews.Appointment)) {
             this.logger.warn(
               `Item ${item.Id?.UniqueId} is not an Appointment, skipping`,
@@ -518,9 +490,6 @@ export class KerioAppointmentService {
             !appointment.End ||
             appointment.LegacyFreeBusyStatus === undefined
           ) {
-            this.logger.debug(
-              `Loading additional properties for appointment ${appointment.Id?.UniqueId}`,
-            );
             await appointment.Load(
               new ews.PropertySet(
                 ews.BasePropertySet.FirstClassProperties,
@@ -538,38 +507,18 @@ export class KerioAppointmentService {
           const bodyText = appointment.Body?.Text || '';
           const freeBusyStatus = appointment.LegacyFreeBusyStatus;
           const sensitivity = appointment.Sensitivity;
-          const subject = appointment.Subject || 'No Subject';
-          const start = appointment.Start?.ToISOString() || 'No Start';
-          const end = appointment.End?.ToISOString() || 'No End';
-
-          this.logger.debug(
-            `Appointment details: Subject="${subject}", Start=${start}, End=${end}, FreeBusyStatus=${freeBusyStatus}, Sensitivity=${sensitivity}`,
-          );
 
           if (KerioMapper.shouldIgnoreAppointment(bodyText)) {
-            this.logger.debug(
-              `Skipping appointment ${appointment.Id?.UniqueId} - marked with ignore marker`,
-            );
             continue;
           }
 
           if (freeBusyStatus === ews.LegacyFreeBusyStatus.Free) {
-            this.logger.debug(
-              `Skipping appointment ${appointment.Id?.UniqueId} - FreeBusyStatus is Free`,
-            );
             continue;
           }
 
           if (!includePrivate && sensitivity === ews.Sensitivity.Private) {
-            this.logger.debug(
-              `Skipping appointment ${appointment.Id?.UniqueId} - Private appointment and includePrivate=false`,
-            );
             continue;
           }
-
-          this.logger.debug(
-            `Including appointment ${appointment.Id?.UniqueId} in results`,
-          );
 
           const mappedAppointment = KerioMapper.mapFromEwsAppointment(
             appointment,
@@ -581,7 +530,6 @@ export class KerioAppointmentService {
           this.logger.warn(
             `Failed to process appointment ${item.Id?.UniqueId}: ${error.message}`,
           );
-
         }
       }
       this.logger.log(

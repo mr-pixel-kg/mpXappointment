@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PluginConfig } from '../entities/plugin-config.entity';
 import { PluginSyncLog } from '../entities/plugin-sync-log.entity';
-import { PluginManagerService } from './plugin-manager.service';
+import { PluginManager } from './plugin-manager.service';
 import { PluginConfigService } from './plugin-config.service';
 import { PluginMetrics, OperationMetrics } from '../dto/plugin-metrics.dto';
 
@@ -18,7 +18,7 @@ export class PluginHealthService {
     private readonly configRepo: Repository<PluginConfig>,
     @InjectRepository(PluginSyncLog)
     private readonly syncLogRepo: Repository<PluginSyncLog>,
-    private readonly pluginManager: PluginManagerService,
+    private readonly pluginManager: PluginManager,
     private readonly configService: PluginConfigService,
   ) {
     setInterval(() => void this.refreshCache(), this.cacheRefreshInterval);

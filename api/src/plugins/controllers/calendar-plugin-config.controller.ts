@@ -18,7 +18,7 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { CalendarPluginConfigService } from '../services/calendar-plugin-config.service';
-import { PluginFactoryService } from '../services/plugin-factory.service';
+import { PluginFactory } from '../services/plugin-factory.service';
 import { CreateCalendarPluginConfigDto } from '../dto/create-calendar-plugin-config.dto';
 import { UpdateCalendarPluginConfigDto } from '../dto/update-calendar-plugin-config.dto';
 import { PluginConfigurationSchema } from '../interfaces/plugin.interface';
@@ -38,7 +38,7 @@ export class CalendarPluginConfigController {
 
   constructor(
     private readonly calendarPluginConfigService: CalendarPluginConfigService,
-    private readonly pluginFactory: PluginFactoryService,
+    private readonly pluginFactory: PluginFactory,
   ) {}
 
   @Get()

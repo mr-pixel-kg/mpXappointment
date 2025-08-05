@@ -13,7 +13,7 @@ import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { rrulestr, RRule } from 'rrule';
 import { DateTime } from 'luxon';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import { PluginManagerService } from '@/plugins/services/plugin-manager.service';
+import { PluginManager } from '@/plugins/services/plugin-manager.service';
 import { AppointmentSyncDto } from '@/plugins/dto/appointment-sync.dto';
 import { CalendarPluginConfigService } from '@/plugins/services/calendar-plugin-config.service';
 import { ConflictResolution } from '@/plugins/interfaces/plugin.interface';
@@ -32,7 +32,7 @@ export class AppointmentsService {
     @InjectRepository(TimeSegment)
     private readonly timeSegmentRepo: Repository<TimeSegment>,
 
-    private readonly pluginManager: PluginManagerService,
+    private readonly pluginManager: PluginManager,
     private readonly calendarPluginConfigService: CalendarPluginConfigService,
   ) {}
 
@@ -208,6 +208,7 @@ export class AppointmentsService {
     const syncResults = await this.pluginManager.createAppointment(
       organizationId,
       appointmentSyncDto,
+      calendar.id,
     );
 
     for (const result of syncResults) {
@@ -472,6 +473,7 @@ export class AppointmentsService {
             startJS,
             endJS,
             config.pluginName,
+            calendar.id,
           );
 
           const pluginResult = fetchResults.find(

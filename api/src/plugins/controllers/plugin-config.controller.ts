@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   UseGuards,
   Logger,
   BadRequestException,
@@ -19,8 +20,8 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { PluginConfigService } from '../services/plugin-config.service';
-import { PluginFactoryService } from '../services/plugin-factory.service';
-import { PluginManagerService } from '../services/plugin-manager.service';
+import { PluginFactory } from '../services/plugin-factory.service';
+import { PluginManager } from '../services/plugin-manager.service';
 import { CreatePluginConfigDto } from '../dto/create-plugin-config.dto';
 import { UpdatePluginConfigDto } from '../dto/update-plugin-config.dto';
 import { AuthGuard } from '@/modules/auth/guards/auth.guard';
@@ -30,6 +31,9 @@ import { Organization } from '@/modules/organizations/entities/organization.enti
 import { RequiredMembershipRole } from '@/modules/memberships/decorators/membership-role.decorator';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 import { PluginHealthService } from '@/plugins/services/plugin-health.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { PluginSyncLog } from '../entities/plugin-sync-log.entity';
 
 @ApiTags('Plugin Configuration')
 @ApiBearerAuth('token')
@@ -47,9 +51,11 @@ export class PluginConfigController {
 
   constructor(
     private readonly pluginConfigService: PluginConfigService,
-    private readonly pluginFactory: PluginFactoryService,
-    private readonly pluginManager: PluginManagerService,
+    private readonly pluginFactory: PluginFactory,
+    private readonly pluginManager: PluginManager,
     private readonly healthService: PluginHealthService,
+    @InjectRepository(PluginSyncLog)
+    private readonly syncLogRepo: Repository<PluginSyncLog>,
   ) {}
 
   @Get()
@@ -449,5 +455,135 @@ export class PluginConfigController {
 
     await this.pluginConfigService.update(config.id, { enabled: false });
     return { message: 'Plugin disabled successfully' };
+  }
+
+  @Get('logs/activity')
+  @ApiOperation({ summary: 'Get plugin activity logs for organization' })
+  @RequiredMembershipRole(MembershipRole.ADMIN)
+  @ApiResponse({ status: 200, description: 'Activity logs retrieved successfully' })
+  async getActivityLogs(
+    @CurrentOrganization() org: Organization,
+    @Query('pluginName') pluginName?: string,
+    @Query('operationType') operationType?: 'create' | 'update' | 'delete' | 'fetch',
+    @Query('syncStatus') syncStatus?: 'success' | 'failure' | 'warning' | 'pending' | 'retrying',
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+  ) {
+    const queryBuilder = this.syncLogRepo
+      .createQueryBuilder('log')
+      .leftJoinAndSelect('log.pluginConfig', 'config')
+      .where('log.organizationId = :organizationId', { organizationId: org.id })
+      .orderBy('log.createdAt', 'DESC');
+
+    if (pluginName) {
+      queryBuilder.andWhere('config.pluginName = :pluginName', { pluginName });
+    }
+
+    if (operationType) {
+      queryBuilder.andWhere('log.operationType = :operationType', { operationType });
+    }
+
+    if (syncStatus) {
+      queryBuilder.andWhere('log.syncStatus = :syncStatus', { syncStatus });
+    }
+
+    const limitValue = Math.min(limit || 50, 100);
+    const offsetValue = offset || 0;
+
+    queryBuilder.limit(limitValue).offset(offsetValue);
+
+    const [logs, total] = await Promise.all([
+      queryBuilder.getMany(),
+      queryBuilder.getCount(),
+    ]);
+
+    return {
+      logs: logs.map(log => ({
+        id: log.id,
+        pluginName: log.pluginConfig?.pluginName || 'Unknown',
+        appointmentId: log.appointmentId,
+        externalId: log.externalId,
+        operationType: log.operationType,
+        syncStatus: log.syncStatus,
+        message: log.message,
+        errors: log.errors,
+        warnings: log.warnings,
+        metadata: log.metadata,
+        responseTimeMs: log.responseTimeMs,
+        retryAttempt: log.retryAttempt,
+        createdAt: log.createdAt,
+      })),
+      total,
+      limit: limitValue,
+      offset: offsetValue,
+    };
+  }
+
+  @Get(':pluginName/logs/activity')
+  @ApiOperation({ summary: 'Get activity logs for specific plugin' })
+  @RequiredMembershipRole(MembershipRole.ADMIN)
+  @ApiResponse({ status: 200, description: 'Plugin activity logs retrieved successfully' })
+  async getPluginActivityLogs(
+    @CurrentOrganization() org: Organization,
+    @Param('pluginName') pluginName: string,
+    @Query('operationType') operationType?: 'create' | 'update' | 'delete' | 'fetch',
+    @Query('syncStatus') syncStatus?: 'success' | 'failure' | 'warning' | 'pending' | 'retrying',
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+  ) {
+    const config = await this.pluginConfigService.findByOrganizationAndPlugin(
+      org.id,
+      pluginName,
+    );
+
+    if (!config) {
+      throw new NotFoundException(
+        `Plugin configuration for '${pluginName}' not found`,
+      );
+    }
+
+    const queryBuilder = this.syncLogRepo
+      .createQueryBuilder('log')
+      .where('log.pluginConfigId = :pluginConfigId', { pluginConfigId: config.id })
+      .orderBy('log.createdAt', 'DESC');
+
+    if (operationType) {
+      queryBuilder.andWhere('log.operationType = :operationType', { operationType });
+    }
+
+    if (syncStatus) {
+      queryBuilder.andWhere('log.syncStatus = :syncStatus', { syncStatus });
+    }
+
+    const limitValue = Math.min(limit || 50, 100);
+    const offsetValue = offset || 0;
+
+    queryBuilder.limit(limitValue).offset(offsetValue);
+
+    const [logs, total] = await Promise.all([
+      queryBuilder.getMany(),
+      queryBuilder.getCount(),
+    ]);
+
+    return {
+      logs: logs.map(log => ({
+        id: log.id,
+        pluginName: pluginName,
+        appointmentId: log.appointmentId,
+        externalId: log.externalId,
+        operationType: log.operationType,
+        syncStatus: log.syncStatus,
+        message: log.message,
+        errors: log.errors,
+        warnings: log.warnings,
+        metadata: log.metadata,
+        responseTimeMs: log.responseTimeMs,
+        retryAttempt: log.retryAttempt,
+        createdAt: log.createdAt,
+      })),
+      total,
+      limit: limitValue,
+      offset: offsetValue,
+    };
   }
 }
