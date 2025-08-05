@@ -61,17 +61,6 @@ export class AppointmentsService {
     const startJS = start.toJSDate();
     const endJS = end.toJSDate();
 
-    const durationInMinutes = end.diff(start, 'minutes').minutes;
-    if (
-      calendar.allowedSlotSizes &&
-      calendar.allowedSlotSizes.length > 0 &&
-      !calendar.allowedSlotSizes.includes(Math.round(durationInMinutes))
-    ) {
-      throw new BadRequestException(
-        `Appointment duration of ${durationInMinutes} minutes is not allowed. Allowed durations: ${calendar.allowedSlotSizes.join(', ')}`,
-      );
-    }
-
     const segments = await this.timeSegmentRepo.find({
       where: { calendar: { id: calendarId } },
     });
@@ -316,7 +305,7 @@ export class AppointmentsService {
     const email = searchForOrganizerEmail(formStepsData);
     if (email) return email;
 
-    return 'sebastian.stepper@mr-pixel.de';
+    return '';
   }
 
   private extractNameFromFormData(formStepsData: Record<string, any>): string {
@@ -498,7 +487,7 @@ export class AppointmentsService {
           });
 
           if (hasConflict) {
-              this.logger.warn(
+            this.logger.warn(
               `Appointment conflicts with external calendar (${config.pluginName}). Please choose a different time slot.`,
             );
           }

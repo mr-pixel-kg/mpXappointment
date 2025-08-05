@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -271,23 +270,8 @@ export class CalendarsController {
     @Query('from') from: string,
     @Query('to') to: string,
     @Query('slotSize') slotSize: string,
-    @CurrentOrganization() organization: Organization,
   ) {
     const slotSizeMinutes = slotSize ? parseInt(slotSize, 10) : 30;
-
-    const calendar = await this.calendarsService.findOne(
-      calendarId,
-      organization,
-    );
-
-    if (
-      calendar.allowedSlotSizes &&
-      !calendar.allowedSlotSizes.includes(slotSizeMinutes)
-    ) {
-      throw new BadRequestException(
-        `Slot size ${slotSizeMinutes} is not allowed for this calendar. Allowed: [${calendar.allowedSlotSizes.join(', ')}]`,
-      );
-    }
 
     return this.timeSegmentsService.getAvailableSlots(
       calendarId,

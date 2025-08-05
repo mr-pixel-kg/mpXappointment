@@ -112,15 +112,6 @@ export class ExternalController {
     const calendar =
       await this.externalService.findCalendarBySlug(calendarSlug);
 
-    if (
-      calendar.allowedSlotSizes &&
-      !calendar.allowedSlotSizes.includes(slotSizeMinutes)
-    ) {
-      throw new BadRequestException(
-        `Slot size ${slotSizeMinutes} is not allowed for this calendar. Allowed: [${calendar.allowedSlotSizes.join(', ')}]`,
-      );
-    }
-
     return this.timeSegmentsService.getAvailableSlots(
       calendar.id,
       from,
