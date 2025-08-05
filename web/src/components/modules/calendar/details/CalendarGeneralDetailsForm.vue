@@ -7,8 +7,6 @@ import * as z from "zod";
 import { toast } from "vue-sonner";
 import slugify from "slugify";
 import { WandSparkles } from "lucide-vue-next";
-import draggable from "vuedraggable";
-import { GripVertical } from "lucide-vue-next";
 
 import {
   Card,
@@ -46,7 +44,6 @@ const formSchema = toTypedSchema(
       .min(3, "Calendar name must be at least 3 characters")
       .max(100, "Calendar name must be less than 100 characters"),
     slug: z.string(),
-    durations: z.array(z.number().default(0)),
     description: z
       .string()
       .max(500, "Description must be less than 500 characters")
@@ -65,7 +62,6 @@ const { handleSubmit, resetForm, values, isSubmitting, meta, setValues } =
       name: "",
       slug: "",
       description: "",
-      durations: [],
       isPublic: false,
       isActive: false,
       tags: [],
@@ -86,14 +82,6 @@ const initials = computed(() => {
     .join("")
     .toUpperCase()
     .slice(0, 2);
-});
-const durations = computed({
-  get() {
-    return values.durations || [];
-  },
-  set(newList) {
-    setValues({ durations: newList });
-  },
 });
 
 watch(
@@ -124,7 +112,6 @@ async function fetchCalendar(id: string) {
     const formValues = {
       name: calendar.name || "",
       slug: calendar.slug || "",
-      durations: calendar.durations || [],
       description: calendar.description || "",
       isPublic: calendar.isPublic || false,
       isActive: calendar.isActive || false,
@@ -160,9 +147,6 @@ const onSubmit = handleSubmit(async (formValues) => {
       name: formValues.name.trim(),
       slug: formValues.slug.trim(),
       description: formValues.description?.trim() || undefined,
-      durations:
-        formValues.durations?.filter((d): d is number => d != null && d > 0) ||
-        [],
       isPublic: formValues.isPublic,
       isActive: formValues.isActive,
       tags: formValues.tags,
@@ -195,22 +179,6 @@ onMounted(() => {
     fetchCalendar(calendarId.value);
   }
 });
-
-function updateDuration(index: number, newVal: number) {
-  const current = [...(values.durations || [])];
-  current[index] = newVal;
-  setValues({ durations: current });
-}
-
-function removeDuration(index: number) {
-  const current = [...(values.durations || [])];
-  current.splice(index, 1);
-  setValues({ durations: current.length > 0 ? current : [] });
-}
-
-function addDuration() {
-  setValues({ durations: [...(values.durations || []), 0] });
-}
 
 watch(
   () => route.params.calendarId,
@@ -309,68 +277,6 @@ watch(
                   <p class="text-sm text-muted-foreground">
                     {{ (values.description || "").length }}/500
                   </p>
-                </div>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <FormField name="durations">
-              <FormItem>
-                <FormLabel>Available Durations (in minutes)</FormLabel>
-                <FormControl>
-                  <div class="flex flex-col gap-2">
-                    <draggable
-                      v-model="durations"
-                      handle=".drag-handle"
-                      class="gap-2 flex flex-col"
-                      item-key="id"
-                      animation="200"
-                    >
-                      <template #item="{ element: duration, index }">
-                        <div :key="index" class="flex gap-2 items-center">
-                          <span
-                            class="drag-handle cursor-move px-2 select-none"
-                            title="Drag to reorder"
-                            ><GripVertical
-                          /></span>
-                          <Input
-                            type="number"
-                            min="1"
-                            max="1440"
-                            step="1"
-                            class="flex-1"
-                            :model-value="duration"
-                            placeholder="Duration in minutes"
-                            @update:model-value="
-                              (val) => updateDuration(index, Number(val))
-                            "
-                          />
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="destructive"
-                            :disabled="durations.length <= 1"
-                            aria-label="Remove duration"
-                            @click="removeDuration(index)"
-                          >
-                            ✕
-                          </Button>
-                        </div>
-                      </template>
-                    </draggable>
-
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      @click="addDuration"
-                    >
-                      + Add Duration
-                    </Button>
-                  </div>
-                </FormControl>
-                <div class="text-xs text-muted-foreground">
-                  Common durations: 15, 30, 45, 60 minutes
                 </div>
                 <FormMessage />
               </FormItem>

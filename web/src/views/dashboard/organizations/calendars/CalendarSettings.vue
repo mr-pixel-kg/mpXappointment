@@ -8,6 +8,7 @@ import CalendarDetails from "@/components/modules/calendar/details/CalendarDetai
 import AvailabilityScheduler from "@/components/modules/calendar/details/AvailabilityScheduler.vue";
 import CalendarAppointments from "@/components/modules/calendar/details/CalendarAppointments.vue";
 import FormBuilder from "@/components/modules/calendar/details/FormBuilder.vue";
+import CalendarPluginManager from "@/components/modules/plugins/CalendarPluginManager.vue";
 import { Button } from "@/components/ui/button";
 
 const route = useRoute();
@@ -17,8 +18,9 @@ const validTabs = [
   "details",
   "schedule",
   "schema",
-  "automation",
+  "plugins",
   "appointments",
+  "automation",
 ];
 const defaultTab = "details";
 const activeTab = ref(defaultTab);
@@ -64,6 +66,7 @@ function onTabChange(newTab: string | number) {
           <TabsTrigger value="details">Details</TabsTrigger>
           <TabsTrigger value="schedule">Schedule</TabsTrigger>
           <TabsTrigger value="schema">Form Builder</TabsTrigger>
+          <TabsTrigger value="plugins">Plugins</TabsTrigger>
           <TabsTrigger value="appointments">Appointments</TabsTrigger>
           <TabsTrigger value="automation">Automation</TabsTrigger>
         </TabsList>
@@ -80,7 +83,6 @@ function onTabChange(newTab: string | number) {
         </router-link>
       </div>
 
-
       <TabsContent class="w-full" value="details">
         <CalendarDetails />
       </TabsContent>
@@ -89,6 +91,11 @@ function onTabChange(newTab: string | number) {
       </TabsContent>
       <TabsContent class="w-full" value="schema">
         <FormBuilder />
+      </TabsContent>
+      <TabsContent class="w-full" value="plugins">
+        <CalendarPluginManager
+          :calendar-id="route.params.calendarId as string"
+        />
       </TabsContent>
       <TabsContent class="w-full" value="appointments">
         <CalendarAppointments />

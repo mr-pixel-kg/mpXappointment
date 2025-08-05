@@ -8,6 +8,7 @@ import ListCalendarsView from "@/views/dashboard/organizations/calendars/ListCal
 import CalendarSettings from "@/views/dashboard/organizations/calendars/CalendarSettings.vue";
 import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
 import NotificationsView from "@/views/dashboard/organizations/notifications/NotificationsView.vue";
+import PluginsView from "@/views/dashboard/organizations/plugins/PluginsView.vue";
 
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
@@ -59,6 +60,12 @@ const dashboardRoutes: RouteRecordRaw = {
           name: "OrganizationSettings",
           meta: { breadcrumb: "Settings" },
           component: GeneralSettingsView,
+        },
+        {
+          path: "plugins",
+          name: "Plugins",
+          meta: { breadcrumb: "Plugins" },
+          component: PluginsView,
         },
         {
           path: "calendars",
