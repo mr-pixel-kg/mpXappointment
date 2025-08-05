@@ -11,7 +11,6 @@ import { ExternalService } from '@/modules/external/external.service';
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
-import { TimeSlotDto } from './dto/time-slot.dto';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import { FormStepDto } from '@/modules/calendars/dto/form/step.dto';
 

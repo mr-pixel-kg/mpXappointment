@@ -25,5 +25,6 @@ import { JwtModule } from '@nestjs/jwt';
     AccessTokenGuard,
     AuthService,
   ],
+  exports: [AccessTokenGuard, AuthService],
 })
 export class AuthModule {}

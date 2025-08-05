@@ -12,6 +12,7 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { NotificationSeeder } from '@/database/seeds/notification.seed';
 import { ExternalModule } from './modules/external/external.module';
+import { PluginsModule } from './plugins/plugins.module';
 @Module({
   providers: [NotificationSeeder],
   imports: [
@@ -27,6 +28,7 @@ import { ExternalModule } from './modules/external/external.module';
     AppointmentsModule,
     NotificationsModule,
     ExternalModule,
+    PluginsModule,
   ],
 })
 export class AppModule {}
