@@ -43,18 +43,10 @@ export class KerioMapper {
     token: KerioAppointmentToken,
   ): string {
     const title = escapeHtml(appointment.title || 'Untitled');
-    const start =
-      appointment.startTime instanceof Date
-        ? appointment.startTime.toISOString()
-        : appointment.startTime
-          ? new Date(appointment.startTime).toISOString()
-          : 'Unknown';
-    const end =
-      appointment.endTime instanceof Date
-        ? appointment.endTime.toISOString()
-        : appointment.endTime
-          ? new Date(appointment.endTime).toISOString()
-          : 'Unknown';
+    const start = appointment.startTime
+
+    const end = appointment.endTime
+
     const location = escapeHtml(
       appointment.location || 'No location specified',
     );
@@ -68,7 +60,7 @@ export class KerioMapper {
       appointment.formStepsData,
     );
 
-    return `
+    return escapeHtml(`
       <html lang="en">
       <head>
         <style>
@@ -140,7 +132,7 @@ export class KerioMapper {
         </div>
       </body>
       </html>
-    `;
+    `);
   }
 
   static extractSyncTokenFromBody(bodyText: string): string | null {
@@ -230,14 +222,8 @@ export class KerioMapper {
     return {
       subject: appointment.title || '',
       body: appointment.description || '',
-      start:
-        appointment.startTime instanceof Date
-          ? appointment.startTime
-          : new Date(appointment.startTime),
-      end:
-        appointment.endTime instanceof Date
-          ? appointment.endTime
-          : new Date(appointment.endTime),
+      start: appointment.startTime,
+      end: appointment.endTime,
       location: appointment.location || '',
       showAs: appointment.showAs || 'busy',
       attendees:

@@ -128,7 +128,6 @@ export class KerioConflictService {
           this.logger.warn(
             `Failed to process appointment ${item.Id?.UniqueId} during conflict check: ${error.message}`,
           );
-          continue;
         }
       }
 

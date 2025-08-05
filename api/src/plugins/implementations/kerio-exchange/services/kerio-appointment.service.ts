@@ -236,7 +236,7 @@ export class KerioAppointmentService {
             );
 
           default:
-            break; // continue
+            break;
         }
       }
     }
@@ -581,7 +581,7 @@ export class KerioAppointmentService {
           this.logger.warn(
             `Failed to process appointment ${item.Id?.UniqueId}: ${error.message}`,
           );
-          continue;
+
         }
       }
       this.logger.log(
