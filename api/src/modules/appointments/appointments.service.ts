@@ -498,14 +498,11 @@ export class AppointmentsService {
           });
 
           if (hasConflict) {
-            throw new BadRequestException(
+              this.logger.warn(
               `Appointment conflicts with external calendar (${config.pluginName}). Please choose a different time slot.`,
             );
           }
         } catch (error) {
-          if (error instanceof BadRequestException) {
-            throw error;
-          }
           this.logger.warn(
             `Failed to check conflicts with plugin ${config.pluginName}: ${error.message}`,
           );
