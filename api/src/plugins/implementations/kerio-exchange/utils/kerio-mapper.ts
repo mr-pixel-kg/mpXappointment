@@ -43,9 +43,9 @@ export class KerioMapper {
     token: KerioAppointmentToken,
   ): string {
     const title = escapeHtml(appointment.title || 'Untitled');
-    const start = appointment.startTime
+    const start = appointment.startTime;
 
-    const end = appointment.endTime
+    const end = appointment.endTime;
 
     const location = escapeHtml(
       appointment.location || 'No location specified',
@@ -120,8 +120,8 @@ export class KerioMapper {
         <div class="container">
           <h3>Appointment Details</h3>
           <p><strong>Title:</strong> ${title}</p>
-          <p><strong>Start:</strong> ${start}</p>
-          <p><strong>End:</strong> ${end}</p>
+          <p><strong>Start:</strong> ${start.toISOString()}</p>
+          <p><strong>End:</strong> ${end.toISOString()}</p>
           <p><strong>Location:</strong> ${location}</p>
           ${description}
           ${formDataSection}

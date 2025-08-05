@@ -10,7 +10,6 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
-import { ConflictResolution } from '../interfaces/plugin.interface';
 
 @Entity('calendar_plugin_configurations')
 @Unique(['calendarId', 'pluginName'])
@@ -63,14 +62,6 @@ export class CalendarPluginConfig {
 
   @Column({ name: 'health_status', default: 'unknown' })
   healthStatus: 'healthy' | 'degraded' | 'unhealthy' | 'unknown';
-
-  @Column({
-    name: 'conflict_resolution',
-    type: 'enum',
-    enum: ConflictResolution,
-    default: ConflictResolution.ERROR,
-  })
-  conflictResolution: ConflictResolution;
 
   @Column({ name: 'created_by', nullable: true })
   createdBy?: string;

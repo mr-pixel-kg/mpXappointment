@@ -449,7 +449,7 @@ export class AppointmentsService {
       const conflictCheckConfigs = pluginConfigs.filter(
         (config) =>
           config.enabled &&
-          config.conflictResolution === ConflictResolution.ERROR,
+          config.settings.conflictResolution === ConflictResolution.ERROR,
       );
 
       if (conflictCheckConfigs.length === 0) {
