@@ -12,7 +12,8 @@ export class OrganizationGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
-    const organizationId = request.params.organizationId;
+    const organizationId =
+      request.params.organizationId || request.params.organizationId;
 
     if (!organizationId) {
       return true;

@@ -30,9 +30,6 @@ export class Calendar {
   })
   timeSegments: TimeSegment[];
 
-  @Column('int', { array: true, nullable: true })
-  allowedSlotSizes?: number[];
-
   @Column({ length: 255, unique: false })
   name: string;
 

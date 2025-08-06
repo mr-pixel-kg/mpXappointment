@@ -170,11 +170,12 @@ export class CalendarsService {
   }
 
   async findById(id: string): Promise<Calendar> {
-    const org = await this.calendarRepository.findOne({
+    const calendar = await this.calendarRepository.findOne({
       where: {
         id,
       },
       relations: {
+        organization: true,
         icon: {
           calendar: {
             organization: true,
@@ -190,11 +191,11 @@ export class CalendarsService {
       },
     });
 
-    if (!org) {
+    if (!calendar) {
       throw new NotFoundException('Calendar not found');
     }
 
-    return org;
+    return calendar;
   }
   async findOne(id: string, organization: Organization): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({

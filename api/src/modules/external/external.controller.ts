@@ -11,7 +11,6 @@ import { ExternalService } from '@/modules/external/external.service';
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
-import { TimeSlotDto } from './dto/time-slot.dto';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import { FormStepDto } from '@/modules/calendars/dto/form/step.dto';
 
@@ -112,15 +111,6 @@ export class ExternalController {
 
     const calendar =
       await this.externalService.findCalendarBySlug(calendarSlug);
-
-    if (
-      calendar.allowedSlotSizes &&
-      !calendar.allowedSlotSizes.includes(slotSizeMinutes)
-    ) {
-      throw new BadRequestException(
-        `Slot size ${slotSizeMinutes} is not allowed for this calendar. Allowed: [${calendar.allowedSlotSizes.join(', ')}]`,
-      );
-    }
 
     return this.timeSegmentsService.getAvailableSlots(
       calendar.id,
