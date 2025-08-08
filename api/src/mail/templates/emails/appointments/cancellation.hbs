@@ -1,0 +1,64 @@
+{{#setSubject "Appointment Cancelled: {{appointment.title}}"}}{{/setSubject}}
+
+<h2>Appointment Cancelled</h2>
+
+{{#if user.firstName}}
+    <p>Hello {{user.firstName}},</p>
+{{else}}
+    <p>Hello,</p>
+{{/if}}
+
+<p>{{#if cancelledBy}}{{cancelledBy.firstName}} has cancelled{{else}}Your appointment has been cancelled{{/if}} and is no longer on your schedule.</p>
+
+<div class="detail-card">
+    <h3>{{appointment.title}}</h3>
+    <div class="detail-row">
+        <span class="detail-label">Was scheduled for</span>
+        <span class="detail-value">{{formatDate appointment.start 'long'}} at {{formatTime appointment.start}}</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Duration</span>
+        <span class="detail-value">{{formatDuration appointment.start appointment.end}}</span>
+    </div>
+    {{#if appointment.location}}
+    <div class="detail-row">
+        <span class="detail-label">Location</span>
+        <span class="detail-value">{{appointment.location}}</span>
+    </div>
+    {{/if}}
+    {{#if cancellationReason}}
+    <div class="detail-row">
+        <span class="detail-label">Reason</span>
+        <span class="detail-value">{{cancellationReason}}</span>
+    </div>
+    {{/if}}
+    {{#if cancelledBy}}
+    <div class="detail-row">
+        <span class="detail-label">Cancelled by</span>
+        <span class="detail-value">{{cancelledBy.firstName}} {{cancelledBy.lastName}}</span>
+    </div>
+    {{/if}}
+</div>
+
+<div class="text-center">
+    <a href="{{url '/calendar'}}" class="btn">View Calendar</a>
+    <a href="{{url '/appointments/new'}}" class="btn btn-secondary">Schedule New</a>
+</div>
+
+<div class="alert alert-info">
+    <strong>What's Next?</strong>
+    <p class="mb-0">This time slot is now available in your calendar. Feel free to schedule something else or enjoy the free time!</p>
+</div>
+
+{{#if appointment.attendees}}
+<div class="detail-card">
+    <h3>Other Attendees Notified</h3>
+    <ul>
+        {{#each appointment.attendees}}
+        <li>{{this}}</li>
+        {{/each}}
+    </ul>
+</div>
+{{/if}}
+
+<p class="text-muted text-sm">If you'd like to reschedule this appointment, feel free to reach out {{#if cancelledBy}}to {{cancelledBy.firstName}}{{/if}} or create a new booking. All attendees have been notified of the cancellation.</p>

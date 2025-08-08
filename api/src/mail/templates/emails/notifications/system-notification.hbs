@@ -1,0 +1,52 @@
+{{#setSubject notification.title}}{{/setSubject}}
+
+<h2>{{notification.title}}</h2>
+
+{{#if user.firstName}}
+    <p>Hello {{user.firstName}},</p>
+{{else}}
+    <p>Hello,</p>
+{{/if}}
+
+<div class="alert alert-{{notification.type}}">
+    {{#eq notification.type 'info'}}
+    <strong>Information:</strong>
+    {{/eq}}
+    {{#eq notification.type 'warning'}}
+    <strong>Warning:</strong>
+    {{/eq}}
+    {{#eq notification.type 'error'}}
+    <strong>Error:</strong>
+    {{/eq}}
+    {{#eq notification.type 'success'}}
+    <strong>Success:</strong>
+    {{/eq}}
+    
+    {{notification.message}}
+</div>
+
+{{#if notification.actionUrl}}
+<div class="text-center">
+    <a href="{{notification.actionUrl}}" class="btn {{#eq notification.type 'warning'}}btn-destructive{{else}}{{#eq notification.type 'error'}}btn-destructive{{/eq}}{{/eq}}">
+        {{#if notification.actionText}}{{notification.actionText}}{{else}}Take Action{{/if}}
+    </a>
+</div>
+{{/if}}
+
+<div class="detail-card">
+    <h3>About This Notification</h3>
+    {{#eq notification.type 'info'}}
+    <p>This is an informational message to keep you updated about your account and services.</p>
+    {{/eq}}
+    {{#eq notification.type 'warning'}}
+    <p>Please review this warning and take any necessary action to ensure your account remains secure and functional.</p>
+    {{/eq}}
+    {{#eq notification.type 'error'}}
+    <p>An issue has been detected with your account or service. Please address this as soon as possible.</p>
+    {{/eq}}
+    {{#eq notification.type 'success'}}
+    <p>Great news! This notification confirms that an action or process has completed successfully.</p>
+    {{/eq}}
+</div>
+
+<p class="text-muted text-sm">This is an automated system notification. If you have questions about this message, please contact our support team.</p>

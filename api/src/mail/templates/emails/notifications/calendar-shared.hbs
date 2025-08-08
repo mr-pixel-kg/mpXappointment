@@ -1,0 +1,56 @@
+{{#setSubject "{{sharedBy.firstName}} shared a calendar with you"}}{{/setSubject}}
+
+<h2>Calendar Shared With You</h2>
+
+{{#if user.firstName}}
+    <p>Hello {{user.firstName}},</p>
+{{else}}
+    <p>Hello,</p>
+{{/if}}
+
+<p><strong>{{sharedBy.firstName}} {{sharedBy.lastName}}</strong> has shared their calendar "<strong>{{calendar.name}}</strong>" with you.</p>
+
+<div class="detail-card">
+    <h3>Calendar Details</h3>
+    <h3>{{calendar.name}}</h3>
+    {{#if calendar.description}}
+    <div class="detail-row">
+        <span class="detail-label">Description</span>
+        <span class="detail-value">{{calendar.description}}</span>
+    </div>
+    {{/if}}
+    <div class="detail-row">
+        <span class="detail-label">Shared by</span>
+        <span class="detail-value">{{sharedBy.firstName}} {{sharedBy.lastName}} ({{sharedBy.email}})</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Your permissions</span>
+        <span class="detail-value">
+            {{#each permissions}}
+            {{capitalize this}}{{#unless @last}}, {{/unless}}
+            {{/each}}
+        </span>
+    </div>
+</div>
+
+<div class="text-center">
+    <a href="{{accessUrl}}" class="btn">Access Calendar</a>
+    <a href="{{url '/calendars'}}" class="btn btn-secondary">View All Calendars</a>
+</div>
+
+<div class="alert alert-info">
+    <strong>What you can do</strong>
+    <ul>
+        {{#if (includes permissions 'view')}}
+        <li>View appointments and events</li>
+        {{/if}}
+        {{#if (includes permissions 'edit')}}
+        <li>Create and modify appointments</li>
+        {{/if}}
+        {{#if (includes permissions 'manage')}}
+        <li>Manage calendar settings and sharing</li>
+        {{/if}}
+    </ul>
+</div>
+
+<p class="text-muted text-sm">You can now collaborate on scheduling and stay in sync with {{sharedBy.firstName}}'s calendar. Access it anytime from your dashboard. Don't want calendar sharing notifications? You can adjust your notification preferences in your account settings.</p>

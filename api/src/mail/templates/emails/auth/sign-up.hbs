@@ -1,0 +1,29 @@
+{{#setSubject "Welcome to {{appName}}"}}{{/setSubject}}
+
+<h2>Welcome to {{appName}}</h2>
+
+{{#if user.firstName}}
+    <p>Hello {{user.firstName}},</p>
+{{else}}
+    <p>Hello,</p>
+{{/if}}
+
+<p>Your account has been successfully created. You can now start managing your appointments and calendars.</p>
+
+<div class="detail-card">
+    <h3>What you can do</h3>
+    <ul>
+        <li>Create and manage calendars</li>
+        <li>Schedule appointments</li>
+        <li>Collaborate with team members</li>
+        <li>Customize appointment forms</li>
+    </ul>
+</div>
+
+<div class="text-center">
+    <a href="{{appUrl}}/dashboard" class="btn">Get Started</a>
+</div>
+
+<div class="alert alert-info">
+    <strong>Tip:</strong> Complete your profile setup to get the most out of {{appName}}.
+</div>
