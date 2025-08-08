@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Repository } from 'typeorm';
-import { Appointment } from './entities/appointment.entity';
+import { Appointment, AppointmentStatus } from './entities/appointment.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
@@ -17,10 +17,16 @@ import { PluginManager } from '@/plugins/services/plugin-manager.service';
 import { AppointmentSyncDto } from '@/plugins/dto/appointment-sync.dto';
 import { CalendarPluginConfigService } from '@/plugins/services/calendar-plugin-config.service';
 import { ConflictResolution } from '@/plugins/interfaces/plugin.interface';
+import * as crypto from 'crypto';
+import { MailService } from '@/mail/mail.service';
+import { FormDataUtil } from '@/common/utils/form-data.util';
 
 @Injectable()
 export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
+
+  private static readonly CONFIRMATION_TOKEN_BYTES = 32;
+  private static readonly CONFIRMATION_EXPIRY_HOURS = 24;
 
   constructor(
     @InjectRepository(Appointment)
@@ -34,6 +40,8 @@ export class AppointmentsService {
 
     private readonly pluginManager: PluginManager,
     private readonly calendarPluginConfigService: CalendarPluginConfigService,
+    private readonly mailService: MailService,
+    private readonly formDataUtil: FormDataUtil,
   ) {}
 
   async create(calendarId: string, dto: CreateAppointmentDto) {
@@ -51,11 +59,27 @@ export class AppointmentsService {
       throw new NotFoundException('Calendar not found');
     }
 
+    const requiresConfirmation = calendar.confirmationRequired;
+    const status = requiresConfirmation
+      ? AppointmentStatus.PENDING
+      : AppointmentStatus.CONFIRMED;
+
+    let confirmationToken: string | undefined;
+    let confirmationExpiresAt: Date | undefined;
+
+    if (requiresConfirmation) {
+      confirmationToken = this.generateConfirmationToken();
+      confirmationExpiresAt = new Date(
+        Date.now() +
+          AppointmentsService.CONFIRMATION_EXPIRY_HOURS * 60 * 60 * 1000,
+      );
+    }
+
     const start = DateTime.fromISO(dto.start, { zone: 'utc' });
     const end = DateTime.fromISO(dto.end, { zone: 'utc' });
 
     if (!start.isValid || !end.isValid || start >= end) {
-      throw new BadRequestException('Invalid start or end time');
+      throw new BadRequestException('Invalid appointment time range');
     }
 
     const startJS = start.toJSDate();
@@ -102,7 +126,7 @@ export class AppointmentsService {
 
     if (!isInsideTimeSegments) {
       throw new BadRequestException(
-        'Appointment does not fall within any defined time segment',
+        'Appointment time is outside available hours',
       );
     }
 
@@ -115,9 +139,7 @@ export class AppointmentsService {
     });
 
     if (overlapping) {
-      throw new BadRequestException(
-        'Appointment overlaps with another booking',
-      );
+      throw new BadRequestException('Time slot is already booked');
     }
 
     await this.checkExternalConflicts(calendarId, startJS, endJS);
@@ -127,16 +149,24 @@ export class AppointmentsService {
       start: startJS,
       end: endJS,
       formStepsData: dto.formStepsData,
+      status,
+      confirmationToken,
+      confirmationExpiresAt,
     });
 
     const savedAppointment = await this.appointmentRepo.save(appointment);
 
-    try {
-      await this.syncAppointmentWithPlugins(savedAppointment, calendar);
-    } catch (error) {
-      this.logger.error(
-        `Failed to sync appointment with plugins: ${error.message}`,
-      );
+    const isConfirmed = status === AppointmentStatus.CONFIRMED;
+    await this.syncAppointmentWithPlugins(
+      savedAppointment,
+      calendar,
+      isConfirmed,
+    );
+
+    if (isConfirmed) {
+      await this.sendConfirmationEmail(savedAppointment, calendar);
+    } else {
+      await this.sendPendingConfirmationEmail(savedAppointment, calendar);
     }
 
     return savedAppointment;
@@ -160,283 +190,57 @@ export class AppointmentsService {
   private async syncAppointmentWithPlugins(
     appointment: Appointment,
     calendar: Calendar,
+    confirmed: boolean = false,
   ): Promise<void> {
     const organizationId = calendar.organization?.id;
     if (!organizationId) {
-      this.logger.warn(
-        'No organization found for calendar, skipping plugin sync',
-      );
+      this.logger.warn('No organization found, skipping plugin sync');
       return;
     }
 
     const formStepsData = appointment.formStepsData || {};
-    const attendees = this.extractAttendeesFromFormData(formStepsData);
-    const organizerEmail = this.extractOrganizerEmail(formStepsData, calendar);
-    const startTime = appointment.start ? new Date(appointment.start) : null;
-    const endTime = appointment.end ? new Date(appointment.end) : null;
-
-    if (!startTime || isNaN(startTime.getTime())) {
-      this.logger.error(
-        `Invalid start time: ${appointment.start.toISOString()}`,
-      );
-      throw new Error('Invalid start time in appointment');
-    }
-
-    if (!endTime || isNaN(endTime.getTime())) {
-      this.logger.error(`Invalid end time: ${appointment.end.toISOString()}`);
-      throw new Error('Invalid end time in appointment');
-    }
-
     const appointmentSyncDto: AppointmentSyncDto = {
       id: appointment.id,
-      title: this.generateAppointmentTitle(formStepsData, calendar),
-      description: this.generateAppointmentDescription(formStepsData),
-      startTime,
-      endTime,
-      organizerEmail,
+      title: this.formDataUtil.generateAppointmentTitle(
+        formStepsData,
+        calendar.name,
+      ),
+      description:
+        this.formDataUtil.generateAppointmentDescription(formStepsData),
+      startTime: appointment.start,
+      endTime: appointment.end,
+      organizerEmail: this.formDataUtil.extractOrganizerEmail(formStepsData),
       organizationId,
-      attendees,
-      location: this.extractLocationFromFormData(appointment.formStepsData),
-      showAs: 'busy',
-      formStepsData: appointment.formStepsData,
+      attendees: this.formDataUtil.extractAttendees(formStepsData),
+      confirmed,
+      location: this.formDataUtil.extractLocation(formStepsData),
+      showAs: confirmed ? 'busy' : 'tentative',
+      formStepsData,
       metadata: {
         calendarId: calendar.id,
         calendarName: calendar.name,
       },
     };
 
-    const syncResults = await this.pluginManager.createAppointment(
-      organizationId,
-      appointmentSyncDto,
-      calendar.id,
-    );
+    try {
+      const syncResults = await this.pluginManager.createAppointment(
+        organizationId,
+        appointmentSyncDto,
+        calendar.id,
+      );
 
-    for (const result of syncResults) {
-      if (result.success) {
-        this.logger.log(
-          `Successfully synced appointment ${appointment.id} with external calendar`,
-        );
-      } else {
-        this.logger.error(
-          `Failed to sync appointment ${appointment.id}: ${result.errors?.join(', ')}`,
-        );
-      }
+      syncResults.forEach((result) => {
+        if (!result.success) {
+          this.logger.error(
+            `Plugin sync failed for ${appointment.id}: ${result.errors?.join(', ')}`,
+          );
+        }
+      });
+    } catch (error) {
+      this.logger.error(
+        `Plugin sync error for ${appointment.id}: ${error.message}`,
+      );
     }
-  }
-
-  private extractAttendeesFromFormData(
-    formStepsData: Record<string, any>,
-  ): any[] {
-    const attendees: any[] = [];
-
-    const searchForEmails = (data: any, currentName?: string): void => {
-      if (typeof data === 'object' && data !== null) {
-        for (const [key, value] of Object.entries(data)) {
-          const lowerKey = key.toLowerCase();
-
-          if (
-            lowerKey.includes('email') &&
-            typeof value === 'string' &&
-            value.includes('@')
-          ) {
-            attendees.push({
-              email: value,
-              name: currentName || this.extractNameFromFormData(formStepsData),
-              type: 'required',
-            });
-          }
-
-          if (lowerKey.includes('name') && typeof value === 'string') {
-            currentName = value;
-          }
-
-          if (typeof value === 'object') {
-            searchForEmails(value, currentName);
-          }
-        }
-      }
-    };
-
-    searchForEmails(formStepsData);
-    return attendees;
-  }
-
-  private extractOrganizerEmail(
-    formStepsData: Record<string, any>,
-    calendar: Calendar,
-  ): string {
-    this.logger.debug(
-      `Extracting organizer email for calendar: ${calendar.id}`,
-    );
-
-    const searchForOrganizerEmail = (data: any): string | null => {
-      if (typeof data === 'object' && data !== null) {
-        for (const [key, value] of Object.entries(data)) {
-          const lowerKey = key.toLowerCase();
-
-          if (
-            (lowerKey.includes('organizer') || lowerKey.includes('contact')) &&
-            lowerKey.includes('email') &&
-            typeof value === 'string' &&
-            value.includes('@')
-          ) {
-            return value;
-          }
-
-          if (typeof value === 'object') {
-            const result = searchForOrganizerEmail(value);
-            if (result) return result;
-          }
-        }
-
-        for (const [key, value] of Object.entries(data)) {
-          const lowerKey = key.toLowerCase();
-          if (
-            lowerKey.includes('email') &&
-            typeof value === 'string' &&
-            value.includes('@')
-          ) {
-            return value;
-          }
-        }
-      }
-      return null;
-    };
-
-    const email = searchForOrganizerEmail(formStepsData);
-    if (email) return email;
-
-    return '';
-  }
-
-  private extractNameFromFormData(formStepsData: Record<string, any>): string {
-    let firstName = '';
-    let lastName = '';
-    let fullName = '';
-
-    const searchForNames = (data: any): void => {
-      if (typeof data === 'object' && data !== null) {
-        for (const [key, value] of Object.entries(data)) {
-          const lowerKey = key.toLowerCase();
-
-          if (typeof value === 'string' && value.trim()) {
-            if (
-              lowerKey.includes('fullname') ||
-              lowerKey.includes('full_name') ||
-              lowerKey === 'name'
-            ) {
-              fullName = value.trim();
-            } else if (
-              lowerKey.includes('firstname') ||
-              lowerKey.includes('first_name')
-            ) {
-              firstName = value.trim();
-            } else if (
-              lowerKey.includes('lastname') ||
-              lowerKey.includes('last_name')
-            ) {
-              lastName = value.trim();
-            }
-          }
-
-          if (typeof value === 'object') {
-            searchForNames(value);
-          }
-        }
-      }
-    };
-
-    searchForNames(formStepsData);
-
-    if (fullName) return fullName;
-    if (firstName || lastName) return `${firstName} ${lastName}`.trim();
-    return 'Unknown';
-  }
-
-  private generateAppointmentTitle(
-    formStepsData: Record<string, any>,
-    calendar: Calendar,
-  ): string {
-    const name = this.extractNameFromFormData(formStepsData);
-    return `${calendar.name} - ${name}`;
-  }
-
-  private generateAppointmentDescription(
-    formStepsData: Record<string, any>,
-  ): string {
-    let description = 'Appointment Details:\n\n';
-
-    const generateDescription = (data: any, prefix = ''): void => {
-      if (typeof data === 'object' && data !== null) {
-        for (const [key, value] of Object.entries(data)) {
-          if (value === null || value === undefined || value === '') continue;
-
-          const label = key
-            .replace(/([A-Z])/g, ' $1')
-            .replace(/^./, (str) => str.toUpperCase())
-            .trim();
-
-          if (typeof value === 'object') {
-            if (Array.isArray(value)) {
-              const items = value.map((item) =>
-                typeof item === 'string' ||
-                typeof item === 'number' ||
-                typeof item === 'boolean'
-                  ? String(item)
-                  : JSON.stringify(item, null, 2),
-              );
-              description += `${prefix}${label}: ${items.join(', ')}\n`;
-            } else {
-              description += `${prefix}${label}:\n`;
-              generateDescription(value, prefix + '  ');
-            }
-          } else {
-            description += `${prefix}${label}\n`;
-          }
-        }
-      }
-    };
-
-    generateDescription(formStepsData);
-    return description || 'No additional details provided.';
-  }
-
-  private extractLocationFromFormData(formStepsData: any): string | undefined {
-    if (!formStepsData || typeof formStepsData !== 'object') {
-      return undefined;
-    }
-
-    const searchInData = (data: any): string | undefined => {
-      if (Array.isArray(data)) {
-        for (const item of data) {
-          const result = searchInData(item);
-          if (result) return result;
-        }
-      } else if (typeof data === 'object' && data !== null) {
-        for (const [key, value] of Object.entries(data)) {
-          const lowerKey = key.toLowerCase();
-
-          if (
-            lowerKey.includes('location') ||
-            lowerKey.includes('address') ||
-            lowerKey.includes('venue') ||
-            lowerKey.includes('place')
-          ) {
-            if (typeof value === 'string' && value.trim()) {
-              return value.trim();
-            }
-          }
-
-          if (typeof value === 'object') {
-            const result = searchInData(value);
-            if (result) return result;
-          }
-        }
-      }
-      return undefined;
-    };
-
-    return searchInData(formStepsData);
   }
 
   private async checkExternalConflicts(
@@ -507,5 +311,184 @@ export class AppointmentsService {
         `Error during external conflict check: ${error.message}`,
       );
     }
+  }
+
+  async confirmAppointment(token: string): Promise<Appointment> {
+    const appointment = await this.appointmentRepo.findOne({
+      where: {
+        confirmationToken: token,
+        status: AppointmentStatus.PENDING,
+        confirmationExpiresAt: MoreThan(new Date()),
+      },
+      relations: ['calendar', 'calendar.organization'],
+    });
+
+    if (!appointment) {
+      throw new NotFoundException('Invalid or expired confirmation token');
+    }
+
+    appointment.status = AppointmentStatus.CONFIRMED;
+    appointment.confirmationToken = undefined;
+    appointment.confirmationExpiresAt = undefined;
+
+    const savedAppointment = await this.appointmentRepo.save(appointment);
+
+    await this.updatePluginAppointmentStatus(savedAppointment, true);
+    await this.sendConfirmationEmail(savedAppointment, appointment.calendar);
+
+    return savedAppointment;
+  }
+
+  async declineAppointment(token: string): Promise<void> {
+    const appointment = await this.appointmentRepo.findOne({
+      where: {
+        confirmationToken: token,
+        status: AppointmentStatus.PENDING,
+      },
+      relations: ['calendar', 'calendar.organization'],
+    });
+
+    if (!appointment) {
+      throw new NotFoundException('Invalid confirmation token');
+    }
+
+    await this.deleteFromPlugins(appointment);
+    await this.appointmentRepo.remove(appointment);
+    await this.sendDeclineEmail(appointment);
+  }
+
+  async getConfirmationStatus(token: string) {
+    const appointment = await this.appointmentRepo.findOne({
+      where: {
+        confirmationToken: token,
+        status: AppointmentStatus.PENDING,
+      },
+      relations: ['calendar'],
+    });
+
+    if (!appointment) {
+      throw new NotFoundException('Invalid confirmation token');
+    }
+
+    const isExpired =
+      appointment.confirmationExpiresAt &&
+      new Date() > appointment.confirmationExpiresAt;
+
+    return {
+      appointment: {
+        id: appointment.id,
+        start: appointment.start,
+        end: appointment.end,
+        calendar: {
+          id: appointment.calendar.id,
+          name: appointment.calendar.name,
+        },
+        title: this.formDataUtil.generateAppointmentTitle(
+          appointment.formStepsData || {},
+          appointment.calendar.name,
+        ),
+      },
+      expired: isExpired,
+    };
+  }
+
+  private async updatePluginAppointmentStatus(
+    appointment: Appointment,
+    confirmed: boolean,
+  ): Promise<void> {
+    const organizationId = appointment.calendar.organization?.id;
+    if (!organizationId) return;
+
+    const formStepsData = appointment.formStepsData || {};
+    const appointmentSyncDto: AppointmentSyncDto = {
+      id: appointment.id,
+      title: this.formDataUtil.generateAppointmentTitle(
+        formStepsData,
+        appointment.calendar.name,
+      ),
+      description:
+        this.formDataUtil.generateAppointmentDescription(formStepsData),
+      startTime: appointment.start,
+      endTime: appointment.end,
+      organizerEmail: this.formDataUtil.extractOrganizerEmail(formStepsData),
+      organizationId,
+      attendees: this.formDataUtil.extractAttendees(formStepsData),
+      confirmed,
+      location: this.formDataUtil.extractLocation(formStepsData),
+      showAs: confirmed ? 'busy' : 'tentative',
+      formStepsData,
+      metadata: {
+        calendarId: appointment.calendar.id,
+        calendarName: appointment.calendar.name,
+      },
+    };
+
+    try {
+      await this.pluginManager.updateAppointment(
+        organizationId,
+        appointment.id,
+        appointmentSyncDto,
+        appointment.calendar.id,
+      );
+    } catch (error) {
+      this.logger.error(`Plugin update failed: ${error.message}`);
+    }
+  }
+
+  private async deleteFromPlugins(appointment: Appointment): Promise<void> {
+    const organizationId = appointment.calendar.organization?.id;
+    if (!organizationId) return;
+
+    try {
+      await this.pluginManager.deleteAppointment(
+        organizationId,
+        appointment.id,
+        appointment.calendar.id,
+      );
+    } catch (error) {
+      this.logger.error(`Plugin deletion failed: ${error.message}`);
+    }
+  }
+
+  private async sendConfirmationEmail(
+    appointment: Appointment,
+    calendar: Calendar,
+  ): Promise<void> {
+    try {
+      await this.mailService.sendAppointmentConfirmation(appointment, calendar);
+    } catch (error) {
+      this.logger.error(`Confirmation email failed: ${error.message}`);
+    }
+  }
+
+  private async sendPendingConfirmationEmail(
+    appointment: Appointment,
+    calendar: Calendar,
+  ): Promise<void> {
+    try {
+      await this.mailService.sendAppointmentPendingConfirmation(
+        appointment,
+        calendar,
+      );
+    } catch (error) {
+      this.logger.error(`Pending confirmation email failed: ${error.message}`);
+    }
+  }
+
+  private async sendDeclineEmail(appointment: Appointment): Promise<void> {
+    try {
+      await this.mailService.sendAppointmentDeclined(
+        appointment,
+        appointment.calendar,
+      );
+    } catch (error) {
+      this.logger.error(`Decline email failed: ${error.message}`);
+    }
+  }
+
+  private generateConfirmationToken(): string {
+    return crypto
+      .randomBytes(AppointmentsService.CONFIRMATION_TOKEN_BYTES)
+      .toString('hex');
   }
 }

@@ -5,6 +5,7 @@ import {
   ParseUUIDPipe,
   Post,
   Body,
+  Delete,
 } from '@nestjs/common';
 import { AppointmentsService } from './appointments.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
@@ -37,5 +38,23 @@ export class AppointmentsController {
     @Paginate() query: PaginateQuery,
   ) {
     return this.appointmentsService.list(calendarId, query);
+  }
+  @Get('confirm/:token')
+  @Auth(AuthType.None)
+  async getConfirmationStatus(@Param('token') token: string) {
+    return this.appointmentsService.getConfirmationStatus(token);
+  }
+
+  @Post('confirm/:token')
+  @Auth(AuthType.None)
+  async confirmAppointment(@Param('token') token: string) {
+    return this.appointmentsService.confirmAppointment(token);
+  }
+
+  @Delete('confirm/:token')
+  @Auth(AuthType.None)
+  async declineAppointment(@Param('token') token: string) {
+    await this.appointmentsService.declineAppointment(token);
+    return { message: 'Appointment declined successfully' };
   }
 }
