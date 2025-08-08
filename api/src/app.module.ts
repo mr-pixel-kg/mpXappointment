@@ -13,12 +13,14 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { NotificationSeeder } from '@/database/seeds/notification.seed';
 import { ExternalModule } from './modules/external/external.module';
 import { PluginsModule } from './plugins/plugins.module';
+import { MailModule } from '@/mail/mail.module';
 @Module({
   providers: [NotificationSeeder],
   imports: [
     ConfigModule,
     DatabaseModule,
     MinioModule,
+    MailModule,
     UsersModule,
     AuthModule,
     OrganizationsModule,

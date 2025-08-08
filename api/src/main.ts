@@ -9,9 +9,18 @@ import chalk from 'chalk';
 import figlet from 'figlet';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
+
 async function server() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.set('trust proxy', 'loopback');
+
+  app.useStaticAssets(
+    join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
+    {
+      prefix: '/assets/mail',
+    },
+  );
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
