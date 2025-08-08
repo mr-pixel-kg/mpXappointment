@@ -42,6 +42,27 @@ export class User {
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
   role: UserRole;
 
+  @Column({ default: false })
+  emailVerified: boolean;
+
+  @Column({ nullable: true, select: false })
+  emailVerificationToken?: string;
+
+  @Column({ nullable: true, select: false })
+  emailVerificationTokenExpires?: Date;
+
+  @Column({ nullable: true, select: false })
+  passwordResetToken?: string;
+
+  @Column({ nullable: true, select: false })
+  passwordResetTokenExpires?: Date;
+
+  @Column({ nullable: true })
+  lastLoginAt?: Date;
+
+  @Column({ nullable: true })
+  lastLoginIp?: string;
+
   @Exclude()
   @CreateDateColumn()
   createdAt: Date;

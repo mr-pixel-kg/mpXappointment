@@ -45,6 +45,9 @@ export class Calendar {
   @Column({ default: false })
   isActive: boolean;
 
+  @Column({ default: false })
+  confirmationRequired: boolean;
+
   @OneToOne(() => CalendarIcon, (icon) => icon.calendar, {
     cascade: true,
     onDelete: 'SET NULL',

@@ -45,7 +45,7 @@ export class CreateNotificationDto {
   @IsObject()
   payload?: Record<string, any>;
 
-  @ApiPropertyOptional({ example: 'https://your-app.com/action' })
+  @ApiPropertyOptional({ example: 'https://hayasedb.com/action' })
   @IsOptional()
   @IsUrl()
   actionUrl?: string;

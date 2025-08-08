@@ -5,6 +5,7 @@ import {
   IsArray,
   IsEnum,
   ValidateNested,
+  IsBoolean,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 
@@ -18,6 +19,10 @@ export class AppointmentSyncDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  confirmed?: boolean;
 
   @IsDate()
   @Type(() => Date)

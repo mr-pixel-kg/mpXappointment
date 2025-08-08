@@ -238,6 +238,11 @@ export class KerioAppointmentService {
     }
 
     const ewsAppointment = new ews.Appointment(service);
+    if (appointment.confirmed === false) {
+      ewsAppointment.LegacyFreeBusyStatus = ews.LegacyFreeBusyStatus.Tentative;
+    } else {
+      ewsAppointment.LegacyFreeBusyStatus = ews.LegacyFreeBusyStatus.Busy;
+    }
     const appointmentData = KerioMapper.mapToEwsAppointment(appointment);
     const syncToken = KerioMapper.generateSyncToken();
 

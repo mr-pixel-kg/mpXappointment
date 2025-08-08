@@ -460,12 +460,17 @@ export class PluginConfigController {
   @Get('logs/activity')
   @ApiOperation({ summary: 'Get plugin activity logs for organization' })
   @RequiredMembershipRole(MembershipRole.ADMIN)
-  @ApiResponse({ status: 200, description: 'Activity logs retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Activity logs retrieved successfully',
+  })
   async getActivityLogs(
     @CurrentOrganization() org: Organization,
     @Query('pluginName') pluginName?: string,
-    @Query('operationType') operationType?: 'create' | 'update' | 'delete' | 'fetch',
-    @Query('syncStatus') syncStatus?: 'success' | 'failure' | 'warning' | 'pending' | 'retrying',
+    @Query('operationType')
+    operationType?: 'create' | 'update' | 'delete' | 'fetch',
+    @Query('syncStatus')
+    syncStatus?: 'success' | 'failure' | 'warning' | 'pending' | 'retrying',
     @Query('limit') limit?: number,
     @Query('offset') offset?: number,
   ) {
@@ -480,7 +485,9 @@ export class PluginConfigController {
     }
 
     if (operationType) {
-      queryBuilder.andWhere('log.operationType = :operationType', { operationType });
+      queryBuilder.andWhere('log.operationType = :operationType', {
+        operationType,
+      });
     }
 
     if (syncStatus) {
@@ -498,7 +505,7 @@ export class PluginConfigController {
     ]);
 
     return {
-      logs: logs.map(log => ({
+      logs: logs.map((log) => ({
         id: log.id,
         pluginName: log.pluginConfig?.pluginName || 'Unknown',
         appointmentId: log.appointmentId,
@@ -522,12 +529,17 @@ export class PluginConfigController {
   @Get(':pluginName/logs/activity')
   @ApiOperation({ summary: 'Get activity logs for specific plugin' })
   @RequiredMembershipRole(MembershipRole.ADMIN)
-  @ApiResponse({ status: 200, description: 'Plugin activity logs retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Plugin activity logs retrieved successfully',
+  })
   async getPluginActivityLogs(
     @CurrentOrganization() org: Organization,
     @Param('pluginName') pluginName: string,
-    @Query('operationType') operationType?: 'create' | 'update' | 'delete' | 'fetch',
-    @Query('syncStatus') syncStatus?: 'success' | 'failure' | 'warning' | 'pending' | 'retrying',
+    @Query('operationType')
+    operationType?: 'create' | 'update' | 'delete' | 'fetch',
+    @Query('syncStatus')
+    syncStatus?: 'success' | 'failure' | 'warning' | 'pending' | 'retrying',
     @Query('limit') limit?: number,
     @Query('offset') offset?: number,
   ) {
@@ -544,11 +556,15 @@ export class PluginConfigController {
 
     const queryBuilder = this.syncLogRepo
       .createQueryBuilder('log')
-      .where('log.pluginConfigId = :pluginConfigId', { pluginConfigId: config.id })
+      .where('log.pluginConfigId = :pluginConfigId', {
+        pluginConfigId: config.id,
+      })
       .orderBy('log.createdAt', 'DESC');
 
     if (operationType) {
-      queryBuilder.andWhere('log.operationType = :operationType', { operationType });
+      queryBuilder.andWhere('log.operationType = :operationType', {
+        operationType,
+      });
     }
 
     if (syncStatus) {
@@ -566,7 +582,7 @@ export class PluginConfigController {
     ]);
 
     return {
-      logs: logs.map(log => ({
+      logs: logs.map((log) => ({
         id: log.id,
         pluginName: pluginName,
         appointmentId: log.appointmentId,

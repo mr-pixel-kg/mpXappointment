@@ -26,6 +26,14 @@ export class CreateCalendarDto {
   description: string;
 
   @ApiPropertyOptional({
+    description: 'Whether appointments for this calendar require confirmation',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  confirmationRequired?: boolean;
+
+  @ApiPropertyOptional({
     description: 'Tags associated with the calendar',
     type: [String],
     example: ['work', 'holidays', 'events'],
