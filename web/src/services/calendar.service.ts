@@ -10,7 +10,11 @@ export interface Calendar {
   name: string;
   slug: string;
   durations: number[];
-  formSteps: FormStep[];
+  form?: {
+    id: string;
+    formId: string;
+    title: string;
+  };
   description: string;
   createdAt: string;
   updatedAt: string;
@@ -22,58 +26,6 @@ export interface Calendar {
   tags?: string[];
 }
 
-export enum CommonFormStepName {
-  DateTimePicker = "dateTimePickerStep",
-  PersonalInformation = "personalInformation",
-}
-
-export const commonStepOptions = Object.entries(CommonFormStepName).map(
-  ([key, value]) => ({
-    label: key,
-    value,
-  }),
-);
-
-export enum FormFieldType {
-  TEXT = "text",
-  EMAIL = "email",
-  NUMBER = "number",
-  DATE = "date",
-  SELECT = "select",
-  RADIO = "radio",
-  CHECKBOX = "checkbox",
-  TEXTAREA = "textarea",
-  PASSWORD = "password",
-}
-
-export interface CalendarFormField {
-  name: string;
-  label: string;
-  description?: string;
-  type: FormFieldType;
-  settings: Record<string, any>;
-  validation: Record<string, any>;
-}
-
-export interface FormStep {
-  stepName: string | CommonFormStepName;
-  title?: string;
-  description?: string;
-  fields: CalendarFormField[];
-}
-
-export interface UpdateFormStepsPayload {
-  formSteps: FormStep[];
-}
-
-export interface FormStep {
-  stepName: string | CommonFormStepName;
-  fields: CalendarFormField[];
-}
-
-export interface UpdateFormStepsPayload {
-  formSteps: FormStep[];
-}
 export interface CalendarIcon {
   url: string;
   updatedAt: string;
@@ -255,15 +207,30 @@ const CalendarService = {
     }
   },
 
-  async updateFormSteps(
+  async assignForm(
     organizationId: string,
     calendarId: string,
-    payload: UpdateFormStepsPayload,
+    formId?: string,
   ): Promise<Calendar> {
     try {
       const response = await apiClient.patch<Calendar>(
-        `/organizations/${organizationId}/calendars/${calendarId}/schema`,
-        payload,
+        `/organizations/${organizationId}/calendars/${calendarId}/form`,
+        { formId },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async unassignForm(
+    organizationId: string,
+    calendarId: string,
+  ): Promise<Calendar> {
+    try {
+      const response = await apiClient.patch<Calendar>(
+        `/organizations/${organizationId}/calendars/${calendarId}/form`,
+        { formId: null },
       );
       return response.data;
     } catch (error: any) {

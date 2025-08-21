@@ -1,6 +1,11 @@
 import apiClient from "./client.ts";
 
-export type BookingSource = "web" | "mobile" | "api" | "other";
+export enum BookingSource {
+  WEB = "web",
+  MOBILE = "mobile",
+  API = "api",
+  OTHER = "other",
+}
 
 export interface BookingMetadata {
   ip?: string;
@@ -46,12 +51,12 @@ export interface CalendarEvent {
   };
 }
 
+
 export interface CreateAppointmentPayload {
   start: string;
   end: string;
   attendees?: Attendee[];
   metadata?: BookingMetadata;
-  formStepsData?: Record<string, any>;
 }
 
 export interface PaginatedAppointments {

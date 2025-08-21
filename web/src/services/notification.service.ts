@@ -125,7 +125,6 @@ const NotificationService = {
     }
   },
 
-  // User Notifications
 
   async listUserNotifications(
     options?: PaginationOptions,

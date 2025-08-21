@@ -7,6 +7,9 @@ import router from "@/routers";
 import AuthService, {
   SignInPayload,
   SignUpPayload,
+  VerifyEmailPayload,
+  RequestPasswordResetPayload,
+  ResetPasswordPayload,
 } from "@/services/auth.service";
 import { User } from "@/services/user.service.ts";
 
@@ -54,6 +57,18 @@ export const useAuthStore = defineStore("auth", () => {
       });
   }
 
+  async function verifyEmail(payload: VerifyEmailPayload) {
+    return await AuthService.verifyEmail(payload);
+  }
+
+  async function requestPasswordReset(payload: RequestPasswordResetPayload) {
+    return await AuthService.requestPasswordReset(payload);
+  }
+
+  async function resetPassword(payload: ResetPasswordPayload) {
+    return await AuthService.resetPassword(payload);
+  }
+
   async function hydrate() {
     if (isAuthenticated.value) {
       try {
@@ -70,6 +85,9 @@ export const useAuthStore = defineStore("auth", () => {
     isAuthenticated,
     login,
     register,
+    verifyEmail,
+    requestPasswordReset,
+    resetPassword,
     logout,
     hydrate,
   };

@@ -53,7 +53,9 @@ const onSubmit = handleSubmit(
         email: values.email,
         password: values.password,
       });
-      toast.success("Successfully signed up! Request verification!");
+      toast.success(
+        "Account created successfully! Please check your email to verify your account.",
+      );
       await router.push({ name: "Login" });
     } catch (error: any) {
       const errorMessage = Array.isArray(error?.response?.data?.message)

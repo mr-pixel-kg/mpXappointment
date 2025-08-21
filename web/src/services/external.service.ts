@@ -1,7 +1,8 @@
 import apiClient from "./client.ts";
 
 import { Organization } from "@/services/organization.service.ts";
-import { Calendar } from "@/services/calendar.service.ts";
+import { CalendarIcon } from "@/services/calendar.service.ts";
+import { FormDefinition } from "@/services/forms.service.ts";
 
 export interface AvailableSlotsQuery {
   from: string;
@@ -14,12 +15,50 @@ export interface TimeSlot {
   end: string;
 }
 
-
 export interface IdToSlugResponse {
   calendarSlug: string;
   organizationSlug: string;
 }
 
+export interface ExternalCalendar {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  icon?: CalendarIcon;
+  formDefinition?: FormDefinition;
+}
+
+export interface FormSubmissionMetaDto {
+  submittedAt?: string;
+  clientId?: string;
+  [key: string]: any;
+}
+
+export interface FormSubmissionDto {
+  formId: string;
+  values: Record<string, any>;
+  meta?: FormSubmissionMetaDto;
+}
+
+export interface BookingRequestDto {
+  formSubmission: FormSubmissionDto;
+  appointmentStart: string;
+  appointmentEnd: string;
+}
+
+export interface ValidationErrorDto {
+  fieldId: string;
+  message: string;
+}
+
+export interface BookingResponseDto {
+  success: boolean;
+  appointmentId?: string;
+  formSubmissionId?: string;
+  confirmationRequired?: boolean;
+  errors?: string[];
+}
 
 const ExternalService = {
   async getOrganizationBySlug(organizationSlug: string): Promise<Organization> {
@@ -33,9 +72,9 @@ const ExternalService = {
     }
   },
 
-  async getCalendarBySlug(calendarSlug: string): Promise<Calendar> {
+  async getCalendarBySlug(calendarSlug: string): Promise<ExternalCalendar> {
     try {
-      const response = await apiClient.get<Calendar>(
+      const response = await apiClient.get<ExternalCalendar>(
         `/external/calendar/${calendarSlug}`,
       );
       return response.data;
@@ -76,6 +115,21 @@ const ExternalService = {
 
       const response = await apiClient.get<TimeSlot[]>(
         `/external/calendar/${calendarSlug}/slots?${params.toString()}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async createBooking(
+    calendarSlug: string,
+    bookingRequest: BookingRequestDto,
+  ): Promise<BookingResponseDto> {
+    try {
+      const response = await apiClient.post<BookingResponseDto>(
+        `/external/calendar/${calendarSlug}/book`,
+        bookingRequest,
       );
       return response.data;
     } catch (error: any) {

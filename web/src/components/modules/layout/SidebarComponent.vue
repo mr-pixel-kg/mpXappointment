@@ -151,6 +151,7 @@ import {
   User,
   Bell,
   CalendarCog,
+  Puzzle,
 } from "lucide-vue-next";
 
 import {
@@ -222,6 +223,12 @@ const menuGroups = computed(() => [
         label: "Members",
         name: "Members",
         icon: Users,
+        signal: false,
+      },
+      {
+        label: "Plugins",
+        name: "Plugins",
+        icon: Puzzle,
         signal: false,
       },
       {
