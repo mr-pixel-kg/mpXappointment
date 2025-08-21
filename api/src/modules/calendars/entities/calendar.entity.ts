@@ -10,6 +10,7 @@ import {
   OneToOne,
   BeforeInsert,
   BeforeUpdate,
+  Index,
 } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { Exclude } from 'class-transformer';
@@ -18,9 +19,11 @@ import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entit
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import slugify from 'slugify';
-import { FormStepDto } from '@/modules/calendars/dto/form/step.dto';
 
 @Entity('calendars')
+@Index(['slug'], { unique: true })
+@Index(['isPublic'])
+@Index(['isActive'])
 export class Calendar {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -62,8 +65,8 @@ export class Calendar {
   @Exclude()
   organization: Organization;
 
-  @Column('jsonb', { nullable: true })
-  formSteps?: FormStepDto[];
+  @Column({ type: 'varchar', nullable: true })
+  formId?: string | null;
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
   appointments: Appointment[];

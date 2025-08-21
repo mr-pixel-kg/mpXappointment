@@ -74,8 +74,8 @@ export class AppointmentSyncDto {
   lastSyncedAt?: Date;
 
   @IsOptional()
-  @Transform(({ value }) => JSON.stringify(value))
-  formStepsData?: Record<string, any>;
+  @IsString()
+  formSubmissionId?: string;
 }
 
 export class AttendeeDto {

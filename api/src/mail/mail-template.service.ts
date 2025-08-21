@@ -100,12 +100,14 @@ export class MailTemplateService implements IMailTemplate {
 
       if (this.currentAttachments.length > 0) {
         this.logger.debug(
-          `Template ${templateName} generated ${this.currentAttachments.length} attachments: ${this.currentAttachments.map(a => `${a.filename}`).join(', ')}`
+          `Template ${templateName} generated ${this.currentAttachments.length} attachments: ${this.currentAttachments.map((a) => `${a.filename}`).join(', ')}`,
         );
       }
 
       if (isPreviewMode) {
-        this.logger.debug(`Template ${templateName} rendered in PREVIEW mode - images embedded as data URLs`);
+        this.logger.debug(
+          `Template ${templateName} rendered in PREVIEW mode - images embedded as data URLs`,
+        );
       }
 
       return { html, text, subject, attachments: this.currentAttachments };
@@ -203,11 +205,11 @@ export class MailTemplateService implements IMailTemplate {
           );
 
           const filename = path.basename(normalizedSrc);
-          
+
           let imageBuffer: Buffer;
           try {
             imageBuffer = require('fs').readFileSync(imagePath);
-          } catch (_error) {
+          } catch {
             this.logger.warn(`Image not found: ${imagePath}`);
             return new handlebars.SafeString(
               `<span style="color: #999; font-style: italic;">[Image: ${alt || filename} not found]</span>`,
@@ -233,7 +235,7 @@ export class MailTemplateService implements IMailTemplate {
           if (this.isPreviewMode) {
             const base64Data = imageBuffer.toString('base64');
             const dataUrl = `data:${contentType};base64,${base64Data}`;
-            
+
             return new handlebars.SafeString(
               `<img src="${dataUrl}" alt="${alt || ''}" class="email-image" style="${finalStyle}" />`,
             );
