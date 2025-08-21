@@ -85,9 +85,9 @@ export class MailgunService {
               ? attachment.content
               : Buffer.from(attachment.content as string),
           }));
-          
+
           this.logger.debug(
-            `Added ${inlineAttachments.length} inline attachments: ${inlineAttachments.map(a => `${a.filename} (cid:${a.filename})`).join(', ')}`
+            `Added ${inlineAttachments.length} inline attachments: ${inlineAttachments.map((a) => `${a.filename} (cid:${a.filename})`).join(', ')}`,
           );
         }
       }

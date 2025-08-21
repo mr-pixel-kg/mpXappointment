@@ -12,12 +12,14 @@ import { ContributorAccessGuard } from '@/modules/calendars/guards/contributor-a
 import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { CalendarGuard } from '@/modules/calendars/guards/calendar.guard';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
+import { FormsModule } from '@/modules/forms/forms.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Calendar, Contributor, Membership, CalendarIcon]),
     TimeSegmentsModule,
     NotificationsModule,
+    FormsModule,
   ],
   controllers: [CalendarsController],
   providers: [

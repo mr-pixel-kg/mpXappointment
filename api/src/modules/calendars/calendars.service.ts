@@ -35,8 +35,9 @@ import {
 } from '@/modules/notifications/entities/notification.entity';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
-import { UpdateFormSchemaDto } from '@/modules/calendars/dto/update-form-steps';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
+import { FormsService } from '@/modules/forms/services/forms.service';
+import slugify from 'slugify';
 
 @Injectable()
 export class CalendarsService {
@@ -53,6 +54,7 @@ export class CalendarsService {
     private readonly notificationsService: NotificationsService,
     @InjectRepository(CalendarIcon)
     private readonly calendarIconRepository: Repository<CalendarIcon>,
+    private readonly formsService: FormsService,
   ) {}
 
   async create(
@@ -60,8 +62,23 @@ export class CalendarsService {
     organizationId: string,
     membership: Membership,
   ): Promise<Calendar> {
+    const baseSlug =
+      createCalendarDto.slug ||
+      slugify(createCalendarDto.name, { lower: true, strict: true });
+
+    let uniqueSlug = baseSlug;
+    let counter = 1;
+
+    while (
+      await this.calendarRepository.findOne({ where: { slug: uniqueSlug } })
+    ) {
+      uniqueSlug = `${baseSlug}-${counter}`;
+      counter++;
+    }
+
     const calendar = this.calendarRepository.create({
       ...createCalendarDto,
+      slug: uniqueSlug,
       organization: { id: organizationId },
     });
 
@@ -195,6 +212,18 @@ export class CalendarsService {
       throw new NotFoundException('Calendar not found');
     }
 
+    if (calendar.formId) {
+      try {
+        const form = await this.formsService.findByFormId(calendar.formId);
+        (calendar as any).form = form;
+      } catch {
+        this.logger.warn(
+          `Form ${calendar.formId} not found for calendar ${id}`,
+        );
+        calendar.formId = undefined;
+      }
+    }
+
     return calendar;
   }
   async findOne(id: string, organization: Organization): Promise<Calendar> {
@@ -216,6 +245,19 @@ export class CalendarsService {
     if (!calendar) {
       throw new NotFoundException('Calendar not found');
     }
+
+    if (calendar.formId) {
+      try {
+        const form = await this.formsService.findByFormId(calendar.formId);
+        (calendar as any).form = form;
+      } catch {
+        this.logger.warn(
+          `Form ${calendar.formId} not found for calendar ${id}`,
+        );
+        calendar.formId = undefined;
+      }
+    }
+
     return calendar;
   }
   async addContributor(
@@ -558,25 +600,37 @@ export class CalendarsService {
     });
   }
 
-  async updateFormSteps(
+  async assignForm(
     calendarId: string,
-    schema: UpdateFormSchemaDto,
+    formId: string | null | undefined,
     organization: Organization,
   ): Promise<Calendar> {
     const calendar = await this.findOne(calendarId, organization);
 
-    calendar.formSteps = schema.formSteps;
+    if (formId) {
+      const form = await this.formsService.findByFormId(formId);
+      if (form.organizationId !== organization.id) {
+        throw new ForbiddenException(
+          'Form does not belong to this organization',
+        );
+      }
+    }
+
+    calendar.formId = formId || null;
 
     const updated = await this.calendarRepository.save(calendar);
 
     const notification = new CreateNotificationDto();
     notification.type = NotificationType.ORGANIZATION;
-    notification.title = `Custom form schema updated`;
-    notification.message = `Calendar "${calendar.name}" schema has been updated with ${schema?.formSteps?.length} steps.`;
+    notification.title = formId ? 'Form assigned' : 'Form removed';
+    notification.message = formId
+      ? `Form "${formId}" has been assigned to calendar "${calendar.name}".`
+      : `Form has been removed from calendar "${calendar.name}".`;
     notification.priority = NotificationPriority.LOW;
     notification.payload = {
       calendarId,
-      updatedFields: ['customFormSchema'],
+      formId,
+      updatedFields: ['formId'],
     };
 
     const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
@@ -587,6 +641,6 @@ export class CalendarsService {
       );
     }
 
-    return updated;
+    return this.findById(updated.id);
   }
 }

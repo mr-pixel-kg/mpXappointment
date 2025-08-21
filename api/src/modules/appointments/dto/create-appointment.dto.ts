@@ -3,7 +3,7 @@ import {
   IsOptional,
   ValidateNested,
   IsArray,
-  IsObject,
+  IsUUID,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -15,14 +15,14 @@ export class CreateAppointmentDto {
     example: new Date().toISOString(),
     description: 'ISO8601 UTC start time of the appointment',
   })
-  @IsISO8601()
+  @IsISO8601({}, { message: 'Start time must be a valid ISO8601 date string' })
   start: string;
 
   @ApiProperty({
     example: new Date(new Date().getTime() + 30 * 60 * 1000).toISOString(),
     description: 'ISO8601 UTC end time of the appointment',
   })
-  @IsISO8601()
+  @IsISO8601({}, { message: 'End time must be a valid ISO8601 date string' })
   end: string;
 
   @ApiProperty({
@@ -31,10 +31,11 @@ export class CreateAppointmentDto {
       'List of attendees (can be registered users or anonymous guests)',
     example: [
       { userId: 'uuid-user-1' },
-      { name: 'Guest User', email: 'guest@example.com' },
+      { firstName: 'Guest', lastName: 'User', email: 'guest@example.com' },
     ],
+    required: false,
   })
-  @IsArray()
+  @IsArray({ message: 'Attendees must be an array' })
   @ValidateNested({ each: true })
   @Type(() => AttendeeDto)
   @IsOptional()
@@ -52,18 +53,12 @@ export class CreateAppointmentDto {
   metadata?: BookingMetadataDto;
 
   @ApiProperty({
-    description: 'Dynamic data collected from custom form steps.',
-    example: {
-      personalInfo: {
-        fullName: 'Alice Doe',
-        age: 28,
-      },
-      location: {
-        branch: 'office1',
-      },
-    },
+    description:
+      'UUID of the form submission containing appointment details. Use this for appointments created through form submissions.',
+    example: 'uuid-form-submission-id',
+    required: false,
   })
-  @IsObject()
+  @IsUUID(4, { message: 'Form submission ID must be a valid UUID' })
   @IsOptional()
-  formStepsData?: Record<string, any>;
+  formSubmissionId?: string;
 }

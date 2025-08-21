@@ -56,9 +56,7 @@ export class KerioMapper {
     const tokenHash = escapeHtml(token.hash);
     const organizationId = escapeHtml(appointment.organizationId || '');
 
-    const formDataSection = this.generateFormDataSection(
-      appointment.formStepsData,
-    );
+    const formDataSection = '';
 
     return escapeHtml(`
       <html lang="en">
@@ -144,34 +142,22 @@ export class KerioMapper {
     return match ? match[1] : null;
   }
 
-  static generateFormDataSection(formStepsData?: Record<string, any>): string {
-    if (!formStepsData || Object.keys(formStepsData).length === 0) {
+  static generateFormDataSectionFromData(
+    submissionData?: Record<string, any>,
+  ): string {
+    if (!submissionData || Object.keys(submissionData).length === 0) {
       return '';
     }
 
-    let formHtml = '<div class="form-section"><h4>Additional Information</h4>';
+    let formHtml = '<div class="form-section"><h4>Form Data</h4>';
 
-    for (const [stepName, stepData] of Object.entries(formStepsData)) {
-      if (!stepData || typeof stepData !== 'object') continue;
+    for (const [fieldName, fieldValue] of Object.entries(submissionData)) {
+      if (fieldValue === null || fieldValue === undefined || fieldValue === '')
+        continue;
 
-      const stepTitle = this.formatStepName(stepName);
-      formHtml += `<div class="form-step"><strong>${escapeHtml(stepTitle)}:</strong>`;
-
-      for (const [fieldName, fieldValue] of Object.entries(stepData)) {
-        if (
-          fieldValue === null ||
-          fieldValue === undefined ||
-          fieldValue === ''
-        )
-          continue;
-
-        const fieldLabel = this.formatFieldName(fieldName);
-        const displayValue = this.formatFieldValue(fieldValue);
-
-        formHtml += `<div class="form-field"><em>${escapeHtml(fieldLabel)}:</em> ${escapeHtml(String(displayValue))}</div>`;
-      }
-
-      formHtml += '</div>';
+      const fieldLabel = this.formatFieldName(fieldName);
+      const displayValue = this.formatFieldValue(fieldValue);
+      formHtml += `<div class="form-field"><em>${escapeHtml(fieldLabel)}:</em> ${escapeHtml(String(displayValue))}</div>`;
     }
 
     formHtml += '</div>';
@@ -310,14 +296,6 @@ export class KerioMapper {
     }
 
     return attendees;
-  }
-
-  private static formatStepName(stepName: string): string {
-    return stepName
-      .replace(/([A-Z])/g, ' $1')
-      .replace(/^./, (str) => str.toUpperCase())
-      .replace(/_/g, ' ')
-      .trim();
   }
 
   private static formatFieldValue(fieldValue: any): string {

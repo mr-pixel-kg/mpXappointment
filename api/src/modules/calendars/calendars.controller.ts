@@ -8,22 +8,22 @@ import {
   Patch,
   Post,
   Put,
-  Query,
   Res,
   UploadedFile,
   UseInterceptors,
+  Logger,
 } from '@nestjs/common';
 import {
   ApiBody,
   ApiConsumes,
   ApiOperation,
   ApiParam,
-  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { CalendarsService } from './calendars.service';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
+import { AssignFormDto } from './dto/assign-form.dto';
 import { Calendar } from './entities/calendar.entity';
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
@@ -47,12 +47,13 @@ import { Response } from 'express';
 import { CurrentCalendar } from '@/modules/calendars/decorators/current-calendar.decorator';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
 import { CurrentContributor } from '@/modules/calendars/decorators/current-contributor.decorator';
-import { UpdateFormSchemaDto } from '@/modules/calendars/dto/update-form-steps';
 
 @ApiTags('Calendars')
 @Controller()
 @Auth(AuthType.Bearer)
 export class CalendarsController {
+  private readonly logger = new Logger(CalendarsController.name);
+
   constructor(
     private readonly calendarsService: CalendarsService,
     private readonly timeSegmentsService: TimeSegmentsService,
@@ -130,7 +131,7 @@ export class CalendarsController {
     res.setHeader('Cache-Control', 'public, max-age=86400');
 
     stream.on('error', (err) => {
-      console.error('Stream error:', err);
+      this.logger.error('Stream error:', err);
       res.status(500).send('Error streaming file.');
     });
 
@@ -184,30 +185,6 @@ export class CalendarsController {
     );
   }
 
-  @Patch('/organizations/:organizationId/calendars/:calendarId/schema')
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  @ApiParam({
-    name: 'calendarId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Calendar UUID',
-    required: true,
-  })
-  async updateFormSchema(
-    @Param('calendarId', ParseUUIDPipe) calendarId: string,
-    @CurrentOrganization() organization: Organization,
-    @Body() dto: UpdateFormSchemaDto,
-  ): Promise<Calendar> {
-    return this.calendarsService.updateFormSteps(calendarId, dto, organization);
-  }
-
   @Delete('/organizations/:organizationId/calendars/:calendarId')
   @ApiOperation({ summary: 'Delete a calendar' })
   @ApiParam({
@@ -226,23 +203,8 @@ export class CalendarsController {
     return { message: 'Calendar deleted successfully' };
   }
 
-  @Get('/:organizationId/calendars/:calendarId/available-slots')
-  @ApiOperation({ summary: 'Get available time slots for a calendar' })
-  @ApiParam({
-    name: 'calendarId',
-    type: 'string',
-    format: 'uuid',
-    required: true,
-    description: 'Calendar UUID',
-    example: '0bdfbd0a-5ac6-4c21-8aaf-7ddadf1a7a9c',
-  })
-  @ApiQuery({
-    name: 'from',
-    type: 'string',
-    required: true,
-    description: 'Start datetime (ISO format)',
-    example: new Date(Date.now()).toISOString(),
-  })
+  @Patch('/organizations/:organizationId/calendars/:calendarId/form')
+  @ApiOperation({ summary: 'Assign or update form for a calendar' })
   @ApiParam({
     name: 'organizationId',
     type: 'string',
@@ -250,34 +212,24 @@ export class CalendarsController {
     description: 'Organization UUID',
     required: true,
   })
-  @ApiQuery({
-    name: 'to',
+  @ApiParam({
+    name: 'calendarId',
     type: 'string',
+    format: 'uuid',
+    description: 'Calendar UUID',
     required: true,
-    description: 'End datetime (ISO format)',
-    example: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
   })
-  @ApiQuery({
-    name: 'slotSize',
-    type: 'number',
-    required: false,
-    description: 'Slot size in minutes (must match calendar allowed values)',
-    example: 30,
-  })
-  @Auth(AuthType.None)
-  async getAvailableSlots(
+  @RequiredMembershipRole(MembershipRole.MEMBER)
+  @RequireContributorRole(ContributorRole.MANAGER)
+  async assignForm(
     @Param('calendarId', ParseUUIDPipe) calendarId: string,
-    @Query('from') from: string,
-    @Query('to') to: string,
-    @Query('slotSize') slotSize: string,
-  ) {
-    const slotSizeMinutes = slotSize ? parseInt(slotSize, 10) : 30;
-
-    return this.timeSegmentsService.getAvailableSlots(
+    @Body() assignFormDto: AssignFormDto,
+    @CurrentOrganization() organization: Organization,
+  ): Promise<Calendar> {
+    return this.calendarsService.assignForm(
       calendarId,
-      from,
-      to,
-      slotSizeMinutes,
+      assignFormDto.formId,
+      organization,
     );
   }
 

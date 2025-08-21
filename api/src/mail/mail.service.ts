@@ -11,7 +11,7 @@ import {
   TemplateContext,
 } from './types/template.types';
 import { TemplateMailOptions } from './templates/template.factory';
-import { FormDataUtil } from '@/common/utils/form-data.util';
+import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
 
 @Injectable()
 export class MailService implements IMailService {
@@ -21,7 +21,7 @@ export class MailService implements IMailService {
     private readonly templateService: MailTemplateService,
     private readonly mailgunService: MailgunService,
     private readonly templateFactory: TemplateFactory,
-    private readonly formDataUtil: FormDataUtil,
+    private readonly formSubmissionService: FormSubmissionService,
     private readonly configService: ConfigService,
   ) {}
 
@@ -43,10 +43,10 @@ export class MailService implements IMailService {
         text = rendered.text;
         subject = rendered.subject || subject;
         templateAttachments = rendered.attachments || [];
-        
+
         if (templateAttachments.length > 0) {
           this.logger.debug(
-            `Mail service received ${templateAttachments.length} template attachments`
+            `Mail service received ${templateAttachments.length} template attachments`,
           );
         }
       } else {
@@ -167,12 +167,12 @@ export class MailService implements IMailService {
     appointment: any,
     calendar: any,
   ): Promise<MailDeliveryResult> {
-    const context = this.buildAppointmentContext(
+    const context = await this.buildAppointmentContext(
       appointment,
       calendar,
       'appointments/confirmation',
     );
-    const userEmail = this.extractUserEmail(appointment.formStepsData || {});
+    const userEmail = await this.extractUserEmail(appointment);
 
     return this.sendTemplatedEmail({
       to: { email: userEmail },
@@ -181,19 +181,37 @@ export class MailService implements IMailService {
     });
   }
 
+  async sendAppointmentCancellation(
+    appointment: any,
+    calendar: any,
+  ): Promise<MailDeliveryResult> {
+    const context = await this.buildAppointmentContext(
+      appointment,
+      calendar,
+      'appointments/cancellation',
+    );
+    const userEmail = await this.extractUserEmail(appointment);
+
+    return this.sendTemplatedEmail({
+      to: { email: userEmail },
+      template: 'appointments/cancellation',
+      context,
+    });
+  }
+
   async sendAppointmentPendingConfirmation(
     appointment: any,
     calendar: any,
   ): Promise<MailDeliveryResult> {
-    const context = this.buildAppointmentContext(
+    const context = (await this.buildAppointmentContext(
       appointment,
       calendar,
       'appointments/pending-confirmation',
-    ) as TemplateContextMap['appointments/pending-confirmation'];
+    )) as TemplateContextMap['appointments/pending-confirmation'];
     context.confirmationToken = appointment.confirmationToken;
     context.confirmationExpiresAt = appointment.confirmationExpiresAt;
 
-    const userEmail = this.extractUserEmail(appointment.formStepsData || {});
+    const userEmail = await this.extractUserEmail(appointment);
 
     return this.sendTemplatedEmail({
       to: { email: userEmail },
@@ -206,12 +224,12 @@ export class MailService implements IMailService {
     appointment: any,
     calendar: any,
   ): Promise<MailDeliveryResult> {
-    const context = this.buildAppointmentContext(
+    const context = await this.buildAppointmentContext(
       appointment,
       calendar,
       'appointments/declined',
     );
-    const userEmail = this.extractUserEmail(appointment.formStepsData || {});
+    const userEmail = await this.extractUserEmail(appointment);
 
     return this.sendTemplatedEmail({
       to: { email: userEmail },
@@ -220,28 +238,63 @@ export class MailService implements IMailService {
     });
   }
 
-  private buildAppointmentContext(
+  private async buildAppointmentContext(
     appointment: any,
     calendar: any,
     _templateType: TemplateKey,
-  ): any {
-    const formStepsData = appointment.formStepsData || {};
-    const user = this.formDataUtil.extractUser(formStepsData);
+  ): Promise<any> {
+    let user = {
+      fullName: 'User',
+      email: '',
+      phone: '',
+      firstName: '',
+      lastName: '',
+    };
+    let title = 'Appointment';
+    let location = '';
+    let description = 'No details provided';
+
+    if (appointment.formSubmission?.id) {
+      try {
+        const formSubmission = await this.formSubmissionService.findById(
+          appointment.formSubmission.id,
+        );
+        if (formSubmission) {
+          const extractedData =
+            this.formSubmissionService.extractAppointmentData(formSubmission);
+          user = {
+            fullName: extractedData.user.fullName,
+            email: extractedData.user.email || '',
+            phone: extractedData.user.phone || '',
+            firstName: extractedData.user.firstName || '',
+            lastName: extractedData.user.lastName || '',
+          };
+          title = this.formSubmissionService.generateAppointmentTitle(
+            formSubmission,
+            calendar.name,
+          );
+          location = extractedData.location || '';
+          description =
+            this.formSubmissionService.generateAppointmentDescription(
+              formSubmission,
+            );
+        }
+      } catch (error) {
+        this.logger.warn(
+          `Failed to load form submission for mail context: ${error.message}`,
+        );
+      }
+    }
 
     return {
       user,
       appointment: {
         id: appointment.id,
-        title: this.formDataUtil.generateAppointmentTitle(
-          formStepsData,
-          calendar.name,
-        ),
+        title,
         start: appointment.start,
         end: appointment.end,
-        location: this.formDataUtil.extractLocation(formStepsData),
-        description:
-          appointment.description ||
-          this.formDataUtil.generateAppointmentDescription(formStepsData),
+        location,
+        description: appointment.description || description,
       },
       calendar: {
         id: calendar.id,
@@ -252,21 +305,34 @@ export class MailService implements IMailService {
     };
   }
 
-  private extractUserEmail(formStepsData: Record<string, any>): string {
-    const email = this.formDataUtil.extractEmail(formStepsData);
-    if (!email) {
-      this.logger.error('No valid email found in appointment data', {
-        formStepsData,
-      });
-      throw new Error('No valid email address found in appointment data');
+  private async extractUserEmail(appointment: any): Promise<string> {
+    if (appointment.formSubmission?.id) {
+      try {
+        const formSubmission = await this.formSubmissionService.findById(
+          appointment.formSubmission.id,
+        );
+        if (formSubmission) {
+          const extractedData =
+            this.formSubmissionService.extractAppointmentData(formSubmission);
+          const email = extractedData.user.email || extractedData.email;
+          if (email) {
+            return email;
+          }
+        }
+      } catch (error) {
+        this.logger.warn(
+          `Failed to extract email from form submission: ${error.message}`,
+        );
+      }
     }
-    return email;
+
+    this.logger.error('No valid email found in appointment data');
+    throw new Error('No valid email address found in appointment data');
   }
 
   private getBaseEmailContext() {
     return {
-      appName:
-        this.configService.get<string>('APP_NAME') || 'mpXappointment',
+      appName: this.configService.get<string>('APP_NAME') || 'mpXappointment',
       appUrl: this.configService.getOrThrow<string>('app.web_url'),
       supportEmail:
         this.configService.get<string>('SUPPORT_EMAIL') ||

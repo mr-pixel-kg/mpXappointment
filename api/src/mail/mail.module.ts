@@ -6,17 +6,16 @@ import { MailTemplateService } from './mail-template.service';
 import { MailgunService } from './mailgun.service';
 import { MailHealthController } from './mail.health.controller';
 import { TemplateFactory } from './templates/template.factory';
-import { FormDataUtil } from '@/common/utils/form-data.util';
+import { FormsModule } from '@/modules/forms/forms.module';
 
 @Module({
-  imports: [ConfigModule.forFeature(mailConfig)],
+  imports: [ConfigModule.forFeature(mailConfig), FormsModule],
   controllers: [MailHealthController],
   providers: [
     MailService,
     MailTemplateService,
     MailgunService,
     TemplateFactory,
-    FormDataUtil,
   ],
   exports: [MailService, TemplateFactory],
 })

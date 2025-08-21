@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
+import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
+
 @Injectable()
 export class ExternalService {
   constructor(
@@ -10,6 +12,7 @@ export class ExternalService {
     private readonly organizationRepository: Repository<Organization>,
     @InjectRepository(Calendar)
     private readonly calendarRepository: Repository<Calendar>,
+    private readonly timeSegmentsService: TimeSegmentsService,
   ) {}
   async getOrganizationBySlug(slug: string): Promise<any> {
     const organization = await this.organizationRepository.findOne({
@@ -74,5 +77,19 @@ export class ExternalService {
       throw new NotFoundException('Calendar not found');
     }
     return calendar;
+  }
+
+  async getAvailableSlots(
+    calendarId: string,
+    from: string,
+    to: string,
+    slotSizeMinutes: number,
+  ): Promise<{ start: Date; end: Date }[]> {
+    return this.timeSegmentsService.getAvailableSlots(
+      calendarId,
+      from,
+      to,
+      slotSizeMinutes,
+    );
   }
 }

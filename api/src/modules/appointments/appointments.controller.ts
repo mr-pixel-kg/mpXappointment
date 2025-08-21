@@ -6,9 +6,22 @@ import {
   Post,
   Body,
   Delete,
+  Patch,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiParam,
+  ApiBody,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { AppointmentsService } from './appointments.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
+import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
+import { Appointment } from './entities/appointment.entity';
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
@@ -16,12 +29,33 @@ import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
 import { ContributorRole } from '@/modules/calendars/entities/contributor.entity';
 
+@ApiTags('Appointments')
 @Auth(AuthType.None)
 @Controller('appointments')
 export class AppointmentsController {
   constructor(private readonly appointmentsService: AppointmentsService) {}
 
   @Post(':calendarId')
+  @ApiOperation({
+    summary: 'Create a new appointment',
+    description:
+      'Creates an appointment for the specified calendar. Use formSubmissionId if the appointment is based on a form submission.',
+  })
+  @ApiParam({ name: 'calendarId', description: 'Calendar UUID' })
+  @ApiBody({ type: CreateAppointmentDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Appointment created successfully',
+    type: Appointment,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - invalid data or validation error',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Calendar not found',
+  })
   async create(
     @Param('calendarId', new ParseUUIDPipe()) calendarId: string,
     @Body() dto: CreateAppointmentDto,
@@ -56,5 +90,28 @@ export class AppointmentsController {
   async declineAppointment(@Param('token') token: string) {
     await this.appointmentsService.declineAppointment(token);
     return { message: 'Appointment declined successfully' };
+  }
+
+  @Patch(':appointmentId/cancel')
+  @Auth(AuthType.Bearer)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Cancel an appointment' })
+  @ApiParam({ name: 'appointmentId', description: 'Appointment UUID' })
+  @ApiBody({ type: CancelAppointmentDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Appointment cancelled successfully',
+    type: Appointment,
+  })
+  @RequireContributorRole(ContributorRole.CONTRIBUTOR)
+  async cancelAppointment(
+    @Param('appointmentId', ParseUUIDPipe) appointmentId: string,
+    @Body() cancelDto: CancelAppointmentDto,
+  ): Promise<Appointment> {
+    return this.appointmentsService.cancelAppointment(
+      appointmentId,
+      cancelDto.cancellationReason,
+    );
   }
 }

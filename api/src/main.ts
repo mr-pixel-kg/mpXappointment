@@ -1,3 +1,4 @@
+import './instrument';
 import 'reflect-metadata';
 
 import { NestFactory, Reflector } from '@nestjs/core';
@@ -14,7 +15,6 @@ import { join } from 'path';
 async function server() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.set('trust proxy', 'loopback');
-
   app.useStaticAssets(
     join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
     {
