@@ -5,6 +5,14 @@ import { User } from "@/services/user.service.ts";
 export interface SignInPayload {
   email: string;
   password: string;
+  deviceInfo?: {
+    userAgent?: string;
+    language?: string;
+    platform?: string;
+    screenResolution?: string;
+    timezone?: string;
+    fingerprint?: string;
+  };
 }
 
 export interface SignUpPayload {
@@ -25,6 +33,31 @@ export interface SignUpResponse {
   email: string;
   firstName: string;
   lastName: string;
+}
+
+export interface VerifyEmailPayload {
+  token: string;
+}
+
+export interface VerifyEmailResponse {
+  message: string;
+}
+
+export interface RequestPasswordResetPayload {
+  email: string;
+}
+
+export interface RequestPasswordResetResponse {
+  message: string;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  password: string;
+}
+
+export interface ResetPasswordResponse {
+  message: string;
 }
 
 const AuthService = {
@@ -55,6 +88,46 @@ const AuthService = {
   async fetchMe(): Promise<User> {
     try {
       const response = await apiClient.get<User>("/auth/me");
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async verifyEmail(payload: VerifyEmailPayload): Promise<VerifyEmailResponse> {
+    try {
+      const response = await apiClient.post<VerifyEmailResponse>(
+        "/auth/verify-email",
+        payload,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async requestPasswordReset(
+    payload: RequestPasswordResetPayload,
+  ): Promise<RequestPasswordResetResponse> {
+    try {
+      const response = await apiClient.post<RequestPasswordResetResponse>(
+        "/auth/request-password-reset",
+        payload,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async resetPassword(
+    payload: ResetPasswordPayload,
+  ): Promise<ResetPasswordResponse> {
+    try {
+      const response = await apiClient.post<ResetPasswordResponse>(
+        "/auth/reset-password",
+        payload,
+      );
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);

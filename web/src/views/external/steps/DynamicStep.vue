@@ -11,33 +11,31 @@
 
     <form>
       <div class="space-y-4">
-        <div v-for="field in step.fields" :key="field.name">
+        <div v-for="field in step.fields" :key="field.fieldId">
           <FormField
             v-if="
               ['text', 'textarea', 'password', 'email'].includes(field.type)
             "
             v-slot="{ componentField }"
-            :name="field.name"
+            :name="field.fieldId"
           >
             <FormItem>
               <FormLabel>
                 {{ field.label }}
-                <span v-if="field.validation?.required" class="text-destructive"
-                  >*</span
-                >
+                <span v-if="field.required" class="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <Textarea
                   v-if="field.type === 'textarea'"
                   v-bind="componentField"
-                  :placeholder="field.settings?.placeholder || ''"
-                  :rows="field.settings?.rows || 3"
+                  :placeholder="field.placeholder || ''"
+                  :rows="3"
                 />
                 <Input
                   v-else
                   v-bind="componentField"
                   :type="field.type"
-                  :placeholder="field.settings?.placeholder || ''"
+                  :placeholder="field.placeholder || ''"
                 />
               </FormControl>
               <FormMessage />
@@ -50,22 +48,18 @@
           <FormField
             v-else-if="field.type === 'number'"
             v-slot="{ componentField }"
-            :name="field.name"
+            :name="field.fieldId"
           >
             <FormItem>
               <FormLabel>
                 {{ field.label }}
-                <span v-if="field.validation?.required" class="text-destructive"
-                  >*</span
-                >
+                <span v-if="field.required" class="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <Input
                   v-bind="componentField"
                   type="number"
-                  :placeholder="field.settings?.placeholder || ''"
-                  :min="field.validation?.min"
-                  :max="field.validation?.max"
+                  :placeholder="field.placeholder || ''"
                 />
               </FormControl>
               <FormDescription v-if="field.description">
@@ -76,16 +70,14 @@
           </FormField>
 
           <FormField
-            v-else-if="field.type === 'select'"
+            v-else-if="field.type === 'dropdown'"
             v-slot="{ componentField }"
-            :name="field.name"
+            :name="field.fieldId"
           >
             <FormItem>
               <FormLabel>
                 {{ field.label }}
-                <span v-if="field.validation?.required" class="text-destructive"
-                  >*</span
-                >
+                <span v-if="field.required" class="text-destructive">*</span>
               </FormLabel>
               <Select
                 :model-value="componentField.modelValue"
@@ -94,22 +86,17 @@
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue
-                      :placeholder="
-                        field.settings?.placeholder || 'Select an option'
-                      "
+                      :placeholder="field.placeholder || 'Select an option'"
                     />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectItem
-                    v-for="option in (field.settings?.options as Array<{
-                      label: string;
-                      value: any;
-                    }>) || []"
-                    :key="option.value"
-                    :value="option.value"
+                    v-for="option in getFieldOptions(field)"
+                    :key="getOptionValue(option)"
+                    :value="getOptionValue(option)"
                   >
-                    {{ option.label }}
+                    {{ getOptionLabel(option) }}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -123,14 +110,12 @@
           <FormField
             v-else-if="field.type === 'radio'"
             v-slot="{ componentField }"
-            :name="field.name"
+            :name="field.fieldId"
           >
             <FormItem class="space-y-3">
               <FormLabel>
                 {{ field.label }}
-                <span v-if="field.validation?.required" class="text-destructive"
-                  >*</span
-                >
+                <span v-if="field.required" class="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <RadioGroup
@@ -139,15 +124,17 @@
                   @update:model-value="componentField['onUpdate:modelValue']"
                 >
                   <div
-                    v-for="option in (field.settings?.options as Array<{
-                      label: string;
-                      value: any;
-                    }>) || []"
-                    :key="option.value"
+                    v-for="option in getFieldOptions(field)"
+                    :key="getOptionValue(option)"
                     class="flex items-center space-x-2"
                   >
-                    <RadioGroupItem :id="option.value" :value="option.value" />
-                    <Label :for="option.value">{{ option.label }}</Label>
+                    <RadioGroupItem
+                      :id="getOptionValue(option)"
+                      :value="getOptionValue(option)"
+                    />
+                    <Label :for="getOptionValue(option)">{{
+                      getOptionLabel(option)
+                    }}</Label>
                   </div>
                 </RadioGroup>
               </FormControl>
@@ -161,7 +148,7 @@
           <FormField
             v-else-if="field.type === 'checkbox'"
             v-slot="{ componentField }"
-            :name="field.name"
+            :name="field.fieldId"
           >
             <FormItem class="flex flex-row items-start space-x-3 space-y-0">
               <FormControl>
@@ -173,11 +160,7 @@
               <div class="space-y-1 leading-none">
                 <FormLabel>
                   {{ field.label }}
-                  <span
-                    v-if="field.validation?.required"
-                    class="text-destructive"
-                    >*</span
-                  >
+                  <span v-if="field.required" class="text-destructive">*</span>
                 </FormLabel>
                 <FormDescription v-if="field.description">
                   {{ field.description }}
@@ -190,20 +173,18 @@
           <FormField
             v-else-if="field.type === 'date'"
             v-slot="{ componentField }"
-            :name="field.name"
+            :name="field.fieldId"
           >
             <FormItem>
               <FormLabel>
                 {{ field.label }}
-                <span v-if="field.validation?.required" class="text-destructive"
-                  >*</span
-                >
+                <span v-if="field.required" class="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <Input
                   v-bind="componentField"
                   type="date"
-                  :placeholder="field.settings?.placeholder || ''"
+                  :placeholder="field.placeholder || ''"
                 />
               </FormControl>
               <FormDescription v-if="field.description">
@@ -246,17 +227,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useBookingStore } from "@/stores/booking.store";
-import type { FormStep, CalendarFormField } from "@/services/calendar.service";
+import type { Step, Field } from "@/services/forms.service";
 
 interface Props {
-  step: FormStep;
+  step: Step;
   stepIndex: number;
 }
 
 const props = defineProps<Props>();
 const bookingStore = useBookingStore();
 
-function getDefaultValue(field: CalendarFormField): any {
+function getDefaultValue(field: Field): any {
   switch (field.type) {
     case "checkbox":
       return false;
@@ -267,22 +248,45 @@ function getDefaultValue(field: CalendarFormField): any {
   }
 }
 
+function getFieldOptions(field: Field): any[] {
+  if (!field.valueSource || !field.valueSource.values) return [];
+  return field.valueSource.values;
+}
+
+function getOptionValue(option: any): string {
+  if (typeof option === "string") return option;
+  if (typeof option === "number") return String(option);
+  if (option && typeof option === "object") {
+    return option.value || option.label || String(option);
+  }
+  return String(option);
+}
+
+function getOptionLabel(option: any): string {
+  if (typeof option === "string") return option;
+  if (typeof option === "number") return String(option);
+  if (option && typeof option === "object") {
+    return option.label || option.value || String(option);
+  }
+  return String(option);
+}
+
 const validationSchema = computed(() => {
   const schema: Record<string, z.ZodTypeAny> = {};
 
-  props.step.fields.forEach((field: CalendarFormField) => {
-    schema[field.name] = createFieldSchema(field);
+  props.step.fields.forEach((field: Field) => {
+    schema[field.fieldId] = createFieldSchema(field);
   });
 
   return toTypedSchema(z.object(schema));
 });
 
 const getInitialValues = () => {
-  const stepData = bookingStore.formData.stepData[props.stepIndex] || {};
+  const formData = bookingStore.formData.formSubmissionData || {};
   const values: Record<string, any> = {};
 
   props.step.fields.forEach((field) => {
-    values[field.name] = stepData[field.name] ?? getDefaultValue(field);
+    values[field.fieldId] = formData[field.fieldId] ?? getDefaultValue(field);
   });
 
   return values;
@@ -296,7 +300,7 @@ const { values, meta, setValues, resetForm } = useForm({
 watch(
   values,
   (newValues) => {
-    bookingStore.updateStepData(props.stepIndex, newValues);
+    bookingStore.updateFormData(newValues);
   },
   { deep: true },
 );
@@ -310,10 +314,18 @@ watch(
 );
 
 watch(
-  () => bookingStore.formData.stepData[props.stepIndex],
+  () => bookingStore.formData.formSubmissionData,
   (newStoreData) => {
     if (newStoreData && Object.keys(newStoreData).length > 0) {
-      setValues(newStoreData);
+      const stepValues: Record<string, any> = {};
+      props.step.fields.forEach((field) => {
+        if (field.fieldId in newStoreData) {
+          stepValues[field.fieldId] = newStoreData[field.fieldId];
+        }
+      });
+      if (Object.keys(stepValues).length > 0) {
+        setValues(stepValues);
+      }
     } else {
       resetForm({
         values: getInitialValues(),
@@ -323,73 +335,100 @@ watch(
   { deep: true },
 );
 
-function createFieldSchema(field: CalendarFormField): z.ZodTypeAny {
-  const { type, validation = {} } = field;
+function createFieldSchema(field: Field): z.ZodTypeAny {
+  const { type, required = false } = field;
   let schema: z.ZodTypeAny;
 
   switch (type) {
     case "text":
     case "textarea":
     case "password":
-      schema = z.string();
-      if (validation.minLength)
-        schema = (schema as z.ZodString).min(validation.minLength);
-      if (validation.maxLength)
-        schema = (schema as z.ZodString).max(validation.maxLength);
-      if (validation.pattern)
-        schema = (schema as z.ZodString).regex(new RegExp(validation.pattern));
+      if (required) {
+        schema = z.string().min(1, "This field is required");
+      } else {
+        schema = z.string();
+      }
       break;
 
     case "email":
-      schema = z.string().email();
-      if (validation.minLength)
-        schema = (schema as z.ZodString).min(validation.minLength);
-      if (validation.maxLength)
-        schema = (schema as z.ZodString).max(validation.maxLength);
+      if (required) {
+        schema = z
+          .string()
+          .min(1, "This field is required")
+          .email("Please enter a valid email address");
+      } else {
+        schema = z.string().email("Please enter a valid email address");
+      }
       break;
 
     case "number":
-      schema = z.union([z.string().length(0), z.coerce.number()]);
-      if (validation.min !== undefined)
+      if (required) {
         schema = z.union([
-          z.string().length(0),
-          z.coerce.number().min(validation.min),
+          z.string().min(1, "This field is required").pipe(z.coerce.number()),
+          z.number(),
         ]);
-      if (validation.max !== undefined)
-        schema = z.union([
-          z.string().length(0),
-          z.coerce.number().max(validation.max),
-        ]);
-      if (validation.min !== undefined && validation.max !== undefined)
-        schema = z.union([
-          z.string().length(0),
-          z.coerce.number().min(validation.min).max(validation.max),
-        ]);
+      } else {
+        schema = z.union([z.string().length(0), z.coerce.number()]);
+      }
       break;
 
-    case "select":
+    case "dropdown":
     case "radio":
-      const options = field.settings?.options?.map((o: any) => o.value) || [];
-      schema =
-        options.length > 0
-          ? z.enum(options as [string, ...string[]])
-          : z.string();
+      const options =
+        field.valueSource?.values?.map((option: any) =>
+          typeof option === "string" ? option : option.value || option.label,
+        ) || [];
+
+      if (options.length > 0) {
+        if (required) {
+          schema = z.enum(options as [string, ...string[]], {
+            errorMap: () => ({ message: "Please select an option" }),
+          });
+        } else {
+          schema = z.enum(options as [string, ...string[]]).optional();
+        }
+      } else {
+        if (required) {
+          schema = z.string().min(1, "Please select an option");
+        } else {
+          schema = z.string().optional();
+        }
+      }
       break;
 
     case "checkbox":
-      schema = z.boolean();
+      if (required) {
+        schema = z.boolean().refine((val) => val === true, {
+          message: "This field is required",
+        });
+      } else {
+        schema = z.boolean();
+      }
       break;
 
     case "date":
-      schema = z.string().refine((val) => !val || !isNaN(Date.parse(val)), {
-        message: "Invalid date format",
-      });
+      if (required) {
+        schema = z
+          .string()
+          .min(1, "This field is required")
+          .refine((val) => !isNaN(Date.parse(val)), {
+            message: "Please enter a valid date",
+          });
+      } else {
+        schema = z.string().refine((val) => !val || !isNaN(Date.parse(val)), {
+          message: "Please enter a valid date",
+        });
+      }
       break;
 
     default:
-      schema = z.string();
+      if (required) {
+        schema = z.string().min(1, "This field is required");
+      } else {
+        schema = z.string();
+      }
   }
 
-  return validation.required ? schema : schema.optional();
+  return required ? schema : schema.optional();
 }
 </script>

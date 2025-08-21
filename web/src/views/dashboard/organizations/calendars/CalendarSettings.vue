@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CalendarDetails from "@/components/modules/calendar/details/CalendarDetails.vue";
 import AvailabilityScheduler from "@/components/modules/calendar/details/AvailabilityScheduler.vue";
 import CalendarAppointments from "@/components/modules/calendar/details/CalendarAppointments.vue";
-import FormBuilder from "@/components/modules/calendar/details/FormBuilder.vue";
+import CalendarFormAssignment from "@/components/modules/calendar/details/CalendarFormAssignment.vue";
 import CalendarPluginManager from "@/components/modules/plugins/CalendarPluginManager.vue";
 import { Button } from "@/components/ui/button";
 
@@ -17,7 +17,7 @@ const router = useRouter();
 const validTabs = [
   "details",
   "schedule",
-  "schema",
+  "forms",
   "plugins",
   "appointments",
   "automation",
@@ -65,7 +65,7 @@ function onTabChange(newTab: string | number) {
         <TabsList class="w-full">
           <TabsTrigger value="details">Details</TabsTrigger>
           <TabsTrigger value="schedule">Schedule</TabsTrigger>
-          <TabsTrigger value="schema">Form Builder</TabsTrigger>
+          <TabsTrigger value="forms">Forms</TabsTrigger>
           <TabsTrigger value="plugins">Plugins</TabsTrigger>
           <TabsTrigger value="appointments">Appointments</TabsTrigger>
           <TabsTrigger value="automation">Automation</TabsTrigger>
@@ -89,8 +89,8 @@ function onTabChange(newTab: string | number) {
       <TabsContent class="w-full" value="schedule">
         <AvailabilityScheduler />
       </TabsContent>
-      <TabsContent class="w-full" value="schema">
-        <FormBuilder />
+      <TabsContent class="w-full" value="forms">
+        <CalendarFormAssignment />
       </TabsContent>
       <TabsContent class="w-full" value="plugins">
         <CalendarPluginManager

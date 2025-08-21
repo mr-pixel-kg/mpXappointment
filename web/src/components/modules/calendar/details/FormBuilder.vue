@@ -1,111 +1,62 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
-import { storeToRefs } from "pinia";
-import { toast } from "vue-sonner";
-import draggable from "vuedraggable";
-import { Save, Loader2, FileText, Plus } from "lucide-vue-next";
-
-import StepEditor from "./form-builder/StepEditor.vue";
-import FormStatsHeader from "./form-builder/FormStatsHeader.vue";
-import AddStepHeader from "./form-builder/AddStepHeader.vue";
+import { ExternalLink, ArrowRight } from "lucide-vue-next";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useFormStore } from "@/stores/form-builder.store.ts";
-import { CommonFormStepName } from "@/services/calendar.service";
 
-const formStore = useFormStore();
-const { steps, loading, saving, error, hasChanges } = storeToRefs(formStore);
-const { loadForm, saveForm, addStep } = formStore;
-
-const totalFields = computed(() =>
-  steps.value.reduce((sum, step) => sum + step.fields.length, 0),
-);
-const commonStepsCount = computed(
-  () =>
-    steps.value.filter(
-      (step) =>
-        step.stepName === CommonFormStepName.PersonalInformation ||
-        step.stepName === CommonFormStepName.DateTimePicker,
-    ).length,
-);
-
-async function handleSave() {
-  try {
-    await saveForm();
-    toast.success("Form saved successfully");
-  } catch {
-    toast.error("Failed to save form");
-  }
+function goToFormManager() {
+  alert(
+    "Form Management will be available in the new system. Please contact your administrator.",
+  );
 }
 
-onMounted(() => loadForm());
+function goToFormAssignment() {
+  alert(
+    "Form Assignment will be available in the new system. Please contact your administrator.",
+  );
+}
 </script>
 
 <template>
-  <div class="form-builder p-6 space-y-6">
-    <div
-      class="flex items-center justify-between border-b border-gray-200 pb-4"
-    >
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">Form Builder</h1>
-        <p class="text-gray-600 mt-1">
-          Create form steps for appointment bookings
-        </p>
-      </div>
-      <Button :disabled="!hasChanges || saving" size="sm" @click="handleSave">
-        <Loader2 v-if="saving" class="w-4 h-4 mr-2 animate-spin" />
-        <Save v-else class="w-4 h-4 mr-2" />
-        {{ saving ? "Saving..." : "Save Changes" }}
-      </Button>
-    </div>
-
-    <FormStatsHeader
-      :total-steps="steps.length"
-      :total-fields="totalFields"
-      :common-steps="commonStepsCount"
-    />
-
-    <div v-if="loading" class="flex items-center justify-center py-12">
-      <span class="text-sm text-gray-600">Loading</span>
-    </div>
-
-    <Alert v-if="error" variant="destructive" class="mb-6">
-      <AlertDescription>{{ error }}</AlertDescription>
+  <div class="form-builder-redirect p-6">
+    <Alert class="mb-6">
+      <ExternalLink class="h-4 w-4" />
+      <AlertDescription>
+        <strong>Form Builder has been upgraded!</strong>
+        We've moved to a new, more powerful form system with better templates
+        and validation.
+      </AlertDescription>
     </Alert>
 
-    <div v-if="!loading" class="space-y-6">
-      <AddStepHeader />
-
-      <div v-if="steps.length > 0" class="space-y-6">
-        <draggable
-          v-model="steps"
-          handle=".drag-handle"
-          class="space-y-6"
-          item-key=""
-        >
-          <template #item="{ index }">
-            <StepEditor :key="`step-${index}`" :step-index="index" />
-          </template>
-        </draggable>
-      </div>
-
-      <Card
-        v-else
-        class="text-center py-12 bg-gray-50 border-2 border-dashed border-gray-300"
-      >
-        <CardContent class="pt-6">
-          <FileText class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <h3 class="text-lg font-medium text-gray-900 mb-2">
-            No form steps yet
-          </h3>
-          <p class="text-gray-600 mb-4">
-            Get started by adding your first step
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Manage Forms</CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-4">
+          <p class="text-gray-600">
+            Create, edit, and manage forms for your organization in the new Form
+            Library.
           </p>
-          <Button @click="addStep()">
-            <Plus class="w-4 h-4 mr-2" />
-            Add First Step
+          <Button class="w-full" @click="goToFormManager">
+            Go to Form Library
+            <ArrowRight class="w-4 h-4 ml-2" />
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Assign Forms</CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-4">
+          <p class="text-gray-600">
+            Assign existing forms to this calendar for the booking process.
+          </p>
+          <Button variant="outline" class="w-full" @click="goToFormAssignment">
+            Assign Form to Calendar
+            <ArrowRight class="w-4 h-4 ml-2" />
           </Button>
         </CardContent>
       </Card>

@@ -125,10 +125,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { useBookingStore } from "@/stores/booking.store";
-import type { FormStep } from "@/services/calendar.service";
+import type { Step } from "@/services/forms.service";
 
 interface Props {
-  step: FormStep;
+  step: Step;
   stepIndex: number;
 }
 
@@ -151,14 +151,13 @@ const validationSchema = toTypedSchema(
 );
 
 const getInitialValues = () => {
-  return (
-    bookingStore.formData.stepData[props.stepIndex] || {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-    }
-  );
+  const formData = bookingStore.formData.formSubmissionData || {};
+  return {
+    firstName: formData.firstName || "",
+    lastName: formData.lastName || "",
+    email: formData.email || "",
+    phone: formData.phone || "",
+  };
 };
 
 const { values, meta, setValues, resetForm } = useForm({
@@ -169,7 +168,7 @@ const { values, meta, setValues, resetForm } = useForm({
 watch(
   values,
   (newValues) => {
-    bookingStore.updateStepData(props.stepIndex, newValues);
+    bookingStore.updateFormData(newValues);
 
     if (newValues.firstName && newValues.lastName && newValues.email) {
       const mainContact = {
@@ -202,10 +201,16 @@ watch(
 );
 
 watch(
-  () => bookingStore.formData.stepData[props.stepIndex],
+  () => bookingStore.formData.formSubmissionData,
   (newStoreData) => {
     if (newStoreData) {
-      setValues(newStoreData);
+      const personalData = {
+        firstName: newStoreData.firstName || "",
+        lastName: newStoreData.lastName || "",
+        email: newStoreData.email || "",
+        phone: newStoreData.phone || "",
+      };
+      setValues(personalData);
     } else {
       resetForm({
         values: {

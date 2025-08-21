@@ -85,6 +85,26 @@ const dashboardRoutes: RouteRecordRaw = {
             },
           ],
         },
+        {
+          path: "forms",
+          meta: { breadcrumb: "Forms" },
+          children: [
+            {
+              path: "",
+              name: "FormManager",
+              meta: { breadcrumb: "Form Library" },
+              component: () =>
+                import("@/components/modules/forms/FormManager.vue"),
+            },
+            {
+              path: ":formId",
+              name: "FormBuilder",
+              meta: { breadcrumb: "Form Builder" },
+              component: () =>
+                import("@/components/modules/forms/FormBuilder.vue"),
+            },
+          ],
+        },
       ],
     },
   ],

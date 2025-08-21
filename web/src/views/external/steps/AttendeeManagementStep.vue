@@ -216,11 +216,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { useBookingStore } from "@/stores/booking.store";
-import type { FormStep } from "@/services/calendar.service";
+import type { Step } from "@/services/forms.service";
 import type { Attendee } from "@/services/appointment.service";
 
 interface Props {
-  step: FormStep;
+  step: Step;
   stepIndex: number;
 }
 
@@ -260,15 +260,17 @@ const newAttendeeInitial = {
 };
 
 const getInitialValues = () => {
-  return (
-    bookingStore.formData.stepData[props.stepIndex] || {
-      totalAttendees: bookingStore.formData.attendees.length || 0,
-      additionalAttendeesCount: Math.max(
-        0,
-        bookingStore.formData.attendees.length - 1,
-      ),
-    }
-  );
+  const formData = bookingStore.formData.formSubmissionData || {};
+  return {
+    totalAttendees:
+      formData.totalAttendees || bookingStore.formData.attendees.length || 0,
+    additionalAttendeesCount: Math.max(
+      0,
+      formData.additionalAttendeesCount !== undefined
+        ? formData.additionalAttendeesCount
+        : bookingStore.formData.attendees.length - 1,
+    ),
+  };
 };
 
 const { values, setValues, resetForm } = useForm({
@@ -312,10 +314,16 @@ watch(
 );
 
 watch(
-  () => bookingStore.formData.stepData[props.stepIndex],
+  () => bookingStore.formData.formSubmissionData,
   (newStoreData) => {
     if (newStoreData && Object.keys(newStoreData).length > 0) {
-      setValues(newStoreData);
+      const attendeeData = {
+        totalAttendees: newStoreData.totalAttendees,
+        additionalAttendeesCount: newStoreData.additionalAttendeesCount,
+      };
+      if (Object.values(attendeeData).some((v) => v !== undefined)) {
+        setValues(attendeeData);
+      }
     } else {
       resetForm({
         values: getInitialValues(),

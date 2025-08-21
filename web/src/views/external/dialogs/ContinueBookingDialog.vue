@@ -52,7 +52,10 @@
           </div>
 
           <div
-            v-if="Object.keys(bookingStore.formData.stepData).length > 0"
+            v-if="
+              Object.keys(bookingStore.formData.formSubmissionData || {})
+                .length > 0
+            "
             class="flex items-center gap-2"
           >
             <FileText class="w-4 h-4 text-muted-foreground" />

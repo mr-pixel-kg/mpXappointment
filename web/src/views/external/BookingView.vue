@@ -32,7 +32,7 @@
           <Avatar class="rounded-lg w-40 h-40">
             <AvatarImage
               class="rounded-lg object-cover"
-              :src="bookingStore.calendar.icon?.url"
+              :src="bookingStore.calendar?.icon?.url || ''"
             />
             <AvatarFallback class="rounded-lg">CN</AvatarFallback>
           </Avatar>
@@ -73,46 +73,92 @@
 
       <Card class="border-0 shadow-lg">
         <CardContent class="px-6">
+          <template v-if="bookingStore.formDefinition">
+            <!-- Form has steps -->
+            <template v-if="bookingStore.formDefinition.steps.length > 0">
+              <div
+                v-for="(step, index) in bookingStore.formDefinition.steps"
+                :key="`${bookingStore.formDefinition.formId}-${index}`"
+              >
+                <component
+                  :is="getStepComponent(step)"
+                  v-show="currentStep === index + 1"
+                  :step="step"
+                  :step-index="index + 1"
+                  @step-validation="handleStepValidation"
+                />
+              </div>
+            </template>
+
+            <!-- Form has no steps -->
+            <div v-else class="text-center py-16">
+              <CheckCircle class="w-16 h-16 text-green-500 mx-auto mb-4" />
+              <h3 class="text-xl font-semibold text-gray-900 mb-2">
+                Ready to complete your booking!
+              </h3>
+              <p class="text-muted-foreground mb-6">
+                This booking form doesn't require any additional information.
+                Click the button below to confirm your appointment.
+              </p>
+            </div>
+          </template>
           <div
-            v-for="(step, index) in bookingStore.calendar.formSteps"
-            :key="index"
+            v-else-if="bookingStore.calendar && !bookingStore.formDefinition"
+            class="text-center py-12"
           >
-            <component
-              :is="getStepComponent(step.stepName)"
-              v-show="currentStep === index + 1"
-              :step="step"
-              :step-index="index + 1"
-              @step-validation="handleStepValidation"
-            />
+            <p class="text-muted-foreground">
+              No form has been assigned to this calendar.
+            </p>
           </div>
 
           <div class="flex justify-between items-center mt-8 pt-6 border-t">
-            <Button
-              variant="outline"
-              :disabled="currentStep === 1 || bookingStore.isLoading"
-              @click="bookingStore.prevStep()"
-            >
-              <ChevronLeft class="w-4 h-4 mr-2" />
-              Previous
-            </Button>
-
-            <div class="flex space-x-2">
+            <!-- Navigation for forms with steps -->
+            <template v-if="totalSteps > 0">
               <Button
-                v-if="currentStep < totalSteps"
-                :disabled="
-                  !bookingStore.isCurrentStepValid || bookingStore.isLoading
-                "
-                @click="bookingStore.nextStep()"
+                variant="outline"
+                :disabled="currentStep === 1 || bookingStore.isLoading"
+                @click="bookingStore.prevStep()"
               >
-                Next
-                <ChevronRight class="w-4 h-4 ml-2" />
+                <ChevronLeft class="w-4 h-4 mr-2" />
+                Previous
               </Button>
 
-              <Button
-                v-if="currentStep === totalSteps"
-                :disabled="!bookingStore.canSubmit || bookingStore.isLoading"
-                @click="handleSubmit"
-              >
+              <div class="flex space-x-2">
+                <Button
+                  v-if="currentStep < totalSteps"
+                  :disabled="
+                    !bookingStore.isCurrentStepValid || bookingStore.isLoading
+                  "
+                  @click="bookingStore.nextStep()"
+                >
+                  Next
+                  <ChevronRight class="w-4 h-4 ml-2" />
+                </Button>
+
+                <Button
+                  v-if="currentStep === totalSteps"
+                  :disabled="!bookingStore.canSubmit || bookingStore.isLoading"
+                  @click="handleSubmit"
+                >
+                  <div v-if="bookingStore.isLoading" class="flex items-center">
+                    <div
+                      class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
+                    ></div>
+                    Booking...
+                  </div>
+                  <div v-else class="flex items-center">
+                    <CheckCircle class="w-4 h-4 mr-2" />
+                    Complete Booking
+                  </div>
+                </Button>
+              </div>
+            </template>
+
+            <!-- Navigation for forms with no steps -->
+            <template v-else>
+              <div></div>
+              <!-- Spacer for left side -->
+              <Button :disabled="bookingStore.isLoading" @click="handleSubmit">
                 <div v-if="bookingStore.isLoading" class="flex items-center">
                   <div
                     class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
@@ -124,7 +170,7 @@
                   Complete Booking
                 </div>
               </Button>
-            </div>
+            </template>
           </div>
         </CardContent>
       </Card>
@@ -172,7 +218,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, type DefineComponent } from "vue";
 import { useRoute } from "vue-router";
 import {
   Check,
@@ -192,7 +238,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { CommonFormStepName } from "@/services/calendar.service";
+import { FormTemplate, StepType, type Step } from "@/services/forms.service";
 import DateTimePickerStep from "@/views/external/steps/DateTimePickerStep.vue";
 import PersonalInformationStep from "@/views/external/steps/PersonalInformationStep.vue";
 import AttendeeManagementStep from "@/views/external/steps/AttendeeManagementStep.vue";
@@ -201,24 +247,45 @@ import ContinueBookingDialog from "@/views/external/dialogs/ContinueBookingDialo
 import { useBookingStore } from "@/stores/booking.store";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
+type StepComponent = DefineComponent<any, any, any>;
+type StepComponentsMap = Record<string, StepComponent>;
+
 const route = useRoute();
 const bookingStore = useBookingStore();
 
 const currentStep = computed(() => bookingStore.currentStep);
 const totalSteps = computed(() => bookingStore.totalSteps);
 
-const stepComponents = {
-  [CommonFormStepName.DateTimePicker]: DateTimePickerStep,
-  [CommonFormStepName.PersonalInformation]: PersonalInformationStep,
-  [CommonFormStepName.AttendeeManagement]: AttendeeManagementStep,
+const stepComponents: StepComponentsMap = {
+  [FormTemplate.DATE_TIME_PICKER]: DateTimePickerStep,
+  [FormTemplate.PERSONAL_INFORMATION]: PersonalInformationStep,
+  [FormTemplate.ATTENDEE_MANAGEMENT]: AttendeeManagementStep,
+  dateTimePickerStep: DateTimePickerStep,
+  personalInformation: PersonalInformationStep,
+  attendeeManagement: AttendeeManagementStep,
   default: DynamicStep,
 };
-function getStepComponent(stepName: string) {
-  if (
-    Object.values(CommonFormStepName).includes(stepName as CommonFormStepName)
-  ) {
-    return stepComponents[stepName as CommonFormStepName];
+
+function getStepComponent(step: Step | string | any): StepComponent {
+  if (step.type === StepType.TEMPLATE && step.templateName) {
+    return (
+      stepComponents[step.templateName as keyof typeof stepComponents] ||
+      stepComponents.default
+    );
   }
+
+  if (step.type === StepType.DYNAMIC || step.fields) {
+    return stepComponents.default;
+  }
+
+  if (typeof step === "string" || step.stepName) {
+    const stepName = typeof step === "string" ? step : step.stepName;
+    return (
+      stepComponents[stepName as keyof typeof stepComponents] ||
+      stepComponents.default
+    );
+  }
+
   return stepComponents.default;
 }
 
@@ -231,10 +298,10 @@ const goToStep = (step: number): void => {
 };
 
 const handleSubmit = async (): Promise<void> => {
-  if (!bookingStore.calendar?.id) return;
+  if (!bookingStore.calendar?.slug) return;
 
   try {
-    await bookingStore.submitBooking(bookingStore.calendar.id);
+    await bookingStore.submitBooking(bookingStore.calendar.slug);
   } catch (error) {
     console.error("Booking submission failed:", error);
   }

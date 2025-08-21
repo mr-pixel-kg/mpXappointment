@@ -9,7 +9,7 @@
       </p>
     </header>
 
-    <form>
+    <form @submit.prevent>
       <div class="space-y-6">
         <div v-if="durationOptions.length > 0">
           <FormField v-slot="{ componentField }" name="duration">
@@ -112,7 +112,6 @@
                             if (componentField['onUpdate:modelValue']) {
                               componentField['onUpdate:modelValue'](slot);
                             }
-                            bookingStore.setTimeSlot(slot);
                           }
                         "
                       >
@@ -126,12 +125,27 @@
                       class="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground text-center px-4"
                     >
                       <Clock class="h-12 w-12 mb-3 opacity-50" />
-                      <p v-if="values.date && values.duration">
+                      <p
+                        v-if="
+                          values.date &&
+                          (values.duration || durationOptions.length === 0)
+                        "
+                      >
                         No time slots available for the selected date
                       </p>
-                      <p v-else>
+                      <p
+                        v-else-if="
+                          values.date &&
+                          durationOptions.length > 1 &&
+                          !values.duration
+                        "
+                      >
+                        Select a duration to view available time slots
+                      </p>
+                      <p v-else-if="!values.date && durationOptions.length > 1">
                         Select a date and duration to view available time slots
                       </p>
+                      <p v-else>Select a date to view available time slots</p>
                     </div>
                   </div>
                 </FormControl>
@@ -168,11 +182,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { useBookingStore } from "@/stores/booking.store";
-import type { FormStep } from "@/services/calendar.service";
+import type { Step } from "@/services/forms.service";
 import type { TimeSlot } from "@/services/external.service";
 
 interface Props {
-  step: FormStep;
+  step: Step;
   stepIndex: number;
 }
 
@@ -184,17 +198,18 @@ const bookingStore = useBookingStore();
 const calendarSlug = computed(() => route.params.calendarSlug as string);
 
 const durationOptions = computed<{ label: string; value: number }[]>(() => {
-  return (
-    props.step.fields?.find((f) => f.name === "duration")?.settings?.options ||
-    []
-  );
+  return [
+    { label: "15 minutes", value: 15 },
+    { label: "30 minutes", value: 30 },
+    { label: "60 minutes", value: 60 },
+  ];
 });
 
 const validationSchema = toTypedSchema(
   z.object({
     duration:
       durationOptions.value.length > 0
-        ? z.number().min(1, "Please select a duration")
+        ? z.number().optional()
         : z.number().optional(),
     date: z
       .object({
@@ -202,40 +217,63 @@ const validationSchema = toTypedSchema(
         month: z.number(),
         day: z.number(),
       })
-      .nullable()
-      .refine((val) => val !== null, "Please select a date"),
+      .nullable(),
     timeSlot: z
       .object({
         start: z.string(),
         end: z.string(),
       })
-      .nullable()
-      .refine((val) => val !== null, "Please select a time slot"),
+      .nullable(),
   }),
 );
 
 const getInitialValues = () => {
-  const stepData = bookingStore.formData.stepData[props.stepIndex] || {};
+  const formData = bookingStore.formData.formSubmissionData || {};
   return {
     duration:
-      stepData.duration ??
-      (durationOptions.value.length > 0
+      formData.duration ??
+      (durationOptions.value.length === 1
         ? durationOptions.value[0]?.value
         : undefined),
-    date: stepData.date ?? null,
+    date: formData.date ?? null,
     timeSlot: bookingStore.formData.timeSlot ?? null,
   };
 };
 
-const { values, meta, setValues, resetForm } = useForm({
+const { values, setValues, resetForm } = useForm({
   validationSchema,
   initialValues: getInitialValues(),
 });
 
+const isStepValid = computed(() => {
+  const hasDate = values.date && values.date.year;
+  const hasDuration = values.duration !== undefined;
+  const hasTimeSlot = values.timeSlot !== null;
+  const requiresDuration = durationOptions.value.length > 0;
+
+  if (!hasDate) {
+    return false;
+  }
+
+  if (requiresDuration && !hasDuration) {
+    return false;
+  }
+
+  if (!hasTimeSlot) {
+    return false;
+  }
+
+  return true;
+});
+
 watch(
-  values,
-  (newValues) => {
-    bookingStore.updateStepData(props.stepIndex, newValues);
+  () => ({
+    values: values,
+    isValid: isStepValid.value,
+  }),
+  ({ values: newValues, isValid }) => {
+    bookingStore.updateFormData(newValues);
+
     if (
       newValues.timeSlot &&
       typeof newValues.timeSlot.start === "string" &&
@@ -245,39 +283,48 @@ watch(
     } else if (!newValues.timeSlot) {
       bookingStore.setTimeSlot(null);
     }
-  },
-  { deep: true },
-);
 
-watch(
-  () => meta.value.valid,
-  (isValid) => {
     bookingStore.updateStepValidation(props.stepIndex, isValid);
   },
-  { immediate: true },
+  { deep: true, immediate: true },
 );
 
 watch(
   () => ({
-    stepData: bookingStore.formData.stepData[props.stepIndex],
+    formSubmissionData: bookingStore.formData.formSubmissionData,
     timeSlot: bookingStore.formData.timeSlot,
   }),
-  (newStoreData) => {
-    if (newStoreData.stepData || newStoreData.timeSlot) {
-      const formValues = {
-        duration:
-          newStoreData.stepData?.duration ??
-          (durationOptions.value.length > 0
-            ? durationOptions.value[0]?.value
-            : undefined),
-        date: newStoreData.stepData?.date ?? null,
-        timeSlot: newStoreData.timeSlot ?? null,
-      };
-      setValues(formValues);
-    } else {
+  (newStoreData, oldStoreData) => {
+    const hasFormData =
+      newStoreData.formSubmissionData &&
+      Object.keys(newStoreData.formSubmissionData).length > 0;
+    const hasTimeSlot = newStoreData.timeSlot;
+    const hadFormData =
+      oldStoreData?.formSubmissionData &&
+      Object.keys(oldStoreData.formSubmissionData).length > 0;
+    const hadTimeSlot = oldStoreData?.timeSlot;
+
+    if (!hasFormData && !hasTimeSlot && (hadFormData || hadTimeSlot)) {
       resetForm({
         values: getInitialValues(),
       });
+      return;
+    }
+
+    if (hasFormData || hasTimeSlot) {
+      const formValues = {
+        duration:
+          newStoreData.formSubmissionData?.duration ??
+          (durationOptions.value.length === 1
+            ? durationOptions.value[0]?.value
+            : undefined),
+        date: newStoreData.formSubmissionData?.date ?? null,
+        timeSlot: newStoreData.timeSlot ?? null,
+      };
+
+      if (JSON.stringify(formValues) !== JSON.stringify(values)) {
+        setValues(formValues);
+      }
     }
   },
   { deep: true },
@@ -286,37 +333,50 @@ watch(
 watch(
   () => ({ date: values.date, duration: values.duration }),
   async ({ date, duration }) => {
-    if (
-      date &&
-      date.year &&
-      date.month &&
-      date.day &&
-      typeof duration === "number" &&
-      calendarSlug.value
-    ) {
-      const from = new Date(date.year, date.month - 1, date.day).toISOString();
-      const to = new Date(
-        date.year,
-        date.month - 1,
-        date.day,
-        23,
-        59,
-        59,
-        999,
-      ).toISOString();
+    if (values.timeSlot) {
+      setValues({ ...values, timeSlot: null });
+    }
 
-      try {
-        await bookingStore.fetchAvailableSlots(calendarSlug.value, {
-          from,
-          to,
-          slotSize: duration,
-        });
-      } catch (error) {
-        console.error("Failed to fetch available slots:", error);
+    if (date && date.year && date.month && date.day && calendarSlug.value) {
+      let effectiveDuration = duration;
+      if (!effectiveDuration && durationOptions.value.length === 1) {
+        effectiveDuration = durationOptions.value[0]?.value;
       }
+      if (!effectiveDuration && durationOptions.value.length === 0) {
+        effectiveDuration = 60;
+      }
+
+      if (effectiveDuration) {
+        const from = new Date(
+          date.year,
+          date.month - 1,
+          date.day,
+        ).toISOString();
+        const to = new Date(
+          date.year,
+          date.month - 1,
+          date.day,
+          23,
+          59,
+          59,
+          999,
+        ).toISOString();
+
+        try {
+          await bookingStore.fetchAvailableSlots(calendarSlug.value, {
+            from,
+            to,
+            slotSize: effectiveDuration,
+          });
+        } catch (error) {
+          console.error("Failed to fetch available slots:", error);
+        }
+      }
+    } else {
+      bookingStore.availableSlots.length = 0;
     }
   },
-  { deep: true },
+  { deep: true, immediate: false },
 );
 
 const handleDateChange = (
@@ -332,7 +392,8 @@ const handleDateChange = (
     day: calendarDate.day,
   };
   updateField(dateValue);
-  bookingStore.setTimeSlot(null);
+
+  setValues({ ...values, timeSlot: null });
 };
 
 const isDateDisabled = (date: DateValue): boolean => {

@@ -51,12 +51,12 @@ export interface CalendarEvent {
   };
 }
 
+
 export interface CreateAppointmentPayload {
   start: string;
   end: string;
   attendees?: Attendee[];
   metadata?: BookingMetadata;
-  formStepsData?: Record<string, any>;
 }
 
 export interface PaginatedAppointments {

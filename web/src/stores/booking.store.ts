@@ -2,7 +2,6 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 
 import type { Organization } from "@/services/organization.service";
-import type { Calendar } from "@/services/calendar.service";
 import type { TimeSlot } from "@/services/external.service";
 import type {
   Attendee,
@@ -11,15 +10,20 @@ import type {
 } from "@/services/appointment.service";
 import ExternalService, {
   type AvailableSlotsQuery,
+  type ExternalCalendar,
+  type BookingRequestDto,
+  type FormSubmissionDto,
+  type BookingResponseDto,
 } from "@/services/external.service";
 import AppointmentService, {
   BookingSource,
 } from "@/services/appointment.service";
+import type { FormDefinition } from "@/services/forms.service";
 
 interface BookingFormData {
   timeSlot: TimeSlot | null;
   attendees: Attendee[];
-  stepData: Record<number, Record<string, any>>;
+  formSubmissionData: Record<string, any>;
 }
 
 interface StepValidation {
@@ -31,7 +35,7 @@ function createEmptyFormData(): BookingFormData {
   return {
     timeSlot: null,
     attendees: [],
-    stepData: {},
+    formSubmissionData: {},
   };
 }
 
@@ -39,7 +43,7 @@ export const useBookingStore = defineStore(
   "booking",
   () => {
     const organization = ref<Organization | null>(null);
-    const calendar = ref<Calendar | null>(null);
+    const calendar = ref<ExternalCalendar | null>(null);
     const availableSlots = ref<TimeSlot[]>([]);
     const formData = ref<BookingFormData>(createEmptyFormData());
     const currentStep = ref(1);
@@ -50,15 +54,30 @@ export const useBookingStore = defineStore(
     const showContinueDialog = ref(false);
     const bookedAppointment = ref<Appointment | null>(null);
 
-    const totalSteps = computed(() => calendar.value?.formSteps?.length || 0);
-    const isCurrentStepValid = computed(
-      () => stepValidations.value[currentStep.value]?.isValid || false,
-    );
+    const formDefinition = ref<FormDefinition | null>(null);
+    const totalSteps = computed(() => formDefinition.value?.steps.length || 0);
+    const isCurrentStepValid = computed(() => {
+      const currentStepValidation = stepValidations.value[currentStep.value];
+      if (currentStepValidation === undefined) {
+        const currentStepDef =
+          formDefinition.value?.steps[currentStep.value - 1];
+        if (currentStepDef?.fields) {
+          const hasRequiredFields = currentStepDef.fields.some(
+            (field) =>
+              field.required ||
+              field.validation?.some((rule) => rule.rule === "required"),
+          );
+          return !hasRequiredFields;
+        }
+        return true;
+      }
+      return currentStepValidation.isValid;
+    });
     const currentStepErrors = computed(
       () => stepValidations.value[currentStep.value]?.errors || {},
     );
     const allStepsValid = computed(() => {
-      if (totalSteps.value === 0) return false;
+      if (totalSteps.value === 0) return true;
       for (let i = 1; i <= totalSteps.value; i++) {
         if (!stepValidations.value[i]?.isValid) return false;
       }
@@ -67,8 +86,8 @@ export const useBookingStore = defineStore(
     const canSubmit = computed(() => {
       return (
         formData.value.timeSlot &&
-        formData.value.attendees.length > 0 &&
-        allStepsValid.value
+        allStepsValid.value &&
+        Object.keys(formData.value.formSubmissionData).length > 0
       );
     });
 
@@ -76,10 +95,8 @@ export const useBookingStore = defineStore(
       return !!(
         formData.value.timeSlot ||
         formData.value.attendees.length > 0 ||
-        Object.values(formData.value.stepData).some((stepData) =>
-          Object.values(stepData || {}).some(
-            (value) => value !== null && value !== undefined && value !== "",
-          ),
+        Object.values(formData.value.formSubmissionData || {}).some(
+          (value) => value !== null && value !== undefined && value !== "",
         )
       );
     });
@@ -122,14 +139,20 @@ export const useBookingStore = defineStore(
       await withErrorHandling(async () => {
         const newCalendar = await ExternalService.getCalendarBySlug(slug);
 
-        const currentSchema = JSON.stringify(calendar.value?.formSteps || []);
-        const newSchema = JSON.stringify(newCalendar.formSteps || []);
+        const currentFormId = formDefinition.value?.formId;
+        const newFormId = newCalendar.formDefinition?.formId;
 
-        if (currentSchema !== newSchema && calendar.value) {
+        if (currentFormId !== newFormId && calendar.value) {
           clearForm();
         }
 
         calendar.value = newCalendar;
+
+        if (newCalendar.formDefinition) {
+          formDefinition.value = newCalendar.formDefinition;
+        } else {
+          formDefinition.value = null;
+        }
 
         if (hasPersistedData.value) {
           setTimeout(() => {
@@ -151,36 +174,55 @@ export const useBookingStore = defineStore(
       });
     };
 
-    const submitBooking = async (calendarId: string): Promise<void> => {
+    const submitBooking = async (calendarSlug: string): Promise<void> => {
       if (!canSubmit.value) {
         throw new Error("Form is not ready for submission");
       }
 
-      await withErrorHandling(async () => {
-        const flattenedStepData = Object.values(formData.value.stepData).reduce(
-          (acc, stepData) => ({ ...acc, ...stepData }),
-          {},
-        );
+      if (!formDefinition.value?.formId) {
+        throw new Error("No form definition available for booking");
+      }
 
-        const payload: CreateAppointmentPayload = {
-          start: formData.value.timeSlot!.start,
-          end: formData.value.timeSlot!.end,
-          attendees: formData.value.attendees,
-          formStepsData: flattenedStepData,
-          metadata: {
+      await withErrorHandling(async () => {
+        const formSubmission: FormSubmissionDto = {
+          formId: formDefinition.value!.formId,
+          values: { ...formData.value.formSubmissionData },
+          meta: {
+            submittedAt: new Date().toISOString(),
+            clientId: generateULMCode(),
             deviceType: getDeviceType(),
             userAgent: navigator.userAgent,
             source: BookingSource.WEB,
-            ulmCode: generateULMCode(),
           },
         };
 
-        bookedAppointment.value = await AppointmentService.create(
-          calendarId,
-          payload,
+        const bookingRequest: BookingRequestDto = {
+          formSubmission,
+          appointmentStart: formData.value.timeSlot!.start,
+          appointmentEnd: formData.value.timeSlot!.end,
+        };
+
+        const response: BookingResponseDto = await ExternalService.createBooking(
+          calendarSlug,
+          bookingRequest,
         );
-        showSuccessDialog.value = true;
-        clearForm();
+
+        if (response.success) {
+          bookedAppointment.value = {
+            id: response.appointmentId || "",
+            calendarId: calendar.value?.id,
+            start: formData.value.timeSlot!.start,
+            end: formData.value.timeSlot!.end,
+            status: response.confirmationRequired ? "pending" : "confirmed",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          showSuccessDialog.value = true;
+          clearForm();
+        } else {
+          const errorMessage = response.errors?.join(", ") || "Booking failed";
+          throw new Error(errorMessage);
+        }
       });
     };
 
@@ -192,14 +234,18 @@ export const useBookingStore = defineStore(
       formData.value.attendees = [...attendees];
     };
 
+    const updateFormData = (data: Record<string, any>): void => {
+      formData.value.formSubmissionData = {
+        ...formData.value.formSubmissionData,
+        ...data,
+      };
+    };
+
     const updateStepData = (
       stepIndex: number,
       data: Record<string, any>,
     ): void => {
-      formData.value.stepData[stepIndex] = {
-        ...formData.value.stepData[stepIndex],
-        ...data,
-      };
+      updateFormData(data);
     };
 
     const updateStepValidation = (
@@ -266,6 +312,7 @@ export const useBookingStore = defineStore(
     return {
       organization,
       calendar,
+      formDefinition,
       availableSlots,
       formData,
       currentStep,
@@ -290,6 +337,7 @@ export const useBookingStore = defineStore(
 
       setTimeSlot,
       setAttendees,
+      updateFormData,
       updateStepData,
 
       updateStepValidation,

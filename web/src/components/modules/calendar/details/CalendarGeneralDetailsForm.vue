@@ -50,6 +50,7 @@ const formSchema = toTypedSchema(
       .optional()
       .or(z.literal("")),
     isPublic: z.boolean(),
+    confirmationRequired: z.boolean(),
     isActive: z.boolean(),
     tags: z.array(z.string()).max(10, "Maximum 10 tags allowed"),
   }),
@@ -63,6 +64,7 @@ const { handleSubmit, resetForm, values, isSubmitting, meta, setValues } =
       slug: "",
       description: "",
       isPublic: false,
+      confirmationRequired: false,
       isActive: false,
       tags: [],
     },
@@ -114,6 +116,7 @@ async function fetchCalendar(id: string) {
       slug: calendar.slug || "",
       description: calendar.description || "",
       isPublic: calendar.isPublic || false,
+      confirmationRequired: calendar.confirmationRequired || false,
       isActive: calendar.isActive || false,
       tags: calendar.tags || [],
     };
@@ -148,6 +151,7 @@ const onSubmit = handleSubmit(async (formValues) => {
       slug: formValues.slug.trim(),
       description: formValues.description?.trim() || undefined,
       isPublic: formValues.isPublic,
+      confirmationRequired: formValues.confirmationRequired,
       isActive: formValues.isActive,
       tags: formValues.tags,
     };
@@ -315,6 +319,34 @@ watch(
                     <p class="text-sm text-muted-foreground">
                       Publish the calendar to the public to access and use it
                       externally
+                    </p>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      :model-value="value"
+                      @update:model-value="handleChange"
+                    />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            </FormField>
+
+            <FormField
+              v-slot="{ value, handleChange }"
+              name="confirmationRequired"
+            >
+              <FormItem>
+                <div
+                  class="flex items-center justify-between rounded-md border p-4"
+                >
+                  <div class="space-y-0.5">
+                    <FormLabel class="cursor-pointer"
+                      >Require Confirmation</FormLabel
+                    >
+                    <p class="text-sm text-muted-foreground">
+                      Requires confirmation on booking and needs to verify via
+                      mail
                     </p>
                   </div>
                   <FormControl>
