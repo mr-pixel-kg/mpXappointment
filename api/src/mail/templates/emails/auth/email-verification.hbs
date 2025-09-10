@@ -1,0 +1,36 @@
+{{#setSubject "Verify Your Email Address"}}{{/setSubject}}
+
+<h2>Please Verify Your Email</h2>
+
+{{#if user.firstName}}
+    <p>Hello {{user.firstName}},</p>
+{{else}}
+    <p>Hello,</p>
+{{/if}}
+
+<p>To complete your account setup, please verify your email address.</p>
+
+<div class="text-center">
+    <a href="{{verificationUrl}}" class="btn">Verify Email Address</a>
+</div>
+
+<div class="alert alert-warning">
+    <strong>Important:</strong> This link will expire on {{formatDate expiresAt 'datetime'}}.
+</div>
+
+<div class="detail-card">
+    <h3>Alternative Method</h3>
+    <p>If the button doesn't work, copy and paste this link:</p>
+    <p style="word-break: break-all; font-size: 0.875rem; color: #737373;">{{verificationUrl}}</p>
+</div>
+
+<div class="detail-card">
+    <h3>Why Verify Your Email?</h3>
+    <ul>
+        <li>Secure your account</li>
+        <li>Receive appointment notifications</li>
+        <li>Enable password recovery</li>
+    </ul>
+</div>
+
+<p class="text-muted text-sm">If you didn't create an account, you can safely ignore this email.</p>

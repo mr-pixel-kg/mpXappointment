@@ -1,0 +1,15 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testRegex": "test/e2e/.*\\.e2e\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": ["ts-jest", {}]
+  },
+  "testEnvironment": "node",
+  "coverageDirectory": "coverage-e2e",
+  "testTimeout": 30000,
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/src/$1"
+  },
+  "verbose": true
+}

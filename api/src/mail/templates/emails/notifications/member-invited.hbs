@@ -1,0 +1,58 @@
+{{#setSubject "You're invited to join {{organization.name}}"}}{{/setSubject}}
+
+<h2>You're Invited!</h2>
+
+{{#if invitee.name}}
+    <p>Hello {{invitee.name}},</p>
+{{else}}
+    <p>Hello,</p>
+{{/if}}
+
+<p><strong>{{inviter.firstName}} {{inviter.lastName}}</strong> has invited you to join <strong>{{organization.name}}</strong>.</p>
+
+<div class="detail-card">
+    <h3>Organization Details</h3>
+    <h3>{{organization.name}}</h3>
+    <div class="detail-row">
+        <span class="detail-label">Invited by</span>
+        <span class="detail-value">{{inviter.firstName}} {{inviter.lastName}} ({{inviter.email}})</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Your role</span>
+        <span class="detail-value">{{capitalize role}}</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">Invitation expires</span>
+        <span class="detail-value">{{formatDate expiresAt 'datetime'}}</span>
+    </div>
+    <div class="detail-row">
+        <span class="detail-label">{{#if invitee.name}}Invited as{{else}}Invited email{{/if}}</span>
+        <span class="detail-value">{{#if invitee.name}}{{invitee.name}} ({{invitee.email}}){{else}}{{invitee.email}}{{/if}}</span>
+    </div>
+</div>
+
+<div class="text-center">
+    <a href="{{inviteUrl}}" class="btn">Accept Invitation</a>
+</div>
+
+<div class="alert alert-warning">
+    <strong>Time Sensitive:</strong> This invitation will expire on {{formatDate expiresAt 'datetime'}}. Please accept it soon!
+</div>
+
+<div class="detail-card">
+    <h3>Alternative Acceptance Link</h3>
+    <p>If the button above doesn't work, you can copy and paste this link into your browser:</p>
+    <p style="word-break: break-all; font-size: 0.875rem; color: #737373;">{{inviteUrl}}</p>
+</div>
+
+<div class="detail-card">
+    <h3>What happens next?</h3>
+    <ul>
+        <li>Click the invitation link to accept</li>
+        <li>Create your account or sign in if you already have one</li>
+        <li>Start collaborating with {{organization.name}}</li>
+        <li>Access shared calendars and team scheduling</li>
+    </ul>
+</div>
+
+<p class="text-muted text-sm">If you don't want to join {{organization.name}}, you can safely ignore this email and the invitation will expire automatically.</p>

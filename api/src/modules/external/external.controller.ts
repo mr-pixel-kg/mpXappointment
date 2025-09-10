@@ -1,0 +1,207 @@
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Param,
+  Query,
+  Post,
+  Body,
+  Req,
+  Logger,
+} from '@nestjs/common';
+import { Request } from 'express';
+import {
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiBody,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { ExternalService } from '@/modules/external/external.service';
+import { Auth } from '@/modules/auth/decorators/auth.decorator';
+import { AuthType } from '@/modules/auth/enums/auth-type.enum';
+import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
+import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
+import { FormsService } from '@/modules/forms/services/forms.service';
+import { FormDefinitionDto } from '@/modules/forms/dto/form-definition.dto';
+import {
+  BookingService,
+  BookingRequestDto,
+  BookingResponseDto,
+} from './services/booking.service';
+
+@Controller('external')
+@Auth(AuthType.None)
+export class ExternalController {
+  private readonly logger = new Logger(ExternalController.name);
+
+  constructor(
+    private readonly externalService: ExternalService,
+    private readonly timeSegmentsService: TimeSegmentsService,
+    private readonly formsService: FormsService,
+    private readonly bookingService: BookingService,
+  ) {}
+
+  @Get('organization/:organizationSlug')
+  @ApiOperation({ summary: 'Get organization by slug for external booking' })
+  @ApiParam({
+    name: 'organizationSlug',
+    description: 'Organization slug identifier',
+  })
+  async getOrganization(
+    @Param('organizationSlug') organizationSlug: string,
+  ): Promise<Organization> {
+    return await this.externalService.getOrganizationBySlug(organizationSlug);
+  }
+
+  @Get('calendar/:calendarSlug')
+  @ApiOperation({ summary: 'Get calendar by slug for external booking' })
+  @ApiParam({ name: 'calendarSlug', description: 'Calendar slug identifier' })
+  async getCalendar(@Param('calendarSlug') calendarSlug: string): Promise<{
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    icon: CalendarIcon | undefined;
+    formDefinition?: FormDefinitionDto | undefined;
+  }> {
+    const calendar =
+      await this.externalService.findCalendarBySlug(calendarSlug);
+
+    let formDefinition: FormDefinitionDto | undefined;
+
+    if (calendar.formId) {
+      try {
+        const form = await this.formsService.findByFormId(calendar.formId);
+        formDefinition = form.definition;
+      } catch {
+        this.logger.warn(
+          `Form ${calendar.formId} not found for calendar ${calendar.slug}`,
+        );
+      }
+    }
+
+    return {
+      id: calendar.id,
+      name: calendar.name,
+      slug: calendar.slug,
+      description: calendar.description,
+      icon: calendar.icon,
+      formDefinition,
+    };
+  }
+
+  @Get('id-to-slug')
+  async getIdToSlug(
+    @Query('calendarId') calendarId: string,
+    @Query('organizationId') organizationId: string,
+  ) {
+    if (!calendarId || !organizationId) {
+      throw new BadRequestException(
+        'calendarId and organizationId are required',
+      );
+    }
+
+    return this.externalService.idToSlug(calendarId, organizationId);
+  }
+
+  @Get('calendar/:calendarSlug/slots')
+  @ApiOperation({ summary: 'Get available time slots for a calendar' })
+  @ApiParam({
+    name: 'calendarSlug',
+    type: 'string',
+    required: true,
+    description: 'Calendar SLUG',
+    example: 'mycalendar',
+  })
+  @ApiQuery({
+    name: 'from',
+    type: 'string',
+    required: true,
+    description: 'Start datetime (ISO format)',
+    example: new Date(Date.now()).toISOString(),
+  })
+  @ApiQuery({
+    name: 'to',
+    type: 'string',
+    required: true,
+    description: 'End datetime (ISO format)',
+    example: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+  })
+  @ApiQuery({
+    name: 'slotSize',
+    type: 'number',
+    required: false,
+    description: 'Slot size in minutes (must match calendar allowed values)',
+    example: 30,
+  })
+  async getAvailableSlots(
+    @Param('calendarSlug') calendarSlug: string,
+    @Query('from') from: string,
+    @Query('to') to: string,
+    @Query('slotSize') slotSize?: string,
+  ): Promise<{ start: Date; end: Date }[]> {
+    const slotSizeMinutes = slotSize ? parseInt(slotSize, 10) : 30;
+
+    const calendar =
+      await this.externalService.findCalendarBySlug(calendarSlug);
+
+    return this.timeSegmentsService.getAvailableSlots(
+      calendar.id,
+      from,
+      to,
+      slotSizeMinutes,
+    );
+  }
+
+  @Post('calendar/:calendarSlug/book')
+  @ApiOperation({
+    summary: 'Create a booking with form submission and appointment',
+    description:
+      'Complete booking flow: submits form data and creates appointment atomically',
+  })
+  @ApiParam({
+    name: 'calendarSlug',
+    type: 'string',
+    required: true,
+    description: 'Calendar SLUG',
+    example: 'mycalendar',
+  })
+  @ApiBody({
+    type: BookingRequestDto,
+    description: 'Booking request with form data and appointment times',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Booking created successfully',
+    type: BookingResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid booking data or time slot unavailable',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Calendar or form not found',
+  })
+  async createBooking(
+    @Param('calendarSlug') calendarSlug: string,
+    @Body() bookingRequest: BookingRequestDto,
+    @Req() request: Request,
+  ): Promise<BookingResponseDto> {
+    const clientIp =
+      request.ip ||
+      (request.headers['x-forwarded-for'] as string) ||
+      request.connection.remoteAddress;
+
+    const userAgent = request.headers['user-agent'];
+
+    return this.bookingService.createBooking(
+      calendarSlug,
+      bookingRequest,
+      clientIp,
+      userAgent,
+    );
+  }
+}

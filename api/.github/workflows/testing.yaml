@@ -1,0 +1,47 @@
+name: Testing
+
+on:
+  pull_request:
+    branches:
+      - '**'
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy testing.env to stack.env
+        run: cp ./docker/testing.env ./stack.env
+
+      - name: Set up Docker Compose
+        run: docker compose version
+
+      - name: Load environment variables
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+
+      - name: Start postgres and minio services
+        run: |
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml up postgres minio -d --build
+
+      - name: Build app service image
+        run: |
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml build app
+
+      - name: Run app tests with logs shown
+        run: |
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml run --rm app npm run test:e2e
+      
+
+      - name: Tear down Docker Compose
+        if: always()
+        run: |
+          set -a
+          source ./stack.env
+          set +a
+          docker compose --env-file ./stack.env -p mpxappointment-api-test -f ./docker/docker-compose.test.yml down

@@ -1,0 +1,220 @@
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+  Logger,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Organization } from './entities/organization.entity';
+import { Repository, DataSource } from 'typeorm';
+import { MembershipsService } from '@/modules/memberships/memberships.service';
+import { MembershipStatus } from '@/modules/memberships/enums/membership-status.enum';
+import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
+import { CreateOrganizationDto } from '@/modules/organizations/dto/create-organization.dto';
+import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
+import { Membership } from '@/modules/memberships/entities/membership.entity';
+import { MinioService } from '@/minio/minio.service';
+import { OrganizationProfilePicture } from './entities/organization-pfp.entity';
+import sharp from 'sharp';
+
+@Injectable()
+export class OrganizationsService {
+  private readonly logger = new Logger(OrganizationsService.name);
+
+  constructor(
+    @InjectRepository(Organization)
+    private organizationRepository: Repository<Organization>,
+    private memberships: MembershipsService,
+    private dataSource: DataSource,
+    private readonly minioService: MinioService,
+    @InjectRepository(OrganizationProfilePicture)
+    private readonly organizationProfilePictureRepository: Repository<OrganizationProfilePicture>,
+  ) {}
+
+  async create(
+    options: CreateOrganizationDto,
+    ownerId: string,
+  ): Promise<Organization> {
+    const existing = await this.organizationRepository.findOneBy({
+      name: options.name,
+    });
+    if (existing) {
+      throw new ConflictException(
+        `Organization name '${options.name}' is taken`,
+      );
+    }
+
+    return this.dataSource.transaction(async (manager) => {
+      const organization = manager.create(Organization, {
+        ...options,
+        isActive: true,
+      });
+      const saved = await manager.save(organization);
+
+      await manager.save(
+        manager.create(Membership, {
+          user: { id: ownerId },
+          organizationId: saved.id,
+          role: MembershipRole.OWNER,
+          status: MembershipStatus.ACTIVE,
+          acceptedAt: new Date(),
+        }),
+      );
+
+      this.logger.log(`Organization ${saved.id} created by user ${ownerId}`);
+      return saved;
+    });
+  }
+  async findAllForUser(
+    userId: string,
+    query: PaginateQuery,
+  ): Promise<Paginated<Organization>> {
+    const qb = this.organizationRepository
+      .createQueryBuilder('organization')
+      .innerJoin('organization.memberships', 'membership')
+      .leftJoinAndSelect('organization.profilePicture', 'profilePicture')
+      .leftJoinAndSelect('profilePicture.organization', 'pfpOrganization')
+      .where('membership.userId = :userId', { userId })
+      .andWhere('membership.status = :status', {
+        status: MembershipStatus.ACTIVE,
+      })
+      .andWhere('organization.isActive = true');
+
+    return paginate(query, qb, {
+      sortableColumns: ['name', 'createdAt', 'id'],
+      defaultSortBy: [['name', 'ASC']],
+      searchableColumns: ['name'],
+    });
+  }
+
+  async findById(id: string): Promise<Organization> {
+    const org = await this.organizationRepository.findOne({
+      where: {
+        id,
+        isActive: true,
+      },
+      relations: {
+        profilePicture: {
+          organization: true,
+        },
+      },
+    });
+
+    if (!org) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    return org;
+  }
+  async updateOrganization(
+    id: string,
+    updates: Partial<Organization>,
+    userId: string,
+  ): Promise<Organization> {
+    if (updates.name) {
+      const conflict = await this.organizationRepository.findOneBy({
+        name: updates.name,
+      });
+      if (conflict && conflict.id !== id) {
+        throw new ConflictException(
+          `Organization name '${updates.name}' is taken`,
+        );
+      }
+    }
+
+    const updated = await this.organizationRepository.save({
+      id,
+      ...updates,
+      updatedAt: new Date(),
+    });
+
+    this.logger.log(`Organization ${id} updated by user ${userId}`);
+    return updated;
+  }
+
+  async deactivateOrganization(id: string, userId: string): Promise<void> {
+    const result = await this.organizationRepository.update(id, {
+      isActive: false,
+      updatedAt: new Date(),
+    });
+
+    if (result.affected === 0)
+      throw new NotFoundException('Organization not found');
+    this.logger.log(`Organization ${id} deactivated by user ${userId}`);
+  }
+
+  async updateOrganizationPfp(
+    organizationId: string,
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<OrganizationProfilePicture> {
+    const org = await this.organizationRepository.findOne({
+      where: { id: organizationId },
+      relations: ['profilePicture', 'profilePicture.organization'],
+    });
+
+    if (!org) throw new NotFoundException('Organization not found');
+
+    if (!file.mimetype.startsWith('image/')) {
+      throw new BadRequestException('Only image files are allowed');
+    }
+
+    const processedBuffer = await sharp(file.buffer)
+      .resize(512, 512, { fit: 'cover' })
+      .jpeg({ quality: 80 })
+      .toBuffer();
+
+    const filePath = `organizations/${organizationId}/pfp.jpeg`;
+
+    if (org.profilePicture) {
+      try {
+        await this.minioService.deleteFile(org.profilePicture.filePath);
+      } catch (err) {
+        this.logger.warn(`Failed to delete old MinIO file: ${err.message}`);
+      }
+
+      await this.organizationProfilePictureRepository.remove(
+        org.profilePicture,
+      );
+    }
+
+    await this.minioService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+
+    const newPfp = this.organizationProfilePictureRepository.create({
+      filePath,
+      fileName: file.originalname,
+      mimeType: 'image/jpeg',
+      fileSize: processedBuffer.length,
+      uploadedBy: { id: userId },
+      organization: { id: organizationId },
+    });
+
+    await this.organizationProfilePictureRepository.save(newPfp);
+
+    org.profilePicture = newPfp;
+    await this.organizationRepository.save(org);
+
+    return newPfp;
+  }
+
+  async getOrganizationPfp(
+    organizationId: string,
+    pfpId: string,
+  ): Promise<OrganizationProfilePicture> {
+    const pfp = await this.organizationProfilePictureRepository.findOne({
+      where: {
+        id: pfpId,
+        organization: { id: organizationId },
+      },
+      relations: ['organization'],
+    });
+
+    if (!pfp) throw new NotFoundException('Profile picture not found');
+    return pfp;
+  }
+
+  getProfilePictureStream(filePath: string) {
+    return this.minioService.getFile(filePath);
+  }
+}
