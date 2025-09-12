@@ -4,7 +4,7 @@ import { useAuthStore } from "@/stores/auth.store";
 const baseURL =
   import.meta.env.MODE === "development"
     ? "http://localhost:3000"
-    : window.location.origin + "/api";
+    : import.meta.env.VITE_API_BASE_URL;
 const apiClient: AxiosInstance = axios.create({
   baseURL,
   headers: {
