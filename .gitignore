@@ -211,12 +211,15 @@ test/version_tmp
 *.nar
 hs_err_pid*
 
+# because we use yarn :)
+package-lock.json
+
 # Backup files
 *.bak
 *.backup
 *~
 *.old
-
+stack.env
 # Archives
 *.zip
 *.tar.gz
