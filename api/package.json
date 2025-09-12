@@ -103,39 +103,3 @@
     "typescript-eslint": "^8.36.0"
   }
 }
-
-{
-  "name": "mpxappointment-api",
-  "version": "1.0.0",
-  "main": "src/index.js",
-  "scripts": {
-    "start": "node src/index.js",
-    "dev": "nodemon --env-file=../.env src/index.js"
-  },
-  "author": "mr. Pixel KG",
-  "license": "ISC",
-  "description": "",
-  "dependencies": {
-    "@getbrevo/brevo": "^2.2.0",
-    "@sentry/node": "^8.35.0",
-    "@sentry/profiling-node": "^8.35.0",
-    "body-parser": "^1.20.2",
-    "calendar-link": "^2.7.0",
-    "cors": "^2.8.5",
-    "escape-html": "^1.0.3",
-    "ews-javascript-api": "^0.15.3",
-    "express": "^4.19.2",
-    "figlet": "^1.8.0",
-    "jsonwebtoken": "^9.0.2",
-    "morgan": "^1.10.0",
-    "multer": "^1.4.5-lts.1",
-    "nodemon": "^3.1.4",
-    "sharp": "^0.33.5",
-    "sib-api-v3-sdk": "^8.5.0",
-    "sqlite": "^5.1.1",
-    "sqlite3": "^5.1.7",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1",
-    "uuid": "^10.0.0"
-  }
-}
