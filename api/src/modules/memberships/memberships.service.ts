@@ -200,6 +200,7 @@ export class MembershipsService {
     const qb = this.membershipRepo
       .createQueryBuilder('membership')
       .leftJoinAndSelect('membership.user', 'user')
+      .leftJoinAndSelect('user.profilePicture', 'profilePicture')
       .where('membership.organizationId = :organizationId', { organizationId });
 
     return paginate(query, qb, {
