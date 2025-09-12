@@ -29,7 +29,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "embla-carousel-vue": "^8.6.0",
-    "eslint-plugin-prettier": "^5.4.0",
+    "eslint-plugin-prettier": "^5.5.4",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",
     "lucide-vue-next": "^0.511.0",
