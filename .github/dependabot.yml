@@ -12,6 +12,10 @@ updates:
       - "Sebastian-Stepper"
     schedule:
       interval: "weekly"
+    labels:
+      - dependencies
+      - javascript
+      - api
     open-pull-requests-limit: 20
 
   - package-ecosystem: "npm"
@@ -21,6 +25,10 @@ updates:
       - "Sebastian-Stepper"
     schedule:
       interval: "weekly"
+    labels:
+      - dependencies
+      - javascript
+      - web
     open-pull-requests-limit: 20
 
   - package-ecosystem: "github-actions"
