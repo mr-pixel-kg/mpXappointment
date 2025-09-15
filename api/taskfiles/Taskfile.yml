@@ -1,0 +1,24 @@
+version: '3'
+
+includes:
+  typeorm:
+    taskfile: ./typeorm.taskfile.yml
+
+tasks:
+  dev:
+    desc: Start API development server
+    dir: api
+    cmds:
+      - yarn dev
+
+  lint:
+    desc: Run API linting
+    dir: api
+    cmds:
+      - yarn lint
+
+  lint:fix:
+    desc: Run API linting with auto-fix
+    dir: api
+    cmds:
+      - yarn lint:fix

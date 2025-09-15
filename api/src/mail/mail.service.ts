@@ -333,7 +333,7 @@ export class MailService implements IMailService {
   private getBaseEmailContext() {
     return {
       appName: this.configService.get<string>('APP_NAME') || 'mpXappointment',
-      appUrl: this.configService.getOrThrow<string>('app.web_url'),
+      appUrl: this.configService.getOrThrow<string>('api.web_url'),
       supportEmail:
         this.configService.get<string>('SUPPORT_EMAIL') ||
         this.configService.get<string>('MAIL_FROM_ADDRESS'),

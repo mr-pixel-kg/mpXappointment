@@ -58,7 +58,7 @@ export class AuthService {
     user.password = await this.hashingService.hash(user.password);
     const savedUser = await this.userRepository.save(user);
 
-    const webUrl = this.configService.getOrThrow<string>('app.web_url');
+    const webUrl = this.configService.getOrThrow<string>('api.web_url');
     const verificationUrl = `${webUrl}/verify-email?token=${verificationToken}`;
 
     await this.mailService.sendTemplatedEmail({
@@ -276,7 +276,7 @@ export class AuthService {
       passwordResetTokenExpires: resetTokenExpires,
     });
 
-    const webUrl = this.configService.getOrThrow<string>('app.web_url');
+    const webUrl = this.configService.getOrThrow<string>('api.web_url');
     const resetUrl = `${webUrl}/reset-password?token=${resetToken}`;
 
     await this.mailService.sendTemplatedEmail({

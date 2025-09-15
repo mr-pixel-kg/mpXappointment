@@ -10,7 +10,7 @@ export default registerAs('database', () => {
     username: configService.get<string>('DATABASE_USERNAME'),
     password: configService.get<string>('DATABASE_PASSWORD'),
     name: configService.get<string>('DATABASE_NAME'),
-    synchronize: configService.get<string>('DATABASE_SYNC') === 'true',
-    logging: configService.get<string>('DATABASE_LOGGING') === 'true',
+    synchronize: configService.get<string>('API_DATABASE_SYNC') === 'true',
+    logging: configService.get<string>('API_DATABASE_LOGGING') === 'true',
   };
 });
