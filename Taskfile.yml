@@ -1,0 +1,111 @@
+version: '3'
+
+includes:
+  api:
+    taskfile: ./api/taskfiles/Taskfile.yml
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task --list
+  # Docker API commands
+  docker:api:up:
+    desc: Start API Docker containers
+    cmds:
+      - docker compose --env-file .env up api -d
+
+  docker:api:build:
+    desc: Build API Docker images
+    cmds:
+      - docker compose --env-file .env build api
+
+  docker:api:down:
+    desc: Stop API Docker containers
+    cmds:
+      - docker compose --env-file .env stop api
+
+  docker:api:destroy:
+    desc: Stop and remove API Docker containers with volumes
+    cmds:
+      - docker compose --env-file .env down api -v
+
+  docker:api:restart:
+    desc: Restart API Docker containers
+    deps: [docker:api:down, docker:api:up]
+
+  # Docker Web commands
+  docker:web:up:
+    desc: Start Web Docker containers
+    cmds:
+      - docker compose --env-file .env up web -d
+
+  docker:web:build:
+    desc: Build Web Docker images
+    cmds:
+      - docker compose --env-file .env build web
+
+  docker:web:down:
+    desc: Stop Web Docker containers
+    cmds:
+      - docker compose --env-file .env stop web
+
+  docker:web:destroy:
+    desc: Stop and remove Web Docker containers with volumes
+    cmds:
+      - docker compose --env-file .env down web -v
+
+  docker:web:restart:
+    desc: Restart Web Docker containers
+    deps: [docker:web:down, docker:web:up]
+
+  setup:
+    desc: Setup the whole project. Usefully after git clone
+    cmds:
+      - yarn --cwd ./api install
+      - yarn --cwd ./web install
+
+  # Docker Infrastructure commands
+  docker:infra:up:
+    desc: Start infrastructure containers like postgres or minio
+    cmds:
+      - docker compose --env-file .env --profile infra up -d
+
+  docker:infra:down:
+    desc: Stop infrastructure containers
+    cmds:
+      - docker compose --env-file .env --profile infra stop
+
+  docker:infra:destroy:
+    desc: Stop and remove infrastructure containers with volumes
+    cmds:
+      - docker compose --env-file .env --profile infra down -v
+
+  docker:infra:restart:
+    desc: Restart infrastructure containers
+    deps: [docker:infra:down, docker:infra:up]
+
+  # Docker Production commands
+  docker:prod:up:
+    desc: Start production stack
+    cmds:
+      - docker compose --env-file .env --profile prod up -d
+
+  docker:prod:build:
+    desc: Build production images
+    cmds:
+      - docker compose --env-file .env --profile prod build
+
+  docker:prod:down:
+    desc: Stop production containers
+    cmds:
+      - docker compose --env-file .env --profile prod stop
+
+  docker:prod:destroy:
+    desc: Stop and remove production containers with volumes
+    cmds:
+      - docker compose --env-file .env --profile prod down -v
+
+  docker:prod:restart:
+    desc: Restart production containers
+    deps: [docker:prod:down, docker:prod:up]

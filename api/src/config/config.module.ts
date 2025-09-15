@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule as NestConfigModule } from '@nestjs/config';
 import databaseConfig from '@/config/database.config';
-import appConfig from '@/config/app.config';
+import apiConfig from '@/config/api.config';
 import { configValidate } from '@/config/config.schema';
 import jwtConfig from '@/config/jwt.config';
 import minioConfig from '@/config/minio.config';
@@ -11,9 +11,9 @@ import minioConfig from '@/config/minio.config';
     NestConfigModule.forRoot({
       validationSchema: configValidate,
       isGlobal: true,
-      load: [databaseConfig, appConfig, jwtConfig, minioConfig],
+      load: [databaseConfig, apiConfig, jwtConfig, minioConfig],
       cache: true,
-      envFilePath: 'stack.env',
+      envFilePath: '../.env',
     }),
   ],
 })

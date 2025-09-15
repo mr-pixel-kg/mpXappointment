@@ -1,0 +1,81 @@
+version: '3'
+
+vars:
+  DEFAULT_DATA_SOURCE: './src/database/data-source.ts'
+  MIGRATION_DIR: './src/database/migrations'
+  ENV_FILE: '../.env'
+
+tasks:
+  migration:create:
+    desc: Create a new migration file
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:create {{.MIGRATION_DIR}}/{{.CLI_ARGS}}
+
+  migration:generate:
+    desc: Generate a migration from entity changes
+    vars:
+      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:generate {{.MIGRATION_DIR}}/{{.CLI_ARGS}} -d {{.DATA_SOURCE}}
+
+  migration:run:
+    desc: Run pending migrations
+    vars:
+      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:run -d {{.DATA_SOURCE}}
+
+  migration:show:
+    desc: Show all migrations and whether they are run or not
+    vars:
+      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:show -d {{.DATA_SOURCE}}
+
+  migration:revert:
+    desc: Revert the last executed migration
+    vars:
+      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:revert -d {{.DATA_SOURCE}}
+
+  schema:sync:
+    desc: Synchronize schema with database
+    vars:
+      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js schema:sync -d {{.DATA_SOURCE}}
+
+  schema:drop:
+    desc: Drop database schema
+    vars:
+      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js schema:drop -d {{.DATA_SOURCE}}
+
+  query:
+    desc: Execute raw SQL query
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js query "{{.CLI_ARGS}}"
+
+  table:drop:
+    desc: Drop specific table
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} psql $DATABASE_URL -c "DROP TABLE IF EXISTS \"{{.CLI_ARGS}}\" CASCADE;"
+
+  table:truncate:
+    desc: Truncate specific table
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} psql $DATABASE_URL -c "TRUNCATE TABLE \"{{.CLI_ARGS}}\" RESTART IDENTITY CASCADE;"
+
+  database:drop:
+    desc: Drop database
+    vars:
+      DB_NAME: '{{.CLI_ARGS | default "${DATABASE_NAME}"}}'
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} dropdb {{.DB_NAME}}
+
+  database:truncate:
+    desc: Truncate all tables in database
+    cmds:
+      - cd api && npx env-cmd -f {{.ENV_FILE}} psql $DATABASE_URL -c "TRUNCATE TABLE ALL RESTART IDENTITY CASCADE;"
