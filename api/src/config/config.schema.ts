@@ -34,4 +34,10 @@ export const configValidate = Joi.object({
   API_MAIL_FROM_ADDRESS: Joi.string().email().required(),
   API_MAIL_REPLY_TO: Joi.string().email().optional(),
   API_MAIL_TEMPLATE_DIR: Joi.string().default('src/mail/templates'),
+
+  // Sentry Configuration
+  API_SENTRY_DSN: Joi.string().optional(),
+  API_SENTRY_ENVIRONMENT: Joi.string().default('development'),
+  API_SENTRY_TRACES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
+  API_SENTRY_PROFILES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
 });
