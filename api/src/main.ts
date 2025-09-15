@@ -1,4 +1,4 @@
-import './instrument';
+import './metrics/sentry.instrument';
 import 'reflect-metadata';
 
 import { NestFactory, Reflector } from '@nestjs/core';

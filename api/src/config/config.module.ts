@@ -5,13 +5,14 @@ import apiConfig from '@/config/api.config';
 import { configValidate } from '@/config/config.schema';
 import jwtConfig from '@/config/jwt.config';
 import minioConfig from '@/config/minio.config';
+import sentryConfig from '@/config/sentry.config';
 
 @Module({
   imports: [
     NestConfigModule.forRoot({
       validationSchema: configValidate,
       isGlobal: true,
-      load: [databaseConfig, apiConfig, jwtConfig, minioConfig],
+      load: [databaseConfig, apiConfig, jwtConfig, minioConfig, sentryConfig],
       cache: true,
       envFilePath: '../.env',
     }),
