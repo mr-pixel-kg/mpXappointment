@@ -1,0 +1,20 @@
+version: '3'
+
+tasks:
+  dev:
+    desc: Start web development server
+    dir: web
+    cmds:
+      - yarn dev
+
+  lint:
+    desc: Run web linting
+    dir: web
+    cmds:
+      - yarn lint
+
+  lint:fix:
+    desc: Run web linting with auto-fix
+    dir: web
+    cmds:
+      - yarn lint:fix
