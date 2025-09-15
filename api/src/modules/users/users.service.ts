@@ -11,7 +11,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { PaginateQuery, paginate, Paginated } from 'nestjs-paginate';
 import sharp from 'sharp';
 import { UserProfilePicture } from '@/modules/users/entities/user-pfp.entity';
-import { MinioService } from '@/minio/minio.service';
+import { FileStorageService } from '@/file-storage/file-storage.service';
 
 @Injectable()
 export class UsersService {
@@ -22,7 +22,7 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(UserProfilePicture)
     private readonly userProfilePictureRepository: Repository<UserProfilePicture>,
-    private readonly minioService: MinioService,
+    private readonly fileStorageService: FileStorageService,
   ) {}
 
   async findAll(query: PaginateQuery): Promise<Paginated<User>> {
@@ -95,7 +95,7 @@ export class UsersService {
 
     if (user.profilePicture) {
       try {
-        await this.minioService.deleteFile(user.profilePicture.filePath);
+        await this.fileStorageService.deleteFile(user.profilePicture.filePath);
       } catch (err) {
         this.logger.warn(`Failed to delete old MinIO file: ${err.message}`);
       }
@@ -103,7 +103,7 @@ export class UsersService {
       await this.userProfilePictureRepository.remove(user.profilePicture);
     }
 
-    await this.minioService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+    await this.fileStorageService.uploadFile(filePath, processedBuffer, 'image/jpeg');
 
     const newPfp = this.userProfilePictureRepository.create({
       filePath,
@@ -136,6 +136,6 @@ export class UsersService {
   }
 
   getProfilePictureStream(filePath: string) {
-    return this.minioService.getFile(filePath);
+    return this.fileStorageService.getFile(filePath);
   }
 }

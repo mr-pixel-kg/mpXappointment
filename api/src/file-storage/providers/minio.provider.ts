@@ -1,21 +1,31 @@
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Client } from 'minio';
 import { Readable } from 'stream';
-import { ConfigService } from '@nestjs/config';
+import { IFileStorageProvider } from '../interfaces/file-storage.interface';
 
 @Injectable()
-export class MinioService implements OnModuleInit {
-  private readonly logger = new Logger(MinioService.name);
+export class MinioProvider implements IFileStorageProvider, OnModuleInit {
+  private readonly logger = new Logger(MinioProvider.name);
+  private readonly minioClient: Client;
   private readonly defaultBucket: string;
 
-  constructor(
-    @Inject('MINIO_CLIENT') private readonly minioClient: Client,
-    private readonly configService: ConfigService,
-  ) {
+  constructor(private readonly configService: ConfigService) {
+    this.minioClient = new Client({
+      endPoint: this.configService.getOrThrow<string>('minio.endPoint'),
+      port: this.configService.get<number>('minio.port'),
+      useSSL: this.configService.get<boolean>('minio.useSSL'),
+      accessKey: this.configService.get<string>('minio.rootUser'),
+      secretKey: this.configService.get<string>('minio.rootPassword'),
+    });
     this.defaultBucket = this.configService.getOrThrow<string>('minio.bucket');
   }
 
   async onModuleInit() {
+    await this.initialize();
+  }
+
+  async initialize(): Promise<void> {
     try {
       const exists = await this.minioClient.bucketExists(this.defaultBucket);
       if (!exists) {
