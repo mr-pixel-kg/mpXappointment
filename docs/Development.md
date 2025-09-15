@@ -1,6 +1,10 @@
 # Development
 
 
+Run Nest CLI command:
+```
+npx @nestjs/cli
+```
 
 
 ## Docker
