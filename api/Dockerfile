@@ -52,6 +52,7 @@ COPY --from=build     /usr/src/app/dist         ./dist
 COPY package.json ./
 
 USER node
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:3000/metrics/health || exit 1
 
 EXPOSE 3000
 CMD ["node", "dist/main.js"]

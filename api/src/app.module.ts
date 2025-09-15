@@ -17,6 +17,8 @@ import { PluginsModule } from './plugins/plugins.module';
 import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from './modules/forms/forms.module';
 import { APP_FILTER } from '@nestjs/core';
+import { MetricsController } from './metrics/metrics.controller';
+import { MetricsModule } from '@/metrics/metrics.module';
 
 @Module({
   providers: [
@@ -43,6 +45,8 @@ import { APP_FILTER } from '@nestjs/core';
     ExternalModule,
     PluginsModule,
     FormsModule,
+    MetricsModule,
   ],
+  controllers: [MetricsController],
 })
 export class AppModule {}
