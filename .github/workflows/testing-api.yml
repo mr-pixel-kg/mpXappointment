@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ "main", "development" ]
 
+defaults:
+  run:
+    working-directory: api
+
 jobs:
   lint:
     runs-on: ubuntu-latest
