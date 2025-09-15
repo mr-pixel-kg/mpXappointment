@@ -29,8 +29,8 @@ async function server() {
     }),
   );
   const configService = app.get(ConfigService);
-  const corsOrigin: string = configService.getOrThrow('app.web_url');
-  const apiUrl: string = configService.getOrThrow('app.base_url');
+  const corsOrigin: string = configService.getOrThrow('api.web_url');
+  const apiUrl: string = configService.getOrThrow('api.base_url');
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   const config = new DocumentBuilder()
@@ -57,7 +57,7 @@ async function server() {
       persistAuthorization: true,
     },
   });
-  const port: number = configService.getOrThrow('app.port');
+  const port: number = configService.getOrThrow('api.port');
 
   await app.listen(port);
 
@@ -68,8 +68,8 @@ server()
   .then((app) => {
     const configService = app.get(ConfigService);
 
-    const base_url = configService.get<string>('app.base_url');
-    const env = configService.get<string>('app.env');
+    const base_url = configService.get<string>('api.base_url');
+    const env = configService.get<string>('api.env');
 
     console.log(
       pastel.multiline(

@@ -15,8 +15,8 @@ import { Client } from 'minio';
           endPoint: configService.getOrThrow<string>('minio.endPoint'),
           port: configService.get<number>('minio.port'),
           useSSL: configService.get<boolean>('minio.useSSL'),
-          accessKey: configService.get<string>('minio.accessKey'),
-          secretKey: configService.get<string>('minio.secretKey'),
+          accessKey: configService.get<string>('minio.rootUser'),
+          secretKey: configService.get<string>('minio.rootPassword'),
         });
       },
       inject: [ConfigService],
