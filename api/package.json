@@ -13,6 +13,7 @@
     "start:prod": "node dist/main",
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "lint:ci": "eslint \"{src,apps,libs,test}/**/*.ts\" -f @github/eslint-formatter --max-warnings=0",
     "start": "nest start",
     "dev": "nest start --watch",
     "typeorm": "npx env-cmd -f ./stack.env npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js",
