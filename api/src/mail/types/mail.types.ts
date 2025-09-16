@@ -1,45 +1,43 @@
-export interface MailContext {
-  [key: string]: any;
-}
-
-export interface MailTemplateOptions {
-  subject: string;
-  template: string;
-  context?: MailContext;
-}
-
-export interface MailRecipient {
+export interface MailAddress {
   name?: string;
   email: string;
 }
 
-export interface MailOptions {
-  to: MailRecipient | MailRecipient[];
-  cc?: MailRecipient | MailRecipient[];
-  bcc?: MailRecipient | MailRecipient[];
-  from?: MailRecipient;
-  replyTo?: MailRecipient;
+export interface MailAttachment {
+  filename: string;
+  content: Buffer | string;
+  contentType?: string;
+  cid?: string;
+}
+
+export interface MailMessage {
+  to: MailAddress | MailAddress[];
+  from?: MailAddress;
+  cc?: MailAddress | MailAddress[];
+  bcc?: MailAddress | MailAddress[];
+  replyTo?: MailAddress;
   subject: string;
-  template?: string;
-  context?: MailContext;
   html?: string;
   text?: string;
   attachments?: MailAttachment[];
   headers?: Record<string, string>;
 }
 
-export interface MailAttachment {
-  filename?: string;
-  content?: Buffer | string;
-  contentType?: string;
-  cid?: string;
-}
-
-export interface MailDeliveryResult {
+export interface MailResult {
   success: boolean;
   messageId?: string;
   error?: string;
-  recipients?: string[];
+  provider: string;
+  timestamp: Date;
+}
+
+export interface MailContext {
+  [key: string]: any;
+}
+
+export interface MailOptions extends MailMessage {
+  template?: string;
+  context?: MailContext;
 }
 
 export interface MailTemplateData {
