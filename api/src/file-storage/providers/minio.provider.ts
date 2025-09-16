@@ -1,7 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Client } from 'minio';
 import { Readable } from 'stream';
-import Joi from 'joi';
 import { IFileStorageProvider } from '../interfaces/file-storage.interface';
 
 export interface MinioConfig {
@@ -18,26 +17,6 @@ export class MinioProvider implements IFileStorageProvider, OnModuleInit {
   private readonly logger = new Logger(MinioProvider.name);
   private readonly minioClient: Client;
   private readonly defaultBucket: string;
-
-  static readonly schema = Joi.object({
-    MINIO_ENDPOINT: Joi.string().required(),
-    MINIO_PORT: Joi.number().default(9000),
-    MINIO_ROOT_USER: Joi.string().required(),
-    MINIO_ROOT_PASSWORD: Joi.string().required(),
-    MINIO_BUCKET_NAME: Joi.string().required(),
-    MINIO_USE_SSL: Joi.boolean().default(false),
-  });
-
-  static parseConfig(env: Record<string, any>): MinioConfig {
-    return {
-      endPoint: env.MINIO_ENDPOINT,
-      port: env.MINIO_PORT ?? 9000,
-      accessKey: env.MINIO_ROOT_USER,
-      secretKey: env.MINIO_ROOT_PASSWORD,
-      useSSL: env.MINIO_USE_SSL ?? false,
-      bucket: env.MINIO_BUCKET_NAME,
-    };
-  }
 
   constructor(private readonly config: MinioConfig) {
     this.minioClient = new Client({

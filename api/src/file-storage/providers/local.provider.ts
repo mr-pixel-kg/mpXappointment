@@ -3,7 +3,6 @@ import { Readable } from 'stream';
 import * as fs from 'fs';
 import * as path from 'path';
 import { promisify } from 'util';
-import Joi from 'joi';
 import { IFileStorageProvider } from '../interfaces/file-storage.interface';
 
 const mkdir = promisify(fs.mkdir);
@@ -19,18 +18,6 @@ export interface LocalConfig {
 export class LocalProvider implements IFileStorageProvider, OnModuleInit {
   private readonly logger = new Logger(LocalProvider.name);
   private readonly storagePath: string;
-
-  static readonly schema = Joi.object({
-    LOCAL_STORAGE_PATH: Joi.string().default('./uploads'),
-    LOCAL_CREATE_PATH_IF_NOT_EXISTS: Joi.boolean().default(true),
-  });
-
-  static parseConfig(env: Record<string, any>): LocalConfig {
-    return {
-      path: env.LOCAL_STORAGE_PATH ?? './uploads',
-      createIfNotExists: env.LOCAL_CREATE_PATH_IF_NOT_EXISTS ?? true,
-    };
-  }
 
   constructor(private readonly config: LocalConfig) {
     this.storagePath = path.resolve(this.config.path);
@@ -56,6 +43,7 @@ export class LocalProvider implements IFileStorageProvider, OnModuleInit {
       }
     } catch (error) {
       this.logger.error(`Failed to initialize local storage: ${error.message}`);
+      throw error;
     }
   }
 

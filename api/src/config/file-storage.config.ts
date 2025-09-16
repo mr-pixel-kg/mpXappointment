@@ -1,18 +1,49 @@
-import { registerAs } from '@nestjs/config';
+import { ConfigService, registerAs } from '@nestjs/config';
 import { StorageProviderType } from '@/file-storage/interfaces/file-storage.interface';
-import { parseProviderConfig } from '@/file-storage/provider.registry';
+import { LocalConfig } from '@/file-storage/providers/local.provider';
+import { MinioConfig } from '@/file-storage/providers/minio.provider';
 
-export default registerAs('file-storage', () => {
-  const storageType = process.env.API_FILE_STORAGE_TYPE as StorageProviderType;
+export interface FileStorageConfig {
+  type: StorageProviderType;
+  config: LocalConfig | MinioConfig;
+}
 
-  if (!storageType) {
-    return { type: undefined };
+export default registerAs('file-storage', (): FileStorageConfig => {
+  const configService = new ConfigService();
+  const type = configService.get<StorageProviderType>('API_FILE_STORAGE_TYPE')!;
+
+  switch (type) {
+    case StorageProviderType.LOCAL:
+      return {
+        type,
+        config: {
+          path: configService.get<string>('API_FILE_STORAGE_LOCAL_PATH')!,
+          createIfNotExists: configService.get<boolean>(
+            'API_FILE_STORAGE_LOCAL_CREATE_IF_NOT_EXISTS',
+            true,
+          ),
+        },
+      };
+
+    case StorageProviderType.MINIO:
+      return {
+        type,
+        config: {
+          endPoint: configService.get<string>(
+            'API_FILE_STORAGE_MINIO_ENDPOINT',
+          )!,
+          port: configService.get<number>('API_FILE_STORAGE_MINIO_PORT')!,
+          accessKey: configService.get<string>(
+            'API_FILE_STORAGE_MINIO_ACCESS_KEY',
+          )!,
+          secretKey: configService.get<string>(
+            'API_FILE_STORAGE_MINIO_SECRET_KEY',
+          )!,
+          useSSL:
+            configService.get<string>('API_FILE_STORAGE_MINIO_USE_SSL') ===
+            'true',
+          bucket: configService.get<string>('API_FILE_STORAGE_MINIO_BUCKET')!,
+        },
+      };
   }
-
-  const providerConfig = parseProviderConfig(storageType, process.env);
-
-  return {
-    type: storageType,
-    config: providerConfig,
-  };
 });

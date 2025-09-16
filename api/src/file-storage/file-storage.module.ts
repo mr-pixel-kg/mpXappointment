@@ -6,10 +6,20 @@ import {
   StorageProviderType,
   IFileStorageProvider,
 } from './interfaces/file-storage.interface';
-import {
-  PROVIDER_REGISTRY,
-  getRegisteredProviderTypes,
-} from './provider.registry';
+import { LocalProvider, LocalConfig } from './providers/local.provider';
+import { MinioProvider, MinioConfig } from './providers/minio.provider';
+import { FileStorageConfig } from '@/config/file-storage.config';
+
+function createStorageProvider(
+  config: FileStorageConfig,
+): IFileStorageProvider {
+  switch (config.type) {
+    case StorageProviderType.LOCAL:
+      return new LocalProvider(config.config as LocalConfig);
+    case StorageProviderType.MINIO:
+      return new MinioProvider(config.config as MinioConfig);
+  }
+}
 
 @Global()
 @Module({
@@ -17,16 +27,11 @@ import {
     {
       provide: FILE_STORAGE_PROVIDER,
       useFactory: (configService: ConfigService): IFileStorageProvider => {
-        const storageType =
-          configService.getOrThrow<StorageProviderType>('file-storage.type');
-        const config = configService.getOrThrow('file-storage.config');
-
-        const ProviderClass = PROVIDER_REGISTRY[storageType];
-        if (!ProviderClass) {
-          throw new Error(`Unsupported storage provider: ${storageType}`);
+        const config = configService.get<FileStorageConfig>('file-storage');
+        if (!config) {
+          throw new Error('File storage configuration is missing');
         }
-
-        return new ProviderClass(config);
+        return createStorageProvider(config);
       },
       inject: [ConfigService],
     },
@@ -35,5 +40,3 @@ import {
   exports: [FileStorageService],
 })
 export class FileStorageModule {}
-
-export { getRegisteredProviderTypes };
