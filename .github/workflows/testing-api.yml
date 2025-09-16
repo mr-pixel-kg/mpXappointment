@@ -12,6 +12,7 @@ defaults:
 
 jobs:
   lint:
+    name: Lint
     runs-on: ubuntu-latest
     permissions:
       contents: read
