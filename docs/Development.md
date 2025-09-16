@@ -1,5 +1,6 @@
 # Development
 
+Deprecated, look at [Commands.md](Commands.md) for commands and [Architecture.md](Architecture.md) for project overview
 
 Run Nest CLI command:
 ```
