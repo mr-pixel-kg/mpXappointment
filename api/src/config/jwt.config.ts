@@ -5,7 +5,7 @@ export default registerAs('jwt', () => {
   const configService = new ConfigService();
 
   return {
-    secret: configService.get<string>('JWT_SECRET'),
-    expiresIn: configService.get<string>('JWT_EXPIRES_IN'),
+    secret: configService.get<string>('API_JWT_SECRET'),
+    expiresIn: configService.get<string>('API_JWT_EXPIRES_IN'),
   };
 });
