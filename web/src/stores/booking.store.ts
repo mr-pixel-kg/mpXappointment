@@ -202,10 +202,8 @@ export const useBookingStore = defineStore(
           appointmentEnd: formData.value.timeSlot!.end,
         };
 
-        const response: BookingResponseDto = await ExternalService.createBooking(
-          calendarSlug,
-          bookingRequest,
-        );
+        const response: BookingResponseDto =
+          await ExternalService.createBooking(calendarSlug, bookingRequest);
 
         if (response.success) {
           bookedAppointment.value = {

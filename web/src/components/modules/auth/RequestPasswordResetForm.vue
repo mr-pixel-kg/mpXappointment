@@ -45,7 +45,6 @@ const onSubmit = handleSubmit(
       toast.success(
         response.message || "Password reset link sent to your email!",
       );
-
     } catch (error: any) {
       const errorMessage = Array.isArray(error?.response?.data?.message)
         ? error?.response?.data?.message[0]
