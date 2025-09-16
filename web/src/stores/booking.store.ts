@@ -3,11 +3,7 @@ import { ref, computed } from "vue";
 
 import type { Organization } from "@/services/organization.service";
 import type { TimeSlot } from "@/services/external.service";
-import type {
-  Attendee,
-  CreateAppointmentPayload,
-  Appointment,
-} from "@/services/appointment.service";
+import type { Attendee, Appointment } from "@/services/appointment.service";
 import ExternalService, {
   type AvailableSlotsQuery,
   type ExternalCalendar,
@@ -15,9 +11,7 @@ import ExternalService, {
   type FormSubmissionDto,
   type BookingResponseDto,
 } from "@/services/external.service";
-import AppointmentService, {
-  BookingSource,
-} from "@/services/appointment.service";
+import { BookingSource } from "@/services/appointment.service";
 import type { FormDefinition } from "@/services/forms.service";
 
 interface BookingFormData {
@@ -202,10 +196,8 @@ export const useBookingStore = defineStore(
           appointmentEnd: formData.value.timeSlot!.end,
         };
 
-        const response: BookingResponseDto = await ExternalService.createBooking(
-          calendarSlug,
-          bookingRequest,
-        );
+        const response: BookingResponseDto =
+          await ExternalService.createBooking(calendarSlug, bookingRequest);
 
         if (response.success) {
           bookedAppointment.value = {

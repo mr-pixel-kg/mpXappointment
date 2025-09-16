@@ -4,12 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [beta-v3.0] - 2025-09-12
+## [0.1.0] - 2025-09-15
 
 ### Overview
 Beta Version 3.0 represents a complete rewrite with modern frameworks. Migrating from Express.js to NestJS and from standalone Vue 3 to Vite powered Vue 3. The architecture has evolved from single instance deployments to a proper multi-tenant SaaS solution with advanced organizational hierarchy and scalable architecture with new plugin functionality and more complex security features, mailing and organization management for users
 
 ### Added
+
+#### Taskfiles
+- added better project management commands via [Taskfiles](https://taskfile.dev/)
 
 #### Core Systems
 - **Multi-tenant Architecture** - Organization-based multi-tenancy with role-based access control

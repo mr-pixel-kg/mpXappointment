@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useRouter } from "vue-router";
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
@@ -24,8 +23,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-const router = useRouter();
-
 const formSchema = toTypedSchema(
   z.object({
     email: z.string().email("Please enter a valid email address"),
@@ -45,7 +42,6 @@ const onSubmit = handleSubmit(
       toast.success(
         response.message || "Password reset link sent to your email!",
       );
-
     } catch (error: any) {
       const errorMessage = Array.isArray(error?.response?.data?.message)
         ? error?.response?.data?.message[0]

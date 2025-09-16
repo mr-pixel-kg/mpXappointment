@@ -79,20 +79,20 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
   });
 
   function migrateFieldData(field: any): Field {
-    const { validation, ...cleanField } = field;
+    const { _, ...cleanField } = field;
     return cleanField as Field;
   }
 
   function migrateFormData(definition: any): FormDefinition {
     const migrated = { ...definition };
-    
+
     if (migrated.steps) {
       migrated.steps = migrated.steps.map((step: any) => ({
         ...step,
         fields: step.fields.map(migrateFieldData),
       }));
     }
-    
+
     return migrated as FormDefinition;
   }
 

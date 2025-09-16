@@ -9,7 +9,7 @@ tasks:
     desc: Start API development server
     dir: api
     cmds:
-      - yarn dev
+      - API_NODE_ENV=development yarn dev
 
   lint:
     desc: Run API linting

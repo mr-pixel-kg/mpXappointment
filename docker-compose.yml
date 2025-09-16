@@ -78,7 +78,7 @@ services:
       - "${MINIO_PORT:-9000}:9000"     # S3 API
       - "${MINIO_CONSOLE_PORT:-9001}:9001" # MinIO Console
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes:
       - minio_data:/data

@@ -13,6 +13,7 @@
     "start:prod": "node dist/main",
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "lint:ci": "eslint \"{src,apps,libs,test}/**/*.ts\" -f gha --max-warnings=0",
     "start": "nest start",
     "dev": "nest start --watch",
     "typeorm": "npx env-cmd -f ./stack.env npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js",
@@ -44,6 +45,7 @@
     "@sentry/nestjs": "^10.5.0",
     "@sentry/profiling-node": "^10.5.0",
     "@types/multer": "^2.0.0",
+    "@types/nodemailer": "^7.0.1",
     "axios": "^1.11.0",
     "bcrypt": "^6.0.0",
     "chalk": "^5.4.1",
@@ -62,7 +64,8 @@
     "luxon": "^3.6.1",
     "mailgun.js": "^12.0.3",
     "minio": "^8.0.5",
-    "nestjs-paginate": "^12.5.0",
+    "nestjs-paginate": "^12.8.2",
+    "nodemailer": "^7.0.6",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.14.1",
@@ -74,7 +77,7 @@
     "slugify": "^1.6.6",
     "speakeasy": "^2.0.0",
     "supertest": "^7.1.1",
-    "typeorm": "^0.3.23"
+    "typeorm": "^0.3.26"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
@@ -93,13 +96,14 @@
     "@types/supertest": "^6.0.3",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
+    "eslint-formatter-gha": "^1.6.0",
     "eslint-plugin-prettier": "^5.2.2",
-    "globals": "^16.0.0",
+    "globals": "^16.4.0",
     "jest": "^30.0.4",
     "prettier": "^3.4.2",
     "ts-jest": "^29.4.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.3",
-    "typescript-eslint": "^8.36.0"
+    "typescript-eslint": "^8.43.0"
   }
 }

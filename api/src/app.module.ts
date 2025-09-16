@@ -6,7 +6,7 @@ import { UsersModule } from '@/modules/users/users.module';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { OrganizationsModule } from '@/modules/organizations/organizations.module';
 import { CalendarsModule } from '@/modules/calendars/calendars.module';
-import { MinioModule } from '@/minio/minio.module';
+import { FileStorageModule } from '@/file-storage/file-storage.module';
 import { MembershipsModule } from '@/modules/memberships/memberships.module';
 import { TimeSegmentsModule } from './modules/time-segments/time-segments.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
@@ -32,7 +32,7 @@ import { MetricsModule } from '@/metrics/metrics.module';
     SentryModule.forRoot(),
     ConfigModule,
     DatabaseModule,
-    MinioModule,
+    FileStorageModule,
     MailModule,
     UsersModule,
     AuthModule,

@@ -65,7 +65,7 @@ async function loadCalendar() {
   try {
     calendar.value = await calendarService.getById(
       orgId.value,
-      calendarId.value,updauupuziiuzjhghfdhgfdhgdfhghgfdhgf
+      calendarId.value,
     );
   } catch {
     toast.error("Failed to load calendar");
