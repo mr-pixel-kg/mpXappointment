@@ -15,3 +15,8 @@ export interface IFileStorageProvider {
 }
 
 export const FILE_STORAGE_PROVIDER = 'FILE_STORAGE_PROVIDER';
+
+export enum StorageProviderType {
+  MINIO = 'minio',
+  LOCAL = 'local',
+}

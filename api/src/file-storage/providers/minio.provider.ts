@@ -1,8 +1,17 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Client } from 'minio';
 import { Readable } from 'stream';
+import Joi from 'joi';
 import { IFileStorageProvider } from '../interfaces/file-storage.interface';
+
+export interface MinioConfig {
+  endPoint: string;
+  port: number;
+  accessKey: string;
+  secretKey: string;
+  useSSL: boolean;
+  bucket: string;
+}
 
 @Injectable()
 export class MinioProvider implements IFileStorageProvider, OnModuleInit {
@@ -10,15 +19,35 @@ export class MinioProvider implements IFileStorageProvider, OnModuleInit {
   private readonly minioClient: Client;
   private readonly defaultBucket: string;
 
-  constructor(private readonly configService: ConfigService) {
+  static readonly schema = Joi.object({
+    MINIO_ENDPOINT: Joi.string().required(),
+    MINIO_PORT: Joi.number().default(9000),
+    MINIO_ROOT_USER: Joi.string().required(),
+    MINIO_ROOT_PASSWORD: Joi.string().required(),
+    MINIO_BUCKET_NAME: Joi.string().required(),
+    MINIO_USE_SSL: Joi.boolean().default(false),
+  });
+
+  static parseConfig(env: Record<string, any>): MinioConfig {
+    return {
+      endPoint: env.MINIO_ENDPOINT,
+      port: env.MINIO_PORT ?? 9000,
+      accessKey: env.MINIO_ROOT_USER,
+      secretKey: env.MINIO_ROOT_PASSWORD,
+      useSSL: env.MINIO_USE_SSL ?? false,
+      bucket: env.MINIO_BUCKET_NAME,
+    };
+  }
+
+  constructor(private readonly config: MinioConfig) {
     this.minioClient = new Client({
-      endPoint: this.configService.getOrThrow<string>('minio.endPoint'),
-      port: this.configService.get<number>('minio.port'),
-      useSSL: this.configService.get<boolean>('minio.useSSL'),
-      accessKey: this.configService.get<string>('minio.rootUser'),
-      secretKey: this.configService.get<string>('minio.rootPassword'),
+      endPoint: this.config.endPoint,
+      port: this.config.port,
+      useSSL: this.config.useSSL,
+      accessKey: this.config.accessKey,
+      secretKey: this.config.secretKey,
     });
-    this.defaultBucket = this.configService.getOrThrow<string>('minio.bucket');
+    this.defaultBucket = this.config.bucket;
   }
 
   async onModuleInit() {

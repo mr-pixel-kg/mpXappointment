@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Readable } from 'stream';
-import { IFileStorageProvider, FILE_STORAGE_PROVIDER } from './interfaces/file-storage.interface';
+import {
+  IFileStorageProvider,
+  FILE_STORAGE_PROVIDER,
+} from './interfaces/file-storage.interface';
 
 @Injectable()
 export class FileStorageService implements IFileStorageProvider {
