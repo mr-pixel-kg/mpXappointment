@@ -64,7 +64,6 @@ export type ValueSource =
   | NumberArrayValueSource
   | LabelValueArrayValueSource;
 
-
 export interface Field {
   fieldId: string;
   label: string;
@@ -394,7 +393,6 @@ const FormsService = {
     if (!form.title?.trim()) {
       errors.push("Form title is required");
     }
-
 
     form.steps.forEach((step, stepIndex) => {
       if (!step.stepId?.trim()) {

@@ -54,7 +54,6 @@ const selectedType = ref<ValueSourceType>(
 );
 const bulkInput = ref("");
 
-
 const stringValues = computed(() => {
   if (props.valueSource?.type === ValueSourceType.STRING_ARRAY) {
     return props.valueSource.values;
