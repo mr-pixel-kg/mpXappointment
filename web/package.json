@@ -35,7 +35,7 @@
     "lodash": "^4.17.21",
     "lucide-vue-next": "^0.511.0",
     "pinia": "^3.0.2",
-    "pinia-plugin-persistedstate": "^4.4.1",
+    "pinia-plugin-persistedstate": "^4.5.0",
     "reka-ui": "^2.5.0",
     "slugify": "^1.6.6",
     "tailwind-merge": "^3.3.1",
