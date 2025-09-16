@@ -9,7 +9,7 @@ import { Organization } from '@/modules/organizations/entities/organization.enti
 import * as path from 'path';
 import * as fs from 'fs';
 
-describe('OrganizationsController (e2e)', () => {
+describe('OrganizationsController (e2e_legacy)', () => {
   let app: INestApplication;
   let dataSource: DataSource;
   let userJwtToken: string;

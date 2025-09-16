@@ -10,7 +10,7 @@ import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 
-describe('TimeSegmentsController (e2e)', () => {
+describe('TimeSegmentsController (e2e_legacy)', () => {
   let app: INestApplication;
   let dataSource: DataSource;
   let memberJwtToken: string;
