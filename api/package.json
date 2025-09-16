@@ -52,7 +52,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "date-fns": "^4.1.0",
-    "env-cmd": "^10.1.0",
+    "env-cmd": "^11.0.0",
     "eslint-plugin-unused-imports": "^4.1.4",
     "ews-javascript-api": "^0.15.3",
     "express": "^5.1.0",
