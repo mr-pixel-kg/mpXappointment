@@ -17,9 +17,9 @@ export default registerAs('file-storage', (): FileStorageConfig => {
       return {
         type,
         config: {
-          path: configService.get<string>('API_FILE_STORAGE_LOCAL_PATH')!,
+          path: configService.get<string>('LOCAL_PATH')!,
           createIfNotExists: configService.get<boolean>(
-            'API_FILE_STORAGE_LOCAL_CREATE_IF_NOT_EXISTS',
+            'LOCAL_CREATE_IF_NOT_EXISTS',
             true,
           ),
         },
@@ -30,19 +30,19 @@ export default registerAs('file-storage', (): FileStorageConfig => {
         type,
         config: {
           endPoint: configService.get<string>(
-            'API_FILE_STORAGE_MINIO_ENDPOINT',
+            'MINIO_ENDPOINT',
           )!,
-          port: configService.get<number>('API_FILE_STORAGE_MINIO_PORT')!,
+          port: configService.get<number>('MINIO_PORT')!,
           accessKey: configService.get<string>(
-            'API_FILE_STORAGE_MINIO_ACCESS_KEY',
+            'MINIO_ROOT_USERNAME',
           )!,
           secretKey: configService.get<string>(
-            'API_FILE_STORAGE_MINIO_SECRET_KEY',
+            'MINIO_ROOT_PASSWORD',
           )!,
           useSSL:
-            configService.get<string>('API_FILE_STORAGE_MINIO_USE_SSL') ===
+            configService.get<string>('MINIO_USE_SSL') ===
             'true',
-          bucket: configService.get<string>('API_FILE_STORAGE_MINIO_BUCKET')!,
+          bucket: configService.get<string>('MINIO_BUCKET_NAME')!,
         },
       };
   }

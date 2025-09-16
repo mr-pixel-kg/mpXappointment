@@ -37,12 +37,12 @@ const baseConfigSchema = Joi.object({
   API_FILE_STORAGE_TYPE: Joi.string().valid('minio', 'local').required(),
 
   // Local Storage Configuration
-  API_FILE_STORAGE_LOCAL_PATH: Joi.when('API_FILE_STORAGE_TYPE', {
+  LOCAL_PATH: Joi.when('API_FILE_STORAGE_TYPE', {
     is: 'local',
     then: Joi.string().required(),
     otherwise: Joi.optional(),
   }),
-  API_FILE_STORAGE_LOCAL_CREATE_IF_NOT_EXISTS: Joi.when(
+  LOCAL_CREATE_IF_NOT_EXISTS: Joi.when(
     'API_FILE_STORAGE_TYPE',
     {
       is: 'local',
@@ -52,32 +52,32 @@ const baseConfigSchema = Joi.object({
   ),
 
   // MinIO Storage Configuration
-  API_FILE_STORAGE_MINIO_ENDPOINT: Joi.when('API_FILE_STORAGE_TYPE', {
+  MINIO_ENDPOINT: Joi.when('API_FILE_STORAGE_TYPE', {
     is: 'minio',
     then: Joi.string().required(),
     otherwise: Joi.optional(),
   }),
-  API_FILE_STORAGE_MINIO_PORT: Joi.when('API_FILE_STORAGE_TYPE', {
+  MINIO_PORT: Joi.when('API_FILE_STORAGE_TYPE', {
     is: 'minio',
     then: Joi.number().required(),
     otherwise: Joi.optional(),
   }),
-  API_FILE_STORAGE_MINIO_ACCESS_KEY: Joi.when('API_FILE_STORAGE_TYPE', {
+  MINIO_ROOT_USERNAME: Joi.when('API_FILE_STORAGE_TYPE', {
     is: 'minio',
     then: Joi.string().required(),
     otherwise: Joi.optional(),
   }),
-  API_FILE_STORAGE_MINIO_SECRET_KEY: Joi.when('API_FILE_STORAGE_TYPE', {
+  MINIO_ROOT_PASSWORD: Joi.when('API_FILE_STORAGE_TYPE', {
     is: 'minio',
     then: Joi.string().required(),
     otherwise: Joi.optional(),
   }),
-  API_FILE_STORAGE_MINIO_USE_SSL: Joi.when('API_FILE_STORAGE_TYPE', {
+  MINIO_USE_SSL: Joi.when('API_FILE_STORAGE_TYPE', {
     is: 'minio',
     then: Joi.boolean().default(false),
     otherwise: Joi.optional(),
   }),
-  API_FILE_STORAGE_MINIO_BUCKET: Joi.when('API_FILE_STORAGE_TYPE', {
+  MINIO_BUCKET_NAME: Joi.when('API_FILE_STORAGE_TYPE', {
     is: 'minio',
     then: Joi.string().required(),
     otherwise: Joi.optional(),
