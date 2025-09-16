@@ -1,3 +1,6 @@
+![contributing.png](assets/contributing.png)
+#### TODO Migrating to Contributing.md Documentation instead?
+
 # Git
 
 Als VCS wird Git verwendet.

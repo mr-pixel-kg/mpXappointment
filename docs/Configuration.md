@@ -1,4 +1,4 @@
-# Configuration
+![configurations.png](assets/configurations.png)
 
 ## API
 

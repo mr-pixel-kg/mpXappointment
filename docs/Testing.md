@@ -1,4 +1,5 @@
-# Testing
+![testing.png](assets/testing.png)
+
 
 Fürs Testing muss eine `.env` im Projekt-Root existieren.
 
