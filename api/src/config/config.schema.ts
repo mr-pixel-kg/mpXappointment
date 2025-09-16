@@ -18,15 +18,64 @@ const baseConfigSchema = Joi.object({
   API_DATABASE_LOGGING: Joi.boolean().required().default(false),
   API_DATABASE_SYNC: Joi.boolean().required().default(false),
 
-  // TODO refactor and update to new mailing abstraction strategy
-  // Mailgun Configuration
-  API_MAILGUN_API_KEY: Joi.string().required(),
-  API_MAILGUN_DOMAIN: Joi.string().domain().required(),
-  API_MAILGUN_HOST: Joi.string().default('api.eu.mailgun.net'),
+  // Mail Configuration
+  API_MAIL_PROVIDER: Joi.string().valid('mailgun', 'smtp').default('mailgun'),
+
+  // Common Mail Configuration
   API_MAIL_FROM_NAME: Joi.string().default('mpXappointment'),
   API_MAIL_FROM_ADDRESS: Joi.string().email().required(),
   API_MAIL_REPLY_TO: Joi.string().email().optional(),
   API_MAIL_TEMPLATE_DIR: Joi.string().default('src/mail/templates'),
+  API_MAIL_TEMPLATE_CACHING: Joi.string().default('true'),
+
+  // Mailgun Configuration
+  API_MAILGUN_API_KEY: Joi.when('API_MAIL_PROVIDER', {
+    is: 'mailgun',
+    then: Joi.string().required(),
+    otherwise: Joi.optional(),
+  }),
+  API_MAILGUN_DOMAIN: Joi.when('API_MAIL_PROVIDER', {
+    is: 'mailgun',
+    then: Joi.string().domain().required(),
+    otherwise: Joi.optional(),
+  }),
+  API_MAILGUN_HOST: Joi.when('API_MAIL_PROVIDER', {
+    is: 'mailgun',
+    then: Joi.string().default('api.eu.mailgun.net'),
+    otherwise: Joi.optional(),
+  }),
+
+  // SMTP Configuration
+  API_SMTP_HOST: Joi.when('API_MAIL_PROVIDER', {
+    is: 'smtp',
+    then: Joi.string().required(),
+    otherwise: Joi.optional(),
+  }),
+  API_SMTP_PORT: Joi.when('API_MAIL_PROVIDER', {
+    is: 'smtp',
+    then: Joi.number().min(1).max(65535).default(587),
+    otherwise: Joi.optional(),
+  }),
+  API_SMTP_SECURE: Joi.when('API_MAIL_PROVIDER', {
+    is: 'smtp',
+    then: Joi.boolean().default(false),
+    otherwise: Joi.optional(),
+  }),
+  API_SMTP_USER: Joi.when('API_MAIL_PROVIDER', {
+    is: 'smtp',
+    then: Joi.string().optional(),
+    otherwise: Joi.optional(),
+  }),
+  API_SMTP_PASS: Joi.when('API_MAIL_PROVIDER', {
+    is: 'smtp',
+    then: Joi.string().optional(),
+    otherwise: Joi.optional(),
+  }),
+  API_SMTP_TLS_REJECT_UNAUTHORIZED: Joi.when('API_MAIL_PROVIDER', {
+    is: 'smtp',
+    then: Joi.boolean().default(true),
+    otherwise: Joi.optional(),
+  }),
 
   // Sentry Configuration
   API_SENTRY_DSN: Joi.string().optional(),
