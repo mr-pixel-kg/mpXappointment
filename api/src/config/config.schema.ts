@@ -1,4 +1,6 @@
 import Joi from 'joi';
+import { getRegisteredProviderTypes } from '@/file-storage/file-storage.module';
+import { getAllProviderSchemas } from '@/file-storage/provider.registry';
 
 export const configValidate = Joi.object({
   // App Configuration
@@ -18,14 +20,6 @@ export const configValidate = Joi.object({
   API_DATABASE_LOGGING: Joi.boolean().required().default(false),
   API_DATABASE_SYNC: Joi.boolean().required().default(false),
 
-  // Minio Configuration
-  MINIO_ENDPOINT: Joi.string().required(),
-  MINIO_PORT: Joi.number().default(9000),
-  MINIO_ROOT_USER: Joi.string().required(),
-  MINIO_ROOT_PASSWORD: Joi.string().required(),
-  MINIO_BUCKET_NAME: Joi.string().required(),
-  MINIO_USE_SSL: Joi.boolean().default(false),
-
   // Mailgun Configuration
   API_MAILGUN_API_KEY: Joi.string().required(),
   API_MAILGUN_DOMAIN: Joi.string().domain().required(),
@@ -40,4 +34,9 @@ export const configValidate = Joi.object({
   API_SENTRY_ENVIRONMENT: Joi.string().default('development'),
   API_SENTRY_TRACES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
   API_SENTRY_PROFILES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
-});
+
+  // File Storage Configuration
+  API_FILE_STORAGE_TYPE: Joi.string()
+    .valid(...getRegisteredProviderTypes())
+    .required(),
+}).concat(getAllProviderSchemas());

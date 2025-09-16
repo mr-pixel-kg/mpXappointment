@@ -529,7 +529,11 @@ export class CalendarsService {
       await this.calendarIconRepository.remove(calendar.icon);
     }
 
-    await this.fileStorageService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+    await this.fileStorageService.uploadFile(
+      filePath,
+      processedBuffer,
+      'image/jpeg',
+    );
 
     const newIcon = this.calendarIconRepository.create({
       filePath,

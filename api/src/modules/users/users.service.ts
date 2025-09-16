@@ -103,7 +103,11 @@ export class UsersService {
       await this.userProfilePictureRepository.remove(user.profilePicture);
     }
 
-    await this.fileStorageService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+    await this.fileStorageService.uploadFile(
+      filePath,
+      processedBuffer,
+      'image/jpeg',
+    );
 
     const newPfp = this.userProfilePictureRepository.create({
       filePath,

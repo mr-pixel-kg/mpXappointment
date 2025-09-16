@@ -179,7 +179,11 @@ export class OrganizationsService {
       );
     }
 
-    await this.fileStorageService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+    await this.fileStorageService.uploadFile(
+      filePath,
+      processedBuffer,
+      'image/jpeg',
+    );
 
     const newPfp = this.organizationProfilePictureRepository.create({
       filePath,
