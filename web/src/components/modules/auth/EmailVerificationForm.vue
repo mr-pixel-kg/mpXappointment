@@ -100,6 +100,7 @@ const resendVerification = async () => {
     isResending.value = true;
     toast.info("Please register again to receive a new verification email.");
     await router.push({ name: "Register" });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error: any) {
     toast.error("Failed to resend verification email. Please try again.");
   } finally {

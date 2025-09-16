@@ -79,7 +79,7 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
   });
 
   function migrateFieldData(field: any): Field {
-    const { validation, ...cleanField } = field;
+    const { _, ...cleanField } = field;
     return cleanField as Field;
   }
 
