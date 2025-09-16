@@ -6,7 +6,7 @@ import { DataSource } from 'typeorm';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 
-describe('UsersController (e2e)', () => {
+describe('UsersController (e2e_legacy)', () => {
   let app: INestApplication;
   let dataSource: DataSource;
 

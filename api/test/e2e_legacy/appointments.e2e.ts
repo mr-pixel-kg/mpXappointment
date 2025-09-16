@@ -12,7 +12,7 @@ const TEST_APPOINTMENT_CALENDAR_NAME = 'AppointmentsTestAppointment';
 const TEST_CALENDAR_ALLOWED_SLOT_SIZES = [30, 60];
 const FAKE_CALENDAR_ID = '00000000-0000-0000-0000-000000000000';
 
-describe('AppointmentsController (e2e)', () => {
+describe('AppointmentsController (e2e_legacy)', () => {
   let app: INestApplication;
   let dataSource: DataSource;
   let calendarRepo: Repository<Calendar>;
