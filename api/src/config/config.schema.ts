@@ -18,6 +18,7 @@ const baseConfigSchema = Joi.object({
   API_DATABASE_LOGGING: Joi.boolean().required().default(false),
   API_DATABASE_SYNC: Joi.boolean().required().default(false),
 
+  // TODO refactor and update to new mailing abstraction strategy
   // Mailgun Configuration
   API_MAILGUN_API_KEY: Joi.string().required(),
   API_MAILGUN_DOMAIN: Joi.string().domain().required(),

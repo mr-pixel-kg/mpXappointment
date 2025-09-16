@@ -1,10 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { IMailService } from './interfaces/mail.interface';
+import { IMailProvider } from './providers/mail-provider.interface';
 import { MailTemplateService } from './mail-template.service';
-import { MailgunService } from './mailgun.service';
 import { TemplateFactory } from './templates/template.factory';
-import { MailOptions, MailDeliveryResult } from './types/mail.types';
+import { MailOptions, MailResult, MailMessage } from './types/mail.types';
 import {
   TemplateKey,
   TemplateContextMap,
@@ -14,60 +13,71 @@ import { TemplateMailOptions } from './templates/template.factory';
 import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
 
 @Injectable()
-export class MailService implements IMailService {
+export class MailService {
   private readonly logger = new Logger(MailService.name);
 
   constructor(
+    @Inject('MAIL_PROVIDER') private readonly mailProvider: IMailProvider,
     private readonly templateService: MailTemplateService,
-    private readonly mailgunService: MailgunService,
     private readonly templateFactory: TemplateFactory,
     private readonly formSubmissionService: FormSubmissionService,
     private readonly configService: ConfigService,
-  ) {}
+  ) {
+    this.logger.log(
+      `Mail service initialized with provider: ${this.mailProvider.getName()}`,
+    );
+  }
 
-  async sendMail(options: MailOptions): Promise<MailDeliveryResult> {
+  async sendMail(options: MailOptions): Promise<MailResult> {
     try {
       this.logger.debug(`Sending email to: ${JSON.stringify(options.to)}`);
 
-      let html: string | undefined;
-      let text: string | undefined;
-      let subject = options.subject;
+      let message: MailMessage;
 
-      let templateAttachments: any[] = [];
       if (options.template) {
         const rendered = await this.templateService.render(
           options.template,
           options.context || {},
         );
-        html = rendered.html;
-        text = rendered.text;
-        subject = rendered.subject || subject;
-        templateAttachments = rendered.attachments || [];
 
-        if (templateAttachments.length > 0) {
-          this.logger.debug(
-            `Mail service received ${templateAttachments.length} template attachments`,
-          );
-        }
+        message = {
+          to: options.to,
+          from: options.from,
+          cc: options.cc,
+          bcc: options.bcc,
+          replyTo: options.replyTo,
+          subject: rendered.subject || options.subject,
+          html: rendered.html,
+          text: rendered.text,
+          attachments: [
+            ...(options.attachments || []),
+            ...(rendered.attachments || []),
+          ],
+          headers: options.headers,
+        };
       } else {
-        html = options.html;
-        text = options.text;
+        message = {
+          to: options.to,
+          from: options.from,
+          cc: options.cc,
+          bcc: options.bcc,
+          replyTo: options.replyTo,
+          subject: options.subject,
+          html: options.html,
+          text: options.text,
+          attachments: options.attachments,
+          headers: options.headers,
+        };
       }
 
-      const enhancedOptions: MailOptions = {
-        ...options,
-        subject,
-        html,
-        text,
-        attachments: [...(options.attachments || []), ...templateAttachments],
-      };
-
-      const result = await this.mailgunService.sendMail(enhancedOptions);
+      const result = await this.mailProvider.send(message);
 
       if (result.success) {
         this.logger.log(
-          `Email sent successfully via Mailgun. Message ID: ${result.messageId}`,
+          `Email sent successfully via ${result.provider}. Message ID: ${result.messageId}`,
         );
+      } else {
+        this.logger.error(`Failed to send email: ${result.error}`);
       }
 
       return result;
@@ -76,13 +86,15 @@ export class MailService implements IMailService {
       return {
         success: false,
         error: error.message,
+        provider: this.mailProvider.getName(),
+        timestamp: new Date(),
       };
     }
   }
 
   async sendTemplatedEmail<T extends TemplateKey>(
     options: TemplateMailOptions<T>,
-  ): Promise<MailDeliveryResult> {
+  ): Promise<MailResult> {
     try {
       const mailOptions = this.templateFactory.create(options);
       return await this.sendMail(mailOptions);
@@ -94,6 +106,8 @@ export class MailService implements IMailService {
       return {
         success: false,
         error: error.message,
+        provider: this.mailProvider.getName(),
+        timestamp: new Date(),
       };
     }
   }
@@ -141,7 +155,7 @@ export class MailService implements IMailService {
 
   async checkConnection(): Promise<boolean> {
     try {
-      return await this.mailgunService.checkConnection();
+      return await this.mailProvider.verify();
     } catch (error) {
       this.logger.error('Mail service connection check failed:', error);
       return false;
@@ -166,7 +180,7 @@ export class MailService implements IMailService {
   async sendAppointmentConfirmation(
     appointment: any,
     calendar: any,
-  ): Promise<MailDeliveryResult> {
+  ): Promise<MailResult> {
     const context = await this.buildAppointmentContext(
       appointment,
       calendar,
@@ -184,7 +198,7 @@ export class MailService implements IMailService {
   async sendAppointmentCancellation(
     appointment: any,
     calendar: any,
-  ): Promise<MailDeliveryResult> {
+  ): Promise<MailResult> {
     const context = await this.buildAppointmentContext(
       appointment,
       calendar,
@@ -202,7 +216,7 @@ export class MailService implements IMailService {
   async sendAppointmentPendingConfirmation(
     appointment: any,
     calendar: any,
-  ): Promise<MailDeliveryResult> {
+  ): Promise<MailResult> {
     const context = (await this.buildAppointmentContext(
       appointment,
       calendar,
@@ -223,7 +237,7 @@ export class MailService implements IMailService {
   async sendAppointmentDeclined(
     appointment: any,
     calendar: any,
-  ): Promise<MailDeliveryResult> {
+  ): Promise<MailResult> {
     const context = await this.buildAppointmentContext(
       appointment,
       calendar,

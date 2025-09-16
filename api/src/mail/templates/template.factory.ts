@@ -12,9 +12,10 @@ export interface TemplateMailOptions<T extends TemplateKey> {
   context: TemplateContextMap[T];
   headers?: Record<string, string>;
   attachments?: Array<{
-    filename?: string;
-    content?: Buffer | string;
+    filename: string;
+    content: Buffer | string;
     contentType?: string;
+    cid?: string;
   }>;
 }
 
