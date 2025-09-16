@@ -51,7 +51,6 @@ export interface CalendarEvent {
   };
 }
 
-
 export interface CreateAppointmentPayload {
   start: string;
   end: string;

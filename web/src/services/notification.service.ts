@@ -125,7 +125,6 @@ const NotificationService = {
     }
   },
 
-
   async listUserNotifications(
     options?: PaginationOptions,
   ): Promise<PaginatedResponse<Notification>> {
