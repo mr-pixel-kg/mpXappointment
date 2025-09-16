@@ -12,6 +12,7 @@ export class PluginHealthService {
   private readonly logger = new Logger(PluginHealthService.name);
   private readonly metricsCache = new Map<string, PluginMetrics>();
   private readonly cacheRefreshInterval = 5 * 60 * 1000;
+  private readonly intervalHandle?: NodeJS.Timeout;
 
   constructor(
     @InjectRepository(PluginConfig)
@@ -21,7 +22,17 @@ export class PluginHealthService {
     private readonly pluginManager: PluginManager,
     private readonly configService: PluginConfigService,
   ) {
-    setInterval(() => void this.refreshCache(), this.cacheRefreshInterval);
+    this.intervalHandle = setInterval(
+      () => void this.refreshCache(),
+      this.cacheRefreshInterval,
+    );
+  }
+
+  onModuleDestroy() {
+    // close health checks when application stops
+    if (this.intervalHandle) {
+      clearInterval(this.intervalHandle);
+    }
   }
 
   async performHealthChecks(): Promise<void> {
