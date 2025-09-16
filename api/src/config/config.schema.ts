@@ -1,6 +1,6 @@
 import Joi from 'joi';
 
-export const configValidate = Joi.object({
+const baseConfigSchema = Joi.object({
   // App Configuration
   API_PORT: Joi.number().required(),
   API_BASE_URL: Joi.string().default('http://localhost'),
@@ -18,14 +18,6 @@ export const configValidate = Joi.object({
   API_DATABASE_LOGGING: Joi.boolean().required().default(false),
   API_DATABASE_SYNC: Joi.boolean().required().default(false),
 
-  // Minio Configuration
-  MINIO_ENDPOINT: Joi.string().required(),
-  MINIO_PORT: Joi.number().default(9000),
-  MINIO_ROOT_USER: Joi.string().required(),
-  MINIO_ROOT_PASSWORD: Joi.string().required(),
-  MINIO_BUCKET_NAME: Joi.string().required(),
-  MINIO_USE_SSL: Joi.boolean().default(false),
-
   // Mailgun Configuration
   API_MAILGUN_API_KEY: Joi.string().required(),
   API_MAILGUN_DOMAIN: Joi.string().domain().required(),
@@ -40,4 +32,56 @@ export const configValidate = Joi.object({
   API_SENTRY_ENVIRONMENT: Joi.string().default('development'),
   API_SENTRY_TRACES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
   API_SENTRY_PROFILES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
+
+  // File Storage Configuration
+  API_FILE_STORAGE_TYPE: Joi.string().valid('minio', 'local').required(),
+
+  // Local Storage Configuration
+  LOCAL_PATH: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'local',
+    then: Joi.string().required(),
+    otherwise: Joi.optional(),
+  }),
+  LOCAL_CREATE_IF_NOT_EXISTS: Joi.when(
+    'API_FILE_STORAGE_TYPE',
+    {
+      is: 'local',
+      then: Joi.boolean().default(true),
+      otherwise: Joi.optional(),
+    },
+  ),
+
+  // MinIO Storage Configuration
+  MINIO_ENDPOINT: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'minio',
+    then: Joi.string().required(),
+    otherwise: Joi.optional(),
+  }),
+  MINIO_PORT: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'minio',
+    then: Joi.number().required(),
+    otherwise: Joi.optional(),
+  }),
+  MINIO_ROOT_USERNAME: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'minio',
+    then: Joi.string().required(),
+    otherwise: Joi.optional(),
+  }),
+  MINIO_ROOT_PASSWORD: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'minio',
+    then: Joi.string().required(),
+    otherwise: Joi.optional(),
+  }),
+  MINIO_USE_SSL: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'minio',
+    then: Joi.boolean().default(false),
+    otherwise: Joi.optional(),
+  }),
+  MINIO_BUCKET_NAME: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'minio',
+    then: Joi.string().required(),
+    otherwise: Joi.optional(),
+  }),
 });
+
+export const configValidate = baseConfigSchema;

@@ -25,7 +25,7 @@ import {
 } from '@/modules/calendars/entities/contributor.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import sharp from 'sharp';
-import { MinioService } from '@/minio/minio.service';
+import { FileStorageService } from '@/file-storage/file-storage.service';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import { OrganizationsService } from '@/modules/organizations/organizations.service';
 import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
@@ -49,7 +49,7 @@ export class CalendarsService {
 
     @InjectRepository(Contributor)
     private readonly contributorRepository: Repository<Contributor>,
-    private readonly minioService: MinioService,
+    private readonly fileStorageService: FileStorageService,
     private readonly membershipsService: MembershipsService,
     private readonly notificationsService: NotificationsService,
     @InjectRepository(CalendarIcon)
@@ -522,14 +522,18 @@ export class CalendarsService {
 
     if (calendar.icon) {
       try {
-        await this.minioService.deleteFile(calendar.icon.filePath);
+        await this.fileStorageService.deleteFile(calendar.icon.filePath);
       } catch (err) {
         this.logger.warn(`Failed to delete old icon: ${err.message}`);
       }
       await this.calendarIconRepository.remove(calendar.icon);
     }
 
-    await this.minioService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+    await this.fileStorageService.uploadFile(
+      filePath,
+      processedBuffer,
+      'image/jpeg',
+    );
 
     const newIcon = this.calendarIconRepository.create({
       filePath,
@@ -582,7 +586,7 @@ export class CalendarsService {
     return icon;
   }
   getCalendarIconStream(filePath: string) {
-    return this.minioService.getFile(filePath);
+    return this.fileStorageService.getFile(filePath);
   }
 
   async getPrivilegedContributorsCalendar(

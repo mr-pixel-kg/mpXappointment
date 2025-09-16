@@ -14,7 +14,7 @@ import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum
 import { CreateOrganizationDto } from '@/modules/organizations/dto/create-organization.dto';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { MinioService } from '@/minio/minio.service';
+import { FileStorageService } from '@/file-storage/file-storage.service';
 import { OrganizationProfilePicture } from './entities/organization-pfp.entity';
 import sharp from 'sharp';
 
@@ -27,7 +27,7 @@ export class OrganizationsService {
     private organizationRepository: Repository<Organization>,
     private memberships: MembershipsService,
     private dataSource: DataSource,
-    private readonly minioService: MinioService,
+    private readonly fileStorageService: FileStorageService,
     @InjectRepository(OrganizationProfilePicture)
     private readonly organizationProfilePictureRepository: Repository<OrganizationProfilePicture>,
   ) {}
@@ -169,7 +169,7 @@ export class OrganizationsService {
 
     if (org.profilePicture) {
       try {
-        await this.minioService.deleteFile(org.profilePicture.filePath);
+        await this.fileStorageService.deleteFile(org.profilePicture.filePath);
       } catch (err) {
         this.logger.warn(`Failed to delete old MinIO file: ${err.message}`);
       }
@@ -179,7 +179,11 @@ export class OrganizationsService {
       );
     }
 
-    await this.minioService.uploadFile(filePath, processedBuffer, 'image/jpeg');
+    await this.fileStorageService.uploadFile(
+      filePath,
+      processedBuffer,
+      'image/jpeg',
+    );
 
     const newPfp = this.organizationProfilePictureRepository.create({
       filePath,
@@ -215,6 +219,6 @@ export class OrganizationsService {
   }
 
   getProfilePictureStream(filePath: string) {
-    return this.minioService.getFile(filePath);
+    return this.fileStorageService.getFile(filePath);
   }
 }
