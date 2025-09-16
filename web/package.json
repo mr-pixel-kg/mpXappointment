@@ -15,7 +15,7 @@
     "@fullcalendar/core": "^6.1.19",
     "@fullcalendar/daygrid": "^6.1.19",
     "@fullcalendar/interaction": "^6.1.17",
-    "@fullcalendar/list": "^6.1.17",
+    "@fullcalendar/list": "^6.1.19",
     "@fullcalendar/multimonth": "^6.1.19",
     "@fullcalendar/timegrid": "^6.1.17",
     "@fullcalendar/vue3": "^6.1.17",
