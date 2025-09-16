@@ -29,19 +29,11 @@ export default registerAs('file-storage', (): FileStorageConfig => {
       return {
         type,
         config: {
-          endPoint: configService.get<string>(
-            'MINIO_ENDPOINT',
-          )!,
+          endPoint: configService.get<string>('MINIO_ENDPOINT')!,
           port: configService.get<number>('MINIO_PORT')!,
-          accessKey: configService.get<string>(
-            'MINIO_ROOT_USERNAME',
-          )!,
-          secretKey: configService.get<string>(
-            'MINIO_ROOT_PASSWORD',
-          )!,
-          useSSL:
-            configService.get<string>('MINIO_USE_SSL') ===
-            'true',
+          accessKey: configService.get<string>('MINIO_ROOT_USERNAME')!,
+          secretKey: configService.get<string>('MINIO_ROOT_PASSWORD')!,
+          useSSL: configService.get<string>('MINIO_USE_SSL') === 'true',
           bucket: configService.get<string>('MINIO_BUCKET_NAME')!,
         },
       };

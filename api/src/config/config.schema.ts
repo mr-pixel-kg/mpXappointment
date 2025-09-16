@@ -42,14 +42,11 @@ const baseConfigSchema = Joi.object({
     then: Joi.string().required(),
     otherwise: Joi.optional(),
   }),
-  LOCAL_CREATE_IF_NOT_EXISTS: Joi.when(
-    'API_FILE_STORAGE_TYPE',
-    {
-      is: 'local',
-      then: Joi.boolean().default(true),
-      otherwise: Joi.optional(),
-    },
-  ),
+  LOCAL_CREATE_IF_NOT_EXISTS: Joi.when('API_FILE_STORAGE_TYPE', {
+    is: 'local',
+    then: Joi.boolean().default(true),
+    otherwise: Joi.optional(),
+  }),
 
   // MinIO Storage Configuration
   MINIO_ENDPOINT: Joi.when('API_FILE_STORAGE_TYPE', {
