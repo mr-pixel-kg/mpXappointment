@@ -1,17 +1,13 @@
 import * as handlebars from 'handlebars';
-import {
-  MailOptions,
-  MailDeliveryResult,
-  MailAttachment,
-} from '../types/mail.types';
+import { MailOptions, MailResult, MailAttachment } from '../types/mail.types';
 import { TemplateKey, TemplateContextMap } from '../types/template.types';
 import { TemplateMailOptions } from '../templates/template.factory';
 
 export interface IMailService {
-  sendMail(options: MailOptions): Promise<MailDeliveryResult>;
+  sendMail(options: MailOptions): Promise<MailResult>;
   sendTemplatedEmail<T extends TemplateKey>(
     options: TemplateMailOptions<T>,
-  ): Promise<MailDeliveryResult>;
+  ): Promise<MailResult>;
   previewMail(options: MailOptions): Promise<string>;
   previewTemplatedEmail<T extends TemplateKey>(
     templateKey: T,
