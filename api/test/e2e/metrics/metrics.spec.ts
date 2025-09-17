@@ -21,7 +21,9 @@ describe('MetricController (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+
     if (dataSource?.isInitialized) {
+      console.log('Closing');
       await dataSource.destroy(); // verhindert „offene Handles“
     }
   });
