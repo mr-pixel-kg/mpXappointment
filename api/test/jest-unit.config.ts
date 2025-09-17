@@ -13,13 +13,7 @@ const config: Config = {
   moduleNameMapper: pathsToModuleNameMapper(tsconfig.compilerOptions.paths, {
     prefix: '<rootDir>/',
   }),
-  coverageDirectory: 'coverage-unit',
   testMatch: ['**/test/unit/**/*.spec.ts'],
   rootDir: '..',
-  //globalSetup: '<rootDir>/test/setup/e2e-global-setup.ts',
-  //globalTeardown: '<rootDir>/test/setup/e2e-global-teardown.ts',
-  //setupFilesAfterEnv: ['<rootDir>/test/setup/e2e-per-test-hooks.ts'],
-  detectOpenHandles: true,
-  forceExit: true,
 };
 export default config;

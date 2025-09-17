@@ -25,12 +25,12 @@
     "docker:down": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down",
     "docker:destroy": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down -v",
     "docker:build": "COMPOSE_BAKE=true docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml build",
-    "test": "jest --config ./test/jest-e2e.config.ts",
-    "test:unit": "jest --config ./test/jest-unit.config.ts",
+    "test": "jest -c ./test/jest.config.ts",
+    "test:unit": "jest -c ./test/jest-unit.config.ts",
+    "test:e2e": "jest -c ./test/jest-e2e.config.ts",
     "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config  ./test/jest-e2e.config.ts"
+    "test:cov": "jest -c ./test/jest.config.ts --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",
