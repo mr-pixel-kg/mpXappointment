@@ -1,6 +1,5 @@
-
 // ⬇️ WICHTIG: zuerst mocken, dann erst irgendwas importieren, was crypto nutzt
-import {CryptoService} from "@/modules/auth/crypto/crypto.service";
+import { CryptoService } from '@/modules/auth/crypto/crypto.service';
 
 jest.mock('crypto', () => {
   const actual = jest.requireActual('crypto');
