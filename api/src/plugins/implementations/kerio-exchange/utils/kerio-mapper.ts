@@ -1,18 +1,12 @@
 import * as ews from 'ews-javascript-api';
 import { BodyType } from 'ews-javascript-api';
 import escapeHtml from 'escape-html';
-import * as crypto from 'crypto';
-import { v4 as uuidv4 } from 'uuid';
 
 import {
   AppointmentSyncDto,
   AttendeeDto,
 } from '../../../dto/appointment-sync.dto';
-import {
-  EwsAppointmentData,
-  KerioAppointmentToken,
-} from '../types/kerio.types';
-import { KERIO_CONSTANTS } from '../constants/kerio.constants';
+import { EwsAppointmentData } from '../types/kerio.types';
 
 export class KerioMapper {
   static mapFromEwsAppointment(
@@ -38,10 +32,7 @@ export class KerioMapper {
     };
   }
 
-  static generateAppointmentBody(
-    appointment: AppointmentSyncDto,
-    token: KerioAppointmentToken,
-  ): string {
+  static generateAppointmentBody(appointment: AppointmentSyncDto): string {
     const title = escapeHtml(appointment.title || 'Untitled');
     const start = appointment.startTime;
 
@@ -53,7 +44,6 @@ export class KerioMapper {
     const description = appointment.description
       ? `<p><strong>Description:</strong><br>${escapeHtml(appointment.description)}</p>`
       : '';
-    const tokenHash = escapeHtml(token.hash);
     const organizationId = escapeHtml(appointment.organizationId || '');
 
     const formDataSection = '';
@@ -124,22 +114,12 @@ export class KerioMapper {
           ${description}
           ${formDataSection}
           <div class="footer">
-            <p>${KERIO_CONSTANTS.SYNC_TOKEN_PREFIX} ${tokenHash}</p>
             <p>Organization ID: ${organizationId}</p>
           </div>
         </div>
       </body>
       </html>
     `);
-  }
-
-  static extractSyncTokenFromBody(bodyText: string): string | null {
-    if (!bodyText) return null;
-    const tokenHashRegex = new RegExp(
-      `${KERIO_CONSTANTS.SYNC_TOKEN_PREFIX}\\s*([\\da-fA-F]{64})`,
-    );
-    const match = bodyText.match(tokenHashRegex);
-    return match ? match[1] : null;
   }
 
   static generateFormDataSectionFromData(
@@ -228,21 +208,6 @@ export class KerioMapper {
     ewsAppointment.End = ews.DateTime.Parse(data.end.toISOString());
     ewsAppointment.Location = data.location || '';
     ewsAppointment.LegacyFreeBusyStatus = this.mapToFreeBusyStatus(data.showAs);
-  }
-
-  static generateSyncToken(): KerioAppointmentToken {
-    const token = uuidv4();
-    const hash = crypto
-      .createHash('sha256')
-      .update(`${token}:${Date.now()}`)
-      .digest('hex');
-
-    return { token, hash };
-  }
-
-  static shouldIgnoreAppointment(bodyText: string): boolean {
-    if (!bodyText) return false;
-    return bodyText.includes(KERIO_CONSTANTS.SYNC_TOKEN_PREFIX);
   }
 
   private static mapFromFreeBusyStatus(
