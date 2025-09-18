@@ -3,5 +3,5 @@ export enum SubmissionStatus {
   SUBMITTED = 'submitted',
   PROCESSING = 'processing',
   COMPLETED = 'completed',
-  PROCESSED = 'processed', 
+  PROCESSED = 'processed',
 }

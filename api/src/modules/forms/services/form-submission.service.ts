@@ -48,7 +48,7 @@ export class FormSubmissionService {
     }
 
     const submission = this.submissionRepository.create({
-      formId: form.id,
+      form: form,
       data: submissionDto.data,
       metadata: {
         ip,
@@ -63,7 +63,7 @@ export class FormSubmissionService {
 
     return {
       id: savedSubmission.id,
-      formId: form.id,
+      formId: savedSubmission.form.id,
       status: savedSubmission.status,
       message: form.settings?.successMessage || 'Form submitted successfully!',
     };
@@ -71,7 +71,7 @@ export class FormSubmissionService {
 
   async findSubmissionsByForm(formId: string): Promise<FormSubmission[]> {
     return this.submissionRepository.find({
-      where: { formId },
+      where: { form: { id: formId } },
       order: { submittedAt: 'DESC' },
       relations: ['form'],
     });
@@ -98,7 +98,7 @@ export class FormSubmissionService {
     completed: number;
   }> {
     const submissions = await this.submissionRepository.find({
-      where: { formId },
+      where: { form: { id: formId } },
       select: ['status'],
     });
 
@@ -144,100 +144,6 @@ export class FormSubmissionService {
     status: SubmissionStatus,
   ): Promise<FormSubmission> {
     return this.updateSubmissionStatus(id, status);
-  }
-
-  async deleteSubmission(id: string): Promise<void> {
-    const submission = await this.findById(id);
-    await this.submissionRepository.remove(submission);
-  }
-
-  async saveDraft(
-    formId: string,
-    submissionDto: FormSubmissionDto,
-    ip?: string,
-    userAgent?: string,
-  ): Promise<FormSubmissionResponseDto> {
-    const form = await this.formsService.findById(formId);
-
-    const submission = this.submissionRepository.create({
-      formId: form.id,
-      data: submissionDto.data,
-      metadata: {
-        ip,
-        userAgent,
-        ...submissionDto.metadata,
-      },
-      status: SubmissionStatus.DRAFT,
-    });
-
-    const savedSubmission = await this.submissionRepository.save(submission);
-
-    return {
-      id: savedSubmission.id,
-      formId: form.id,
-      status: savedSubmission.status,
-      message: 'Draft saved successfully',
-    };
-  }
-
-  async updateDraft(
-    submissionId: string,
-    submissionDto: FormSubmissionDto,
-  ): Promise<FormSubmissionResponseDto> {
-    const submission = await this.findById(submissionId);
-
-    if (submission.status !== SubmissionStatus.DRAFT) {
-      throw new BadRequestException('Can only update draft submissions');
-    }
-
-    submission.data = submissionDto.data;
-    submission.metadata = {
-      ...submission.metadata,
-      ...submissionDto.metadata,
-    };
-
-    const savedSubmission = await this.submissionRepository.save(submission);
-
-    return {
-      id: savedSubmission.id,
-      formId: submission.form.id,
-      status: savedSubmission.status,
-      message: 'Draft updated successfully',
-    };
-  }
-
-  async submitDraft(submissionId: string): Promise<FormSubmissionResponseDto> {
-    const submission = await this.findById(submissionId);
-
-    if (submission.status !== SubmissionStatus.DRAFT) {
-      throw new BadRequestException('Can only submit draft submissions');
-    }
-
-    const form = await this.formsService.findById(submission.formId);
-
-    const validationResult = this.validationService.validateSubmission(
-      form,
-      submission.data,
-    );
-
-    if (!validationResult.isValid) {
-      throw new BadRequestException({
-        message: 'Validation failed',
-        errors: validationResult.errors,
-      });
-    }
-
-    submission.status = SubmissionStatus.SUBMITTED;
-    submission.submittedAt = new Date();
-
-    const savedSubmission = await this.submissionRepository.save(submission);
-
-    return {
-      id: savedSubmission.id,
-      formId: form.id,
-      status: savedSubmission.status,
-      message: form.settings?.successMessage || 'Form submitted successfully!',
-    };
   }
 
   extractAppointmentData(submission: FormSubmission): any {

@@ -18,10 +18,6 @@ export class FormsService {
   constructor(
     @InjectRepository(Form)
     private readonly formRepository: Repository<Form>,
-    @InjectRepository(FormStep)
-    private readonly stepRepository: Repository<FormStep>,
-    @InjectRepository(FormField)
-    private readonly fieldRepository: Repository<FormField>,
   ) {}
 
   async create(
@@ -37,7 +33,7 @@ export class FormsService {
       const { steps: _steps, ...formData } = createFormDto;
       const form = this.formRepository.create({
         ...formData,
-        organizationId,
+        organization: { id: organizationId },
       });
 
       const savedForm = await queryRunner.manager.save(form);
@@ -82,8 +78,8 @@ export class FormsService {
 
   async findByOrganization(organizationId: string): Promise<Form[]> {
     return this.formRepository.find({
-      where: { organizationId },
-      relations: ['steps', 'steps.fields'],
+      where: { organization: { id: organizationId } },
+      relations: ['organization', 'steps', 'steps.fields'],
       order: {
         createdAt: 'DESC',
         steps: {
@@ -97,8 +93,6 @@ export class FormsService {
   }
 
   async update(id: string, updateFormDto: UpdateFormDto): Promise<Form> {
-    const _form = await this.findById(id);
-
     const queryRunner =
       this.formRepository.manager.connection.createQueryRunner();
     await queryRunner.connect();
@@ -115,7 +109,12 @@ export class FormsService {
       });
 
       if (updateFormDto.steps) {
-        await queryRunner.manager.delete(FormStep, { formId: id });
+        await queryRunner.manager
+          .createQueryBuilder()
+          .delete()
+          .from(FormStep)
+          .where('form_id = :formId', { formId: id })
+          .execute();
 
         await this.createStepsAndFields(queryRunner, id, updateFormDto.steps);
       }
@@ -165,7 +164,6 @@ export class FormsService {
     for (let stepIndex = 0; stepIndex < stepDtos.length; stepIndex++) {
       const stepDto = stepDtos[stepIndex];
 
-
       if (stepDto.template && stepDto.fields && stepDto.fields.length > 0) {
         throw new BadRequestException(
           `Step ${stepIndex + 1} cannot have both template and custom fields`,
@@ -173,8 +171,8 @@ export class FormsService {
       }
 
       const stepData = {
-        formId,
-        stepOrder: stepIndex, 
+        form: { id: formId },
+        stepOrder: stepIndex,
         title: stepDto.title,
         description: stepDto.description,
         template: stepDto.template,
@@ -218,8 +216,8 @@ export class FormsService {
       }
 
       const fieldData = {
-        stepId,
-        fieldOrder: fieldIndex, 
+        step: { id: stepId },
+        fieldOrder: fieldIndex,
         name: fieldDto.name.trim(),
         label: fieldDto.label.trim(),
         type: fieldDto.type,

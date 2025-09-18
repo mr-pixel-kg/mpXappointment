@@ -6,7 +6,6 @@ import {
   IsEnum,
   IsObject,
   ValidateIf,
-  ArrayMinSize,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
@@ -48,7 +47,16 @@ export class FormStepDto {
     additionalProperties: true,
     example: {
       allowedDays: ['monday', 'tuesday', 'wednesday'],
-      timeSlots: ['09:00', '10:00', '11:00'],
+      durations: [
+        {
+          label: '20min',
+          value: '20',
+        },
+        {
+          label: '40min',
+          value: '40',
+        },
+      ],
     },
   })
   @IsOptional()

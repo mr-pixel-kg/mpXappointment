@@ -14,10 +14,15 @@ export const dateTimeSelectTemplate: StepTemplate = {
     durationLabel: 'Time',
     minDate: 0,
     maxDate: 30,
-    timeSlots: [
-      { label: '30min', value: 30 },
-      { label: '60min', value: 60 },
-      { label: '120min', value: 120 },
+    durations: [
+      {
+        label: '20min',
+        value: '20',
+      },
+      {
+        label: '40min',
+        value: '40',
+      },
     ],
   },
   generateFields: (config: any): FormFieldDto[] => {
@@ -33,7 +38,7 @@ export const dateTimeSelectTemplate: StepTemplate = {
         label: config.durationLabel || 'Time',
         type: FieldType.SELECT,
         required: true,
-        options: config.timeSlots,
+        options: config.durations,
       },
     ];
   },

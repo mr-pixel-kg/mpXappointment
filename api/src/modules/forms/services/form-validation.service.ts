@@ -58,7 +58,6 @@ export class FormValidationService {
           fields:
             expandedStepDto.fields?.map((fieldDto, index) => ({
               id: `temp-${step.id}-${index}`,
-              stepId: step.id,
               step: step,
               fieldOrder: index,
               name: fieldDto.name,
@@ -94,7 +93,7 @@ export class FormValidationService {
         message: `${field.label} is required`,
         step: stepTitle,
       });
-      return errors; 
+      return errors;
     }
 
     if (this.isEmpty(value)) {
@@ -155,21 +154,11 @@ export class FormValidationService {
       case FieldType.SELECT:
       case FieldType.RADIO:
         if (field.options && !this.isValidOption(value, field.options)) {
-          if (field.name === 'duration' && typeof value === 'number') {
-            if (value <= 0 || value > 480) {
-              errors.push({
-                field: field.name,
-                message: `${field.label} must be between 1 and 480 minutes`,
-                step: stepTitle,
-              });
-            }
-          } else {
-            errors.push({
-              field: field.name,
-              message: `${field.label} must be one of the available options`,
-              step: stepTitle,
-            });
-          }
+          errors.push({
+            field: field.name,
+            message: `${field.label} must be one of the available options`,
+            step: stepTitle,
+          });
         }
         break;
 
@@ -216,7 +205,7 @@ export class FormValidationService {
 
   private isValidEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return typeof email === 'string' && emailRegex.test(email);
+    return emailRegex.test(email);
   }
 
   private isValidNumber(value: any): boolean {
@@ -236,7 +225,7 @@ export class FormValidationService {
         typeof month === 'number' &&
         typeof day === 'number'
       ) {
-        const date = new Date(year, month - 1, day); 
+        const date = new Date(year, month - 1, day);
         return (
           !isNaN(date.getTime()) &&
           date.getFullYear() === year &&
@@ -250,13 +239,11 @@ export class FormValidationService {
   }
 
   private isValidTime(timeString: string): boolean {
-    if (typeof timeString !== 'string') return false;
     const timeRegex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
     return timeRegex.test(timeString);
   }
 
   private isValidDateTime(dateTimeString: string): boolean {
-    if (typeof dateTimeString !== 'string') return false;
     const dateTime = new Date(dateTimeString);
     return !isNaN(dateTime.getTime());
   }
