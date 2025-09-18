@@ -4,25 +4,22 @@ import { useRoute } from "vue-router";
 
 import formsService, {
   Form,
-  FormDefinition,
-  Step,
-  Field,
+  FormStep,
+  FormField,
   FieldType,
-  StepType,
-  FormTemplate,
-  ValueSource,
-  CreateFormRequest,
-  UpdateFormRequest,
-  DuplicateFormRequest,
-  TemplateConfig,
+  StepTemplateType,
+  CreateFormDto,
+  TemplateInfo,
+  FormSettings,
 } from "@/services/forms.service";
 
 export const useFormBuilderStore = defineStore("form-builder", () => {
   const route = useRoute();
 
+  // State
   const form = ref<Form | null>(null);
-  const formDefinition = ref<FormDefinition | null>(null);
-  const originalFormDefinition = ref<FormDefinition | null>(null);
+  const originalForm = ref<Form | null>(null);
+  const templates = ref<TemplateInfo[]>([]);
   const loading = ref(false);
   const saving = ref(false);
   const error = ref("");
@@ -30,24 +27,21 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
   const selectedFieldIndex = ref<number | null>(null);
   const validationErrors = ref<string[]>([]);
 
+  // Computed
   const hasChanges = computed(() => {
-    if (!formDefinition.value || !originalFormDefinition.value) return false;
-    return (
-      JSON.stringify(formDefinition.value) !==
-      JSON.stringify(originalFormDefinition.value)
-    );
+    if (!form.value || !originalForm.value) return false;
+    return JSON.stringify(form.value) !== JSON.stringify(originalForm.value);
   });
 
   const orgId = computed(() => route.params.orgId as string);
   const formId = computed(() => route.params.formId as string);
-  const calendarId = computed(() => route.params.calendarId as string);
 
   const currentStep = computed(() => {
     if (
       selectedStepIndex.value !== null &&
-      formDefinition.value?.steps[selectedStepIndex.value]
+      form.value?.steps[selectedStepIndex.value]
     ) {
-      return formDefinition.value.steps[selectedStepIndex.value];
+      return form.value.steps[selectedStepIndex.value];
     }
     return null;
   });
@@ -56,7 +50,7 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     if (
       selectedStepIndex.value !== null &&
       selectedFieldIndex.value !== null &&
-      currentStep.value?.fields[selectedFieldIndex.value]
+      currentStep.value?.fields?.[selectedFieldIndex.value]
     ) {
       return currentStep.value.fields[selectedFieldIndex.value];
     }
@@ -64,36 +58,40 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
   });
 
   const totalFields = computed(() => {
-    if (!formDefinition.value) return 0;
-    return formDefinition.value.steps.reduce(
-      (sum, step) => sum + step.fields.length,
+    if (!form.value) return 0;
+    return form.value.steps.reduce(
+      (sum, step) => sum + (step.fields?.length || 0),
       0,
     );
   });
 
   const templateSteps = computed(() => {
-    if (!formDefinition.value) return [];
-    return formDefinition.value.steps.filter(
-      (step) => step.type === StepType.TEMPLATE,
-    );
+    if (!form.value) return [];
+    return form.value.steps.filter((step) => step.template);
   });
 
-  function migrateFieldData(field: any): Field {
-    const { _, ...cleanField } = field;
-    return cleanField as Field;
-  }
+  const customSteps = computed(() => {
+    if (!form.value) return [];
+    return form.value.steps.filter((step) => !step.template);
+  });
 
-  function migrateFormData(definition: any): FormDefinition {
-    const migrated = { ...definition };
+  // Computed for draggable steps that allows modification
+  const draggableSteps = computed({
+    get: () => form.value?.steps || [],
+    set: (newSteps) => {
+      if (form.value) {
+        form.value.steps = newSteps;
+      }
+    },
+  });
 
-    if (migrated.steps) {
-      migrated.steps = migrated.steps.map((step: any) => ({
-        ...step,
-        fields: step.fields.map(migrateFieldData),
-      }));
+  // Actions
+  async function loadTemplates() {
+    try {
+      templates.value = await formsService.getTemplates();
+    } catch (err: any) {
+      console.error("Failed to load templates:", err);
     }
-
-    return migrated as FormDefinition;
   }
 
   async function loadForm(loadFormId?: string) {
@@ -103,12 +101,9 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     loading.value = true;
     error.value = "";
     try {
-      const definition = await formsService.getById(orgId.value, targetFormId);
-      const migratedDefinition = migrateFormData(definition);
-      formDefinition.value = migratedDefinition;
-      originalFormDefinition.value = JSON.parse(
-        JSON.stringify(migratedDefinition),
-      );
+      const loadedForm = await formsService.getById(orgId.value, targetFormId);
+      form.value = loadedForm;
+      originalForm.value = JSON.parse(JSON.stringify(loadedForm));
       validationErrors.value = [];
     } catch (err: any) {
       error.value = "Failed to load form";
@@ -118,19 +113,15 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     }
   }
 
-  async function createForm(request: CreateFormRequest) {
+  async function createForm(formData: CreateFormDto) {
     if (!orgId.value) return null;
 
     loading.value = true;
     error.value = "";
     try {
-      const newForm = await formsService.create(orgId.value, request);
+      const newForm = await formsService.create(orgId.value, formData);
       form.value = newForm;
-      const migratedDefinition = migrateFormData(newForm.definition);
-      formDefinition.value = migratedDefinition;
-      originalFormDefinition.value = JSON.parse(
-        JSON.stringify(migratedDefinition),
-      );
+      originalForm.value = JSON.parse(JSON.stringify(newForm));
       return newForm;
     } catch (err: any) {
       error.value = "Failed to create form";
@@ -142,10 +133,10 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
   }
 
   async function saveForm() {
-    if (!formDefinition.value || !orgId.value) return;
+    if (!form.value || !orgId.value) return;
 
-    const validation = formsService.validateFormDefinition(
-      formDefinition.value,
+    const validation = formsService.validateForm(
+      formsService.formToDto(form.value),
     );
     if (!validation.isValid) {
       validationErrors.value = validation.errors;
@@ -156,22 +147,15 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     error.value = "";
     validationErrors.value = [];
     try {
-      const updateRequest: UpdateFormRequest = {
-        formId: formDefinition.value.formId,
-        title: formDefinition.value.title,
-        description: formDefinition.value.description,
-        steps: formDefinition.value.steps,
-      };
+      const updateData = formsService.formToDto(form.value);
 
       const updatedForm = await formsService.update(
         orgId.value,
-        formDefinition.value.formId,
-        updateRequest,
+        form.value.id,
+        updateData,
       );
       form.value = updatedForm;
-      originalFormDefinition.value = JSON.parse(
-        JSON.stringify(formDefinition.value),
-      );
+      originalForm.value = JSON.parse(JSON.stringify(updatedForm));
     } catch (err: any) {
       error.value = "Failed to save form";
       console.error(err);
@@ -181,78 +165,113 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     }
   }
 
-  async function duplicateForm(newFormId: string, newTitle?: string) {
-    if (!formDefinition.value || !orgId.value) return null;
+  async function publishForm() {
+    if (!form.value || !orgId.value) return;
 
-    loading.value = true;
-    error.value = "";
     try {
-      const duplicateRequest: DuplicateFormRequest = {
-        newFormId,
-        newTitle,
-      };
-
-      const duplicatedForm = await formsService.duplicate(
+      const publishedForm = await formsService.publish(
         orgId.value,
-        formDefinition.value.formId,
-        duplicateRequest,
+        form.value.id,
       );
-      return duplicatedForm;
+      form.value = publishedForm;
+      originalForm.value = JSON.parse(JSON.stringify(publishedForm));
     } catch (err: any) {
-      error.value = "Failed to duplicate form";
-      console.error(err);
+      error.value = "Failed to publish form";
       throw err;
-    } finally {
-      loading.value = false;
     }
   }
 
-  function updateFormDefinition(updates: Partial<FormDefinition>) {
-    if (formDefinition.value) {
-      formDefinition.value = { ...formDefinition.value, ...updates };
+  async function unpublishForm() {
+    if (!form.value || !orgId.value) return;
+
+    try {
+      const unpublishedForm = await formsService.unpublish(
+        orgId.value,
+        form.value.id,
+      );
+      form.value = unpublishedForm;
+      originalForm.value = JSON.parse(JSON.stringify(unpublishedForm));
+    } catch (err: any) {
+      error.value = "Failed to unpublish form";
+      throw err;
     }
   }
 
-  function updateFormTitle(title: string) {
-    updateFormDefinition({ title });
+  // Form manipulation
+  function updateForm(updates: Partial<Form>) {
+    if (form.value) {
+      form.value = { ...form.value, ...updates };
+    }
+  }
+
+  function updateFormName(name: string) {
+    updateForm({ name });
   }
 
   function updateFormDescription(description: string) {
-    updateFormDefinition({ description });
+    updateForm({ description });
   }
 
-  function addStep(
-    type: StepType = StepType.DYNAMIC,
-    templateName?: FormTemplate,
-  ) {
-    if (!formDefinition.value) return;
+  function updateFormSettings(settings: FormSettings) {
+    updateForm({ settings });
+  }
 
-    const stepId = `step_${Date.now()}`;
-    const title = templateName
-      ? formsService.getTemplateLabel(templateName)
-      : `Step ${formDefinition.value.steps.length + 1}`;
+  function updateFormTags(tags: string[]) {
+    updateForm({ tags });
+  }
 
-    let newStep: Step;
+  function toggleFormActive() {
+    if (form.value) {
+      updateForm({ isActive: !form.value.isActive });
+    }
+  }
 
-    if (type === StepType.TEMPLATE && templateName) {
-      newStep = formsService.createTemplateStep(stepId, title, templateName);
+  // Step manipulation
+  function addStep(template?: StepTemplateType) {
+    if (!form.value) return;
+
+    const stepId = crypto.randomUUID();
+    const stepOrder = form.value.steps.length;
+    let newStep: FormStep;
+
+    if (template) {
+      const templateInfo = templates.value.find((t) => t.id === template);
+      newStep = {
+        id: stepId,
+        formId: form.value.id,
+        stepOrder,
+        title: templateInfo?.name || formsService.getTemplateLabel(template),
+        template,
+        config: templateInfo?.defaultConfig || {},
+        fields: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
     } else {
-      newStep = formsService.createEmptyStep(stepId, title);
+      newStep = {
+        id: stepId,
+        formId: form.value.id,
+        stepOrder,
+        title: `Step ${form.value.steps.length + 1}`,
+        fields: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
     }
 
-    formDefinition.value.steps.push(newStep);
-    selectedStepIndex.value = formDefinition.value.steps.length - 1;
+    form.value.steps.push(newStep);
+    selectedStepIndex.value = form.value.steps.length - 1;
   }
 
   function removeStep(index: number) {
-    if (
-      !formDefinition.value ||
-      index < 0 ||
-      index >= formDefinition.value.steps.length
-    )
-      return;
+    if (!form.value || index < 0 || index >= form.value.steps.length) return;
 
-    formDefinition.value.steps.splice(index, 1);
+    form.value.steps.splice(index, 1);
+
+    // Update step orders
+    form.value.steps.forEach((step, i) => {
+      step.stepOrder = i;
+    });
 
     if (selectedStepIndex.value === index) {
       selectedStepIndex.value = null;
@@ -265,45 +284,13 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     }
   }
 
-  function moveStep(fromIndex: number, toIndex: number) {
-    if (
-      !formDefinition.value ||
-      toIndex < 0 ||
-      toIndex >= formDefinition.value.steps.length
-    )
-      return;
+  function updateStep(index: number, updates: Partial<FormStep>) {
+    if (!form.value || index < 0 || index >= form.value.steps.length) return;
 
-    const [step] = formDefinition.value.steps.splice(fromIndex, 1);
-    formDefinition.value.steps.splice(toIndex, 0, step);
-
-    if (selectedStepIndex.value === fromIndex) {
-      selectedStepIndex.value = toIndex;
-    } else if (selectedStepIndex.value !== null) {
-      if (
-        selectedStepIndex.value > fromIndex &&
-        selectedStepIndex.value <= toIndex
-      ) {
-        selectedStepIndex.value--;
-      } else if (
-        selectedStepIndex.value < fromIndex &&
-        selectedStepIndex.value >= toIndex
-      ) {
-        selectedStepIndex.value++;
-      }
-    }
-  }
-
-  function updateStep(index: number, updates: Partial<Step>) {
-    if (
-      !formDefinition.value ||
-      index < 0 ||
-      index >= formDefinition.value.steps.length
-    )
-      return;
-
-    formDefinition.value.steps[index] = {
-      ...formDefinition.value.steps[index],
+    form.value.steps[index] = {
+      ...form.value.steps[index],
       ...updates,
+      updatedAt: new Date().toISOString(),
     };
   }
 
@@ -315,55 +302,76 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     updateStep(index, { description });
   }
 
-  function updateStepType(
+  function updateStepTemplate(
     index: number,
-    type: StepType,
-    templateName?: FormTemplate,
+    template?: StepTemplateType,
+    config?: Record<string, any>,
   ) {
-    const updates: Partial<Step> = { type };
-    if (type === StepType.TEMPLATE && templateName) {
-      updates.templateName = templateName;
-      updates.templateConfig = {};
-    } else if (type === StepType.DYNAMIC) {
-      updates.templateName = undefined;
-      updates.templateConfig = undefined;
+    if (template) {
+      const templateInfo = templates.value.find((t) => t.id === template);
+      updateStep(index, {
+        template,
+        config: config || templateInfo?.defaultConfig || {},
+        fields: [], // Clear fields when switching to template
+      });
+    } else {
+      updateStep(index, {
+        template: undefined,
+        config: undefined,
+        fields: [], // Initialize empty fields for custom step
+      });
     }
-    updateStep(index, updates);
   }
 
-  function updateStepTemplateConfig(index: number, config: TemplateConfig) {
-    updateStep(index, { templateConfig: config });
+  function updateStepConfig(index: number, config: Record<string, any>) {
+    updateStep(index, { config });
   }
 
+  // Field manipulation
   function addField(stepIndex: number, fieldType: FieldType = FieldType.TEXT) {
-    if (
-      !formDefinition.value ||
-      stepIndex < 0 ||
-      stepIndex >= formDefinition.value.steps.length
-    )
+    if (!form.value || stepIndex < 0 || stepIndex >= form.value.steps.length)
       return;
 
-    const fieldId = `field_${Date.now()}`;
-    const label = `New ${formsService.getFieldTypeLabel(fieldType)} Field`;
-    const newField = formsService.createEmptyField(fieldId, label, fieldType);
+    const step = form.value.steps[stepIndex];
+    if (step.template) return; // Can't add fields to template steps
 
-    formDefinition.value.steps[stepIndex].fields.push(newField);
+    if (!step.fields) step.fields = [];
+
+    const fieldId = crypto.randomUUID();
+    const fieldName = `field_${Date.now()}`;
+    const label = `New ${formsService.getFieldTypeLabel(fieldType)} Field`;
+
+    const newField: FormField = {
+      id: fieldId,
+      stepId: step.id,
+      fieldOrder: step.fields.length,
+      name: fieldName,
+      label,
+      type: fieldType,
+      required: false,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    step.fields.push(newField);
     selectedStepIndex.value = stepIndex;
-    selectedFieldIndex.value =
-      formDefinition.value.steps[stepIndex].fields.length - 1;
+    selectedFieldIndex.value = step.fields.length - 1;
   }
 
   function removeField(stepIndex: number, fieldIndex: number) {
-    if (
-      !formDefinition.value ||
-      stepIndex < 0 ||
-      stepIndex >= formDefinition.value.steps.length ||
-      fieldIndex < 0 ||
-      fieldIndex >= formDefinition.value.steps[stepIndex].fields.length
-    )
+    if (!form.value || stepIndex < 0 || stepIndex >= form.value.steps.length)
       return;
 
-    formDefinition.value.steps[stepIndex].fields.splice(fieldIndex, 1);
+    const step = form.value.steps[stepIndex];
+    if (!step.fields || fieldIndex < 0 || fieldIndex >= step.fields.length)
+      return;
+
+    step.fields.splice(fieldIndex, 1);
+
+    // Update field orders
+    step.fields.forEach((field, i) => {
+      field.fieldOrder = i;
+    });
 
     if (
       selectedStepIndex.value === stepIndex &&
@@ -379,84 +387,26 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     }
   }
 
-  function moveField(stepIndex: number, fromIndex: number, toIndex: number) {
-    if (
-      !formDefinition.value ||
-      stepIndex < 0 ||
-      stepIndex >= formDefinition.value.steps.length ||
-      toIndex < 0 ||
-      toIndex >= formDefinition.value.steps[stepIndex].fields.length
-    )
-      return;
-
-    const [field] = formDefinition.value.steps[stepIndex].fields.splice(
-      fromIndex,
-      1,
-    );
-    formDefinition.value.steps[stepIndex].fields.splice(toIndex, 0, field);
-
-    if (
-      selectedStepIndex.value === stepIndex &&
-      selectedFieldIndex.value === fromIndex
-    ) {
-      selectedFieldIndex.value = toIndex;
-    } else if (
-      selectedStepIndex.value === stepIndex &&
-      selectedFieldIndex.value !== null
-    ) {
-      if (
-        selectedFieldIndex.value > fromIndex &&
-        selectedFieldIndex.value <= toIndex
-      ) {
-        selectedFieldIndex.value--;
-      } else if (
-        selectedFieldIndex.value < fromIndex &&
-        selectedFieldIndex.value >= toIndex
-      ) {
-        selectedFieldIndex.value++;
-      }
-    }
-  }
-
   function updateField(
     stepIndex: number,
     fieldIndex: number,
-    updates: Partial<Field>,
+    updates: Partial<FormField>,
   ) {
-    if (
-      !formDefinition.value ||
-      stepIndex < 0 ||
-      stepIndex >= formDefinition.value.steps.length ||
-      fieldIndex < 0 ||
-      fieldIndex >= formDefinition.value.steps[stepIndex].fields.length
-    )
+    if (!form.value || stepIndex < 0 || stepIndex >= form.value.steps.length)
       return;
 
-    formDefinition.value.steps[stepIndex].fields[fieldIndex] = {
-      ...formDefinition.value.steps[stepIndex].fields[fieldIndex],
+    const step = form.value.steps[stepIndex];
+    if (!step.fields || fieldIndex < 0 || fieldIndex >= step.fields.length)
+      return;
+
+    step.fields[fieldIndex] = {
+      ...step.fields[fieldIndex],
       ...updates,
+      updatedAt: new Date().toISOString(),
     };
   }
 
-  function updateFieldType(
-    stepIndex: number,
-    fieldIndex: number,
-    type: FieldType,
-  ) {
-    updateField(stepIndex, fieldIndex, {
-      type,
-      valueSource: type === FieldType.DROPDOWN ? undefined : undefined,
-    });
-  }
-
-  function updateFieldValueSource(
-    stepIndex: number,
-    fieldIndex: number,
-    valueSource: ValueSource,
-  ) {
-    updateField(stepIndex, fieldIndex, { valueSource });
-  }
-
+  // Selection
   function selectStep(index: number) {
     selectedStepIndex.value = index;
     selectedFieldIndex.value = null;
@@ -472,29 +422,21 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     selectedFieldIndex.value = null;
   }
 
+  // Utilities
   function resetForm() {
     form.value = null;
-    formDefinition.value = null;
-    originalFormDefinition.value = null;
+    originalForm.value = null;
     selectedStepIndex.value = null;
     selectedFieldIndex.value = null;
     validationErrors.value = [];
     error.value = "";
   }
 
-  function createNewForm(formId: string, title: string): FormDefinition {
-    return formsService.createEmptyForm(formId, title);
-  }
-
-  function validateCurrentForm() {
-    if (!formDefinition.value)
-      return { isValid: false, errors: ["No form definition"] };
-    return formsService.validateFormDefinition(formDefinition.value);
-  }
-
   return {
-    form: readonly(form),
-    formDefinition: formDefinition,
+    // State
+    form,
+    originalForm: readonly(originalForm),
+    templates: readonly(templates),
     loading: readonly(loading),
     saving: readonly(saving),
     error: readonly(error),
@@ -502,170 +444,51 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     selectedFieldIndex: readonly(selectedFieldIndex),
     validationErrors: readonly(validationErrors),
 
+    // Computed
     hasChanges,
     orgId,
     formId,
-    calendarId,
     currentStep,
     currentField,
     totalFields,
     templateSteps,
+    customSteps,
+    draggableSteps,
 
+    // Actions
+    loadTemplates,
     loadForm,
     createForm,
     saveForm,
-    duplicateForm,
+    publishForm,
+    unpublishForm,
     resetForm,
-    createNewForm,
-    validateCurrentForm,
 
-    updateFormDefinition,
-    updateFormTitle,
+    // Form manipulation
+    updateForm,
+    updateFormName,
     updateFormDescription,
+    updateFormSettings,
+    updateFormTags,
+    toggleFormActive,
 
+    // Step manipulation
     addStep,
     removeStep,
-    moveStep,
     updateStep,
     updateStepTitle,
     updateStepDescription,
-    updateStepType,
-    updateStepTemplateConfig,
+    updateStepTemplate,
+    updateStepConfig,
 
+    // Field manipulation
     addField,
     removeField,
-    moveField,
     updateField,
-    updateFieldType,
-    updateFieldValueSource,
 
+    // Selection
     selectStep,
     selectField,
     clearSelection,
-  };
-});
-
-export const useFormManagerStore = defineStore("form-manager", () => {
-  const route = useRoute();
-
-  const forms = ref<Form[]>([]);
-  const loading = ref(false);
-  const error = ref("");
-  const searchQuery = ref("");
-  const sortBy = ref<"title" | "createdAt" | "updatedAt">("updatedAt");
-  const sortOrder = ref<"asc" | "desc">("desc");
-
-  const orgId = computed(() => route.params.orgId as string);
-
-  const filteredForms = computed(() => {
-    let filtered = forms.value;
-
-    if (searchQuery.value.trim()) {
-      const query = searchQuery.value.toLowerCase();
-      filtered = filtered.filter(
-        (form) =>
-          form.definition.title.toLowerCase().includes(query) ||
-          form.definition.description?.toLowerCase().includes(query) ||
-          form.formId.toLowerCase().includes(query),
-      );
-    }
-
-    filtered.sort((a, b) => {
-      let aValue: any;
-      let bValue: any;
-
-      switch (sortBy.value) {
-        case "title":
-          aValue = a.definition.title.toLowerCase();
-          bValue = b.definition.title.toLowerCase();
-          break;
-        case "createdAt":
-          aValue = new Date(a.createdAt).getTime();
-          bValue = new Date(b.createdAt).getTime();
-          break;
-        case "updatedAt":
-          aValue = new Date(a.updatedAt).getTime();
-          bValue = new Date(b.updatedAt).getTime();
-          break;
-        default:
-          return 0;
-      }
-
-      if (aValue < bValue) return sortOrder.value === "asc" ? -1 : 1;
-      if (aValue > bValue) return sortOrder.value === "asc" ? 1 : -1;
-      return 0;
-    });
-
-    return filtered;
-  });
-
-  async function loadForms() {
-    if (!orgId.value) return;
-
-    loading.value = true;
-    error.value = "";
-    try {
-      forms.value = await formsService.getAll(orgId.value);
-    } catch (err: any) {
-      error.value = "Failed to load forms";
-      console.error(err);
-    } finally {
-      loading.value = false;
-    }
-  }
-
-  async function deleteForm(formId: string) {
-    if (!orgId.value) return;
-
-    try {
-      await formsService.delete(orgId.value, formId);
-      forms.value = forms.value.filter((form) => form.formId !== formId);
-    } catch (err: any) {
-      error.value = "Failed to delete form";
-      console.error(err);
-      throw err;
-    }
-  }
-
-  function updateSearchQuery(query: string) {
-    searchQuery.value = query;
-  }
-
-  function updateSorting(
-    by: typeof sortBy.value,
-    order: typeof sortOrder.value,
-  ) {
-    sortBy.value = by;
-    sortOrder.value = order;
-  }
-
-  function addForm(form: Form) {
-    forms.value.unshift(form);
-  }
-
-  function updateForm(updatedForm: Form) {
-    const index = forms.value.findIndex((form) => form.id === updatedForm.id);
-    if (index !== -1) {
-      forms.value[index] = updatedForm;
-    }
-  }
-
-  return {
-    forms: readonly(forms),
-    loading: readonly(loading),
-    error: readonly(error),
-    searchQuery: readonly(searchQuery),
-    sortBy: readonly(sortBy),
-    sortOrder: readonly(sortOrder),
-
-    orgId,
-    filteredForms,
-
-    loadForms,
-    deleteForm,
-    updateSearchQuery,
-    updateSorting,
-    addForm,
-    updateForm,
   };
 });

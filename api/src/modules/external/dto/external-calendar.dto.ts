@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { FormDefinitionDto } from '@/modules/forms/dto/form-definition.dto';
+import { Form } from '@/modules/forms/entities/form.entity';
 
 export class ExternalCalendarDto {
   @ApiProperty({
@@ -27,11 +27,11 @@ export class ExternalCalendarDto {
   description: string;
 
   @ApiProperty({
-    description: 'Calendar form definition configuration',
-    type: FormDefinitionDto,
+    description: 'Calendar form configuration',
+    type: Form,
     required: false,
   })
-  formDefinition?: FormDefinitionDto;
+  form?: Form;
 
   @ApiProperty({
     description: 'Calendar icon information',

@@ -33,7 +33,7 @@ export class FormSubmission {
   @Column({
     type: 'enum',
     enum: SubmissionStatus,
-    default: SubmissionStatus.DRAFT,
+    default: SubmissionStatus.SUBMITTED,
   })
   status: SubmissionStatus;
 

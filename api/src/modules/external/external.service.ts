@@ -71,6 +71,7 @@ export class ExternalService {
         'icon',
         'icon.calendar',
         'icon.calendar.organization',
+        'form',
       ],
     });
     if (!calendar) {

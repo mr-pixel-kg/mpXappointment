@@ -149,6 +149,7 @@ export class CalendarsService {
         'contributors',
         'contributors.membership.user',
         'contributors.membership.user.profilePicture',
+        'form',
         'icon',
         'icon.calendar',
         'icon.calendar.organization',
@@ -193,6 +194,7 @@ export class CalendarsService {
       },
       relations: {
         organization: true,
+        form: true,
         icon: {
           calendar: {
             organization: true,
@@ -212,18 +214,6 @@ export class CalendarsService {
       throw new NotFoundException('Calendar not found');
     }
 
-    if (calendar.formId) {
-      try {
-        const form = await this.formsService.findByFormId(calendar.formId);
-        (calendar as any).form = form;
-      } catch {
-        this.logger.warn(
-          `Form ${calendar.formId} not found for calendar ${id}`,
-        );
-        calendar.formId = undefined;
-      }
-    }
-
     return calendar;
   }
   async findOne(id: string, organization: Organization): Promise<Calendar> {
@@ -237,6 +227,7 @@ export class CalendarsService {
         'organization',
         'contributors.membership',
         'contributors.membership.user',
+        'form',
         'icon',
         'icon.calendar',
         'icon.calendar.organization',
@@ -244,18 +235,6 @@ export class CalendarsService {
     });
     if (!calendar) {
       throw new NotFoundException('Calendar not found');
-    }
-
-    if (calendar.formId) {
-      try {
-        const form = await this.formsService.findByFormId(calendar.formId);
-        (calendar as any).form = form;
-      } catch {
-        this.logger.warn(
-          `Form ${calendar.formId} not found for calendar ${id}`,
-        );
-        calendar.formId = undefined;
-      }
     }
 
     return calendar;
@@ -612,15 +591,16 @@ export class CalendarsService {
     const calendar = await this.findOne(calendarId, organization);
 
     if (formId) {
-      const form = await this.formsService.findByFormId(formId);
-      if (form.organizationId !== organization.id) {
+      const form = await this.formsService.findById(formId);
+      if (form.organization.id !== organization.id) {
         throw new ForbiddenException(
           'Form does not belong to this organization',
         );
       }
+      calendar.form = form;
+    } else {
+      calendar.form = null;
     }
-
-    calendar.formId = formId || null;
 
     const updated = await this.calendarRepository.save(calendar);
 
@@ -628,13 +608,13 @@ export class CalendarsService {
     notification.type = NotificationType.ORGANIZATION;
     notification.title = formId ? 'Form assigned' : 'Form removed';
     notification.message = formId
-      ? `Form "${formId}" has been assigned to calendar "${calendar.name}".`
+      ? `Form has been assigned to calendar "${calendar.name}".`
       : `Form has been removed from calendar "${calendar.name}".`;
     notification.priority = NotificationPriority.LOW;
     notification.payload = {
       calendarId,
       formId,
-      updatedFields: ['formId'],
+      updatedFields: ['form'],
     };
 
     const privileged = await this.getPrivilegedContributorsCalendar(calendarId);

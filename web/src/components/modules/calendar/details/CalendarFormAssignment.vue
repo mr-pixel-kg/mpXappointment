@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { storeToRefs } from "pinia";
 import { toast } from "vue-sonner";
-import { Plus, Edit, Trash2, FileText, Settings } from "lucide-vue-next";
+import { Edit, FileText, Plus, Settings, Trash2 } from "lucide-vue-next";
 
-import { useFormManagerStore } from "@/stores/form-builder.store";
-import calendarService from "@/services/calendar.service";
+import formsService, { Form } from "@/services/forms.service";
 import type { Calendar } from "@/services/calendar.service";
+import calendarService from "@/services/calendar.service";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -29,10 +28,27 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const route = useRoute();
 const router = useRouter();
-const formManagerStore = useFormManagerStore();
 
-const { forms, loading, error } = storeToRefs(formManagerStore);
-const { loadForms } = formManagerStore;
+// Local state for forms
+const forms = ref<Form[]>([]);
+const loading = ref(false);
+const error = ref("");
+
+// Load forms using service directly
+async function loadForms() {
+  if (!orgId.value) return;
+
+  loading.value = true;
+  error.value = "";
+  try {
+    forms.value = await formsService.getAll(orgId.value);
+  } catch (err: any) {
+    error.value = "Failed to load forms";
+    console.error(err);
+  } finally {
+    loading.value = false;
+  }
+}
 
 const calendar = ref<Calendar | null>(null);
 const calendarLoading = ref(true);
@@ -44,17 +60,12 @@ const orgId = computed(() => route.params.orgId as string);
 const calendarId = computed(() => route.params.calendarId as string);
 
 const assignedForm = computed(() => {
-  if (!calendar.value?.form) return null;
-  return (
-    forms.value.find((form) => form.formId === calendar.value?.form?.formId) ||
-    null
-  );
+  return calendar.value?.form || null;
 });
 
 const availableForms = computed(() => {
   return forms.value.filter(
-    (form) =>
-      !calendar.value?.form || form.formId !== calendar.value.form.formId,
+    (form) => !calendar.value?.form || form.id !== calendar.value.form.id,
   );
 });
 
@@ -77,12 +88,11 @@ async function loadCalendar() {
 async function assignForm(formId: string) {
   assigningForm.value = true;
   try {
-    const updatedCalendar = await calendarService.assignForm(
+    calendar.value = await calendarService.assignForm(
       orgId.value,
       calendarId.value,
       formId,
     );
-    calendar.value = updatedCalendar;
     toast.success("Form assigned successfully");
   } catch {
     toast.error("Failed to assign form");
@@ -178,19 +188,16 @@ onMounted(() => {
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <CardTitle class="flex items-center gap-2">
-                  {{ assignedForm.definition.title }}
+                  {{ assignedForm.name }}
                   <Badge variant="secondary">Active</Badge>
                 </CardTitle>
                 <CardDescription class="mt-1">
                   <span class="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
-                    {{ assignedForm.formId }}
+                    {{ assignedForm.id }}
                   </span>
                 </CardDescription>
-                <CardDescription
-                  v-if="assignedForm.definition.description"
-                  class="mt-2"
-                >
-                  {{ assignedForm.definition.description }}
+                <CardDescription v-if="assignedForm.description" class="mt-2">
+                  {{ assignedForm.description }}
                 </CardDescription>
               </div>
             </div>
@@ -200,21 +207,21 @@ onMounted(() => {
             <div class="flex items-center gap-4 text-sm text-gray-600 mb-4">
               <div class="flex items-center gap-1">
                 <FileText class="w-4 h-4" />
-                {{ assignedForm.definition.steps.length }} step{{
-                  assignedForm.definition.steps.length !== 1 ? "s" : ""
+                {{ assignedForm.steps.length }} step{{
+                  assignedForm.steps.length !== 1 ? "s" : ""
                 }}
               </div>
               <div class="flex items-center gap-1">
                 <Settings class="w-4 h-4" />
                 {{
-                  assignedForm.definition.steps.reduce(
-                    (sum, step) => sum + step.fields.length,
+                  assignedForm.steps.reduce(
+                    (sum, step) => sum + (step.fields?.length || 0),
                     0,
                   )
                 }}
                 field{{
-                  assignedForm.definition.steps.reduce(
-                    (sum, step) => sum + step.fields.length,
+                  assignedForm.steps.reduce(
+                    (sum, step) => sum + (step.fields?.length || 0),
                     0,
                   ) !== 1
                     ? "s"
@@ -224,7 +231,7 @@ onMounted(() => {
             </div>
 
             <div class="flex items-center gap-2">
-              <Button size="sm" @click="editForm(assignedForm.formId)">
+              <Button size="sm" @click="editForm(assignedForm.id)">
                 <Edit class="w-4 h-4 mr-2" />
                 Edit Form
               </Button>
@@ -257,32 +264,32 @@ onMounted(() => {
               v-for="form in availableForms"
               :key="form.id"
               class="hover:shadow-md transition-shadow cursor-pointer"
-              @click="assignForm(form.formId)"
+              @click="assignForm(form.id)"
             >
               <CardContent class="p-4">
                 <div class="flex items-center justify-between">
                   <div class="flex-1">
                     <h4 class="font-medium text-gray-900">
-                      {{ form.definition.title }}
+                      {{ form.name }}
                     </h4>
                     <p class="text-sm text-gray-500 font-mono mt-1">
-                      {{ form.formId }}
+                      {{ form.id }}
                     </p>
                     <p
-                      v-if="form.definition.description"
+                      v-if="form.description"
                       class="text-sm text-gray-600 mt-2"
                     >
-                      {{ form.definition.description }}
+                      {{ form.description }}
                     </p>
 
                     <div
                       class="flex items-center gap-4 text-xs text-gray-500 mt-2"
                     >
-                      <span>{{ form.definition.steps.length }} steps</span>
+                      <span>{{ form.steps.length }} steps</span>
                       <span
                         >{{
-                          form.definition.steps.reduce(
-                            (sum, step) => sum + step.fields.length,
+                          form.steps.reduce(
+                            (sum, step) => sum + (step.fields?.length || 0),
                             0,
                           )
                         }}
@@ -295,7 +302,7 @@ onMounted(() => {
                     <Button
                       size="sm"
                       :disabled="assigningForm"
-                      @click.stop="assignForm(form.formId)"
+                      @click.stop="assignForm(form.id)"
                     >
                       <Plus v-if="!assigningForm" class="w-4 h-4 mr-2" />
                       <div
@@ -337,10 +344,9 @@ onMounted(() => {
         <DialogHeader>
           <DialogTitle>Unassign Form</DialogTitle>
           <DialogDescription>
-            Are you sure you want to unassign "{{
-              assignedForm?.definition.title
-            }}" from this calendar? Users will no longer need to fill out this
-            form when booking.
+            Are you sure you want to unassign "{{ assignedForm?.name }}" from
+            this calendar? Users will no longer need to fill out this form when
+            booking.
           </DialogDescription>
         </DialogHeader>
 

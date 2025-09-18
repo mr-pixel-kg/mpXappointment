@@ -1,4 +1,4 @@
-# Mitwirkende
+![contributors.png](docs/assets/contributors.png)
 
 Hier findest du eine Übersicht aller Personen, die an diesem Projekt gearbeitet haben, mit ihren jeweiligen Verantwortungsbereichen und Kontaktdaten. Diese Liste soll dir helfen, bei Fragen oder Problemen schnell die richtige Ansprechperson zu finden.
 ...oder auch, um im Notfall jemanden zum Beschuldigen zu haben.

@@ -13,12 +13,15 @@ import {
 import { SubmissionStatus } from '../enums/submission-status.enum';
 import { FormsService } from './forms.service';
 import { FormValidationService } from './form-validation.service';
+import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 
 @Injectable()
 export class FormSubmissionService {
   constructor(
     @InjectRepository(FormSubmission)
     private readonly submissionRepository: Repository<FormSubmission>,
+    @InjectRepository(Calendar)
+    private readonly calendarRepository: Repository<Calendar>,
     private readonly formsService: FormsService,
     private readonly validationService: FormValidationService,
   ) {}
@@ -92,10 +95,10 @@ export class FormSubmissionService {
 
   async getSubmissionStats(formId: string): Promise<{
     total: number;
-    draft: number;
     submitted: number;
-    processing: number;
     completed: number;
+    failed: number;
+    calendarAssignments: number;
   }> {
     const submissions = await this.submissionRepository.find({
       where: { form: { id: formId } },
@@ -104,28 +107,27 @@ export class FormSubmissionService {
 
     const stats = {
       total: submissions.length,
-      draft: 0,
       submitted: 0,
-      processing: 0,
       completed: 0,
+      failed: 0,
+      calendarAssignments: 0,
     };
 
     submissions.forEach((submission) => {
+      stats.submitted++;
+
       switch (submission.status) {
-        case SubmissionStatus.DRAFT:
-          stats.draft++;
-          break;
-        case SubmissionStatus.SUBMITTED:
-          stats.submitted++;
-          break;
-        case SubmissionStatus.PROCESSING:
-          stats.processing++;
-          break;
         case SubmissionStatus.COMPLETED:
           stats.completed++;
           break;
+        case SubmissionStatus.FAILED:
+          stats.failed++;
+          break;
       }
     });
+
+    const calendarCount = await this.getCalendarAssignmentCount(formId);
+    stats.calendarAssignments = calendarCount;
 
     return stats;
   }
@@ -241,5 +243,12 @@ export class FormSubmissionService {
     }
 
     return descriptionParts.join('\n');
+  }
+
+  private async getCalendarAssignmentCount(formId: string): Promise<number> {
+    const count = await this.calendarRepository.count({
+      where: { form: { id: formId } },
+    });
+    return count;
   }
 }

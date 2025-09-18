@@ -19,47 +19,29 @@
         <div class="bg-muted p-4 rounded-lg space-y-2 text-sm">
           <h4 class="font-medium">Saved Information:</h4>
 
-          <div
-            v-if="bookingStore.formData.timeSlot"
-            class="flex items-center gap-2"
-          >
+          <div v-if="bookingStore.timeSlot" class="flex items-center gap-2">
             <Calendar class="w-4 h-4 text-muted-foreground" />
             <span>
-              {{ formatDateTime(bookingStore.formData.timeSlot.start) }}
+              {{ formatDateTime(bookingStore.timeSlot.start) }}
             </span>
           </div>
 
           <div
-            v-if="bookingStore.currentStep > 1"
+            v-if="bookingStore.currentStepIndex > 0"
             class="flex items-center gap-2"
           >
             <FileText class="w-4 h-4 text-muted-foreground" />
             <span>
-              Progress saved up to step {{ bookingStore.currentStep }}
+              Progress saved up to step {{ bookingStore.currentStepIndex + 1 }}
             </span>
           </div>
 
           <div
-            v-if="bookingStore.formData.attendees.length > 0"
-            class="flex items-center gap-2"
-          >
-            <Users class="w-4 h-4 text-muted-foreground" />
-            <span>
-              {{ bookingStore.formData.attendees.length }} attendee{{
-                bookingStore.formData.attendees.length > 1 ? "s" : ""
-              }}
-            </span>
-          </div>
-
-          <div
-            v-if="
-              Object.keys(bookingStore.formData.formSubmissionData || {})
-                .length > 0
-            "
+            v-if="Object.keys(bookingStore.formData).length > 0"
             class="flex items-center gap-2"
           >
             <FileText class="w-4 h-4 text-muted-foreground" />
-            <span>Additional form data saved</span>
+            <span>Form data saved</span>
           </div>
         </div>
 
@@ -90,7 +72,6 @@
 <script setup lang="ts">
 import {
   Calendar,
-  Users,
   FileText,
   RotateCcw,
   RefreshCw,

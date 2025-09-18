@@ -24,7 +24,7 @@ import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import { FormsService } from '@/modules/forms/services/forms.service';
-import { FormDefinitionDto } from '@/modules/forms/dto/form-definition.dto';
+import { Form } from '@/modules/forms/entities/form.entity';
 import {
   BookingService,
   BookingRequestDto,
@@ -64,22 +64,30 @@ export class ExternalController {
     slug: string;
     description: string;
     icon: CalendarIcon | undefined;
-    formDefinition?: FormDefinitionDto | undefined;
+    form?: Form | undefined;
   }> {
     const calendar =
       await this.externalService.findCalendarBySlug(calendarSlug);
 
-    let formDefinition: FormDefinitionDto | undefined;
+    let form: Form | undefined;
 
-    if (calendar.formId) {
+    this.logger.debug(
+      `Calendar ${calendar.slug} has form: ${calendar.form?.id || 'none'}`,
+    );
+
+    if (calendar.form?.id) {
       try {
-        const form = await this.formsService.findByFormId(calendar.formId);
-        formDefinition = form.definition;
-      } catch {
+        form = await this.formsService.findById(calendar.form?.id);
+        this.logger.debug(
+          `Found form ${form.id} for calendar ${calendar.slug}`,
+        );
+      } catch (error) {
         this.logger.warn(
-          `Form ${calendar.formId} not found for calendar ${calendar.slug}`,
+          `Form ${calendar.form?.id} not found for calendar ${calendar.slug}: ${error.message}`,
         );
       }
+    } else {
+      this.logger.debug(`Calendar ${calendar.slug} has no form assigned`);
     }
 
     return {
@@ -88,7 +96,7 @@ export class ExternalController {
       slug: calendar.slug,
       description: calendar.description,
       icon: calendar.icon,
-      formDefinition,
+      form,
     };
   }
 
