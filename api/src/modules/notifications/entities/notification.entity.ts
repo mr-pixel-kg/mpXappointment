@@ -36,13 +36,14 @@ export class Notification {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ name: 'title' })
   title: string;
 
-  @Column('text')
+  @Column({type: 'text', name: 'message' })
   message: string;
 
   @Column({
+    name: 'type',
     type: 'enum',
     enum: NotificationType,
     default: NotificationType.GENERAL,
@@ -50,41 +51,42 @@ export class Notification {
   type: NotificationType;
 
   @Column({
+    name: 'priority',
     type: 'enum',
     enum: NotificationPriority,
     default: NotificationPriority.NORMAL,
   })
   priority: NotificationPriority;
 
-  @Column('jsonb', { nullable: true })
+  @Column('jsonb', { name: 'payload', nullable: true })
   payload?: Record<string, any>;
 
-  @Column({ nullable: true })
+  @Column({ name: 'read_at', nullable: true })
   readAt?: Date;
 
-  @Column('text', { nullable: true })
+  @Column('text', { name: 'action_url', nullable: true })
   actionUrl?: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'expires_at', nullable: true })
   expiresAt?: Date;
 
   @ManyToOne(() => Membership, { onDelete: 'CASCADE', nullable: true })
-  @JoinColumn()
+  @JoinColumn({ name: 'membership_id' })
   @Index()
   membership?: Membership;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
-  @JoinColumn()
+  @JoinColumn({name: 'user_id' })
   @Index()
   user?: User;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @DeleteDateColumn({ nullable: true })
+  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt?: Date;
 
   @BeforeInsert()

@@ -39,7 +39,7 @@ export class AppointmentPluginSync {
   @Column({ name: 'sync_status', default: 'synced' })
   syncStatus: 'synced' | 'failed' | 'pending';
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
   metadata?: Record<string, any>;
 
   @ManyToOne(() => Appointment, { onDelete: 'CASCADE' })

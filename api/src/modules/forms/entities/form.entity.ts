@@ -33,22 +33,22 @@ export class Form {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ name: 'name', type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'description', type: 'text', nullable: true })
   description?: string;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'settings', type: 'jsonb', nullable: true })
   settings?: FormSettings;
 
-  @Column('text', { array: true, nullable: true })
+  @Column('text', { name: 'tags', array: true, nullable: true })
   tags?: string[];
 
-  @Column({ type: 'boolean', default: true })
+  @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'is_published', type: 'boolean', default: false })
   isPublished: boolean;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
@@ -64,9 +64,9 @@ export class Form {
   @OneToMany(() => FormSubmission, (submission) => submission.form)
   submissions: FormSubmission[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({name: 'created_at'})
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({name: 'updated_at'})
   updatedAt: Date;
 }

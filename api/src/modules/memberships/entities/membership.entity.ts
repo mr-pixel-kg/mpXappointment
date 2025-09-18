@@ -16,14 +16,10 @@ import { MembershipStatus } from '@/modules/memberships/enums/membership-status.
 
 @Entity('memberships')
 @Unique(['organizationId', 'user'])
-@Index(['organizationId', 'status'])
+@Index(['organization_id', 'status'])
 export class Membership {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-
-  @Column('uuid')
-  @Index()
-  organizationId: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
@@ -32,10 +28,12 @@ export class Membership {
   @ManyToOne(() => Organization, (organization) => organization.memberships, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'organizationId' })
+  @JoinColumn({ name: 'organization_id' })
+  @Index()
   organization: Organization;
 
   @Column({
+    name: 'role',
     type: 'enum',
     enum: MembershipRole,
     default: MembershipRole.MEMBER,
@@ -43,6 +41,7 @@ export class Membership {
   role: MembershipRole;
 
   @Column({
+    name: 'status',
     type: 'enum',
     enum: MembershipStatus,
     default: MembershipStatus.PENDING,
@@ -50,16 +49,16 @@ export class Membership {
   status: MembershipStatus;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'invitedBy' })
+  @JoinColumn({ name: 'invited_by' })
   invitedBy: User | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({name: 'updated_at' })
   updatedAt: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ name: 'accepted_at', type: 'timestamp', nullable: true })
   acceptedAt: Date | null;
 
   get isActive(): boolean {

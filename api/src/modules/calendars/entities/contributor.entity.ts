@@ -25,14 +25,14 @@ export class Contributor {
   @ManyToOne(() => Calendar, (calendar) => calendar.contributors, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'calendarId' })
+  @JoinColumn({ name: 'calendar_id' })
   @Exclude()
   calendar: Calendar;
 
   @ManyToOne(() => Membership, { eager: true, onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'membershipId' })
+  @JoinColumn({ name: 'membership_id' })
   membership: Membership;
 
-  @Column({ type: 'enum', enum: ContributorRole, nullable: true })
+  @Column({ name: 'role', type: 'enum', enum: ContributorRole, nullable: true })
   role?: ContributorRole;
 }

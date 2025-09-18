@@ -29,30 +29,31 @@ export class FormField {
   @Column({ name: 'field_order', type: 'integer', nullable: false })
   fieldOrder: number;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ name: 'name', type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ name: 'label', type: 'varchar', length: 255 })
   label: string;
 
   @Column({
+    name: 'type',
     type: 'enum',
     enum: FieldType,
   })
   type: FieldType;
 
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'required', type: 'boolean', default: false })
   required: boolean;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'options', type: 'jsonb', nullable: true })
   options?: FieldOptions[] | string[];
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'default_value', type: 'jsonb', nullable: true })
   defaultValue?: any;
 
-  @CreateDateColumn()
+  @CreateDateColumn({name: 'created_at'})
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({name: 'updated_at'})
   updatedAt: Date;
 }
