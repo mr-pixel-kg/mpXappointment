@@ -7,7 +7,6 @@ import {
   UpdateDateColumn,
   JoinColumn,
   OneToOne,
-  Index,
 } from 'typeorm';
 import { Organization } from './organization.entity';
 import { User } from '@/modules/users/entities/user.entity';

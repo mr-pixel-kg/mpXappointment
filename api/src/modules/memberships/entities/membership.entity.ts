@@ -52,10 +52,10 @@ export class Membership {
   @JoinColumn({ name: 'invited_by' })
   invitedBy: User | null;
 
-  @CreateDateColumn({name: 'created_at' })
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @Column({ name: 'accepted_at', type: 'timestamp', nullable: true })

@@ -23,13 +23,13 @@ export class TimeSegment {
   @Exclude()
   calendar: Calendar;
 
-  @Column({type: 'text', name: 'rrule'})
+  @Column({ type: 'text', name: 'rrule' })
   rrule: string;
 
-  @Column({type: 'time', name: 'start_time'})
+  @Column({ type: 'time', name: 'start_time' })
   startTime: string;
 
-  @Column({type: 'time', name: 'end_time'})
+  @Column({ type: 'time', name: 'end_time' })
   endTime: string;
 
   @CreateDateColumn({ name: 'created_at' })

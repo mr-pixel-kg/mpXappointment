@@ -41,7 +41,7 @@ export class FormSubmission {
   @Column({ name: 'submitted_at', type: 'timestamp', nullable: true })
   submittedAt?: Date;
 
-  @CreateDateColumn({name: 'created_at'})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
   @OneToOne(() => Appointment, (appointment) => appointment.formSubmission, {
@@ -49,6 +49,6 @@ export class FormSubmission {
   })
   appointment?: Appointment;
 
-  @UpdateDateColumn({name: 'updated_at'})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

@@ -45,5 +45,4 @@ export class BookingMetadataDto {
   @IsEnum(BookingSource)
   @IsOptional()
   source?: BookingSource;
-
 }

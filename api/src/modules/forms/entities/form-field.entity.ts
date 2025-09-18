@@ -51,9 +51,9 @@ export class FormField {
   @Column({ name: 'default_value', type: 'jsonb', nullable: true })
   defaultValue?: any;
 
-  @CreateDateColumn({name: 'created_at'})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({name: 'updated_at'})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

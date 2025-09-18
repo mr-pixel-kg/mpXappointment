@@ -39,13 +39,13 @@ export class PluginSyncLog {
   @Column({ name: 'message', type: 'text', nullable: true })
   message?: string;
 
-  @Column({name: 'errors', type: 'jsonb', nullable: true })
+  @Column({ name: 'errors', type: 'jsonb', nullable: true })
   errors?: string[];
 
-  @Column({name: 'warnings', type: 'jsonb', nullable: true })
+  @Column({ name: 'warnings', type: 'jsonb', nullable: true })
   warnings?: string[];
 
-  @Column({ name: 'metadata',type: 'jsonb', nullable: true })
+  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
   metadata?: Record<string, any>;
 
   @Column({ name: 'response_time_ms', nullable: true })

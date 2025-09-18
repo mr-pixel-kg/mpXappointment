@@ -26,16 +26,16 @@ export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({name: 'start', type: 'timestamp'})
+  @Column({ name: 'start', type: 'timestamp' })
   start: Date;
 
-  @Column({name: 'end', type: 'timestamp'})
+  @Column({ name: 'end', type: 'timestamp' })
   end: Date;
 
   @ManyToOne(() => Calendar, (calendar) => calendar.appointments, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({name: 'calendar_id'})
+  @JoinColumn({ name: 'calendar_id' })
   calendar: Calendar;
 
   @Column({
@@ -49,7 +49,11 @@ export class Appointment {
   @Column({ name: 'confirmation_token', type: 'varchar', nullable: true })
   confirmationToken?: string;
 
-  @Column({ name: 'confirmation_expires_at', type: 'timestamp', nullable: true })
+  @Column({
+    name: 'confirmation_expires_at',
+    type: 'timestamp',
+    nullable: true,
+  })
   confirmationExpiresAt?: Date;
 
   @Column({ name: 'ip', type: 'varchar', nullable: true })
@@ -69,7 +73,6 @@ export class Appointment {
   })
   source?: BookingSource;
 
-
   @Column({ name: 'cancellation_reason', type: 'varchar', nullable: true })
   cancellationReason?: string;
 
@@ -79,9 +82,9 @@ export class Appointment {
   @JoinColumn({ name: 'form_submission_id' })
   formSubmission?: FormSubmission;
 
-  @CreateDateColumn({name: 'created_at'})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({name: 'updated_at'})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }
