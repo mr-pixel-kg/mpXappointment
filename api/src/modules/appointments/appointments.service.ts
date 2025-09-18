@@ -250,7 +250,7 @@ export class AppointmentsService {
             this.formSubmissionService.generateAppointmentDescription(
               formSubmission,
             );
-          organizerEmail = ''; 
+          organizerEmail = '';
           attendees = [];
           if (extractedData.email) {
             attendees.push({
@@ -526,7 +526,7 @@ export class AppointmentsService {
             this.formSubmissionService.generateAppointmentDescription(
               formSubmission,
             );
-          organizerEmail = ''; 
+          organizerEmail = '';
           attendees = [];
           if (extractedData.email) {
             attendees.push({
