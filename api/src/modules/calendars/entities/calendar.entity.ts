@@ -34,22 +34,22 @@ export class Calendar {
   })
   timeSegments: TimeSegment[];
 
-  @Column({ length: 255, unique: false })
+  @Column({ name: 'name', length: 255, unique: false })
   name: string;
 
-  @Column({ length: 255, unique: true })
+  @Column({ name: 'slug', length: 255, unique: true })
   slug: string;
 
-  @Column({ unique: false, nullable: true })
+  @Column({ name: 'description', unique: false, nullable: true })
   description: string;
 
-  @Column({ default: false })
+  @Column({ name: 'is_public', default: false })
   isPublic: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'is_active', default: false })
   isActive: boolean;
 
-  @Column({ default: false })
+  @Column({ name: 'confirmation_required', default: false })
   confirmationRequired: boolean;
 
   @OneToOne(() => CalendarIcon, (icon) => icon.calendar, {
@@ -58,16 +58,16 @@ export class Calendar {
     nullable: true,
     eager: true,
   })
-  @JoinColumn()
+  @JoinColumn({name: 'icon_id'})
   icon?: CalendarIcon;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn()
+  @JoinColumn({name: 'organization_id'})
   @Exclude()
   organization: Organization;
 
   @ManyToOne(() => Form, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn()
+  @JoinColumn({name: 'form_id'})
   form?: Form | null;
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
@@ -78,13 +78,13 @@ export class Calendar {
   })
   contributors: Contributor[];
 
-  @Column('text', { array: true, nullable: true })
+  @Column('text', { array: true, nullable: true, name: 'tags' })
   tags?: string[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({name: 'created_at'})
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({name: 'updated_at'})
   updatedAt: Date;
 
   @BeforeInsert()

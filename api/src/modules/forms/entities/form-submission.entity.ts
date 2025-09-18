@@ -24,13 +24,14 @@ export class FormSubmission {
   @JoinColumn({ name: 'form_id' })
   form: Form;
 
-  @Column({ type: 'jsonb' })
+  @Column({ name: 'data', type: 'jsonb' })
   data: any;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
   metadata?: any;
 
   @Column({
+    name: 'status',
     type: 'enum',
     enum: SubmissionStatus,
     default: SubmissionStatus.SUBMITTED,
@@ -40,7 +41,7 @@ export class FormSubmission {
   @Column({ name: 'submitted_at', type: 'timestamp', nullable: true })
   submittedAt?: Date;
 
-  @CreateDateColumn()
+  @CreateDateColumn({name: 'created_at'})
   createdAt: Date;
 
   @OneToOne(() => Appointment, (appointment) => appointment.formSubmission, {
@@ -48,6 +49,6 @@ export class FormSubmission {
   })
   appointment?: Appointment;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({name: 'updated_at'})
   updatedAt: Date;
 }

@@ -26,20 +26,21 @@ export class FormStep {
   @Column({ name: 'step_order', type: 'integer', nullable: false })
   stepOrder: number;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ name: 'title', type: 'varchar', length: 255 })
   title: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'description', type: 'text', nullable: true })
   description?: string;
 
   @Column({
+    name: 'template',
     type: 'enum',
     enum: StepTemplateType,
     nullable: true,
   })
   template?: StepTemplateType;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'config', type: 'jsonb', nullable: true })
   config?: Record<string, any>;
 
   @OneToMany(() => FormField, (field) => field.step, {
@@ -48,9 +49,9 @@ export class FormStep {
   })
   fields: FormField[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

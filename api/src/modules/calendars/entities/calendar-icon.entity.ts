@@ -7,6 +7,7 @@ import {
   UpdateDateColumn,
   JoinColumn,
   OneToOne,
+  Index,
 } from 'typeorm';
 import { Calendar } from './calendar.entity';
 import { User } from '@/modules/users/entities/user.entity';
@@ -39,7 +40,7 @@ export class CalendarIcon {
   @OneToOne(() => Calendar, (calendar) => calendar.icon, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn()
+  @JoinColumn({name: 'calendar_id'})
   @Exclude()
   calendar: Calendar;
 

@@ -7,6 +7,7 @@ import {
   UpdateDateColumn,
   JoinColumn,
   OneToOne,
+  Index,
 } from 'typeorm';
 import { Organization } from './organization.entity';
 import { User } from '@/modules/users/entities/user.entity';
@@ -39,7 +40,7 @@ export class OrganizationProfilePicture {
   @OneToOne(() => Organization, (organization) => organization.profilePicture, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn()
+  @JoinColumn({ name: 'organization_id' })
   @Exclude()
   organization: Organization;
 

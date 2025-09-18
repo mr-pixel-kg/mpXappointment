@@ -19,22 +19,22 @@ export class TimeSegment {
     onDelete: 'CASCADE',
     eager: false,
   })
-  @JoinColumn()
+  @JoinColumn({ name: 'calendar_id' })
   @Exclude()
   calendar: Calendar;
 
-  @Column('text')
+  @Column({type: 'text', name: 'rrule'})
   rrule: string;
 
-  @Column('time')
+  @Column({type: 'time', name: 'start_time'})
   startTime: string;
 
-  @Column('time')
+  @Column({type: 'time', name: 'end_time'})
   endTime: string;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }
