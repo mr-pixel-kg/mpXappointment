@@ -60,7 +60,7 @@ export class MembershipsService {
 
     const newMembership = this.membershipRepo.create({
       user: user,
-      organizationId: organization.id,
+      organization: organization,
       role,
       status: MembershipStatus.PENDING,
       invitedBy: { id: invitedById },
@@ -90,7 +90,7 @@ export class MembershipsService {
   ): Promise<Membership> {
     const membership = await this.membershipRepo.findOneBy({
       user: { id: userId },
-      organizationId,
+      organization: { id: organizationId },
       status: MembershipStatus.PENDING,
     });
 
@@ -110,7 +110,7 @@ export class MembershipsService {
   ): Promise<void> {
     const membership = await this.membershipRepo.findOneBy({
       user: { id: userId },
-      organizationId,
+      organization: { id: organizationId },
       status: MembershipStatus.PENDING,
     });
 
@@ -127,7 +127,7 @@ export class MembershipsService {
   async removeMember(userId: string, organizationId: string): Promise<void> {
     const { affected } = await this.membershipRepo.delete({
       user: { id: userId },
-      organizationId,
+      organization: { id: organizationId },
     });
 
     if (!affected) throw new NotFoundException('Membership not found');
@@ -171,12 +171,12 @@ export class MembershipsService {
     const [currentOwner, newOwner] = await Promise.all([
       repo.findOneBy({
         user: { id: currentOwnerId },
-        organizationId,
+        organization: { id: organizationId },
         status: MembershipStatus.ACTIVE,
       }),
       repo.findOneBy({
         user: { id: newOwnerId },
-        organizationId,
+        organization: { id: organizationId },
         status: MembershipStatus.ACTIVE,
       }),
     ]);
@@ -201,7 +201,8 @@ export class MembershipsService {
       .createQueryBuilder('membership')
       .leftJoinAndSelect('membership.user', 'user')
       .leftJoinAndSelect('user.profilePicture', 'profilePicture')
-      .where('membership.organizationId = :organizationId', { organizationId });
+      .leftJoinAndSelect('membership.organization', 'organization')
+      .where('organization.id = :organizationId', { organizationId });
 
     return paginate(query, qb, {
       sortableColumns: ['createdAt', 'role', 'status'],
@@ -248,7 +249,7 @@ export class MembershipsService {
     organizationId: string,
   ): Promise<Membership | null> {
     return this.membershipRepo.findOne({
-      where: { user: { id: userId }, organizationId },
+      where: { user: { id: userId }, organization: { id: organizationId } },
       relations: ['user', 'organization'],
     });
   }
@@ -256,7 +257,7 @@ export class MembershipsService {
   async getPrivilegedMembers(organizationId: string): Promise<Membership[]> {
     return this.membershipRepo.find({
       where: {
-        organizationId,
+        organization: { id: organizationId },
         status: MembershipStatus.ACTIVE,
         role: In([MembershipRole.OWNER, MembershipRole.ADMIN]),
       },
@@ -275,7 +276,7 @@ export class MembershipsService {
     return this.membershipRepo.findOne({
       where: {
         user: { id: userId },
-        organizationId,
+        organization: { id: organizationId },
         status: MembershipStatus.ACTIVE,
       },
       relations: ['user', 'organization'],
