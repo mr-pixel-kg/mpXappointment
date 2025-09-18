@@ -69,6 +69,21 @@ export interface PaginatedAppointments {
   };
 }
 
+export interface AppointmentConfirmationStatus {
+  appointment?: {
+    id: string;
+    title: string;
+    start: string;
+    end: string;
+    description?: string;
+    calendar?: {
+      id: string;
+      name: string;
+    };
+  };
+  expired: boolean;
+}
+
 const AppointmentService = {
   async create(
     calendarId: string,
@@ -93,6 +108,41 @@ const AppointmentService = {
       const response = await apiClient.get<PaginatedAppointments>(
         `/appointments/${calendarId}`,
         { params },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async getConfirmationStatus(
+    token: string,
+  ): Promise<AppointmentConfirmationStatus> {
+    try {
+      const response = await apiClient.get<AppointmentConfirmationStatus>(
+        `/appointments/confirm/${token}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async confirmAppointment(token: string): Promise<{ message: string }> {
+    try {
+      const response = await apiClient.post<{ message: string }>(
+        `/appointments/confirm/${token}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async declineAppointment(token: string): Promise<{ message: string }> {
+    try {
+      const response = await apiClient.delete<{ message: string }>(
+        `/appointments/confirm/${token}`,
       );
       return response.data;
     } catch (error: any) {
