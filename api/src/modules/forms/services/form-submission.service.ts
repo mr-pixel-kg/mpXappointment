@@ -150,25 +150,31 @@ export class FormSubmissionService {
 
   extractAppointmentData(submission: FormSubmission): any {
     const data = submission.data as any[];
-    const extractedData: any = {};
 
-    data.forEach((stepData) => {
+    const keysToExtract = [
+      'date',
+      'time',
+      'firstName',
+      'lastName',
+      'email',
+      'phone',
+      'appointmentType',
+      'department',
+      'notes',
+      'message'
+    ];
+
+    return data.reduce((extracted, stepData) => {
       if (typeof stepData === 'object' && stepData !== null) {
-        if (stepData.date) extractedData.date = stepData.date;
-        if (stepData.time) extractedData.time = stepData.time;
-        if (stepData.firstName) extractedData.firstName = stepData.firstName;
-        if (stepData.lastName) extractedData.lastName = stepData.lastName;
-        if (stepData.email) extractedData.email = stepData.email;
-        if (stepData.phone) extractedData.phone = stepData.phone;
-        if (stepData.appointmentType)
-          extractedData.appointmentType = stepData.appointmentType;
-        if (stepData.department) extractedData.department = stepData.department;
-        if (stepData.notes) extractedData.notes = stepData.notes;
-        if (stepData.message) extractedData.message = stepData.message;
-      }
-    });
+        const relevantData = keysToExtract.reduce((acc, key) => {
+          if (stepData[key]) acc[key] = stepData[key];
+          return acc;
+        }, {} as any);
 
-    return extractedData;
+        return { ...extracted, ...relevantData };
+      }
+      return extracted;
+    }, {});
   }
 
   generateAppointmentTitle(
