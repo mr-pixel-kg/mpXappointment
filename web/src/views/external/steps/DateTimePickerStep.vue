@@ -11,155 +11,134 @@
 
     <form @submit.prevent>
       <div class="space-y-6">
-        <div v-if="durationOptions.length > 0">
-          <FormField v-slot="{ componentField }" name="duration">
-            <FormItem>
-              <FormLabel class="text-base font-medium">Duration</FormLabel>
-              <FormControl>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <!-- Duration Selection -->
+        <div v-if="durationOptions.length > 1">
+          <div>
+            <label class="text-base font-medium">Duration</label>
+            <div class="flex flex-row gap-2 w-full mt-2">
+              <Button
+                v-for="option in durationOptions"
+                :key="option.value"
+                :variant="
+                  selectedDuration === option.value ? 'default' : 'outline'
+                "
+                type="button"
+                class="justify-center flex-1"
+                @click="updateDuration(option.value)"
+              >
+                {{ option.label }}
+              </Button>
+            </div>
+            <div
+              v-if="durationErrors.length > 0"
+              class="text-sm font-medium text-destructive mt-1"
+            >
+              {{ durationErrors[0] }}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-3">
+          <!-- Date Selection -->
+          <div>
+            <div>
+              <label class="text-base font-medium">Select Date</label>
+              <div class="border h-[354px] rounded-lg mt-2">
+                <Calendar
+                  :model-value="calendarDateFromValue(selectedDate)"
+                  class="w-full h-full"
+                  :is-date-disabled="isDateDisabled"
+                  @update:model-value="handleDateChange"
+                />
+              </div>
+              <div
+                v-if="dateErrors.length > 0"
+                class="text-sm font-medium text-destructive mt-1"
+              >
+                {{ dateErrors[0] }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Time Slot Selection -->
+          <div>
+            <div>
+              <label class="text-base font-medium">
+                Available Time Slots
+                <span
+                  v-if="selectedDate"
+                  class="text-sm text-muted-foreground ml-2"
+                >
+                  {{ formatDateValue(selectedDate) }}
+                </span>
+              </label>
+              <div class="relative flex h-[354px] border rounded-lg p-4 mt-2">
+                <!-- Loading State -->
+                <div
+                  v-if="isLoadingSlots"
+                  class="flex items-center justify-center h-full w-full"
+                >
+                  <div
+                    class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
+                  ></div>
+                </div>
+
+                <!-- Available Slots -->
+                <div
+                  v-else-if="availableSlots.length > 0"
+                  class="space-y-2 w-full overflow-y-auto"
+                >
                   <Button
-                    v-for="option in durationOptions"
-                    :key="option.value"
+                    v-for="slot in availableSlots"
+                    :key="slot.start"
                     :variant="
-                      componentField.modelValue === option.value
+                      stepData.timeSlot?.start === slot.start
                         ? 'default'
                         : 'outline'
                     "
                     type="button"
-                    class="justify-center"
-                    @click="
-                      () => {
-                        componentField['onUpdate:modelValue']?.(option.value);
-                      }
-                    "
+                    class="w-full justify-start"
+                    @click="selectTimeSlot(slot)"
                   >
-                    {{ option.label }}
+                    {{ formatTime(slot.start) }} -
+                    {{ formatTime(slot.end) }}
                   </Button>
                 </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-        </div>
 
-        <div class="grid lg:grid-cols-2 gap-3">
-          <div>
-            <FormField v-slot="{ componentField }" name="date">
-              <FormItem>
-                <FormLabel class="text-base font-medium">Select Date</FormLabel>
-                <FormControl>
-                  <div class="border h-[354px] rounded-lg">
-                    <Calendar
-                      :model-value="
-                        calendarDateFromValue(componentField.modelValue)
-                      "
-                      class="w-full h-full"
-                      :is-date-disabled="isDateDisabled"
-                      @update:model-value="
-                        (date) => {
-                          const updateField =
-                            componentField['onUpdate:modelValue'];
-                          if (updateField) handleDateChange(date, updateField);
-                        }
-                      "
-                    />
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </div>
-
-          <div>
-            <FormField v-slot="{ componentField }" name="timeSlot">
-              <FormItem>
-                <FormLabel class="text-base font-medium">
-                  Available Time Slots
-                  <span
-                    v-if="values.date"
-                    class="text-sm text-muted-foreground ml-2"
-                  >
-                    {{ formatDateValue(values.date) }}
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <div class="relative flex h-[354px] border rounded-lg p-4">
-                    <div
-                      v-if="bookingStore.isLoading"
-                      class="flex items-center justify-center h-full"
-                    >
-                      <div
-                        class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
-                      ></div>
-                    </div>
-
-                    <div
-                      v-else-if="bookingStore.availableSlots.length > 0"
-                      class="space-y-2 w-full overflow-y-auto"
-                    >
-                      <Button
-                        v-for="slot in bookingStore.availableSlots"
-                        :key="slot.start"
-                        :variant="
-                          componentField.modelValue?.start === slot.start
-                            ? 'default'
-                            : 'outline'
-                        "
-                        type="button"
-                        class="w-full justify-start"
-                        @click="
-                          () => {
-                            if (componentField['onUpdate:modelValue']) {
-                              componentField['onUpdate:modelValue'](slot);
-                            }
-                          }
-                        "
-                      >
-                        {{ formatTime(slot.start) }} -
-                        {{ formatTime(slot.end) }}
-                      </Button>
-                    </div>
-
-                    <div
-                      v-else
-                      class="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground text-center px-4"
-                    >
-                      <Clock class="h-12 w-12 mb-3 opacity-50" />
-                      <p
-                        v-if="
-                          values.date &&
-                          (values.duration || durationOptions.length === 0)
-                        "
-                      >
-                        No time slots available for the selected date
-                      </p>
-                      <p
-                        v-else-if="
-                          values.date &&
-                          durationOptions.length > 1 &&
-                          !values.duration
-                        "
-                      >
-                        Select a duration to view available time slots
-                      </p>
-                      <p v-else-if="!values.date && durationOptions.length > 1">
-                        Select a date and duration to view available time slots
-                      </p>
-                      <p v-else>Select a date to view available time slots</p>
-                    </div>
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+                <!-- No Slots Available -->
+                <div
+                  v-else
+                  class="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground text-center px-4"
+                >
+                  <Clock class="h-12 w-12 mb-3 opacity-50" />
+                  <p v-if="canShowNoSlotsMessage">
+                    No time slots available for the selected date
+                  </p>
+                  <p v-else-if="!selectedDate && needsDurationSelection">
+                    Select a date and duration to view available time slots
+                  </p>
+                  <p v-else-if="needsDurationSelection">
+                    Select a duration to view available time slots
+                  </p>
+                  <p v-else>Select a date to view available time slots</p>
+                </div>
+              </div>
+              <div
+                v-if="timeSlotErrors.length > 0"
+                class="text-sm font-medium text-destructive mt-1"
+              >
+                {{ timeSlotErrors[0] }}
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </form>
   </div>
 </template>
+
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed, watch, ref } from "vue";
 import { useRoute } from "vue-router";
 import { Clock } from "lucide-vue-next";
 import {
@@ -168,25 +147,17 @@ import {
   getLocalTimeZone,
   type DateValue,
 } from "@internationalized/date";
-import { toTypedSchema } from "@vee-validate/zod";
-import { z } from "zod";
-import { useForm } from "vee-validate";
 
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { useBookingStore } from "@/stores/booking.store";
-import type { Step } from "@/services/forms.service";
+import type { FormStep } from "@/services/forms.service";
 import type { TimeSlot } from "@/services/external.service";
+import ExternalService from "@/services/external.service";
+import { isValidDate } from "@/utils/validation";
 
 interface Props {
-  step: Step;
+  step: FormStep;
   stepIndex: number;
 }
 
@@ -196,193 +167,65 @@ const route = useRoute();
 const bookingStore = useBookingStore();
 
 const calendarSlug = computed(() => route.params.calendarSlug as string);
-
+const stepData = computed(() => bookingStore.formData[props.stepIndex] || {});
+// Duration configuration
 const durationOptions = computed<{ label: string; value: number }[]>(() => {
-  return [
-    { label: "15 minutes", value: 15 },
-    { label: "30 minutes", value: 30 },
-    { label: "60 minutes", value: 60 },
-  ];
+  // Check if step config has duration options (try multiple possible config names)
+  if (props.step.config?.durations) {
+    return props.step.config.durations;
+  }
+  return [];
 });
 
-const validationSchema = toTypedSchema(
-  z.object({
-    duration:
-      durationOptions.value.length > 0
-        ? z.number().optional()
-        : z.number().optional(),
-    date: z
-      .object({
-        year: z.number(),
-        month: z.number(),
-        day: z.number(),
-      })
-      .nullable(),
-    timeSlot: z
-      .object({
-        start: z.string(),
-        end: z.string(),
-      })
-      .nullable(),
-  }),
-);
+// Computed values from store
+const selectedDuration = computed(() => {
+  if (durationOptions.value.length === 1) {
+    return durationOptions.value[0].value;
+  }
+  return stepData.value.duration || null;
+});
 
-const getInitialValues = () => {
-  const formData = bookingStore.formData.formSubmissionData || {};
-  return {
-    duration:
-      formData.duration ??
-      (durationOptions.value.length === 1
-        ? durationOptions.value[0]?.value
-        : undefined),
-    date: formData.date ?? null,
-    timeSlot: bookingStore.formData.timeSlot ?? null,
-  };
+const selectedDate = computed(() => {
+  return stepData.value.date || null;
+});
+
+// Local validation state (components handle their own validation now)
+const durationErrors = ref<string[]>([]);
+const dateErrors = ref<string[]>([]);
+const timeSlotErrors = ref<string[]>([]);
+
+// Helper computed values
+const needsDurationSelection = computed(() => {
+  return durationOptions.value.length > 1 && !selectedDuration.value;
+});
+
+// Local state for slot management
+const availableSlots = ref<TimeSlot[]>([]);
+const isLoadingSlots = ref(false);
+
+const canShowNoSlotsMessage = computed(() => {
+  return (
+    selectedDate.value &&
+    (selectedDuration.value || durationOptions.value.length === 0) &&
+    !isLoadingSlots.value
+  );
+});
+
+// Methods
+const updateDuration = (duration: number) => {
+  bookingStore.updateField(props.stepIndex, "duration", duration);
 };
 
-const { values, setValues, resetForm } = useForm({
-  validationSchema,
-  initialValues: getInitialValues(),
-});
+const updateDate = (date: any) => {
+  bookingStore.updateField(props.stepIndex, "date", date);
+};
 
-const isStepValid = computed(() => {
-  const hasDate = values.date && values.date.year;
-  const hasDuration = values.duration !== undefined;
-  const hasTimeSlot = values.timeSlot !== null;
-  const requiresDuration = durationOptions.value.length > 0;
+const selectTimeSlot = (slot: TimeSlot) => {
+  // Store the time slot in form data only
+  bookingStore.updateField(props.stepIndex, "timeSlot", slot);
+};
 
-  if (!hasDate) {
-    return false;
-  }
-
-  if (requiresDuration && !hasDuration) {
-    return false;
-  }
-
-  if (!hasTimeSlot) {
-    return false;
-  }
-
-  return true;
-});
-
-watch(
-  () => ({
-    values: values,
-    isValid: isStepValid.value,
-  }),
-  ({ values: newValues, isValid }) => {
-    bookingStore.updateFormData(newValues);
-
-    if (
-      newValues.timeSlot &&
-      typeof newValues.timeSlot.start === "string" &&
-      typeof newValues.timeSlot.end === "string"
-    ) {
-      bookingStore.setTimeSlot(newValues.timeSlot as TimeSlot);
-    } else if (!newValues.timeSlot) {
-      bookingStore.setTimeSlot(null);
-    }
-
-    bookingStore.updateStepValidation(props.stepIndex, isValid);
-  },
-  { deep: true, immediate: true },
-);
-
-watch(
-  () => ({
-    formSubmissionData: bookingStore.formData.formSubmissionData,
-    timeSlot: bookingStore.formData.timeSlot,
-  }),
-  (newStoreData, oldStoreData) => {
-    const hasFormData =
-      newStoreData.formSubmissionData &&
-      Object.keys(newStoreData.formSubmissionData).length > 0;
-    const hasTimeSlot = newStoreData.timeSlot;
-    const hadFormData =
-      oldStoreData?.formSubmissionData &&
-      Object.keys(oldStoreData.formSubmissionData).length > 0;
-    const hadTimeSlot = oldStoreData?.timeSlot;
-
-    if (!hasFormData && !hasTimeSlot && (hadFormData || hadTimeSlot)) {
-      resetForm({
-        values: getInitialValues(),
-      });
-      return;
-    }
-
-    if (hasFormData || hasTimeSlot) {
-      const formValues = {
-        duration:
-          newStoreData.formSubmissionData?.duration ??
-          (durationOptions.value.length === 1
-            ? durationOptions.value[0]?.value
-            : undefined),
-        date: newStoreData.formSubmissionData?.date ?? null,
-        timeSlot: newStoreData.timeSlot ?? null,
-      };
-
-      if (JSON.stringify(formValues) !== JSON.stringify(values)) {
-        setValues(formValues);
-      }
-    }
-  },
-  { deep: true },
-);
-
-watch(
-  () => ({ date: values.date, duration: values.duration }),
-  async ({ date, duration }) => {
-    if (values.timeSlot) {
-      setValues({ ...values, timeSlot: null });
-    }
-
-    if (date && date.year && date.month && date.day && calendarSlug.value) {
-      let effectiveDuration = duration;
-      if (!effectiveDuration && durationOptions.value.length === 1) {
-        effectiveDuration = durationOptions.value[0]?.value;
-      }
-      if (!effectiveDuration && durationOptions.value.length === 0) {
-        effectiveDuration = 60;
-      }
-
-      if (effectiveDuration) {
-        const from = new Date(
-          date.year,
-          date.month - 1,
-          date.day,
-        ).toISOString();
-        const to = new Date(
-          date.year,
-          date.month - 1,
-          date.day,
-          23,
-          59,
-          59,
-          999,
-        ).toISOString();
-
-        try {
-          await bookingStore.fetchAvailableSlots(calendarSlug.value, {
-            from,
-            to,
-            slotSize: effectiveDuration,
-          });
-        } catch (error) {
-          console.error("Failed to fetch available slots:", error);
-        }
-      }
-    } else {
-      bookingStore.availableSlots.length = 0;
-    }
-  },
-  { deep: true, immediate: false },
-);
-
-const handleDateChange = (
-  date: DateValue | undefined,
-  updateField: (value: any) => void,
-) => {
+const handleDateChange = (date: DateValue | undefined) => {
   if (!date) return;
 
   const calendarDate = date as CalendarDate;
@@ -391,9 +234,11 @@ const handleDateChange = (
     month: calendarDate.month,
     day: calendarDate.day,
   };
-  updateField(dateValue);
 
-  setValues({ ...values, timeSlot: null });
+  updateDate(dateValue);
+
+  // Clear time slot when date changes
+  bookingStore.updateField(props.stepIndex, "timeSlot", null);
 };
 
 const isDateDisabled = (date: DateValue): boolean => {
@@ -421,4 +266,118 @@ const formatDateValue = (date: any): string => {
   }
   return "";
 };
+
+const fetchAvailableSlots = async (
+  from: string,
+  to: string,
+  slotSize: number,
+) => {
+  if (!calendarSlug.value) return;
+
+  isLoadingSlots.value = true;
+  try {
+    const slots = await ExternalService.getAvailableSlots(calendarSlug.value, {
+      from,
+      to,
+      slotSize,
+    });
+    availableSlots.value = slots;
+  } catch (error) {
+    console.error("Failed to fetch available slots:", error);
+    availableSlots.value = [];
+  } finally {
+    isLoadingSlots.value = false;
+  }
+};
+
+// Watch for date and duration changes to fetch slots
+watch(
+  () => ({
+    date: selectedDate.value,
+    duration: selectedDuration.value,
+  }),
+  async ({ date, duration }) => {
+    // Store the currently selected time slot before clearing
+    const persistedTimeSlot = stepData.value.timeSlot;
+
+    // Clear slots if no date/duration (happens on reset)
+    if (!date || !date.year || !duration) {
+      availableSlots.value = [];
+    }
+
+    if (date && date.year && date.month && date.day && calendarSlug.value) {
+      let effectiveDuration = duration;
+
+      // Use single duration option if only one available
+      if (!effectiveDuration && durationOptions.value.length === 1) {
+        effectiveDuration = durationOptions.value[0]?.value;
+      }
+
+      // Default duration if no options specified
+      if (!effectiveDuration && durationOptions.value.length === 0) {
+        effectiveDuration = 60;
+      }
+
+      if (effectiveDuration) {
+        const from = new Date(
+          date.year,
+          date.month - 1,
+          date.day,
+        ).toISOString();
+        const to = new Date(
+          date.year,
+          date.month - 1,
+          date.day,
+          23,
+          59,
+          59,
+          999,
+        ).toISOString();
+
+        await fetchAvailableSlots(from, to, effectiveDuration);
+
+        // After slots are loaded, restore the persisted time slot if it exists and is available
+        if (persistedTimeSlot && availableSlots.value.length > 0) {
+          const matchingSlot = availableSlots.value.find(
+            (slot) => slot.start === persistedTimeSlot.start,
+          );
+          if (matchingSlot) {
+            bookingStore.updateField(props.stepIndex, "timeSlot", matchingSlot);
+          }
+        }
+      }
+    } else {
+      // Clear time slot and available slots when date/duration becomes invalid
+      availableSlots.value = [];
+      if (stepData.value.timeSlot) {
+        bookingStore.updateField(props.stepIndex, "timeSlot", null);
+      }
+    }
+  },
+  { deep: true, immediate: true },
+);
+
+// Initialize default duration if only one option
+if (durationOptions.value.length === 1 && !selectedDuration.value) {
+  updateDuration(durationOptions.value[0].value);
+}
+
+// Validation computed properties
+const isValidDateField = computed(() => isValidDate(selectedDate.value));
+const isValidDurationField = computed(() => !!selectedDuration.value);
+const isValidTimeSlotField = computed(() => !!stepData.value.timeSlot);
+
+// Overall step validation
+const isValid = computed(() => {
+  return (
+    isValidDateField.value &&
+    isValidDurationField.value &&
+    isValidTimeSlotField.value
+  );
+});
+
+// Expose isValid to parent component
+defineExpose({
+  isValid,
+});
 </script>
