@@ -26,6 +26,7 @@ export interface Plugin {
   deleteAppointment(
     appointmentId: string,
     config?: PluginConfiguration,
+    externalId?: string,
   ): Promise<SyncResult>;
   fetchAppointments(
     fromDate: Date,
