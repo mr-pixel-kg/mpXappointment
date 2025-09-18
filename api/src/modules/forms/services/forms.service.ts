@@ -1,59 +1,73 @@
 import {
   Injectable,
   NotFoundException,
-  ConflictException,
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, QueryRunner } from 'typeorm';
 import { Form } from '../entities/form.entity';
-import { FormDefinitionDto } from '../dto/form-definition.dto';
-import { FieldDto } from '../dto/field.dto';
-import { FormTemplateDefinition, getTemplateMap } from '../templates';
+import { FormStep } from '../entities/form-step.entity';
+import { FormField } from '../entities/form-field.entity';
+import { CreateFormDto } from '../dto/create-form.dto';
+import { UpdateFormDto } from '../dto/update-form.dto';
+import { FormStepDto } from '../dto/form-step.dto';
+import { FormFieldDto } from '../dto/form-field.dto';
 
 @Injectable()
 export class FormsService {
-  private readonly templates: Map<string, FormTemplateDefinition>;
-
   constructor(
     @InjectRepository(Form)
     private readonly formRepository: Repository<Form>,
-  ) {
-    this.templates = getTemplateMap();
-  }
+    @InjectRepository(FormStep)
+    private readonly stepRepository: Repository<FormStep>,
+    @InjectRepository(FormField)
+    private readonly fieldRepository: Repository<FormField>,
+  ) {}
 
   async create(
     organizationId: string,
-    formDefinition: FormDefinitionDto,
+    createFormDto: CreateFormDto,
   ): Promise<Form> {
-    const existingForm = await this.formRepository.findOne({
-      where: { formId: formDefinition.formId },
-    });
+    const queryRunner =
+      this.formRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
-    if (existingForm) {
-      throw new ConflictException(
-        `Form with ID '${formDefinition.formId}' already exists`,
+    try {
+      const { steps: _steps, ...formData } = createFormDto;
+      const form = this.formRepository.create({
+        ...formData,
+        organizationId,
+      });
+
+      const savedForm = await queryRunner.manager.save(form);
+
+      await this.createStepsAndFields(
+        queryRunner,
+        savedForm.id,
+        createFormDto.steps,
       );
+
+      await queryRunner.commitTransaction();
+
+      return this.findById(savedForm.id);
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
     }
-
-    const form = this.formRepository.create({
-      formId: formDefinition.formId,
-      title: formDefinition.title,
-      description: formDefinition.description,
-      definition: formDefinition,
-      organizationId,
-    });
-
-    return await this.formRepository.save(form);
   }
 
   async findById(id: string): Promise<Form> {
     const form = await this.formRepository.findOne({
       where: { id },
-      relations: {
-        organization: {
-          profilePicture: {
-            organization: true,
+      relations: ['organization', 'steps', 'steps.fields'],
+      order: {
+        steps: {
+          stepOrder: 'ASC',
+          fields: {
+            fieldOrder: 'ASC',
           },
         },
       },
@@ -61,181 +75,165 @@ export class FormsService {
 
     if (!form) {
       throw new NotFoundException(`Form with ID '${id}' not found`);
-    }
-
-    return form;
-  }
-
-  async findByFormId(formId: string): Promise<Form> {
-    const form = await this.formRepository.findOne({
-      where: { formId, isActive: true },
-      relations: {
-        organization: {
-          profilePicture: {
-            organization: true,
-          },
-        },
-      },
-    });
-
-    if (!form) {
-      throw new NotFoundException(`Form with ID '${formId}' not found`);
     }
 
     return form;
   }
 
   async findByOrganization(organizationId: string): Promise<Form[]> {
-    return await this.formRepository.find({
+    return this.formRepository.find({
       where: { organizationId },
-      relations: {
-        organization: {
-          profilePicture: {
-            organization: true,
+      relations: ['steps', 'steps.fields'],
+      order: {
+        createdAt: 'DESC',
+        steps: {
+          stepOrder: 'ASC',
+          fields: {
+            fieldOrder: 'ASC',
           },
         },
       },
-      order: { updatedAt: 'DESC' },
     });
   }
 
-  async update(id: string, formDefinition: FormDefinitionDto): Promise<Form> {
-    const form = await this.findById(id);
-    form.title = formDefinition.title;
-    form.description = formDefinition.description;
-    form.definition = formDefinition;
-    return await this.formRepository.save(form);
-  }
+  async update(id: string, updateFormDto: UpdateFormDto): Promise<Form> {
+    const _form = await this.findById(id);
 
-  async deactivate(id: string): Promise<Form> {
-    const form = await this.findById(id);
-    form.isActive = false;
-    return await this.formRepository.save(form);
-  }
+    const queryRunner =
+      this.formRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
-  async activate(id: string): Promise<Form> {
-    const form = await this.findById(id);
-    form.isActive = true;
-    return await this.formRepository.save(form);
+    try {
+      await queryRunner.manager.update(Form, id, {
+        name: updateFormDto.name,
+        description: updateFormDto.description,
+        settings: updateFormDto.settings,
+        tags: updateFormDto.tags,
+        isActive: updateFormDto.isActive,
+        isPublished: updateFormDto.isPublished,
+      });
+
+      if (updateFormDto.steps) {
+        await queryRunner.manager.delete(FormStep, { formId: id });
+
+        await this.createStepsAndFields(queryRunner, id, updateFormDto.steps);
+      }
+
+      await queryRunner.commitTransaction();
+
+      return this.findById(id);
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async delete(id: string): Promise<void> {
-    const result = await this.formRepository.delete(id);
-    if (result.affected === 0) {
-      throw new NotFoundException(`Form with ID '${id}' not found`);
-    }
+    const form = await this.findById(id);
+    await this.formRepository.remove(form);
   }
 
-  async duplicate(
-    id: string,
-    newFormId: string,
-    newTitle?: string,
-  ): Promise<Form> {
-    const sourceForm = await this.findById(id);
+  async publishForm(id: string): Promise<Form> {
+    const form = await this.findById(id);
 
-    const existingForm = await this.formRepository.findOne({
-      where: { formId: newFormId },
-    });
-
-    if (existingForm) {
-      throw new ConflictException(`Form with ID '${newFormId}' already exists`);
+    if (!form.steps || form.steps.length === 0) {
+      throw new BadRequestException('Cannot publish form without steps');
     }
 
-    const duplicatedForm = this.formRepository.create({
-      formId: newFormId,
-      title: newTitle || `${sourceForm.title} (Copy)`,
-      description: sourceForm.description,
-      definition: { ...sourceForm.definition },
-      organizationId: sourceForm.organizationId,
-      isActive: true,
-    });
+    form.isPublished = true;
+    await this.formRepository.save(form);
 
-    return await this.formRepository.save(duplicatedForm);
+    return form;
   }
 
-  getTemplate(templateName: string): FormTemplateDefinition {
-    const template = this.templates.get(templateName);
-    if (!template) {
-      throw new BadRequestException(
-        `Template '${templateName}' is not supported. Available templates: ${Array.from(this.templates.keys()).join(', ')}`,
-      );
-    }
-    return template;
+  async unpublishForm(id: string): Promise<Form> {
+    const form = await this.findById(id);
+    form.isPublished = false;
+    await this.formRepository.save(form);
+
+    return form;
   }
 
-  getAllTemplates(): FormTemplateDefinition[] {
-    return Array.from(this.templates.values());
-  }
+  private async createStepsAndFields(
+    queryRunner: QueryRunner,
+    formId: string,
+    stepDtos: FormStepDto[],
+  ): Promise<void> {
+    for (let stepIndex = 0; stepIndex < stepDtos.length; stepIndex++) {
+      const stepDto = stepDtos[stepIndex];
 
-  generateTemplateFields(
-    templateName: string,
-    config?: Record<string, any>,
-  ): FieldDto[] {
-    const template = this.getTemplate(templateName);
-    this.validateTemplateConfig(templateName, config || {});
-    return template.generateFields(config);
-  }
 
-  isValidTemplate(templateName: string): boolean {
-    return this.templates.has(templateName);
-  }
+      if (stepDto.template && stepDto.fields && stepDto.fields.length > 0) {
+        throw new BadRequestException(
+          `Step ${stepIndex + 1} cannot have both template and custom fields`,
+        );
+      }
 
-  getAvailableTemplateNames(): string[] {
-    return Array.from(this.templates.keys());
-  }
+      const stepData = {
+        formId,
+        stepOrder: stepIndex, 
+        title: stepDto.title,
+        description: stepDto.description,
+        template: stepDto.template,
+        config: stepDto.config,
+      };
 
-  private validateTemplateConfig(
-    templateName: string,
-    config: Record<string, any>,
-  ): void {
-    switch (templateName) {
-      case 'DateTimePicker':
-        this.validateDateTimePickerConfig(config);
-        break;
-      case 'DurationSelector':
-        this.validateDurationSelectorConfig(config);
-        break;
-      case 'LocationSelector':
-        this.validateLocationSelectorConfig(config);
-        break;
-    }
-  }
+      const insertResult = await queryRunner.manager
+        .createQueryBuilder()
+        .insert()
+        .into(FormStep)
+        .values(stepData)
+        .returning('*')
+        .execute();
 
-  private validateDateTimePickerConfig(config: Record<string, any>): void {
-    if (config.minDate && config.maxDate) {
-      const minDate = new Date(config.minDate);
-      const maxDate = new Date(config.maxDate);
-      if (minDate >= maxDate) {
-        throw new BadRequestException('minDate must be before maxDate');
+      const savedStep = insertResult.raw[0];
+
+      if (stepDto.fields && stepDto.fields.length > 0) {
+        await this.createFields(queryRunner, savedStep.id, stepDto.fields);
       }
     }
-    if (config.timeIntervalMinutes && config.timeIntervalMinutes <= 0) {
-      throw new BadRequestException(
-        'timeIntervalMinutes must be greater than 0',
-      );
-    }
   }
 
-  private validateDurationSelectorConfig(config: Record<string, any>): void {
-    if (config.durations && !Array.isArray(config.durations)) {
-      throw new BadRequestException('durations must be an array of numbers');
-    }
-    if (
-      config.durations &&
-      config.durations.some((d: any) => typeof d !== 'number' || d <= 0)
-    ) {
-      throw new BadRequestException('all durations must be positive numbers');
-    }
-  }
+  private async createFields(
+    queryRunner: QueryRunner,
+    stepId: string,
+    fieldDtos: FormFieldDto[],
+  ): Promise<void> {
+    for (let fieldIndex = 0; fieldIndex < fieldDtos.length; fieldIndex++) {
+      const fieldDto = fieldDtos[fieldIndex];
 
-  private validateLocationSelectorConfig(config: Record<string, any>): void {
-    if (!config.allowVirtual && !config.allowInPerson) {
-      throw new BadRequestException(
-        'at least one location type must be allowed',
-      );
-    }
-    if (config.locations && !Array.isArray(config.locations)) {
-      throw new BadRequestException('locations must be an array');
+      if (!fieldDto.name || fieldDto.name.trim() === '') {
+        throw new BadRequestException(
+          `Field ${fieldIndex + 1} must have a name`,
+        );
+      }
+
+      if (!fieldDto.label || fieldDto.label.trim() === '') {
+        throw new BadRequestException(
+          `Field ${fieldIndex + 1} must have a label`,
+        );
+      }
+
+      const fieldData = {
+        stepId,
+        fieldOrder: fieldIndex, 
+        name: fieldDto.name.trim(),
+        label: fieldDto.label.trim(),
+        type: fieldDto.type,
+        required: fieldDto.required || false,
+        options: fieldDto.options,
+        defaultValue: fieldDto.defaultValue,
+      };
+
+      await queryRunner.manager
+        .createQueryBuilder()
+        .insert()
+        .into(FormField)
+        .values(fieldData)
+        .execute();
     }
   }
 }
