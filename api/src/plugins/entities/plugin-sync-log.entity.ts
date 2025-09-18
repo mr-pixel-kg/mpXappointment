@@ -13,7 +13,6 @@ import { PluginConfig } from './plugin-config.entity';
 @Index(['pluginConfigId', 'createdAt'])
 @Index(['organizationId', 'createdAt'])
 @Index(['appointmentId'])
-@Index(['plugin_config_id'])
 export class PluginSyncLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;

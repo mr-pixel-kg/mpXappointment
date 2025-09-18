@@ -14,7 +14,6 @@ import { User } from '@/modules/users/entities/user.entity';
 import { Exclude, Expose } from 'class-transformer';
 
 @Entity('calendar_icons')
-@Index(['uploaded_by_id'])
 export class CalendarIcon {
   @PrimaryGeneratedColumn('uuid')
   id: string;

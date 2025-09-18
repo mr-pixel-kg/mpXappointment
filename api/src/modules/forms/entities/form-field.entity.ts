@@ -18,7 +18,6 @@ export interface FieldOptions {
 
 @Entity('form_fields')
 @Index(['fieldOrder'])
-@Index(['step_id'])
 export class FormField {
   @PrimaryGeneratedColumn('uuid')
   id: string;

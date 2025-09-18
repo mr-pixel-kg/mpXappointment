@@ -25,8 +25,6 @@ import slugify from 'slugify';
 @Index(['slug'], { unique: true })
 @Index(['isPublic'])
 @Index(['isActive'])
-@Index(['organization_id'])
-@Index(['form_id'])
 export class Calendar {
   @PrimaryGeneratedColumn('uuid')
   id: string;

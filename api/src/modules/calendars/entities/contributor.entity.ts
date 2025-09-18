@@ -19,7 +19,6 @@ export enum ContributorRole {
 
 @Entity('contributor')
 @Unique(['calendar', 'membership'])
-@Index(['calendar_id'])
 export class Contributor {
   @PrimaryGeneratedColumn('uuid')
   id: string;

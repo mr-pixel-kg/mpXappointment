@@ -22,8 +22,6 @@ export enum AppointmentStatus {
 @Entity('appointments')
 @Index(['start', 'end'])
 @Index(['status'])
-@Index(['calendar_id'])
-@Index(['form_submission_id'])
 export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
