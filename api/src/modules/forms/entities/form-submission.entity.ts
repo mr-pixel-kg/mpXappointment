@@ -16,6 +16,7 @@ import { Appointment } from '@/modules/appointments/entities/appointment.entity'
 @Entity('form_submissions')
 @Index(['status'])
 @Index(['submittedAt'])
+@Index(['form_id'])
 export class FormSubmission {
   @PrimaryGeneratedColumn('uuid')
   id: string;

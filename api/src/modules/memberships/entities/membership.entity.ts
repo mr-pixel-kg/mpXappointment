@@ -15,14 +15,14 @@ import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum
 import { MembershipStatus } from '@/modules/memberships/enums/membership-status.enum';
 
 @Entity('memberships')
-@Unique(['organizationId', 'user'])
-@Index(['organization_id', 'status'])
+@Unique(['organization', 'user'])
+@Index(['organization', 'status'])
 export class Membership {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
+  @JoinColumn({ name: 'user_id' })
   user: User;
 
   @ManyToOne(() => Organization, (organization) => organization.memberships, {

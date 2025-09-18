@@ -15,6 +15,7 @@ import { StepTemplateType } from '../enums/step-template-type.enum';
 
 @Entity('form_steps')
 @Index(['stepOrder'])
+@Index(['form_id'])
 export class FormStep {
   @PrimaryGeneratedColumn('uuid')
   id: string;

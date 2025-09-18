@@ -22,6 +22,8 @@ export enum AppointmentStatus {
 @Entity('appointments')
 @Index(['start', 'end'])
 @Index(['status'])
+@Index(['calendar_id'])
+@Index(['form_submission_id'])
 export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -69,11 +71,6 @@ export class Appointment {
   })
   source?: BookingSource;
 
-  @Column({ name: 'ulm_code', type: 'varchar', nullable: true })
-  ulmCode?: string;
-
-  @Column({ name: 'form_steps_data', type: 'jsonb', nullable: true })
-  formStepsData?: Record<string, any>;
 
   @Column({ name: 'cancellation_reason', type: 'varchar', nullable: true })
   cancellationReason?: string;

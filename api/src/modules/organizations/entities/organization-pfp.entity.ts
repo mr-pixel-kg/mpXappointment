@@ -7,12 +7,14 @@ import {
   UpdateDateColumn,
   JoinColumn,
   OneToOne,
+  Index,
 } from 'typeorm';
 import { Organization } from './organization.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { Exclude, Expose } from 'class-transformer';
 
 @Entity('organization_profile_pictures')
+@Index(['uploaded_by_id'])
 export class OrganizationProfilePicture {
   @PrimaryGeneratedColumn('uuid')
   id: string;

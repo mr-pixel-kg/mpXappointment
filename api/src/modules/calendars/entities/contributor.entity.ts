@@ -5,6 +5,7 @@ import {
   JoinColumn,
   Column,
   Unique,
+  Index,
 } from 'typeorm';
 import { Calendar } from './calendar.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
@@ -18,6 +19,7 @@ export enum ContributorRole {
 
 @Entity('contributor')
 @Unique(['calendar', 'membership'])
+@Index(['calendar_id'])
 export class Contributor {
   @PrimaryGeneratedColumn('uuid')
   id: string;
