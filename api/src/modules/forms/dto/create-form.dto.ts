@@ -78,7 +78,16 @@ export class CreateFormDto {
         template: 'dateTimeSelect',
         config: {
           allowedDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-          timeSlots: ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'],
+          durations: [
+            {
+              label: '20min',
+              value: 20,
+            },
+            {
+              label: '40min',
+              value: 40,
+            },
+          ],
         },
       },
       {

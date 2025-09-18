@@ -14,14 +14,10 @@ import { FormField } from './form-field.entity';
 import { StepTemplateType } from '../enums/step-template-type.enum';
 
 @Entity('form_steps')
-@Index(['formId'])
 @Index(['stepOrder'])
 export class FormStep {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-
-  @Column({ name: 'form_id' })
-  formId: string;
 
   @ManyToOne(() => Form, (form) => form.steps, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'form_id' })

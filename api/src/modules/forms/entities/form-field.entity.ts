@@ -17,14 +17,10 @@ export interface FieldOptions {
 }
 
 @Entity('form_fields')
-@Index(['stepId'])
 @Index(['fieldOrder'])
 export class FormField {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-
-  @Column({ name: 'step_id' })
-  stepId: string;
 
   @ManyToOne(() => FormStep, (step) => step.fields, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'step_id' })

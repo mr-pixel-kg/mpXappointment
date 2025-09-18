@@ -78,7 +78,16 @@ export class FormsController {
               template: 'dateTimeSelect',
               config: {
                 allowedDays: ['monday', 'tuesday', 'wednesday'],
-                timeSlots: ['09:00', '10:00', '11:00'],
+                durations: [
+                  {
+                    label: '20min',
+                    value: '20',
+                  },
+                  {
+                    label: '40min',
+                    value: '40',
+                  },
+                ],
               },
             },
           ],
@@ -152,7 +161,7 @@ export class FormsController {
     @CurrentOrganization() organization: Organization,
   ): Promise<Form> {
     const form = await this.formsService.findById(formId);
-    if (form.organizationId !== organization.id) {
+    if (form.organization.id !== organization.id) {
       throw new ForbiddenException(
         'You do not have permission to access this form',
       );
@@ -178,7 +187,7 @@ export class FormsController {
     @CurrentOrganization() organization: Organization,
   ): Promise<Form> {
     const form = await this.formsService.findById(formId);
-    if (form.organizationId !== organization.id) {
+    if (form.organization.id !== organization.id) {
       throw new ForbiddenException(
         'You do not have permission to update this form',
       );
@@ -199,7 +208,7 @@ export class FormsController {
     @CurrentOrganization() organization: Organization,
   ): Promise<void> {
     const form = await this.formsService.findById(formId);
-    if (form.organizationId !== organization.id) {
+    if (form.organization.id !== organization.id) {
       throw new ForbiddenException(
         'You do not have permission to delete this form',
       );
@@ -223,7 +232,7 @@ export class FormsController {
     @CurrentOrganization() organization: Organization,
   ): Promise<Form> {
     const form = await this.formsService.findById(formId);
-    if (form.organizationId !== organization.id) {
+    if (form.organization.id !== organization.id) {
       throw new ForbiddenException(
         'You do not have permission to publish this form',
       );
@@ -247,7 +256,7 @@ export class FormsController {
     @CurrentOrganization() organization: Organization,
   ): Promise<Form> {
     const form = await this.formsService.findById(formId);
-    if (form.organizationId !== organization.id) {
+    if (form.organization.id !== organization.id) {
       throw new ForbiddenException(
         'You do not have permission to unpublish this form',
       );
@@ -271,7 +280,7 @@ export class FormsController {
     @CurrentOrganization() organization: Organization,
   ): Promise<FormSubmission[]> {
     const form = await this.formsService.findById(formId);
-    if (form.organizationId !== organization.id) {
+    if (form.organization.id !== organization.id) {
       throw new ForbiddenException(
         'You do not have permission to view submissions for this form',
       );
@@ -310,7 +319,7 @@ export class FormsController {
     completed: number;
   }> {
     const form = await this.formsService.findById(formId);
-    if (form.organizationId !== organization.id) {
+    if (form.organization.id !== organization.id) {
       throw new ForbiddenException(
         'You do not have permission to view statistics for this form',
       );
