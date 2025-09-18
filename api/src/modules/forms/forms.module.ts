@@ -1,16 +1,26 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Form } from './entities/form.entity';
+import { FormStep } from './entities/form-step.entity';
+import { FormField } from './entities/form-field.entity';
 import { FormSubmission } from './entities/form-submission.entity';
-import { FormsController } from './controllers/forms.controller';
+import { FormsController } from './forms.controller';
 import { FormsService } from './services/forms.service';
-import { FormValidationService } from './services/form-validation.service';
+import { TemplateService } from './services/template.service';
 import { FormSubmissionService } from './services/form-submission.service';
+import { FormValidationService } from './services/form-validation.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Form, FormSubmission])],
+  imports: [
+    TypeOrmModule.forFeature([Form, FormStep, FormField, FormSubmission]),
+  ],
   controllers: [FormsController],
-  providers: [FormsService, FormValidationService, FormSubmissionService],
-  exports: [FormsService, FormValidationService, FormSubmissionService],
+  providers: [
+    FormsService,
+    TemplateService,
+    FormSubmissionService,
+    FormValidationService,
+  ],
+  exports: [FormsService, FormSubmissionService],
 })
 export class FormsModule {}
