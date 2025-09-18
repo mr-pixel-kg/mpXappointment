@@ -39,7 +39,7 @@ export class Notification {
   @Column({ name: 'title' })
   title: string;
 
-  @Column({type: 'text', name: 'message' })
+  @Column({ type: 'text', name: 'message' })
   message: string;
 
   @Column({
@@ -76,7 +76,7 @@ export class Notification {
   membership?: Membership;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
-  @JoinColumn({name: 'user_id' })
+  @JoinColumn({ name: 'user_id' })
   @Index()
   user?: User;
 

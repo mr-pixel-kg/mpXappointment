@@ -7,7 +7,6 @@ import {
   UpdateDateColumn,
   JoinColumn,
   OneToOne,
-  Index,
 } from 'typeorm';
 import { User } from '@/modules/users/entities/user.entity';
 import { Exclude, Expose } from 'class-transformer';

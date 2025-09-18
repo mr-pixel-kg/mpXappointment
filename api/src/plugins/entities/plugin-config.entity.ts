@@ -28,13 +28,13 @@ export class PluginConfig {
   @Column({ name: 'credentials', type: 'jsonb', default: '{}' })
   credentials: Record<string, any>;
 
-  @Column({name: 'settings', type: 'jsonb', default: '{}' })
+  @Column({ name: 'settings', type: 'jsonb', default: '{}' })
   settings: Record<string, any>;
 
-  @Column({name: 'metadata', type: 'jsonb', default: '{}', nullable: true })
+  @Column({ name: 'metadata', type: 'jsonb', default: '{}', nullable: true })
   metadata?: Record<string, any>;
 
-  @Column({ name: 'enabled',default: true })
+  @Column({ name: 'enabled', default: true })
   enabled: boolean;
 
   @Column({ name: 'last_error', nullable: true })

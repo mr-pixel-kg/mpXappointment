@@ -58,16 +58,16 @@ export class Calendar {
     nullable: true,
     eager: true,
   })
-  @JoinColumn({name: 'icon_id'})
+  @JoinColumn({ name: 'icon_id' })
   icon?: CalendarIcon;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn({name: 'organization_id'})
+  @JoinColumn({ name: 'organization_id' })
   @Exclude()
   organization: Organization;
 
   @ManyToOne(() => Form, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({name: 'form_id'})
+  @JoinColumn({ name: 'form_id' })
   form?: Form | null;
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
@@ -81,10 +81,10 @@ export class Calendar {
   @Column('text', { array: true, nullable: true, name: 'tags' })
   tags?: string[];
 
-  @CreateDateColumn({name: 'created_at'})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({name: 'updated_at'})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @BeforeInsert()

@@ -29,16 +29,16 @@ export class Organization {
   @Column({ name: 'slug', length: 255, unique: true })
   slug: string;
 
-  @Column({name: 'description', type: 'text', nullable: true })
+  @Column({ name: 'description', type: 'text', nullable: true })
   description: string | null;
 
-  @Column({name: 'is_active', default: true })
+  @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
-  @Column({name: 'color', length: 50, nullable: true })
+  @Column({ name: 'color', length: 50, nullable: true })
   color?: string;
 
-  @Column({name: 'plan', length: 50, default: 'free' })
+  @Column({ name: 'plan', length: 50, default: 'free' })
   plan: string;
 
   @OneToMany(() => Membership, (membership) => membership.organization, {
@@ -53,7 +53,7 @@ export class Organization {
     eager: true,
     nullable: true,
   })
-  @JoinColumn({name: 'profile_picture'})
+  @JoinColumn({ name: 'profile_picture' })
   profilePicture?: OrganizationProfilePicture;
 
   @OneToMany(() => Calendar, (calendar) => calendar.organization)

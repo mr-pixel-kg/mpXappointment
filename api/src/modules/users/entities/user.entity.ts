@@ -18,16 +18,16 @@ export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({name: 'first_name'})
+  @Column({ name: 'first_name' })
   firstName: string;
 
-  @Column({name: 'last_name'})
+  @Column({ name: 'last_name' })
   lastName: string;
 
-  @Column({name: 'email', unique: true })
+  @Column({ name: 'email', unique: true })
   email: string;
 
-  @Column({name: 'password', select: false })
+  @Column({ name: 'password', select: false })
   password: string;
 
   @OneToOne(() => UserProfilePicture, (pfp) => pfp.user, {
@@ -39,7 +39,12 @@ export class User {
   @JoinColumn({ name: 'profile_picture_id' })
   profilePicture?: UserProfilePicture;
 
-  @Column({ name: 'role', type: 'enum', enum: UserRole, default: UserRole.USER })
+  @Column({
+    name: 'role',
+    type: 'enum',
+    enum: UserRole,
+    default: UserRole.USER,
+  })
   role: UserRole;
 
   @Column({ name: 'email_verified', default: false })
@@ -48,13 +53,21 @@ export class User {
   @Column({ name: 'email_verification_token', nullable: true, select: false })
   emailVerificationToken?: string;
 
-  @Column({ name: 'email_verification_token_expires', nullable: true, select: false })
+  @Column({
+    name: 'email_verification_token_expires',
+    nullable: true,
+    select: false,
+  })
   emailVerificationTokenExpires?: Date;
 
   @Column({ name: 'password_reset_token', nullable: true, select: false })
   passwordResetToken?: string;
 
-  @Column({ name: 'password_reset_token_expires', nullable: true, select: false })
+  @Column({
+    name: 'password_reset_token_expires',
+    nullable: true,
+    select: false,
+  })
   passwordResetTokenExpires?: Date;
 
   @Column({ name: 'last_login_at', nullable: true })
@@ -64,11 +77,11 @@ export class User {
   lastLoginIp?: string;
 
   @Exclude()
-  @CreateDateColumn({name: 'created_at'})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
   @Exclude()
-  @UpdateDateColumn({name: 'updated_at'})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @OneToMany(() => Membership, (membership) => membership.user)

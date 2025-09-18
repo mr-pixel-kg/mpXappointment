@@ -5,7 +5,6 @@ import {
   JoinColumn,
   Column,
   Unique,
-  Index,
 } from 'typeorm';
 import { Calendar } from './calendar.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
