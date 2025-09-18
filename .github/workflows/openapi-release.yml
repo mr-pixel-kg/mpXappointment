@@ -1,0 +1,96 @@
+name: Generate OpenAPI Spec on Release
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  generate-openapi:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'api/package-lock.json'
+
+      - name: Install api dependencies
+        working-directory: ./api
+        run: npm ci
+
+      - name: Build api
+        working-directory: ./api
+        run: npm run build
+
+      - name: start api
+        working-directory: ./api
+        run: |
+          export NODE_ENV=production
+          export API_PORT=3000
+          export API_BASE_URL=http://localhost:3000
+          export WEB_URL=http://localhost:3001
+          export JWT_SECRET=temp-secret-for-spec-generation
+          export JWT_EXPIRATION_TIME=3600
+          export DATABASE_TYPE=postgres
+          export DATABASE_HOST=localhost
+          export DATABASE_PORT=5432
+          export DATABASE_USERNAME=temp
+          export DATABASE_PASSWORD=temp
+          export DATABASE_NAME=temp
+          export DATABASE_SYNCHRONIZE=false
+          export DATABASE_LOGGING=false
+          export MAIL_TYPE=console
+          export FILE_STORAGE_TYPE=local
+          export FILE_STORAGE_ENDPOINT=http://localhost:9000
+          export FILE_STORAGE_ACCESS_KEY=minioadmin
+          export FILE_STORAGE_SECRET_KEY=minioadmin
+          export FILE_STORAGE_BUCKET_NAME=mpxappointment
+
+          npm run start:prod &
+          SERVER_PID=$!
+          echo "SERVER_PID=$SERVER_PID" >> $GITHUB_ENV
+
+          for i in {1..30}; do
+            if curl -f -s http://localhost:3000/doc.json > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Get openapi spec
+        run: |
+          curl -s http://localhost:3000/doc.json > openapi-spec.json
+          curl -s http://localhost:3000/doc.yaml > openapi-spec.yaml
+
+      - name: Upload openapi spec.json
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: ./openapi-spec.json
+          asset_name: mpxappointment-openapi-${{ github.event.release.tag_name }}.json
+          asset_content_type: application/json
+
+      - name: Upload openapi spec.yaml
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: ./openapi-spec.yaml
+          asset_name: mpxappointment-openapi-${{ github.event.release.tag_name }.yaml
+          asset_content_type: text/yaml
+
+      - name: Cleanup
+        if: always()
+        run: |
+          kill $SERVER_PID 2>/dev/null || true
