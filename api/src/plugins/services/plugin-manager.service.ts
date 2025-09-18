@@ -91,37 +91,22 @@ export class PluginManager {
     appointment: AppointmentSyncDto,
     calendarId?: string,
   ): Promise<SyncResult[]> {
-    this.logger.debug(
-      `[PluginManager] updateAppointment called - appointmentId: ${appointmentId}, organizationId: ${organizationId}, calendarId: ${calendarId}, confirmed: ${appointment.confirmed}, showAs: ${appointment.showAs}`,
-    );
-
     const enabledConfigs = await this.configManager.getAllEnabledConfigs(
       organizationId,
       calendarId,
     );
 
-    this.logger.debug(
-      `[PluginManager] Found ${enabledConfigs.length} enabled plugin configs: ${enabledConfigs.map((c) => c.pluginName).join(', ')}`,
-    );
-
     const results: SyncResult[] = [];
 
     for (const { pluginName, config } of enabledConfigs) {
-      this.logger.debug(`[PluginManager] Processing plugin: ${pluginName}`);
+      let result: SyncResult;
+
       try {
         const plugin = await this.getPluginInstance(pluginName, config);
-        this.logger.debug(
-          `[PluginManager] Got plugin instance for ${pluginName}, calling updateAppointment`,
-        );
-
         const externalId = await this.appointmentSyncService.getExternalId(
           appointmentId,
           pluginName,
           organizationId,
-        );
-
-        this.logger.debug(
-          `[PluginManager] Retrieved external ID for ${pluginName}: ${externalId}`,
         );
 
         const appointmentWithExternalId = {
@@ -129,84 +114,43 @@ export class PluginManager {
           externalId: externalId || undefined,
         };
 
-        const result = await plugin.updateAppointment(
+        result = await plugin.updateAppointment(
           appointmentId,
           appointmentWithExternalId,
           config,
         );
-
-        this.logger.debug(
-          `[PluginManager] Plugin ${pluginName} update result - success: ${result.success}, message: ${result.message}`,
-        );
-
-        results.push(result);
-
-        await this.logOperation(organizationId, pluginName, 'update', result);
-
-        if (result.success) {
-          await this.appointmentSyncService.updateSync(
-            appointmentId,
-            pluginName,
-            organizationId,
-            {
-              syncStatus: 'synced',
-              metadata: result.metadata,
-            },
-          );
-        } else {
-          await this.appointmentSyncService.updateSync(
-            appointmentId,
-            pluginName,
-            organizationId,
-            {
-              syncStatus: 'failed',
-              metadata: { ...result.metadata, lastError: result.message },
-            },
-          );
-
-          if (
-            result.message?.includes('appointment not found') ||
-            result.message?.includes('not found')
-          ) {
-            this.logger.warn(
-              `[PluginManager] Appointment not found for ${pluginName} - may need sync record cleanup`,
-            );
-          }
-        }
       } catch (error) {
-        this.logger.error(
-          `[PluginManager] Failed to update appointment ${appointmentId} with plugin ${pluginName}: ${error.message}`,
-        );
-        results.push(SyncResult.failure([error.message], 'Update failed'));
-
-        try {
-          await this.appointmentSyncService.updateSync(
-            appointmentId,
-            pluginName,
-            organizationId,
-            {
-              syncStatus: 'failed',
-              metadata: {
-                lastError: error.message,
-                errorAt: new Date().toISOString(),
-              },
-            },
-          );
-        } catch (syncError) {
-          this.logger.error(
-            `[PluginManager] Failed to update sync record: ${syncError.message}`,
-          );
-        }
+        result = SyncResult.failure([error.message], 'Update failed');
       }
+
+      results.push(result);
+      await this.logOperation(organizationId, pluginName, 'update', result);
+
+      const syncData = result.success
+        ? {
+            syncStatus: 'synced' as const,
+            metadata: result.metadata,
+          }
+        : {
+            syncStatus: 'failed' as const,
+            metadata: {
+              ...result.metadata,
+              lastError: result.message,
+              ...(result === results[results.length - 1] && {
+                errorAt: new Date().toISOString(),
+              }),
+            },
+          };
+
+      await this.appointmentSyncService.updateSync(
+        appointmentId,
+        pluginName,
+        organizationId,
+        syncData,
+      );
     }
-
-    this.logger.debug(
-      `[PluginManager] updateAppointment completed with ${results.length} results`,
-    );
-
     return results;
   }
-
   async deleteAppointment(
     organizationId: string,
     appointmentId: string,
@@ -635,23 +579,5 @@ export class PluginManager {
     }
 
     this.pluginCache.clear();
-  }
-
-  getCacheStats(): {
-    totalCached: number;
-    maxCapacity: number;
-    averageAccessCount: number;
-  } {
-    const totalAccesses = Array.from(this.pluginCache.values()).reduce(
-      (sum, cached) => sum + cached.accessCount,
-      0,
-    );
-
-    return {
-      totalCached: this.pluginCache.size,
-      maxCapacity: this.MAX_CACHED_PLUGINS,
-      averageAccessCount:
-        this.pluginCache.size > 0 ? totalAccesses / this.pluginCache.size : 0,
-    };
   }
 }

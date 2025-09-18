@@ -161,7 +161,7 @@ export class FormSubmissionService {
       'appointmentType',
       'department',
       'notes',
-      'message'
+      'message',
     ];
 
     return data.reduce((extracted, stepData) => {
