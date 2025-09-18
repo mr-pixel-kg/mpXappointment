@@ -15,8 +15,8 @@ const config: Config = {
   }),
   testMatch: ['**/test/e2e/**/*.spec.ts'],
   rootDir: '..',
-  //globalSetup: '<rootDir>/test/setup/e2e-global-setup.ts',
-  //globalTeardown: '<rootDir>/test/setup/e2e-global-teardown.ts',
+  globalSetup: '<rootDir>/test/setup/e2e-global-setup.ts',
+  globalTeardown: '<rootDir>/test/setup/e2e-global-teardown.ts',
   //setupFilesAfterEnv: ['<rootDir>/test/setup/e2e-per-test-hooks.ts'],
   maxWorkers: 1, // important for serial transaction strategy
 };
