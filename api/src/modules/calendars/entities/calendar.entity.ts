@@ -13,6 +13,7 @@ import {
   Index,
 } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { Form } from '@/modules/forms/entities/form.entity';
 import { Exclude } from 'class-transformer';
 import { Contributor } from '@/modules/calendars/entities/contributor.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
@@ -65,8 +66,9 @@ export class Calendar {
   @Exclude()
   organization: Organization;
 
-  @Column({ type: 'varchar', nullable: true })
-  formId?: string | null;
+  @ManyToOne(() => Form, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn()
+  form?: Form | null;
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
   appointments: Appointment[];

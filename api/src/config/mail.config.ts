@@ -23,10 +23,7 @@ export interface MailConfig {
 
 export default registerAs('mail', (): MailConfig => {
   const configService = new ConfigService();
-  const type = configService.get<MailProviderType>(
-    'API_MAIL_PROVIDER',
-    'mailgun',
-  );
+  const type = configService.get<MailProviderType>('API_MAIL_PROVIDER', 'smtp');
 
   const defaults = {
     from: {

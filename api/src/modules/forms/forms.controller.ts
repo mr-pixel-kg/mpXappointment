@@ -301,10 +301,10 @@ export class FormsController {
       type: 'object',
       properties: {
         total: { type: 'number' },
-        draft: { type: 'number' },
         submitted: { type: 'number' },
-        processing: { type: 'number' },
         completed: { type: 'number' },
+        failed: { type: 'number' },
+        calendarAssignments: { type: 'number' },
       },
     },
   })
@@ -313,10 +313,10 @@ export class FormsController {
     @CurrentOrganization() organization: Organization,
   ): Promise<{
     total: number;
-    draft: number;
     submitted: number;
-    processing: number;
     completed: number;
+    failed: number;
+    calendarAssignments: number;
   }> {
     const form = await this.formsService.findById(formId);
     if (form.organization.id !== organization.id) {

@@ -21,6 +21,7 @@ import { ConfigManager } from './services/config-manager.service';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { OrganizationsModule } from '@/modules/organizations/organizations.module';
 import { CalendarsModule } from '@/modules/calendars/calendars.module';
+import { AppointmentsModule } from '@/modules/appointments/appointments.module';
 import { KerioExchangePlugin } from './implementations/kerio-exchange/kerio-exchange.plugin';
 
 @Module({
@@ -33,6 +34,7 @@ import { KerioExchangePlugin } from './implementations/kerio-exchange/kerio-exch
     AuthModule,
     OrganizationsModule,
     forwardRef(() => CalendarsModule),
+    forwardRef(() => AppointmentsModule),
   ],
   controllers: [PluginConfigController, CalendarPluginConfigController],
   providers: [

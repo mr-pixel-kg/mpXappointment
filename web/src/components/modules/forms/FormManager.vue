@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
-import { storeToRefs } from "pinia";
+import { onMounted, ref, computed } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import { toast } from "vue-sonner";
 import {
   Search,
@@ -16,11 +15,8 @@ import {
   ArrowUpDown,
 } from "lucide-vue-next";
 
-import {
-  useFormManagerStore,
-  useFormBuilderStore,
-} from "@/stores/form-builder.store";
-import { CreateFormRequest } from "@/services/forms.service";
+import { useFormBuilderStore } from "@/stores/form-builder.store";
+import formsService, { CreateFormDto, Form } from "@/services/forms.service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -58,19 +54,63 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const router = useRouter();
-const formManagerStore = useFormManagerStore();
+const route = useRoute();
 const formBuilderStore = useFormBuilderStore();
 
-const { filteredForms, loading, error, searchQuery, sortBy, sortOrder } =
-  storeToRefs(formManagerStore);
+const forms = ref<Form[]>([]);
+const loading = ref(false);
+const error = ref("");
+const searchQuery = ref("");
+const sortBy = ref<"name" | "createdAt" | "updatedAt">("updatedAt");
+const sortOrder = ref<"asc" | "desc">("desc");
 
-const { loadForms, deleteForm, updateSearchQuery, updateSorting, addForm } =
-  formManagerStore;
+const orgId = computed(() => route.params.orgId as string);
+
+const filteredForms = computed(() => {
+  let filtered = forms.value;
+
+  if (searchQuery.value.trim()) {
+    const query = searchQuery.value.toLowerCase();
+    filtered = filtered.filter(
+      (form) =>
+        form.name.toLowerCase().includes(query) ||
+        form.description?.toLowerCase().includes(query) ||
+        form.id.toLowerCase().includes(query),
+    );
+  }
+
+  filtered.sort((a, b) => {
+    let aValue: any;
+    let bValue: any;
+
+    switch (sortBy.value) {
+      case "name":
+        aValue = a.name.toLowerCase();
+        bValue = b.name.toLowerCase();
+        break;
+      case "createdAt":
+        aValue = new Date(a.createdAt).getTime();
+        bValue = new Date(b.createdAt).getTime();
+        break;
+      case "updatedAt":
+        aValue = new Date(a.updatedAt).getTime();
+        bValue = new Date(b.updatedAt).getTime();
+        break;
+      default:
+        return 0;
+    }
+
+    if (aValue < bValue) return sortOrder.value === "asc" ? -1 : 1;
+    if (aValue > bValue) return sortOrder.value === "asc" ? 1 : -1;
+    return 0;
+  });
+
+  return filtered;
+});
 
 const showCreateDialog = ref(false);
 const createFormData = ref({
-  formId: "",
-  title: "",
+  name: "",
   description: "",
 });
 const createFormError = ref("");
@@ -79,21 +119,57 @@ const creatingForm = ref(false);
 const showDuplicateDialog = ref(false);
 const duplicateFormData = ref({
   sourceFormId: "",
-  newFormId: "",
-  newTitle: "",
+  sourceName: "",
 });
-const duplicatingForm = ref(false);
 
 const showDeleteDialog = ref(false);
 const formToDelete = ref<string | null>(null);
 const deletingForm = ref(false);
 
+async function loadForms() {
+  if (!orgId.value) return;
+
+  loading.value = true;
+  error.value = "";
+  try {
+    forms.value = await formsService.getAll(orgId.value);
+  } catch (err: any) {
+    error.value = "Failed to load forms";
+    console.error(err);
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function deleteForm(formId: string) {
+  if (!orgId.value) return;
+
+  try {
+    await formsService.delete(orgId.value, formId);
+    forms.value = forms.value.filter((form) => form.id !== formId);
+  } catch (err: any) {
+    error.value = "Failed to delete form";
+    console.error(err);
+    throw err;
+  }
+}
+
+function updateSearchQuery(query: string | number) {
+  searchQuery.value = String(query);
+}
+
+function updateSorting(by: typeof sortBy.value, order: typeof sortOrder.value) {
+  sortBy.value = by;
+  sortOrder.value = order;
+}
+
+function addForm(form: Form) {
+  forms.value.unshift(form);
+}
+
 async function handleCreateForm() {
-  if (
-    !createFormData.value.formId.trim() ||
-    !createFormData.value.title.trim()
-  ) {
-    createFormError.value = "Form ID and title are required";
+  if (!createFormData.value.name.trim()) {
+    createFormError.value = "Form name is required";
     return;
   }
 
@@ -101,11 +177,12 @@ async function handleCreateForm() {
   createFormError.value = "";
 
   try {
-    const request: CreateFormRequest = {
-      formId: createFormData.value.formId.trim(),
-      title: createFormData.value.title.trim(),
+    const request: CreateFormDto = {
+      name: createFormData.value.name.trim(),
       description: createFormData.value.description.trim() || undefined,
       steps: [],
+      isActive: true,
+      isPublished: false,
     };
 
     const newForm = await formBuilderStore.createForm(request);
@@ -118,8 +195,8 @@ async function handleCreateForm() {
       router.push({
         name: "FormBuilder",
         params: {
-          orgId: formManagerStore.orgId,
-          formId: newForm.formId,
+          orgId: orgId.value,
+          formId: newForm.id,
         },
       });
     }
@@ -127,32 +204,6 @@ async function handleCreateForm() {
     createFormError.value = err.message || "Failed to create form";
   } finally {
     creatingForm.value = false;
-  }
-}
-
-async function handleDuplicateForm() {
-  if (!duplicateFormData.value.newFormId.trim()) {
-    return;
-  }
-
-  duplicatingForm.value = true;
-
-  try {
-    const duplicatedForm = await formBuilderStore.duplicateForm(
-      duplicateFormData.value.newFormId.trim(),
-      duplicateFormData.value.newTitle.trim() || undefined,
-    );
-
-    if (duplicatedForm) {
-      addForm(duplicatedForm);
-      toast.success("Form duplicated successfully");
-      showDuplicateDialog.value = false;
-      resetDuplicateForm();
-    }
-  } catch (err: any) {
-    toast.error(err.message || "Failed to duplicate form");
-  } finally {
-    duplicatingForm.value = false;
   }
 }
 
@@ -178,11 +229,10 @@ function openCreateDialog() {
   showCreateDialog.value = true;
 }
 
-function openDuplicateDialog(sourceFormId: string, sourceTitle: string) {
+function openDuplicateDialog(sourceFormId: string, sourceName: string) {
   duplicateFormData.value = {
     sourceFormId,
-    newFormId: `${sourceFormId}-copy`,
-    newTitle: `${sourceTitle} (Copy)`,
+    sourceName,
   };
   showDuplicateDialog.value = true;
 }
@@ -194,26 +244,17 @@ function openDeleteDialog(formId: string) {
 
 function resetCreateForm() {
   createFormData.value = {
-    formId: "",
-    title: "",
+    name: "",
     description: "",
   };
   createFormError.value = "";
-}
-
-function resetDuplicateForm() {
-  duplicateFormData.value = {
-    sourceFormId: "",
-    newFormId: "",
-    newTitle: "",
-  };
 }
 
 function editForm(formId: string) {
   router.push({
     name: "FormBuilder",
     params: {
-      orgId: formManagerStore.orgId,
+      orgId: orgId.value,
       formId,
     },
   });
@@ -229,236 +270,239 @@ function formatDate(dateString: string) {
   });
 }
 
-function generateSlug(title: string) {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function onTitleChange() {
-  if (!createFormData.value.formId && createFormData.value.title) {
-    createFormData.value.formId = `form/${generateSlug(createFormData.value.title)}`;
-  }
-}
-
 onMounted(() => {
   loadForms();
 });
 </script>
 
 <template>
-  <div class="form-manager p-6 space-y-6">
+  <div class="h-full flex flex-col">
     <!-- Header -->
     <div
-      class="flex items-center justify-between border-b border-gray-200 pb-4"
+      class="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
     >
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">Form Library</h1>
-        <p class="text-gray-600 mt-1">
-          Create and manage forms for your organization
-        </p>
-      </div>
-      <Button @click="openCreateDialog">
-        <Plus class="w-4 h-4 mr-2" />
-        Create Form
-      </Button>
-    </div>
-
-    <!-- Search and Filter Bar -->
-    <div class="flex items-center justify-between gap-4">
-      <div class="relative flex-1 max-w-md">
-        <Search
-          class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
-        />
-        <Input
-          :model-value="searchQuery"
-          placeholder="Search forms..."
-          class="pl-10"
-          @update:model-value="updateSearchQuery"
-        />
-      </div>
-
-      <div class="flex items-center gap-2">
-        <Select
-          :model-value="`${sortBy}-${sortOrder}`"
-          @update:model-value="
-            (value) => {
-              const [by, order] = value.split('-');
-              updateSorting(by as any, order as any);
-            }
-          "
-        >
-          <SelectTrigger class="w-40">
-            <ArrowUpDown class="w-4 h-4 mr-2" />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="title-asc">Title A-Z</SelectItem>
-            <SelectItem value="title-desc">Title Z-A</SelectItem>
-            <SelectItem value="updatedAt-desc">Recently Updated</SelectItem>
-            <SelectItem value="updatedAt-asc">Least Updated</SelectItem>
-            <SelectItem value="createdAt-desc">Recently Created</SelectItem>
-            <SelectItem value="createdAt-asc">Oldest First</SelectItem>
-          </SelectContent>
-        </Select>
+      <div class="flex h-16 items-center justify-between px-4 lg:px-6">
+        <div>
+          <h1 class="text-2xl font-bold">Form Library</h1>
+          <p class="text-muted-foreground mt-1">
+            Create and manage forms for your organization
+          </p>
+        </div>
+        <Button @click="openCreateDialog">
+          <Plus class="w-4 h-4 mr-2" />
+          Create Form
+        </Button>
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="loading" class="flex items-center justify-center py-12">
-      <div class="text-center">
-        <div
-          class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"
-        ></div>
-        <p class="text-sm text-gray-600">Loading forms...</p>
-      </div>
-    </div>
-
-    <!-- Error State -->
-    <Alert v-if="error" variant="destructive" class="mb-6">
-      <AlertDescription>{{ error }}</AlertDescription>
-    </Alert>
-
-    <!-- Forms Grid -->
-    <div
-      v-if="!loading"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-    >
-      <!-- Empty State -->
-      <div
-        v-if="filteredForms.length === 0 && !searchQuery"
-        class="col-span-full"
-      >
-        <Card
-          class="text-center py-12 bg-gray-50 border-2 border-dashed border-gray-300"
-        >
-          <CardContent class="pt-6">
-            <FileText class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 class="text-lg font-medium text-gray-900 mb-2">No forms yet</h3>
-            <p class="text-gray-600 mb-4">
-              Get started by creating your first form
-            </p>
-            <Button @click="openCreateDialog">
-              <Plus class="w-4 h-4 mr-2" />
-              Create First Form
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <!-- No Search Results -->
-      <div
-        v-else-if="filteredForms.length === 0 && searchQuery"
-        class="col-span-full"
-      >
-        <Card class="text-center py-12">
-          <CardContent class="pt-6">
-            <Search class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 class="text-lg font-medium text-gray-900 mb-2">
-              No forms found
-            </h3>
-            <p class="text-gray-600 mb-4">Try adjusting your search query</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <!-- Form Cards -->
-      <Card
-        v-for="form in filteredForms"
-        :key="form.id"
-        class="hover:shadow-lg transition-shadow duration-200"
-      >
-        <CardHeader class="pb-3">
-          <div class="flex items-start justify-between">
-            <div class="flex-1 min-w-0">
-              <CardTitle class="text-lg font-semibold text-gray-900 truncate">
-                {{ form.definition.title }}
-              </CardTitle>
-              <p
-                class="text-sm text-gray-500 font-mono bg-gray-100 px-2 py-1 rounded mt-1 inline-block"
-              >
-                {{ form.formId }}
-              </p>
-            </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <Button variant="ghost" size="sm">
-                  <MoreHorizontal class="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem @click="editForm(form.formId)">
-                  <Edit class="w-4 h-4 mr-2" />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  @click="
-                    openDuplicateDialog(form.formId, form.definition.title)
-                  "
-                >
-                  <Copy class="w-4 h-4 mr-2" />
-                  Duplicate
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  class="text-red-600"
-                  @click="openDeleteDialog(form.formId)"
-                >
-                  <Trash2 class="w-4 h-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </CardHeader>
-
-        <CardContent class="pb-3">
-          <CardDescription
-            v-if="form.definition.description"
-            class="text-sm text-gray-600 mb-3"
-          >
-            {{ form.definition.description }}
-          </CardDescription>
-
-          <div class="flex items-center gap-4 text-xs text-gray-500">
-            <div class="flex items-center gap-1">
-              <FileText class="w-3 h-3" />
-              {{ form.definition.steps.length }} step{{
-                form.definition.steps.length !== 1 ? "s" : ""
-              }}
-            </div>
-            <div class="flex items-center gap-1">
-              <Calendar class="w-3 h-3" />
-              {{
-                form.definition.steps.reduce(
-                  (sum, step) => sum + step.fields.length,
-                  0,
-                )
-              }}
-              field{{
-                form.definition.steps.reduce(
-                  (sum, step) => sum + step.fields.length,
-                  0,
-                ) !== 1
-                  ? "s"
-                  : ""
-              }}
-            </div>
-          </div>
-        </CardContent>
-
-        <CardFooter class="pt-3 border-t border-gray-100">
+    <div class="flex-1 overflow-hidden">
+      <div class="h-full overflow-y-auto">
+        <div class="p-4 lg:p-6 space-y-6">
           <div
-            class="w-full flex items-center justify-between text-xs text-gray-500"
+            class="flex flex-col sm:flex-row items-start sm:items-center gap-4"
           >
-            <div class="flex items-center gap-1">
-              <Clock class="w-3 h-3" />
-              Updated {{ formatDate(form.updatedAt) }}
+            <div class="relative flex-1 max-w-md">
+              <Search
+                class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground"
+              />
+              <Input
+                :model-value="searchQuery"
+                placeholder="Search forms..."
+                class="pl-10"
+                @update:model-value="updateSearchQuery"
+              />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <Select
+                :model-value="`${sortBy}-${sortOrder}`"
+                @update:model-value="
+                  (value) => {
+                    const strValue = String(value);
+                    const [by, order] = strValue.split('-');
+                    updateSorting(by as any, order as any);
+                  }
+                "
+              >
+                <SelectTrigger class="w-40">
+                  <ArrowUpDown class="w-4 h-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name-asc">Name A-Z</SelectItem>
+                  <SelectItem value="name-desc">Name Z-A</SelectItem>
+                  <SelectItem value="updatedAt-desc"
+                    >Recently Updated</SelectItem
+                  >
+                  <SelectItem value="updatedAt-asc">Least Updated</SelectItem>
+                  <SelectItem value="createdAt-desc"
+                    >Recently Created</SelectItem
+                  >
+                  <SelectItem value="createdAt-asc">Oldest First</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
-        </CardFooter>
-      </Card>
+
+          <div v-if="loading" class="flex items-center justify-center py-12">
+            <div class="text-center">
+              <div
+                class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"
+              ></div>
+              <p class="text-sm text-muted-foreground">Loading forms...</p>
+            </div>
+          </div>
+
+          <!-- Error State -->
+          <Alert v-else-if="error" variant="destructive">
+            <AlertDescription>{{ error }}</AlertDescription>
+          </Alert>
+
+          <div
+            v-else
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6"
+          >
+            <div
+              v-if="filteredForms.length === 0 && !searchQuery"
+              class="col-span-full"
+            >
+              <Card
+                class="text-center py-12 bg-muted/20 border-2 border-dashed"
+              >
+                <CardContent class="pt-6">
+                  <FileText
+                    class="w-12 h-12 text-muted-foreground/40 mx-auto mb-4"
+                  />
+                  <h3 class="text-lg font-medium mb-2">No forms yet</h3>
+                  <p class="text-muted-foreground mb-4">
+                    Get started by creating your first form
+                  </p>
+                  <Button @click="openCreateDialog">
+                    <Plus class="w-4 h-4 mr-2" />
+                    Create First Form
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            <!-- No Search Results -->
+            <div
+              v-else-if="filteredForms.length === 0 && searchQuery"
+              class="col-span-full"
+            >
+              <Card class="text-center py-12">
+                <CardContent class="pt-6">
+                  <Search
+                    class="w-12 h-12 text-muted-foreground/40 mx-auto mb-4"
+                  />
+                  <h3 class="text-lg font-medium mb-2">No forms found</h3>
+                  <p class="text-muted-foreground mb-4">
+                    Try adjusting your search query
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <!-- Form Cards -->
+            <Card
+              v-for="form in filteredForms"
+              :key="form.id"
+              class="hover:shadow-lg transition-shadow duration-200 cursor-pointer"
+              @click="editForm(form.id)"
+            >
+              <CardHeader class="pb-3">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1 min-w-0">
+                    <CardTitle class="text-lg font-semibold truncate">
+                      {{ form.name }}
+                    </CardTitle>
+                    <p
+                      class="text-sm text-muted-foreground font-mono bg-muted px-2 py-1 rounded mt-1 inline-block"
+                    >
+                      {{ form.id }}
+                    </p>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger as-child>
+                      <Button variant="ghost" size="sm" @click.stop>
+                        <MoreHorizontal class="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem @click="editForm(form.id)">
+                        <Edit class="w-4 h-4 mr-2" />
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        @click="openDuplicateDialog(form.id, form.name)"
+                      >
+                        <Copy class="w-4 h-4 mr-2" />
+                        Duplicate
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        class="text-destructive focus:text-destructive"
+                        @click="openDeleteDialog(form.id)"
+                      >
+                        <Trash2 class="w-4 h-4 mr-2" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </CardHeader>
+
+              <CardContent class="pb-3">
+                <CardDescription
+                  v-if="form.description"
+                  class="text-sm text-muted-foreground mb-3"
+                >
+                  {{ form.description }}
+                </CardDescription>
+
+                <div
+                  class="flex items-center gap-4 text-xs text-muted-foreground"
+                >
+                  <div class="flex items-center gap-1">
+                    <FileText class="w-3 h-3" />
+                    {{ form.steps.length }} step{{
+                      form.steps.length !== 1 ? "s" : ""
+                    }}
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <Calendar class="w-3 h-3" />
+                    {{
+                      form.steps.reduce(
+                        (sum, step) => sum + step.fields.length,
+                        0,
+                      )
+                    }}
+                    field{{
+                      form.steps.reduce(
+                        (sum, step) => sum + step.fields.length,
+                        0,
+                      ) !== 1
+                        ? "s"
+                        : ""
+                    }}
+                  </div>
+                </div>
+              </CardContent>
+
+              <CardFooter class="pt-3 border-t">
+                <div
+                  class="w-full flex items-center justify-between text-xs text-muted-foreground"
+                >
+                  <div class="flex items-center gap-1">
+                    <Clock class="w-3 h-3" />
+                    Updated {{ formatDate(form.updatedAt) }}
+                  </div>
+                </div>
+              </CardFooter>
+            </Card>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Create Form Dialog -->
@@ -473,27 +517,12 @@ onMounted(() => {
 
         <div class="space-y-4">
           <div class="space-y-2">
-            <Label for="form-title">Title</Label>
+            <Label for="form-name">Name</Label>
             <Input
-              id="form-title"
-              v-model="createFormData.title"
+              id="form-name"
+              v-model="createFormData.name"
               placeholder="Appointment Booking Form"
-              @input="onTitleChange"
             />
-          </div>
-
-          <div class="space-y-2">
-            <Label for="form-id">Form ID</Label>
-            <Input
-              id="form-id"
-              v-model="createFormData.formId"
-              placeholder="form/appointment-booking"
-              class="font-mono text-sm"
-            />
-            <p class="text-xs text-gray-500">
-              Unique identifier for this form (letters, numbers, hyphens, and
-              slashes only)
-            </p>
           </div>
 
           <div class="space-y-2">
@@ -532,41 +561,22 @@ onMounted(() => {
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Duplicate Form</DialogTitle>
-          <DialogDescription> Create a copy of this form </DialogDescription>
+          <DialogDescription>
+            This feature is coming soon. We'll add the ability to duplicate
+            forms in a future update.
+          </DialogDescription>
         </DialogHeader>
 
-        <div class="space-y-4">
-          <div class="space-y-2">
-            <Label for="new-form-id">New Form ID</Label>
-            <Input
-              id="new-form-id"
-              v-model="duplicateFormData.newFormId"
-              placeholder="form/appointment-booking-copy"
-              class="font-mono text-sm"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <Label for="new-form-title">New Title (Optional)</Label>
-            <Input
-              id="new-form-title"
-              v-model="duplicateFormData.newTitle"
-              placeholder="Leave empty to keep original title"
-            />
-          </div>
+        <div class="space-y-4 text-center py-4">
+          <Copy class="w-12 h-12 text-muted-foreground mx-auto" />
+          <p class="text-sm text-muted-foreground">
+            Duplicating "{{ duplicateFormData.sourceName }}"
+          </p>
         </div>
 
         <DialogFooter>
           <Button variant="outline" @click="showDuplicateDialog = false">
-            Cancel
-          </Button>
-          <Button :disabled="duplicatingForm" @click="handleDuplicateForm">
-            <Copy v-if="!duplicatingForm" class="w-4 h-4 mr-2" />
-            <div
-              v-else
-              class="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent"
-            ></div>
-            {{ duplicatingForm ? "Duplicating..." : "Duplicate" }}
+            Close
           </Button>
         </DialogFooter>
       </DialogContent>

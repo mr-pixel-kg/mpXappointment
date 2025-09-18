@@ -55,318 +55,185 @@
         </div>
       </div>
 
-      <div
-        v-if="allAttendees.length < MAX_ATTENDEES && !showAddForm"
-        class="text-center"
-      >
-        <Button variant="outline" type="button" @click="showAddForm = true">
+      <div class="border-t pt-4">
+        <Button
+          variant="outline"
+          class="w-full"
+          type="button"
+          @click="showAddForm = !showAddForm"
+        >
           <Plus class="w-4 h-4 mr-2" />
           Add Another Attendee
         </Button>
-        <p class="text-sm text-muted-foreground mt-2">
-          You can add up to {{ MAX_ATTENDEES }} attendees total
-        </p>
       </div>
 
-      <div
-        v-if="showAddForm"
-        class="border rounded-lg p-4 space-y-4 bg-muted/50"
-      >
-        <div class="flex items-center justify-between">
-          <h3 class="font-medium">Add New Attendee</h3>
-          <Button variant="ghost" size="sm" @click="cancelAdd">
-            <X class="w-4 h-4" />
-          </Button>
+      <div v-if="showAddForm" class="border rounded-lg p-4 space-y-4">
+        <h3 class="font-medium">Add New Attendee</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium leading-none">
+              First Name <span class="text-destructive">*</span>
+            </label>
+            <Input
+              v-model="newAttendee.firstName"
+              placeholder="John"
+              autocomplete="given-name"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium leading-none">
+              Last Name <span class="text-destructive">*</span>
+            </label>
+            <Input
+              v-model="newAttendee.lastName"
+              placeholder="Doe"
+              autocomplete="family-name"
+            />
+          </div>
         </div>
 
-        <Form
-          v-slot="{ meta: addMeta }"
-          :validation-schema="addAttendeeSchema"
-          :initial-values="newAttendeeInitial"
-          @submit="handleAddAttendee"
-        >
-          <div class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField v-slot="{ componentField }" name="firstName">
-                <FormItem>
-                  <FormLabel
-                    >First Name
-                    <span class="text-destructive">*</span></FormLabel
-                  >
-                  <FormControl>
-                    <div class="relative">
-                      <User
-                        class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
-                      />
-                      <Input
-                        v-bind="componentField"
-                        placeholder="Jane"
-                        class="pl-10"
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
+        <div class="space-y-2">
+          <label class="text-sm font-medium leading-none">
+            Email Address <span class="text-destructive">*</span>
+          </label>
+          <Input
+            v-model="newAttendee.email"
+            type="email"
+            placeholder="john.doe@example.com"
+            autocomplete="email"
+          />
+        </div>
 
-              <FormField v-slot="{ componentField }" name="lastName">
-                <FormItem>
-                  <FormLabel
-                    >Last Name
-                    <span class="text-destructive">*</span></FormLabel
-                  >
-                  <FormControl>
-                    <div class="relative">
-                      <User
-                        class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
-                      />
-                      <Input
-                        v-bind="componentField"
-                        placeholder="Smith"
-                        class="pl-10"
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </FormField>
-            </div>
+        <div class="space-y-2">
+          <label class="text-sm font-medium leading-none">Phone Number</label>
+          <Input
+            v-model="newAttendee.phone"
+            type="tel"
+            placeholder="+1 (555) 123-4567"
+            autocomplete="tel"
+          />
+        </div>
 
-            <FormField v-slot="{ componentField }" name="email">
-              <FormItem>
-                <FormLabel
-                  >Email Address
-                  <span class="text-destructive">*</span></FormLabel
-                >
-                <FormControl>
-                  <div class="relative">
-                    <Mail
-                      class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
-                    />
-                    <Input
-                      v-bind="componentField"
-                      type="email"
-                      placeholder="jane.smith@example.com"
-                      class="pl-10"
-                    />
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <FormField v-slot="{ componentField }" name="phone">
-              <FormItem>
-                <FormLabel>Phone Number</FormLabel>
-                <FormControl>
-                  <PhoneInput
-                    :model-value="componentField.modelValue || ''"
-                    country-locale="en-US"
-                    placeholder="Enter phone number"
-                    @update:model-value="componentField['onUpdate:modelValue']"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-
-            <div class="flex space-x-2">
-              <Button type="submit" :disabled="!addMeta.valid">
-                <Plus class="w-4 h-4 mr-2" />
-                Add Attendee
-              </Button>
-              <Button variant="outline" type="button" @click="cancelAdd">
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </Form>
-      </div>
-
-      <div
-        v-if="allAttendees.length === 1 && !showAddForm"
-        class="text-center py-6 text-muted-foreground"
-      >
-        <Users class="w-12 h-12 mx-auto mb-2 opacity-50" />
-        <p>No additional attendees added yet.</p>
-        <p class="text-sm">
-          You can add more people to this appointment if needed.
-        </p>
+        <div class="flex gap-2">
+          <Button
+            type="button"
+            :disabled="!canAddAttendee"
+            @click="addAttendee"
+          >
+            Add Attendee
+          </Button>
+          <Button variant="outline" type="button" @click="cancelAdd">
+            Cancel
+          </Button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
-import { useForm } from "vee-validate";
-import { toTypedSchema } from "@vee-validate/zod";
-import { z } from "zod";
-import { User, Users, Mail, Plus, Trash2, X } from "lucide-vue-next";
+import { ref, computed } from "vue";
+import { Users, User, Plus, Trash2 } from "lucide-vue-next";
 
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Form } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { PhoneInput } from "@/components/ui/phone-input";
+import { Input } from "@/components/ui/input";
 import { useBookingStore } from "@/stores/booking.store";
-import type { Step } from "@/services/forms.service";
-import type { Attendee } from "@/services/appointment.service";
+import type { FormStep } from "@/services/forms.service";
+
+interface Attendee {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+}
 
 interface Props {
-  step: Step;
+  step: FormStep;
   stepIndex: number;
 }
 
 const props = defineProps<Props>();
 const bookingStore = useBookingStore();
 
-const MAX_ATTENDEES = 10;
 const showAddForm = ref(false);
-
-const stepValidationSchema = toTypedSchema(
-  z.object({
-    totalAttendees: z.number().min(1, "At least one attendee is required"),
-    additionalAttendeesCount: z.number().min(0),
-  }),
-);
-
-const addAttendeeSchema = toTypedSchema(
-  z.object({
-    firstName: z
-      .string()
-      .min(1, "First name is required")
-      .max(50, "First name is too long"),
-    lastName: z
-      .string()
-      .min(1, "Last name is required")
-      .max(50, "Last name is too long"),
-    email: z.string().min(1, "Email is required").email("Invalid email format"),
-    phone: z.string().optional(),
-  }),
-);
-
-const newAttendeeInitial = {
+const newAttendee = ref<Attendee>({
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
-};
-
-const getInitialValues = () => {
-  const formData = bookingStore.formData.formSubmissionData || {};
-  return {
-    totalAttendees:
-      formData.totalAttendees || bookingStore.formData.attendees.length || 0,
-    additionalAttendeesCount: Math.max(
-      0,
-      formData.additionalAttendeesCount !== undefined
-        ? formData.additionalAttendeesCount
-        : bookingStore.formData.attendees.length - 1,
-    ),
-  };
-};
-
-const { values, setValues, resetForm } = useForm({
-  validationSchema: stepValidationSchema,
-  initialValues: getInitialValues(),
 });
 
-const allAttendees = computed(() => bookingStore.formData.attendees);
+const stepKey = computed(() => `step-${props.stepIndex + 1}`);
+const stepData = computed(() => bookingStore.formData[stepKey.value] || {});
 
-const isStepValid = computed(() => {
+// Get the primary attendee from the contact info step
+const primaryAttendee = computed(() => {
+  // Look for contact info in previous steps
+  const contactStepKey = "step-2"; // Assuming contact info is step 2
+  const contactData = bookingStore.formData[contactStepKey] || {};
+
+  return {
+    firstName: contactData.firstName || "Main",
+    lastName: contactData.lastName || "Contact",
+    email: contactData.email || "",
+    phone: contactData.phone || "",
+  };
+});
+
+const additionalAttendees = computed(() => {
+  return stepData.value.attendees || [];
+});
+
+const allAttendees = computed(() => {
+  return [primaryAttendee.value, ...additionalAttendees.value];
+});
+
+const canAddAttendee = computed(() => {
   return (
-    allAttendees.value.length > 0 &&
-    allAttendees.value.every(
-      (attendee) => attendee.firstName && attendee.lastName && attendee.email,
-    )
+    newAttendee.value.firstName.trim() &&
+    newAttendee.value.lastName.trim() &&
+    newAttendee.value.email.trim()
   );
 });
 
-const updateStepFormData = () => {
-  const stepData = {
-    totalAttendees: allAttendees.value.length,
-    additionalAttendeesCount: Math.max(0, allAttendees.value.length - 1),
+const addAttendee = () => {
+  if (!canAddAttendee.value) return;
+
+  const attendees = [...additionalAttendees.value];
+  attendees.push({ ...newAttendee.value });
+
+  const updatedData = { ...stepData.value, attendees };
+  bookingStore.setFormData(stepKey.value, updatedData);
+
+  // Reset form
+  newAttendee.value = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
   };
-  setValues(stepData);
-};
-
-watch(
-  values,
-  (newValues) => {
-    bookingStore.updateStepData(props.stepIndex, newValues);
-  },
-  { deep: true },
-);
-
-watch(
-  isStepValid,
-  (isValid) => {
-    bookingStore.updateStepValidation(props.stepIndex, isValid);
-  },
-  { immediate: true },
-);
-
-watch(
-  () => bookingStore.formData.formSubmissionData,
-  (newStoreData) => {
-    if (newStoreData && Object.keys(newStoreData).length > 0) {
-      const attendeeData = {
-        totalAttendees: newStoreData.totalAttendees,
-        additionalAttendeesCount: newStoreData.additionalAttendeesCount,
-      };
-      if (Object.values(attendeeData).some((v) => v !== undefined)) {
-        setValues(attendeeData);
-      }
-    } else {
-      resetForm({
-        values: getInitialValues(),
-      });
-    }
-  },
-  { deep: true },
-);
-
-watch(
-  allAttendees,
-  () => {
-    updateStepFormData();
-  },
-  { deep: true },
-);
-
-const handleAddAttendee = (values: any) => {
-  const newAttendee: Attendee = {
-    firstName: values.firstName.trim(),
-    lastName: values.lastName.trim(),
-    email: values.email.trim().toLowerCase(),
-    phone: values.phone?.trim() || undefined,
-    role: "attendee",
-    notifyByEmail: true,
-  };
-
-  const currentAttendees = [...allAttendees.value];
-  currentAttendees.push(newAttendee);
-  bookingStore.setAttendees(currentAttendees);
-
   showAddForm.value = false;
 };
 
 const removeAttendee = (index: number) => {
-  if (index === 0) return;
+  if (index === 0) return; // Can't remove primary attendee
 
-  const currentAttendees = [...allAttendees.value];
-  currentAttendees.splice(index, 1);
-  bookingStore.setAttendees(currentAttendees);
+  const attendees = [...additionalAttendees.value];
+  attendees.splice(index - 1, 1); // Subtract 1 because primary attendee is at index 0
+
+  const updatedData = { ...stepData.value, attendees };
+  bookingStore.setFormData(stepKey.value, updatedData);
 };
 
 const cancelAdd = () => {
+  newAttendee.value = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+  };
   showAddForm.value = false;
 };
 </script>
