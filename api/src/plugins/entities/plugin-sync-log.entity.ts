@@ -36,16 +36,16 @@ export class PluginSyncLog {
   @Column({ name: 'sync_status' })
   syncStatus: 'success' | 'failure' | 'warning' | 'pending' | 'retrying';
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'message', type: 'text', nullable: true })
   message?: string;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({name: 'errors', type: 'jsonb', nullable: true })
   errors?: string[];
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({name: 'warnings', type: 'jsonb', nullable: true })
   warnings?: string[];
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'metadata',type: 'jsonb', nullable: true })
   metadata?: Record<string, any>;
 
   @Column({ name: 'response_time_ms', nullable: true })
