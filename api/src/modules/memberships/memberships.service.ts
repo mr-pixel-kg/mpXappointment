@@ -227,12 +227,12 @@ export class MembershipsService {
     const qb = this.membershipRepo
       .createQueryBuilder('membership')
       .leftJoinAndSelect('membership.organization', 'organization')
-      .where('membership.userId = :userId', { userId })
+      .where('membership.user_id = :userId', { userId })
       .andWhere('membership.status = :status', {
         status: MembershipStatus.ACTIVE,
       })
-      .andWhere('organization.isActive = true')
-      .orderBy('membership.createdAt', 'DESC');
+      .andWhere('organization.is_active = true')
+      .orderBy('membership.created_at', 'DESC');
 
     const total = await qb.getCount();
 
