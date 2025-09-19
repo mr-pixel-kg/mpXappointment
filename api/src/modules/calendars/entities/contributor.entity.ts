@@ -16,7 +16,7 @@ export enum ContributorRole {
   CONTRIBUTOR = 'contributor',
 }
 
-@Entity('contributor')
+@Entity('contributors')
 @Unique(['calendar', 'membership'])
 export class Contributor {
   @PrimaryGeneratedColumn('uuid')
