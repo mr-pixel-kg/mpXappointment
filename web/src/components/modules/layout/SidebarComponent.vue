@@ -152,7 +152,7 @@ import {
   Bell,
   CalendarCog,
   Puzzle,
-  Inbox
+  Inbox,
 } from "lucide-vue-next";
 
 import {
