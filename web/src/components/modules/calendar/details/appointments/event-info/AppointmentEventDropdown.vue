@@ -65,7 +65,9 @@
                 </span>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium truncate">{{ getAttendeeName(attendee) }}</p>
+                <p class="text-sm font-medium truncate">
+                  {{ getAttendeeName(attendee) }}
+                </p>
                 <p class="text-xs text-gray-500 truncate">
                   {{ attendee.email }}
                 </p>
@@ -95,13 +97,19 @@
             </div>
             <div v-else-if="event.appointment.confirmationExpiresAt">
               <span class="font-medium">Confirmation expires:</span>
-              {{ formatDateTime(new Date(event.appointment.confirmationExpiresAt)) }}
+              {{
+                formatDateTime(
+                  new Date(event.appointment.confirmationExpiresAt),
+                )
+              }}
             </div>
             <div v-if="event.appointment.source">
-              <span class="font-medium">Source:</span> {{ event.appointment.source }}
+              <span class="font-medium">Source:</span>
+              {{ event.appointment.source }}
             </div>
             <div v-if="event.appointment.formSubmission?.metadata?.deviceType">
-              <span class="font-medium">Device:</span> {{ event.appointment.formSubmission.metadata.deviceType }}
+              <span class="font-medium">Device:</span>
+              {{ event.appointment.formSubmission.metadata.deviceType }}
             </div>
           </div>
         </div>

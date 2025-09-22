@@ -1,6 +1,7 @@
 import apiClient from "./client.ts";
-import {StatusType} from "@/components/modules/calendar/details/appointments/appointments.types.ts";
-import {FormSubmission} from "@/services/forms.service.ts";
+
+import { StatusType } from "@/components/modules/calendar/details/appointments/appointments.types.ts";
+import { FormSubmission } from "@/services/forms.service.ts";
 
 export enum BookingSource {
   WEB = "web",
@@ -157,25 +158,29 @@ const AppointmentService = {
   },
 };
 
-export function extractAttendeesFromFormSubmission(appointment: Appointment): Attendee[] {
+export function extractAttendeesFromFormSubmission(
+  appointment: Appointment,
+): Attendee[] {
   if (!appointment.formSubmission?.data) {
     return [];
   }
 
-  const contactInfo = appointment.formSubmission.data.find((item: any) =>
-    item.email || item.firstName || item.lastName || item.phone
+  const contactInfo = appointment.formSubmission.data.find(
+    (item: any) => item.email || item.firstName || item.lastName || item.phone,
   );
 
   if (!contactInfo) {
     return [];
   }
 
-  return [{
-    firstName: contactInfo.firstName || '',
-    lastName: contactInfo.lastName || '',
-    email: contactInfo.email || '',
-    phone: contactInfo.phone || '',
-  }];
+  return [
+    {
+      firstName: contactInfo.firstName || "",
+      lastName: contactInfo.lastName || "",
+      email: contactInfo.email || "",
+      phone: contactInfo.phone || "",
+    },
+  ];
 }
 
 export function generateAppointmentTitle(appointment: Appointment): string {
@@ -186,10 +191,12 @@ export function generateAppointmentTitle(appointment: Appointment): string {
   if (attendees.length > 0 && attendees[0].email) {
     return `Appointment with ${attendees[0].email}`;
   }
-  return 'Appointment';
+  return "Appointment";
 }
 
-export function generateAppointmentDescription(appointment: Appointment): string {
+export function generateAppointmentDescription(
+  appointment: Appointment,
+): string {
   const parts: string[] = [];
 
   if (appointment.formSubmission?.metadata?.source) {
@@ -205,7 +212,7 @@ export function generateAppointmentDescription(appointment: Appointment): string
     parts.push(`Phone: ${attendees[0].phone}`);
   }
 
-  return parts.length > 0 ? parts.join(' • ') : 'No description available';
+  return parts.length > 0 ? parts.join(" • ") : "No description available";
 }
 
 function formatApiError(error: any): Error {

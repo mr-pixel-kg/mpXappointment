@@ -16,10 +16,7 @@ export interface EventInfo {
   appointment?: any;
 }
 
-export type StatusType =
-  | "confirmed"
-  | "pending"
-  | "cancelled"
+export type StatusType = "confirmed" | "pending" | "cancelled";
 
 export const statusColors: Record<string, string> = {
   confirmed: "#10b981",
