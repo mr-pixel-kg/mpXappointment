@@ -194,7 +194,7 @@ export class AppointmentsService {
   ): Promise<Paginated<Appointment>> {
     const qb = this.appointmentRepo
       .createQueryBuilder('appointment')
-      .where('appointment.calendarId = :calendarId', { calendarId });
+      .where('appointment.calendar.id = :calendarId', { calendarId });
 
     return paginate(query, qb, {
       sortableColumns: ['start', 'end', 'createdAt', 'updatedAt'],
