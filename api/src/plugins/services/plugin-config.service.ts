@@ -60,14 +60,6 @@ export class PluginConfigService {
     }
   }
 
-  async findById(id: string): Promise<PluginConfig | null> {
-    const config = await this.configRepo.findOne({ where: { id } });
-    if (config) {
-      config.credentials = this.decryptSensitiveData(config.credentials);
-    }
-    return config;
-  }
-
   async findByOrganization(organizationId: string): Promise<PluginConfig[]> {
     const configs = await this.configRepo.find({
       where: { organizationId },
@@ -93,20 +85,6 @@ export class PluginConfigService {
     }
 
     return config;
-  }
-
-  async findEnabledByOrganization(
-    organizationId: string,
-  ): Promise<PluginConfig[]> {
-    const configs = await this.configRepo.find({
-      where: { organizationId, enabled: true },
-      order: { pluginName: 'ASC' },
-    });
-
-    return configs.map((config) => ({
-      ...config,
-      credentials: this.decryptSensitiveData(config.credentials),
-    }));
   }
 
   async update(
