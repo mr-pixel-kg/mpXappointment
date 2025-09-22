@@ -15,6 +15,7 @@ export class PluginConfig {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  // FIXME bad practice non relation field
   @Column({ name: 'organization_id' })
   @Index()
   organizationId: string;

@@ -7,21 +7,7 @@ import {
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { FieldType } from '../enums/field-type.enum';
-
-export class FieldOptionDto {
-  @ApiProperty({
-    description: 'Option label',
-    example: 'Option 1',
-  })
-  @IsString()
-  label: string;
-
-  @ApiProperty({
-    description: 'Option value',
-    example: 'option1',
-  })
-  value: string | number | boolean;
-}
+import { FieldOptionDto } from './field-option.dto';
 
 export class FormFieldDto {
   @ApiProperty({
@@ -58,11 +44,12 @@ export class FormFieldDto {
 
   @ApiProperty({
     description: 'Field options for select, radio, checkbox types',
-    oneOf: [
-      { type: 'array', items: { type: 'string' } },
-      { type: 'array', items: { $ref: '#/components/schemas/FieldOptionDto' } },
-    ],
+    type: () => [FieldOptionDto],
     required: false,
+    example: [
+      { label: 'Option 1', value: 'option1' },
+      { label: 'Option 2', value: 'option2' },
+    ],
   })
   @IsOptional()
   @IsArray()
