@@ -6,7 +6,7 @@ import { DataSource } from 'typeorm';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserRole } from '../../src/modules/users/enums/user-role.enum';
 
-describe('AuthController (e2e)', () => {
+describe('AuthController (e2e_legacy)', () => {
   let app: INestApplication;
   let jwtToken: string;
   let adminJwtToken: string;

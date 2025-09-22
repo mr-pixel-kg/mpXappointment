@@ -8,7 +8,7 @@ import { Organization } from '@/modules/organizations/entities/organization.enti
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-describe('CalendarsController (e2e)', () => {
+describe('CalendarsController (e2e_legacy)', () => {
   let app: INestApplication;
   let dataSource: DataSource;
   let userJwtToken: string;

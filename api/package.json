@@ -26,11 +26,12 @@
     "docker:down": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down",
     "docker:destroy": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down -v",
     "docker:build": "COMPOSE_BAKE=true docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml build",
-    "test": "jest",
+    "test": "jest -c ./test/jest.config.ts",
+    "test:unit": "jest -c ./test/jest-unit.config.ts",
+    "test:e2e": "jest -c ./test/jest-e2e.config.ts",
     "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:cov": "jest -c ./test/jest.config.ts --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
   },
   "dependencies": {
     "@faker-js/faker": "^10.0.0",
@@ -87,6 +88,7 @@
     "@swc/cli": "^0.7.8",
     "@swc/core": "^1.13.5",
     "@types/bcrypt": "^6.0.0",
+    "@testcontainers/postgresql": "^11.6.0",
     "@types/express": "^5.0.1",
     "@types/figlet": "^1.7.0",
     "@types/jest": "^30.0.0",
@@ -106,6 +108,7 @@
     "jest": "^30.1.3",
     "prettier": "^3.4.2",
     "ts-jest": "^29.4.4",
+    "testcontainers": "^11.6.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.43.0"

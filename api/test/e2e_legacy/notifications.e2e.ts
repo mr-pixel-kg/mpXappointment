@@ -14,7 +14,7 @@ import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 
-describe('NotificationsController (e2e)', () => {
+describe('NotificationsController (e2e_legacy)', () => {
   let app: INestApplication;
   let dataSource: DataSource;
 
@@ -28,14 +28,14 @@ describe('NotificationsController (e2e)', () => {
   let organizationId: string;
 
   const testUser = {
-    email: 'user1@notifications-e2e.de',
+    email: 'user1@notifications-e2e_legacy.de',
     password: 'Password123',
     firstName: 'NotifyTest',
     lastName: 'User',
   };
 
   const testAdminUser = {
-    email: 'admin@notifications-e2e.de',
+    email: 'admin@notifications-e2e_legacy.de',
     password: 'AdminPassword123',
     firstName: 'Admin',
     lastName: 'User',

@@ -7,7 +7,7 @@ import { User } from '@/modules/users/entities/user.entity';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 import { Organization } from '../../src/modules/organizations/entities/organization.entity';
 
-describe('MembershipsController (e2e)', () => {
+describe('MembershipsController (e2e_legacy)', () => {
   let app: INestApplication;
   let httpServer: any;
   let dataSource: DataSource;

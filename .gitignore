@@ -9,6 +9,9 @@ node_modules/
 dist/
 build/
 
+# Testing
+api/test/coverage/
+
 # Filesystem files
 .DS_Store
 .Trashes
