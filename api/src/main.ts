@@ -98,8 +98,8 @@ function logStartupInfo(configService: ConfigService) {
   }
 
   console.log();
-  console.log(chalk.grey('⚙️  API:     ') + baseUrl);
-  console.log(chalk.grey('📄 DOC:     ') + `${baseUrl}/doc`);
+  console.log(chalk.grey('⚙️  API:      ') + baseUrl);
+  console.log(chalk.grey('📄  DOC:      ') + `${baseUrl}/doc`);
 }
 
 async function logMailpitStatus(configService: ConfigService) {
@@ -115,7 +115,7 @@ async function logMailpitStatus(configService: ConfigService) {
       ? chalk.green(' ✓')
       : chalk.yellow(' (unreachable)');
 
-    console.log(chalk.grey('📧 MAILPIT: ') + mailpitUrl + status);
+    console.log(chalk.grey('📧  MAILPIT:  ') + mailpitUrl + status);
   }
 }
 
