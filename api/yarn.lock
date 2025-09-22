@@ -6959,10 +6959,10 @@ neo-async@^2.6.2:
   resolved "https://registry.npmjs.org/neo-async/-/neo-async-2.6.2.tgz"
   integrity sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==
 
-nestjs-paginate@^12.8.2:
-  version "12.8.2"
-  resolved "https://registry.yarnpkg.com/nestjs-paginate/-/nestjs-paginate-12.8.2.tgz#11022da60b781c6cabe307e48eec18456abf5bf6"
-  integrity sha512-HkHbCOoGtOMQ9SzWUv4hvSSls3fGrZRJ9oqvPjBNlDGeG2Ma8fDH8UIl2eByMTLIcmRQeeGTOyRm0oEmy0VTQA==
+nestjs-paginate@^12.8.3:
+  version "12.8.3"
+  resolved "https://registry.yarnpkg.com/nestjs-paginate/-/nestjs-paginate-12.8.3.tgz#d024637ec1f809cd1f0e35273b3a19745237a51a"
+  integrity sha512-za53b2ySFuF+UAMqWv0fFPqkoELuTzzsaCMYGJ/MB/HI7PYlliI9Y9YRKxjC7hNJI6KOLdH5dfOkEAAwcDB35A==
   dependencies:
     lodash "^4.17.21"
 
