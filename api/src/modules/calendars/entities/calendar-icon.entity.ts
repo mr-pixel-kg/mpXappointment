@@ -39,7 +39,7 @@ export class CalendarIcon {
   @OneToOne(() => Calendar, (calendar) => calendar.icon, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn()
+  @JoinColumn({ name: 'calendar_id' })
   @Exclude()
   calendar: Calendar;
 

@@ -2,7 +2,7 @@ import apiClient from "./client.ts";
 
 import { Organization } from "@/services/organization.service.ts";
 import { CalendarIcon } from "@/services/calendar.service.ts";
-import { FormDefinition } from "@/services/forms.service.ts";
+import type { Form, FormSubmissionDto } from "@/services/forms.service.ts";
 
 export interface AvailableSlotsQuery {
   from: string;
@@ -26,30 +26,11 @@ export interface ExternalCalendar {
   slug: string;
   description: string;
   icon?: CalendarIcon;
-  formDefinition?: FormDefinition;
-}
-
-export interface FormSubmissionMetaDto {
-  submittedAt?: string;
-  clientId?: string;
-  [key: string]: any;
-}
-
-export interface FormSubmissionDto {
-  formId: string;
-  values: Record<string, any>;
-  meta?: FormSubmissionMetaDto;
+  form?: Form;
 }
 
 export interface BookingRequestDto {
   formSubmission: FormSubmissionDto;
-  appointmentStart: string;
-  appointmentEnd: string;
-}
-
-export interface ValidationErrorDto {
-  fieldId: string;
-  message: string;
 }
 
 export interface BookingResponseDto {

@@ -1,7 +1,9 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AppointmentsController } from './appointments.controller';
 import { AppointmentsService } from './appointments.service';
+import { AppointmentPluginSyncService } from './services/appointment-plugin-sync.service';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
+import { AppointmentPluginSync } from '@/modules/appointments/entities/appointment-plugin-sync.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
@@ -11,13 +13,18 @@ import { FormsModule } from '@/modules/forms/forms.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Appointment, Calendar, TimeSegment]),
-    PluginsModule,
+    TypeOrmModule.forFeature([
+      Appointment,
+      AppointmentPluginSync,
+      Calendar,
+      TimeSegment,
+    ]),
+    forwardRef(() => PluginsModule),
     MailModule,
     FormsModule,
   ],
   controllers: [AppointmentsController],
-  providers: [AppointmentsService],
-  exports: [AppointmentsService],
+  providers: [AppointmentsService, AppointmentPluginSyncService],
+  exports: [AppointmentsService, AppointmentPluginSyncService],
 })
 export class AppointmentsModule {}

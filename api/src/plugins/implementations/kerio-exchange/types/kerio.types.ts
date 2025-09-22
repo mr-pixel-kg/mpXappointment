@@ -34,11 +34,6 @@ export interface KerioMetrics {
   averageResponseTime: number;
 }
 
-export interface KerioAppointmentToken {
-  token: string;
-  hash: string;
-}
-
 export interface KerioSyncResult {
   success: boolean;
   exchangeId?: string;

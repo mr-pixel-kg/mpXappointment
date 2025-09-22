@@ -5,64 +5,50 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn,
   OneToOne,
+  JoinColumn,
   Index,
 } from 'typeorm';
 import { Form } from './form.entity';
+import { SubmissionStatus } from '../enums/submission-status.enum';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 
-export enum SubmissionStatus {
-  PENDING = 'pending',
-  PROCESSED = 'processed',
-  FAILED = 'failed',
-}
-
 @Entity('form_submissions')
-@Index(['formId'])
 @Index(['status'])
-@Index(['createdAt'])
+@Index(['submittedAt'])
 export class FormSubmission {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-
-  @Column({ name: 'form_id' })
-  formId: string;
 
   @ManyToOne(() => Form, (form) => form.submissions, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'form_id' })
   form: Form;
 
-  @Column({ type: 'jsonb' })
-  values: Record<string, any>;
+  @Column({ name: 'data', type: 'jsonb' })
+  data: any;
 
-  @Column({ type: 'jsonb', nullable: true })
-  meta?: Record<string, any>;
+  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
+  metadata?: any;
 
   @Column({
+    name: 'status',
     type: 'enum',
     enum: SubmissionStatus,
-    default: SubmissionStatus.PENDING,
+    default: SubmissionStatus.SUBMITTED,
   })
   status: SubmissionStatus;
 
-  @Column({ type: 'text', nullable: true })
-  processingError?: string;
+  @Column({ name: 'submitted_at', type: 'timestamp', nullable: true })
+  submittedAt?: Date;
 
-  @Column({ type: 'varchar', nullable: true })
-  ip?: string;
-
-  @Column({ type: 'varchar', nullable: true })
-  userAgent?: string;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
 
   @OneToOne(() => Appointment, (appointment) => appointment.formSubmission, {
     nullable: true,
   })
   appointment?: Appointment;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

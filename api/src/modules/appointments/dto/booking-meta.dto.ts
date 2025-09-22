@@ -45,13 +45,4 @@ export class BookingMetadataDto {
   @IsEnum(BookingSource)
   @IsOptional()
   source?: BookingSource;
-
-  @ApiProperty({
-    description: 'Optional ULM code (unique identifier or tracking reference)',
-    example: 'ULM-XYZ-20250715',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  ulmCode?: string;
 }

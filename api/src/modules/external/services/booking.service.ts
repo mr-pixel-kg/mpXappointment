@@ -6,41 +6,25 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, ValidateNested } from 'class-validator';
+import { ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { FormsService } from '@/modules/forms/services/forms.service';
 import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
 import { AppointmentsService } from '@/modules/appointments/appointments.service';
 import { ExternalService } from '../external.service';
 import { FormSubmissionDto } from '@/modules/forms/dto/form-submission.dto';
-import { SubmissionStatus } from '@/modules/forms/entities/form-submission.entity';
+import { SubmissionStatus } from '@/modules/forms/enums/submission-status.enum';
 import { CreateAppointmentDto } from '@/modules/appointments/dto/create-appointment.dto';
 
 export class BookingRequestDto {
   @ApiProperty({
     type: FormSubmissionDto,
     description:
-      'Form submission data containing user details and booking information',
+      'Form submission data containing user details and appointment timing information',
   })
   @ValidateNested({ message: 'Form submission data is invalid' })
   @Type(() => FormSubmissionDto)
   formSubmission: FormSubmissionDto;
-
-  @ApiProperty({
-    description: 'Appointment start time in ISO8601 format',
-    example: new Date().toISOString(),
-  })
-  @IsString({ message: 'Appointment start time must be a string' })
-  @IsNotEmpty({ message: 'Appointment start time is required' })
-  appointmentStart: string;
-
-  @ApiProperty({
-    description: 'Appointment end time in ISO8601 format',
-    example: new Date(new Date().getTime() + 30 * 60 * 1000).toISOString(),
-  })
-  @IsString({ message: 'Appointment end time must be a string' })
-  @IsNotEmpty({ message: 'Appointment end time is required' })
-  appointmentEnd: string;
 }
 
 export class BookingResponseDto {
@@ -72,6 +56,47 @@ export class BookingService {
     private readonly externalService: ExternalService,
   ) {}
 
+  private extractAppointmentTimes(formData: any[]): {
+    start: string;
+    end: string;
+  } {
+    for (const stepData of formData) {
+      if (typeof stepData === 'object' && stepData !== null) {
+        if (stepData.timeSlot?.start && stepData.timeSlot?.end) {
+          return {
+            start: stepData.timeSlot.start,
+            end: stepData.timeSlot.end,
+          };
+        }
+
+        if (stepData.date && stepData.duration) {
+          const { year, month, day } = stepData.date;
+          if (year && month && day) {
+            for (const otherStepData of formData) {
+              if (otherStepData?.timeSlot?.start) {
+                return {
+                  start: otherStepData.timeSlot.start,
+                  end: otherStepData.timeSlot.end,
+                };
+              }
+            }
+          }
+        }
+
+        if (stepData.start && stepData.end) {
+          return {
+            start: stepData.start,
+            end: stepData.end,
+          };
+        }
+      }
+    }
+
+    throw new BadRequestException(
+      'No appointment time information found in form data. Expected fields: timeSlot.start/end, date+duration, or start/end.',
+    );
+  }
+
   async createBooking(
     calendarSlug: string,
     bookingRequest: BookingRequestDto,
@@ -82,34 +107,40 @@ export class BookingService {
       const calendar =
         await this.externalService.findCalendarBySlug(calendarSlug);
       if (!calendar) throw new NotFoundException('Calendar not found');
-      if (!calendar.formId)
+      if (!calendar.form?.id)
         throw new BadRequestException(
           'Calendar does not have a form configured',
         );
 
-      const form = await this.formsService.findByFormId(calendar.formId);
+      const form = await this.formsService.findById(calendar.form?.id);
       if (!form) throw new NotFoundException('Form not found');
 
-      bookingRequest.formSubmission.formId = calendar.formId;
-
       const submissionResponse = await this.formSubmissionService.submitForm(
+        calendar.form?.id,
         bookingRequest.formSubmission,
         clientIp,
         userAgent,
       );
 
-      if (!submissionResponse.success) {
-        const errorMessages = submissionResponse.errors
-          ? submissionResponse.errors.map((e) => `${e.fieldId}: ${e.message}`)
-          : ['Form submission validation failed'];
-        this.logger.warn('Form validation failed', { errors: errorMessages });
-        return { success: false, errors: errorMessages };
+      if (submissionResponse.status !== SubmissionStatus.SUBMITTED) {
+        this.logger.warn('Form submission failed', {
+          status: submissionResponse.status,
+          message: submissionResponse.message,
+        });
+        return {
+          success: false,
+          errors: [`Form submission failed: ${submissionResponse.message}`],
+        };
       }
 
+      const appointmentTimes = this.extractAppointmentTimes(
+        bookingRequest.formSubmission.data,
+      );
+
       const appointmentDto: CreateAppointmentDto = {
-        start: bookingRequest.appointmentStart,
-        end: bookingRequest.appointmentEnd,
-        formSubmissionId: submissionResponse.submissionId,
+        start: appointmentTimes.start,
+        end: appointmentTimes.end,
+        formSubmissionId: submissionResponse.id,
       };
 
       const appointment = await this.appointmentsService.create(
@@ -118,19 +149,18 @@ export class BookingService {
       );
 
       await this.formSubmissionService.updateStatus(
-        submissionResponse.submissionId!,
-        SubmissionStatus.PROCESSED,
-        { appointmentId: appointment.id },
+        submissionResponse.id,
+        SubmissionStatus.COMPLETED,
       );
 
       this.logger.log(
-        `Booking created: appointment ${appointment.id} with form submission ${submissionResponse.submissionId}`,
+        `Booking created: appointment ${appointment.id} with form submission ${submissionResponse.id}`,
       );
 
       return {
         success: true,
         appointmentId: appointment.id,
-        formSubmissionId: submissionResponse.submissionId,
+        formSubmissionId: submissionResponse.id,
         confirmationRequired: calendar.confirmationRequired,
       };
     } catch (error) {

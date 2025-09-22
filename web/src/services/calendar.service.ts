@@ -4,17 +4,14 @@ import {
   Contributor,
   ContributorRole,
 } from "@/services/contributor.service.ts";
+import { Form } from "@/services/forms.service.ts";
 
 export interface Calendar {
   id: string;
   name: string;
   slug: string;
   durations: number[];
-  form?: {
-    id: string;
-    formId: string;
-    title: string;
-  };
+  form?: Form | null;
   description: string;
   createdAt: string;
   updatedAt: string;

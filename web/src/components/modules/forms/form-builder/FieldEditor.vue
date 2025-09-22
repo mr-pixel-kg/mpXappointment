@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { storeToRefs } from "pinia";
-import { GripVertical, Trash2, Type, ChevronRight } from "lucide-vue-next";
-
-import ValueSourceEditor from "./ValueSourceEditor.vue";
+import { computed } from "vue";
 
 import { useFormBuilderStore } from "@/stores/form-builder.store";
-import { FieldType, Field, ValueSource } from "@/services/forms.service";
+import { FieldType, FormField, FieldOptions } from "@/services/forms.service";
 import formsService from "@/services/forms.service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,37 +15,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
 
-const props = defineProps<{
+interface Props {
+  field: FormField;
   stepIndex: number;
   fieldIndex: number;
-  isSelected?: boolean;
-}>();
+}
 
-const emit = defineEmits<{
-  select: [];
-  delete: [];
-}>();
+const props = defineProps<Props>();
 
 const formBuilderStore = useFormBuilderStore();
-const { formDefinition } = storeToRefs(formBuilderStore);
-const { updateField, removeField } = formBuilderStore;
-
-const showValueSource = ref(false);
-
-const field = computed(() => {
-  if (!formDefinition.value?.steps[props.stepIndex]?.fields[props.fieldIndex]) {
-    return null;
-  }
-  return formDefinition.value.steps[props.stepIndex].fields[props.fieldIndex];
-});
+const { updateField } = formBuilderStore;
 
 const fieldTypeOptions = computed(() => {
   return Object.values(FieldType).map((type) => ({
@@ -58,143 +35,151 @@ const fieldTypeOptions = computed(() => {
   }));
 });
 
-const supportsValueSource = computed(() => {
-  return (
-    field.value &&
-    [FieldType.DROPDOWN, FieldType.RADIO].includes(field.value.type)
+const requiresOptions = computed(() => {
+  return [FieldType.SELECT, FieldType.RADIO].includes(props.field.type);
+});
+
+const normalizedOptions = computed((): FieldOptions[] => {
+  if (!props.field.options) return [];
+  return props.field.options.map((opt) =>
+    typeof opt === "string" ? { label: opt, value: opt } : opt,
   );
 });
 
-const hasValueSource = computed(() => {
-  return field.value?.valueSource;
+const isBooleanField = computed(() => {
+  return [FieldType.SWITCH, FieldType.CHECKBOX].includes(props.field.type);
 });
 
-function updateFieldProperty<K extends keyof Field>(key: K, value: Field[K]) {
-  if (!field.value) return;
-
-  const updates: Partial<Field> = { [key]: value };
-  updateField(props.stepIndex, props.fieldIndex, updates);
+function updateFieldProperty<K extends keyof FormField>(
+  key: K,
+  value: FormField[K],
+) {
+  updateField(props.stepIndex, props.fieldIndex, { [key]: value });
 }
 
-function updateFieldType(newType: FieldType) {
-  if (!field.value) return;
-
-  const updates: Partial<Field> = {
-    type: newType,
+function addOption() {
+  const currentOptions = [...normalizedOptions.value];
+  const newOption: FieldOptions = {
+    label: `Option ${currentOptions.length + 1}`,
+    value: `option_${currentOptions.length + 1}`,
   };
+  currentOptions.push(newOption);
+  updateFieldProperty("options", currentOptions);
+}
 
-  if (![FieldType.DROPDOWN, FieldType.RADIO].includes(newType)) {
-    updates.valueSource = undefined;
+function updateOption(index: number, key: "label" | "value", value: string) {
+  const currentOptions = [...normalizedOptions.value];
+  if (currentOptions[index]) {
+    if (key === "label") {
+      currentOptions[index] = { ...currentOptions[index], label: value };
+    } else {
+      currentOptions[index] = { ...currentOptions[index], value };
+    }
+    updateFieldProperty("options", currentOptions);
   }
-
-  updateField(props.stepIndex, props.fieldIndex, updates);
 }
 
-function isRequired() {
-  if (!field.value) return false;
-  return field.value.required === true;
+function removeOption(index: number) {
+  const currentOptions = [...normalizedOptions.value];
+  currentOptions.splice(index, 1);
+  updateFieldProperty("options", currentOptions);
 }
 
-function setRequired(required: boolean) {
-  if (!field.value || !formDefinition.value) return;
-
-  formDefinition.value.steps[props.stepIndex].fields[
-    props.fieldIndex
-  ].required = required;
+function getDefaultValuePlaceholder(type: FieldType): string {
+  const placeholders: Record<FieldType, string> = {
+    [FieldType.TEXT]: "Enter default text",
+    [FieldType.TEXTAREA]: "Enter default text",
+    [FieldType.NUMBER]: "Enter default number",
+    [FieldType.EMAIL]: "Enter default email",
+    [FieldType.PASSWORD]: "Enter default password",
+    [FieldType.DATE]: "YYYY-MM-DD",
+    [FieldType.TIME]: "HH:MM",
+    [FieldType.DATETIME]: "YYYY-MM-DDTHH:MM",
+    [FieldType.SELECT]: "Enter default option value",
+    [FieldType.RADIO]: "Enter default option value",
+    [FieldType.CHECKBOX]: "Set Default Value",
+    [FieldType.SWITCH]: "Default checked state",
+  };
+  return placeholders[type] || "Enter default value";
 }
 
-function handleSelect() {
-  emit("select");
+function getInputType(type: FieldType): string {
+  const typeMapping: Record<FieldType, string> = {
+    [FieldType.TEXT]: "text",
+    [FieldType.TEXTAREA]: "text",
+    [FieldType.NUMBER]: "number",
+    [FieldType.EMAIL]: "email",
+    [FieldType.PASSWORD]: "password",
+    [FieldType.DATE]: "date",
+    [FieldType.TIME]: "time",
+    [FieldType.DATETIME]: "datetime-local",
+    [FieldType.SELECT]: "text",
+    [FieldType.RADIO]: "text",
+    [FieldType.CHECKBOX]: "text",
+    [FieldType.SWITCH]: "text",
+  };
+  return typeMapping[type] || "text";
 }
 
-function handleDelete() {
-  removeField(props.stepIndex, props.fieldIndex);
-  emit("delete");
+function handleFieldTypeChange(newType: any) {
+  updateFieldProperty("type", newType as FieldType);
 }
 
-function updateValueSource(valueSource: ValueSource) {
-  updateFieldProperty("valueSource", valueSource);
+function handleDefaultValueChange(value: string | number) {
+  updateFieldProperty("defaultValue", String(value) || undefined);
+}
+
+function handleBooleanDefaultChange(value: boolean | string | number) {
+  updateFieldProperty("defaultValue", Boolean(value));
 }
 </script>
 
 <template>
-  <Card
-    class="field-editor transition-all duration-200"
-    :class="{
-      'ring-2 ring-blue-500 shadow-lg': isSelected,
-      'hover:shadow-md': !isSelected,
-    }"
-  >
-    <CardHeader class="pb-4">
-      <div class="flex items-start justify-between">
-        <div class="flex items-center gap-3">
-          <div class="drag-handle cursor-grab hover:cursor-grabbing">
-            <GripVertical class="w-5 h-5 text-gray-400" />
-          </div>
+  <div class="h-full overflow-y-auto">
+    <div class="p-6 space-y-6">
+      <div class="flex items-center gap-2 pb-4 border-b">
+        <Badge variant="outline">Field Editor</Badge>
+        <Badge variant="secondary">{{
+          formsService.getFieldTypeLabel(field.type)
+        }}</Badge>
+      </div>
+      <div class="space-y-4">
+        <h3 class="text-base font-medium">Basic Properties</h3>
 
-          <div class="flex-1" @click="handleSelect">
-            <CardTitle class="text-base font-medium cursor-pointer">
-              {{ field?.label || "Untitled Field" }}
-            </CardTitle>
-            <p class="text-sm text-gray-500 font-mono">
-              {{ field?.fieldId || "field_id" }}
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <Label for="field-name">Field Name</Label>
+            <Input
+              id="field-name"
+              :model-value="field.name"
+              placeholder="fieldName"
+              @update:model-value="
+                (value) => updateFieldProperty('name', String(value))
+              "
+            />
+            <p class="text-xs text-muted-foreground">
+              Used as the form data key (no spaces)
             </p>
           </div>
+
+          <div class="space-y-2">
+            <Label for="field-label">Display Label</Label>
+            <Input
+              id="field-label"
+              :model-value="field.label"
+              placeholder="Field Label"
+              @update:model-value="
+                (value) => updateFieldProperty('label', String(value))
+              "
+            />
+          </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <Badge variant="outline" class="text-xs">
-            {{ formsService.getFieldTypeLabel(field?.type || FieldType.TEXT) }}
-          </Badge>
-
-          <Badge v-if="isRequired()" variant="secondary" class="text-xs">
-            Required
-          </Badge>
-
-          <Button variant="ghost" size="sm" @click="handleDelete">
-            <Trash2 class="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
-    </CardHeader>
-
-    <CardContent class="space-y-6">
-      <!-- Basic Properties -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <Label for="field-id">Field ID</Label>
-          <Input
-            id="field-id"
-            :model-value="field?.fieldId || ''"
-            placeholder="field_name"
-            class="font-mono text-sm"
-            @update:model-value="
-              (value) => updateFieldProperty('fieldId', String(value))
-            "
-          />
-        </div>
-
-        <div class="space-y-2">
-          <Label for="field-label">Label</Label>
-          <Input
-            id="field-label"
-            :model-value="field?.label || ''"
-            placeholder="Display Label"
-            @update:model-value="
-              (value) => updateFieldProperty('label', String(value))
-            "
-          />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="space-y-2">
           <Label for="field-type">Field Type</Label>
           <Select
-            :model-value="field?.type || FieldType.TEXT"
-            @update:model-value="
-              (value) => updateFieldType(String(value) as FieldType)
-            "
+            :model-value="field.type"
+            @update:model-value="handleFieldTypeChange"
           >
             <SelectTrigger>
               <SelectValue />
@@ -210,86 +195,92 @@ function updateValueSource(valueSource: ValueSource) {
             </SelectContent>
           </Select>
         </div>
-
-        <div class="space-y-2">
-          <Label class="flex items-center justify-between">
-            Required Field
-            <Switch @update:model-value="(value) => setRequired(value)" />
-          </Label>
-          <p class="text-xs text-gray-500">
-            Users must fill this field to proceed
-          </p>
-        </div>
       </div>
 
-      <!-- Field Properties -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <Label for="field-placeholder">Placeholder</Label>
-          <Input
-            id="field-placeholder"
-            :model-value="field?.placeholder || ''"
-            placeholder="Enter placeholder text"
-            @update:model-value="
-              (value) => updateFieldProperty('placeholder', String(value))
-            "
-          />
+      <div v-if="requiresOptions" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-medium">Options</h3>
+          <Button size="sm" @click="addOption"> Add Option </Button>
         </div>
 
-        <div class="space-y-2">
-          <Label for="field-tooltip">Tooltip</Label>
-          <Input
-            id="field-tooltip"
-            :model-value="field?.tooltip || ''"
-            placeholder="Help text for users"
-            @update:model-value="
-              (value) => updateFieldProperty('tooltip', String(value))
-            "
-          />
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <Label for="field-aria-label">Accessibility Label</Label>
-        <Input
-          id="field-aria-label"
-          :model-value="field?.ariaLabel || ''"
-          placeholder="Screen reader description"
-          @update:model-value="
-            (value) => updateFieldProperty('ariaLabel', String(value))
-          "
-        />
-        <p class="text-xs text-gray-500">
-          Helps screen readers understand this field's purpose
-        </p>
-      </div>
-
-      <!-- Value Source (for dropdown/radio fields) -->
-      <Collapsible v-if="supportsValueSource" v-model:open="showValueSource">
-        <CollapsibleTrigger as-child>
-          <Button variant="outline" class="w-full justify-between" size="sm">
-            <div class="flex items-center gap-2">
-              <Type class="w-4 h-4" />
-              Value Source
-              <Badge v-if="hasValueSource" variant="secondary" class="text-xs">
-                Configured
-              </Badge>
+        <div class="space-y-3">
+          <div
+            v-for="(option, index) in normalizedOptions"
+            :key="index"
+            class="flex items-center gap-3 p-3 border rounded-lg"
+          >
+            <div class="flex-1 grid grid-cols-2 gap-3">
+              <Input
+                :model-value="option.label"
+                placeholder="Option Label"
+                @update:model-value="
+                  (value) => updateOption(index, 'label', String(value))
+                "
+              />
+              <Input
+                :model-value="String(option.value)"
+                placeholder="option_value"
+                @update:model-value="
+                  (value) => updateOption(index, 'value', String(value))
+                "
+              />
             </div>
-            <ChevronRight
-              class="w-4 h-4 transition-transform duration-200"
-              :class="{ 'rotate-90': showValueSource }"
-            />
-          </Button>
-        </CollapsibleTrigger>
+            <Button variant="outline" size="sm" @click="removeOption(index)">
+              Remove
+            </Button>
+          </div>
 
-        <CollapsibleContent class="mt-4">
-          <ValueSourceEditor
-            :field-type="field?.type || FieldType.TEXT"
-            :value-source="field?.valueSource"
-            @update:value-source="updateValueSource"
+          <div
+            v-if="!normalizedOptions.length"
+            class="text-center py-4 text-muted-foreground"
+          >
+            No options added. Click "Add Option" to create choices.
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h3 class="text-base font-medium">Validation</h3>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <Label>Required Field</Label>
+            <p class="text-sm text-muted-foreground">
+              User must fill this field to continue
+            </p>
+          </div>
+          <Switch
+            :model-value="field.required || false"
+            @update:model-value="
+              (value) => updateFieldProperty('required', Boolean(value))
+            "
           />
-        </CollapsibleContent>
-      </Collapsible>
-    </CardContent>
-  </Card>
+        </div>
+      </div>
+
+      <!-- Default Value -->
+      <div class="space-y-4">
+        <h3 class="text-base font-medium">Default Value</h3>
+
+        <div v-if="isBooleanField" class="flex items-center justify-between">
+          <Label>Default Checked</Label>
+          <Switch
+            :model-value="field.defaultValue || false"
+            @update:model-value="handleBooleanDefaultChange"
+          />
+        </div>
+
+        <div v-else class="space-y-2">
+          <Label for="default-value">Default Value</Label>
+          <Input
+            id="default-value"
+            :type="getInputType(field.type)"
+            :model-value="field.defaultValue || ''"
+            :placeholder="getDefaultValuePlaceholder(field.type)"
+            @update:model-value="handleDefaultValueChange"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
 </template>

@@ -7,8 +7,3 @@ export interface IMailProvider {
 }
 
 export type MailProviderType = 'mailgun' | 'smtp';
-
-export interface MailProviderConfig {
-  type: MailProviderType;
-  [key: string]: any;
-}

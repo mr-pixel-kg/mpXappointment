@@ -7,7 +7,6 @@ export const KERIO_CONSTANTS = {
   DEFAULT_MAX_RETRIES: 3,
   MAX_FETCH_DAYS: 365,
   HEALTH_CHECK_INTERVAL: 300000, // 5 minutes
-  SYNC_TOKEN_PREFIX: 'mpXappointment Sync Token:',
   IGNORE_MARKER: 'mpxignore',
 } as const;
 
