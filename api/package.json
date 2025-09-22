@@ -17,6 +17,7 @@
     "start": "nest start",
     "dev": "nest start --watch",
     "typeorm": "npx dotenv-cli -e ../.env -- npx ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js",
+    "erdia": "npx dotenv-cli -e ../.env -- npx ts-node -r tsconfig-paths/register ./node_modules/erdia/dist/cjs/cli.cjs build",
     "database:up": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml up postgres minio -d",
     "database:down": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio",
     "database:destroy": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio -v",
@@ -77,6 +78,7 @@
     "slugify": "^1.6.6",
     "speakeasy": "^2.0.0",
     "supertest": "^7.1.4",
+    "tsx": "^4.20.5",
     "typeorm": "^0.3.27"
   },
   "devDependencies": {
@@ -95,6 +97,7 @@
     "@types/speakeasy": "^2.0.10",
     "@types/supertest": "^6.0.3",
     "dotenv-cli": "^10.0.0",
+    "erdia": "^3.7.1",
     "eslint": "^9.36.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-formatter-gha": "^1.6.0",
