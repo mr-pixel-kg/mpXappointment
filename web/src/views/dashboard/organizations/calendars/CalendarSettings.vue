@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from "vue";
+import { ref, watch, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ExternalLink } from "lucide-vue-next";
 
@@ -14,14 +14,7 @@ import { Button } from "@/components/ui/button";
 const route = useRoute();
 const router = useRouter();
 
-const validTabs = [
-  "details",
-  "schedule",
-  "forms",
-  "plugins",
-  "appointments",
-  "automation",
-];
+const validTabs = ["details", "schedule", "forms", "plugins", "appointments"];
 const defaultTab = "details";
 const activeTab = ref(defaultTab);
 
@@ -35,11 +28,12 @@ onMounted(() => {
   if (!tabParam || !validTabs.includes(tabParam)) {
     router.replace({
       name: route.name!,
-      params: { ...route.params, tab: "details" },
+      params: { ...route.params, tab: defaultTab },
     });
   }
   syncTabWithRoute();
 });
+
 watch(() => route.params.tab, syncTabWithRoute);
 
 function onTabChange(newTab: string | number) {
@@ -52,6 +46,17 @@ function onTabChange(newTab: string | number) {
     query: route.query,
   });
 }
+
+const calendarUrl = computed(
+  () =>
+    router.resolve({
+      name: "CalendarView",
+      params: {
+        orgSlug: route.params.orgId as string,
+        calendarSlug: route.params.calendarId as string,
+      },
+    }).href,
+);
 </script>
 
 <template>
@@ -68,19 +73,11 @@ function onTabChange(newTab: string | number) {
           <TabsTrigger value="forms">Forms</TabsTrigger>
           <TabsTrigger value="plugins">Plugins</TabsTrigger>
           <TabsTrigger value="appointments">Appointments</TabsTrigger>
-          <TabsTrigger value="automation">Automation</TabsTrigger>
         </TabsList>
-        <router-link
-          :to="{
-            name: 'CalendarView',
-            params: {
-              orgSlug: route.params.orgId as string,
-              calendarSlug: route.params.calendarId as string,
-            },
-          }"
-        >
+
+        <a :href="calendarUrl" target="_blank" rel="noopener noreferrer">
           <Button><ExternalLink /></Button>
-        </router-link>
+        </a>
       </div>
 
       <TabsContent class="w-full" value="details">
@@ -100,7 +97,6 @@ function onTabChange(newTab: string | number) {
       <TabsContent class="w-full" value="appointments">
         <CalendarAppointments />
       </TabsContent>
-      <TabsContent class="w-full" value="automation"> Automation </TabsContent>
     </Tabs>
   </div>
 </template>
