@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import {
-  BadgeCheck,
-  Bell,
-  ChevronsUpDown,
-  LogOut,
-} from "lucide-vue-next";
+import { BadgeCheck, Bell, ChevronsUpDown, LogOut } from "lucide-vue-next";
 import { useRouter } from "vue-router";
 import { computed } from "vue";
 
