@@ -141,16 +141,20 @@ export interface SubmissionMetadata {
   userId?: string;
   submittedAt?: string;
   clientId?: string;
+  source?: string;
+  deviceType?: string;
   [key: string]: any;
 }
 
 export interface FormSubmission {
   id: string;
-  formId: string;
-  data: Record<string, any>;
+  formId?: string;
+  data: any[];
   metadata?: SubmissionMetadata;
   status: SubmissionStatus;
-  submittedAt?: string;
+  submittedAt: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface FormSubmissionDto {

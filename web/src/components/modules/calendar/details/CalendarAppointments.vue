@@ -13,6 +13,9 @@ import AppointmentService, {
   Appointment,
   Attendee,
   CalendarEvent,
+  extractAttendeesFromFormSubmission,
+  generateAppointmentTitle,
+  generateAppointmentDescription,
 } from "@/services/appointment.service.ts";
 import {
   EventInfo,
@@ -38,6 +41,7 @@ const eventInfo: EventInfo = reactive({
   attendees: [] as Attendee[],
   start: null as Date | null,
   end: null as Date | null,
+  appointment: null,
 });
 
 const currentTitle = ref("");
@@ -45,16 +49,17 @@ const currentTitle = ref("");
 function mapToCalendarEvents(data: Appointment[]): CalendarEvent[] {
   return data.map((item) => ({
     id: item.id,
-    title: item.title || "Appointment",
+    title: generateAppointmentTitle(item),
     start: item.start,
     end: item.end,
     backgroundColor: getStatusColor(item.status),
     borderColor: getStatusColor(item.status),
     textColor: "#ffffff",
     extendedProps: {
-      description: item.description || "",
-      status: item.status || "",
-      attendees: item.attendees || [],
+      description: generateAppointmentDescription(item),
+      status: item.status,
+      attendees: extractAttendeesFromFormSubmission(item),
+      appointment: item,
     },
   }));
 }
@@ -75,6 +80,7 @@ function handleEventClick(info: EventClickArg) {
     attendees: event.extendedProps.attendees || [],
     start: event.start,
     end: event.end,
+    appointment: event.extendedProps.appointment,
   });
 
   dropdownPosition.value = {
