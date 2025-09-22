@@ -101,7 +101,7 @@ export class NotificationsService {
     if (recipient instanceof User) {
       qb.andWhere('userId = :id', { id: recipient.id });
     } else {
-      qb.andWhere('membershipId = :id', { id: recipient.id });
+      qb.andWhere('membership.id = :id', { id: recipient.id });
     }
 
     const result = await qb.execute();
