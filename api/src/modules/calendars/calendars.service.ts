@@ -129,7 +129,7 @@ export class CalendarsService {
     const rawResults = await this.calendarRepository
       .createQueryBuilder('calendar')
       .select('DISTINCT UNNEST(calendar.tags)', 'tag')
-      .where('calendar.organizationId = :organizationId', { organizationId })
+      .where('calendar.organization.id = :organizationId', { organizationId })
       .andWhere('calendar.tags IS NOT NULL')
       .getRawMany();
 

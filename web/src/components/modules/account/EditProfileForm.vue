@@ -86,7 +86,9 @@ const { handleSubmit, isSubmitting, resetForm } = form;
 const onSubmit = handleSubmit(async (values) => {
   try {
     const payload = Object.fromEntries(
-      Object.entries(values).filter(([_, v]) => v !== ""),
+      Object.entries(values).filter(
+        ([key, v]) => key !== "confirmPassword" && v !== "",
+      ),
     );
 
     const promises = [];
