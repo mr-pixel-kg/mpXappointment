@@ -10,6 +10,8 @@ import {
   Unique,
 } from 'typeorm';
 import { Appointment } from './appointment.entity';
+import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 
 @Entity('appointment_plugin_syncs')
 @Index(['appointmentId', 'pluginName'])
@@ -45,6 +47,14 @@ export class AppointmentPluginSync {
   @ManyToOne(() => Appointment, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'appointment_id' })
   appointment: Appointment;
+
+  @ManyToOne(() => Organization)
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
+
+  @ManyToOne(() => Calendar, { nullable: true })
+  @JoinColumn({ name: 'calendar_id' })
+  calendar?: Calendar;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

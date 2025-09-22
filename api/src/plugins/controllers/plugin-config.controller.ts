@@ -477,7 +477,9 @@ export class PluginConfigController {
     const queryBuilder = this.syncLogRepo
       .createQueryBuilder('log')
       .leftJoinAndSelect('log.pluginConfig', 'config')
-      .where('log.organizationId = :organizationId', { organizationId: org.id })
+      .leftJoinAndSelect('log.organization', 'organization')
+      .leftJoinAndSelect('log.appointment', 'appointment')
+      .where('organization.id = :organizationId', { organizationId: org.id })
       .orderBy('log.createdAt', 'DESC');
 
     if (pluginName) {
@@ -508,7 +510,14 @@ export class PluginConfigController {
       logs: logs.map((log) => ({
         id: log.id,
         pluginName: log.pluginConfig?.pluginName || 'Unknown',
-        appointmentId: log.appointmentId,
+        appointment: log.appointment
+          ? {
+              id: log.appointment.id,
+              start: log.appointment.start,
+              end: log.appointment.end,
+              status: log.appointment.status,
+            }
+          : null,
         externalId: log.externalId,
         operationType: log.operationType,
         syncStatus: log.syncStatus,
@@ -556,6 +565,7 @@ export class PluginConfigController {
 
     const queryBuilder = this.syncLogRepo
       .createQueryBuilder('log')
+      .leftJoinAndSelect('log.appointment', 'appointment')
       .where('log.pluginConfigId = :pluginConfigId', {
         pluginConfigId: config.id,
       })
@@ -585,7 +595,14 @@ export class PluginConfigController {
       logs: logs.map((log) => ({
         id: log.id,
         pluginName: pluginName,
-        appointmentId: log.appointmentId,
+        appointment: log.appointment
+          ? {
+              id: log.appointment.id,
+              start: log.appointment.start,
+              end: log.appointment.end,
+              status: log.appointment.status,
+            }
+          : null,
         externalId: log.externalId,
         operationType: log.operationType,
         syncStatus: log.syncStatus,

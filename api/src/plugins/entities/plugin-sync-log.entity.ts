@@ -8,6 +8,8 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { PluginConfig } from './plugin-config.entity';
+import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 
 @Entity('plugin_sync_logs')
 @Index(['pluginConfigId', 'createdAt'])
@@ -63,4 +65,12 @@ export class PluginSyncLog {
   @ManyToOne(() => PluginConfig)
   @JoinColumn({ name: 'plugin_config_id' })
   pluginConfig: PluginConfig;
+
+  @ManyToOne(() => Organization)
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
+
+  @ManyToOne(() => Appointment)
+  @JoinColumn({ name: 'appointment_id' })
+  appointment: Appointment;
 }

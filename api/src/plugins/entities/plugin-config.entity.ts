@@ -6,7 +6,11 @@ import {
   UpdateDateColumn,
   Index,
   Unique,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
+import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { User } from '@/modules/users/entities/user.entity';
 
 @Entity('plugin_configurations')
 @Unique(['organizationId', 'pluginName'])
@@ -15,7 +19,6 @@ export class PluginConfig {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  // FIXME bad practice non relation field
   @Column({ name: 'organization_id' })
   @Index()
   organizationId: string;
@@ -61,4 +64,12 @@ export class PluginConfig {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
+
+  @ManyToOne(() => Organization)
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  createdByUser?: User;
 }
