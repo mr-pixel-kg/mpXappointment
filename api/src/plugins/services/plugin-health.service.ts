@@ -206,7 +206,8 @@ export class PluginHealthService {
       .createQueryBuilder('log')
       .select('DISTINCT log.pluginConfigId')
       .leftJoin('log.pluginConfig', 'config')
-      .where('log.organizationId = :organizationId', { organizationId })
+      .leftJoin('log.organization', 'organization')
+      .where('organization.id = :organizationId', { organizationId })
       .getRawMany();
 
     const metrics: PluginMetrics[] = [];
@@ -243,7 +244,8 @@ export class PluginHealthService {
     const query = this.syncLogRepo
       .createQueryBuilder('log')
       .leftJoin('log.pluginConfig', 'config')
-      .where('log.organizationId = :organizationId', { organizationId })
+      .leftJoin('log.organization', 'organization')
+      .where('organization.id = :organizationId', { organizationId })
       .andWhere('config.pluginName = :pluginName', { pluginName })
       .andWhere('log.createdAt >= :since', { since: thirtyDaysAgo });
 
@@ -303,13 +305,14 @@ export class PluginHealthService {
       const combinations = await this.syncLogRepo
         .createQueryBuilder('log')
         .leftJoin('log.pluginConfig', 'config')
-        .select(['log.organizationId', 'config.pluginName'])
+        .leftJoin('log.organization', 'organization')
+        .select(['organization.id', 'config.pluginName'])
         .distinct(true)
         .getRawMany();
 
       for (const combo of combinations) {
         await this.calculateMetrics(
-          combo.log_organizationId,
+          combo.organization_id,
           combo.config_pluginName,
         );
       }
