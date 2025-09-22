@@ -61,15 +61,7 @@ const onSubmit = handleSubmit(
       toast.success("Successfully signed in!");
       await router.push({ name: "Dashboard" });
     } catch (error: any) {
-      const errorMessage = Array.isArray(error?.response?.data?.message)
-        ? error?.response?.data?.message[0]
-        : error?.response?.data?.message || "Login failed.";
-
-      if (errorMessage.includes("verify your email")) {
-        toast.error(errorMessage);
-      } else {
-        toast.error(errorMessage);
-      }
+        toast.error(error.message);
     }
   },
   (errors) => {
