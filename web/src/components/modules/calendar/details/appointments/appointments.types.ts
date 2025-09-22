@@ -1,6 +1,9 @@
 export interface Attendee {
-  name: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
+  phone?: string;
 }
 
 export interface EventInfo {
@@ -10,6 +13,7 @@ export interface EventInfo {
   attendees: Attendee[];
   start: Date | null;
   end: Date | null;
+  appointment?: any;
 }
 
 export type StatusType =
