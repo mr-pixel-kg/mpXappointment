@@ -61,7 +61,7 @@ const onSubmit = handleSubmit(
       toast.success("Successfully signed in!");
       await router.push({ name: "Dashboard" });
     } catch (error: any) {
-        toast.error(error.message);
+      toast.error(error.message);
     }
   },
   (errors) => {
