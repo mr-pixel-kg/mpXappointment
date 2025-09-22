@@ -61,13 +61,18 @@
                 class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center"
               >
                 <span class="text-sm font-medium text-blue-600">
-                  {{ attendee.name?.charAt(0)?.toUpperCase() || "?" }}
+                  {{ getAttendeeInitial(attendee) }}
                 </span>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium truncate">{{ attendee.name }}</p>
+                <p class="text-sm font-medium truncate">
+                  {{ getAttendeeName(attendee) }}
+                </p>
                 <p class="text-xs text-gray-500 truncate">
                   {{ attendee.email }}
+                </p>
+                <p v-if="attendee.phone" class="text-xs text-gray-500 truncate">
+                  {{ attendee.phone }}
                 </p>
               </div>
             </div>
@@ -77,6 +82,35 @@
             >
               No attendees
             </p>
+          </div>
+        </div>
+
+        <DropdownMenuSeparator v-if="event.appointment" />
+
+        <div v-if="event.appointment" class="space-y-2">
+          <div class="flex items-center gap-2 text-sm font-medium">
+            Booking Details
+          </div>
+          <div class="space-y-1 text-xs text-gray-600">
+            <div v-if="event.appointment.confirmationToken === null">
+              <span class="font-medium">Confirmation:</span> Not required
+            </div>
+            <div v-else-if="event.appointment.confirmationExpiresAt">
+              <span class="font-medium">Confirmation expires:</span>
+              {{
+                formatDateTime(
+                  new Date(event.appointment.confirmationExpiresAt),
+                )
+              }}
+            </div>
+            <div v-if="event.appointment.source">
+              <span class="font-medium">Source:</span>
+              {{ event.appointment.source }}
+            </div>
+            <div v-if="event.appointment.formSubmission?.metadata?.deviceType">
+              <span class="font-medium">Device:</span>
+              {{ event.appointment.formSubmission.metadata.deviceType }}
+            </div>
           </div>
         </div>
       </div>
@@ -137,5 +171,34 @@ function formatDateTime(date: Date | null): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
+}
+
+function getAttendeeName(attendee: any): string {
+  if (attendee.firstName && attendee.lastName) {
+    return `${attendee.firstName} ${attendee.lastName}`;
+  }
+  if (attendee.name) {
+    return attendee.name;
+  }
+  if (attendee.firstName) {
+    return attendee.firstName;
+  }
+  if (attendee.lastName) {
+    return attendee.lastName;
+  }
+  return attendee.email;
+}
+
+function getAttendeeInitial(attendee: any): string {
+  if (attendee.firstName) {
+    return attendee.firstName.charAt(0).toUpperCase();
+  }
+  if (attendee.name) {
+    return attendee.name.charAt(0).toUpperCase();
+  }
+  if (attendee.email) {
+    return attendee.email.charAt(0).toUpperCase();
+  }
+  return "?";
 }
 </script>
