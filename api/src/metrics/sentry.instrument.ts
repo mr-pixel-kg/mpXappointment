@@ -1,17 +1,18 @@
-import * as Sentry from '@sentry/nestjs';
+import * as dotenv from 'dotenv';
+import { resolve } from 'path';
+import Sentry, { nestIntegration } from '@sentry/nestjs';
 import { nodeProfilingIntegration } from '@sentry/profiling-node';
-import sentryConfig from '@/config/sentry.config';
 
-// Get configuration from the global config system
-const config = sentryConfig();
+dotenv.config({ path: resolve(process.cwd(), '../.env') });
 
-// Only initialize Sentry if DSN is provided
-if (config.dsn) {
-  Sentry.init({
-    dsn: config.dsn,
-    environment: config.environment,
-    integrations: [nodeProfilingIntegration()],
-    tracesSampleRate: config.tracesSampleRate,
-    profilesSampleRate: config.profilesSampleRate,
-  });
-}
+const sentryDsn = process.env.API_SENTRY_DSN;
+const environment = process.env.NODE_ENV || 'development';
+
+Sentry.init({
+  dsn: sentryDsn,
+  environment,
+  integrations: [nestIntegration(), nodeProfilingIntegration()],
+  debug: environment === 'development',
+  tracesSampleRate: 1.0,
+  profilesSampleRate: 1.0,
+});

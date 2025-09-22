@@ -1,5 +1,5 @@
-import './metrics/sentry.instrument';
 import 'reflect-metadata';
+import './metrics/sentry.instrument';
 
 import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';

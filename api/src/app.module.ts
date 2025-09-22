@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+import { SentryModule } from '@sentry/nestjs/setup';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { UsersModule } from '@/modules/users/users.module';
@@ -17,16 +17,16 @@ import { PluginsModule } from './plugins/plugins.module';
 import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from './modules/forms/forms.module';
 import { APP_FILTER } from '@nestjs/core';
-import { MetricsController } from './metrics/metrics.controller';
 import { MetricsModule } from '@/metrics/metrics.module';
+import { SentryFilter } from '@/common/filters/sentry.filter';
 
 @Module({
   providers: [
-    NotificationSeeder,
     {
       provide: APP_FILTER,
-      useClass: SentryGlobalFilter,
+      useClass: SentryFilter,
     },
+    NotificationSeeder,
   ],
   imports: [
     SentryModule.forRoot(),
@@ -47,6 +47,6 @@ import { MetricsModule } from '@/metrics/metrics.module';
     FormsModule,
     MetricsModule,
   ],
-  controllers: [MetricsController],
+  controllers: [],
 })
 export class AppModule {}
