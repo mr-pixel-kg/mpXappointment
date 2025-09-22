@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  BadgeCheck,
-  Bell,
-  ChevronsUpDown,
-  CreditCard,
-  LogOut,
-  Sparkles,
-} from "lucide-vue-next";
+import { BadgeCheck, Bell, ChevronsUpDown, LogOut } from "lucide-vue-next";
 import { useRouter } from "vue-router";
 import { computed } from "vue";
 
@@ -116,23 +109,25 @@ function handleNotifications() {
       <DropdownMenuSeparator />
 
       <DropdownMenuGroup>
+        <!-- todo implement billing overview
         <DropdownMenuItem>
           <Sparkles class="mr-2 h-4 w-4" />
           Upgrade to Pro
-        </DropdownMenuItem>
+        </DropdownMenuItem>-->
       </DropdownMenuGroup>
 
-      <DropdownMenuSeparator />
+      <!--<DropdownMenuSeparator />-->
 
       <DropdownMenuGroup>
         <DropdownMenuItem>
           <BadgeCheck class="mr-2 h-4 w-4" />
           Account
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <CreditCard class="mr-2 h-4 w-4" />
+        <!-- todo implement billing overview
+         <DropdownMenuItem>
+          <CreditCard class="mr-2 h-4 w-4"/>
           Billing
-        </DropdownMenuItem>
+        </DropdownMenuItem>-->
         <DropdownMenuItem @click="handleNotifications">
           <Bell class="mr-2 h-4 w-4" />
           Notifications

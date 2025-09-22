@@ -192,7 +192,7 @@ async function handleCreateForm() {
       showCreateDialog.value = false;
       resetCreateForm();
 
-      router.push({
+      await router.push({
         name: "FormBuilder",
         params: {
           orgId: orgId.value,

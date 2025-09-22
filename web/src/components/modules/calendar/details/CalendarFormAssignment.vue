@@ -120,7 +120,7 @@ async function unassignForm() {
 
 function createNewForm() {
   router.push({
-    name: "FormManager",
+    name: "FormsLibrary",
     params: { orgId: orgId.value },
   });
 }
