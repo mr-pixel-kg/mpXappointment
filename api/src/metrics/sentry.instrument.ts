@@ -12,7 +12,7 @@ Sentry.init({
   dsn: sentryDsn,
   environment,
   integrations: [nestIntegration(), nodeProfilingIntegration()],
-  debug: environment === 'development',
+  debug: process.env.API_SENTRY_DEBUG === 'true',
   tracesSampleRate: 1.0,
   profilesSampleRate: 1.0,
 });
