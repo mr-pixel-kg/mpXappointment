@@ -16,16 +16,11 @@ export type StatusType =
   | "confirmed"
   | "pending"
   | "cancelled"
-  | "completed"
-  | "rescheduled"
-  | "default";
 
 export const statusColors: Record<string, string> = {
   confirmed: "#10b981",
   pending: "#f59e0b",
   cancelled: "#ef4444",
-  completed: "#8b5cf6",
-  rescheduled: "#06b6d4",
   default: "#6b7280",
 };
 
@@ -36,7 +31,5 @@ export const statusVariants: Record<
   confirmed: "default",
   pending: "secondary",
   cancelled: "destructive",
-  completed: "outline",
-  rescheduled: "secondary",
   default: "outline",
 };

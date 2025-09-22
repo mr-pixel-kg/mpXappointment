@@ -1,4 +1,6 @@
 import apiClient from "./client.ts";
+import {StatusType} from "@/components/modules/calendar/details/appointments/appointments.types.ts";
+import {FormSubmission} from "@/services/forms.service.ts";
 
 export enum BookingSource {
   WEB = "web",
@@ -28,13 +30,17 @@ export interface Attendee {
 
 export interface Appointment {
   id: string;
-  calendarId?: string;
   start: string;
   end: string;
-  description?: string;
-  title?: string;
-  status: string;
-  attendees?: Attendee[];
+  status: StatusType;
+  confirmationToken: string;
+  confirmationExpiresAt: string;
+  ip?: string;
+  deviceType?: string;
+  userAgent?: string;
+  source?: BookingSource;
+  cancellationReason?: string;
+  formSubmission?: FormSubmission;
   createdAt: string;
   updatedAt: string;
 }
