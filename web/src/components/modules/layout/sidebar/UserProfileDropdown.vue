@@ -116,23 +116,25 @@ function handleNotifications() {
       <DropdownMenuSeparator />
 
       <DropdownMenuGroup>
+        <!-- todo implement billing overview
         <DropdownMenuItem>
           <Sparkles class="mr-2 h-4 w-4" />
           Upgrade to Pro
-        </DropdownMenuItem>
+        </DropdownMenuItem>-->
       </DropdownMenuGroup>
 
-      <DropdownMenuSeparator />
+      <!--<DropdownMenuSeparator />-->
 
       <DropdownMenuGroup>
         <DropdownMenuItem>
           <BadgeCheck class="mr-2 h-4 w-4" />
           Account
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <CreditCard class="mr-2 h-4 w-4" />
+        <!-- todo implement billing overview
+         <DropdownMenuItem>
+          <CreditCard class="mr-2 h-4 w-4"/>
           Billing
-        </DropdownMenuItem>
+        </DropdownMenuItem>-->
         <DropdownMenuItem @click="handleNotifications">
           <Bell class="mr-2 h-4 w-4" />
           Notifications
