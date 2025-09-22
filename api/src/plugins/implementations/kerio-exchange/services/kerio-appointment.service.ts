@@ -88,7 +88,7 @@ export class KerioAppointmentService {
   }
 
   private validateExternalId(externalId: string): boolean {
-    if (!externalId || typeof externalId !== 'string') {
+    if (!externalId) {
       return false;
     }
 
