@@ -407,7 +407,7 @@ onMounted(() => {
             <Card
               v-for="form in filteredForms"
               :key="form.id"
-              class="hover:shadow-lg transition-shadow duration-200 cursor-pointer"
+              class="cursor-pointer"
               @click="editForm(form.id)"
             >
               <CardHeader class="pb-3">
