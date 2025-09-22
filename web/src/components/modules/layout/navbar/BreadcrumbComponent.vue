@@ -1,7 +1,10 @@
 <template>
   <Breadcrumb>
     <BreadcrumbList>
-      <template v-for="(crumb, index) in breadcrumbs" :key="crumb.path">
+      <template
+        v-for="(crumb, index) in breadcrumbs"
+        :key="`${crumb.path}-${index}`"
+      >
         <BreadcrumbItem
           :class="{ 'hidden md:block': index !== breadcrumbs.length - 1 }"
         >
