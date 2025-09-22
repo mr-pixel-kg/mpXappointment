@@ -217,7 +217,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
-import { AlertCircle, CheckCircle, Calendar, X } from "lucide-vue-next";
+import { AlertCircle, Calendar, CheckCircle, X } from "lucide-vue-next";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -290,8 +290,9 @@ const handleConfirm = async () => {
     isProcessing.value = true;
     error.value = null;
 
-    const result = await AppointmentService.confirmAppointment(token.value);
-    actionResult.value = result;
+    actionResult.value = await AppointmentService.confirmAppointment(
+      token.value,
+    );
   } catch (err: any) {
     error.value = err.message || "Failed to confirm appointment.";
     console.error("Failed to confirm appointment:", err);
@@ -307,8 +308,9 @@ const handleDecline = async () => {
     isProcessing.value = true;
     error.value = null;
 
-    const result = await AppointmentService.declineAppointment(token.value);
-    actionResult.value = result;
+    actionResult.value = await AppointmentService.declineAppointment(
+      token.value,
+    );
   } catch (err: any) {
     error.value = err.message || "Failed to decline appointment.";
     console.error("Failed to decline appointment:", err);
@@ -317,33 +319,7 @@ const handleDecline = async () => {
   }
 };
 
-// Auto-execute action if specified in query params
-const executeAutoAction = async () => {
-  if (
-    !action.value ||
-    !confirmationStatus.value?.appointment ||
-    confirmationStatus.value.expired
-  ) {
-    return;
-  }
-
-  // Small delay to let user see the appointment details
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  if (action.value === "confirm") {
-    await handleConfirm();
-  } else if (action.value === "decline") {
-    await handleDecline();
-  }
-};
-
-// Lifecycle
 onMounted(async () => {
   await loadConfirmationStatus();
-
-  // Auto-execute action if everything is valid
-  if (!error.value && confirmationStatus.value?.isValid) {
-    await executeAutoAction();
-  }
 });
 </script>
