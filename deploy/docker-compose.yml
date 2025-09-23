@@ -50,11 +50,10 @@ x-minio-env: &minio-env
 
 
 services:
-  postgres:
+  postgresstaging:
     image: postgres:17-alpine
     profiles: ["staging"]
     networks:
-      - default
       - coolify
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME:-staging}
@@ -67,11 +66,10 @@ services:
       retries: 10
     restart: unless-stopped
 
-  minio:
+  miniostaging:
     image: minio/minio:latest
     profiles: ["staging"]
     networks:
-      - default
       - coolify
     command: server /data --console-address ":9001"
     environment:
@@ -91,17 +89,14 @@ services:
     image: mpxappointment-api:latest
     profiles: ["staging", "prod"]
     networks:
-      - default
       - coolify
     environment:
-      <<: *api-env
-      <<: *database-env
-      <<: *minio-env
+      <<: [*api-env, *database-env, *minio-env]
     depends_on:
-      postgres:
+      postgresstaging:
         condition: service_healthy
         required: false
-      minio:
+      miniostaging:
         condition: service_healthy
         required: false
     healthcheck:
@@ -120,7 +115,6 @@ services:
     image: mpxappointment-web:latest
     profiles: ["staging", "prod"]
     networks:
-      - default
       - coolify
     environment:
       MPXAPPOINTMENT_API_URL: ${WEB_API_URL}
@@ -135,7 +129,5 @@ services:
     restart: unless-stopped
 
 networks:
-  default:
-    driver: bridge
   coolify:
     external: true
