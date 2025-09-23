@@ -93,10 +93,10 @@ services:
     environment:
       <<: [*api-env, *database-env, *minio-env]
     depends_on:
-      postgres-staging:
+      postgresstaging:
         condition: service_healthy
         required: false
-      minio-staging:
+      miniostaging:
         condition: service_healthy
         required: false
     healthcheck:
