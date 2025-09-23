@@ -1,7 +1,6 @@
 import { Logger } from '@nestjs/common';
 import * as ews from 'ews-javascript-api';
 import { KerioConnectionService } from './kerio-connection.service';
-import { KerioMapper } from '../utils/kerio-mapper';
 import { KERIO_ERROR_CODES } from '../constants/kerio.constants';
 
 export interface ConflictInfo {
@@ -86,13 +85,6 @@ export class KerioConflictService {
               ),
             );
           }
-
-          const bodyText = appointment.Body?.Text || '';
-
-          if (KerioMapper.shouldIgnoreAppointment(bodyText)) {
-            continue;
-          }
-
           if (
             appointment.LegacyFreeBusyStatus === ews.LegacyFreeBusyStatus.Free
           ) {

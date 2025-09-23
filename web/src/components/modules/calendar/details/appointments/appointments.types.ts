@@ -1,6 +1,9 @@
 export interface Attendee {
-  name: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
+  phone?: string;
 }
 
 export interface EventInfo {
@@ -10,22 +13,15 @@ export interface EventInfo {
   attendees: Attendee[];
   start: Date | null;
   end: Date | null;
+  appointment?: any;
 }
 
-export type StatusType =
-  | "confirmed"
-  | "pending"
-  | "cancelled"
-  | "completed"
-  | "rescheduled"
-  | "default";
+export type StatusType = "confirmed" | "pending" | "cancelled";
 
 export const statusColors: Record<string, string> = {
   confirmed: "#10b981",
   pending: "#f59e0b",
   cancelled: "#ef4444",
-  completed: "#8b5cf6",
-  rescheduled: "#06b6d4",
   default: "#6b7280",
 };
 
@@ -36,7 +32,5 @@ export const statusVariants: Record<
   confirmed: "default",
   pending: "secondary",
   cancelled: "destructive",
-  completed: "outline",
-  rescheduled: "secondary",
   default: "outline",
 };

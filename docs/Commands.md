@@ -14,7 +14,9 @@ Dieses Dokument bietet eine umfassende Dokumentation aller verfügbaren Taskfile
 
 ## Übersicht
 
-Das Projekt verwendet [Task](https://taskfile.dev) als Task Runner zur Verwaltung von Entwicklungs Workflows, Docker Containern, Datenbankoperationen und Code Qualitätsprüfungen. Die Konfiguration ist auf mehrere Taskfiles aufgeteilt. Task fungiert dabei ähnlich wie die `bin/console` in Symfony oder als moderner Ersatz für klassische Makefiles.
+Das Projekt verwendet [Task](https://taskfile.dev) als Task Runner zur Verwaltung von Entwicklungs Workflows, Docker
+Containern, Datenbankoperationen und Code Qualitätsprüfungen. Die Konfiguration ist auf mehrere Taskfiles aufgeteilt.
+Task fungiert dabei ähnlich wie die `bin/console` in Symfony oder als moderner Ersatz für klassische Makefiles.
 
 * **Root Taskfile** (`/Taskfile.yml`) – Hauptorchestrierung und Docker Befehle
 * **API Taskfile** (`/api/taskfiles/Taskfile.yml`) – API spezifische Entwicklungsbefehle
@@ -69,7 +71,7 @@ Das Projekt unterstützt mehrere Docker Umgebungen: Entwicklung, Infrastruktur u
 ### API Docker Befehle
 
 | Befehl                    | Beschreibung                                    |
-| ------------------------- | ----------------------------------------------- |
+|---------------------------|-------------------------------------------------|
 | `task docker:api:up`      | Startet API-Container im Detached-Modus         |
 | `task docker:api:build`   | Baut API-Docker-Images                          |
 | `task docker:api:down`    | Stoppt API-Container                            |
@@ -79,7 +81,7 @@ Das Projekt unterstützt mehrere Docker Umgebungen: Entwicklung, Infrastruktur u
 ### Web Docker Befehle
 
 | Befehl                    | Beschreibung                                    |
-| ------------------------- | ----------------------------------------------- |
+|---------------------------|-------------------------------------------------|
 | `task docker:web:up`      | Startet Web-Container im Detached-Modus         |
 | `task docker:web:build`   | Baut Web-Docker-Images                          |
 | `task docker:web:down`    | Stoppt Web-Container                            |
@@ -91,7 +93,7 @@ Das Projekt unterstützt mehrere Docker Umgebungen: Entwicklung, Infrastruktur u
 Die Infrastruktur umfasst Dienste wie PostgreSQL und MinIO:
 
 | Befehl                      | Beschreibung                                              |
-| --------------------------- | --------------------------------------------------------- |
+|-----------------------------|-----------------------------------------------------------|
 | `task docker:infra:up`      | Startet Infrastruktur-Container (PostgreSQL, MinIO usw.)  |
 | `task docker:infra:down`    | Stoppt Infrastruktur-Container                            |
 | `task docker:infra:destroy` | Stoppt und entfernt Infrastruktur-Container inkl. Volumes |
@@ -100,7 +102,7 @@ Die Infrastruktur umfasst Dienste wie PostgreSQL und MinIO:
 ### Produktions Docker Befehle
 
 | Befehl                     | Beschreibung                                            |
-| -------------------------- | ------------------------------------------------------- |
+|----------------------------|---------------------------------------------------------|
 | `task docker:prod:up`      | Startet Produktions-Stack                               |
 | `task docker:prod:build`   | Baut Produktions-Images                                 |
 | `task docker:prod:down`    | Stoppt Produktions-Container                            |
@@ -113,58 +115,53 @@ Das Projekt verwendet TypeORM für Datenbankoperationen. Alle Befehle sind mit `
 
 ### Migrationsbefehle
 
-| Befehl                                | Beschreibung                                         | Nutzung                                                |
-| ------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| `task api:typeorm:migration:create`   | Erstellt eine neue Migrationsdatei                   | `task api:typeorm:migration:create -- MigrationName`   |
-| `task api:typeorm:migration:generate` | Generiert Migration basierend auf Entitätsänderungen | `task api:typeorm:migration:generate -- MigrationName` |
-| `task api:typeorm:migration:run`      | Führt ausstehende Migrationen aus                    | `task api:typeorm:migration:run`                       |
-| `task api:typeorm:migration:show`     | Zeigt alle Migrationen und deren Status an           | `task api:typeorm:migration:show`                      |
-| `task api:typeorm:migration:revert`   | Macht die letzte Migration rückgängig                | `task api:typeorm:migration:revert`                    |
+| Befehl                                | Beschreibung                                                   | Nutzung                                                |
+|---------------------------------------|----------------------------------------------------------------|--------------------------------------------------------|
+| `task api:typeorm:migration:create`   | Erstellt eine neue leere Migrationsdatei                       | `task api:typeorm:migration:create -- MigrationName`   |
+| `task api:typeorm:migration:generate` | Generiert Migration aus Entitätsänderungen (wie Doctrine diff) | `task api:typeorm:migration:generate -- MigrationName` |
+| `task api:typeorm:migration:run`      | Führt alle ausstehenden Migrationen aus                        | `task api:typeorm:migration:run`                       |
+| `task api:typeorm:migration:show`     | Zeigt alle Migrationen und deren Status an                     | `task api:typeorm:migration:show`                      |
+| `task api:typeorm:migration:revert`   | Macht die zuletzt ausgeführte Migration rückgängig             | `task api:typeorm:migration:revert`                    |
+| `task api:typeorm:migration:log`      | Zeigt SQL-Abfragen der ausstehenden Migrationen                | `task api:typeorm:migration:log`                       |
 
 ### Schema Befehle
 
-| Befehl                         | Beschreibung                            |
-| ------------------------------ | --------------------------------------- |
-| `task api:typeorm:schema:sync` | Synchronisiert Schema mit der Datenbank |
-| `task api:typeorm:schema:drop` | Löscht das Datenbankschema              |
+| Befehl                            | Beschreibung                         | Warnung                                       |
+|-----------------------------------|--------------------------------------|-----------------------------------------------|
+| `task api:typeorm:migration:sync` | Synchronisiert Schema mit Entities   | ⚠️ GEFÄHRLICH - kann Datenverlust verursachen |
+| `task api:typeorm:migration:drop` | Löscht das komplette Datenbankschema | ⚠️ GEFÄHRLICH - löscht alle Daten             |
 
-### Datenbank Management Befehle
+### Cache und Query Befehle
 
-| Befehl                               | Beschreibung                         | Nutzung                                           |
-| ------------------------------------ | ------------------------------------ | ------------------------------------------------- |
-| `task api:typeorm:query`             | Führt rohe SQL-Abfrage aus           | `task api:typeorm:query -- "SELECT * FROM users"` |
-| `task api:typeorm:table:drop`        | Löscht eine spezifische Tabelle      | `task api:typeorm:table:drop -- table_name`       |
-| `task api:typeorm:table:truncate`    | Leert eine spezifische Tabelle       | `task api:typeorm:table:truncate -- table_name`   |
-| `task api:typeorm:database:drop`     | Löscht die gesamte Datenbank         | `task api:typeorm:database:drop -- database_name` |
-| `task api:typeorm:database:truncate` | Leert alle Tabellen in der Datenbank | `task api:typeorm:database:truncate`              |
+| Befehl                         | Beschreibung                  | Nutzung                                           |
+|--------------------------------|-------------------------------|---------------------------------------------------|
+| `task api:typeorm:cache:clear` | Leert den TypeORM Query-Cache | `task api:typeorm:cache:clear`                    |
+| `task api:typeorm:query`       | Führt rohe SQL-Abfrage aus    | `task api:typeorm:query -- 'SELECT * FROM users'` |
 
 ### Datenbankkonfiguration
 
-Die TypeORM Befehle verwenden folgende Standardkonfigurationen:
+Die TypeORM Befehle verwenden folgende Konfigurationen:
 
-* **Data Source**: `./src/database/data-source.ts`
+* **CLI Data Source**: `./src/database/typeorm.config.ts` (für CLI-Befehle)
+* **App Data Source**: `./src/database/data-source.ts` (für die Anwendung)
 * **Migrationsverzeichnis**: `./src/database/migrations`
 * **Environment Datei**: `../.env`
 
-Die Data Source kann mit der Variable `d` überschrieben werden:
-
-```bash
-task api:typeorm:migration:run d=./custom/data-source.ts
-```
+Die Befehle laden automatisch die Umgebungsvariablen aus der `.env` Datei im Projektstammverzeichnis.
 
 ## Codequalität
 
 ### API Codequalität
 
 | Befehl              | Beschreibung                       |
-| ------------------- |------------------------------------|
+|---------------------|------------------------------------|
 | `task api:lint`     | Führt api Linting aus              |
 | `task api:lint:fix` | Führt api Linting mit Auto-Fix aus |
 
 ### Web Codequalität
 
 | Befehl              | Beschreibung                  |
-| ------------------- |-------------------------------|
+|---------------------|-------------------------------|
 | `task web:lint`     | Führt Web Linting aus         |
 | `task web:lint:fix` | Führt web Linting mit fix aus |
 
@@ -173,23 +170,21 @@ task api:typeorm:migration:run d=./custom/data-source.ts
 ### Alphabetische Liste aller Befehle
 
 | Befehl                                | Modul   | Beschreibung                                              |
-| ------------------------------------- | ------- | --------------------------------------------------------- |
+|---------------------------------------|---------|-----------------------------------------------------------|
 | `task`                                | Root    | Zeigt verfügbare Tasks an                                 |
 | `task api:dev`                        | API     | Startet API-Entwicklungsserver                            |
 | `task api:lint`                       | API     | Führt API-Linting aus                                     |
 | `task api:lint:fix`                   | API     | Führt API-Linting mit Auto-Fix aus                        |
-| `task api:typeorm:database:drop`      | TypeORM | Löscht gesamte Datenbank                                  |
-| `task api:typeorm:database:truncate`  | TypeORM | Leert alle Tabellen                                       |
-| `task api:typeorm:migration:create`   | TypeORM | Erstellt eine neue Migration                              |
+| `task api:typeorm:cache:clear`        | TypeORM | Leert den TypeORM Query-Cache                             |
+| `task api:typeorm:migration:create`   | TypeORM | Erstellt eine neue leere Migrationsdatei                  |
+| `task api:typeorm:migration:drop`     | TypeORM | Löscht das komplette Datenbankschema (gefährlich!)        |
 | `task api:typeorm:migration:generate` | TypeORM | Generiert Migration aus Entitätsänderungen                |
-| `task api:typeorm:migration:revert`   | TypeORM | Macht letzte Migration rückgängig                         |
-| `task api:typeorm:migration:run`      | TypeORM | Führt ausstehende Migrationen aus                         |
-| `task api:typeorm:migration:show`     | TypeORM | Zeigt Migrationen und deren Status                        |
-| `task api:typeorm:query`              | TypeORM | Führt SQL-Abfrage aus                                     |
-| `task api:typeorm:schema:drop`        | TypeORM | Löscht Datenbankschema                                    |
-| `task api:typeorm:schema:sync`        | TypeORM | Synchronisiert Schema                                     |
-| `task api:typeorm:table:drop`         | TypeORM | Löscht eine Tabelle                                       |
-| `task api:typeorm:table:truncate`     | TypeORM | Leert eine Tabelle                                        |
+| `task api:typeorm:migration:log`      | TypeORM | Zeigt SQL-Abfragen der ausstehenden Migrationen           |
+| `task api:typeorm:migration:revert`   | TypeORM | Macht die zuletzt ausgeführte Migration rückgängig        |
+| `task api:typeorm:migration:run`      | TypeORM | Führt alle ausstehenden Migrationen aus                   |
+| `task api:typeorm:migration:show`     | TypeORM | Zeigt alle Migrationen und deren Status                   |
+| `task api:typeorm:migration:sync`     | TypeORM | Synchronisiert Schema mit Entities (kann Daten löschen!)  |
+| `task api:typeorm:query`              | TypeORM | Führt rohe SQL-Abfrage aus                                |
 | `task docker:api:build`               | Docker  | Baut API-Images                                           |
 | `task docker:api:destroy`             | Docker  | Stoppt und entfernt API-Container inkl. Volumes           |
 | `task docker:api:down`                | Docker  | Stoppt API-Container                                      |
@@ -300,7 +295,8 @@ task web:lint:fix
 
 ## Environment Konfiguration
 
-Alle Docker Befehle verwenden die `.env`-Datei für die Umgebungsvariablen. Stelle sicher, dass eine korrekt konfigurierte `.env`-Datei im Projekt Root vorhanden ist, bevor Docker Befehle ausgeführt werden.
+Alle Docker Befehle verwenden die `.env`-Datei für die Umgebungsvariablen. Stelle sicher, dass eine korrekt
+konfigurierte `.env`-Datei im Projekt Root vorhanden ist, bevor Docker Befehle ausgeführt werden.
 
 ## Fehlerbehebung
 

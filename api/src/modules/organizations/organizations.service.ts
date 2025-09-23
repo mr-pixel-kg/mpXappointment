@@ -55,7 +55,7 @@ export class OrganizationsService {
       await manager.save(
         manager.create(Membership, {
           user: { id: ownerId },
-          organizationId: saved.id,
+          organization: saved,
           role: MembershipRole.OWNER,
           status: MembershipStatus.ACTIVE,
           acceptedAt: new Date(),
@@ -75,11 +75,11 @@ export class OrganizationsService {
       .innerJoin('organization.memberships', 'membership')
       .leftJoinAndSelect('organization.profilePicture', 'profilePicture')
       .leftJoinAndSelect('profilePicture.organization', 'pfpOrganization')
-      .where('membership.userId = :userId', { userId })
+      .where('membership.user_id = :userId', { userId })
       .andWhere('membership.status = :status', {
         status: MembershipStatus.ACTIVE,
       })
-      .andWhere('organization.isActive = true');
+      .andWhere('organization.is_active = true');
 
     return paginate(query, qb, {
       sortableColumns: ['name', 'createdAt', 'id'],

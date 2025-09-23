@@ -18,16 +18,16 @@ export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ name: 'first_name' })
   firstName: string;
 
-  @Column()
+  @Column({ name: 'last_name' })
   lastName: string;
 
-  @Column({ unique: true })
+  @Column({ name: 'email', unique: true })
   email: string;
 
-  @Column({ select: false })
+  @Column({ name: 'password', select: false })
   password: string;
 
   @OneToOne(() => UserProfilePicture, (pfp) => pfp.user, {
@@ -36,39 +36,52 @@ export class User {
     eager: true,
     nullable: true,
   })
-  @JoinColumn()
+  @JoinColumn({ name: 'profile_picture_id' })
   profilePicture?: UserProfilePicture;
 
-  @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
+  @Column({
+    name: 'role',
+    type: 'enum',
+    enum: UserRole,
+    default: UserRole.USER,
+  })
   role: UserRole;
 
-  @Column({ default: false })
+  @Column({ name: 'email_verified', default: false })
   emailVerified: boolean;
 
-  @Column({ nullable: true, select: false })
+  @Column({ name: 'email_verification_token', nullable: true, select: false })
   emailVerificationToken?: string;
 
-  @Column({ nullable: true, select: false })
+  @Column({
+    name: 'email_verification_token_expires',
+    nullable: true,
+    select: false,
+  })
   emailVerificationTokenExpires?: Date;
 
-  @Column({ nullable: true, select: false })
+  @Column({ name: 'password_reset_token', nullable: true, select: false })
   passwordResetToken?: string;
 
-  @Column({ nullable: true, select: false })
+  @Column({
+    name: 'password_reset_token_expires',
+    nullable: true,
+    select: false,
+  })
   passwordResetTokenExpires?: Date;
 
-  @Column({ nullable: true })
+  @Column({ name: 'last_login_at', nullable: true })
   lastLoginAt?: Date;
 
-  @Column({ nullable: true })
+  @Column({ name: 'last_login_ip', nullable: true })
   lastLoginIp?: string;
 
   @Exclude()
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
   @Exclude()
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @OneToMany(() => Membership, (membership) => membership.user)

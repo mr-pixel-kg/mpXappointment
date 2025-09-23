@@ -36,16 +36,16 @@ export class CalendarPluginConfig {
   @Column({ name: 'plugin_version', nullable: true })
   pluginVersion?: string;
 
-  @Column({ type: 'jsonb', default: '{}' })
+  @Column({ name: 'credentials', type: 'jsonb', default: '{}' })
   credentials: Record<string, any>;
 
-  @Column({ type: 'jsonb', default: '{}' })
+  @Column({ name: 'settings', type: 'jsonb', default: '{}' })
   settings: Record<string, any>;
 
-  @Column({ type: 'jsonb', default: '{}', nullable: true })
+  @Column({ name: 'metadata', type: 'jsonb', default: '{}', nullable: true })
   metadata?: Record<string, any>;
 
-  @Column({ default: true })
+  @Column({ name: 'enabled', default: true })
   enabled: boolean;
 
   @Column({ name: 'last_error', nullable: true })

@@ -28,12 +28,16 @@ import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.dec
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
 import { ContributorRole } from '@/modules/calendars/entities/contributor.entity';
+import { AppointmentPluginSyncService } from './services/appointment-plugin-sync.service';
 
 @ApiTags('Appointments')
 @Auth(AuthType.None)
 @Controller('appointments')
 export class AppointmentsController {
-  constructor(private readonly appointmentsService: AppointmentsService) {}
+  constructor(
+    private readonly appointmentsService: AppointmentsService,
+    private readonly appointmentSyncService: AppointmentPluginSyncService,
+  ) {}
 
   @Post(':calendarId')
   @ApiOperation({
@@ -113,5 +117,43 @@ export class AppointmentsController {
       appointmentId,
       cancelDto.cancellationReason,
     );
+  }
+
+  @Post('sync/reset/:organizationId/:pluginName')
+  @ApiOperation({
+    summary: 'Reset all sync records for a plugin',
+    description:
+      'Deletes all sync records for a plugin/organization to force fresh external ID creation',
+  })
+  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
+  @ApiParam({
+    name: 'pluginName',
+    description: 'Plugin name (e.g., kerio-exchange)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Reset completed successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        deleted: { type: 'number' },
+        message: { type: 'string' },
+      },
+    },
+  })
+  @HttpCode(HttpStatus.OK)
+  async resetSyncRecords(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('pluginName') pluginName: string,
+  ): Promise<{ deleted: number; message: string }> {
+    const deleted = await this.appointmentSyncService.deleteAllSyncRecords(
+      pluginName,
+      organizationId,
+    );
+
+    return {
+      deleted,
+      message: `Reset ${deleted} sync records for ${pluginName}. Fresh external IDs will be created on next sync.`,
+    };
   }
 }

@@ -6,7 +6,11 @@ import {
   UpdateDateColumn,
   Index,
   Unique,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
+import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { User } from '@/modules/users/entities/user.entity';
 
 @Entity('plugin_configurations')
 @Unique(['organizationId', 'pluginName'])
@@ -25,16 +29,16 @@ export class PluginConfig {
   @Column({ name: 'plugin_version', nullable: true })
   pluginVersion?: string;
 
-  @Column({ type: 'jsonb', default: '{}' })
+  @Column({ name: 'credentials', type: 'jsonb', default: '{}' })
   credentials: Record<string, any>;
 
-  @Column({ type: 'jsonb', default: '{}' })
+  @Column({ name: 'settings', type: 'jsonb', default: '{}' })
   settings: Record<string, any>;
 
-  @Column({ type: 'jsonb', default: '{}', nullable: true })
+  @Column({ name: 'metadata', type: 'jsonb', default: '{}', nullable: true })
   metadata?: Record<string, any>;
 
-  @Column({ default: true })
+  @Column({ name: 'enabled', default: true })
   enabled: boolean;
 
   @Column({ name: 'last_error', nullable: true })
@@ -60,4 +64,12 @@ export class PluginConfig {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
+
+  @ManyToOne(() => Organization)
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  createdByUser?: User;
 }

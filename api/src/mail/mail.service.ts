@@ -277,11 +277,13 @@ export class MailService {
           const extractedData =
             this.formSubmissionService.extractAppointmentData(formSubmission);
           user = {
-            fullName: extractedData.user.fullName,
-            email: extractedData.user.email || '',
-            phone: extractedData.user.phone || '',
-            firstName: extractedData.user.firstName || '',
-            lastName: extractedData.user.lastName || '',
+            fullName:
+              `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
+              'User',
+            email: extractedData.email || '',
+            phone: extractedData.phone || '',
+            firstName: extractedData.firstName || '',
+            lastName: extractedData.lastName || '',
           };
           title = this.formSubmissionService.generateAppointmentTitle(
             formSubmission,
@@ -328,7 +330,7 @@ export class MailService {
         if (formSubmission) {
           const extractedData =
             this.formSubmissionService.extractAppointmentData(formSubmission);
-          const email = extractedData.user.email || extractedData.email;
+          const email = extractedData.email;
           if (email) {
             return email;
           }

@@ -23,22 +23,22 @@ export class Organization {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 255 })
+  @Column({ name: 'name', length: 255 })
   name: string;
 
-  @Column({ length: 255, unique: true })
+  @Column({ name: 'slug', length: 255, unique: true })
   slug: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'description', type: 'text', nullable: true })
   description: string | null;
 
-  @Column({ default: true })
+  @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
-  @Column({ length: 50, nullable: true })
+  @Column({ name: 'color', length: 50, nullable: true })
   color?: string;
 
-  @Column({ length: 50, default: 'free' })
+  @Column({ name: 'plan', length: 50, default: 'free' })
   plan: string;
 
   @OneToMany(() => Membership, (membership) => membership.organization, {
@@ -53,17 +53,17 @@ export class Organization {
     eager: true,
     nullable: true,
   })
-  @JoinColumn()
+  @JoinColumn({ name: 'profile_picture' })
   profilePicture?: OrganizationProfilePicture;
 
   @OneToMany(() => Calendar, (calendar) => calendar.organization)
   @Exclude()
   calendars: Calendar[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
   @BeforeInsert()

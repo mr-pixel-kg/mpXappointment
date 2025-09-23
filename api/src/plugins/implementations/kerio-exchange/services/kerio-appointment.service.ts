@@ -7,7 +7,6 @@ import { KerioConflictService } from './kerio-conflict.service';
 import { KerioMapper } from '../utils/kerio-mapper';
 import { KerioSettings } from '../types/kerio.types';
 import { KERIO_ERROR_CODES } from '../constants/kerio.constants';
-import * as crypto from 'crypto';
 import { ConflictResolution } from '@/plugins/interfaces/plugin.interface';
 
 export class KerioAppointmentService {
@@ -51,13 +50,15 @@ export class KerioAppointmentService {
   async deleteAppointment(
     appointmentId: string,
     settings: KerioSettings,
+    externalId?: string,
   ): Promise<SyncResult> {
     if (!this.connectionService.isInitialized()) {
       throw new Error('Connection service not initialized');
     }
 
     return this.connectionService.executeWithRetry(
-      async () => this.performDeleteAppointment(appointmentId, settings),
+      async () =>
+        this.performDeleteAppointment(appointmentId, settings, externalId),
       'delete',
     );
   }
@@ -86,6 +87,20 @@ export class KerioAppointmentService {
     );
   }
 
+  private validateExternalId(externalId: string): boolean {
+    if (!externalId) {
+      return false;
+    }
+
+    const isValid = externalId.trim().length > 0;
+
+    this.logger.debug(
+      `[Kerio Validate] External ID validation - ID: ${externalId.substring(0, 50)}..., Valid: ${isValid}`,
+    );
+
+    return isValid;
+  }
+
   async findAppointmentByExternalId(
     userEmail: string,
     externalId: string,
@@ -94,99 +109,100 @@ export class KerioAppointmentService {
       throw new Error('Connection service not initialized');
     }
 
+    this.logger.debug(
+      `[Kerio Search] Attempting to find appointment with external ID: ${externalId}`,
+    );
+
+    if (!this.validateExternalId(externalId)) {
+      this.logger.error(
+        `[Kerio Search] Invalid external ID format: ${externalId}`,
+      );
+      return null;
+    }
+
     try {
       const service = this.connectionService.getService();
-      const itemId = new ews.ItemId(externalId);
 
-      const response = await service.BindToItems(
-        [itemId],
-        new ews.PropertySet(ews.BasePropertySet.FirstClassProperties),
+      this.logger.debug(
+        `[Kerio Search] Attempting direct ItemId binding for: ${externalId.substring(0, 50)}...`,
       );
 
-      if (response?.Responses?.length > 0) {
-        const firstResponse = response.Responses[0];
-        if (firstResponse?.Result) {
-          return firstResponse.Result as unknown as ews.Appointment;
+      try {
+        const itemId = new ews.ItemId(externalId);
+
+        const propertySet = new ews.PropertySet(
+          ews.BasePropertySet.FirstClassProperties,
+        );
+        propertySet.Add(ews.AppointmentSchema.Start);
+        propertySet.Add(ews.AppointmentSchema.End);
+        propertySet.Add(ews.AppointmentSchema.Subject);
+        propertySet.Add(ews.AppointmentSchema.LegacyFreeBusyStatus);
+        propertySet.Add(ews.ItemSchema.Id);
+
+        const appointment = await ews.Appointment.Bind(
+          service,
+          itemId,
+          propertySet,
+        );
+
+        if (appointment) {
+          this.logger.debug(
+            `[Kerio Search] Direct bind successful - Id: ${appointment.Id?.UniqueId}, Subject: "${appointment.Subject}"`,
+          );
+          return appointment;
         }
+      } catch (bindError) {
+        this.logger.debug(
+          `[Kerio Search] Direct bind failed: ${bindError.message}`,
+        );
       }
 
-      return null;
-    } catch (error) {
-      this.logger.error(
-        `Failed to find appointment by external ID ${externalId}: ${error.message}`,
+      this.logger.debug(
+        `[Kerio Search] Direct binding failed, searching in calendar folder...`,
       );
-      return null;
-    }
-  }
 
-  async findAppointmentByToken(
-    userEmail: string,
-    token: string,
-  ): Promise<ews.Appointment | null> {
-    if (!this.connectionService.isInitialized()) {
-      throw new Error('Connection service not initialized');
-    }
-
-    try {
-      const service = this.connectionService.getService();
       const config = this.connectionService.getConfig();
-
-      const mailbox = new ews.Mailbox(config.targetMailbox || userEmail);
+      const targetEmail = config.targetMailbox || config.username;
+      const mailbox = new ews.Mailbox(targetEmail);
       const folderId = new ews.FolderId(
         ews.WellKnownFolderName.Calendar,
         mailbox,
       );
 
-      const startDate = new Date();
-      const endDate = new Date();
-      endDate.setDate(endDate.getDate() + 30);
-
-      const calendarView = new ews.CalendarView(
-        new ews.DateTime(startDate),
-        new ews.DateTime(endDate),
-      );
-
-      calendarView.PropertySet = new ews.PropertySet(
-        ews.BasePropertySet.IdOnly,
+      const itemView = new ews.ItemView(100);
+      itemView.PropertySet = new ews.PropertySet(
+        ews.BasePropertySet.FirstClassProperties,
+        ews.AppointmentSchema.Start,
+        ews.AppointmentSchema.End,
         ews.AppointmentSchema.Subject,
+        ews.AppointmentSchema.LegacyFreeBusyStatus,
       );
 
-      const findResults = await service.FindItems(folderId, calendarView);
-      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+      const findResults = await service.FindItems(folderId, itemView);
 
-      for (const appointmentItem of findResults.Items) {
-        try {
-          const response = await service.BindToItems(
-            [appointmentItem.Id],
-            new ews.PropertySet(
-              ews.AppointmentSchema.Subject,
-              ews.AppointmentSchema.Body,
-            ),
+      this.logger.debug(
+        `[Kerio Search] Calendar search returned ${findResults.Items?.length || 0} items`,
+      );
+
+      for (const item of findResults.Items || []) {
+        if (
+          item instanceof ews.Appointment &&
+          item.Id?.UniqueId === externalId
+        ) {
+          this.logger.debug(
+            `[Kerio Search] Found appointment by calendar search - Id: ${item.Id.UniqueId}, Subject: "${item.Subject}"`,
           );
-
-          if (!response?.Responses?.length || !response.Responses[0]?.Result) {
-            continue;
-          }
-
-          const appointment = response.Responses[0]
-            .Result as unknown as ews.Appointment;
-          const bodyText = appointment.Body?.Text || '';
-          const extractedHash = KerioMapper.extractSyncTokenFromBody(bodyText);
-
-          if (extractedHash === tokenHash) {
-            return appointment;
-          }
-        } catch (error) {
-          this.logger.warn(
-            `Failed to check appointment ${appointmentItem.Id?.UniqueId} for token: ${error.message}`,
-          );
+          return item;
         }
       }
 
+      this.logger.warn(
+        `[Kerio Search] Appointment not found with external ID ${externalId.substring(0, 50)}... in calendar folder`,
+      );
       return null;
     } catch (error) {
       this.logger.error(
-        `Failed to find appointment by token: ${error.message}`,
+        `[Kerio Search] Failed to find appointment by external ID ${externalId}: ${error.message}`,
       );
       return null;
     }
@@ -244,12 +260,8 @@ export class KerioAppointmentService {
       ewsAppointment.LegacyFreeBusyStatus = ews.LegacyFreeBusyStatus.Busy;
     }
     const appointmentData = KerioMapper.mapToEwsAppointment(appointment);
-    const syncToken = KerioMapper.generateSyncToken();
 
-    const htmlBody = KerioMapper.generateAppointmentBody(
-      appointment,
-      syncToken,
-    );
+    const htmlBody = KerioMapper.generateAppointmentBody(appointment);
     ewsAppointment.Body = new ews.MessageBody(ews.BodyType.HTML, htmlBody);
 
     KerioMapper.applyToEwsAppointment(ewsAppointment, {
@@ -260,14 +272,35 @@ export class KerioAppointmentService {
     await ewsAppointment.Save(folderId, ews.SendInvitationsMode.SendToNone);
 
     this.logger.log(`Appointment "${appointment.title}" created successfully.`);
+    this.logger.debug(
+      `[Kerio Create] Created appointment with UniqueId: ${ewsAppointment.Id?.UniqueId}`,
+    );
+    this.logger.debug(
+      `[Kerio Create] Created appointment with ChangeKey: ${ewsAppointment.Id?.ChangeKey}`,
+    );
+
+    const uniqueId = ewsAppointment.Id?.UniqueId;
+
+    if (!uniqueId) {
+      this.logger.error(
+        `[Kerio Create] No UniqueId returned from Exchange after creation`,
+      );
+      return SyncResult.failure(
+        ['No UniqueId returned from Exchange'],
+        'Appointment creation failed - missing UniqueId',
+      );
+    }
+
+    this.logger.debug(
+      `[Kerio Create] Returning UniqueId as external ID: ${uniqueId}`,
+    );
 
     return SyncResult.success(
-      ewsAppointment.Id?.UniqueId,
+      uniqueId,
       'Appointment successfully created in Exchange',
       {
-        exchangeId: ewsAppointment.Id?.UniqueId,
+        exchangeId: uniqueId,
         changeKey: ewsAppointment.Id?.ChangeKey,
-        syncToken: syncToken.token,
       },
     );
   }
@@ -277,26 +310,64 @@ export class KerioAppointmentService {
     appointment: AppointmentSyncDto,
     settings: KerioSettings,
   ): Promise<SyncResult> {
+    this.logger.debug(
+      `[Kerio Update] Starting appointment update - appointmentId: ${appointmentId}, confirmed: ${appointment.confirmed}, showAs: ${appointment.showAs}`,
+    );
+
     try {
       const config = this.connectionService.getConfig();
       const targetEmail = config.targetMailbox || config.username;
 
-      const existingAppointment = appointment.externalId
-        ? await this.findAppointmentByExternalId(
-            targetEmail,
-            appointment.externalId,
-          )
-        : await this.findAppointmentByToken(targetEmail, appointmentId);
+      this.logger.debug(
+        `[Kerio Update] Target email: ${targetEmail}, has externalId: ${!!appointment.externalId}`,
+      );
+
+      if (!appointment.externalId) {
+        this.logger.error(
+          `[Kerio Update] No external ID provided for appointment ${appointmentId}`,
+        );
+        return SyncResult.failure(
+          ['No external ID available for appointment update'],
+          'Update failed - missing external ID',
+        );
+      }
+
+      const existingAppointment = await this.findAppointmentByExternalId(
+        targetEmail,
+        appointment.externalId,
+      );
 
       if (!existingAppointment) {
+        this.logger.error(
+          `[Kerio Update] Appointment not found in Exchange - appointmentId: ${appointmentId}, targetEmail: ${targetEmail}, externalId: ${appointment.externalId}`,
+        );
+
         return SyncResult.failure(
-          ['Appointment not found in Exchange'],
+          ['Appointment not found in Exchange - external ID may be invalid'],
           'Update failed - appointment not found',
         );
       }
 
+      if (typeof existingAppointment !== 'object' || !existingAppointment.Id) {
+        this.logger.error(
+          `[Kerio Update] Invalid appointment object returned from search - type: ${typeof existingAppointment}`,
+        );
+        return SyncResult.failure(
+          ['Invalid appointment object returned from Exchange'],
+          'Update failed - invalid appointment object',
+        );
+      }
+
+      this.logger.debug(
+        `[Kerio Update] Found existing appointment in Exchange: ${existingAppointment.Id?.UniqueId}, Subject: "${existingAppointment.Subject}"`,
+      );
+
       const shouldCheckConflicts =
         settings.conflictResolution !== ConflictResolution.IGNORE;
+
+      this.logger.debug(
+        `[Kerio Update] Conflict resolution setting: ${settings.conflictResolution}, should check: ${shouldCheckConflicts}`,
+      );
 
       if (shouldCheckConflicts) {
         const currentStart = existingAppointment.Start
@@ -306,13 +377,24 @@ export class KerioAppointmentService {
           ? new Date(existingAppointment.End.ToString())
           : null;
 
+        this.logger.debug(
+          `[Kerio Update] Existing appointment times - Start: ${currentStart?.toISOString() || 'null'}, End: ${currentEnd?.toISOString() || 'null'}`,
+        );
+        this.logger.debug(
+          `[Kerio Update] New appointment times - Start: ${appointment.startTime.toISOString()}, End: ${appointment.endTime.toISOString()}`,
+        );
+
+        const hasValidCurrentTimes = currentStart && currentEnd;
         const timeChanged =
-          !currentStart ||
-          !currentEnd ||
-          currentStart.getTime() !== appointment.startTime.getTime() ||
-          currentEnd.getTime() !== appointment.endTime.getTime();
+          hasValidCurrentTimes &&
+          (currentStart.getTime() !== appointment.startTime.getTime() ||
+            currentEnd.getTime() !== appointment.endTime.getTime());
 
         if (timeChanged) {
+          this.logger.debug(
+            `[Kerio Update] Time changed detected, checking for conflicts...`,
+          );
+
           const conflictInfo = await this.conflictService.checkForConflicts(
             targetEmail,
             appointment.startTime,
@@ -321,6 +403,10 @@ export class KerioAppointmentService {
           );
 
           if (conflictInfo.hasConflict) {
+            this.logger.warn(
+              `[Kerio Update] Conflict detected during time update of "${appointment.title}" (${conflictInfo.conflictingAppointments.length} conflict(s))`,
+            );
+
             if (settings.conflictResolution === ConflictResolution.ERROR) {
               return SyncResult.failure(
                 ['Updated time conflicts with existing calendar entry'],
@@ -335,56 +421,83 @@ export class KerioAppointmentService {
                 { skipped: true },
               );
             }
-
-            this.logger.warn(
-              `Conflict detected during update of "${appointment.title}" (${conflictInfo.conflictingAppointments.length} conflict(s))`,
-            );
           }
+        } else if (!hasValidCurrentTimes) {
+          this.logger.debug(
+            `[Kerio Update] Cannot determine current times - proceeding with status-only update`,
+          );
+        } else {
+          this.logger.debug(
+            `[Kerio Update] No time change detected - proceeding with update`,
+          );
         }
       }
 
       const appointmentData = KerioMapper.mapToEwsAppointment(appointment);
       KerioMapper.applyToEwsAppointment(existingAppointment, appointmentData);
 
-      const bodyText = existingAppointment.Body?.Text || '';
-      const existingToken = KerioMapper.extractSyncTokenFromBody(bodyText);
+      const currentStatus = existingAppointment.LegacyFreeBusyStatus;
 
-      if (existingToken) {
-        const bodyWithToken = KerioMapper.generateAppointmentBody(appointment, {
-          token: appointmentId,
-          hash: existingToken,
-        });
-        existingAppointment.Body = new ews.MessageBody(
-          ews.BodyType.HTML,
-          bodyWithToken,
-        );
+      let statusChanged = false;
+      if (appointment.confirmed === false) {
+        const newStatus = ews.LegacyFreeBusyStatus.Tentative;
+        if (currentStatus !== newStatus) {
+          existingAppointment.LegacyFreeBusyStatus = newStatus;
+          statusChanged = true;
+          this.logger.debug(
+            `[Kerio Update] Changed status from ${currentStatus} to Tentative (${newStatus})`,
+          );
+        } else {
+          this.logger.debug(
+            `[Kerio Update] Status already Tentative, no change needed`,
+          );
+        }
+      } else if (appointment.confirmed === true) {
+        const newStatus = ews.LegacyFreeBusyStatus.Busy;
+        if (currentStatus !== newStatus) {
+          existingAppointment.LegacyFreeBusyStatus = newStatus;
+          statusChanged = true;
+          this.logger.debug(
+            `[Kerio Update] Changed status from ${currentStatus} to Busy (${newStatus})`,
+          );
+        } else {
+          this.logger.debug(
+            `[Kerio Update] Status already Busy, no change needed`,
+          );
+        }
       } else {
-        const newToken = KerioMapper.generateSyncToken();
-        const bodyWithToken = KerioMapper.generateAppointmentBody(
-          appointment,
-          newToken,
-        );
-        existingAppointment.Body = new ews.MessageBody(
-          ews.BodyType.HTML,
-          bodyWithToken,
+        this.logger.debug(
+          `[Kerio Update] Confirmed is undefined, keeping current status: ${currentStatus}`,
         );
       }
+
+      const htmlBody = KerioMapper.generateAppointmentBody(appointment);
+      existingAppointment.Body = new ews.MessageBody(
+        ews.BodyType.HTML,
+        htmlBody,
+      );
+
+      this.logger.debug(
+        `[Kerio Update] Calling Exchange Update with ConflictResolutionMode.AutoResolve`,
+      );
 
       await existingAppointment.Update(
         ews.ConflictResolutionMode.AutoResolve,
         ews.SendInvitationsOrCancellationsMode.SendToNone,
       );
 
+      const updateType = statusChanged ? 'status and content' : 'content';
       this.logger.log(
-        `Successfully updated appointment ${appointmentId} in Exchange: ${existingAppointment.Id?.UniqueId}`,
+        `Successfully updated appointment ${appointmentId} (${updateType}) in Exchange: ${existingAppointment.Id?.UniqueId}`,
       );
 
       return SyncResult.success(
         existingAppointment.Id?.UniqueId,
-        'Appointment successfully updated in Exchange',
+        `Appointment ${updateType} successfully updated in Exchange`,
         {
           exchangeId: existingAppointment.Id?.UniqueId,
           changeKey: existingAppointment.Id?.ChangeKey,
+          statusChanged,
         },
       );
     } catch (error) {
@@ -399,15 +512,26 @@ export class KerioAppointmentService {
   private async performDeleteAppointment(
     appointmentId: string,
     settings: KerioSettings,
+    externalId?: string,
   ): Promise<SyncResult> {
     try {
       const config = this.connectionService.getConfig();
       const targetEmail =
         settings.targetMailbox || config.targetMailbox || config.username;
 
-      const appointment = await this.findAppointmentByToken(
+      if (!externalId) {
+        this.logger.error(
+          `[Kerio Delete] No external ID provided for appointment ${appointmentId}`,
+        );
+        return SyncResult.failure(
+          ['No external ID available for appointment deletion'],
+          'Delete failed - missing external ID',
+        );
+      }
+
+      const appointment = await this.findAppointmentByExternalId(
         targetEmail,
-        appointmentId,
+        externalId,
       );
 
       if (!appointment) {
@@ -509,13 +633,8 @@ export class KerioAppointmentService {
             );
           }
 
-          const bodyText = appointment.Body?.Text || '';
           const freeBusyStatus = appointment.LegacyFreeBusyStatus;
           const sensitivity = appointment.Sensitivity;
-
-          if (KerioMapper.shouldIgnoreAppointment(bodyText)) {
-            continue;
-          }
 
           if (freeBusyStatus === ews.LegacyFreeBusyStatus.Free) {
             continue;

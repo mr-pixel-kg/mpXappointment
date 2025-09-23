@@ -180,6 +180,7 @@ export class KerioExchangePlugin implements Plugin {
   async deleteAppointment(
     appointmentId: string,
     config?: PluginConfiguration,
+    externalId?: string,
   ): Promise<SyncResult> {
     this.ensureInitialized();
 
@@ -188,6 +189,7 @@ export class KerioExchangePlugin implements Plugin {
       return await this.appointmentService.deleteAppointment(
         appointmentId,
         effectiveSettings,
+        externalId,
       );
     } catch (error) {
       this.logger.error(

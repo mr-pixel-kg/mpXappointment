@@ -7,14 +7,12 @@ services:
       context: ./api
       dockerfile: Dockerfile
     image: mpxappointment-api:latest
-    profiles: ["prod"]                  # nur in Produktion starten
+    profiles: ["prod", "app"]                  # nur in Produktion starten
     env_file: [.env]
     ports:
-      - "${API_PORT:-8080}:8080"
+      - "${API_PORT:-3000}:3000"
     depends_on:
       postgres:
-        condition: service_healthy
-      minio:
         condition: service_healthy
     restart: unless-stopped
 
@@ -23,10 +21,10 @@ services:
       context: ./web
       dockerfile: Dockerfile
     image: mpxappointment-web:latest
-    profiles: ["prod"]                  # nur in Produktion starten
+    profiles: ["prod", "app"]                  # nur in Produktion starten
     env_file: [.env]
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "${WEB_PORT:-8080}:80"
     depends_on:
       api:
         condition: service_started
@@ -36,7 +34,7 @@ services:
   # --- Infrastructure ---
   postgres:
     image: postgres:17-alpine
-    profiles: ["infra", "prod"]          # läuft in beiden Profilen
+    profiles: ["infra", "prod", "app"]          # läuft in beiden Profilen
     env_file: [.env]
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME}
@@ -67,6 +65,15 @@ services:
         condition: service_healthy
     volumes:
       - pgadmin_data:/var/lib/pgadmin
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    profiles: [ "infra" ]
+    ports:
+      - "${MAILPIT_SMTP_PORT}:1025"
+      - "${MAILPIT_WEB_PORT}:8025"
     restart: unless-stopped
 
   minio:

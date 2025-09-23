@@ -26,54 +26,54 @@ export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column('timestamp')
+  @Column({ name: 'start', type: 'timestamp' })
   start: Date;
 
-  @Column('timestamp')
+  @Column({ name: 'end', type: 'timestamp' })
   end: Date;
 
   @ManyToOne(() => Calendar, (calendar) => calendar.appointments, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn()
+  @JoinColumn({ name: 'calendar_id' })
   calendar: Calendar;
 
   @Column({
+    name: 'status',
     type: 'enum',
     enum: AppointmentStatus,
     default: AppointmentStatus.CONFIRMED,
   })
   status: AppointmentStatus;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ name: 'confirmation_token', type: 'varchar', nullable: true })
   confirmationToken?: string;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({
+    name: 'confirmation_expires_at',
+    type: 'timestamp',
+    nullable: true,
+  })
   confirmationExpiresAt?: Date;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ name: 'ip', type: 'varchar', nullable: true })
   ip?: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ name: 'device_type', type: 'varchar', nullable: true })
   deviceType?: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ name: 'user_agent', type: 'varchar', nullable: true })
   userAgent?: string;
 
   @Column({
+    name: 'source',
     type: 'enum',
     enum: BookingSource,
     nullable: true,
   })
   source?: BookingSource;
 
-  @Column({ type: 'varchar', nullable: true })
-  ulmCode?: string;
-
-  @Column({ type: 'jsonb', nullable: true })
-  formStepsData?: Record<string, any>;
-
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ name: 'cancellation_reason', type: 'varchar', nullable: true })
   cancellationReason?: string;
 
   @OneToOne(() => FormSubmission, (submission) => submission.appointment, {
@@ -82,9 +82,9 @@ export class Appointment {
   @JoinColumn({ name: 'form_submission_id' })
   formSubmission?: FormSubmission;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

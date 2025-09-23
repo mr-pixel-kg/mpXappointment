@@ -39,7 +39,7 @@ export class OrganizationProfilePicture {
   @OneToOne(() => Organization, (organization) => organization.profilePicture, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn()
+  @JoinColumn({ name: 'organization_id' })
   @Exclude()
   organization: Organization;
 

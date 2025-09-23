@@ -1,5 +1,6 @@
 import apiClient from "./client.ts";
 
+// Backend-aligned enums (matching exactly)
 export enum FieldType {
   TEXT = "text",
   TEXTAREA = "textarea",
@@ -9,218 +10,191 @@ export enum FieldType {
   DATE = "date",
   TIME = "time",
   DATETIME = "datetime",
-  DROPDOWN = "dropdown",
+  SELECT = "select",
   RADIO = "radio",
   CHECKBOX = "checkbox",
-  FILE = "file",
-  COLOR = "color",
+  SWITCH = "switch",
 }
 
-export enum StepType {
-  DYNAMIC = "dynamic",
-  TEMPLATE = "template",
-}
-
-export enum FormTemplate {
-  DATE_TIME_PICKER = "DateTimePicker",
-  PERSONAL_INFORMATION = "PersonalInformation",
-  ATTENDEE_MANAGEMENT = "AttendeeManagement",
+export enum StepTemplateType {
+  DATE_TIME_SELECT = "dateTimeSelect",
+  CONTACT_INFO = "contactInfo",
 }
 
 export enum SubmissionStatus {
-  PENDING = "pending",
-  PROCESSED = "processed",
+  SUBMITTED = "submitted",
+  COMPLETED = "completed",
   FAILED = "failed",
 }
 
-export enum ValueSourceType {
-  STRING_ARRAY = "stringArray",
-  NUMBER_ARRAY = "numberArray",
-  LABEL_VALUE_ARRAY = "labelValueArray",
+// Backend-aligned interfaces
+export interface FormSettings {
+  submitButtonText?: string;
+  successMessage?: string;
+  theme?: FormTheme;
 }
 
-export interface StringArrayValueSource {
-  type: ValueSourceType.STRING_ARRAY;
-  values: string[];
+export interface FormTheme {
+  background?: string;
+  primaryColor?: string;
+  borderRadius?: string;
+  fontFamily?: string;
 }
 
-export interface NumberArrayValueSource {
-  type: ValueSourceType.NUMBER_ARRAY;
-  values: number[];
-}
-
-export interface LabelValuePair {
+export interface FieldOptions {
   label: string;
-  value: string;
+  value: string | number | boolean;
 }
 
-export interface LabelValueArrayValueSource {
-  type: ValueSourceType.LABEL_VALUE_ARRAY;
-  values: LabelValuePair[];
-}
-
-export type ValueSource =
-  | StringArrayValueSource
-  | NumberArrayValueSource
-  | LabelValueArrayValueSource;
-
-export interface Field {
-  fieldId: string;
-  label: string;
-  type: FieldType;
-  placeholder?: string;
-  tooltip?: string;
-  ariaLabel?: string;
-  description?: string;
-  required?: boolean;
-  valueSource?: ValueSource;
-}
-
-export interface Step {
-  stepId: string;
-  title: string;
-  description?: string;
-  stepName?: string;
-  type: StepType;
-  templateName?: FormTemplate;
-  templateConfig?: Record<string, any>;
-  fields: Field[];
-}
-
-export interface FormDefinition {
-  formId: string;
-  title: string;
-  description?: string;
-  steps: Step[];
-}
-
-export interface Form {
+// Entity interfaces (from backend responses)
+export interface FormField {
   id: string;
-  formId: string;
-  definition: FormDefinition;
-  organization: {
-    id: string;
-    name: string;
-  };
+  stepId: string;
+  fieldOrder: number;
+  name: string;
+  label: string;
+  description: string;
+  type: FieldType;
+  required: boolean;
+  options?: FieldOptions[] | string[];
+  defaultValue?: any;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface FormSubmission {
+export interface FormStep {
   id: string;
   formId: string;
-  values: Record<string, any>;
+  stepOrder: number;
+  title: string;
+  description?: string;
+  template?: StepTemplateType;
+  config?: Record<string, any>;
+  fields: FormField[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Form {
+  id: string;
+  name: string;
+  description?: string;
+  settings?: FormSettings;
+  tags?: string[];
+  isActive: boolean;
+  isPublished: boolean;
+  organizationId: string;
+  steps: FormStep[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// DTO interfaces (for API calls - no database fields)
+export interface FormFieldDto {
+  name: string;
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  options?: FieldOptions[] | string[];
+  defaultValue?: any;
+}
+
+export interface FormStepDto {
+  title: string;
+  description?: string;
+  template?: StepTemplateType;
+  config?: Record<string, any>;
+  fields?: FormFieldDto[];
+}
+
+export interface CreateFormDto {
+  name: string;
+  description?: string;
+  settings?: FormSettings;
+  tags?: string[];
+  isActive?: boolean;
+  isPublished?: boolean;
+  steps: FormStepDto[];
+}
+
+export interface UpdateFormDto {
+  name?: string;
+  description?: string;
+  settings?: FormSettings;
+  tags?: string[];
+  isActive?: boolean;
+  isPublished?: boolean;
+  steps?: FormStepDto[];
+}
+
+export interface TemplateInfo {
+  id: StepTemplateType;
+  name: string;
+  description: string;
+  defaultConfig: Record<string, any>;
+}
+
+export interface SubmissionMetadata {
+  ip?: string;
+  userAgent?: string;
+  sessionId?: string;
+  userId?: string;
+  submittedAt?: string;
+  clientId?: string;
+  source?: string;
+  deviceType?: string;
+  [key: string]: any;
+}
+
+export interface FormSubmission {
+  id: string;
+  formId?: string;
+  data: any[];
+  metadata?: SubmissionMetadata;
   status: SubmissionStatus;
   submittedAt: string;
-  processedAt?: string;
-  metadata: {
-    ip?: string;
-    userAgent?: string;
-  };
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface CreateFormRequest {
+export interface FormSubmissionDto {
+  data: any[];
+  metadata?: SubmissionMetadata;
+}
+
+export interface FormSubmissionResponseDto {
+  id: string;
   formId: string;
-  title: string;
-  description?: string;
-  steps: Step[];
-}
-
-export interface UpdateFormRequest {
-  formId: string;
-  title: string;
-  description?: string;
-  steps: Step[];
-}
-
-export interface DuplicateFormRequest {
-  newFormId: string;
-  newTitle?: string;
-}
-
-export interface FormSubmissionRequest {
-  formId: string;
-  values: Record<string, any>;
-}
-
-export interface FormSubmissionResponse {
-  submissionId: string;
   status: SubmissionStatus;
-  message: string;
-  redirectUrl?: string;
+  message?: string;
 }
 
 export interface FormStats {
   total: number;
-  pending: number;
-  processed: number;
+  submitted: number;
+  completed: number;
   failed: number;
+  calendarAssignments: number;
 }
 
-export interface DateTimePickerConfig {
-  minDate?: string;
-  maxDate?: string;
-  timeIntervalMinutes?: number;
-  allowPastDates?: boolean;
-  workingHours?: {
-    start: string;
-    end: string;
-  };
-  excludedDates?: string[];
-}
-
-export interface PersonalInformationConfig {
-  requirePhone?: boolean;
-  allowCompanyField?: boolean;
-  allowTitleField?: boolean;
-  customLabels?: {
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-    phone?: string;
-    company?: string;
-    title?: string;
-  };
-  validationRules?: {
-    firstNameMaxLength?: number;
-    lastNameMaxLength?: number;
-    phoneRequired?: boolean;
-  };
-}
-
-export interface AttendeeManagementConfig {
-  maxAttendees?: number;
-  requireAdditionalAttendees?: boolean;
-  showMainContactLabel?: boolean;
-  allowPhoneField?: boolean;
-  customLabels?: {
-    title?: string;
-    description?: string;
-    addButtonText?: string;
-    mainContactLabel?: string;
-    noAttendeesMessage?: string;
-  };
-  validationRules?: {
-    firstNameMaxLength?: number;
-    lastNameMaxLength?: number;
-  };
-}
-
-export type TemplateConfig =
-  | DateTimePickerConfig
-  | PersonalInformationConfig
-  | AttendeeManagementConfig
-  | Record<string, any>;
-
+// Form service implementation
 const FormsService = {
-  async create(
-    organizationId: string,
-    formDefinition: CreateFormRequest,
-  ): Promise<Form> {
+  // Template endpoints
+  async getTemplates(): Promise<TemplateInfo[]> {
+    try {
+      const response = await apiClient.get<TemplateInfo[]>("/templates");
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  // Organization form management
+  async create(organizationId: string, formData: CreateFormDto): Promise<Form> {
     try {
       const response = await apiClient.post<Form>(
         `/organizations/${organizationId}/forms`,
-        formDefinition,
+        formData,
       );
       return response.data;
     } catch (error: any) {
@@ -239,12 +213,9 @@ const FormsService = {
     }
   },
 
-  async getById(
-    organizationId: string,
-    formId: string,
-  ): Promise<FormDefinition> {
+  async getById(organizationId: string, formId: string): Promise<Form> {
     try {
-      const response = await apiClient.get<FormDefinition>(
+      const response = await apiClient.get<Form>(
         `/organizations/${organizationId}/forms/${formId}`,
       );
       return response.data;
@@ -256,12 +227,12 @@ const FormsService = {
   async update(
     organizationId: string,
     formId: string,
-    formDefinition: UpdateFormRequest,
+    formData: UpdateFormDto,
   ): Promise<Form> {
     try {
       const response = await apiClient.put<Form>(
         `/organizations/${organizationId}/forms/${formId}`,
-        formDefinition,
+        formData,
       );
       return response.data;
     } catch (error: any) {
@@ -279,15 +250,10 @@ const FormsService = {
     }
   },
 
-  async duplicate(
-    organizationId: string,
-    formId: string,
-    duplicateRequest: DuplicateFormRequest,
-  ): Promise<Form> {
+  async publish(organizationId: string, formId: string): Promise<Form> {
     try {
-      const response = await apiClient.post<Form>(
-        `/organizations/${organizationId}/forms/${formId}/duplicate`,
-        duplicateRequest,
+      const response = await apiClient.patch<Form>(
+        `/organizations/${organizationId}/forms/${formId}/publish`,
       );
       return response.data;
     } catch (error: any) {
@@ -295,15 +261,10 @@ const FormsService = {
     }
   },
 
-  async submitForm(
-    organizationId: string,
-    formId: string,
-    submission: FormSubmissionRequest,
-  ): Promise<FormSubmissionResponse> {
+  async unpublish(organizationId: string, formId: string): Promise<Form> {
     try {
-      const response = await apiClient.post<FormSubmissionResponse>(
-        `/organizations/${organizationId}/forms/${formId}/submit`,
-        submission,
+      const response = await apiClient.patch<Form>(
+        `/organizations/${organizationId}/forms/${formId}/unpublish`,
       );
       return response.data;
     } catch (error: any) {
@@ -311,6 +272,7 @@ const FormsService = {
     }
   },
 
+  // Form submissions
   async getSubmissions(
     organizationId: string,
     formId: string,
@@ -325,7 +287,10 @@ const FormsService = {
     }
   },
 
-  async getStats(organizationId: string, formId: string): Promise<FormStats> {
+  async getSubmissionStats(
+    organizationId: string,
+    formId: string,
+  ): Promise<FormStats> {
     try {
       const response = await apiClient.get<FormStats>(
         `/organizations/${organizationId}/forms/${formId}/stats`,
@@ -336,141 +301,184 @@ const FormsService = {
     }
   },
 
-  createEmptyForm(formId: string, title: string): FormDefinition {
+  // Utility functions for form building
+  createEmptyForm(name: string): CreateFormDto {
     return {
-      formId,
-      title,
+      name,
       description: "",
       steps: [],
+      isActive: true,
+      isPublished: false,
     };
   },
 
-  createEmptyStep(stepId: string, title: string): Step {
+  createEmptyStep(title: string): FormStepDto {
     return {
-      stepId,
       title,
       description: "",
-      type: StepType.DYNAMIC,
       fields: [],
     };
   },
 
   createTemplateStep(
-    stepId: string,
     title: string,
-    templateName: FormTemplate,
-    config?: TemplateConfig,
-  ): Step {
+    template: StepTemplateType,
+    config?: Record<string, any>,
+  ): FormStepDto {
     return {
-      stepId,
       title,
-      type: StepType.TEMPLATE,
-      templateName,
-      templateConfig: config || {},
-      fields: [],
+      template,
+      config: config || {},
     };
   },
 
-  createEmptyField(fieldId: string, label: string, type: FieldType): Field {
+  createEmptyField(name: string, label: string, type: FieldType): FormFieldDto {
     return {
-      fieldId,
+      name,
       label,
       type,
       required: false,
     };
   },
 
-  validateFormDefinition(form: FormDefinition): {
+  // Field type utilities
+  getFieldTypeLabel(type: FieldType): string {
+    const labels: Record<FieldType, string> = {
+      [FieldType.TEXT]: "Text Input",
+      [FieldType.EMAIL]: "Email",
+      [FieldType.TEXTAREA]: "Text Area",
+      [FieldType.NUMBER]: "Number",
+      [FieldType.PASSWORD]: "Password",
+      [FieldType.DATE]: "Date",
+      [FieldType.TIME]: "Time",
+      [FieldType.DATETIME]: "Date & Time",
+      [FieldType.SELECT]: "Dropdown",
+      [FieldType.RADIO]: "Radio Buttons",
+      [FieldType.CHECKBOX]: "Checkbox",
+      [FieldType.SWITCH]: "Switch",
+    };
+    return labels[type] || type;
+  },
+
+  getTemplateLabel(template: StepTemplateType): string {
+    const labels: Record<StepTemplateType, string> = {
+      [StepTemplateType.DATE_TIME_SELECT]: "Date & Time Selection",
+      [StepTemplateType.CONTACT_INFO]: "Contact Information",
+    };
+    return labels[template] || template;
+  },
+
+  // Convert Form entity to UpdateFormDto (removes database fields)
+  formToDto(form: Form): UpdateFormDto {
+    return {
+      name: form.name,
+      description: form.description,
+      settings: form.settings,
+      tags: form.tags,
+      isActive: form.isActive,
+      isPublished: form.isPublished,
+      steps: form.steps.map(stepToDto),
+    };
+  },
+
+  // Form validation (basic client-side checks)
+  validateForm(form: CreateFormDto | UpdateFormDto): {
     isValid: boolean;
     errors: string[];
   } {
     const errors: string[] = [];
 
-    if (!form.formId?.trim()) {
-      errors.push("Form ID is required");
+    if ("name" in form && !form.name?.trim()) {
+      errors.push("Form name is required");
     }
 
-    if (!form.title?.trim()) {
-      errors.push("Form title is required");
+    if ("steps" in form && (!form.steps || form.steps.length === 0)) {
+      errors.push("At least one step is required");
     }
 
-    form.steps.forEach((step, stepIndex) => {
-      if (!step.stepId?.trim()) {
-        errors.push(`Step ${stepIndex + 1}: Step ID is required`);
-      }
-
-      if (!step.title?.trim()) {
-        errors.push(`Step ${stepIndex + 1}: Step title is required`);
-      }
-
-      if (step.type === StepType.TEMPLATE && !step.templateName) {
-        errors.push(
-          `Step ${stepIndex + 1}: Template name is required for template steps`,
-        );
-      }
-
-      step.fields.forEach((field, fieldIndex) => {
-        if (!field.fieldId?.trim()) {
-          errors.push(
-            `Step ${stepIndex + 1}, Field ${fieldIndex + 1}: Field ID is required`,
-          );
+    if ("steps" in form && form.steps) {
+      form.steps.forEach((step, stepIndex) => {
+        if (!step.title?.trim()) {
+          errors.push(`Step ${stepIndex + 1}: Title is required`);
         }
 
-        if (!field.label?.trim()) {
-          errors.push(
-            `Step ${stepIndex + 1}, Field ${fieldIndex + 1}: Field label is required`,
-          );
-        }
+        if (step.fields) {
+          step.fields.forEach((field, fieldIndex) => {
+            if (!field.name?.trim()) {
+              errors.push(
+                `Step ${stepIndex + 1}, Field ${fieldIndex + 1}: Name is required`,
+              );
+            }
 
-        if (field.type === FieldType.DROPDOWN && !field.valueSource) {
-          errors.push(
-            `Step ${stepIndex + 1}, Field ${fieldIndex + 1}: Value source is required for dropdown fields`,
-          );
+            if (!field.label?.trim()) {
+              errors.push(
+                `Step ${stepIndex + 1}, Field ${fieldIndex + 1}: Label is required`,
+              );
+            }
+
+            if (
+              (field.type === FieldType.SELECT ||
+                field.type === FieldType.RADIO) &&
+              (!field.options || field.options.length === 0)
+            ) {
+              errors.push(
+                `Step ${stepIndex + 1}, Field ${fieldIndex + 1}: Options are required for ${field.type} fields`,
+              );
+            }
+          });
         }
       });
-    });
+    }
 
     return {
       isValid: errors.length === 0,
       errors,
     };
   },
-
-  getFieldTypeLabel(type: FieldType): string {
-    const labels: Record<FieldType, string> = {
-      [FieldType.TEXT]: "Text",
-      [FieldType.TEXTAREA]: "Textarea",
-      [FieldType.NUMBER]: "Number",
-      [FieldType.EMAIL]: "Email",
-      [FieldType.PASSWORD]: "Password",
-      [FieldType.DATE]: "Date",
-      [FieldType.TIME]: "Time",
-      [FieldType.DATETIME]: "Date & Time",
-      [FieldType.DROPDOWN]: "Dropdown",
-      [FieldType.RADIO]: "Radio Buttons",
-      [FieldType.CHECKBOX]: "Checkbox",
-      [FieldType.FILE]: "File Upload",
-      [FieldType.COLOR]: "Color Picker",
-    };
-    return labels[type] || type;
-  },
-
-  getTemplateLabel(template: FormTemplate): string {
-    const labels: Record<FormTemplate, string> = {
-      [FormTemplate.DATE_TIME_PICKER]: "Date & Time Picker",
-      [FormTemplate.PERSONAL_INFORMATION]: "Personal Information",
-      [FormTemplate.ATTENDEE_MANAGEMENT]: "Attendee Management",
-    };
-    return labels[template] || template;
-  },
 };
 
+// Helper function to convert FormStep to FormStepDto
+function stepToDto(step: FormStep): FormStepDto {
+  const dto: FormStepDto = {
+    title: step.title,
+    description: step.description,
+  };
+
+  if (step.template) {
+    dto.template = step.template;
+    dto.config = step.config;
+  } else {
+    dto.fields = step.fields.map(fieldToDto);
+  }
+
+  return dto;
+}
+
+// Helper function to convert FormField to FormFieldDto
+function fieldToDto(field: FormField): FormFieldDto {
+  return {
+    name: field.name,
+    label: field.label,
+    type: field.type,
+    required: field.required,
+    options: field.options,
+    defaultValue: field.defaultValue,
+  };
+}
+
 function formatApiError(error: any): Error {
-  const message =
-    error?.response?.data?.message ||
-    error?.message ||
-    "An unexpected error occurred";
-  return new Error(message);
+  if (error?.response?.data?.message) {
+    if (Array.isArray(error.response.data.message)) {
+      return new Error(error.response.data.message.join(", "));
+    }
+    return new Error(error.response.data.message);
+  }
+
+  if (error?.response?.data?.error) {
+    return new Error(error.response.data.error);
+  }
+
+  return new Error(error?.message || "An unexpected error occurred");
 }
 
 export default FormsService;

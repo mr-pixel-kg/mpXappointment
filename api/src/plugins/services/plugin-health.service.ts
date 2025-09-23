@@ -12,6 +12,7 @@ export class PluginHealthService {
   private readonly logger = new Logger(PluginHealthService.name);
   private readonly metricsCache = new Map<string, PluginMetrics>();
   private readonly cacheRefreshInterval = 5 * 60 * 1000;
+  private readonly intervalHandle?: NodeJS.Timeout;
 
   constructor(
     @InjectRepository(PluginConfig)
@@ -21,7 +22,17 @@ export class PluginHealthService {
     private readonly pluginManager: PluginManager,
     private readonly configService: PluginConfigService,
   ) {
-    setInterval(() => void this.refreshCache(), this.cacheRefreshInterval);
+    this.intervalHandle = setInterval(
+      () => void this.refreshCache(),
+      this.cacheRefreshInterval,
+    );
+  }
+
+  onModuleDestroy() {
+    // close health checks when application stops
+    if (this.intervalHandle) {
+      clearInterval(this.intervalHandle);
+    }
   }
 
   async performHealthChecks(): Promise<void> {
@@ -206,7 +217,8 @@ export class PluginHealthService {
       .createQueryBuilder('log')
       .select('DISTINCT log.pluginConfigId')
       .leftJoin('log.pluginConfig', 'config')
-      .where('log.organizationId = :organizationId', { organizationId })
+      .leftJoin('log.organization', 'organization')
+      .where('organization.id = :organizationId', { organizationId })
       .getRawMany();
 
     const metrics: PluginMetrics[] = [];
@@ -243,7 +255,8 @@ export class PluginHealthService {
     const query = this.syncLogRepo
       .createQueryBuilder('log')
       .leftJoin('log.pluginConfig', 'config')
-      .where('log.organizationId = :organizationId', { organizationId })
+      .leftJoin('log.organization', 'organization')
+      .where('organization.id = :organizationId', { organizationId })
       .andWhere('config.pluginName = :pluginName', { pluginName })
       .andWhere('log.createdAt >= :since', { since: thirtyDaysAgo });
 
@@ -303,13 +316,14 @@ export class PluginHealthService {
       const combinations = await this.syncLogRepo
         .createQueryBuilder('log')
         .leftJoin('log.pluginConfig', 'config')
-        .select(['log.organizationId', 'config.pluginName'])
+        .leftJoin('log.organization', 'organization')
+        .select(['organization.id', 'config.pluginName'])
         .distinct(true)
         .getRawMany();
 
       for (const combo of combinations) {
         await this.calculateMetrics(
-          combo.log_organizationId,
+          combo.organization_id,
           combo.config_pluginName,
         );
       }

@@ -70,7 +70,7 @@ export class MailTemplateService implements IMailTemplate {
         year: new Date().getFullYear(),
         appName: context.appName || 'MpxAppointment',
         appUrl:
-          context.appUrl || process.env.APP_BASE_URL || 'http://localhost:3000',
+          context.appUrl || process.env.WEB_BASE_URL || 'http://localhost:3000',
         supportEmail: context.supportEmail || 'support@mpxappointment.app',
       };
 

@@ -6,6 +6,7 @@ import LogoutView from "@/views/auth/LogoutView.vue";
 import EmailVerificationView from "@/views/auth/EmailVerificationView.vue";
 import RequestPasswordResetView from "@/views/auth/RequestPasswordResetView.vue";
 import ResetPasswordView from "@/views/auth/ResetPasswordView.vue";
+import AppointmentConfirmationView from "@/views/external/AppointmentConfirmationView.vue";
 
 const publicRoutes: RouteRecordRaw[] = [
   { path: "/login", name: "Login", component: LoginView },
@@ -25,6 +26,11 @@ const publicRoutes: RouteRecordRaw[] = [
     path: "/reset-password",
     name: "ResetPassword",
     component: ResetPasswordView,
+  },
+  {
+    path: "/appointments/confirm/:token",
+    name: "AppointmentConfirmation",
+    component: AppointmentConfirmationView,
   },
 ];
 
