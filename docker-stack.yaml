@@ -1,9 +1,6 @@
 services:
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
-    build:
-      context: ./api
-      dockerfile: Dockerfile
     env_file:
       - .env
     deploy:
@@ -19,9 +16,6 @@ services:
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
-    build:
-      context: ./web
-      dockerfile: Dockerfile
     env_file:
       - .env
     deploy:
