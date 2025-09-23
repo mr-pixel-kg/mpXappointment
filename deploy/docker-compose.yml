@@ -34,7 +34,7 @@ x-api-env: &api-env
   API_MAILGUN_HOST: ${API_MAILGUN_HOST}
 
 x-database-env: &database-env
-  DATABASE_HOST: ${DATABASE_HOST:-postgres-staging}
+  DATABASE_HOST: ${DATABASE_HOST:-postgres}
   DATABASE_PORT: ${DATABASE_PORT:-5432}
   DATABASE_USERNAME: ${DATABASE_USERNAME:-staging}
   DATABASE_PASSWORD: ${DATABASE_PASSWORD:-staging123}
@@ -50,7 +50,7 @@ x-minio-env: &minio-env
 
 
 services:
-  postgres-staging:
+  postgres:
     image: postgres:17-alpine
     profiles: ["staging"]
     environment:
@@ -64,13 +64,15 @@ services:
       retries: 10
     restart: unless-stopped
 
-  minio-staging:
+  minio:
     image: minio/minio:latest
     profiles: ["staging"]
     command: server /data --console-address ":80"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+      MINIO_BROWSER_REDIRECT_URL: ${SERVICE_URL_MINIO}
+      MINIO_SERVER_URL: ${SERVICE_URL_MINIO}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
       interval: 5s
@@ -89,10 +91,10 @@ services:
       <<: *database-env
       <<: *minio-env
     depends_on:
-      postgres-staging:
+      postgres:
         condition: service_healthy
         required: false
-      minio-staging:
+      minio:
         condition: service_healthy
         required: false
     healthcheck:
