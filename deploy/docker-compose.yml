@@ -53,6 +53,9 @@ services:
   postgres:
     image: postgres:17-alpine
     profiles: ["staging"]
+    networks:
+      - default
+      - coolify
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME:-staging}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-staging123}
@@ -67,6 +70,9 @@ services:
   minio:
     image: minio/minio:latest
     profiles: ["staging"]
+    networks:
+      - default
+      - coolify
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME:-minioadmin}
@@ -84,6 +90,9 @@ services:
       dockerfile: Dockerfile
     image: mpxappointment-api:latest
     profiles: ["staging", "prod"]
+    networks:
+      - default
+      - coolify
     environment:
       <<: *api-env
       <<: *database-env
@@ -110,6 +119,9 @@ services:
         MPXAPPOINTMENT_API_URL: ${WEB_API_URL}
     image: mpxappointment-web:latest
     profiles: ["staging", "prod"]
+    networks:
+      - default
+      - coolify
     environment:
       MPXAPPOINTMENT_API_URL: ${WEB_API_URL}
       WEB_BASE_URL: ${WEB_BASE_URL}
@@ -121,3 +133,9 @@ services:
       timeout: 5s
       retries: 3
     restart: unless-stopped
+
+networks:
+  default:
+    driver: bridge
+  coolify:
+    external: true
