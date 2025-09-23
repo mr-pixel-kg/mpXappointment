@@ -1,0 +1,42 @@
+name: mpXappointment
+
+services:
+  api:
+    image: mpxappointment-api:latest
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        order: start-first
+    networks:
+      - backend
+
+  web:
+    image: mpxappointment-web:latest
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        order: start-first
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: overlay
