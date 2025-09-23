@@ -69,7 +69,7 @@ services:
       API_SENTRY_PROFILES_SAMPLE_RATE: ${API_SENTRY_PROFILES_SAMPLE_RATE:-1.0}
 
       # Mail configuration
-      API_MAIL_PROVIDER: ${API_MAIL_PROVIDER:-smtp}
+      API_MAIL_PROVIDER: ${API_MAIL_PROVIDER:-mailgun}
 
       # Mailgun settings
       API_MAILGUN_API_KEY: ${API_MAILGUN_API_KEY}
@@ -85,8 +85,8 @@ services:
 
       # Common mail settings
       API_MAIL_FROM_NAME: ${API_MAIL_FROM_NAME:-mpXappointment}
-      API_MAIL_FROM_ADDRESS: ${API_MAIL_FROM_ADDRESS}
-      API_MAIL_REPLY_TO: ${API_MAIL_REPLY_TO}
+      API_MAIL_FROM_ADDRESS: ${API_MAIL_FROM_ADDRESS:-info@mr-pixel.de}
+      API_MAIL_REPLY_TO: ${API_MAIL_REPLY_TO:-no-reply@system.mpxappointment.app}
       API_MAIL_TEMPLATE_DIR: ${API_MAIL_TEMPLATE_DIR:-src/mail/templates}
       API_MAIL_TEMPLATE_CACHING: ${API_MAIL_TEMPLATE_CACHING:-false}
 
