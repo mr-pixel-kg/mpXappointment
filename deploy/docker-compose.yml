@@ -94,9 +94,6 @@ services:
       # Local storage configuration
       LOCAL_PATH: ${LOCAL_PATH:-uploads}
       LOCAL_CREATE_IF_NOT_EXISTS: ${LOCAL_CREATE_IF_NOT_EXISTS:-true}
-
-    ports:
-      - "${API_PORT:-3000}:3000"
     depends_on:
       postgres-staging:
         condition: service_healthy
@@ -124,8 +121,6 @@ services:
     environment:
       MPXAPPOINTMENT_API_URL: ${WEB_API_URL:-http://api:3000}
       WEB_BASE_URL: ${WEB_BASE_URL}
-    ports:
-      - "${WEB_PORT:-8080}:80"
     depends_on:
       - api
     healthcheck:
