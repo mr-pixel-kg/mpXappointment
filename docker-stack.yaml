@@ -1,5 +1,3 @@
-name: mpXappointment
-
 services:
   api:
     image: mpxappointment-api:latest
