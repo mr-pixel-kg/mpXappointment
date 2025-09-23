@@ -1,6 +1,6 @@
 services:
   api:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
+    image: mpxappointment-api:latest
     build:
       context: ./api
       dockerfile: Dockerfile
@@ -18,7 +18,7 @@ services:
       - backend
 
   web:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
+    image: mpxappointment-web:latest
     build:
       context: ./web
       dockerfile: Dockerfile
