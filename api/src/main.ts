@@ -124,7 +124,7 @@ async function bootstrap() {
     const app = await createApp();
     const configService = app.get(ConfigService);
     const port = configService.getOrThrow<number>('api.port');
-
+    console.log(port)
     await app.listen(port);
 
     logStartupInfo(configService);
