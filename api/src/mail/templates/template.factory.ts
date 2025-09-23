@@ -59,7 +59,7 @@ export class TemplateFactory {
     baseContext.appName =
       baseContext.appName || process.env.MAIL_FROM_NAME || 'MpxAppointment';
     baseContext.appUrl =
-      baseContext.appUrl || process.env.APP_BASE_URL || 'http://localhost:3000';
+      baseContext.appUrl || process.env.WEB_BASE_URL || 'http://localhost:3000';
     baseContext.supportEmail =
       baseContext.supportEmail ||
       process.env.MAIL_REPLY_TO ||
