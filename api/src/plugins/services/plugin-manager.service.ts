@@ -1,10 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject, forwardRef } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PluginConfig } from '../entities/plugin-config.entity';
 import { PluginSyncLog } from '../entities/plugin-sync-log.entity';
 import { PluginFactory } from './plugin-factory.service';
 import { ConfigManager } from './config-manager.service';
+import { AppointmentPluginSyncService } from '@/modules/appointments/services/appointment-plugin-sync.service';
 import { AppointmentSyncDto } from '../dto/appointment-sync.dto';
 import { SyncResult } from '../dto/sync-result.dto';
 import { AvailabilitySlot, Plugin } from '../interfaces/plugin.interface';
@@ -31,6 +32,8 @@ export class PluginManager {
     private readonly syncLogRepo: Repository<PluginSyncLog>,
     private readonly pluginFactory: PluginFactory,
     private readonly configManager: ConfigManager,
+    @Inject(forwardRef(() => AppointmentPluginSyncService))
+    private readonly appointmentSyncService: AppointmentPluginSyncService,
   ) {
     this.startCacheCleanup();
   }
@@ -54,6 +57,17 @@ export class PluginManager {
 
         await this.logOperation(organizationId, pluginName, 'create', result);
         await this.updateConfigStatus(organizationId, pluginName, result);
+
+        if (result.success && result.externalId) {
+          await this.appointmentSyncService.createSync({
+            appointmentId: appointment.id,
+            organizationId,
+            pluginName,
+            externalId: result.externalId,
+            calendarId,
+            metadata: result.metadata,
+          });
+        }
       } catch (error) {
         this.logger.error(
           `Failed to create appointment with plugin ${pluginName}: ${error.message}`,
@@ -81,30 +95,62 @@ export class PluginManager {
       organizationId,
       calendarId,
     );
+
     const results: SyncResult[] = [];
 
     for (const { pluginName, config } of enabledConfigs) {
+      let result: SyncResult;
+
       try {
         const plugin = await this.getPluginInstance(pluginName, config);
-        const result = await plugin.updateAppointment(
+        const externalId = await this.appointmentSyncService.getExternalId(
           appointmentId,
-          appointment,
+          pluginName,
+          organizationId,
+        );
+
+        const appointmentWithExternalId = {
+          ...appointment,
+          externalId: externalId || undefined,
+        };
+
+        result = await plugin.updateAppointment(
+          appointmentId,
+          appointmentWithExternalId,
           config,
         );
-        results.push(result);
-
-        await this.logOperation(organizationId, pluginName, 'update', result);
       } catch (error) {
-        this.logger.error(
-          `Failed to update appointment ${appointmentId} with plugin ${pluginName}: ${error.message}`,
-        );
-        results.push(SyncResult.failure([error.message], 'Update failed'));
+        result = SyncResult.failure([error.message], 'Update failed');
       }
-    }
 
+      results.push(result);
+      await this.logOperation(organizationId, pluginName, 'update', result);
+
+      const syncData = result.success
+        ? {
+            syncStatus: 'synced' as const,
+            metadata: result.metadata,
+          }
+        : {
+            syncStatus: 'failed' as const,
+            metadata: {
+              ...result.metadata,
+              lastError: result.message,
+              ...(result === results[results.length - 1] && {
+                errorAt: new Date().toISOString(),
+              }),
+            },
+          };
+
+      await this.appointmentSyncService.updateSync(
+        appointmentId,
+        pluginName,
+        organizationId,
+        syncData,
+      );
+    }
     return results;
   }
-
   async deleteAppointment(
     organizationId: string,
     appointmentId: string,
@@ -119,10 +165,29 @@ export class PluginManager {
     for (const { pluginName, config } of enabledConfigs) {
       try {
         const plugin = await this.getPluginInstance(pluginName, config);
-        const result = await plugin.deleteAppointment(appointmentId, config);
+
+        const externalId = await this.appointmentSyncService.getExternalId(
+          appointmentId,
+          pluginName,
+          organizationId,
+        );
+
+        const result = await plugin.deleteAppointment(
+          appointmentId,
+          config,
+          externalId || undefined,
+        );
         results.push(result);
 
         await this.logOperation(organizationId, pluginName, 'delete', result);
+
+        if (result.success) {
+          await this.appointmentSyncService.deleteSyncRecord(
+            appointmentId,
+            pluginName,
+            organizationId,
+          );
+        }
       } catch (error) {
         this.logger.error(
           `Failed to delete appointment ${appointmentId} with plugin ${pluginName}: ${error.message}`,
@@ -514,23 +579,5 @@ export class PluginManager {
     }
 
     this.pluginCache.clear();
-  }
-
-  getCacheStats(): {
-    totalCached: number;
-    maxCapacity: number;
-    averageAccessCount: number;
-  } {
-    const totalAccesses = Array.from(this.pluginCache.values()).reduce(
-      (sum, cached) => sum + cached.accessCount,
-      0,
-    );
-
-    return {
-      totalCached: this.pluginCache.size,
-      maxCapacity: this.MAX_CACHED_PLUGINS,
-      averageAccessCount:
-        this.pluginCache.size > 0 ? totalAccesses / this.pluginCache.size : 0,
-    };
   }
 }

@@ -87,14 +87,15 @@ const dashboardRoutes: RouteRecordRaw = {
         },
         {
           path: "forms",
+          name: "Forms",
           meta: { breadcrumb: "Forms" },
           children: [
             {
               path: "",
-              name: "FormManager",
+              name: "FormsLibrary",
               meta: { breadcrumb: "Form Library" },
               component: () =>
-                import("@/components/modules/forms/FormManager.vue"),
+                import("@/components/modules/forms/FormsLibrary.vue"),
             },
             {
               path: ":formId",

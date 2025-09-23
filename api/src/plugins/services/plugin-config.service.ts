@@ -60,14 +60,6 @@ export class PluginConfigService {
     }
   }
 
-  async findById(id: string): Promise<PluginConfig | null> {
-    const config = await this.configRepo.findOne({ where: { id } });
-    if (config) {
-      config.credentials = this.decryptSensitiveData(config.credentials);
-    }
-    return config;
-  }
-
   async findByOrganization(organizationId: string): Promise<PluginConfig[]> {
     const configs = await this.configRepo.find({
       where: { organizationId },
@@ -93,20 +85,6 @@ export class PluginConfigService {
     }
 
     return config;
-  }
-
-  async findEnabledByOrganization(
-    organizationId: string,
-  ): Promise<PluginConfig[]> {
-    const configs = await this.configRepo.find({
-      where: { organizationId, enabled: true },
-      order: { pluginName: 'ASC' },
-    });
-
-    return configs.map((config) => ({
-      ...config,
-      credentials: this.decryptSensitiveData(config.credentials),
-    }));
   }
 
   async update(
@@ -166,82 +144,14 @@ export class PluginConfigService {
   }
 
   private encryptSensitiveData(data: Record<string, any>): Record<string, any> {
-    try {
-      const crypto = require('crypto');
-      const algorithm = 'aes-256-gcm';
-      let secretKey =
-        process.env.PLUGIN_ENCRYPTION_KEY ||
-        'default-key-change-in-production-must-be-32-bytes';
-
-      if (secretKey.length < 32) {
-        secretKey = secretKey.padEnd(32, '0');
-      } else if (secretKey.length > 32) {
-        secretKey = secretKey.substring(0, 32);
-      }
-
-      const iv = crypto.randomBytes(16);
-
-      const cipher = crypto.createCipherGCM(
-        algorithm,
-        Buffer.from(secretKey),
-        iv,
-      );
-
-      const plaintext = JSON.stringify(data);
-      let encrypted = cipher.update(plaintext, 'utf8', 'hex');
-      encrypted += cipher.final('hex');
-
-      const authTag = cipher.getAuthTag();
-
-      return {
-        _encrypted: true,
-        _iv: iv.toString('hex'),
-        _authTag: authTag.toString('hex'),
-        _data: encrypted,
-      };
-    } catch (error) {
-      this.logger.error(`Failed to encrypt credentials: ${error.message}`);
-      return data;
-    }
+    // TODO: Implement encryption for sensitive data
+    // For now, returning data as it is
+    return data;
   }
 
   private decryptSensitiveData(data: Record<string, any>): Record<string, any> {
-    if (!data || !data._encrypted) {
-      return data;
-    }
-
-    try {
-      const crypto = require('crypto');
-      const algorithm = 'aes-256-gcm';
-      let secretKey =
-        process.env.PLUGIN_ENCRYPTION_KEY ||
-        'default-key-change-in-production-must-be-32-bytes';
-
-      if (secretKey.length < 32) {
-        secretKey = secretKey.padEnd(32, '0');
-      } else if (secretKey.length > 32) {
-        secretKey = secretKey.substring(0, 32);
-      }
-
-      const iv = Buffer.from(data._iv, 'hex');
-      const authTag = Buffer.from(data._authTag, 'hex');
-      const encrypted = data._data;
-
-      const decipher = crypto.createDecipherGCM(
-        algorithm,
-        Buffer.from(secretKey),
-        iv,
-      );
-      decipher.setAuthTag(authTag);
-
-      let decrypted = decipher.update(encrypted, 'hex', 'utf8');
-      decrypted += decipher.final('utf8');
-
-      return JSON.parse(decrypted);
-    } catch (error) {
-      this.logger.error(`Failed to decrypt credentials: ${error.message}`);
-      this.logger.warn('Returning empty credentials due to decryption failure');
-      return {};
-    }
+    // TODO: Implement decryption for sensitive data
+    // For now, returning data as is
+    return data;
   }
 }

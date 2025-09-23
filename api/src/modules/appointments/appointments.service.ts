@@ -20,6 +20,7 @@ import { ConflictResolution } from '@/plugins/interfaces/plugin.interface';
 import * as crypto from 'crypto';
 import { MailService } from '@/mail/mail.service';
 import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
+import { AppointmentPluginSyncService } from './services/appointment-plugin-sync.service';
 
 @Injectable()
 export class AppointmentsService {
@@ -42,6 +43,7 @@ export class AppointmentsService {
     private readonly calendarPluginConfigService: CalendarPluginConfigService,
     private readonly mailService: MailService,
     private readonly formSubmissionService: FormSubmissionService,
+    private readonly appointmentSyncService: AppointmentPluginSyncService,
   ) {}
 
   async create(calendarId: string, dto: CreateAppointmentDto) {
@@ -192,7 +194,8 @@ export class AppointmentsService {
   ): Promise<Paginated<Appointment>> {
     const qb = this.appointmentRepo
       .createQueryBuilder('appointment')
-      .where('appointment.calendarId = :calendarId', { calendarId });
+      .leftJoinAndSelect('appointment.formSubmission', 'formSubmission')
+      .where('appointment.calendar_id = :calendarId', { calendarId });
 
     return paginate(query, qb, {
       sortableColumns: ['start', 'end', 'createdAt', 'updatedAt'],
@@ -206,11 +209,21 @@ export class AppointmentsService {
     calendar: Calendar,
     confirmed: boolean = false,
   ): Promise<void> {
+    this.logger.debug(
+      `[Plugin Sync] Starting initial plugin sync for appointment ${appointment.id}, confirmed: ${confirmed}`,
+    );
+
     const organizationId = calendar.organization?.id;
     if (!organizationId) {
-      this.logger.warn('No organization found, skipping plugin sync');
+      this.logger.warn(
+        `[Plugin Sync] No organization found for appointment ${appointment.id}, skipping plugin sync`,
+      );
       return;
     }
+
+    this.logger.debug(
+      `[Plugin Sync] Organization ID: ${organizationId}, Calendar ID: ${calendar.id}`,
+    );
 
     let title = 'Appointment';
     let description = 'No details provided';
@@ -238,13 +251,21 @@ export class AppointmentsService {
             this.formSubmissionService.generateAppointmentDescription(
               formSubmission,
             );
-          organizerEmail = extractedData.organizerEmail || '';
-          attendees = extractedData.attendees.map((a) => ({
-            email: a.email,
-            name: a.name,
-            type: a.type,
-          }));
+          organizerEmail = '';
+          attendees = [];
+          if (extractedData.email) {
+            attendees.push({
+              email: extractedData.email,
+              name:
+                `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
+                'Attendee',
+              type: 'required' as const,
+            });
+          }
           location = extractedData.location || '';
+          this.logger.debug(
+            `[Plugin Sync] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
+          );
         }
       } catch (error) {
         this.logger.warn(
@@ -272,23 +293,38 @@ export class AppointmentsService {
       },
     };
 
+    this.logger.debug(
+      `[Plugin Sync] Created AppointmentSyncDto - id: ${appointmentSyncDto.id}, confirmed: ${appointmentSyncDto.confirmed}, showAs: ${appointmentSyncDto.showAs}, title: "${appointmentSyncDto.title}"`,
+    );
+
     try {
+      this.logger.debug(
+        `[Plugin Sync] Calling plugin manager to CREATE appointment ${appointment.id}`,
+      );
       const syncResults = await this.pluginManager.createAppointment(
         organizationId,
         appointmentSyncDto,
         calendar.id,
       );
 
+      this.logger.debug(
+        `[Plugin Sync] Plugin manager returned ${syncResults.length} create result(s): ${JSON.stringify(syncResults.map((r) => ({ success: r.success, message: r.message })))}`,
+      );
+
       syncResults.forEach((result) => {
         if (!result.success) {
           this.logger.error(
-            `Plugin sync failed for ${appointment.id}: ${result.errors?.join(', ')}`,
+            `[Plugin Sync] Plugin sync failed for ${appointment.id}: ${result.errors?.join(', ')}`,
+          );
+        } else {
+          this.logger.debug(
+            `[Plugin Sync] Plugin sync succeeded for ${appointment.id}: ${result.message}`,
           );
         }
       });
     } catch (error) {
       this.logger.error(
-        `Plugin sync error for ${appointment.id}: ${error.message}`,
+        `[Plugin Sync] Plugin sync error for ${appointment.id}: ${error.message}`,
       );
     }
   }
@@ -370,7 +406,7 @@ export class AppointmentsService {
         status: AppointmentStatus.PENDING,
         confirmationExpiresAt: MoreThan(new Date()),
       },
-      relations: ['calendar', 'calendar.organization'],
+      relations: ['calendar', 'calendar.organization', 'formSubmission'],
     });
 
     if (!appointment) {
@@ -395,7 +431,7 @@ export class AppointmentsService {
         confirmationToken: token,
         status: AppointmentStatus.PENDING,
       },
-      relations: ['calendar', 'calendar.organization'],
+      relations: ['calendar', 'calendar.organization', 'formSubmission'],
     });
 
     if (!appointment) {
@@ -443,8 +479,21 @@ export class AppointmentsService {
     appointment: Appointment,
     confirmed: boolean,
   ): Promise<void> {
+    this.logger.debug(
+      `[Plugin Update] Starting plugin status update for appointment ${appointment.id}, confirmed: ${confirmed}`,
+    );
+
     const organizationId = appointment.calendar.organization?.id;
-    if (!organizationId) return;
+    if (!organizationId) {
+      this.logger.warn(
+        `[Plugin Update] No organization ID found for appointment ${appointment.id}, skipping plugin update`,
+      );
+      return;
+    }
+
+    this.logger.debug(
+      `[Plugin Update] Organization ID: ${organizationId}, Calendar ID: ${appointment.calendar.id}`,
+    );
 
     let title = 'Appointment';
     let description = 'No details provided';
@@ -457,6 +506,9 @@ export class AppointmentsService {
     let location = '';
 
     if (appointment.formSubmission?.id) {
+      this.logger.debug(
+        `[Plugin Update] Processing form submission ${appointment.formSubmission.id}`,
+      );
       try {
         const formSubmission = await this.formSubmissionService.findById(
           appointment.formSubmission.id,
@@ -464,6 +516,9 @@ export class AppointmentsService {
         if (formSubmission) {
           const extractedData =
             this.formSubmissionService.extractAppointmentData(formSubmission);
+          this.logger.debug(
+            `[Plugin Update] Extracted form data - email: ${extractedData.email}, name: ${extractedData.firstName} ${extractedData.lastName}`,
+          );
           title = this.formSubmissionService.generateAppointmentTitle(
             formSubmission,
             appointment.calendar.name,
@@ -472,19 +527,35 @@ export class AppointmentsService {
             this.formSubmissionService.generateAppointmentDescription(
               formSubmission,
             );
-          organizerEmail = extractedData.organizerEmail || '';
-          attendees = extractedData.attendees.map((a) => ({
-            email: a.email,
-            name: a.name,
-            type: a.type,
-          }));
+          organizerEmail = '';
+          attendees = [];
+          if (extractedData.email) {
+            attendees.push({
+              email: extractedData.email,
+              name:
+                `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
+                'Attendee',
+              type: 'required' as const,
+            });
+          }
           location = extractedData.location || '';
+          this.logger.debug(
+            `[Plugin Update] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
+          );
+        } else {
+          this.logger.warn(
+            `[Plugin Update] Form submission ${appointment.formSubmission.id} not found`,
+          );
         }
       } catch (error) {
-        this.logger.warn(
-          `Failed to load form submission ${appointment.formSubmission.id}: ${error.message}`,
+        this.logger.error(
+          `[Plugin Update] Failed to load form submission ${appointment.formSubmission.id}: ${error.message}`,
         );
       }
+    } else {
+      this.logger.debug(
+        `[Plugin Update] No form submission associated with appointment ${appointment.id}`,
+      );
     }
 
     const appointmentSyncDto: AppointmentSyncDto = {
@@ -506,15 +577,27 @@ export class AppointmentsService {
       },
     };
 
+    this.logger.debug(
+      `[Plugin Update] Created AppointmentSyncDto - id: ${appointmentSyncDto.id}, confirmed: ${appointmentSyncDto.confirmed}, showAs: ${appointmentSyncDto.showAs}, title: "${appointmentSyncDto.title}"`,
+    );
+
     try {
-      await this.pluginManager.updateAppointment(
+      this.logger.debug(
+        `[Plugin Update] Calling plugin manager to update appointment ${appointment.id}`,
+      );
+      const results = await this.pluginManager.updateAppointment(
         organizationId,
         appointment.id,
         appointmentSyncDto,
         appointment.calendar.id,
       );
+      this.logger.debug(
+        `[Plugin Update] Plugin manager returned ${results.length} result(s): ${JSON.stringify(results.map((r) => ({ success: r.success, message: r.message })))}`,
+      );
     } catch (error) {
-      this.logger.error(`Plugin update failed: ${error.message}`);
+      this.logger.error(
+        `[Plugin Update] Plugin update failed: ${error.message}`,
+      );
     }
   }
 

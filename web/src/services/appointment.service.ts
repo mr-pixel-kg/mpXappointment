@@ -1,5 +1,8 @@
 import apiClient from "./client.ts";
 
+import { StatusType } from "@/components/modules/calendar/details/appointments/appointments.types.ts";
+import { FormSubmission } from "@/services/forms.service.ts";
+
 export enum BookingSource {
   WEB = "web",
   MOBILE = "mobile",
@@ -28,13 +31,17 @@ export interface Attendee {
 
 export interface Appointment {
   id: string;
-  calendarId?: string;
   start: string;
   end: string;
-  description?: string;
-  title?: string;
-  status: string;
-  attendees?: Attendee[];
+  status: StatusType;
+  confirmationToken: string | null;
+  confirmationExpiresAt: string | null;
+  ip: string | null;
+  deviceType: string | null;
+  userAgent: string | null;
+  source: string | null;
+  cancellationReason: string | null;
+  formSubmission?: FormSubmission;
   createdAt: string;
   updatedAt: string;
 }
@@ -69,6 +76,21 @@ export interface PaginatedAppointments {
   };
 }
 
+export interface AppointmentConfirmationStatus {
+  appointment?: {
+    id: string;
+    title: string;
+    start: string;
+    end: string;
+    description?: string;
+    calendar?: {
+      id: string;
+      name: string;
+    };
+  };
+  expired: boolean;
+}
+
 const AppointmentService = {
   async create(
     calendarId: string,
@@ -99,7 +121,99 @@ const AppointmentService = {
       throw formatApiError(error);
     }
   },
+
+  async getConfirmationStatus(
+    token: string,
+  ): Promise<AppointmentConfirmationStatus> {
+    try {
+      const response = await apiClient.get<AppointmentConfirmationStatus>(
+        `/appointments/confirm/${token}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async confirmAppointment(token: string): Promise<{ message: string }> {
+    try {
+      const response = await apiClient.post<{ message: string }>(
+        `/appointments/confirm/${token}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async declineAppointment(token: string): Promise<{ message: string }> {
+    try {
+      const response = await apiClient.delete<{ message: string }>(
+        `/appointments/confirm/${token}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 };
+
+export function extractAttendeesFromFormSubmission(
+  appointment: Appointment,
+): Attendee[] {
+  if (!appointment.formSubmission?.data) {
+    return [];
+  }
+
+  const contactInfo = appointment.formSubmission.data.find(
+    (item: any) => item.email || item.firstName || item.lastName || item.phone,
+  );
+
+  if (!contactInfo) {
+    return [];
+  }
+
+  return [
+    {
+      firstName: contactInfo.firstName || "",
+      lastName: contactInfo.lastName || "",
+      email: contactInfo.email || "",
+      phone: contactInfo.phone || "",
+    },
+  ];
+}
+
+export function generateAppointmentTitle(appointment: Appointment): string {
+  const attendees = extractAttendeesFromFormSubmission(appointment);
+  if (attendees.length > 0 && attendees[0].firstName && attendees[0].lastName) {
+    return `Appointment with ${attendees[0].firstName} ${attendees[0].lastName}`;
+  }
+  if (attendees.length > 0 && attendees[0].email) {
+    return `Appointment with ${attendees[0].email}`;
+  }
+  return "Appointment";
+}
+
+export function generateAppointmentDescription(
+  appointment: Appointment,
+): string {
+  const parts: string[] = [];
+
+  if (appointment.formSubmission?.metadata?.source) {
+    parts.push(`Source: ${appointment.formSubmission.metadata.source}`);
+  }
+
+  if (appointment.formSubmission?.metadata?.deviceType) {
+    parts.push(`Device: ${appointment.formSubmission.metadata.deviceType}`);
+  }
+
+  const attendees = extractAttendeesFromFormSubmission(appointment);
+  if (attendees.length > 0 && attendees[0].phone) {
+    parts.push(`Phone: ${attendees[0].phone}`);
+  }
+
+  return parts.length > 0 ? parts.join(" • ") : "No description available";
+}
 
 function formatApiError(error: any): Error {
   const message =

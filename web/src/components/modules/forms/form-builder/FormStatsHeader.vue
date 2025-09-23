@@ -1,70 +1,129 @@
 <script setup lang="ts">
-import { Layers, Zap, Hash, FileText } from "lucide-vue-next";
+import { ref, onMounted, watch } from "vue";
+import { Send, CheckCircle, XCircle, Calendar, Loader2 } from "lucide-vue-next";
 
-defineProps<{
-  totalSteps: number;
-  totalFields: number;
-  dynamicSteps: number;
-  templateSteps: number;
-}>();
+import FormsService, { type FormStats } from "@/services/forms.service";
+import { useOrganizationStore } from "@/stores/organization.store";
+
+interface Props {
+  formId: string;
+}
+
+const props = defineProps<Props>();
+
+const organizationStore = useOrganizationStore();
+const stats = ref<FormStats>({
+  total: 0,
+  submitted: 0,
+  completed: 0,
+  failed: 0,
+  calendarAssignments: 0,
+});
+const loading = ref(false);
+const error = ref<string | null>(null);
+
+const fetchStats = async () => {
+  console.log("FormStatsHeader fetchStats called", {
+    formId: props.formId,
+    orgId: organizationStore.currentOrganization?.id,
+  });
+
+  if (!props.formId || !organizationStore.currentOrganization?.id) {
+    console.log("FormStatsHeader: Missing required data, skipping fetch");
+    return;
+  }
+
+  loading.value = true;
+  error.value = null;
+
+  try {
+    console.log("FormStatsHeader: Making API call...");
+    const result = await FormsService.getSubmissionStats(
+      organizationStore.currentOrganization.id,
+      props.formId,
+    );
+    console.log("FormStatsHeader: API response:", result);
+    stats.value = result;
+  } catch (err: any) {
+    error.value = err.message || "Failed to fetch stats";
+    console.error("Failed to fetch form stats:", err);
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(fetchStats);
+watch(() => props.formId, fetchStats);
 </script>
 
 <template>
-  <div class="form-stats-header">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+  <div class="border-b bg-muted/10 p-3 lg:p-4">
+    <div class="grid grid-cols-2 gap-2 lg:gap-3">
       <div
-        class="flex items-center gap-3 p-4 bg-white border border-gray-200 rounded-lg"
+        class="flex items-center gap-2 lg:gap-3 p-2 lg:p-3 bg-background border rounded-lg"
       >
         <div
-          class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center"
+          class="w-6 h-6 lg:w-8 lg:h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"
         >
-          <FileText class="w-5 h-5 text-blue-600" />
+          <Send class="w-3 h-3 lg:w-4 lg:h-4 text-blue-600" />
         </div>
-        <div>
-          <p class="text-2xl font-bold text-gray-900">{{ totalSteps }}</p>
-          <p class="text-sm text-gray-600">Total Steps</p>
+        <div class="min-w-0">
+          <p class="text-sm lg:text-lg font-semibold">
+            <Loader2 v-if="loading" class="w-4 h-4 animate-spin inline" />
+            <span v-else>{{ stats.submitted }}</span>
+          </p>
+          <p class="text-xs text-muted-foreground">Submitted</p>
         </div>
       </div>
 
       <div
-        class="flex items-center gap-3 p-4 bg-white border border-gray-200 rounded-lg"
+        class="flex items-center gap-2 lg:gap-3 p-2 lg:p-3 bg-background border rounded-lg"
       >
         <div
-          class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center"
+          class="w-6 h-6 lg:w-8 lg:h-8 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0"
         >
-          <Hash class="w-5 h-5 text-green-600" />
+          <CheckCircle class="w-3 h-3 lg:w-4 lg:h-4 text-emerald-600" />
         </div>
-        <div>
-          <p class="text-2xl font-bold text-gray-900">{{ totalFields }}</p>
-          <p class="text-sm text-gray-600">Total Fields</p>
+        <div class="min-w-0">
+          <p class="text-sm lg:text-lg font-semibold">
+            <Loader2 v-if="loading" class="w-4 h-4 animate-spin inline" />
+            <span v-else>{{ stats.completed }}</span>
+          </p>
+          <p class="text-xs text-muted-foreground">Completed</p>
         </div>
       </div>
 
       <div
-        class="flex items-center gap-3 p-4 bg-white border border-gray-200 rounded-lg"
+        class="flex items-center gap-2 lg:gap-3 p-2 lg:p-3 bg-background border rounded-lg"
       >
         <div
-          class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center"
+          class="w-6 h-6 lg:w-8 lg:h-8 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0"
         >
-          <Layers class="w-5 h-5 text-purple-600" />
+          <XCircle class="w-3 h-3 lg:w-4 lg:h-4 text-red-600" />
         </div>
-        <div>
-          <p class="text-2xl font-bold text-gray-900">{{ dynamicSteps }}</p>
-          <p class="text-sm text-gray-600">Dynamic Steps</p>
+        <div class="min-w-0">
+          <p class="text-sm lg:text-lg font-semibold">
+            <Loader2 v-if="loading" class="w-4 h-4 animate-spin inline" />
+            <span v-else>{{ stats.failed }}</span>
+          </p>
+          <p class="text-xs text-muted-foreground">Failed</p>
         </div>
       </div>
 
       <div
-        class="flex items-center gap-3 p-4 bg-white border border-gray-200 rounded-lg"
+        class="flex items-center gap-2 lg:gap-3 p-2 lg:p-3 bg-background border rounded-lg"
       >
         <div
-          class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center"
+          class="w-6 h-6 lg:w-8 lg:h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0"
         >
-          <Zap class="w-5 h-5 text-orange-600" />
+          <Calendar class="w-3 h-3 lg:w-4 lg:h-4 text-purple-600" />
         </div>
-        <div>
-          <p class="text-2xl font-bold text-gray-900">{{ templateSteps }}</p>
-          <p class="text-sm text-gray-600">Template Steps</p>
+        <div class="min-w-0">
+          <p class="text-sm lg:text-lg font-semibold">
+            <Loader2 v-if="loading" class="w-4 h-4 animate-spin inline" />
+            <span v-else>{{ stats.calendarAssignments }}</span>
+          </p>
+          <p class="text-xs text-muted-foreground">Calendars</p>
         </div>
       </div>
     </div>

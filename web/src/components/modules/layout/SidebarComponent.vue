@@ -152,6 +152,7 @@ import {
   Bell,
   CalendarCog,
   Puzzle,
+  Inbox,
 } from "lucide-vue-next";
 
 import {
@@ -217,6 +218,12 @@ const menuGroups = computed(() => [
         label: "Calendars",
         name: "Calendars",
         icon: CalendarCog,
+        signal: false,
+      },
+      {
+        label: "Forms",
+        name: "FormsLibrary",
+        icon: Inbox,
         signal: false,
       },
       {

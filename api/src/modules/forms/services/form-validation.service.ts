@@ -1,40 +1,97 @@
 import { Injectable } from '@nestjs/common';
-import { FormDefinitionDto } from '../dto/form-definition.dto';
-import {
-  FieldDto,
-  FieldType,
-  ValidationRuleDto,
-  ValueSourceType,
-} from '../dto/field.dto';
-import { ValidationErrorDto } from '../dto/form-submission.dto';
+import { Form } from '../entities/form.entity';
+import { FormStep } from '../entities/form-step.entity';
+import { FormField } from '../entities/form-field.entity';
+import { FieldType } from '../enums/field-type.enum';
+import { TemplateService } from './template.service';
+
+export interface ValidationResult {
+  isValid: boolean;
+  errors: ValidationError[];
+}
+
+export interface ValidationError {
+  field: string;
+  message: string;
+  step?: string;
+}
 
 @Injectable()
 export class FormValidationService {
-  private static readonly EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  constructor(private readonly templateService: TemplateService) {}
 
-  validateSubmission(
-    formDefinition: FormDefinitionDto,
-    values: Record<string, any>,
-  ): ValidationErrorDto[] {
-    const errors: ValidationErrorDto[] = [];
+  validateSubmission(form: Form, data: any[]): ValidationResult {
+    const errors: ValidationError[] = [];
 
-    for (const step of formDefinition.steps) {
+    const expandedSteps = this.getExpandedSteps(form.steps);
+
+    for (const step of expandedSteps) {
+      const stepData = data[step.stepOrder] || {};
+
       for (const field of step.fields) {
-        const fieldErrors = this.validateField(field, values[field.fieldId]);
+        const fieldValue = stepData[field.name];
+        const fieldErrors = this.validateField(field, fieldValue, step.title);
         errors.push(...fieldErrors);
       }
     }
 
-    return errors;
+    return {
+      isValid: errors.length === 0,
+      errors,
+    };
   }
 
-  private validateField(field: FieldDto, value: any): ValidationErrorDto[] {
-    const errors: ValidationErrorDto[] = [];
+  private getExpandedSteps(steps: FormStep[]): FormStep[] {
+    const expandedSteps: FormStep[] = [];
+
+    for (const step of steps) {
+      if (step.template) {
+        const expandedStepDto = this.templateService.expandTemplateStep({
+          title: step.title,
+          description: step.description,
+          template: step.template,
+          config: step.config,
+        });
+
+        const expandedStep: FormStep = {
+          ...step,
+          fields:
+            expandedStepDto.fields?.map((fieldDto, index) => ({
+              id: `temp-${step.id}-${index}`,
+              step: step,
+              fieldOrder: index,
+              name: fieldDto.name,
+              label: fieldDto.label,
+              type: fieldDto.type,
+              required: fieldDto.required || false,
+              options: fieldDto.options,
+              defaultValue: fieldDto.defaultValue,
+              createdAt: new Date(),
+              updatedAt: new Date(),
+            })) || [],
+        };
+
+        expandedSteps.push(expandedStep);
+      } else {
+        expandedSteps.push(step);
+      }
+    }
+
+    return expandedSteps;
+  }
+
+  private validateField(
+    field: FormField,
+    value: any,
+    stepTitle?: string,
+  ): ValidationError[] {
+    const errors: ValidationError[] = [];
 
     if (field.required && this.isEmpty(value)) {
       errors.push({
-        fieldId: field.fieldId,
-        message: this.getRequiredMessage(field),
+        field: field.name,
+        message: `${field.label} is required`,
+        step: stepTitle,
       });
       return errors;
     }
@@ -43,170 +100,171 @@ export class FormValidationService {
       return errors;
     }
 
-    const typeErrors = this.validateFieldType(field, value);
-    errors.push(...typeErrors);
-
-    if (field.validation) {
-      for (const rule of field.validation) {
-        const ruleError = this.validateRule(field, value, rule);
-        if (ruleError) {
-          errors.push(ruleError);
-        }
-      }
-    }
-
-    return errors;
-  }
-
-  private validateFieldType(field: FieldDto, value: any): ValidationErrorDto[] {
-    const errors: ValidationErrorDto[] = [];
-
     switch (field.type) {
       case FieldType.EMAIL:
-        if (
-          typeof value === 'string' &&
-          !FormValidationService.EMAIL_REGEX.test(value)
-        ) {
+        if (!this.isValidEmail(value)) {
           errors.push({
-            fieldId: field.fieldId,
-            message: 'Invalid email format.',
+            field: field.name,
+            message: `${field.label} must be a valid email address`,
+            step: stepTitle,
           });
         }
         break;
+
       case FieldType.NUMBER:
-        if (isNaN(Number(value))) {
+        if (!this.isValidNumber(value)) {
           errors.push({
-            fieldId: field.fieldId,
-            message: 'Must be a valid number.',
+            field: field.name,
+            message: `${field.label} must be a valid number`,
+            step: stepTitle,
           });
         }
         break;
-      case FieldType.DROPDOWN:
-        if (field.valueSource) {
-          const dropdownError = this.validateDropdownValue(field, value);
-          if (dropdownError) errors.push(dropdownError);
-        }
-        break;
+
       case FieldType.DATE:
-        if (typeof value === 'string' && isNaN(Date.parse(value))) {
+        if (!this.isValidDate(value)) {
           errors.push({
-            fieldId: field.fieldId,
-            message: 'Invalid date format.',
+            field: field.name,
+            message: `${field.label} must be a valid date`,
+            step: stepTitle,
           });
         }
         break;
+
       case FieldType.TIME:
-        if (
-          typeof value === 'string' &&
-          !/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(value)
-        ) {
+        if (!this.isValidTime(value)) {
           errors.push({
-            fieldId: field.fieldId,
-            message: 'Invalid time format. Expected HH:MM.',
+            field: field.name,
+            message: `${field.label} must be a valid time`,
+            step: stepTitle,
+          });
+        }
+        break;
+
+      case FieldType.DATETIME:
+        if (!this.isValidDateTime(value)) {
+          errors.push({
+            field: field.name,
+            message: `${field.label} must be a valid date and time`,
+            step: stepTitle,
+          });
+        }
+        break;
+
+      case FieldType.SELECT:
+      case FieldType.RADIO:
+        if (field.options && !this.isValidOption(value, field.options)) {
+          errors.push({
+            field: field.name,
+            message: `${field.label} must be one of the available options`,
+            step: stepTitle,
+          });
+        }
+        break;
+
+      case FieldType.CHECKBOX:
+        if (field.options) {
+          if (
+            !Array.isArray(value) ||
+            !this.areValidOptions(value, field.options)
+          ) {
+            errors.push({
+              field: field.name,
+              message: `${field.label} must contain valid options only`,
+              step: stepTitle,
+            });
+          }
+        } else {
+          if (typeof value !== 'boolean') {
+            errors.push({
+              field: field.name,
+              message: `${field.label} must be true or false`,
+              step: stepTitle,
+            });
+          }
+        }
+        break;
+
+      case FieldType.SWITCH:
+        if (typeof value !== 'boolean') {
+          errors.push({
+            field: field.name,
+            message: `${field.label} must be true or false`,
+            step: stepTitle,
           });
         }
         break;
     }
 
     return errors;
-  }
-
-  private validateDropdownValue(
-    field: FieldDto,
-    value: any,
-  ): ValidationErrorDto | null {
-    if (!field.valueSource) return null;
-
-    const { type, values } = field.valueSource;
-
-    switch (type) {
-      case ValueSourceType.STRING_ARRAY:
-        if (!(values as string[]).includes(value)) {
-          return {
-            fieldId: field.fieldId,
-            message: 'Invalid option selected.',
-          };
-        }
-        break;
-
-      case ValueSourceType.NUMBER_ARRAY: {
-        const numValue = Number(value);
-        if (isNaN(numValue) || !(values as number[]).includes(numValue)) {
-          return {
-            fieldId: field.fieldId,
-            message: 'Invalid option selected.',
-          };
-        }
-        break;
-      }
-
-      case ValueSourceType.LABEL_VALUE_ARRAY: {
-        const labelValueArray = values as Array<{
-          label: string;
-          value: string | number;
-        }>;
-        if (!labelValueArray.some((option) => option.value === value)) {
-          return {
-            fieldId: field.fieldId,
-            message: 'Invalid option selected.',
-          };
-        }
-        break;
-      }
-    }
-
-    return null;
-  }
-
-  private validateRule(
-    field: FieldDto,
-    value: any,
-    rule: ValidationRuleDto,
-  ): ValidationErrorDto | null {
-    const stringValue = String(value || '');
-    const numValue = Number(value);
-    const error = { fieldId: field.fieldId, message: rule.message };
-
-    switch (rule.rule) {
-      case 'required':
-        return rule.value === true && this.isEmpty(value) ? error : null;
-      case 'minLength':
-        return stringValue.length < rule.value ? error : null;
-      case 'maxLength':
-        return stringValue.length > rule.value ? error : null;
-      case 'min':
-        return !isNaN(numValue) && numValue < rule.value ? error : null;
-      case 'max':
-        return !isNaN(numValue) && numValue > rule.value ? error : null;
-      case 'pattern':
-        return !new RegExp(rule.value).test(stringValue) ? error : null;
-      case 'email':
-        return rule.value === true &&
-          !FormValidationService.EMAIL_REGEX.test(stringValue)
-          ? error
-          : null;
-      default:
-        return null;
-    }
   }
 
   private isEmpty(value: any): boolean {
-    return (
-      value === undefined ||
-      value === null ||
-      value === '' ||
-      (Array.isArray(value) && value.length === 0)
-    );
+    return value === undefined || value === null || value === '';
   }
 
-  private getRequiredMessage(field: FieldDto): string {
-    const requiredRule = field.validation?.find(
-      (rule) => rule.rule === 'required',
-    );
-    if (requiredRule) {
-      return requiredRule.message;
+  private isValidEmail(email: string): boolean {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  }
+
+  private isValidNumber(value: any): boolean {
+    return !isNaN(parseFloat(value)) && isFinite(value);
+  }
+
+  private isValidDate(value: any): boolean {
+    if (typeof value === 'string') {
+      const date = new Date(value);
+      return !isNaN(date.getTime());
     }
 
-    return `${field.label} is required.`;
+    if (typeof value === 'object' && value !== null) {
+      const { year, month, day } = value;
+      if (
+        typeof year === 'number' &&
+        typeof month === 'number' &&
+        typeof day === 'number'
+      ) {
+        const date = new Date(year, month - 1, day);
+        return (
+          !isNaN(date.getTime()) &&
+          date.getFullYear() === year &&
+          date.getMonth() === month - 1 &&
+          date.getDate() === day
+        );
+      }
+    }
+
+    return false;
+  }
+
+  private isValidTime(timeString: string): boolean {
+    const timeRegex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
+    return timeRegex.test(timeString);
+  }
+
+  private isValidDateTime(dateTimeString: string): boolean {
+    const dateTime = new Date(dateTimeString);
+    return !isNaN(dateTime.getTime());
+  }
+
+  private isValidOption(value: any, options: any[]): boolean {
+    if (!Array.isArray(options)) return true;
+
+    return options.some((option) => {
+      if (typeof option === 'string') {
+        return option === value;
+      }
+      if (typeof option === 'object' && option.value !== undefined) {
+        return option.value === value;
+      }
+      return false;
+    });
+  }
+
+  private areValidOptions(values: any[], options: any[]): boolean {
+    if (!Array.isArray(values) || !Array.isArray(options)) return false;
+
+    return values.every((value) => this.isValidOption(value, options));
   }
 }

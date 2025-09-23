@@ -1,81 +1,110 @@
 version: '3'
 
 vars:
-  DEFAULT_DATA_SOURCE: './src/database/data-source.ts'
+  DATA_SOURCE: './src/database/typeorm.config.ts'
   MIGRATION_DIR: './src/database/migrations'
   ENV_FILE: '../.env'
+  TYPEORM_CLI: 'npx dotenv-cli -e {{.ENV_FILE}} -- npx ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js'
 
 tasks:
   migration:create:
-    desc: Create a new migration file
+    desc: Create a new blank migration file
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:create {{.MIGRATION_DIR}}/{{.CLI_ARGS}}
+      - |
+        if [ -z "{{.CLI_ARGS}}" ]; then
+          echo "Error: Migration name is required"
+          echo "Usage: task typeorm:migration:create -- MigrationName"
+          exit 1
+        fi
+      - '{{.TYPEORM_CLI}} migration:create {{.MIGRATION_DIR}}/{{.CLI_ARGS}}'
+    silent: false
 
   migration:generate:
-    desc: Generate a migration from entity changes
-    vars:
-      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    desc: Generate a migration from entity changes (like Doctrine diff)
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:generate {{.MIGRATION_DIR}}/{{.CLI_ARGS}} -d {{.DATA_SOURCE}}
+      - |
+        if [ -z "{{.CLI_ARGS}}" ]; then
+          echo "Error: Migration name is required"
+          echo "Usage: task typeorm:migration:generate -- MigrationName"
+          exit 1
+        fi
+      - '{{.TYPEORM_CLI}} migration:generate -d {{.DATA_SOURCE}} {{.MIGRATION_DIR}}/{{.CLI_ARGS}}'
+    silent: false
 
   migration:run:
-    desc: Run pending migrations
-    vars:
-      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    desc: Run all pending migrations
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:run -d {{.DATA_SOURCE}}
+      - '{{.TYPEORM_CLI}} migration:run -d {{.DATA_SOURCE}}'
+    silent: false
 
   migration:show:
-    desc: Show all migrations and whether they are run or not
-    vars:
-      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    desc: Show all migrations and whether they have been run
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:show -d {{.DATA_SOURCE}}
+      - '{{.TYPEORM_CLI}} migration:show -d {{.DATA_SOURCE}}'
+    silent: false
 
   migration:revert:
-    desc: Revert the last executed migration
-    vars:
-      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+    desc: Revert the most recently executed migration
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:revert -d {{.DATA_SOURCE}}
+      - '{{.TYPEORM_CLI}} migration:revert -d {{.DATA_SOURCE}}'
+    silent: false
 
-  schema:sync:
-    desc: Synchronize schema with database
-    vars:
-      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+  migration:sync:
+    desc: Sync database schema with entities (DANGEROUS - can cause data loss)
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js schema:sync -d {{.DATA_SOURCE}}
+      - |
+        echo "WARNING: This command will sync the database schema with your entities."
+        echo "This can cause data loss if columns are removed or modified!"
+        echo "Press Ctrl+C to cancel, or Enter to continue..."
+        read
+      - '{{.TYPEORM_CLI}} schema:sync -d {{.DATA_SOURCE}}'
+    silent: false
 
-  schema:drop:
-    desc: Drop database schema
-    vars:
-      DATA_SOURCE: '{{.d | default .DEFAULT_DATA_SOURCE}}'
+  migration:drop:
+    desc: Drop the entire database schema (DANGEROUS - will delete all data)
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js schema:drop -d {{.DATA_SOURCE}}
+      - |
+        echo "WARNING: This command will DROP the entire database schema!"
+        echo "ALL DATA WILL BE LOST!"
+        echo "Type 'yes' to confirm, or press Ctrl+C to cancel:"
+        read confirm
+        if [ "$confirm" != "yes" ]; then
+          echo "Operation cancelled"
+          exit 1
+        fi
+      - '{{.TYPEORM_CLI}} schema:drop -d {{.DATA_SOURCE}}'
+    silent: false
+
+  migration:log:
+    desc: Show SQL queries that would be executed by pending migrations
+    dir: '{{.ROOT_DIR}}/api'
+    cmds:
+      - '{{.TYPEORM_CLI}} schema:log -d {{.DATA_SOURCE}}'
+    silent: false
+
+  cache:clear:
+    desc: Clear TypeORM query result cache
+    dir: '{{.ROOT_DIR}}/api'
+    cmds:
+      - '{{.TYPEORM_CLI}} cache:clear -d {{.DATA_SOURCE}}'
+    silent: false
 
   query:
-    desc: Execute raw SQL query
+    desc: Execute a raw SQL query
+    dir: '{{.ROOT_DIR}}/api'
     cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js query "{{.CLI_ARGS}}"
-
-  table:drop:
-    desc: Drop specific table
-    cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} psql $DATABASE_URL -c "DROP TABLE IF EXISTS \"{{.CLI_ARGS}}\" CASCADE;"
-
-  table:truncate:
-    desc: Truncate specific table
-    cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} psql $DATABASE_URL -c "TRUNCATE TABLE \"{{.CLI_ARGS}}\" RESTART IDENTITY CASCADE;"
-
-  database:drop:
-    desc: Drop database
-    vars:
-      DB_NAME: '{{.CLI_ARGS | default "${DATABASE_NAME}"}}'
-    cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} dropdb {{.DB_NAME}}
-
-  database:truncate:
-    desc: Truncate all tables in database
-    cmds:
-      - cd api && npx env-cmd -f {{.ENV_FILE}} psql $DATABASE_URL -c "TRUNCATE TABLE ALL RESTART IDENTITY CASCADE;"
+      - |
+        if [ -z "{{.CLI_ARGS}}" ]; then
+          echo "Error: SQL query is required"
+          echo "Usage: task typeorm:query -- \"SELECT * FROM users\""
+          exit 1
+        fi
+      - '{{.TYPEORM_CLI}} query {{.CLI_ARGS}} -d {{.DATA_SOURCE}}'
+    silent: false
