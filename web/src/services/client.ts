@@ -1,10 +1,37 @@
 import axios, { type AxiosInstance, InternalAxiosRequestConfig } from "axios";
 
 import { useAuthStore } from "@/stores/auth.store";
-const baseURL =
-  import.meta.env.MODE === "development"
-    ? "http://localhost:3000"
-    : import.meta.env.VITE_API_BASE_URL;
+
+/**
+ * Resolve api url based on VITE_API_BASE_URL environment variable
+ * Patterns:
+ * - ":port" -> current domain with specified port
+ * - "/path" -> current domain with specified path
+ * - "domain:port/path" -> exact specification
+ */
+function resolveApiUrl(): string {
+  const webApiUrl = import.meta.env.VITE_API_BASE_URL;
+
+  if (webApiUrl.startsWith(":")) {
+    const port = webApiUrl.substring(1);
+    const currentProtocol = window.location.protocol;
+    const currentHostname = window.location.hostname;
+    return `${currentProtocol}//${currentHostname}:${port}`;
+  }
+
+  if (webApiUrl.startsWith("/")) {
+    return webApiUrl;
+  }
+
+  if (!webApiUrl.startsWith("http://") && !webApiUrl.startsWith("https://")) {
+    const currentProtocol = window.location.protocol;
+    return `${currentProtocol}//${webApiUrl}`;
+  }
+
+  return webApiUrl;
+}
+
+const baseURL = resolveApiUrl();
 const apiClient: AxiosInstance = axios.create({
   baseURL,
   headers: {
