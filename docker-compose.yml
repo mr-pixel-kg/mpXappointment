@@ -1,4 +1,55 @@
 name: mpXappointment
+x-env: &env
+  # Port configuration
+  API_PORT: 3000
+  WEB_PORT: 8080
+
+  # Core API configuration
+  API_BASE_URL: ${API_URL}
+  API_WEB_URL: ${WEB_URL}
+
+  API_NODE_ENV: ${API_NODE_ENV:-production}
+  API_JWT_SECRET: ${API_JWT_SECRET}
+  API_JWT_EXPIRES_IN: ${API_JWT_EXPIRES_IN:-2d}
+  API_DATABASE_LOGGING: ${API_DATABASE_LOGGING:-false}
+  API_DATABASE_SYNC: ${API_DATABASE_SYNC:-false}
+  API_FILE_STORAGE_TYPE: ${API_FILE_STORAGE_TYPE:-minio}
+
+  # Sentry monitoring
+  API_SENTRY_DSN: ${API_SENTRY_DSN}
+  API_SENTRY_ENVIRONMENT: ${API_SENTRY_ENVIRONMENT:-production}
+  API_SENTRY_TRACES_SAMPLE_RATE: ${API_SENTRY_TRACES_SAMPLE_RATE:-1.0}
+  API_SENTRY_PROFILES_SAMPLE_RATE: ${API_SENTRY_PROFILES_SAMPLE_RATE:-1.0}
+
+  # Mail configuration
+  API_MAIL_PROVIDER: ${API_MAIL_PROVIDER:-mailgun}
+  API_MAIL_FROM_NAME: ${API_MAIL_FROM_NAME:-mpXappointment}
+  API_MAIL_FROM_ADDRESS: ${API_MAIL_FROM_ADDRESS:-info@mr-pixel.de}
+  API_MAIL_REPLY_TO: ${API_MAIL_REPLY_TO:-no-reply@system.mpxappointment.app}
+  API_MAIL_TEMPLATE_DIR: ${API_MAIL_TEMPLATE_DIR:-src/mail/templates}
+  API_MAIL_TEMPLATE_CACHING: ${API_MAIL_TEMPLATE_CACHING:-false}
+
+  # Mailgun settings
+  API_MAILGUN_API_KEY: ${API_MAILGUN_API_KEY}
+  API_MAILGUN_DOMAIN: ${API_MAILGUN_DOMAIN}
+  API_MAILGUN_HOST: ${API_MAILGUN_HOST}
+
+  # Database configuration
+  DATABASE_HOST: ${DATABASE_HOST}
+  DATABASE_PORT: ${DATABASE_PORT:-5432}
+  DATABASE_USERNAME: ${DATABASE_USERNAME}
+  DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+  DATABASE_NAME: ${DATABASE_NAME}
+
+  LOCAL_PATH: ${LOCAL_PATH}
+
+  # MinIO configuration
+  MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+  MINIO_PORT: ${MINIO_PORT:-9000}
+  MINIO_ROOT_USERNAME: ${MINIO_ROOT_USERNAME}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+  MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
+  MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
 
 services:
   # --- mpXappointment ---
@@ -8,7 +59,8 @@ services:
       dockerfile: Dockerfile
     image: mpxappointment-api:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
-    env_file: [.env]
+    environment:
+      <<: *env
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:
@@ -22,9 +74,8 @@ services:
       dockerfile: Dockerfile
     image: mpxappointment-web:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
-    env_file: [.env]
     environment:
-      MPXAPPOINTMENT_API_URL: ${WEB_API_URL:-/api}
+      MPXAPPOINTMENT_API_URL: ${API_URL:-/api}
     ports:
       - "${WEB_PORT:-8080}:80"
     depends_on:
