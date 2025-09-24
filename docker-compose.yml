@@ -66,12 +66,10 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    image: mpxappointment-api:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
     environment:
       <<: *env
-    ports:
-      - "${API_PORT:-3000}:3000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -81,12 +79,10 @@ services:
     build:
       context: ./web
       dockerfile: Dockerfile
-    image: mpxappointment-web:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL:-/api}
-    ports:
-      - "${WEB_PORT:-8080}:80"
     depends_on:
       api:
         condition: service_started
@@ -102,10 +98,6 @@ services:
       POSTGRES_USER: ${DATABASE_USERNAME}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: ${DATABASE_NAME}
-    ports:
-      - "${DATABASE_PORT:-5432}:5432"
-    volumes:
-      - db_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready", "-U", "${DATABASE_USERNAME}", "-d", "${DATABASE_NAME}"]
       interval: 5s
@@ -120,22 +112,15 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
-    ports:
-      - "${PGADMIN_PORT:-5050}:80"
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
     restart: unless-stopped
 
   mailpit:
     image: axllent/mailpit:latest
     container_name: mailpit
     profiles: [ "infra", "prod" ]
-    ports:
-      - "${MAILPIT_SMTP_PORT}:1025"
-      - "${MAILPIT_WEB_PORT}:8025"
     restart: unless-stopped
 
   minio:
@@ -143,22 +128,12 @@ services:
     profiles: ["infra", "prod"]
     env_file: [.env]
     command: server /data --console-address ":9001"
-    ports:
-      - "${MINIO_PORT:-9000}:9000"     # S3 API
-      - "${MINIO_CONSOLE_PORT:-9001}:9001" # MinIO Console
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-    volumes:
-      - minio_data:/data
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
       interval: 5s
       timeout: 3s
       retries: 20
     restart: unless-stopped
-
-volumes:
-  db_data:
-  pgadmin_data:
-  minio_data:
