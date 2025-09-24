@@ -29,7 +29,10 @@
       </div>
       <div class="w-full h-full justify-center">
         <div class="flex justify-center">
-          <Avatar class="rounded-lg w-40 h-40">
+          <Avatar
+            v-if="bookingStore.calendar?.icon?.url"
+            class="rounded-lg w-40 h-40"
+          >
             <AvatarImage
               class="rounded-lg object-cover"
               :src="bookingStore.calendar?.icon?.url || ''"
