@@ -50,6 +50,6 @@ export class OrganizationProfilePicture {
 
   @Expose()
   get url(): string {
-    return `${process.env.API_BASE_URL}/organizations/${this.organization.id}/pfp/${this.id}`;
+    return `${process.env.API_URL}/organizations/${this.organization.id}/pfp/${this.id}`;
   }
 }

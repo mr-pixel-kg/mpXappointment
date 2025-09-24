@@ -55,7 +55,7 @@ export class UserProfilePicture {
 
   @Expose()
   get url(): string {
-    const baseUrl = process.env.API_BASE_URL?.replace(/\/$/, '') || '';
+    const baseUrl = process.env.API_URL?.replace(/\/$/, '') || '';
     return `${baseUrl}/users/${this.userId}/pfp/${this.id}`;
   }
 }
