@@ -245,7 +245,9 @@
   </div>
   <div class="container mx-auto p-6 max-w-2xl text-center">
     <p class="text-muted-foreground">
-      <a href="https://www.mpxappointment.app" class="underline">mpXappointment</a>
+      <a href="https://www.mpxappointment.app" class="underline"
+        >mpXappointment</a
+      >
       was crafted with &hearts; by
       <a href="https://www.mr-pixel.de" class="underline">mr. pixel</a>
       in Bavaria.
