@@ -66,7 +66,7 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    image: mpxappointment-api:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
     environment:
       <<: *env
@@ -79,7 +79,7 @@ services:
     build:
       context: ./web
       dockerfile: Dockerfile
-    image: mpxappointment-web:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL:-/api}
