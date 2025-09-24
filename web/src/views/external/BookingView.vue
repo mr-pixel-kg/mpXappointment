@@ -243,6 +243,18 @@
       </DialogContent>
     </Dialog>
   </div>
+  <div class="container mx-auto p-6 max-w-2xl text-center">
+    <p class="text-muted-foreground">
+      <a href="https://www.mpxappointment.app" class="underline">mpXappointment</a>
+      was crafted with &hearts; by
+      <a href="https://www.mr-pixel.de" class="underline">mr. pixel</a>
+      in Bavaria.
+    </p>
+    <p class="mt-2 space-x-4">
+      <a href="https://mr-pixel.de/impressum/">Impressum</a>
+      <a href="https://mr-pixel.de/datenschutz/">Datenschutz</a>
+    </p>
+  </div>
 </template>
 
 <script setup lang="ts">
