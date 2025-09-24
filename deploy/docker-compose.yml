@@ -1,136 +1,65 @@
-name: mpxappointment
+x-env: &env
+  # Port configuration
+  API_PORT: 80
+
+  # Core API configuration
+  API_BASE_URL: ${API_BASE_URL}
+  API_WEB_URL: ${API_WEB_URL}
+  API_NODE_ENV: ${API_NODE_ENV:-production}
+  API_JWT_SECRET: ${API_JWT_SECRET}
+  API_JWT_EXPIRES_IN: ${API_JWT_EXPIRES_IN:-2d}
+  API_DATABASE_LOGGING: ${API_DATABASE_LOGGING:-false}
+  API_DATABASE_SYNC: ${API_DATABASE_SYNC:-false}
+  API_FILE_STORAGE_TYPE: ${API_FILE_STORAGE_TYPE:-minio}
+
+  # Sentry monitoring
+  API_SENTRY_DSN: ${API_SENTRY_DSN}
+  API_SENTRY_ENVIRONMENT: ${API_SENTRY_ENVIRONMENT:-production}
+  API_SENTRY_TRACES_SAMPLE_RATE: ${API_SENTRY_TRACES_SAMPLE_RATE:-1.0}
+  API_SENTRY_PROFILES_SAMPLE_RATE: ${API_SENTRY_PROFILES_SAMPLE_RATE:-1.0}
+
+  # Mail configuration
+  API_MAIL_PROVIDER: ${API_MAIL_PROVIDER:-mailgun}
+  API_MAIL_FROM_NAME: ${API_MAIL_FROM_NAME:-mpXappointment}
+  API_MAIL_FROM_ADDRESS: ${API_MAIL_FROM_ADDRESS:-info@mr-pixel.de}
+  API_MAIL_REPLY_TO: ${API_MAIL_REPLY_TO:-no-reply@system.mpxappointment.app}
+  API_MAIL_TEMPLATE_DIR: ${API_MAIL_TEMPLATE_DIR:-src/mail/templates}
+  API_MAIL_TEMPLATE_CACHING: ${API_MAIL_TEMPLATE_CACHING:-false}
+
+  # Mailgun settings
+  API_MAILGUN_API_KEY: ${API_MAILGUN_API_KEY}
+  API_MAILGUN_DOMAIN: ${API_MAILGUN_DOMAIN}
+  API_MAILGUN_HOST: ${API_MAILGUN_HOST}
+
+  # Database configuration
+  DATABASE_HOST: ${DATABASE_HOST}
+  DATABASE_PORT: ${DATABASE_PORT:-5432}
+  DATABASE_USERNAME: ${DATABASE_USERNAME}
+  DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+  DATABASE_NAME: ${DATABASE_NAME}
+
+  LOCAL_PATH: ${LOCAL_PATH}
+
+  # MinIO configuration
+  MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+  MINIO_PORT: ${MINIO_PORT:-9000}
+  MINIO_ROOT_USERNAME: ${MINIO_ROOT_USERNAME}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+  MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
+  MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
 
 services:
-  postgres-staging:
-    image: postgres:17-alpine
-    profiles: ["staging"]
-    environment:
-      POSTGRES_USER: staging
-      POSTGRES_PASSWORD: staging123
-      POSTGRES_DB: mpxappointment_staging
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U staging -d mpxappointment_staging"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    restart: unless-stopped
-
-  minio-staging:
-    image: minio/minio:latest
-    profiles: ["staging"]
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin123
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    restart: unless-stopped
-
   api:
-    build:
-      context: ../api
-      dockerfile: Dockerfile
-    image: mpxappointment-api:latest
-    profiles: ["staging", "prod"]
-    env_file: [.env]
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     environment:
-      # Database configuration (staging uses internal postgres, prod uses external)
-      DATABASE_HOST: ${DATABASE_HOST:-postgres-staging}
-      DATABASE_PORT: ${DATABASE_PORT:-5432}
-      DATABASE_USERNAME: ${DATABASE_USERNAME:-staging}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-staging123}
-      DATABASE_NAME: ${DATABASE_NAME:-mpxappointment_staging}
+      <<: *env
+    deploy:
+      replicas: 1
 
-      # MinIO configuration (staging uses internal minio, prod uses external)
-      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio-staging}
-      MINIO_PORT: ${MINIO_PORT:-9000}
-      MINIO_ROOT_USERNAME: ${MINIO_ROOT_USERNAME:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
-      MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
-      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
-
-      # API configuration
-      API_PORT: ${API_PORT:-3000}
-      API_BASE_URL: ${API_BASE_URL}
-      API_WEB_URL: ${API_WEB_URL}
-      API_NODE_ENV: ${API_NODE_ENV:-production}
-      API_JWT_SECRET: ${API_JWT_SECRET}
-      API_JWT_EXPIRES_IN: ${API_JWT_EXPIRES_IN:-2d}
-      API_DATABASE_LOGGING: ${API_DATABASE_LOGGING:-false}
-      API_DATABASE_SYNC: ${API_DATABASE_SYNC:-false}
-      API_FILE_STORAGE_TYPE: ${API_FILE_STORAGE_TYPE:-minio}
-
-      # Sentry monitoring
-      API_SENTRY_DSN: ${API_SENTRY_DSN}
-      API_SENTRY_ENVIRONMENT: ${API_SENTRY_ENVIRONMENT:-development}
-      API_SENTRY_TRACES_SAMPLE_RATE: ${API_SENTRY_TRACES_SAMPLE_RATE:-1.0}
-      API_SENTRY_PROFILES_SAMPLE_RATE: ${API_SENTRY_PROFILES_SAMPLE_RATE:-1.0}
-
-      # Mail configuration
-      API_MAIL_PROVIDER: ${API_MAIL_PROVIDER:-smtp}
-
-      # Mailgun settings
-      API_MAILGUN_API_KEY: ${API_MAILGUN_API_KEY}
-      API_MAILGUN_DOMAIN: ${API_MAILGUN_DOMAIN}
-      API_MAILGUN_HOST: ${API_MAILGUN_HOST}
-
-      # SMTP settings
-      # API_SMTP_HOST: ${API_SMTP_HOST}
-      # API_SMTP_PORT: ${API_SMTP_PORT}
-      # API_SMTP_SECURE: ${API_SMTP_SECURE:-false}
-      # API_SMTP_USER: ${API_SMTP_USER}
-      # API_SMTP_TLS_REJECT_UNAUTHORIZED: ${API_SMTP_TLS_REJECT_UNAUTHORIZED:-true}
-
-      # Common mail settings
-      API_MAIL_FROM_NAME: ${API_MAIL_FROM_NAME:-mpXappointment}
-      API_MAIL_FROM_ADDRESS: ${API_MAIL_FROM_ADDRESS}
-      API_MAIL_REPLY_TO: ${API_MAIL_REPLY_TO}
-      API_MAIL_TEMPLATE_DIR: ${API_MAIL_TEMPLATE_DIR:-src/mail/templates}
-      API_MAIL_TEMPLATE_CACHING: ${API_MAIL_TEMPLATE_CACHING:-false}
-
-      # Local storage configuration
-      LOCAL_PATH: ${LOCAL_PATH:-uploads}
-      LOCAL_CREATE_IF_NOT_EXISTS: ${LOCAL_CREATE_IF_NOT_EXISTS:-true}
-
-    ports:
-      - "${API_PORT:-3000}:3000"
-    depends_on:
-      postgres-staging:
-        condition: service_healthy
-        required: false
-      minio-staging:
-        condition: service_healthy
-        required: false
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-    restart: unless-stopped
-
-  # Web Frontend
   web:
-    build:
-      context: ../web
-      dockerfile: Dockerfile
-      args:
-        MPXAPPOINTMENT_API_URL: ${WEB_API_URL:-http://api:3000}
-    image: mpxappointment-web:latest
-    profiles: ["staging", "prod"]
-    env_file: [.env]
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     environment:
-      MPXAPPOINTMENT_API_URL: ${WEB_API_URL:-http://api:3000}
+      MPXAPPOINTMENT_API_URL: ${WEB_API_URL}
       WEB_BASE_URL: ${WEB_BASE_URL}
-    ports:
-      - "${WEB_PORT:-8080}:80"
-    depends_on:
-      - api
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-    restart: unless-stopped
+    deploy:
+      replicas: 1
