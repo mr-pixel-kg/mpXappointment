@@ -3,7 +3,7 @@ import Joi from 'joi';
 const baseConfigSchema = Joi.object({
   // App Configuration
   API_PORT: Joi.number().required(),
-  API_BASE_URL: Joi.string().default('http://localhost'),
+  API_URL: Joi.string().default('http://localhost'),
 
   // JWT Configuration
   API_JWT_SECRET: Joi.string().required(),
