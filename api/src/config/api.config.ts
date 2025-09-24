@@ -6,7 +6,7 @@ export default registerAs('api', () => {
   return {
     port: configService.get<string>('API_PORT'),
     env: configService.get<string>('API_NODE_ENV'),
-    base_url: configService.get<string>('API_BASE_URL'),
-    web_url: configService.get<string>('API_WEB_URL'),
+    base_url: configService.get<string>('API_URL'),
+    web_url: configService.get<string>('WEB_URL'),
   };
 });
