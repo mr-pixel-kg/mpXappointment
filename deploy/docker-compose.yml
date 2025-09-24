@@ -4,8 +4,8 @@ x-env: &env
   WEB_PORT: ${WEB_PORT:-8080}
 
   # Core API configuration
-  API_BASE_URL: ${API_URL:-localhost:3000}
-  API_WEB_URL: ${WEB_URL:-localhost:8080}
+  API_URL: ${API_URL:-localhost:3000}
+  WEB_URL: ${WEB_URL:-localhost:8080}
 
   API_NODE_ENV: ${API_NODE_ENV:-production}
   API_JWT_SECRET: ${API_JWT_SECRET:-testsecret}
@@ -28,6 +28,14 @@ x-env: &env
   API_MAIL_TEMPLATE_DIR: ${API_MAIL_TEMPLATE_DIR:-src/mail/templates}
   API_MAIL_TEMPLATE_CACHING: ${API_MAIL_TEMPLATE_CACHING:-false}
 
+  # Smtp settings
+  API_SMTP_HOST: ${API_SMTP_HOST:-mailpit}
+  API_SMTP_PORT: ${API_SMTP_PORT:-1025}
+  API_SMTP_SECURE: ${API_SMTP_SECURE:-false}
+  API_SMTP_USER: ${API_SMTP_USER:-mailpituser}
+  API_SMTP_PASS: ${API_SMTP_PASS:-mailpitpass}
+  API_SMTP_TLS_REJECT_UNAUTHORIZED: ${API_SMTP_TLS_REJECT_UNAUTHORIZED:-false}
+
   # Mailgun settings
   API_MAILGUN_API_KEY: ${API_MAILGUN_API_KEY}
   API_MAILGUN_DOMAIN: ${API_MAILGUN_DOMAIN}
@@ -41,6 +49,7 @@ x-env: &env
   DATABASE_NAME: ${DATABASE_NAME:-mpxappointment}
 
   LOCAL_PATH: ${LOCAL_PATH:-}
+  LOCAL_CREATE_IF_NOT_EXISTS: ${LOCAL_CREATE_IF_NOT_EXISTS:-true}
 
   # MinIO configuration
   MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio}
