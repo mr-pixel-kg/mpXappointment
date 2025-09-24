@@ -50,14 +50,14 @@ x-env: &env
 
 services:
   api:
-    image: mpxappointment-api:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     environment:
       <<: *env
     deploy:
       replicas: 1
 
   web:
-    image: mpxappointment-web:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     environment:
       MPXAPPOINTMENT_API_URL: ${WEB_API_URL}
       WEB_BASE_URL: ${WEB_BASE_URL}
