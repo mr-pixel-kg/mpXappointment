@@ -1,4 +1,4 @@
-x-api-env: &api-env
+x-env: &env
   # Port configuration
   API_PORT: 80
 
@@ -14,7 +14,7 @@ x-api-env: &api-env
 
   # Sentry monitoring
   API_SENTRY_DSN: ${API_SENTRY_DSN}
-  API_SENTRY_ENVIRONMENT: ${API_SENTRY_ENVIRONMENT:-development}
+  API_SENTRY_ENVIRONMENT: ${API_SENTRY_ENVIRONMENT:-production}
   API_SENTRY_TRACES_SAMPLE_RATE: ${API_SENTRY_TRACES_SAMPLE_RATE:-1.0}
   API_SENTRY_PROFILES_SAMPLE_RATE: ${API_SENTRY_PROFILES_SAMPLE_RATE:-1.0}
 
@@ -31,61 +31,43 @@ x-api-env: &api-env
   API_MAILGUN_DOMAIN: ${API_MAILGUN_DOMAIN}
   API_MAILGUN_HOST: ${API_MAILGUN_HOST}
 
-x-database-env: &database-env
-  DATABASE_HOST: ${DATABASE_HOST:-postgres}
+  # Database configuration
+  DATABASE_HOST: ${DATABASE_HOST}
   DATABASE_PORT: ${DATABASE_PORT:-5432}
-  DATABASE_USERNAME: ${DATABASE_USERNAME:-staging}
-  DATABASE_PASSWORD: ${DATABASE_PASSWORD:-staging123}
-  DATABASE_NAME: ${DATABASE_NAME:-mpxappointment_staging}
+  DATABASE_USERNAME: ${DATABASE_USERNAME}
+  DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+  DATABASE_NAME: ${DATABASE_NAME}
 
-x-minio-env: &minio-env
-  MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio}
+  # MinIO configuration
+  MINIO_ENDPOINT: ${MINIO_ENDPOINT}
   MINIO_PORT: ${MINIO_PORT:-9000}
-  MINIO_ROOT_USERNAME: ${MINIO_ROOT_USERNAME:-minioadmin}
-  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+  MINIO_ROOT_USERNAME: ${MINIO_ROOT_USERNAME}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
   MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
   MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
 
-
 services:
   api:
-    build:
-      context: ../api
-      dockerfile: Dockerfile
     image: mpxappointment-api:latest
     environment:
-      <<: *api-env
-      <<: *database-env
-      <<: *minio-env
-    depends_on:
-      postgresstaging:
-        condition: service_healthy
-        required: false
-      miniostaging:
-        condition: service_healthy
-        required: false
+      <<: *env
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:80/metrics/health"]
       interval: 30s
       timeout: 5s
       retries: 3
-    restart: unless-stopped
+    deploy:
+      replicas: 1
 
   web:
-    build:
-      context: ../web
-      dockerfile: Dockerfile
-      args:
-        MPXAPPOINTMENT_API_URL: ${WEB_API_URL}
     image: mpxappointment-web:latest
     environment:
       MPXAPPOINTMENT_API_URL: ${WEB_API_URL}
       WEB_BASE_URL: ${WEB_BASE_URL}
-    depends_on:
-      - api
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/"]
       interval: 30s
       timeout: 5s
       retries: 3
-    restart: unless-stopped
+    deploy:
+      replicas: 1
