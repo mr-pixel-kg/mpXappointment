@@ -114,6 +114,7 @@ services:
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
     depends_on:
       postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   mailpit:
