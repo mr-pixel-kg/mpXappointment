@@ -9,6 +9,7 @@ import ResetPasswordView from "@/views/auth/ResetPasswordView.vue";
 import AppointmentConfirmationView from "@/views/external/AppointmentConfirmationView.vue";
 
 const publicRoutes: RouteRecordRaw[] = [
+  { path: "/", redirect: "/dashboard" },
   { path: "/login", name: "Login", component: LoginView },
   { path: "/register", name: "Register", component: RegisterView },
   { path: "/logout", name: "Logout", component: LogoutView },
