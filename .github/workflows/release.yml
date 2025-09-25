@@ -46,4 +46,6 @@ jobs:
           curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.redeploy" \
             -H "x-api-key: ${{ secrets.DOKPLOY_AUTH_TOKEN }}" \
             -H "Content-Type: application/json" \
-            -d '{"composeId": "${{ secrets.DOKPLOY_COMPOSE_ID }}"}'
+            -d '{"composeId": "${{ secrets.DOKPLOY_COMPOSE_ID }}"}' \
+            -w "\nHTTP Status Code: %{http_code}\n" \
+            -f
