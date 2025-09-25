@@ -44,6 +44,6 @@ jobs:
       - name: Deploy to Dokploy
         run: |
           curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.redeploy" \
-            -H "Authorization: Bearer ${{ secrets.DOKPLOY_AUTH_TOKEN }}" \
+            -H "x-api-key: ${{ secrets.DOKPLOY_AUTH_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"composeId": "${{ secrets.DOKPLOY_COMPOSE_ID }}"}'
