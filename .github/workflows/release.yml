@@ -41,6 +41,7 @@ jobs:
           docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-web:${{ env.TAG }}
           docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-web:latest
 
+
       - name: Dokploy Deployment
         uses: benbristow/dokploy-deploy-action@0.0.1
         with:
