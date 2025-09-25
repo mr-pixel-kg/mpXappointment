@@ -130,7 +130,6 @@ async function bootstrap() {
     logStartupInfo(configService);
     await logMailpitStatus(configService);
     console.log(chalk.grey('🚀 ') + chalk.green('Server startup successful!'));
-    console.log("test")
   } catch (error) {
     console.error(chalk.red('❌ Server startup failed:'), error);
     process.exit(1);
