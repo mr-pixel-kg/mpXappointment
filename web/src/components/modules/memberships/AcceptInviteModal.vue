@@ -34,7 +34,7 @@
         </p>
       </div>
 
-      <DialogFooter class="flex gap-2 sm:gap-0">
+      <DialogFooter class="flex gap-2">
         <Button variant="outline" :disabled="processing" @click="handleReject">
           Decline
         </Button>
