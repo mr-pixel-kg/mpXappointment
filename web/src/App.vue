@@ -1,4 +1,5 @@
 <template>
+  <div>tets</div>
   <Toaster rich-colors />
   <router-view />
 </template>
