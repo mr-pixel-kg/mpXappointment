@@ -10,14 +10,17 @@ import { APP_GUARD } from '@nestjs/core';
 import { MembershipGuard } from '@/modules/memberships/guards/membership.guard';
 import { CalendarsModule } from '@/modules/calendars/calendars.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
+import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
+import {MailModule} from "@/mail/mail.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Membership, Organization]),
+    TypeOrmModule.forFeature([Membership, Organization, InviteToken]),
     UsersModule,
     OrganizationsModule,
     CalendarsModule,
     NotificationsModule,
+    MailModule,
   ],
   providers: [
     MembershipsService,
