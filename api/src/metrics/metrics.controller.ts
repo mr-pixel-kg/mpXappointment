@@ -8,7 +8,7 @@ export class MetricsController {
   @Get()
   health(): { status: string } {
     return {
-      status: 'healthy22',
+      status: 'healthy222',
     };
   }
 }
