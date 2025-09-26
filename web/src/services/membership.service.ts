@@ -10,9 +10,10 @@ export enum MembershipRole {
 
 export interface Membership {
   id: string;
-  userId: string;
+  userId?: string;
   organizationId: string;
-  user: User;
+  user: User | null;
+  email?: string;
   role: MembershipRole;
   status: "active" | "pending" | "rejected";
   invitedAt?: string;
@@ -46,6 +47,24 @@ export interface PaginatedMemberships {
 }
 
 const MembershipService = {
+  async validateInviteIdentifier(identifier: string): Promise<{
+    valid: boolean;
+    organizationId?: string;
+    organizationName?: string;
+    membershipId?: string;
+    role?: string;
+    error?: string;
+  }> {
+    try {
+      const response = await apiClient.get(`/invite/details`, {
+        params: { identifier },
+      });
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
   async invite(
     organizationId: string,
     payload: InviteMemberPayload,
@@ -61,10 +80,15 @@ const MembershipService = {
     }
   },
 
-  async accept(organizationId: string): Promise<Membership> {
+  async accept(
+    organizationId: string,
+    identifier: string,
+  ): Promise<Membership> {
     try {
       const response = await apiClient.post<Membership>(
         `/organizations/${organizationId}/memberships/accept`,
+        {},
+        { params: { identifier } },
       );
       return response.data;
     } catch (error: any) {
@@ -72,10 +96,15 @@ const MembershipService = {
     }
   },
 
-  async reject(organizationId: string): Promise<{ message: string }> {
+  async reject(
+    organizationId: string,
+    identifier?: string,
+  ): Promise<{ message: string }> {
     try {
       const response = await apiClient.post<{ message: string }>(
         `/organizations/${organizationId}/memberships/reject`,
+        {},
+        { params: identifier ? { identifier } : {} },
       );
       return response.data;
     } catch (error: any) {

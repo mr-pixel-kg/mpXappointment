@@ -54,7 +54,7 @@ function handleRemove(member: Membership) {
 }
 
 async function confirmRemove() {
-  if (memberToRemove.value) {
+  if (memberToRemove.value && memberToRemove.value.user?.id) {
     await MemberService.remove(
       route.params.orgId as string,
       memberToRemove.value.user.id,
@@ -67,11 +67,12 @@ async function confirmRemove() {
 }
 
 const filteredData = computed(() =>
-  members.value.filter((member: Membership) =>
-    `${member.user.firstName} ${member.user.lastName}`
-      .toLowerCase()
-      .includes(nameFilter.value.toLowerCase()),
-  ),
+  members.value.filter((member: Membership) => {
+    const searchText = member.user
+      ? `${member.user.firstName} ${member.user.lastName}`
+      : member.email || "";
+    return searchText.toLowerCase().includes(nameFilter.value.toLowerCase());
+  }),
 );
 
 const fetchMembers = async () => {
@@ -99,7 +100,23 @@ const columns = [
     header: "Avatar",
     cell: ({ row }: any) => {
       const member = row.original as Membership;
-      const pfpUrl = member.user.profilePicture?.url;
+      const pfpUrl = member.user?.profilePicture?.url;
+
+      if (!member.user) {
+        return h(
+          Avatar,
+          {},
+          {
+            default: () => [
+              h(AvatarImage, {
+                src: "",
+                alt: "pfp",
+              }),
+              h(AvatarFallback, {}, () => "?"),
+            ],
+          },
+        );
+      }
 
       return h(
         Avatar,
@@ -127,12 +144,21 @@ const columns = [
     header: "Name",
     cell: ({ row }: any) => {
       const member = row.original as Membership;
-      const name = `${member.user.firstName} ${member.user.lastName}`;
+      const name = member.user
+        ? `${member.user.firstName} ${member.user.lastName}`
+        : member.email || "Unknown";
 
-      if (member.status !== "active") {
+      if (member.status === "pending") {
         return h("div", { class: "flex items-center gap-2" }, [
           h("span", name),
           h(Badge, { variant: "outline" }, () => "Invited"),
+        ]);
+      }
+
+      if (member.status === "rejected") {
+        return h("div", { class: "flex items-center gap-2" }, [
+          h("span", name),
+          h(Badge, { variant: "destructive" }, () => "Rejected"),
         ]);
       }
 
@@ -142,7 +168,10 @@ const columns = [
   {
     accessorKey: "email",
     header: "Email",
-    cell: ({ row }: any) => row.original.user.email,
+    cell: ({ row }: any) => {
+      const member = row.original as Membership;
+      return member.user?.email || member.email || "N/A";
+    },
   },
   {
     accessorKey: "role",
@@ -252,7 +281,7 @@ function handleMemberUpdated() {
                 "
               >
                 <DropdownMenu
-                  v-if="authStore?.user?.id !== row.original.user.id"
+                  v-if="authStore?.user?.id !== row.original.user?.id"
                 >
                   <DropdownMenuTrigger>
                     <Button variant="ghost" size="icon">

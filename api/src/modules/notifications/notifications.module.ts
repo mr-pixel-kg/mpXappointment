@@ -7,8 +7,8 @@ import { User } from '@/modules/users/entities/user.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { UsersModule } from '@/modules/users/users.module';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
-import {InviteToken} from "@/modules/memberships/entities/invite-token.entity";
-import {MailModule} from "@/mail/mail.module";
+import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
+import { MailModule } from '@/mail/mail.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Notification, User, Membership, InviteToken]),

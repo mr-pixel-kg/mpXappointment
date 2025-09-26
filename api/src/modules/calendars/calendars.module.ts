@@ -13,13 +13,19 @@ import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { CalendarGuard } from '@/modules/calendars/guards/calendar.guard';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { FormsModule } from '@/modules/forms/forms.module';
-import { InviteToken } from "@/modules/memberships/entities/invite-token.entity";
-import { MailModule } from "@/mail/mail.module";
+import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
+import { MailModule } from '@/mail/mail.module';
 import { UsersModule } from '@/modules/users/users.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Calendar, Contributor, Membership, CalendarIcon, InviteToken]),
+    TypeOrmModule.forFeature([
+      Calendar,
+      Contributor,
+      Membership,
+      CalendarIcon,
+      InviteToken,
+    ]),
     TimeSegmentsModule,
     NotificationsModule,
     MailModule,

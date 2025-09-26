@@ -45,12 +45,18 @@ export class MembershipsController {
   ) {}
 
   @Get('/invite/details')
-  @ApiOperation({ summary: 'Validate invite identifier (token or membership id) and get organization info' })
+  @ApiOperation({
+    summary:
+      'Validate invite identifier (token or membership id) and get organization info',
+  })
   async validateInviteIdentifier(
     @ActiveUser() user: User,
     @Query('identifier') identifier: string,
   ) {
-    return this.membershipsService.validateInviteIdentifier(user.id, identifier);
+    return this.membershipsService.validateInviteIdentifier(
+      user.id,
+      identifier,
+    );
   }
 
   @Post('/organizations/:organizationId/memberships/invite')
@@ -112,7 +118,11 @@ export class MembershipsController {
     @CurrentOrganization() organization: Organization,
     @Query('identifier') identifier?: string,
   ) {
-    await this.membershipsService.rejectInvitation(user.id, organization.id, identifier);
+    await this.membershipsService.rejectInvitation(
+      user.id,
+      organization.id,
+      identifier,
+    );
     return { message: 'Invitation rejected successfully' };
   }
 

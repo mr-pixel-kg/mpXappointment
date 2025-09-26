@@ -6,6 +6,7 @@ import * as z from "zod";
 import { toast } from "vue-sonner";
 
 import { useAuthStore } from "@/stores/auth.store";
+import { useInviteStore } from "@/stores/invite.store";
 import { SignInPayload } from "@/services/auth.service.ts";
 import { getDeviceInfo, getBrowserFingerprint } from "@/utils/device-detector";
 import {
@@ -28,6 +29,17 @@ import {
 
 const router = useRouter();
 const authStore = useAuthStore();
+const inviteStore = useInviteStore();
+
+const handleRegisterRedirect = () => {
+  const route = {
+    name: "Register",
+    query: inviteStore.hasPendingInvite
+      ? { invite: inviteStore.pendingInvite?.identifier }
+      : {},
+  };
+  router.push(route);
+};
 
 const formSchema = toTypedSchema(
   z.object({
@@ -59,6 +71,7 @@ const onSubmit = handleSubmit(
 
       await authStore.login(loginPayload);
       toast.success("Successfully signed in!");
+
       await router.push({ name: "Dashboard" });
     } catch (error: any) {
       toast.error(error.message);
@@ -133,12 +146,12 @@ const onSubmit = handleSubmit(
               </div>
               <p class="text-sm text-gray-600">
                 Don't have an account?
-                <router-link
+                <a
                   class="text-primary cursor-pointer hover:underline"
-                  to="/register"
+                  @click="handleRegisterRedirect"
                 >
                   Sign up
-                </router-link>
+                </a>
               </p>
             </div>
           </div>

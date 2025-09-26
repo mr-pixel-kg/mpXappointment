@@ -6,6 +6,7 @@ import * as z from "zod";
 import { toast } from "vue-sonner";
 
 import AuthService from "@/services/auth.service.ts";
+import { useInviteStore } from "@/stores/invite.store";
 import {
   Card,
   CardHeader,
@@ -25,6 +26,17 @@ import {
 } from "@/components/ui/form";
 
 const router = useRouter();
+const inviteStore = useInviteStore();
+
+const handleLoginRedirect = () => {
+  const route = {
+    name: "Login",
+    query: inviteStore.hasPendingInvite
+      ? { invite: inviteStore.pendingInvite?.identifier }
+      : {},
+  };
+  router.push(route);
+};
 
 const formSchema = toTypedSchema(
   z
@@ -56,7 +68,15 @@ const onSubmit = handleSubmit(
       toast.success(
         "Account created successfully! Please check your email to verify your account.",
       );
-      await router.push({ name: "Login" });
+
+      if (inviteStore.hasPendingInvite) {
+        await router.push({
+          name: "Login",
+          query: { invite: inviteStore.pendingInvite?.identifier },
+        });
+      } else {
+        await router.push({ name: "Login" });
+      }
     } catch (error: any) {
       const errorMessage = Array.isArray(error?.response?.data?.message)
         ? error?.response?.data?.message[0]
@@ -164,12 +184,12 @@ const onSubmit = handleSubmit(
             <div class="text-center mt-4">
               <p class="text-sm text-gray-600">
                 Already have an account?
-                <router-link
+                <a
                   class="text-primary cursor-pointer hover:underline"
-                  to="/login"
+                  @click="handleLoginRedirect"
                 >
                   Sign in
-                </router-link>
+                </a>
               </p>
             </div>
           </div>
