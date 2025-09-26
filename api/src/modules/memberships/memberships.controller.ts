@@ -192,7 +192,11 @@ export class MembershipsController {
     @CurrentOrganization() organization: Organization,
     @Param('membershipId', ParseUUIDPipe) membershipId: string,
   ) {
-    await this.membershipsService.removeMember(membershipId, user.id, organization.id);
+    await this.membershipsService.removeMember(
+      membershipId,
+      user.id,
+      organization.id,
+    );
   }
 
   @Post('/organizations/:organizationId/memberships/transfer-ownership')
@@ -238,6 +242,10 @@ export class MembershipsController {
       );
     }
 
-    await this.membershipsService.removeMember(membership.id, user.id, organization.id);
+    await this.membershipsService.removeMember(
+      membership.id,
+      user.id,
+      organization.id,
+    );
   }
 }
