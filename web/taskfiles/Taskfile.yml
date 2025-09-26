@@ -4,6 +4,8 @@ tasks:
   dev:
     desc: Start web development server
     dir: web
+    env:
+      VITE_API_BASE_URL: '{{.API_URL}}'
     cmds:
       - yarn dev
 
