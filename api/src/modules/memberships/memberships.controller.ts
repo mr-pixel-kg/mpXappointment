@@ -169,7 +169,7 @@ export class MembershipsController {
     );
   }
 
-  @Delete('/organizations/:organizationId/memberships/:userId')
+  @Delete('/organizations/:organizationId/memberships/:membershipId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({
     name: 'organizationId',
@@ -178,17 +178,21 @@ export class MembershipsController {
     description: 'Organization UUID',
     required: true,
   })
+  @ApiParam({
+    name: 'membershipId',
+    type: 'string',
+    format: 'uuid',
+    description: 'Membership UUID',
+    required: true,
+  })
   @ApiOperation({ summary: 'Remove member from organization' })
   @RequiredMembershipRole(MembershipRole.ADMIN)
   async remove(
     @ActiveUser() user: User,
     @CurrentOrganization() organization: Organization,
-    @Param('userId', ParseUUIDPipe) targetId: string,
+    @Param('membershipId', ParseUUIDPipe) membershipId: string,
   ) {
-    if (user.id === targetId) {
-      throw new ForbiddenException('You cannot remove yourself');
-    }
-    await this.membershipsService.removeMember(targetId, organization.id);
+    await this.membershipsService.removeMember(membershipId, user.id, organization.id);
   }
 
   @Post('/organizations/:organizationId/memberships/transfer-ownership')
@@ -234,6 +238,6 @@ export class MembershipsController {
       );
     }
 
-    await this.membershipsService.removeMember(user.id, organization.id);
+    await this.membershipsService.removeMember(membership.id, user.id, organization.id);
   }
 }

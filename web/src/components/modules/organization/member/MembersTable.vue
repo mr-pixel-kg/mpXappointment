@@ -54,13 +54,13 @@ function handleRemove(member: Membership) {
 }
 
 async function confirmRemove() {
-  if (memberToRemove.value && memberToRemove.value.user?.id) {
+  if (memberToRemove.value && memberToRemove.value.id) {
     await MemberService.remove(
       route.params.orgId as string,
-      memberToRemove.value.user.id,
+      memberToRemove.value.id,
     );
     await fetchMembers();
-    toast.success("User Successfully removed");
+    toast.success("Member successfully removed");
   }
   confirmDialogOpen.value = false;
   memberToRemove.value = null;

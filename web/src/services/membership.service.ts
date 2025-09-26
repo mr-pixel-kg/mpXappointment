@@ -143,10 +143,10 @@ const MembershipService = {
     }
   },
 
-  async remove(organizationId: string, userId: string): Promise<void> {
+  async remove(organizationId: string, membershipId: string): Promise<void> {
     try {
       await apiClient.delete(
-        `/organizations/${organizationId}/memberships/${userId}`,
+        `/organizations/${organizationId}/memberships/${membershipId}`,
       );
     } catch (error: any) {
       throw formatApiError(error);

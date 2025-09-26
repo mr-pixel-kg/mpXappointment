@@ -349,9 +349,29 @@ export class MembershipsService {
     );
   }
 
-  async removeMember(userId: string, organizationId: string): Promise<void> {
+  async removeMember(
+    membershipId: string,
+    currentUserId: string,
+    organizationId: string,
+  ): Promise<void> {
+    const membership = await this.membershipRepo.findOne({
+      where: {
+        id: membershipId,
+        organization: { id: organizationId },
+      },
+      relations: ['user', 'organization'],
+    });
+
+    if (!membership) {
+      throw new NotFoundException('Membership not found');
+    }
+
+    if (membership.user && membership.user.id === currentUserId) {
+      throw new BadRequestException('You cannot remove yourself');
+    }
+
     const { affected } = await this.membershipRepo.delete({
-      user: { id: userId },
+      id: membershipId,
       organization: { id: organizationId },
     });
 
@@ -359,8 +379,12 @@ export class MembershipsService {
       throw new NotFoundException('Membership not found');
     }
 
+    const memberInfo = membership.user
+      ? `user ${membership.user.id}`
+      : `invited member ${membership.email}`;
+
     this.logger.log(
-      `Removed user ${userId} from organization ${organizationId}`,
+      `Removed ${memberInfo} from organization ${organizationId} (membership ID: ${membershipId})`,
     );
   }
 

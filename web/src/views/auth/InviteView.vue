@@ -29,14 +29,13 @@ onMounted(async () => {
   }
 
   await authStore.hydrate();
+  inviteStore.setInvite(identifier);
 
   if (authStore.isAuthenticated) {
-    inviteStore.setInvite(identifier);
     await router.push({ name: "Dashboard" });
   } else {
     await router.push({
       name: "Login",
-      query: { invite: identifier },
     });
   }
 });
