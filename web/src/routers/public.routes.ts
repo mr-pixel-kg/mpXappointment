@@ -7,6 +7,7 @@ import EmailVerificationView from "@/views/auth/EmailVerificationView.vue";
 import RequestPasswordResetView from "@/views/auth/RequestPasswordResetView.vue";
 import ResetPasswordView from "@/views/auth/ResetPasswordView.vue";
 import AppointmentConfirmationView from "@/views/external/AppointmentConfirmationView.vue";
+import InviteView from "@/views/auth/InviteView.vue";
 
 const publicRoutes: RouteRecordRaw[] = [
   { path: "/", redirect: "/dashboard" },
@@ -32,6 +33,11 @@ const publicRoutes: RouteRecordRaw[] = [
     path: "/appointments/confirm/:token",
     name: "AppointmentConfirmation",
     component: AppointmentConfirmationView,
+  },
+  {
+    path: "/invite/:identifier",
+    name: "Invite",
+    component: InviteView,
   },
 ];
 

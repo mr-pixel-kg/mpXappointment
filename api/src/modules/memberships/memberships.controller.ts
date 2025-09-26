@@ -11,11 +11,11 @@ import {
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 
 import { MembershipsService } from './memberships.service';
-import { UsersService } from '@/modules/users/users.service';
 
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
@@ -33,6 +33,7 @@ import { Organization } from '@/modules/organizations/entities/organization.enti
 import { CurrentMembership } from '@/modules/memberships/decorators/current-membership.decorator';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
+import { UsersService } from '@/modules/users/users.service';
 
 @Controller()
 @Auth(AuthType.Bearer)
@@ -43,8 +44,23 @@ export class MembershipsController {
     private readonly usersService: UsersService,
   ) {}
 
+  @Get('/invite/details')
+  @ApiOperation({
+    summary:
+      'Validate invite identifier (token or membership id) and get organization info',
+  })
+  async validateInviteIdentifier(
+    @ActiveUser() user: User,
+    @Query('identifier') identifier: string,
+  ) {
+    return this.membershipsService.validateInviteIdentifier(
+      user.id,
+      identifier,
+    );
+  }
+
   @Post('/organizations/:organizationId/memberships/invite')
-  @ApiOperation({ summary: 'Invite a user to join a organization' })
+  @ApiOperation({ summary: 'Invite a user to join an organization' })
   @RequiredMembershipRole(MembershipRole.ADMIN)
   @ApiParam({
     name: 'organizationId',
@@ -58,13 +74,11 @@ export class MembershipsController {
     @CurrentOrganization() organization: Organization,
     @Body() dto: InviteMemberDto,
   ) {
-    const invitee = await this.usersService.findByEmail(dto.email);
-    if (!invitee) throw new NotFoundException('User with this email not found');
-    return this.membershipsService.inviteUserToOrganization(
-      invitee,
+    return this.membershipsService.inviteMember(
+      dto.email,
       organization,
       dto.role,
-      user.id,
+      user,
     );
   }
 
@@ -80,8 +94,13 @@ export class MembershipsController {
   async accept(
     @ActiveUser() user: User,
     @CurrentOrganization() organization: Organization,
+    @Query('identifier') identifier: string,
   ) {
-    return this.membershipsService.acceptInvitation(user.id, organization.id);
+    return this.membershipsService.acceptInvitation(
+      user,
+      organization.id,
+      identifier,
+    );
   }
 
   @Post('/organizations/:organizationId/memberships/reject')
@@ -97,13 +116,18 @@ export class MembershipsController {
   async reject(
     @ActiveUser() user: User,
     @CurrentOrganization() organization: Organization,
+    @Query('identifier') identifier?: string,
   ) {
-    await this.membershipsService.rejectInvitation(user.id, organization.id);
+    await this.membershipsService.rejectInvitation(
+      user.id,
+      organization.id,
+      identifier,
+    );
     return { message: 'Invitation rejected successfully' };
   }
 
   @Get('/organizations/:organizationId/memberships')
-  @ApiOperation({ summary: 'Get members of a organization' })
+  @ApiOperation({ summary: 'Get members of an organization' })
   @ApiPaginationQuery()
   @ApiParam({
     name: 'organizationId',
@@ -145,7 +169,7 @@ export class MembershipsController {
     );
   }
 
-  @Delete('/organizations/:organizationId/memberships/:userId')
+  @Delete('/organizations/:organizationId/memberships/:membershipId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({
     name: 'organizationId',
@@ -154,17 +178,25 @@ export class MembershipsController {
     description: 'Organization UUID',
     required: true,
   })
+  @ApiParam({
+    name: 'membershipId',
+    type: 'string',
+    format: 'uuid',
+    description: 'Membership UUID',
+    required: true,
+  })
   @ApiOperation({ summary: 'Remove member from organization' })
   @RequiredMembershipRole(MembershipRole.ADMIN)
   async remove(
     @ActiveUser() user: User,
     @CurrentOrganization() organization: Organization,
-    @Param('userId', ParseUUIDPipe) targetId: string,
+    @Param('membershipId', ParseUUIDPipe) membershipId: string,
   ) {
-    if (user.id === targetId) {
-      throw new NotFoundException('You cant remove yourself');
-    }
-    await this.membershipsService.removeMember(targetId, organization.id);
+    await this.membershipsService.removeMember(
+      membershipId,
+      user.id,
+      organization.id,
+    );
   }
 
   @Post('/organizations/:organizationId/memberships/transfer-ownership')
@@ -183,8 +215,9 @@ export class MembershipsController {
     @Body() body: TransferOwnershipDto,
   ) {
     const newOwner = await this.usersService.findByEmail(body.email);
-    if (!newOwner)
+    if (!newOwner) {
       throw new NotFoundException('User with this email not found');
+    }
 
     await this.membershipsService.transferOwnership(
       user.id,
@@ -196,7 +229,7 @@ export class MembershipsController {
 
   @Post('/organizations/:organizationId/memberships/leave')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Leave a organization' })
+  @ApiOperation({ summary: 'Leave an organization' })
   @RequiredMembershipRole(MembershipRole.MEMBER)
   async leave(
     @ActiveUser() user: User,
@@ -209,6 +242,10 @@ export class MembershipsController {
       );
     }
 
-    await this.membershipsService.removeMember(user.id, organization.id);
+    await this.membershipsService.removeMember(
+      membership.id,
+      user.id,
+      organization.id,
+    );
   }
 }

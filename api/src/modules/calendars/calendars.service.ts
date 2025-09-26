@@ -62,6 +62,11 @@ export class CalendarsService {
     organizationId: string,
     membership: Membership,
   ): Promise<Calendar> {
+    if (!membership.user) {
+      throw new BadRequestException(
+        'Cannot create calendar: membership must have an active user',
+      );
+    }
     const baseSlug =
       createCalendarDto.slug ||
       slugify(createCalendarDto.name, { lower: true, strict: true });
@@ -245,6 +250,11 @@ export class CalendarsService {
     role: ContributorRole = ContributorRole.CONTRIBUTOR,
     invitee: Contributor,
   ): Promise<Contributor> {
+    if (!invitee.membership.user) {
+      throw new BadRequestException(
+        'Cannot add contributor: invitee membership must have an active user',
+      );
+    }
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId },
       relations: ['contributors'],
@@ -273,6 +283,12 @@ export class CalendarsService {
       where: { id: newContributor.id },
       relations: ['calendar', 'membership', 'membership.user'],
     });
+
+    if (!newContributor.membership.user) {
+      throw new BadRequestException(
+        'Cannot create notification: contributor membership must have an active user',
+      );
+    }
 
     const newContributorNotificationDto = new CreateNotificationDto();
     newContributorNotificationDto.type = NotificationType.ORGANIZATION;
@@ -314,6 +330,11 @@ export class CalendarsService {
     requester: Membership,
     newRole: ContributorRole,
   ): Promise<Contributor> {
+    if (!requester.user) {
+      throw new BadRequestException(
+        'Cannot update contributor role: requester membership must have an active user',
+      );
+    }
     const requesterContributor = await this.contributorRepository.findOne({
       where: {
         calendar: { id: calendarId },
@@ -334,6 +355,12 @@ export class CalendarsService {
     });
     if (!targetContributor)
       throw new NotFoundException('Target contributor not found');
+
+    if (!targetContributor.membership.user) {
+      throw new BadRequestException(
+        'Cannot update contributor role: target membership must have an active user',
+      );
+    }
 
     if (requesterContributor.role === ContributorRole.CONTRIBUTOR) {
       throw new ForbiddenException('Contributors cannot update roles');
@@ -383,6 +410,11 @@ export class CalendarsService {
     targetMembershipId: string,
     requester: Membership,
   ): Promise<void> {
+    if (!requester.user) {
+      throw new BadRequestException(
+        'Cannot remove contributor: requester membership must have an active user',
+      );
+    }
     const requesterContributor = await this.contributorRepository.findOne({
       where: {
         calendar: { id: calendarId },
@@ -402,6 +434,12 @@ export class CalendarsService {
 
     if (!targetContributor)
       throw new NotFoundException('Contributor not found');
+
+    if (!targetContributor.membership.user) {
+      throw new BadRequestException(
+        'Cannot remove contributor: target membership must have an active user',
+      );
+    }
 
     if (requesterContributor.role === ContributorRole.CONTRIBUTOR) {
       throw new ForbiddenException(
