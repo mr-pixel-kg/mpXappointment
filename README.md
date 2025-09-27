@@ -1,7 +1,15 @@
 <div align="center">
   <img src="docs/assets/icon.png" alt="mpXappointment logo" width="120" height="120">
 
-<h1 id="user-content-toc">mpXappointment </h1>
+<div id="toc">
+  <ul align="center" style="list-style: none">
+    <summary>
+      <h1>
+        mpXappointment
+      </h1>
+    </summary>
+  </ul>
+</div>
 
 ![web](https://status.mpxappointment.app/api/badge/3/status?label=WEB&style=flat-square) ![api](https://status.mpxappointment.app/api/badge/1/status?label=API&style=flat-square)
 
