@@ -64,6 +64,10 @@ jobs:
           platforms: linux/amd64
           build-args: |
             BUILDKIT_INLINE_CACHE=1
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+            VCS_REF=${{ github.sha }}
+          no-cache-filters: runner
+          pull: true
 
   build-and-push-web:
     needs: [changes]
@@ -104,6 +108,10 @@ jobs:
           platforms: linux/amd64
           build-args: |
             BUILDKIT_INLINE_CACHE=1
+            BUILD_DATE=${{ github.event.head_commit.timestamp }}
+            VCS_REF=${{ github.sha }}
+          no-cache-filters: runner
+          pull: true
 
   deploy:
     needs: [build-and-push-api, build-and-push-web]
@@ -112,7 +120,7 @@ jobs:
     steps:
       - name: Deploy to Dokploy
         run: |
-          curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.deploy" \
+          curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.redeploy" \
             -H "x-api-key: ${{ secrets.DOKPLOY_AUTH_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"composeId": "${{ secrets.DOKPLOY_COMPOSE_ID_DEV }}"}' \
