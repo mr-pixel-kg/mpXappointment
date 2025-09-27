@@ -1,0 +1,74 @@
+name: Build & Push Development Images
+on:
+  push:
+    branches:
+      - development
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'api/**'
+            web:
+              - 'web/**'
+
+  build-and-push-api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build and Push API Docker Image
+        run: |
+          docker build -t ghcr.io/${{ github.repository_owner }}/mpxappointment-api:dev -f api/Dockerfile ./api
+          docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-api:dev
+
+  build-and-push-web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build and Push WEB Docker Image
+        run: |
+          docker build -t ghcr.io/${{ github.repository_owner }}/mpxappointment-web:dev -f web/Dockerfile ./web
+          docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-web:dev
+
+  deploy:
+    needs: [build-and-push-api, build-and-push-web]
+    if: always() && (needs.build-and-push-api.result == 'success' || needs.build-and-push-web.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Dokploy
+        run: |
+          curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.redeploy" \
+            -H "x-api-key: ${{ secrets.DOKPLOY_AUTH_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"composeId": "${{ secrets.DOKPLOY_COMPOSE_ID_DEV }}"}' \
+            -w "\nHTTP Status Code: %{http_code}\n" \
+            -f
