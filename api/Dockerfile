@@ -47,6 +47,8 @@ FROM node:24-alpine AS runner
 ENV NODE_ENV=production
 WORKDIR /usr/src/app
 
+RUN apk add --no-cache tini
+
 COPY --from=prod-deps /usr/src/app/node_modules ./node_modules
 COPY --from=build     /usr/src/app/dist         ./dist
 COPY --from=build     /usr/src/app/src/mail/templates ./src/mail/templates
@@ -55,7 +57,10 @@ COPY package.json ./
 RUN chown -R node:node /usr/src/app
 
 USER node
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:3000/metrics/health || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:${API_PORT}/metrics/health', (res) => process.exit(res.statusCode === 200 ? 0 : 1))"
 
 EXPOSE 3000
-CMD ["node", "dist/main.js"]
+
+ENTRYPOINT ["/sbin/tini", "-g", "--"]
+CMD ["node", "--enable-source-maps", "dist/main.js"]
