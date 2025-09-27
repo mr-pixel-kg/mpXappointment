@@ -6,7 +6,7 @@ on:
 
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     outputs:
       api: ${{ steps.filter.outputs.api }}
       web: ${{ steps.filter.outputs.web }}
@@ -24,7 +24,7 @@ jobs:
   build-and-push-api:
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     permissions:
       contents: read
       packages: write
@@ -43,7 +43,7 @@ jobs:
   build-and-push-web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     permissions:
       contents: read
       packages: write
@@ -62,7 +62,7 @@ jobs:
   deploy:
     needs: [build-and-push-api, build-and-push-web]
     if: always() && (needs.build-and-push-api.result == 'success' || needs.build-and-push-web.result == 'success')
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ubuntu-latest]
     steps:
       - name: Deploy to Dokploy
         run: |
