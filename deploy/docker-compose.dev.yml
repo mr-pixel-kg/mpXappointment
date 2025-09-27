@@ -64,8 +64,6 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
 
   minio:
     image: minio/minio:RELEASE.2025-09-07T16-13-09Z
@@ -79,8 +77,6 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
-    volumes:
-      - minio_data:/data
 
   # --- Application Services ---
   api:
@@ -113,7 +109,3 @@ services:
         order: start-first
         failure_action: rollback
     restart: unless-stopped
-
-volumes:
-  postgres_data:
-  minio_data:
