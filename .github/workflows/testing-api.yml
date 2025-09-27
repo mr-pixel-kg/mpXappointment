@@ -17,25 +17,9 @@ defaults:
     working-directory: api
 
 jobs:
-  determine-runner:
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-    outputs:
-      runner: ${{ steps.set-runner.outputs.use-runner }}
-    steps:
-      - name: Determine which runner to use
-        id: set-runner
-        uses: jimmygchen/runner-fallback-action@v1
-        with:
-          primary-runner: "self-hosted"
-          fallback-runner: "ubuntu-latest"
-          github-token: ${{ secrets.GH_TOKEN }}
-
   lint:
     name: Lint
-    needs: determine-runner
-    runs-on: ${{ fromJson(needs.determine-runner.outputs.runner) }}
+    runs-on: [ubuntu-latest]
     permissions:
       contents: read
       pull-requests: write
