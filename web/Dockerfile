@@ -1,7 +1,7 @@
 ############################
 # 1) Dependencies (cached)
 ############################
-FROM node:24-alpine3.20 AS deps
+FROM node:24-alpine AS deps
 WORKDIR /app
 
 # Enable yarn
@@ -9,68 +9,64 @@ RUN corepack enable
 
 COPY package.json yarn.lock ./
 
-# Use BuildKit cache mounts for maximum caching efficiency
+# Use BuildKit-Cache for fast rebuilds
 RUN --mount=type=cache,target=/root/.yarn \
     --mount=type=cache,target=/usr/local/share/.cache/yarn \
-    yarn install --immutable --network-timeout 100000
+    yarn install --immutable
 
 ############################
 # 2) Build
 ############################
-FROM node:24-alpine3.20 AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
-# Build-time environment variables
+# Build-time Env (Vite reads import.meta.env.* at build time)
+# If not provided, it can be set dynamically when staring container with ENV variable
 ARG MPXAPPOINTMENT_API_URL="MPXAPPOINTMENT_API_URL"
 ENV VITE_API_BASE_URL=$MPXAPPOINTMENT_API_URL
 
-# Copy dependencies and source code
-COPY --from=deps /app/node_modules ./node_modules
-COPY package.json ./
+COPY --from=deps /app/ ./
 COPY . .
 
-# Build the application with optimizations
-RUN yarn build && \
-    # Remove source maps and unnecessary files from dist
-    find dist -name "*.map" -type f -delete && \
-    # Remove test files if any
-    find dist -name "*.test.*" -type f -delete && \
-    find dist -name "*.spec.*" -type f -delete
+RUN yarn build
 
 ############################
-# 3) Runtime (optimized nginx)
+# 3) Runtime (only static files)
 ############################
-FROM nginx:1.27-alpine-slim AS runner
+FROM nginx:alpine AS runner
 
-# Install necessary tools and clean up in one layer
-RUN apk add --no-cache dos2unix && \
-    rm -rf /var/cache/apk/*
+# Add curl for healthcheck
+RUN apk add --no-cache curl
 
-# Copy built application
+# Copy app
 RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration
+# Copy Nginx-Config
 COPY ./docker/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Copy and prepare environment script
-COPY ./docker/env.sh /docker-entrypoint.d/40-env.sh
-RUN dos2unix /docker-entrypoint.d/40-env.sh && \
-    chmod +x /docker-entrypoint.d/40-env.sh
+# Add script to set environment variables like VITE_API_BASE_URL dynamically at runtime
+COPY ./docker/env.sh /docker-entrypoint.d/env.sh
+RUN dos2unix /docker-entrypoint.d/env.sh
+RUN chmod +x /docker-entrypoint.d/env.sh
 
-# Environment variables
+# Where your built files live in the container
 ENV ASSET_DIR=/usr/share/nginx/html
+# Prefix used for placeholder detection
 ENV APP_PREFIX=MPXAPPOINTMENT_
+
+# API_BASE_URL build argument (default: <localhost>/api)
 ENV API_BASE_URL=/api
+
+# Real values for your frontend to consume
 ENV MPXAPPOINTMENT_API_URL=$API_BASE_URL
+#Replacing MPXAPPOINTMENT_API_URL --> /api (default) or ENV MPXAPPOINTMENT_API_URL when set
 
 EXPOSE 80
 
-# Optimized health check using nginx status endpoint
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost/ || exit 1
+HEALTHCHECK --interval=5s --timeout=2s --start-period=3s --retries=2 \
+    CMD curl -f --max-time 1 --connect-timeout 1 http://localhost/ || exit 1
 
-# Verify nginx configuration
 RUN nginx -t
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
