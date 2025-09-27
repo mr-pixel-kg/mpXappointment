@@ -85,24 +85,17 @@ services:
   # --- Application Services ---
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     environment:
       <<: *env
-    deploy:
-      replicas: 1
-      update_config:
-        parallelism: 1
-        order: start-first
-        failure_action: rollback
     restart: unless-stopped
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:dev
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL:-localhost:3000}
-    deploy:
-      replicas: 1
-      update_config:
-        parallelism: 1
-        order: start-first
-        failure_action: rollback
     restart: unless-stopped
