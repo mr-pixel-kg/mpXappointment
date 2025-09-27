@@ -50,7 +50,6 @@ jobs:
           cache: ${{ runner.environment == 'self-hosted' && '' || 'yarn' }}
           cache-dependency-path: ${{ runner.environment == 'self-hosted' && '' || 'web/yarn.lock' }}
 
-
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
