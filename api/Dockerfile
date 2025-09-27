@@ -10,7 +10,7 @@ WORKDIR /usr/src/app
 ############################
 # Stage: Build dependencies
 ############################
-FROM base AS deps
+FROM node:24-alpine3.20 AS deps
 WORKDIR /usr/src/app
 
 # Install build dependencies if native modules need compilation
