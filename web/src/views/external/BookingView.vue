@@ -29,7 +29,10 @@
       </div>
       <div class="w-full h-full justify-center">
         <div class="flex justify-center">
-          <Avatar class="rounded-lg w-40 h-40">
+          <Avatar
+            v-if="bookingStore.calendar?.icon?.url"
+            class="rounded-lg w-40 h-40"
+          >
             <AvatarImage
               class="rounded-lg object-cover"
               :src="bookingStore.calendar?.icon?.url || ''"
@@ -239,6 +242,20 @@
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  </div>
+  <div class="container mx-auto p-6 max-w-2xl text-center">
+    <p class="text-muted-foreground">
+      <a href="https://www.mpxappointment.app" class="underline"
+        >mpXappointment</a
+      >
+      was crafted with &hearts; by
+      <a href="https://www.mr-pixel.de" class="underline">mr. pixel</a>
+      in Bavaria.
+    </p>
+    <p class="mt-2 space-x-4">
+      <a href="https://mr-pixel.de/impressum/">Impressum</a>
+      <a href="https://mr-pixel.de/datenschutz/">Datenschutz</a>
+    </p>
   </div>
 </template>
 
