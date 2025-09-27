@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class Init1758553367037 implements MigrationInterface {
-  name = 'Init1758553367037';
+export class Init1758932987478 implements MigrationInterface {
+  name = 'Init1758932987478';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
@@ -14,13 +14,16 @@ export class Init1758553367037 implements MigrationInterface {
       `CREATE TABLE "users" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "first_name" character varying NOT NULL, "last_name" character varying NOT NULL, "email" character varying NOT NULL, "password" character varying NOT NULL, "role" "public"."users_role_enum" NOT NULL DEFAULT 'user', "email_verified" boolean NOT NULL DEFAULT false, "email_verification_token" character varying, "email_verification_token_expires" TIMESTAMP, "password_reset_token" character varying, "password_reset_token_expires" TIMESTAMP, "last_login_at" TIMESTAMP, "last_login_ip" character varying, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "profile_picture_id" uuid, CONSTRAINT "UQ_97672ac88f789774dd47f7c8be3" UNIQUE ("email"), CONSTRAINT "REL_02ec15de199e79a0c46869895f" UNIQUE ("profile_picture_id"), CONSTRAINT "PK_a3ffb1c0c8416b9fc6f907b7433" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
+      `CREATE TABLE "invite_tokens" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "email" character varying NOT NULL, "token" character varying NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "membership_id" uuid, CONSTRAINT "UQ_1b428e1defa2fd21e8f770e93f5" UNIQUE ("token"), CONSTRAINT "REL_6a14a1b52c68e6cc2b7297a8ac" UNIQUE ("membership_id"), CONSTRAINT "PK_5a05a43816424a1abac69e1f8a5" PRIMARY KEY ("id"))`,
+    );
+    await queryRunner.query(
       `CREATE TYPE "public"."memberships_role_enum" AS ENUM('owner', 'admin', 'member')`,
     );
     await queryRunner.query(
       `CREATE TYPE "public"."memberships_status_enum" AS ENUM('pending', 'active', 'rejected', 'expired')`,
     );
     await queryRunner.query(
-      `CREATE TABLE "memberships" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "role" "public"."memberships_role_enum" NOT NULL DEFAULT 'member', "status" "public"."memberships_status_enum" NOT NULL DEFAULT 'pending', "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "accepted_at" TIMESTAMP, "user_id" uuid, "organization_id" uuid, "invited_by" uuid, CONSTRAINT "UQ_d43d9c8d18fcd49de0fa44bbd79" UNIQUE ("organization_id", "user_id"), CONSTRAINT "PK_25d28bd932097a9e90495ede7b4" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "memberships" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "email" character varying, "role" "public"."memberships_role_enum" NOT NULL DEFAULT 'member', "status" "public"."memberships_status_enum" NOT NULL DEFAULT 'pending', "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "accepted_at" TIMESTAMP, "user_id" uuid, "organization_id" uuid, "invited_by" uuid, CONSTRAINT "UQ_9813b0b021da720330ad22bb372" UNIQUE ("organization_id", "email"), CONSTRAINT "UQ_d43d9c8d18fcd49de0fa44bbd79" UNIQUE ("organization_id", "user_id"), CONSTRAINT "PK_25d28bd932097a9e90495ede7b4" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
       `CREATE INDEX "IDX_e5380c394ec7912046d07b5429" ON "memberships" ("organization_id") `,
@@ -180,6 +183,9 @@ export class Init1758553367037 implements MigrationInterface {
     );
     await queryRunner.query(
       `ALTER TABLE "users" ADD CONSTRAINT "FK_02ec15de199e79a0c46869895f4" FOREIGN KEY ("profile_picture_id") REFERENCES "user_profile_pictures"("id") ON DELETE SET NULL ON UPDATE NO ACTION`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "invite_tokens" ADD CONSTRAINT "FK_6a14a1b52c68e6cc2b7297a8ac1" FOREIGN KEY ("membership_id") REFERENCES "memberships"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
       `ALTER TABLE "memberships" ADD CONSTRAINT "FK_7c1e2fdfed4f6838e0c05ae5051" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
@@ -371,6 +377,9 @@ export class Init1758553367037 implements MigrationInterface {
       `ALTER TABLE "memberships" DROP CONSTRAINT "FK_7c1e2fdfed4f6838e0c05ae5051"`,
     );
     await queryRunner.query(
+      `ALTER TABLE "invite_tokens" DROP CONSTRAINT "FK_6a14a1b52c68e6cc2b7297a8ac1"`,
+    );
+    await queryRunner.query(
       `ALTER TABLE "users" DROP CONSTRAINT "FK_02ec15de199e79a0c46869895f4"`,
     );
     await queryRunner.query(
@@ -486,6 +495,7 @@ export class Init1758553367037 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE "memberships"`);
     await queryRunner.query(`DROP TYPE "public"."memberships_status_enum"`);
     await queryRunner.query(`DROP TYPE "public"."memberships_role_enum"`);
+    await queryRunner.query(`DROP TABLE "invite_tokens"`);
     await queryRunner.query(`DROP TABLE "users"`);
     await queryRunner.query(`DROP TYPE "public"."users_role_enum"`);
     await queryRunner.query(`DROP TABLE "user_profile_pictures"`);

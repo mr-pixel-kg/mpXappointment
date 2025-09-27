@@ -55,10 +55,20 @@ x-env: &env
   # MinIO configuration
   MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio}
   MINIO_PORT: ${MINIO_PORT:-9000}
+  MINIO_CONSOLE_PORT: ${MINIO_CONSOLE_PORT:-9001}
   MINIO_ROOT_USERNAME: ${MINIO_ROOT_USERNAME:-mpxappointment}
   MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mpxappointment}
   MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
   MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
+
+  # PgAdmin configuration
+  PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-serviceadmin@mr-pixel.de}
+  PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-root}
+  PGADMIN_PORT: ${PGADMIN_PORT:-5050}
+
+  # Mailpit configuration
+  MAILPIT_SMTP_PORT: ${MAILPIT_SMTP_PORT:-1025}
+  MAILPIT_WEB_PORT: ${MAILPIT_WEB_PORT:-8025}
 
 services:
   # --- mpXappointment ---
@@ -68,6 +78,8 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
+    ports:
+      - "${API_PORT:-3000}:${API_PORT:-3000}"
     environment:
       <<: *env
     depends_on:
@@ -81,6 +93,8 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     profiles: ["prod", "app"]                  # nur in Produktion starten
+    ports:
+      - "${WEB_PORT:-8080}:80"
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL:-/api}
     depends_on:
@@ -93,6 +107,8 @@ services:
   postgres:
     image: postgres:17-alpine
     profiles: ["infra", "prod", "app"]          # läuft in beiden Profilen
+    ports:
+      - "${DATABASE_PORT:-5432}:5432"
     env_file: [.env]
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME}
@@ -108,6 +124,8 @@ services:
   pgadmin:
     image: dpage/pgadmin4:9.8
     profiles: ["infra", "prod"]
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
     env_file: [.env]
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
@@ -121,11 +139,17 @@ services:
     image: axllent/mailpit:latest
     container_name: mailpit
     profiles: [ "infra", "prod" ]
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_WEB_PORT:-8025}:8025"
     restart: unless-stopped
 
   minio:
     image: minio/minio:RELEASE.2025-09-07T16-13-09Z
     profiles: ["infra", "prod"]
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
     env_file: [.env]
     command: server /data --console-address ":9001"
     environment:
