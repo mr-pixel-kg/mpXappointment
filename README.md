@@ -4,9 +4,9 @@
 <div id="toc">
   <ul align="center" style="list-style: none">
     <summary>
-      <h1>
+      <p style="font-size: xx-large; font-weight: bold">
         mpXappointment
-      </h1>
+      </p>
     </summary>
   </ul>
 </div>
