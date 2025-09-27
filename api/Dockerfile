@@ -57,7 +57,7 @@ COPY package.json ./
 RUN chown -R node:node /usr/src/app
 
 USER node
-HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+HEALTHCHECK --interval=5s --timeout=2s --start-period=1s --retries=2 \
     CMD node -e "require('http').get('http://localhost:${API_PORT}/metrics/health', (res) => process.exit(res.statusCode === 200 ? 0 : 1))"
 
 EXPOSE 3000
