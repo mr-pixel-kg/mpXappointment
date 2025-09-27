@@ -5,12 +5,16 @@ on:
     branches: [ "main", "development" ]
     paths:
       - 'web/**'
-      - '.github/workflows/**'
+      - '.github/workflows/testing-web.yml'
   pull_request:
     branches: [ "main", "development" ]
     paths:
       - 'web/**'
-      - '.github/workflows/**'
+      - '.github/workflows/testing-web.yml'
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -25,15 +29,17 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install NodeJs
         uses: actions/setup-node@v5
         with:
           node-version: '24'
+          cache: 'yarn'
+          cache-dependency-path: 'web/yarn.lock'
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --frozen-lockfile --prefer-offline
 
       - name: Run ESLint
         run: yarn run lint:ci
