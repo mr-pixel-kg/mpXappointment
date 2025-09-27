@@ -59,10 +59,8 @@ jobs:
           tags: ghcr.io/${{ github.repository_owner }}/mpxappointment-api:dev
           cache-from: |
             type=gha
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-api:buildcache
-          cache-to: |
-            type=gha,mode=max
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-api:buildcache,mode=max
+            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-api:dev
+          cache-to: type=gha,mode=max
           platforms: linux/amd64
           build-args: |
             BUILDKIT_INLINE_CACHE=1
@@ -101,10 +99,8 @@ jobs:
           tags: ghcr.io/${{ github.repository_owner }}/mpxappointment-web:dev
           cache-from: |
             type=gha
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-web:buildcache
-          cache-to: |
-            type=gha,mode=max
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-web:buildcache,mode=max
+            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-web:dev
+          cache-to: type=gha,mode=max
           platforms: linux/amd64
           build-args: |
             BUILDKIT_INLINE_CACHE=1
