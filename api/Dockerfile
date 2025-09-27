@@ -49,9 +49,7 @@ WORKDIR /usr/src/app
 COPY package.json yarn.lock ./
 # Use BuildKit cache mount and install only production dependencies
 RUN --mount=type=cache,id=yarn-prod-cache,target=/usr/local/share/.cache/yarn \
-    yarn install --frozen-lockfile --production=true --ignore-scripts --network-timeout 100000 && \
-    # Clean yarn cache
-    yarn cache clean
+    yarn install --frozen-lockfile --production=true --ignore-scripts --network-timeout 100000
 
 
 ############################

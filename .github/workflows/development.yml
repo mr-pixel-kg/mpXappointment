@@ -28,7 +28,7 @@ jobs:
   build-and-push-api:
     needs: [changes]
     if: needs.changes.outputs.api == 'true'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -60,7 +60,7 @@ jobs:
   build-and-push-web:
     needs: [changes]
     if: needs.changes.outputs.web == 'true'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
