@@ -66,6 +66,8 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    networks:
+      - mpxappointment-dev
 
   minio:
     image: minio/minio:RELEASE.2025-09-07T16-13-09Z
@@ -81,6 +83,8 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    networks:
+      - mpxappointment-dev
 
   # --- Application Services ---
   api:
@@ -93,9 +97,15 @@ services:
     environment:
       <<: *env
     restart: unless-stopped
+    networks:
+      - mpxappointment-dev
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:dev
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL:-localhost:3000}
     restart: unless-stopped
+    networks:
+      - mpxappointment-dev
+networks:
+  mpxappointment-dev:
