@@ -3,16 +3,13 @@
 ############################
 FROM node:24-alpine AS deps
 WORKDIR /app
-
 # Enable yarn
 RUN corepack enable
-
 COPY package.json yarn.lock ./
-
-# Use BuildKit-Cache for fast rebuilds
+# Use BuildKit cache for faster rebuilds
 RUN --mount=type=cache,target=/root/.yarn \
     --mount=type=cache,target=/usr/local/share/.cache/yarn \
-    yarn install --immutable
+    yarn install --immutable --frozen-lockfile
 
 ############################
 # 2) Build
@@ -25,7 +22,9 @@ WORKDIR /app
 ARG MPXAPPOINTMENT_API_URL="MPXAPPOINTMENT_API_URL"
 ENV VITE_API_BASE_URL=$MPXAPPOINTMENT_API_URL
 
-COPY --from=deps /app/ ./
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/package.json ./package.json
+
 COPY . .
 
 RUN yarn build
@@ -33,41 +32,34 @@ RUN yarn build
 ############################
 # 3) Runtime (only static files)
 ############################
-FROM nginx:alpine AS runner
+FROM nginx:1.25-alpine AS runner
 
 # Add curl for healthcheck
-RUN apk add --no-cache curl
+RUN apk add --no-cache curl dos2unix
 
 # Copy app
 RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy Nginx-Config
+# Copy and prepare nginx config and scripts in one layer
 COPY ./docker/nginx.conf /etc/nginx/conf.d/default.conf
-
-# Add script to set environment variables like VITE_API_BASE_URL dynamically at runtime
 COPY ./docker/env.sh /docker-entrypoint.d/env.sh
-RUN dos2unix /docker-entrypoint.d/env.sh
-RUN chmod +x /docker-entrypoint.d/env.sh
+RUN dos2unix /docker-entrypoint.d/env.sh && \
+    chmod +x /docker-entrypoint.d/env.sh
 
-# Where your built files live in the container
+# Environment variables (unchanged logic)
 ENV ASSET_DIR=/usr/share/nginx/html
-# Prefix used for placeholder detection
 ENV APP_PREFIX=MPXAPPOINTMENT_
-
-# API_BASE_URL build argument (default: <localhost>/api)
 ENV API_BASE_URL=/api
-
-# Real values for your frontend to consume
 ENV MPXAPPOINTMENT_API_URL=$API_BASE_URL
-#Replacing MPXAPPOINTMENT_API_URL --> /api (default) or ENV MPXAPPOINTMENT_API_URL when set
-
-EXPOSE 80
-
-HEALTHCHECK --interval=5s --timeout=2s --start-period=3s --retries=2 \
-    CMD curl -f --max-time 1 --connect-timeout 1 http://localhost/ || exit 1
 
 RUN nginx -t
+
+# Expose port
+EXPOSE 80
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -f --max-time 2 --connect-timeout 1 http://localhost/ || exit 1
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["nginx", "-g", "daemon off;"]
