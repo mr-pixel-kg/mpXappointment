@@ -84,7 +84,7 @@ services:
 
   # --- Application Services ---
   api:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:dev
     environment:
       <<: *env
     deploy:
@@ -96,7 +96,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:dev
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL:-localhost:3000}
     deploy:
