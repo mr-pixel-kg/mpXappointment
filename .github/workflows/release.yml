@@ -1,46 +1,97 @@
-name: Build & Push Docker Image
+name: Build & Push Release Images
 
 on:
   push:
     tags:
       - 'v*'
 
-jobs:
-  build-and-push:
-    runs-on: [self-hosted, ubuntu-latest]
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.get_tag.outputs.tag }}
+    steps:
+      - name: Extract Git Tag
+        id: get_tag
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "Tag: $TAG"
+
+  build-api:
+    needs: [prepare]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Log in to GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Git Tag
-        id: get_tag
-        run: echo "TAG=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+      - name: Build and Push API Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./api
+          file: ./api/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/mpxappointment-api:${{ needs.prepare.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/mpxappointment-api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
 
-      - name: Build API Docker Image
-        run: |
-          docker build -t ghcr.io/${{ github.repository_owner }}/mpxappointment-api:${{ env.TAG }} -f api/Dockerfile ./api
-          docker tag ghcr.io/${{ github.repository_owner }}/mpxappointment-api:${{ env.TAG }} ghcr.io/${{ github.repository_owner }}/mpxappointment-api:latest
+  build-web:
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
 
-      - name: Build WEB Docker Image
-        run: |
-          docker build -t ghcr.io/${{ github.repository_owner }}/mpxappointment-web:${{ env.TAG }} -f web/Dockerfile ./web
-          docker tag ghcr.io/${{ github.repository_owner }}/mpxappointment-web:${{ env.TAG }} ghcr.io/${{ github.repository_owner }}/mpxappointment-web:latest
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Push Docker Image
-        run: |
-          docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-api:${{ env.TAG }}
-          docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-api:latest
-          docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-web:${{ env.TAG }}
-          docker push ghcr.io/${{ github.repository_owner }}/mpxappointment-web:latest
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Build and Push WEB Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./web
+          file: ./web/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/mpxappointment-web:${{ needs.prepare.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/mpxappointment-web:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+
+  deploy:
+    needs: [build-api, build-web]
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to Dokploy
         run: |
           curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.redeploy" \
@@ -48,4 +99,7 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"composeId": "${{ secrets.DOKPLOY_COMPOSE_ID }}"}' \
             -w "\nHTTP Status Code: %{http_code}\n" \
+            --max-time 60 \
+            --retry 3 \
+            --retry-delay 10 \
             -f

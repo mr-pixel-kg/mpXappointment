@@ -5,12 +5,16 @@ on:
     branches: [ "main", "development" ]
     paths:
       - 'api/**'
-      - '.github/workflows/**'
+      - '.github/workflows/testing-api.yml'
   pull_request:
     branches: [ "main", "development" ]
     paths:
       - 'api/**'
-      - '.github/workflows/**'
+      - '.github/workflows/testing-api.yml'
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -19,26 +23,27 @@ defaults:
 jobs:
   lint:
     name: Lint
-    runs-on: [self-hosted, ubuntu-latest]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install NodeJs
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: 'yarn'
           cache-dependency-path: 'api/yarn.lock'
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: yarn install --frozen-lockfile --prefer-offline
 
       - name: Run ESLint
         run: yarn run lint:ci
+
 
 #  unit-tests:
 #    name: Unit Tests
