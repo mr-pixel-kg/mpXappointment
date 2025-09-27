@@ -1,5 +1,4 @@
 <template>
-  <div>test</div>
   <Toaster rich-colors />
   <router-view />
 </template>
