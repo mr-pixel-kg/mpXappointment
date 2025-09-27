@@ -87,11 +87,6 @@ services:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     environment:
       <<: *env
-    depends_on:
-      postgres:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
     deploy:
       replicas: 1
       update_config:
@@ -104,8 +99,6 @@ services:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL:-localhost:3000}
-    depends_on:
-      - api
     deploy:
       replicas: 1
       update_config:
