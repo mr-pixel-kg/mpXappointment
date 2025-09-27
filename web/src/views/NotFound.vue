@@ -25,7 +25,6 @@ import { Button } from "@/components/ui/button";
 
 const messages = [
   "On the 8th day, God said... ‘Nah, not this page.’",
-  "Georg hasn’t written the text for this page yet.",
   "This page doesn’t seem to exist anymore... or maybe it never did.",
   "Well, this is awkward...",
   '"Officer, I swear there was a page here just a second ago!"',
