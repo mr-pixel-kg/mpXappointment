@@ -19,7 +19,7 @@ jobs:
         with:
           primary-runner: "self-hosted,linux"
           fallback-runner: "ubuntu-latest"
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GH_TOKEN }}
 
   build-and-push:
     needs: determine-runner
