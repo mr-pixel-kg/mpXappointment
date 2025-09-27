@@ -12,6 +12,9 @@ import { useAuthStore } from "@/stores/auth.store";
 function resolveApiUrl(): string {
   const webApiUrl = import.meta.env.VITE_API_BASE_URL;
 
+  if (!webApiUrl) {
+    return "";
+  }
   if (webApiUrl.startsWith(":")) {
     const port = webApiUrl.substring(1);
     const currentProtocol = window.location.protocol;

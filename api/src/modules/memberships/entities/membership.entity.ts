@@ -8,22 +8,28 @@ import {
   Unique,
   Index,
   JoinColumn,
+  OneToOne,
 } from 'typeorm';
 import { User } from '@/modules/users/entities/user.entity';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 import { MembershipStatus } from '@/modules/memberships/enums/membership-status.enum';
+import { InviteToken } from './invite-token.entity';
 
 @Entity('memberships')
 @Unique(['organization', 'user'])
+@Unique(['organization', 'email'])
 @Index(['organization', 'status'])
 export class Membership {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
-  user: User;
+  user: User | null;
+
+  @Column({ name: 'email', type: 'varchar', nullable: true })
+  email: string | null;
 
   @ManyToOne(() => Organization, (organization) => organization.memberships, {
     onDelete: 'CASCADE',
@@ -52,6 +58,9 @@ export class Membership {
   @JoinColumn({ name: 'invited_by' })
   invitedBy: User | null;
 
+  @OneToOne(() => InviteToken, (token) => token.membership, { nullable: true })
+  inviteToken: InviteToken | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
@@ -67,5 +76,9 @@ export class Membership {
 
   get isPending(): boolean {
     return this.status === MembershipStatus.PENDING;
+  }
+
+  get inviteEmail(): string | null {
+    return this.user?.email || this.email;
   }
 }

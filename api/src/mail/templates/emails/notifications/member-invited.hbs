@@ -21,10 +21,12 @@
         <span class="detail-label">Your role</span>
         <span class="detail-value">{{capitalize role}}</span>
     </div>
+    {{#if expiresAt}}
     <div class="detail-row">
         <span class="detail-label">Invitation expires</span>
         <span class="detail-value">{{formatDate expiresAt 'datetime'}}</span>
     </div>
+    {{/if}}
     <div class="detail-row">
         <span class="detail-label">{{#if invitee.name}}Invited as{{else}}Invited email{{/if}}</span>
         <span class="detail-value">{{#if invitee.name}}{{invitee.name}} ({{invitee.email}}){{else}}{{invitee.email}}{{/if}}</span>
@@ -35,9 +37,11 @@
     <a href="{{inviteUrl}}" class="btn">Accept Invitation</a>
 </div>
 
+{{#if expiresAt}}
 <div class="alert alert-warning">
     <strong>Time Sensitive:</strong> This invitation will expire on {{formatDate expiresAt 'datetime'}}. Please accept it soon!
 </div>
+{{/if}}
 
 <div class="detail-card">
     <h3>Alternative Acceptance Link</h3>

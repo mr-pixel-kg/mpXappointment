@@ -7,6 +7,7 @@
         <router-view />
       </main>
     </div>
+    <AcceptInviteModal />
   </SidebarProvider>
 </template>
 
@@ -14,4 +15,5 @@
 import Sidebar from "@/components/modules/layout/SidebarComponent.vue";
 import Navbar from "@/components/modules/layout/NavbarComponent.vue";
 import { SidebarProvider } from "@/components/ui/sidebar/index.js";
+import AcceptInviteModal from "@/components/modules/memberships/AcceptInviteModal.vue";
 </script>

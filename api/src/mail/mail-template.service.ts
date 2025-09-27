@@ -151,17 +151,20 @@ export class MailTemplateService implements IMailTemplate {
     });
 
     handlebars.registerHelper('formatDate', (date: Date, format?: string) => {
-      if (!date) return '<date>';
+      if (!date) return 'Not specified';
+
+      const dateObj = new Date(date);
+      if (isNaN(dateObj.getTime())) return 'Invalid date';
 
       if (format === 'time') {
-        return date.toLocaleTimeString('en-US', {
+        return dateObj.toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
           hour12: true,
         });
       }
 
-      return date.toLocaleDateString('en-US', {
+      return dateObj.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -170,6 +173,11 @@ export class MailTemplateService implements IMailTemplate {
           minute: '2-digit',
         }),
       });
+    });
+
+    handlebars.registerHelper('capitalize', (text: string) => {
+      if (!text) return '';
+      return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
     });
 
     handlebars.registerHelper(

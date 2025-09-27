@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, QueryRunner, Repository } from 'typeorm';
+import { DataSource, In, QueryRunner, Repository } from 'typeorm';
 import { Membership } from './entities/membership.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
@@ -19,6 +19,10 @@ import {
   NotificationPriority,
   NotificationType,
 } from '@/modules/notifications/entities/notification.entity';
+import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
+import { MailService } from '@/mail/mail.service';
+import { ConfigService } from '@nestjs/config';
+import { UsersService } from '@/modules/users/users.service';
 
 @Injectable()
 export class MembershipsService {
@@ -27,7 +31,13 @@ export class MembershipsService {
   constructor(
     @InjectRepository(Membership)
     private readonly membershipRepo: Repository<Membership>,
+    @InjectRepository(InviteToken)
+    private readonly inviteTokenRepo: Repository<InviteToken>,
+    private readonly configService: ConfigService,
     private readonly notificationsService: NotificationsService,
+    private readonly mailService: MailService,
+    private readonly dataSource: DataSource,
+    private readonly usersService: UsersService,
   ) {}
 
   async findOne(id: string): Promise<Membership> {
@@ -37,84 +47,299 @@ export class MembershipsService {
     });
   }
 
-  async inviteUserToOrganization(
-    user: User,
+  async validateInviteIdentifier(
+    userId: string,
+    identifier: string,
+  ): Promise<{
+    valid: boolean;
+    organizationId?: string;
+    organizationName?: string;
+    membershipId?: string;
+    role?: MembershipRole;
+    error?: string;
+  }> {
+    try {
+      const membership = await this.membershipRepo.findOne({
+        where: {
+          id: identifier,
+          user: { id: userId },
+          status: MembershipStatus.PENDING,
+        },
+        relations: ['organization'],
+      });
+
+      if (membership) {
+        return {
+          valid: true,
+          membershipId: membership.id,
+          organizationId: membership.organization.id,
+          organizationName: membership.organization.name,
+          role: membership.role,
+        };
+      }
+
+      const inviteToken = await this.inviteTokenRepo.findOne({
+        where: { token: identifier },
+        relations: ['membership', 'membership.organization'],
+      });
+
+      if (!inviteToken) {
+        return { valid: false, error: 'No pending invitation found' };
+      }
+
+      if (inviteToken.isExpired) {
+        return { valid: false, error: 'Invitation token has expired' };
+      }
+
+      return {
+        valid: true,
+        organizationId: inviteToken.membership.organization.id,
+        organizationName: inviteToken.membership.organization.name,
+      };
+    } catch {
+      return { valid: false, error: 'Failed to validate invitation' };
+    }
+  }
+
+  private async checkExistingMembership(
+    email: string,
+    organizationId: string,
+    user: User | null,
+  ): Promise<void> {
+    if (user) {
+      const membership = await this.membershipRepo.findOne({
+        where: {
+          user: { id: user.id },
+          organization: { id: organizationId },
+        },
+      });
+
+      if (membership?.isActive) {
+        throw new ConflictException(
+          'User is already a member of this organization',
+        );
+      }
+      if (membership?.isPending) {
+        throw new ConflictException('User already has a pending invitation');
+      }
+    } else {
+      const existingInvite = await this.membershipRepo.findOne({
+        where: {
+          email,
+          organization: { id: organizationId },
+          status: MembershipStatus.PENDING,
+        },
+      });
+
+      if (existingInvite) {
+        throw new ConflictException(
+          'An invitation has already been sent to this email',
+        );
+      }
+    }
+  }
+
+  async inviteMember(
+    email: string,
     organization: Organization,
     role: MembershipRole,
-    invitedById: string,
+    invitedBy: User,
   ): Promise<Membership> {
     if (role === MembershipRole.OWNER) {
       throw new BadRequestException('Cannot invite users as owners');
     }
 
-    const existing = await this.findMembershipByIds(user.id, organization.id);
+    const existingUser = await this.usersService.findByEmail(email);
+    await this.checkExistingMembership(email, organization.id, existingUser);
 
-    if (existing?.isActive) {
-      throw new ConflictException(
-        'User is already a member of this organization',
-      );
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const membership = queryRunner.manager.create(Membership, {
+        user: existingUser || null,
+        email: existingUser ? null : email,
+        organization,
+        role,
+        status: MembershipStatus.PENDING,
+        invitedBy,
+      });
+
+      await queryRunner.manager.save(membership);
+
+      if (existingUser) {
+        await this.sendInvite(
+          email,
+          organization,
+          role,
+          invitedBy,
+          membership.id,
+          existingUser,
+        );
+      } else {
+        const inviteToken = queryRunner.manager.create(InviteToken, {
+          email,
+          membership,
+        });
+        await queryRunner.manager.save(inviteToken);
+        await this.sendInvite(
+          email,
+          organization,
+          role,
+          invitedBy,
+          inviteToken.token,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return membership;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
     }
-    if (existing?.isPending) {
-      throw new ConflictException('User already has a pending invitation');
-    }
-
-    const newMembership = this.membershipRepo.create({
-      user: user,
-      organization: organization,
-      role,
-      status: MembershipStatus.PENDING,
-      invitedBy: { id: invitedById },
-    });
-
-    if (newMembership) {
-      const NotificationDtoInvite = new CreateNotificationDto();
-      NotificationDtoInvite.title = `You got invited to Organization ${organization.name}`;
-      NotificationDtoInvite.message = `Somebody in the organization ${organization.name} invited you to be also a member of it with the role ${newMembership.role}`;
-      NotificationDtoInvite.type = NotificationType.INVITE;
-      NotificationDtoInvite.payload = {
-        organizationId: organization.id,
-      };
-      NotificationDtoInvite.priority = NotificationPriority.NORMAL;
-      await this.notificationsService.createNotification(
-        NotificationDtoInvite,
-        user,
-      );
-    }
-
-    return this.membershipRepo.save(newMembership);
   }
 
   async acceptInvitation(
-    userId: string,
+    user: User,
     organizationId: string,
+    identifier: string,
   ): Promise<Membership> {
-    const membership = await this.membershipRepo.findOneBy({
-      user: { id: userId },
-      organization: { id: organizationId },
-      status: MembershipStatus.PENDING,
-    });
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
-    if (!membership) throw new NotFoundException('No pending invitation found');
-    membership.status = MembershipStatus.ACTIVE;
-    membership.acceptedAt = new Date();
+    try {
+      let membership: Membership | null = null;
+      let tokenToRemove: InviteToken | null = null;
 
-    this.logger.log(
-      `User ${userId} accepted invitation for organization ${organizationId}`,
-    );
-    return this.membershipRepo.save(membership);
+      if (identifier) {
+        membership = await queryRunner.manager.findOne(Membership, {
+          where: {
+            id: identifier,
+            user: { id: user.id },
+            organization: { id: organizationId },
+            status: MembershipStatus.PENDING,
+          },
+        });
+
+        if (!membership) {
+          const inviteToken = await queryRunner.manager.findOne(InviteToken, {
+            where: { token: identifier },
+            relations: ['membership', 'membership.organization'],
+          });
+
+          if (!inviteToken) {
+            throw new NotFoundException('No pending invitation found');
+          }
+
+          if (inviteToken.isExpired) {
+            throw new BadRequestException('Invitation token has expired');
+          }
+
+          if (inviteToken.email !== user.email) {
+            throw new BadRequestException(
+              'This invitation was sent to a different email address',
+            );
+          }
+
+          if (inviteToken.membership.organization.id !== organizationId) {
+            throw new BadRequestException(
+              'Token does not match the organization',
+            );
+          }
+
+          membership = inviteToken.membership;
+          tokenToRemove = inviteToken;
+        }
+      } else {
+        membership = await queryRunner.manager.findOne(Membership, {
+          where: {
+            user: { id: user.id },
+            organization: { id: organizationId },
+            status: MembershipStatus.PENDING,
+          },
+        });
+      }
+
+      if (!membership) {
+        throw new NotFoundException('No pending invitation found');
+      }
+
+      if (tokenToRemove) {
+        membership.user = user;
+        membership.email = null;
+      }
+
+      membership.status = MembershipStatus.ACTIVE;
+      membership.acceptedAt = new Date();
+
+      await queryRunner.manager.save(membership);
+
+      if (tokenToRemove) {
+        await queryRunner.manager.remove(tokenToRemove);
+      }
+
+      await queryRunner.commitTransaction();
+
+      this.logger.log(
+        `User ${user.id} accepted invitation for organization ${organizationId}`,
+      );
+
+      return membership;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async rejectInvitation(
     userId: string,
     organizationId: string,
+    identifier?: string,
   ): Promise<void> {
-    const membership = await this.membershipRepo.findOneBy({
-      user: { id: userId },
-      organization: { id: organizationId },
-      status: MembershipStatus.PENDING,
-    });
+    let membership: Membership | null = null;
 
-    if (!membership) throw new NotFoundException('No pending invitation found');
+    if (identifier) {
+      membership = await this.membershipRepo.findOne({
+        where: {
+          id: identifier,
+          user: { id: userId },
+          organization: { id: organizationId },
+          status: MembershipStatus.PENDING,
+        },
+      });
+
+      if (!membership) {
+        const inviteToken = await this.inviteTokenRepo.findOne({
+          where: { token: identifier },
+          relations: ['membership', 'membership.organization'],
+        });
+
+        if (
+          inviteToken &&
+          inviteToken.membership.organization.id === organizationId
+        ) {
+          membership = inviteToken.membership;
+        }
+      }
+    } else {
+      membership = await this.membershipRepo.findOne({
+        where: {
+          user: { id: userId },
+          organization: { id: organizationId },
+          status: MembershipStatus.PENDING,
+        },
+      });
+    }
+
+    if (!membership) {
+      throw new NotFoundException('No pending invitation found');
+    }
 
     membership.status = MembershipStatus.REJECTED;
     await this.membershipRepo.save(membership);
@@ -124,16 +349,42 @@ export class MembershipsService {
     );
   }
 
-  async removeMember(userId: string, organizationId: string): Promise<void> {
+  async removeMember(
+    membershipId: string,
+    currentUserId: string,
+    organizationId: string,
+  ): Promise<void> {
+    const membership = await this.membershipRepo.findOne({
+      where: {
+        id: membershipId,
+        organization: { id: organizationId },
+      },
+      relations: ['user', 'organization'],
+    });
+
+    if (!membership) {
+      throw new NotFoundException('Membership not found');
+    }
+
+    if (membership.user && membership.user.id === currentUserId) {
+      throw new BadRequestException('You cannot remove yourself');
+    }
+
     const { affected } = await this.membershipRepo.delete({
-      user: { id: userId },
+      id: membershipId,
       organization: { id: organizationId },
     });
 
-    if (!affected) throw new NotFoundException('Membership not found');
+    if (!affected) {
+      throw new NotFoundException('Membership not found');
+    }
+
+    const memberInfo = membership.user
+      ? `user ${membership.user.id}`
+      : `invited member ${membership.email}`;
 
     this.logger.log(
-      `Removed user ${userId} from organization ${organizationId}`,
+      `Removed ${memberInfo} from organization ${organizationId} (membership ID: ${membershipId})`,
     );
   }
 
@@ -147,15 +398,20 @@ export class MembershipsService {
     }
 
     const membership = await this.findActiveMembership(userId, organizationId);
-    if (!membership) throw new NotFoundException('Active membership not found');
+    if (!membership) {
+      throw new NotFoundException('Active membership not found');
+    }
+
     if (membership.role === MembershipRole.OWNER) {
       throw new BadRequestException('Cannot update role of an owner');
     }
+
     membership.role = newRole;
 
     this.logger.log(
       `Updated user ${userId} role to ${newRole} in organization ${organizationId}`,
     );
+
     return this.membershipRepo.save(membership);
   }
 
@@ -184,8 +440,10 @@ export class MembershipsService {
     if (!currentOwner || currentOwner.role !== MembershipRole.OWNER) {
       throw new NotFoundException('Current owner membership not found');
     }
-    if (!newOwner)
+
+    if (!newOwner) {
       throw new NotFoundException('New owner membership not found');
+    }
 
     currentOwner.role = MembershipRole.ADMIN;
     newOwner.role = MembershipRole.OWNER;
@@ -202,11 +460,17 @@ export class MembershipsService {
       .leftJoinAndSelect('membership.user', 'user')
       .leftJoinAndSelect('user.profilePicture', 'profilePicture')
       .leftJoinAndSelect('membership.organization', 'organization')
+      .leftJoinAndSelect('membership.invitedBy', 'invitedBy')
       .where('organization.id = :organizationId', { organizationId });
 
     return paginate(query, qb, {
       sortableColumns: ['createdAt', 'role', 'status'],
-      searchableColumns: ['user.firstName', 'user.lastName', 'user.email'],
+      searchableColumns: [
+        'user.firstName',
+        'user.lastName',
+        'user.email',
+        'email',
+      ],
       defaultSortBy: [
         ['role', 'ASC'],
         ['createdAt', 'ASC'],
@@ -214,48 +478,8 @@ export class MembershipsService {
     });
   }
 
-  async getOrganizationsForUser(
-    userId: string,
-    page = 1,
-    limit = 10,
-  ): Promise<{
-    data: Membership[];
-    total: number;
-    page: number;
-    limit: number;
-  }> {
-    const qb = this.membershipRepo
-      .createQueryBuilder('membership')
-      .leftJoinAndSelect('membership.organization', 'organization')
-      .where('membership.user_id = :userId', { userId })
-      .andWhere('membership.status = :status', {
-        status: MembershipStatus.ACTIVE,
-      })
-      .andWhere('organization.is_active = true')
-      .orderBy('membership.created_at', 'DESC');
-
-    const total = await qb.getCount();
-
-    const data = await qb
-      .skip((page - 1) * limit)
-      .take(limit)
-      .getMany();
-
-    return { data, total, page, limit };
-  }
-
-  async findMembershipByIds(
-    userId: string,
-    organizationId: string,
-  ): Promise<Membership | null> {
-    return this.membershipRepo.findOne({
-      where: { user: { id: userId }, organization: { id: organizationId } },
-      relations: ['user', 'organization'],
-    });
-  }
-
   async getPrivilegedMembers(organizationId: string): Promise<Membership[]> {
-    return this.membershipRepo.find({
+    const memberships = await this.membershipRepo.find({
       where: {
         organization: { id: organizationId },
         status: MembershipStatus.ACTIVE,
@@ -267,19 +491,72 @@ export class MembershipsService {
         createdAt: 'ASC',
       },
     });
+
+    return memberships.filter((membership) => membership.user !== null);
   }
 
   async findActiveMembership(
     userId: string,
     organizationId: string,
   ): Promise<Membership | null> {
-    return this.membershipRepo.findOne({
+    const membership = await this.membershipRepo.findOne({
       where: {
         user: { id: userId },
         organization: { id: organizationId },
         status: MembershipStatus.ACTIVE,
       },
       relations: ['user', 'organization'],
+    });
+
+    return membership && membership.user ? membership : null;
+  }
+
+  private async sendInvite(
+    email: string,
+    organization: Organization,
+    role: MembershipRole,
+    inviter: User,
+    identifier: string,
+    user?: User,
+  ): Promise<void> {
+    if (user) {
+      const notificationDto = new CreateNotificationDto();
+      notificationDto.title = `You got invited to Organization ${organization.name}`;
+      notificationDto.message = `You have been invited to join ${organization.name} with the role ${role}`;
+      notificationDto.type = NotificationType.INVITE;
+      notificationDto.payload = { organizationId: organization.id };
+      notificationDto.priority = NotificationPriority.NORMAL;
+
+      await this.notificationsService.createNotification(notificationDto, user);
+    }
+
+    const webUrl = this.configService.getOrThrow<string>('api.web_url');
+    const isToken = !user;
+    const expiresAt = isToken
+      ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+      : undefined;
+
+    await this.mailService.sendTemplatedEmail({
+      to: { email },
+      template: 'notifications/member-invited',
+      context: {
+        inviter: {
+          id: inviter.id,
+          firstName: inviter.firstName,
+          lastName: inviter.lastName,
+          email: inviter.email,
+        },
+        invitee: user
+          ? { email, name: `${user.firstName} ${user.lastName}` }
+          : { email },
+        organization: {
+          id: organization.id,
+          name: organization.name,
+        },
+        inviteUrl: `${webUrl}/invite/${identifier}`,
+        role,
+        expiresAt,
+      },
     });
   }
 }
