@@ -63,6 +63,11 @@ ENV MPXAPPOINTMENT_API_URL=$API_BASE_URL
 #Replacing MPXAPPOINTMENT_API_URL --> /api (default) or ENV MPXAPPOINTMENT_API_URL when set
 
 EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -f http://localhost/ || exit 1
+
+HEALTHCHECK --interval=5s --timeout=2s --start-period=3s --retries=2 \
+    CMD curl -f --max-time 1 --connect-timeout 1 http://localhost/ || exit 1
+
+RUN nginx -t
+
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["nginx", "-g", "daemon off;"]
