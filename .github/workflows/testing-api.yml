@@ -45,10 +45,6 @@ jobs:
 
       - name: Install NodeJs
         uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-          cache: ${{ runner.environment == 'self-hosted' && '' || 'yarn' }}
-          cache-dependency-path: ${{ runner.environment == 'self-hosted' && '' || 'api/yarn.lock' }}
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
