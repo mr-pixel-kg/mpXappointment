@@ -69,8 +69,8 @@ RUN apk add --no-cache tini && \
 COPY --from=prod-deps --chown=nodejs:nodejs /usr/src/app/node_modules ./node_modules
 # Copy built application
 COPY --from=build --chown=nodejs:nodejs /usr/src/app/dist ./dist
-# Copy email templates (if they exist)
-COPY --from=build --chown=nodejs:nodejs /usr/src/app/src/mail/templates ./src/mail/templates 2>/dev/null || true
+# Copy email templates
+COPY --from=build --chown=nodejs:nodejs /usr/src/app/src/mail/templates ./src/mail/templates
 # Copy package.json for reference
 COPY --chown=nodejs:nodejs package.json ./
 
