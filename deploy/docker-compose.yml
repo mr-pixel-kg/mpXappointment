@@ -52,7 +52,7 @@ x-env: &env
 
 services:
   api:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-api
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     environment:
       <<: *env
     deploy:
@@ -63,7 +63,7 @@ services:
         failure_action: rollback
 
   web:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-web
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL}
     deploy:
