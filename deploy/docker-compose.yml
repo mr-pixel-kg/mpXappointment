@@ -55,6 +55,7 @@ services:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     environment:
       <<: *env
+    pull_policy: always
     deploy:
       replicas: 1
       update_config:
@@ -64,6 +65,7 @@ services:
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
+    pull_policy: always
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL}
     deploy:
