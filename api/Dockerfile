@@ -48,4 +48,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
 EXPOSE 3000
 
 ENTRYPOINT ["/sbin/tini", "-g", "--"]
-CMD ["node", "--enable-source-maps", "--max-old-space-size=512", "dist/src/main.js"]
+CMD ["node", "--enable-source-maps", "--max-old-space-size=512", "dist/main.js"]
