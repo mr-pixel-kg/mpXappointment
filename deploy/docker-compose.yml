@@ -55,20 +55,12 @@ services:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
     environment:
       <<: *env
-    deploy:
-      replicas: 1
-      update_config:
-        parallelism: 1
-        order: start-first
-        failure_action: rollback
+    restart: unless-stopped
+    pull_policy: always
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
     environment:
       MPXAPPOINTMENT_API_URL: ${API_URL}
-    deploy:
-      replicas: 1
-      update_config:
-        parallelism: 1
-        order: start-first
-        failure_action: rollback
+    restart: unless-stopped
+    pull_policy: always
