@@ -13,6 +13,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { MailProviderType } from '@/mail/providers/mail-provider.interface';
 import axios from 'axios';
+import * as packageJson from '../package.json';
 
 async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -82,6 +83,7 @@ async function checkMailpitStatus(mailpitUrl: string): Promise<boolean> {
 function logStartupInfo(configService: ConfigService) {
   const baseUrl = configService.get<string>('api.base_url');
   const env = configService.get<string>('api.env');
+  const version = packageJson.version || 'unknown';
 
   console.log(
     pastel.multiline(
@@ -98,6 +100,7 @@ function logStartupInfo(configService: ConfigService) {
   }
 
   console.log();
+  console.log(chalk.grey('📦  VERSION:  ') + chalk.cyan(version));
   console.log(chalk.grey('⚙️  API:      ') + baseUrl);
   console.log(chalk.grey('📄  DOC:      ') + `${baseUrl}/doc`);
 }
