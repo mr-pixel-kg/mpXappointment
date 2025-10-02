@@ -120,7 +120,7 @@ jobs:
     steps:
       - name: Deploy to Dokploy
         run: |
-          curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.redeploy" \
+          curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.deploy" \
             -H "x-api-key: ${{ secrets.DOKPLOY_AUTH_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"composeId": "${{ secrets.DOKPLOY_COMPOSE_ID_DEV }}"}' \
