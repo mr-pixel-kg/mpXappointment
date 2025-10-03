@@ -15,7 +15,6 @@
 
 </div>
 
-
 ## Quick Links
 
 - [Changelog](CHANGELOG.md)
