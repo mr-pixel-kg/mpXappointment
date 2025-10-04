@@ -11,8 +11,6 @@ import figlet from 'figlet';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
-import { MailProviderType } from '@/mail/providers/mail-provider.interface';
-import axios from 'axios';
 
 async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -70,15 +68,6 @@ async function createApp() {
   return app;
 }
 
-async function checkMailpitStatus(mailpitUrl: string): Promise<boolean> {
-  try {
-    await axios.get(mailpitUrl, { timeout: 3000 });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function logStartupInfo(configService: ConfigService) {
   const baseUrl = configService.get<string>('api.base_url');
   const env = configService.get<string>('api.env');
@@ -102,23 +91,6 @@ function logStartupInfo(configService: ConfigService) {
   console.log(chalk.grey('📄  DOC:      ') + `${baseUrl}/doc`);
 }
 
-async function logMailpitStatus(configService: ConfigService) {
-  const mailSmtpHost = configService.get<string>('mail.config.host');
-  const mailpitPort = configService.get<string>('MAILPIT_WEB_PORT');
-  const mailType = configService.get<MailProviderType>('mail.type');
-
-  if (mailpitPort && mailSmtpHost && mailType === 'smtp') {
-    const mailpitUrl = `http://${mailSmtpHost}:${mailpitPort}`;
-    const isReachable = await checkMailpitStatus(mailpitUrl);
-
-    const status = isReachable
-      ? chalk.green(' ✓')
-      : chalk.yellow(' (unreachable)');
-
-    console.log(chalk.grey('📧  MAILPIT:  ') + mailpitUrl + status);
-  }
-}
-
 async function bootstrap() {
   let app: NestExpressApplication;
 
@@ -130,7 +102,6 @@ async function bootstrap() {
     await app.listen(port);
 
     logStartupInfo(configService);
-    await logMailpitStatus(configService);
     console.log(chalk.grey('🚀 ') + chalk.green('Server startup successful!'));
 
     let isShuttingDown = false;
