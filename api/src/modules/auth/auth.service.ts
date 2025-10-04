@@ -15,7 +15,7 @@ import { VerifyEmailDto } from './dto/verify-email.dto';
 import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtService } from '@nestjs/jwt';
-import { ConfigType, ConfigService } from '@nestjs/config';
+import { ConfigType } from '@nestjs/config';
 import jwtConfig from '@/config/jwt.config';
 import { MailService } from '@/mail/mail.service';
 import { CryptoService } from './crypto/crypto.service';
@@ -32,7 +32,6 @@ export class AuthService {
     private readonly cryptoService: CryptoService,
     private readonly geolocationService: GeolocationService,
     private readonly deviceParserService: DeviceParserService,
-    private readonly configService: ConfigService,
     @Inject(jwtConfig.KEY)
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
   ) {}
