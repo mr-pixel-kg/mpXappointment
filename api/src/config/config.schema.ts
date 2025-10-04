@@ -27,6 +27,7 @@ const baseConfigSchema = Joi.object({
   API_MAIL_REPLY_TO: Joi.string().email().optional(),
   API_MAIL_TEMPLATE_DIR: Joi.string().default('src/mail/templates'),
   API_MAIL_TEMPLATE_CACHING: Joi.string().default('true'),
+  API_MAIL_TEMPLATE_DEV: Joi.boolean().default(false),
 
   // Mailgun Configuration
   API_MAILGUN_API_KEY: Joi.when('API_MAIL_PROVIDER', {

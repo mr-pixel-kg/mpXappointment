@@ -15,7 +15,7 @@ import { VerifyEmailDto } from './dto/verify-email.dto';
 import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtService } from '@nestjs/jwt';
-import { ConfigType, ConfigService } from '@nestjs/config';
+import { ConfigType } from '@nestjs/config';
 import jwtConfig from '@/config/jwt.config';
 import { MailService } from '@/mail/mail.service';
 import { CryptoService } from './crypto/crypto.service';
@@ -32,7 +32,6 @@ export class AuthService {
     private readonly cryptoService: CryptoService,
     private readonly geolocationService: GeolocationService,
     private readonly deviceParserService: DeviceParserService,
-    private readonly configService: ConfigService,
     @Inject(jwtConfig.KEY)
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
   ) {}
@@ -58,27 +57,11 @@ export class AuthService {
     user.password = await this.hashingService.hash(user.password);
     const savedUser = await this.userRepository.save(user);
 
-    const webUrl = this.configService.getOrThrow<string>('api.web_url');
-    const verificationUrl = `${webUrl}/verify-email?token=${verificationToken}`;
-
-    await this.mailService.sendTemplatedEmail({
-      to: {
-        name: `${savedUser.firstName} ${savedUser.lastName}`,
-        email: savedUser.email,
-      },
-      template: 'auth/email-verification',
-      context: {
-        user: {
-          id: savedUser.id.toString(),
-          firstName: savedUser.firstName,
-          lastName: savedUser.lastName,
-          email: savedUser.email,
-          fullName: `${savedUser.firstName} ${savedUser.lastName}`,
-        },
-        verificationUrl,
-        expiresAt: verificationTokenExpires,
-      },
-    });
+    await this.mailService.sendEmailVerification(
+      { firstName: savedUser.firstName, email: savedUser.email },
+      verificationToken,
+      verificationTokenExpires,
+    );
 
     return savedUser;
   }
@@ -133,38 +116,27 @@ export class AuthService {
       ? this.deviceParserService.parseUserAgent(signInDto.deviceInfo.userAgent)
       : this.deviceParserService.parseUserAgent(loginInfo?.userAgent);
 
-    await this.mailService.sendTemplatedEmail({
-      to: {
-        name: `${user.firstName} ${user.lastName}`,
+    await this.mailService.sendLoginNotification(
+      {
+        firstName: user.firstName,
         email: user.email,
       },
-      template: 'auth/login-notification',
-      context: {
-        user: {
-          id: user.id.toString(),
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          fullName: `${user.firstName} ${user.lastName}`,
-        },
-        loginInfo: {
-          ip: loginInfo?.ip,
-          userAgent: signInDto.deviceInfo?.userAgent || loginInfo?.userAgent,
-          timestamp: new Date(),
-          location: location
-            ? this.geolocationService.formatLocation(location)
-            : undefined,
-          device: this.deviceParserService.formatDeviceInfo(deviceInfo),
-          browser: deviceInfo.browser,
-          os: deviceInfo.os,
-          platform: signInDto.deviceInfo?.platform,
-          language: signInDto.deviceInfo?.language,
-          timezone: signInDto.deviceInfo?.timezone,
-          screenResolution: signInDto.deviceInfo?.screenResolution,
-          fingerprint: signInDto.deviceInfo?.fingerprint,
-        },
+      {
+        timestamp: new Date().toLocaleString('en-US', {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        }),
+        location: location
+          ? this.geolocationService.formatLocation(location)
+          : undefined,
+        device: this.deviceParserService.formatDeviceInfo(deviceInfo),
+        browser: deviceInfo.browser,
+        os: deviceInfo.os,
+        timezone: signInDto.deviceInfo?.timezone,
+        language: signInDto.deviceInfo?.language,
+        ip: loginInfo?.ip,
       },
-    });
+    );
 
     return { token };
   }
@@ -231,21 +203,9 @@ export class AuthService {
       emailVerificationTokenExpires: undefined,
     });
 
-    await this.mailService.sendTemplatedEmail({
-      to: {
-        name: `${user.firstName} ${user.lastName}`,
-        email: user.email,
-      },
-      template: 'auth/sign-up',
-      context: {
-        user: {
-          id: user.id.toString(),
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          fullName: `${user.firstName} ${user.lastName}`,
-        },
-      },
+    await this.mailService.sendSignUpWelcome({
+      firstName: user.firstName,
+      email: user.email,
     });
 
     return { message: 'Email verified successfully' };
@@ -276,27 +236,14 @@ export class AuthService {
       passwordResetTokenExpires: resetTokenExpires,
     });
 
-    const webUrl = this.configService.getOrThrow<string>('api.web_url');
-    const resetUrl = `${webUrl}/reset-password?token=${resetToken}`;
-
-    await this.mailService.sendTemplatedEmail({
-      to: {
-        name: `${user.firstName} ${user.lastName}`,
+    await this.mailService.sendPasswordReset(
+      {
+        firstName: user.firstName,
         email: user.email,
       },
-      template: 'auth/password-reset',
-      context: {
-        user: {
-          id: user.id.toString(),
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          fullName: `${user.firstName} ${user.lastName}`,
-        },
-        resetUrl,
-        expiresAt: resetTokenExpires,
-      },
-    });
+      resetToken,
+      resetTokenExpires,
+    );
 
     return {
       message:
