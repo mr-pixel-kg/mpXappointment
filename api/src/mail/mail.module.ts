@@ -5,6 +5,7 @@ import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handleba
 import { join } from 'path';
 import mailConfig from '@/config/mail.config';
 import { MailService } from './mail.service';
+import { MailController } from './mail.controller';
 import { createSmtpTransport } from './transports/smtp.transport';
 import { createMailgunTransport } from './transports/mailgun.transport';
 
@@ -50,6 +51,7 @@ import { createMailgunTransport } from './transports/mailgun.transport';
       },
     }),
   ],
+  controllers: [MailController],
   providers: [MailService],
   exports: [MailService],
 })
