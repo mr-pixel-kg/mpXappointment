@@ -1,5 +1,4 @@
-{{#setSubject "{{sharedBy.firstName}} shared a calendar with you"}}{{/setSubject}}
-
+{{#> card}}
 <table>
     <tr>
         <td>
@@ -38,7 +37,6 @@
 <table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Calendar Details</h3>
             <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{calendar.name}}</h3>
             <table style="border-collapse: collapse;">
                 {{#if calendar.description}}
@@ -53,7 +51,7 @@
                 </tr>
                 <tr>
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Your permissions</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{#each permissions}}{{capitalize this}}{{#unless @last}}, {{/unless}}{{/each}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{permissions}}</td>
                 </tr>
             </table>
         </td>
@@ -65,27 +63,7 @@
     <tr>
         <td style="text-align: center">
             <a href="{{accessUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Access Calendar</a>
-            <a href="{{url '/calendars'}}" style="display: inline-block; padding: 12px 24px; background-color: #ffffff; color: #0a0a0a; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; border: 1px solid #e5e5e5; margin: 4px;">View All Calendars</a>
-        </td>
-    </tr>
-</table>
-
-<!-- Alert Info -->
-<table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
-    <tr>
-        <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
-            <p style="margin: 0 0 8px 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>What you can do</strong></p>
-            <ul style="margin: 8px 0; padding-left: 20px; color: #1e3a8a; font-size: 14px; line-height: 1.5;">
-                {{#if (includes permissions 'view')}}
-                <li style="margin: 4px 0;">View appointments and events</li>
-                {{/if}}
-                {{#if (includes permissions 'edit')}}
-                <li style="margin: 4px 0;">Create and modify appointments</li>
-                {{/if}}
-                {{#if (includes permissions 'manage')}}
-                <li style="margin: 4px 0;">Manage calendar settings and sharing</li>
-                {{/if}}
-            </ul>
+            <a href="{{calendarsUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #ffffff; color: #0a0a0a; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; border: 1px solid #e5e5e5; margin: 4px;">View All Calendars</a>
         </td>
     </tr>
 </table>
@@ -94,7 +72,8 @@
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">You can now collaborate on scheduling and stay in sync with {{sharedBy.firstName}}'s calendar. Access it anytime from your dashboard. Don't want calendar sharing notifications? You can adjust your notification preferences in your account settings.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">You can manage shared calendars and update permissions from your dashboard.</p>
         </td>
     </tr>
 </table>
+{{/card}}

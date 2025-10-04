@@ -1,5 +1,4 @@
-{{#setSubject "New Login to Your Account"}}{{/setSubject}}
-
+{{#> card}}
 <table>
     <tr>
         <td>
@@ -42,7 +41,7 @@
             <table style="border-collapse: collapse;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate loginInfo.timestamp 'datetime'}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.timestamp}}</td>
                 </tr>
                 {{#if loginInfo.location}}
                     <tr style="border-bottom: 1px solid #e5e5e5;">
@@ -104,7 +103,7 @@
 <table style="margin-bottom: 24px;">
     <tr>
         <td style="text-align: center">
-            <a href="{{url '/dashboard'}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">Dashboard</a>
+            <a href="{{dashboardUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">Dashboard</a>
         </td>
     </tr>
 </table>
@@ -132,3 +131,4 @@
         </td>
     </tr>
 </table>
+{{/card}}

@@ -1,5 +1,4 @@
-{{#setSubject "Reminder: {{appointment.title}} in {{reminderTime}}"}}{{/setSubject}}
-
+{{#> card}}
 <table>
     <tr>
         <td>
@@ -42,11 +41,11 @@
             <table style="border-collapse: collapse;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date & Time</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'long'}} at {{formatTime appointment.start}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.dateTime}}</td>
                 </tr>
                 <tr{{#unless appointment.location}}{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Duration</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDuration appointment.start appointment.end}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.duration}}</td>
                 </tr>
                 {{#if appointment.location}}
                 <tr{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
@@ -65,54 +64,21 @@
     </tr>
 </table>
 
-<!-- Buttons -->
-<table style="margin-bottom: 24px;">
-    <tr>
-        <td style="text-align: center">
-            <a href="{{url '/appointments/' appointment.id}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">View Details</a>
-            {{#if appointment.location}}
-            <a href="{{mapsUrl appointment.location}}" style="display: inline-block; padding: 12px 24px; background-color: #ffffff; color: #0a0a0a; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; border: 1px solid #e5e5e5; margin: 4px;">Get Directions</a>
-            {{/if}}
-        </td>
-    </tr>
-</table>
-
-<!-- Preparation Checklist -->
+<!-- Alert Info -->
 <table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
-            <p style="margin: 0 0 8px 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>Preparation Checklist</strong></p>
-            <ul style="margin: 8px 0; padding-left: 20px; color: #1e3a8a; font-size: 14px; line-height: 1.5;">
-                <li style="margin: 4px 0;">Review any materials or documents needed</li>
-                <li style="margin: 4px 0;">Check traffic conditions if traveling</li>
-                <li style="margin: 4px 0;">Prepare any questions or agenda items</li>
-                <li style="margin: 4px 0;">Ensure your devices are charged if virtual</li>
-            </ul>
+            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>Tip:</strong> Need to make changes? You can manage your appointments from your dashboard.</p>
         </td>
     </tr>
 </table>
-
-<!-- Attendees -->
-{{#if appointment.attendees}}
-<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
-    <tr>
-        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Other Attendees</h3>
-            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
-                {{#each appointment.attendees}}
-                <li style="margin: 4px 0;">{{this}}</li>
-                {{/each}}
-            </ul>
-        </td>
-    </tr>
-</table>
-{{/if}}
 
 <!-- Footer -->
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">You can modify or cancel this appointment anytime from your dashboard if your plans change.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">See you soon! If you need to cancel or reschedule, please do so as early as possible.</p>
         </td>
     </tr>
 </table>
+{{/card}}

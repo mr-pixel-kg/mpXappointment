@@ -1,5 +1,4 @@
-{{#setSubject "Action Required: Confirm your appointment with {{calendar.name}}"}}{{/setSubject}}
-
+{{#> card}}
 <table>
     <tr>
         <td>
@@ -42,11 +41,11 @@
             <table style="border-collapse: collapse;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'MMMM Do, YYYY'}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.date}}</td>
                 </tr>
                 <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'h:mm A'}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.time}}</td>
                 </tr>
                 {{#if appointment.location}}
                 <tr style="border-bottom: 1px solid #e5e5e5;">
@@ -69,7 +68,7 @@
         <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
             <p style="margin: 0{{#if confirmationExpiresAt}} 0 8px 0{{/if}}; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Action Required:</strong> Please confirm or decline your appointment using the buttons below.</p>
             {{#if confirmationExpiresAt}}
-            <p style="margin: 0; color: #92400e; font-size: 12px; line-height: 1.5;">This confirmation link expires on {{formatDate confirmationExpiresAt 'MMMM Do, YYYY [at] h:mm A'}}.</p>
+            <p style="margin: 0; color: #92400e; font-size: 12px; line-height: 1.5;">This confirmation link expires on {{confirmationExpiresAt}}.</p>
             {{/if}}
         </td>
     </tr>
@@ -79,21 +78,8 @@
 <table style="margin-bottom: 24px;">
     <tr>
         <td style="text-align: center">
-            <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}?action=confirm" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Confirm Appointment</a>
-            <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}?action=decline" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Decline Appointment</a>
-        </td>
-    </tr>
-</table>
-
-<!-- Alternative Method -->
-<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
-    <tr>
-        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Alternative Method</h3>
-            <p style="margin: 0 0 8px 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">If the buttons don't work, copy and paste this link:</p>
-            <p style="margin: 0; word-break: break-all; font-size: 12px; line-height: 1.5;">
-                <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}" style="color: #0a0a0a;">{{appUrl}}/appointments/confirm/{{confirmationToken}}</a>
-            </p>
+            <a href="{{confirmUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Confirm Appointment</a>
+            <a href="{{declineUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Decline Appointment</a>
         </td>
     </tr>
 </table>
@@ -106,3 +92,4 @@
         </td>
     </tr>
 </table>
+{{/card}}

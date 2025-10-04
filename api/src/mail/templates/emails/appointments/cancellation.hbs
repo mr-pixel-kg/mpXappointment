@@ -1,5 +1,4 @@
-{{#setSubject "Appointment Cancelled: {{appointment.title}}"}}{{/setSubject}}
-
+{{#> card}}
 <table>
     <tr>
         <td>
@@ -42,11 +41,11 @@
             <table style="border-collapse: collapse;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Was scheduled for</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'long'}} at {{formatTime appointment.start}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.scheduledFor}}</td>
                 </tr>
                 <tr{{#unless appointment.location}}{{#unless cancellationReason}}{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Duration</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDuration appointment.start appointment.end}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.duration}}</td>
                 </tr>
                 {{#if appointment.location}}
                 <tr{{#unless cancellationReason}}{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
@@ -105,3 +104,4 @@
         </td>
     </tr>
 </table>
+{{/card}}

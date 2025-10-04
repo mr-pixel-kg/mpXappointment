@@ -1,5 +1,4 @@
-{{#setSubject "Verify Your Email Address"}}{{/setSubject}}
-
+{{#> card}}
 <table>
     <tr>
         <td>
@@ -47,7 +46,7 @@
 <table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
-            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Important:</strong> This link will expire on {{formatDate expiresAt 'datetime'}}.</p>
+            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Important:</strong> This link will expire on {{expiresAt}}.</p>
         </td>
     </tr>
 </table>
@@ -85,3 +84,4 @@
         </td>
     </tr>
 </table>
+{{/card}}
