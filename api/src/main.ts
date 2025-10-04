@@ -103,7 +103,6 @@ async function bootstrap() {
 
     logStartupInfo(configService);
     console.log(chalk.grey('🚀 ') + chalk.green('Server startup successful!'));
-
   } catch (error) {
     console.error(chalk.red('❌ Server startup failed:'), error);
     process.exit(1);
