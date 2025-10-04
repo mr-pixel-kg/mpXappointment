@@ -80,7 +80,7 @@ export default registerAs('mail', (): MailConfig => {
       host,
     };
   } else {
-    throw new Error(`Unsupported mail provider: ${provider}`);
+    throw new Error(`Unsupported mail provider`);
   }
 
   return config;

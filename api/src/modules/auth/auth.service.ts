@@ -125,7 +125,7 @@ export class AuthService {
       {
         timestamp: new Date().toLocaleString('en-US', {
           dateStyle: 'long',
-          timeStyle: 'short'
+          timeStyle: 'short',
         }),
         location: location
           ? this.geolocationService.formatLocation(location)
@@ -136,7 +136,7 @@ export class AuthService {
         timezone: signInDto.deviceInfo?.timezone,
         language: signInDto.deviceInfo?.language,
         ip: loginInfo?.ip,
-      }
+      },
     );
 
     return { token };
@@ -237,16 +237,13 @@ export class AuthService {
       passwordResetTokenExpires: resetTokenExpires,
     });
 
-    const webUrl = this.configService.getOrThrow<string>('api.web_url');
-    const resetUrl = `${webUrl}/reset-password?token=${resetToken}`;
-
     await this.mailService.sendPasswordReset(
       {
         firstName: user.firstName,
         email: user.email,
       },
       resetToken,
-      resetTokenExpires
+      resetTokenExpires,
     );
 
     return {

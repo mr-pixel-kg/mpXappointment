@@ -621,7 +621,10 @@ export class AppointmentsService {
     calendar: Calendar,
   ): Promise<void> {
     try {
-      const emailData = await this.buildAppointmentEmailData(appointment, calendar);
+      const emailData = await this.buildAppointmentEmailData(
+        appointment,
+        calendar,
+      );
       if (emailData) {
         await this.mailService.sendAppointmentConfirmation(
           { firstName: emailData.firstName, email: emailData.email },
@@ -633,7 +636,7 @@ export class AppointmentsService {
             description: emailData.description,
             attendees: emailData.attendees,
           },
-          { name: calendar.name }
+          { name: calendar.name },
         );
       }
     } catch (error) {
@@ -646,7 +649,10 @@ export class AppointmentsService {
     calendar: Calendar,
   ): Promise<void> {
     try {
-      const emailData = await this.buildAppointmentEmailData(appointment, calendar);
+      const emailData = await this.buildAppointmentEmailData(
+        appointment,
+        calendar,
+      );
       if (emailData && appointment.confirmationToken) {
         const webUrl = process.env.WEB_URL || 'http://localhost:3000';
         const confirmationUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}`;
@@ -663,7 +669,7 @@ export class AppointmentsService {
           },
           confirmationUrl,
           declineUrl,
-          appointment.confirmationExpiresAt || new Date()
+          appointment.confirmationExpiresAt || new Date(),
         );
       }
     } catch (error) {
@@ -673,7 +679,10 @@ export class AppointmentsService {
 
   private async sendDeclineEmail(appointment: Appointment): Promise<void> {
     try {
-      const emailData = await this.buildAppointmentEmailData(appointment, appointment.calendar);
+      const emailData = await this.buildAppointmentEmailData(
+        appointment,
+        appointment.calendar,
+      );
       if (emailData) {
         await this.mailService.sendAppointmentDeclined(
           { firstName: emailData.firstName, email: emailData.email },
@@ -683,7 +692,7 @@ export class AppointmentsService {
             time: emailData.time,
             location: emailData.location,
             description: emailData.description,
-          }
+          },
         );
       }
     } catch (error) {
@@ -771,7 +780,10 @@ export class AppointmentsService {
     await this.deleteFromPlugins(appointment);
 
     try {
-      const emailData = await this.buildAppointmentEmailData(savedAppointment, appointment.calendar);
+      const emailData = await this.buildAppointmentEmailData(
+        savedAppointment,
+        appointment.calendar,
+      );
       if (emailData) {
         await this.mailService.sendAppointmentCancellation(
           { firstName: emailData.firstName, email: emailData.email },
@@ -782,7 +794,7 @@ export class AppointmentsService {
             location: emailData.location,
             description: emailData.description,
           },
-          cancellationReason
+          cancellationReason,
         );
       }
     } catch (error) {
@@ -818,10 +830,13 @@ export class AppointmentsService {
         return null;
       }
 
-      const extractedData = this.formSubmissionService.extractAppointmentData(formSubmission);
+      const extractedData =
+        this.formSubmissionService.extractAppointmentData(formSubmission);
 
       if (!extractedData.email) {
-        this.logger.warn(`No email found in form submission ${formSubmission.id}`);
+        this.logger.warn(
+          `No email found in form submission ${formSubmission.id}`,
+        );
         return null;
       }
 
@@ -829,7 +844,10 @@ export class AppointmentsService {
         formSubmission,
         calendar.name,
       );
-      const description = this.formSubmissionService.generateAppointmentDescription(formSubmission);
+      const description =
+        this.formSubmissionService.generateAppointmentDescription(
+          formSubmission,
+        );
 
       const startDate = DateTime.fromJSDate(appointment.start);
       const endDate = DateTime.fromJSDate(appointment.end);

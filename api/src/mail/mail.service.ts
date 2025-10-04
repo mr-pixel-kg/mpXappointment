@@ -29,7 +29,7 @@ export class MailService {
         verificationUrl,
         expiresAt: expiresAt.toLocaleString('en-US', {
           dateStyle: 'long',
-          timeStyle: 'short'
+          timeStyle: 'short',
         }),
       },
     });
@@ -82,7 +82,7 @@ export class MailService {
         resetUrl,
         expiresAt: expiresAt.toLocaleString('en-US', {
           dateStyle: 'long',
-          timeStyle: 'short'
+          timeStyle: 'short',
         }),
       },
     });
@@ -90,9 +90,10 @@ export class MailService {
     this.logger.log(`Password reset email sent to: ${user.email}`);
   }
 
-  async sendSignUpWelcome(
-    user: { firstName?: string; email: string },
-  ): Promise<void> {
+  async sendSignUpWelcome(user: {
+    firstName?: string;
+    email: string;
+  }): Promise<void> {
     const dashboardUrl = `${this.configService.getOrThrow<string>('api.web_url')}/dashboard`;
     const appName = 'mpXappointment';
 
@@ -210,7 +211,7 @@ export class MailService {
         declineUrl,
         expiresAt: expiresAt.toLocaleString('en-US', {
           dateStyle: 'long',
-          timeStyle: 'short'
+          timeStyle: 'short',
         }),
       },
     });
@@ -268,7 +269,9 @@ export class MailService {
       },
     });
 
-    this.logger.log(`Appointment rescheduled notification sent to: ${user.email}`);
+    this.logger.log(
+      `Appointment rescheduled notification sent to: ${user.email}`,
+    );
   }
 
   // ==================== Notification Emails ====================
@@ -319,7 +322,7 @@ export class MailService {
         acceptUrl,
         expiresAt: expiresAt?.toLocaleString('en-US', {
           dateStyle: 'long',
-          timeStyle: 'short'
+          timeStyle: 'short',
         }),
       },
     });

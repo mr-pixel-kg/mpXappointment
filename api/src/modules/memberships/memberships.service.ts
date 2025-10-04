@@ -539,9 +539,7 @@ export class MembershipsService {
     const inviteUrl = `${webUrl}/invite/${identifier}`;
 
     await this.mailService.sendMemberInvited(
-      user
-        ? { name: `${user.firstName} ${user.lastName}`, email }
-        : { email },
+      user ? { name: `${user.firstName} ${user.lastName}`, email } : { email },
       {
         firstName: inviter.firstName,
         lastName: inviter.lastName,
@@ -552,7 +550,7 @@ export class MembershipsService {
       },
       role,
       inviteUrl,
-      expiresAt
+      expiresAt,
     );
   }
 }
