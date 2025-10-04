@@ -10,49 +10,55 @@ import { createSmtpTransport } from './transports/smtp.transport';
 import { createMailgunTransport } from './transports/mailgun.transport';
 
 @Global()
-@Module({
-  imports: [
-    ConfigModule.forFeature(mailConfig),
-    MailerModule.forRootAsync({
-      imports: [ConfigModule.forFeature(mailConfig)],
-      inject: [mailConfig.KEY],
-      useFactory: (config: ConfigType<typeof mailConfig>) => {
-        let transport: any;
+@Module({})
+export class MailModule {
+  static forRoot() {
+    const config = mailConfig();
+    return {
+      module: MailModule,
+      imports: [
+        ConfigModule.forFeature(mailConfig),
+        MailerModule.forRootAsync({
+          imports: [ConfigModule.forFeature(mailConfig)],
+          inject: [mailConfig.KEY],
+          useFactory: (config: ConfigType<typeof mailConfig>) => {
+            let transport: any;
 
-        if (config.provider === 'smtp') {
-          transport = createSmtpTransport(config.smtp!);
-        } else if (config.provider === 'mailgun') {
-          transport = createMailgunTransport(config.mailgun!);
-        } else {
-          throw new Error(`Unsupported mail provider`);
-        }
+            if (config.provider === 'smtp') {
+              transport = createSmtpTransport(config.smtp!);
+            } else if (config.provider === 'mailgun') {
+              transport = createMailgunTransport(config.mailgun!);
+            } else {
+              throw new Error(`Unsupported mail provider`);
+            }
 
-        return {
-          transport,
-          defaults: {
-            from: `"${config.defaults.from.name}" <${config.defaults.from.email}>`,
-          },
-          template: {
-            dir: join(__dirname, 'templates'),
-            adapter: new HandlebarsAdapter(),
-            options: {
-              strict: false,
-            },
-          },
-          options: {
-            partials: {
-              dir: join(__dirname, 'templates', 'layouts'),
-              options: {
-                strict: false,
+            return {
+              transport,
+              defaults: {
+                from: `"${config.defaults.from.name}" <${config.defaults.from.email}>`,
               },
-            },
+              template: {
+                dir: join(__dirname, 'templates'),
+                adapter: new HandlebarsAdapter(),
+                options: {
+                  strict: false,
+                },
+              },
+              options: {
+                partials: {
+                  dir: join(__dirname, 'templates', 'layouts'),
+                  options: {
+                    strict: false,
+                  },
+                },
+              },
+            };
           },
-        };
-      },
-    }),
-  ],
-  controllers: [MailController],
-  providers: [MailService],
-  exports: [MailService],
-})
-export class MailModule {}
+        }),
+      ],
+      controllers: config.templateDev ? [MailController] : [],
+      providers: [MailService],
+      exports: [MailService],
+    };
+  }
+}
