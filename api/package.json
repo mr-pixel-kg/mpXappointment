@@ -1,7 +1,7 @@
 {
   "name": "mpxappointment-api",
   "version": "0.1.10",
-  "description": "MpxAppointment",
+  "description": "mpxAppointment",
   "author": "Sebastian Stepper",
   "private": true,
   "documentation": "https://mpxappointment.app/docs",
@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^9.9.0",
+    "@nestjs-modules/mailer": "^2.0.2",
     "@nestjs/common": "^11.1.6",
     "@nestjs/config": "^4.0.1",
     "@nestjs/core": "^11.1.3",

@@ -536,27 +536,21 @@ export class MembershipsService {
       ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
       : undefined;
 
-    await this.mailService.sendTemplatedEmail({
-      to: { email },
-      template: 'notifications/member-invited',
-      context: {
-        inviter: {
-          id: inviter.id,
-          firstName: inviter.firstName,
-          lastName: inviter.lastName,
-          email: inviter.email,
-        },
-        invitee: user
-          ? { email, name: `${user.firstName} ${user.lastName}` }
-          : { email },
-        organization: {
-          id: organization.id,
-          name: organization.name,
-        },
-        inviteUrl: `${webUrl}/invite/${identifier}`,
-        role,
-        expiresAt,
+    const inviteUrl = `${webUrl}/invite/${identifier}`;
+
+    await this.mailService.sendMemberInvited(
+      user ? { name: `${user.firstName} ${user.lastName}`, email } : { email },
+      {
+        firstName: inviter.firstName,
+        lastName: inviter.lastName,
+        email: inviter.email,
       },
-    });
+      {
+        name: organization.name,
+      },
+      role,
+      inviteUrl,
+      expiresAt,
+    );
   }
 }

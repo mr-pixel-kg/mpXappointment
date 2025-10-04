@@ -37,7 +37,6 @@ RUN apk add --no-cache tini && \
 
 COPY --from=prod-deps --chown=nodejs:nodejs /usr/src/app/node_modules ./node_modules
 COPY --from=builder --chown=nodejs:nodejs /usr/src/app/dist ./dist
-COPY --from=builder --chown=nodejs:nodejs /usr/src/app/src/mail/templates ./src/mail/templates
 COPY --chown=nodejs:nodejs package.json ./
 
 USER nodejs

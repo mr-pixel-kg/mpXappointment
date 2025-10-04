@@ -33,7 +33,7 @@ import { SentryFilter } from '@/common/filters/sentry.filter';
     ConfigModule,
     DatabaseModule,
     FileStorageModule,
-    MailModule,
+    MailModule.forRoot(),
     UsersModule,
     AuthModule,
     OrganizationsModule,

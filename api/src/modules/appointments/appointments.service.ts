@@ -621,7 +621,24 @@ export class AppointmentsService {
     calendar: Calendar,
   ): Promise<void> {
     try {
-      await this.mailService.sendAppointmentConfirmation(appointment, calendar);
+      const emailData = await this.buildAppointmentEmailData(
+        appointment,
+        calendar,
+      );
+      if (emailData) {
+        await this.mailService.sendAppointmentConfirmation(
+          { firstName: emailData.firstName, email: emailData.email },
+          {
+            title: emailData.title,
+            date: emailData.date,
+            time: emailData.time,
+            location: emailData.location,
+            description: emailData.description,
+            attendees: emailData.attendees,
+          },
+          { name: calendar.name },
+        );
+      }
     } catch (error) {
       this.logger.error(`Confirmation email failed: ${error.message}`);
     }
@@ -632,10 +649,29 @@ export class AppointmentsService {
     calendar: Calendar,
   ): Promise<void> {
     try {
-      await this.mailService.sendAppointmentPendingConfirmation(
+      const emailData = await this.buildAppointmentEmailData(
         appointment,
         calendar,
       );
+      if (emailData && appointment.confirmationToken) {
+        const webUrl = process.env.WEB_URL || 'http://localhost:3000';
+        const confirmationUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}`;
+        const declineUrl = `${webUrl}/appointments/decline/${appointment.confirmationToken}`;
+
+        await this.mailService.sendAppointmentPendingConfirmation(
+          { firstName: emailData.firstName, email: emailData.email },
+          {
+            title: emailData.title,
+            date: emailData.date,
+            time: emailData.time,
+            location: emailData.location,
+            description: emailData.description,
+          },
+          confirmationUrl,
+          declineUrl,
+          appointment.confirmationExpiresAt || new Date(),
+        );
+      }
     } catch (error) {
       this.logger.error(`Pending confirmation email failed: ${error.message}`);
     }
@@ -643,10 +679,22 @@ export class AppointmentsService {
 
   private async sendDeclineEmail(appointment: Appointment): Promise<void> {
     try {
-      await this.mailService.sendAppointmentDeclined(
+      const emailData = await this.buildAppointmentEmailData(
         appointment,
         appointment.calendar,
       );
+      if (emailData) {
+        await this.mailService.sendAppointmentDeclined(
+          { firstName: emailData.firstName, email: emailData.email },
+          {
+            title: emailData.title,
+            date: emailData.date,
+            time: emailData.time,
+            location: emailData.location,
+            description: emailData.description,
+          },
+        );
+      }
     } catch (error) {
       this.logger.error(`Decline email failed: ${error.message}`);
     }
@@ -732,14 +780,91 @@ export class AppointmentsService {
     await this.deleteFromPlugins(appointment);
 
     try {
-      await this.mailService.sendAppointmentCancellation(
-        appointment,
+      const emailData = await this.buildAppointmentEmailData(
+        savedAppointment,
         appointment.calendar,
       );
+      if (emailData) {
+        await this.mailService.sendAppointmentCancellation(
+          { firstName: emailData.firstName, email: emailData.email },
+          {
+            title: emailData.title,
+            date: emailData.date,
+            time: emailData.time,
+            location: emailData.location,
+            description: emailData.description,
+          },
+          cancellationReason,
+        );
+      }
     } catch (error) {
       this.logger.error(`Cancellation email failed: ${error.message}`);
     }
 
     return savedAppointment;
+  }
+
+  private async buildAppointmentEmailData(
+    appointment: Appointment,
+    calendar: Calendar,
+  ): Promise<{
+    email: string;
+    firstName?: string;
+    title: string;
+    date: string;
+    time: string;
+    location?: string;
+    description?: string;
+    attendees?: string[];
+  } | null> {
+    if (!appointment.formSubmission?.id) {
+      return null;
+    }
+
+    try {
+      const formSubmission = await this.formSubmissionService.findById(
+        appointment.formSubmission.id,
+      );
+
+      if (!formSubmission) {
+        return null;
+      }
+
+      const extractedData =
+        this.formSubmissionService.extractAppointmentData(formSubmission);
+
+      if (!extractedData.email) {
+        this.logger.warn(
+          `No email found in form submission ${formSubmission.id}`,
+        );
+        return null;
+      }
+
+      const title = this.formSubmissionService.generateAppointmentTitle(
+        formSubmission,
+        calendar.name,
+      );
+      const description =
+        this.formSubmissionService.generateAppointmentDescription(
+          formSubmission,
+        );
+
+      const startDate = DateTime.fromJSDate(appointment.start);
+      const endDate = DateTime.fromJSDate(appointment.end);
+
+      return {
+        email: extractedData.email,
+        firstName: extractedData.firstName,
+        title,
+        date: startDate.toLocaleString(DateTime.DATE_FULL),
+        time: `${startDate.toLocaleString(DateTime.TIME_SIMPLE)} - ${endDate.toLocaleString(DateTime.TIME_SIMPLE)}`,
+        location: extractedData.location,
+        description,
+        attendees: extractedData.attendees,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to build email data: ${error.message}`);
+      return null;
+    }
   }
 }

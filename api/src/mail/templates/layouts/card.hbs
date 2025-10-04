@@ -4,313 +4,110 @@
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{subject}} - {{appName}}</title>
+    <meta name="x-apple-disable-message-reformatting" />
+    <title></title>
     <style>
         body {
             margin: 0 !important;
-            padding: 1.5rem !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-            background-color: #f5f5f5 !important;
-            color: #0a0a0a !important;
-            line-height: 1.5 !important;
-            font-size: 14px !important;
+            padding: 0 !important;
+            width: 100% !important;
             -webkit-text-size-adjust: 100% !important;
             -ms-text-size-adjust: 100% !important;
         }
 
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
+        img {
+            border: 0 !important;
+            outline: none !important;
+            text-decoration: none !important;
+            -ms-interpolation-mode: bicubic !important;
         }
 
-        .card {
-            background: #ffffff;
-            color: #0a0a0a;
-            border: 1px solid #e5e5e5;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        a {
+            text-decoration: none !important;
+            text-align: center !important;
         }
 
-        .card-header {
-            padding: 1.5rem;
-            border-bottom: 1px solid #444 !important;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            background: #ffffff;
-            color: #0a0a0a;
+        h1, h2, h3, h4, h5, h6 {
+            margin: 0 !important;
+            padding: 0 !important;
+            font-weight: 600 !important;
         }
 
-        .card-content {
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
+        table {
+            width: 100%;
         }
 
-        .card-footer {
-            padding: 1.5rem;
-            border-top: 1px solid #444 !important;
-            background: #f5f5f5;
-            text-align: center;
-            font-size: 0.875rem;
-            color: #737373;
+        p {
+            margin: 0 !important;
+            padding: 0 !important;
         }
 
-        h1, h2, h3, p, li, strong {
-            color: inherit;
-            margin: 0;
-        }
-
-        ul {
-            margin: 0.5rem 0;
-            padding-left: 1.25rem;
-        }
-
-        li {
-            margin: 0.25rem 0;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            white-space: nowrap;
-            border-radius: 6px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            text-decoration: none;
-            outline: none;
-            border: 1px solid transparent;
-            cursor: pointer;
-            height: 2rem;
-            padding: 0.5rem 1rem;
-            margin: 0.25rem;
-            min-width: 80px;
-            background: #0a0a0a;
-            color: #ffffff;
-        }
-
-
-        .btn-secondary {
-            background: #ffffff;
-            color: #0a0a0a;
-            border: 1px solid #e5e5e5;
-        }
-
-
-        .btn-destructive {
-            background: #dc2626;
-            color: #ffffff;
-        }
-
-
-
-        .alert {
-            padding: 1rem;
-            border-radius: 8px;
-            margin: 1rem 0;
-        }
-
-        .alert-info {
-            background: #dbeafe;
-            border: 1px solid #60a5fa;
-            color: #1e3a8a;
-        }
-
-        .alert-warning {
-            background: #fef3c7;
-            border: 1px solid #f59e0b;
-            color: #92400e;
-        }
-
-        .alert-success {
-            background: #dcfce7;
-            border: 1px solid #4ade80;
-            color: #166534;
-        }
-
-        .alert-error {
-            background: #fee2e2;
-            border: 1px solid #f87171;
-            color: #991b1b;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-sm {
-            font-size: 0.875rem;
-        }
-
-        .mb-0 {
-            margin-bottom: 0;
-        }
-
-        .logo-container img {
-            height: 3rem !important;
-            width: auto !important;
-            display: block !important;
-        }
-
-        .app-name {
-            font-size: 2rem;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
-        .detail-card {
-            background: #ffffff;
-            border: 1px solid #e5e5e5;
-            border-radius: 8px;
-            padding: 1rem;
-        }
-
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #e5e5e5;
-        }
-
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-
-        .detail-label {
-            font-weight: 500;
-            color: #737373;
-            min-width: 80px;
-        }
-
-        .detail-value {
-            flex: 1;
-            text-align: right;
-            word-break: break-word;
-        }
-
-        .text-muted {
-            color: #737373;
-        }
-
-        .divider {
-            height: 1px;
-            background: #e5e5e5;
-            margin: 1.5rem 0;
-            border: none;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            body {
-                padding: 0.75rem !important;
-            }
-
-            .card-header,
-            .card-content,
-            .card-footer {
-                padding: 1rem !important;
-            }
-
-            .detail-row {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.25rem;
-            }
-
-            .detail-value {
-                text-align: left;
-            }
-
-            .btn {
-                width: auto;
-            }
-        }
-
-        /* Dark mode */
-        @media (prefers-color-scheme: dark) {
-            body {
-                background-color: #1e1e1e !important;
-                color: #ffffff !important;
-            }
-
-            .card, .card-header, .card-content, .detail-card {
-                background: #2a2a2a !important;
-                color: #ffffff !important;
-                border-color: #444 !important;
-            }
-
-            .card-footer {
-                background: #1e1e1e !important;
-                color: #aaaaaa !important;
-            }
-
-            .btn {
-                background: #ffffff !important;
-                color: #0a0a0a !important;
-            }
-
-
-            .detail-label {
-                color: #cccccc !important;
-            }
-
-            .divider {
-                background: #444 !important;
-            }
-
-            a {
-                color: #ffffff !important;
-            }
-
-            /* Force original alert colors in dark mode */
-            .alert-info {
-                background: #dbeafe !important;
-                border: 1px solid #60a5fa !important;
-                color: #1e3a8a !important;
-            }
-
-            .alert-warning {
-                background: #fef3c7 !important;
-                border: 1px solid #f59e0b !important;
-                color: #92400e !important;
-            }
-
-            .alert-success {
-                background: #dcfce7 !important;
-                border: 1px solid #4ade80 !important;
-                color: #166534 !important;
-            }
-
-            .alert-error {
-                background: #fee2e2 !important;
-                border: 1px solid #f87171 !important;
-                color: #991b1b !important;
-            }
+        * {
+            -webkit-text-size-adjust: none !important;
+            -ms-text-size-adjust: none !important;
         }
     </style>
 </head>
-<body>
-<div class="container">
-    <div class="card">
-        <div class="card-header">
-            <div class="logo-container">
-                {{img "images/logo.svg" appName style=""}}
-            </div>
-            <h1 class="app-name">{{appName}}</h1>
-        </div>
-        <div class="card-content">
-            {{{body}}}
-        </div>
-        <div class="card-footer">
-            <p>{{appName}} • {{supportEmail}}</p>
-            <p>&copy; {{year}} {{appName}}. All rights reserved.</p>
-        </div>
-    </div>
-</div>
+<body style="margin: 0; padding: 0; width: 100%; background-color: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;">
+
+<table style="background-color: #f5f5f5; min-height: 100%;">
+    <tr>
+        <td>
+
+            <table style="margin: 0 auto;max-width: 600px; width: 100%;">
+                <tr>
+                    <td>
+
+                        <table style="background-color: #ffffff; border: 1px solid #e5e5e5; border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden;">
+
+                            <tr>
+                                <td style="padding: 24px; border-bottom: 1px solid #e5e5e5; background-color: #ffffff; border-radius: 10px 10px 0 0;">
+                                    <table>
+                                        <tr>
+                                            <td style="vertical-align: middle; width: 50px; padding-right: 12px;">
+                                                <img src="https://i.ibb.co/svdshBCZ/apple-touch-icon.png" alt="mpXappointment" style="width: 50px; height: 50px; display: block;" />
+                                            </td>
+                                            <td style="vertical-align: middle;">
+                                                <h1 style="margin: 0; padding: 0; font-size: 32px; font-weight: 600; line-height: 1.2; color: #0a0a0a;">mpXappointment</h1>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding: 24px; background-color: #ffffff;">
+                                    <table>
+                                        <tr>
+                                            <td style="color: #0a0a0a; font-size: 14px; line-height: 1.5;">
+                                                {{> @partial-block}}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding: 24px; border-top: 1px solid #e5e5e5; background-color: #f5f5f5; text-align: center; border-radius: 0 0 10px 10px;">
+                                    <table>
+                                        <tr>
+                                            <td style="text-align: center;">
+                                                <p style="margin: 0; padding: 0; font-size: 14px; color: #737373; line-height: 1.5;">&copy; 2025 mpXappointment. All rights reserved.</p>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+
+                        </table>
+
+                    </td>
+                </tr>
+            </table>
+
+        </td>
+    </tr>
+</table>
+
 </body>
 </html>
