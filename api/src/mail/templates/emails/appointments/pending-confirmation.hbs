@@ -1,59 +1,108 @@
 {{#setSubject "Action Required: Confirm your appointment with {{calendar.name}}"}}{{/setSubject}}
 
-<h2>Appointment Confirmation Required</h2>
+<table>
+    <tr>
+        <td>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Appointment Confirmation Required</h2>
+        </td>
+    </tr>
+</table>
 
 {{#if user.firstName}}
-    <p>Dear {{user.firstName}},</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Dear {{user.firstName}},</p>
+            </td>
+        </tr>
+    </table>
 {{else}}
-    <p>Dear Customer,</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Dear Customer,</p>
+            </td>
+        </tr>
+    </table>
 {{/if}}
 
-<p>Thank you for scheduling an appointment with us. Your booking is currently <strong>pending confirmation</strong> and requires your approval to proceed.</p>
+<table>
+    <tr>
+        <td style="padding-bottom: 24px;">
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Thank you for scheduling an appointment with us. Your booking is currently <strong>pending confirmation</strong> and requires your approval to proceed.</p>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>{{appointment.title}}</h3>
-    <div class="detail-row">
-        <span class="detail-label">Date</span>
-        <span class="detail-value">{{formatDate appointment.start 'MMMM Do, YYYY'}}</span>
-    </div>
-    <div class="detail-row">
-        <span class="detail-label">Time</span>
-        <span class="detail-value">{{formatDate appointment.start 'h:mm A'}}</span>
-    </div>
-    {{#if appointment.location}}
-    <div class="detail-row">
-        <span class="detail-label">Location</span>
-        <span class="detail-value">{{appointment.location}}</span>
-    </div>
-    {{/if}}
-    <div class="detail-row">
-        <span class="detail-label">Calendar</span>
-        <span class="detail-value">{{calendar.name}}</span>
-    </div>
-</div>
+<!-- Appointment Details -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{appointment.title}}</h3>
+            <table style="border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'MMMM Do, YYYY'}}</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'h:mm A'}}</td>
+                </tr>
+                {{#if appointment.location}}
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
+                </tr>
+                {{/if}}
+                <tr>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Calendar</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{calendar.name}}</td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
 
-<div class="alert alert-warning">
-    <strong>Action Required:</strong> Please confirm or decline your appointment using the buttons below.
-    {{#if confirmationExpiresAt}}
-    <p class="mb-0 text-sm">This confirmation link expires on {{formatDate confirmationExpiresAt 'MMMM Do, YYYY [at] h:mm A'}}.</p>
-    {{/if}}
-</div>
+<!-- Alert Warning -->
+<table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
+            <p style="margin: 0{{#if confirmationExpiresAt}} 0 8px 0{{/if}}; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Action Required:</strong> Please confirm or decline your appointment using the buttons below.</p>
+            {{#if confirmationExpiresAt}}
+            <p style="margin: 0; color: #92400e; font-size: 12px; line-height: 1.5;">This confirmation link expires on {{formatDate confirmationExpiresAt 'MMMM Do, YYYY [at] h:mm A'}}.</p>
+            {{/if}}
+        </td>
+    </tr>
+</table>
 
-<div class="text-center">
-    <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}?action=confirm" class="btn" style="background: #0a0a0a; margin-right: 0.5rem;">
-      Confirm Appointment
-    </a>
-    <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}?action=decline" class="btn btn-destructive">
-      Decline Appointment
-    </a>
-</div>
+<!-- Buttons -->
+<table style="margin-bottom: 24px;">
+    <tr>
+        <td style="text-align: center">
+            <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}?action=confirm" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Confirm Appointment</a>
+            <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}?action=decline" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Decline Appointment</a>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>Alternative Method</h3>
-    <p>If the buttons don't work, copy and paste this link:</p>
-    <p style="word-break: break-all; font-size: 0.875rem; color: #737373;">
-        <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}" style="color: #0a0a0a;">{{appUrl}}/appointments/confirm/{{confirmationToken}}</a>
-    </p>
-</div>
+<!-- Alternative Method -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Alternative Method</h3>
+            <p style="margin: 0 0 8px 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">If the buttons don't work, copy and paste this link:</p>
+            <p style="margin: 0; word-break: break-all; font-size: 12px; line-height: 1.5;">
+                <a href="{{appUrl}}/appointments/confirm/{{confirmationToken}}" style="color: #0a0a0a;">{{appUrl}}/appointments/confirm/{{confirmationToken}}</a>
+            </p>
+        </td>
+    </tr>
+</table>
 
-<p class="text-muted text-sm">Need assistance? Contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>. This email was sent by {{appName}}. Please do not reply to this automated message.</p>
+<!-- Footer -->
+<table>
+    <tr>
+        <td>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">Need assistance? Contact us at <a href="mailto:{{supportEmail}}" style="color: #0a0a0a;">{{supportEmail}}</a>. This email was sent by {{appName}}. Please do not reply to this automated message.</p>
+        </td>
+    </tr>
+</table>

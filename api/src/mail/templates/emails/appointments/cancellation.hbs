@@ -1,59 +1,107 @@
 {{#setSubject "Appointment Cancelled: {{appointment.title}}"}}{{/setSubject}}
 
-<h2>Appointment Cancelled</h2>
+<table>
+    <tr>
+        <td>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Appointment Cancelled</h2>
+        </td>
+    </tr>
+</table>
 
 {{#if user.firstName}}
-    <p>Hello {{user.firstName}},</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+            </td>
+        </tr>
+    </table>
 {{else}}
-    <p>Hello,</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+            </td>
+        </tr>
+    </table>
 {{/if}}
 
-<p>{{#if cancelledBy}}{{cancelledBy.firstName}} has cancelled{{else}}Your appointment has been cancelled{{/if}} and is no longer on your schedule.</p>
+<table>
+    <tr>
+        <td style="padding-bottom: 24px;">
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{#if cancelledBy}}{{cancelledBy.firstName}} has cancelled{{else}}Your appointment has been cancelled{{/if}} and is no longer on your schedule.</p>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>{{appointment.title}}</h3>
-    <div class="detail-row">
-        <span class="detail-label">Was scheduled for</span>
-        <span class="detail-value">{{formatDate appointment.start 'long'}} at {{formatTime appointment.start}}</span>
-    </div>
-    <div class="detail-row">
-        <span class="detail-label">Duration</span>
-        <span class="detail-value">{{formatDuration appointment.start appointment.end}}</span>
-    </div>
-    {{#if appointment.location}}
-    <div class="detail-row">
-        <span class="detail-label">Location</span>
-        <span class="detail-value">{{appointment.location}}</span>
-    </div>
-    {{/if}}
-    {{#if cancellationReason}}
-    <div class="detail-row">
-        <span class="detail-label">Reason</span>
-        <span class="detail-value">{{cancellationReason}}</span>
-    </div>
-    {{/if}}
-    {{#if cancelledBy}}
-    <div class="detail-row">
-        <span class="detail-label">Cancelled by</span>
-        <span class="detail-value">{{cancelledBy.firstName}} {{cancelledBy.lastName}}</span>
-    </div>
-    {{/if}}
-</div>
+<!-- Appointment Details -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{appointment.title}}</h3>
+            <table style="border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Was scheduled for</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'long'}} at {{formatTime appointment.start}}</td>
+                </tr>
+                <tr{{#unless appointment.location}}{{#unless cancellationReason}}{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Duration</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDuration appointment.start appointment.end}}</td>
+                </tr>
+                {{#if appointment.location}}
+                <tr{{#unless cancellationReason}}{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
+                </tr>
+                {{/if}}
+                {{#if cancellationReason}}
+                <tr{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Reason</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{cancellationReason}}</td>
+                </tr>
+                {{/if}}
+                {{#if cancelledBy}}
+                <tr>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Cancelled by</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{cancelledBy.firstName}} {{cancelledBy.lastName}}</td>
+                </tr>
+                {{/if}}
+            </table>
+        </td>
+    </tr>
+</table>
 
-<div class="alert alert-info">
-    <strong>What's Next?</strong>
-    <p class="mb-0">This time slot is now available in your calendar. Feel free to schedule something else or enjoy the free time!</p>
-</div>
+<!-- Alert Info -->
+<table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
+            <p style="margin: 0 0 4px 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>What's Next?</strong></p>
+            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;">This time slot is now available in your calendar. Feel free to schedule something else or enjoy the free time!</p>
+        </td>
+    </tr>
+</table>
 
+<!-- Attendees -->
 {{#if appointment.attendees}}
-<div class="detail-card">
-    <h3>Other Attendees Notified</h3>
-    <ul>
-        {{#each appointment.attendees}}
-        <li>{{this}}</li>
-        {{/each}}
-    </ul>
-</div>
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Other Attendees Notified</h3>
+            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
+                {{#each appointment.attendees}}
+                <li style="margin: 4px 0;">{{this}}</li>
+                {{/each}}
+            </ul>
+        </td>
+    </tr>
+</table>
 {{/if}}
 
-<p class="text-muted text-sm">If you'd like to reschedule this appointment, feel free to reach out {{#if cancelledBy}}to {{cancelledBy.firstName}}{{/if}} or create a new booking. All attendees have been notified of the cancellation.</p>
+<!-- Footer -->
+<table>
+    <tr>
+        <td>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">If you'd like to reschedule this appointment, feel free to reach out {{#if cancelledBy}}to {{cancelledBy.firstName}}{{/if}} or create a new booking. All attendees have been notified of the cancellation.</p>
+        </td>
+    </tr>
+</table>

@@ -1,54 +1,102 @@
 {{#setSubject "Appointment Confirmed: {{appointment.title}}"}}{{/setSubject}}
 
-<h2>Appointment Confirmed</h2>
+<table>
+    <tr>
+        <td>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Appointment Confirmed</h2>
+        </td>
+    </tr>
+</table>
 
 {{#if user.firstName}}
-    <p>Hello {{user.firstName}},</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+            </td>
+        </tr>
+    </table>
 {{else}}
-    <p>Hello,</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+            </td>
+        </tr>
+    </table>
 {{/if}}
 
-<p>Your appointment has been successfully scheduled and confirmed.</p>
+<table>
+    <tr>
+        <td style="padding-bottom: 24px;">
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Your appointment has been successfully scheduled and confirmed.</p>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>{{appointment.title}}</h3>
-    <div class="detail-row">
-        <span class="detail-label">Date</span>
-        <span class="detail-value">{{formatDate appointment.start}}</span>
-    </div>
-    <div class="detail-row">
-        <span class="detail-label">Time</span>
-        <span class="detail-value">{{formatDate appointment.start 'time'}}</span>
-    </div>
-    {{#if appointment.location}}
-    <div class="detail-row">
-        <span class="detail-label">Location</span>
-        <span class="detail-value">{{appointment.location}}</span>
-    </div>
-    {{/if}}
-    {{#if appointment.description}}
-    <div class="detail-row">
-        <span class="detail-label">Description</span>
-        <span class="detail-value">{{appointment.description}}</span>
-    </div>
-    {{/if}}
-</div>
+<!-- Appointment Details -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{appointment.title}}</h3>
+            <table style="border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start}}</td>
+                </tr>
+                <tr{{#unless appointment.location}}{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate appointment.start 'time'}}</td>
+                </tr>
+                {{#if appointment.location}}
+                <tr{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
+                </tr>
+                {{/if}}
+                {{#if appointment.description}}
+                <tr>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Description</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.description}}</td>
+                </tr>
+                {{/if}}
+            </table>
+        </td>
+    </tr>
+</table>
 
+<!-- Calendar Info -->
 {{#if calendar}}
-<div class="alert alert-info">
-    <strong>Calendar:</strong> {{calendar.name}}
-</div>
+<table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
+            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>Calendar:</strong> {{calendar.name}}</p>
+        </td>
+    </tr>
+</table>
 {{/if}}
 
+<!-- Attendees -->
 {{#if appointment.attendees}}
-<div class="detail-card">
-    <h3>Attendees</h3>
-    <ul>
-        {{#each appointment.attendees}}
-        <li>{{this}}</li>
-        {{/each}}
-    </ul>
-</div>
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Attendees</h3>
+            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
+                {{#each appointment.attendees}}
+                <li style="margin: 4px 0;">{{this}}</li>
+                {{/each}}
+            </ul>
+        </td>
+    </tr>
+</table>
 {{/if}}
 
-<p class="text-muted text-sm">Need to make changes? You can modify or cancel this appointment from your dashboard.</p>
+<!-- Footer -->
+<table>
+    <tr>
+        <td>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">Need to make changes? You can modify or cancel this appointment from your dashboard.</p>
+        </td>
+    </tr>
+</table>
