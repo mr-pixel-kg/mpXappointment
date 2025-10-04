@@ -39,6 +39,9 @@ export class MailController {
       <html>
         <head>
           <title>Email Template Preview</title>
+          <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+          <meta http-equiv="Pragma" content="no-cache">
+          <meta http-equiv="Expires" content="0">
           <style>
             body {
               font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -79,6 +82,9 @@ export class MailController {
               margin-bottom: 20px;
             }
           </style>
+          <script>
+            setInterval(() => location.reload(), 2000);
+          </script>
         </head>
         <body>
           <h1>Available Email Templates</h1>
@@ -135,8 +141,21 @@ export class MailController {
       const template = hbs.compile(templateContent);
       const html = template({});
 
+      const wrappedHtml = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+            <meta http-equiv="Pragma" content="no-cache">
+            <meta http-equiv="Expires" content="0">
+            <script>setInterval(() => location.reload(), 2000);</script>
+          </head>
+          <body>${html}</body>
+        </html>
+      `;
+
       res.setHeader('Content-Type', 'text/html');
-      res.send(html);
+      res.send(wrappedHtml);
     } catch {
       const errorMessage = `Template not found: ${templatePath}`;
       const html = this.renderTemplateList(req, errorMessage);
