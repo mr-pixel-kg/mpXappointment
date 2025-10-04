@@ -92,9 +92,6 @@ services:
     profiles:
       - development
       - production
-    build:
-      context: ../api
-      dockerfile: Dockerfile
     depends_on:
       postgres:
         condition: service_healthy
@@ -112,9 +109,6 @@ services:
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:${IMAGE_TAG:-latest}
-    build:
-      context: ../web
-      dockerfile: Dockerfile
     profiles:
       - development
       - production
