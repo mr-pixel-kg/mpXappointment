@@ -104,57 +104,6 @@ async function bootstrap() {
     logStartupInfo(configService);
     console.log(chalk.grey('🚀 ') + chalk.green('Server startup successful!'));
 
-    let isShuttingDown = false;
-
-    const shutdown = async (signal: string) => {
-      if (isShuttingDown) {
-        console.log(chalk.yellow(`Already shutting down, ignoring ${signal}`));
-        return;
-      }
-
-      isShuttingDown = true;
-      console.log(
-        chalk.yellow(`\n${signal} received, shutting down gracefully...`),
-      );
-
-      const forceShutdownTimeout = setTimeout(() => {
-        console.error(chalk.red('Graceful shutdown timeout, forcing exit'));
-        process.exit(1);
-      }, 30000);
-
-      try {
-        app.enableShutdownHooks();
-
-        await app.close();
-        clearTimeout(forceShutdownTimeout);
-        console.log(chalk.green('✓ Application closed successfully'));
-        process.exit(0);
-      } catch (error) {
-        clearTimeout(forceShutdownTimeout);
-        console.error(chalk.red('Error during shutdown:'), error);
-        process.exit(1);
-      }
-    };
-
-    process.on('SIGTERM', () => {
-      shutdown('SIGTERM').catch(console.error);
-    });
-    process.on('SIGINT', () => {
-      shutdown('SIGINT').catch(console.error);
-    });
-    process.on('SIGHUP', () => {
-      shutdown('SIGHUP').catch(console.error);
-    });
-
-    process.on('uncaughtException', (error) => {
-      console.error(chalk.red('Uncaught Exception:'), error);
-      shutdown('uncaughtException').catch(console.error);
-    });
-
-    process.on('unhandledRejection', (reason) => {
-      console.error(chalk.red('Unhandled Rejection:'), reason);
-      shutdown('unhandledRejection').catch(console.error);
-    });
   } catch (error) {
     console.error(chalk.red('❌ Server startup failed:'), error);
     process.exit(1);
