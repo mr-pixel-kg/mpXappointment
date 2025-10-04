@@ -1,29 +1,68 @@
 {{#setSubject "Welcome to {{appName}}"}}{{/setSubject}}
 
-<h2>Welcome to {{appName}}</h2>
+<table>
+    <tr>
+        <td>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Welcome to {{appName}}</h2>
+        </td>
+    </tr>
+</table>
 
 {{#if user.firstName}}
-    <p>Hello {{user.firstName}},</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+            </td>
+        </tr>
+    </table>
 {{else}}
-    <p>Hello,</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+            </td>
+        </tr>
+    </table>
 {{/if}}
 
-<p>Your account has been successfully created. You can now start managing your appointments and calendars.</p>
+<table>
+    <tr>
+        <td style="padding-bottom: 24px;">
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Your account has been successfully created. You can now start managing your appointments and calendars.</p>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>What you can do</h3>
-    <ul>
-        <li>Create and manage calendars</li>
-        <li>Schedule appointments</li>
-        <li>Collaborate with team members</li>
-        <li>Customize appointment forms</li>
-    </ul>
-</div>
+<!-- What You Can Do -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">What you can do</h3>
+            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
+                <li style="margin: 4px 0;">Create and manage calendars</li>
+                <li style="margin: 4px 0;">Schedule appointments</li>
+                <li style="margin: 4px 0;">Collaborate with team members</li>
+                <li style="margin: 4px 0;">Customize appointment forms</li>
+            </ul>
+        </td>
+    </tr>
+</table>
 
-<div class="text-center">
-    <a href="{{appUrl}}/dashboard" class="btn">Get Started</a>
-</div>
+<!-- Button -->
+<table style="margin-bottom: 24px;">
+    <tr>
+        <td style="text-align: center">
+            <a href="{{appUrl}}/dashboard" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">Get Started</a>
+        </td>
+    </tr>
+</table>
 
-<div class="alert alert-info">
-    <strong>Tip:</strong> Complete your profile setup to get the most out of {{appName}}.
-</div>
+<!-- Alert Info -->
+<table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
+            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>Tip:</strong> Complete your profile setup to get the most out of {{appName}}.</p>
+        </td>
+    </tr>
+</table>
