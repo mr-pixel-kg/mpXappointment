@@ -68,7 +68,7 @@ export class MailTemplateService implements IMailTemplate {
         ...context,
         timestamp: new Date(),
         year: new Date().getFullYear(),
-        appName: context.appName || 'MpxAppointment',
+        appName: context.appName || 'mpXappointment',
         appUrl:
           context.appUrl || process.env.WEB_BASE_URL || 'http://localhost:3000',
         supportEmail: context.supportEmail || 'support@mpxappointment.app',
@@ -96,7 +96,7 @@ export class MailTemplateService implements IMailTemplate {
 
       const html = layoutTemplate(layoutContext);
       const text = this.stripHtml(html);
-      const subject = this.currentSubject || 'Notification from MpxAppointment';
+      const subject = this.currentSubject || 'Notification from mpXappointment';
 
       if (this.currentAttachments.length > 0) {
         this.logger.debug(

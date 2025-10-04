@@ -57,7 +57,7 @@ export class TemplateFactory {
     const baseContext = context as any;
 
     baseContext.appName =
-      baseContext.appName || process.env.MAIL_FROM_NAME || 'MpxAppointment';
+      baseContext.appName || process.env.MAIL_FROM_NAME || 'mpXappointment';
     baseContext.appUrl =
       baseContext.appUrl || process.env.WEB_BASE_URL || 'http://localhost:3000';
     baseContext.supportEmail =

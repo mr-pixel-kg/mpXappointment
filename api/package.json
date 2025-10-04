@@ -1,7 +1,7 @@
 {
   "name": "mpxappointment-api",
   "version": "0.1.10",
-  "description": "MpxAppointment",
+  "description": "mpxAppointment",
   "author": "Sebastian Stepper",
   "private": true,
   "documentation": "https://mpxappointment.app/docs",

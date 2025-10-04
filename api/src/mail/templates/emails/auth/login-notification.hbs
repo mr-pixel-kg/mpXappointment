@@ -1,81 +1,134 @@
 {{#setSubject "New Login to Your Account"}}{{/setSubject}}
 
-<h2>New Login Detected</h2>
+<table>
+    <tr>
+        <td>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">New Login Detected</h2>
+        </td>
+    </tr>
+</table>
 
 {{#if user.firstName}}
-    <p>Hello {{user.firstName}},</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+            </td>
+        </tr>
+    </table>
 {{else}}
-    <p>Hello,</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+            </td>
+        </tr>
+    </table>
 {{/if}}
 
-<p>We detected a new login to your account. If this was you, you can safely ignore this email.</p>
+<table>
+    <tr>
+        <td style="padding-bottom: 24px;">
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">We detected a new login to your account. If this was you, you can safely ignore this email.</p>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>Login Details</h3>
-    <div class="detail-row">
-        <span class="detail-label">Time</span>
-        <span class="detail-value">{{formatDate loginInfo.timestamp 'datetime'}}</span>
-    </div>
-    {{#if loginInfo.location}}
-    <div class="detail-row">
-        <span class="detail-label">Location</span>
-        <span class="detail-value">{{loginInfo.location}}</span>
-    </div>
-    {{/if}}
-    {{#if loginInfo.device}}
-    <div class="detail-row">
-        <span class="detail-label">Device</span>
-        <span class="detail-value">{{loginInfo.device}}</span>
-    </div>
-    {{/if}}
-    {{#if loginInfo.browser}}
-    <div class="detail-row">
-        <span class="detail-label">Browser</span>
-        <span class="detail-value">{{loginInfo.browser}}</span>
-    </div>
-    {{/if}}
-    {{#if loginInfo.os}}
-    <div class="detail-row">
-        <span class="detail-label">Operating System</span>
-        <span class="detail-value">{{loginInfo.os}}</span>
-    </div>
-    {{/if}}
-    {{#if loginInfo.timezone}}
-    <div class="detail-row">
-        <span class="detail-label">Timezone</span>
-        <span class="detail-value">{{loginInfo.timezone}}</span>
-    </div>
-    {{/if}}
-    {{#if loginInfo.language}}
-    <div class="detail-row">
-        <span class="detail-label">Language</span>
-        <span class="detail-value">{{loginInfo.language}}</span>
-    </div>
-    {{/if}}
-    {{#if loginInfo.ip}}
-    <div class="detail-row">
-        <span class="detail-label">IP Address</span>
-        <span class="detail-value">{{loginInfo.ip}}</span>
-    </div>
-    {{/if}}
-</div>
+<!-- Login Details -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Login Details</h3>
+            <table style="border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate loginInfo.timestamp 'datetime'}}</td>
+                </tr>
+                {{#if loginInfo.location}}
+                    <tr style="border-bottom: 1px solid #e5e5e5;">
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                        <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.location}}</td>
+                    </tr>
+                {{/if}}
+                {{#if loginInfo.device}}
+                    <tr style="border-bottom: 1px solid #e5e5e5;">
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Device</td>
+                        <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.device}}</td>
+                    </tr>
+                {{/if}}
+                {{#if loginInfo.browser}}
+                    <tr style="border-bottom: 1px solid #e5e5e5;">
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Browser</td>
+                        <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.browser}}</td>
+                    </tr>
+                {{/if}}
+                {{#if loginInfo.os}}
+                    <tr style="border-bottom: 1px solid #e5e5e5;">
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Operating System</td>
+                        <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.os}}</td>
+                    </tr>
+                {{/if}}
+                {{#if loginInfo.timezone}}
+                    <tr style="border-bottom: 1px solid #e5e5e5;">
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Timezone</td>
+                        <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.timezone}}</td>
+                    </tr>
+                {{/if}}
+                {{#if loginInfo.language}}
+                    <tr style="border-bottom: 1px solid #e5e5e5;">
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Language</td>
+                        <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.language}}</td>
+                    </tr>
+                {{/if}}
+                {{#if loginInfo.ip}}
+                    <tr>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">IP Address</td>
+                        <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.ip}}</td>
+                    </tr>
+                {{/if}}
+            </table>
+        </td>
+    </tr>
+</table>
 
-<div class="alert alert-warning">
-    <strong>Wasn't you?</strong> If you don't recognize this login, please secure your account immediately by changing your password.
-</div>
+<!-- Alert Warning -->
+<table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
+            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Wasn't you?</strong> If you don't recognize this login, please secure your account immediately by changing your password.</p>
+        </td>
+    </tr>
+</table>
 
-<div class="text-center">
-    <a href="{{url '/dashboard'}}" class="btn btn-destructive">Dashboard</a>
-</div>
+<!-- Button -->
+<table style="margin-bottom: 24px;">
+    <tr>
+        <td style="text-align: center">
+            <a href="{{url '/dashboard'}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">Dashboard</a>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>Keep Your Account Secure</h3>
-    <ul>
-        <li>Use a strong, unique password</li>
-        <li>Enable two-factor authentication if available</li>
-        <li>Log out from devices you no longer use</li>
-        <li>Review your account activity regularly</li>
-    </ul>
-</div>
+<!-- Security Tips -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Keep Your Account Secure</h3>
+            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
+                <li style="margin: 4px 0;">Use a strong, unique password</li>
+                <li style="margin: 4px 0;">Enable two-factor authentication if available</li>
+                <li style="margin: 4px 0;">Log out from devices you no longer use</li>
+                <li style="margin: 4px 0;">Review your account activity regularly</li>
+            </ul>
+        </td>
+    </tr>
+</table>
 
-<p class="text-muted text-sm">This is an automated security notification. You're receiving this because you have login notifications enabled for your account.</p>
+<!-- Footer -->
+<table>
+    <tr>
+        <td>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">This is an automated security notification. You're receiving this because you have login notifications enabled for your account.</p>
+        </td>
+    </tr>
+</table>
