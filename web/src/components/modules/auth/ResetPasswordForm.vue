@@ -99,7 +99,7 @@ const onSubmit = handleSubmit(
               <FormLabel>Reset Token</FormLabel>
               <FormControl>
                 <Input
-                  type="password"
+                  type="text"
                   placeholder="Reset token"
                   v-bind="componentField"
                   readonly
