@@ -1,52 +1,117 @@
 {{#setSubject notification.title}}{{/setSubject}}
 
-<h2>{{notification.title}}</h2>
+<table>
+    <tr>
+        <td>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">{{notification.title}}</h2>
+        </td>
+    </tr>
+</table>
 
 {{#if user.firstName}}
-    <p>Hello {{user.firstName}},</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 24px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+            </td>
+        </tr>
+    </table>
 {{else}}
-    <p>Hello,</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 24px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+            </td>
+        </tr>
+    </table>
 {{/if}}
 
-<div class="alert alert-{{notification.type}}">
-    {{#eq notification.type 'info'}}
-    <strong>Information:</strong>
-    {{/eq}}
-    {{#eq notification.type 'warning'}}
-    <strong>Warning:</strong>
-    {{/eq}}
-    {{#eq notification.type 'error'}}
-    <strong>Error:</strong>
-    {{/eq}}
-    {{#eq notification.type 'success'}}
-    <strong>Success:</strong>
-    {{/eq}}
-    
-    {{notification.message}}
-</div>
+<!-- Alert Box -->
+{{#eq notification.type 'info'}}
+<table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
+            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>Information:</strong> {{notification.message}}</p>
+        </td>
+    </tr>
+</table>
+{{/eq}}
 
+{{#eq notification.type 'warning'}}
+<table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
+            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Warning:</strong> {{notification.message}}</p>
+        </td>
+    </tr>
+</table>
+{{/eq}}
+
+{{#eq notification.type 'error'}}
+<table style="margin-bottom: 24px; border: 1px solid #f87171; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #fee2e2; border-radius: 8px;">
+            <p style="margin: 0; color: #991b1b; font-size: 14px; line-height: 1.5;"><strong>Error:</strong> {{notification.message}}</p>
+        </td>
+    </tr>
+</table>
+{{/eq}}
+
+{{#eq notification.type 'success'}}
+<table style="margin-bottom: 24px; border: 1px solid #4ade80; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #dcfce7; border-radius: 8px;">
+            <p style="margin: 0; color: #166534; font-size: 14px; line-height: 1.5;"><strong>Success:</strong> {{notification.message}}</p>
+        </td>
+    </tr>
+</table>
+{{/eq}}
+
+<!-- Button -->
 {{#if notification.actionUrl}}
-<div class="text-center">
-    <a href="{{notification.actionUrl}}" class="btn {{#eq notification.type 'warning'}}btn-destructive{{else}}{{#eq notification.type 'error'}}btn-destructive{{/eq}}{{/eq}}">
-        {{#if notification.actionText}}{{notification.actionText}}{{else}}Take Action{{/if}}
-    </a>
-</div>
+<table style="margin-bottom: 24px;">
+    <tr>
+        <td style="text-align: center">
+            {{#eq notification.type 'warning'}}
+            <a href="{{notification.actionUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">{{#if notification.actionText}}{{notification.actionText}}{{else}}Take Action{{/if}}</a>
+            {{else}}
+            {{#eq notification.type 'error'}}
+            <a href="{{notification.actionUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">{{#if notification.actionText}}{{notification.actionText}}{{else}}Take Action{{/if}}</a>
+            {{else}}
+            <a href="{{notification.actionUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">{{#if notification.actionText}}{{notification.actionText}}{{else}}Take Action{{/if}}</a>
+            {{/eq}}
+            {{/eq}}
+        </td>
+    </tr>
+</table>
 {{/if}}
 
-<div class="detail-card">
-    <h3>About This Notification</h3>
-    {{#eq notification.type 'info'}}
-    <p>This is an informational message to keep you updated about your account and services.</p>
-    {{/eq}}
-    {{#eq notification.type 'warning'}}
-    <p>Please review this warning and take any necessary action to ensure your account remains secure and functional.</p>
-    {{/eq}}
-    {{#eq notification.type 'error'}}
-    <p>An issue has been detected with your account or service. Please address this as soon as possible.</p>
-    {{/eq}}
-    {{#eq notification.type 'success'}}
-    <p>Great news! This notification confirms that an action or process has completed successfully.</p>
-    {{/eq}}
-</div>
+<!-- About This Notification -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">About This Notification</h3>
+            {{#eq notification.type 'info'}}
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">This is an informational message to keep you updated about your account and services.</p>
+            {{/eq}}
+            {{#eq notification.type 'warning'}}
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Please review this warning and take any necessary action to ensure your account remains secure and functional.</p>
+            {{/eq}}
+            {{#eq notification.type 'error'}}
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">An issue has been detected with your account or service. Please address this as soon as possible.</p>
+            {{/eq}}
+            {{#eq notification.type 'success'}}
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Great news! This notification confirms that an action or process has completed successfully.</p>
+            {{/eq}}
+        </td>
+    </tr>
+</table>
 
-<p class="text-muted text-sm">This is an automated system notification. If you have questions about this message, please contact our support team.</p>
+<!-- Footer -->
+<table>
+    <tr>
+        <td>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">This is an automated system notification. If you have questions about this message, please contact our support team.</p>
+        </td>
+    </tr>
+</table>

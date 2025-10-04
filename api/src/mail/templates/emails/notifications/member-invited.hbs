@@ -1,62 +1,120 @@
 {{#setSubject "You're invited to join {{organization.name}}"}}{{/setSubject}}
 
-<h2>You're Invited!</h2>
+<table>
+    <tr>
+        <td>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">You're Invited!</h2>
+        </td>
+    </tr>
+</table>
 
 {{#if invitee.name}}
-    <p>Hello {{invitee.name}},</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{invitee.name}},</p>
+            </td>
+        </tr>
+    </table>
 {{else}}
-    <p>Hello,</p>
+    <table>
+        <tr>
+            <td style="padding-bottom: 16px;">
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+            </td>
+        </tr>
+    </table>
 {{/if}}
 
-<p><strong>{{inviter.firstName}} {{inviter.lastName}}</strong> has invited you to join <strong>{{organization.name}}</strong>.</p>
+<table>
+    <tr>
+        <td style="padding-bottom: 24px;">
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;"><strong>{{inviter.firstName}} {{inviter.lastName}}</strong> has invited you to join <strong>{{organization.name}}</strong>.</p>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>Organization Details</h3>
-    <h3>{{organization.name}}</h3>
-    <div class="detail-row">
-        <span class="detail-label">Invited by</span>
-        <span class="detail-value">{{inviter.firstName}} {{inviter.lastName}} ({{inviter.email}})</span>
-    </div>
-    <div class="detail-row">
-        <span class="detail-label">Your role</span>
-        <span class="detail-value">{{capitalize role}}</span>
-    </div>
-    {{#if expiresAt}}
-    <div class="detail-row">
-        <span class="detail-label">Invitation expires</span>
-        <span class="detail-value">{{formatDate expiresAt 'datetime'}}</span>
-    </div>
-    {{/if}}
-    <div class="detail-row">
-        <span class="detail-label">{{#if invitee.name}}Invited as{{else}}Invited email{{/if}}</span>
-        <span class="detail-value">{{#if invitee.name}}{{invitee.name}} ({{invitee.email}}){{else}}{{invitee.email}}{{/if}}</span>
-    </div>
-</div>
+<!-- Organization Details -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Organization Details</h3>
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{organization.name}}</h3>
+            <table style="border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Invited by</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{inviter.firstName}} {{inviter.lastName}} ({{inviter.email}})</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Your role</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{capitalize role}}</td>
+                </tr>
+                {{#if expiresAt}}
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Invitation expires</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{formatDate expiresAt 'datetime'}}</td>
+                </tr>
+                {{/if}}
+                <tr>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{#if invitee.name}}Invited as{{else}}Invited email{{/if}}</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{#if invitee.name}}{{invitee.name}} ({{invitee.email}}){{else}}{{invitee.email}}{{/if}}</td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
 
-<div class="text-center">
-    <a href="{{inviteUrl}}" class="btn">Accept Invitation</a>
-</div>
+<!-- Button -->
+<table style="margin-bottom: 24px;">
+    <tr>
+        <td style="text-align: center">
+            <a href="{{inviteUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">Accept Invitation</a>
+        </td>
+    </tr>
+</table>
 
+<!-- Alert Warning -->
 {{#if expiresAt}}
-<div class="alert alert-warning">
-    <strong>Time Sensitive:</strong> This invitation will expire on {{formatDate expiresAt 'datetime'}}. Please accept it soon!
-</div>
+<table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
+            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Time Sensitive:</strong> This invitation will expire on {{formatDate expiresAt 'datetime'}}. Please accept it soon!</p>
+        </td>
+    </tr>
+</table>
 {{/if}}
 
-<div class="detail-card">
-    <h3>Alternative Acceptance Link</h3>
-    <p>If the button above doesn't work, you can copy and paste this link into your browser:</p>
-    <p style="word-break: break-all; font-size: 0.875rem; color: #737373;">{{inviteUrl}}</p>
-</div>
+<!-- Alternative Acceptance Link -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Alternative Acceptance Link</h3>
+            <p style="margin: 0 0 8px 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">If the button above doesn't work, you can copy and paste this link into your browser:</p>
+            <p style="margin: 0; word-break: break-all; font-size: 12px; color: #737373; line-height: 1.5;">{{inviteUrl}}</p>
+        </td>
+    </tr>
+</table>
 
-<div class="detail-card">
-    <h3>What happens next?</h3>
-    <ul>
-        <li>Click the invitation link to accept</li>
-        <li>Create your account or sign in if you already have one</li>
-        <li>Start collaborating with {{organization.name}}</li>
-        <li>Access shared calendars and team scheduling</li>
-    </ul>
-</div>
+<!-- What Happens Next -->
+<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+    <tr>
+        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">What happens next?</h3>
+            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
+                <li style="margin: 4px 0;">Click the invitation link to accept</li>
+                <li style="margin: 4px 0;">Create your account or sign in if you already have one</li>
+                <li style="margin: 4px 0;">Start collaborating with {{organization.name}}</li>
+                <li style="margin: 4px 0;">Access shared calendars and team scheduling</li>
+            </ul>
+        </td>
+    </tr>
+</table>
 
-<p class="text-muted text-sm">If you don't want to join {{organization.name}}, you can safely ignore this email and the invitation will expire automatically.</p>
+<!-- Footer -->
+<table>
+    <tr>
+        <td>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">If you don't want to join {{organization.name}}, you can safely ignore this email and the invitation will expire automatically.</p>
+        </td>
+    </tr>
+</table>
