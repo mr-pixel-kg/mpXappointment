@@ -1,360 +1,354 @@
-import { Injectable, Logger, Inject } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { IMailProvider } from './providers/mail-provider.interface';
-import { MailTemplateService } from './mail-template.service';
-import { TemplateFactory } from './templates/template.factory';
-import { MailOptions, MailResult, MailMessage } from './types/mail.types';
-import {
-  TemplateKey,
-  TemplateContextMap,
-  TemplateContext,
-} from './types/template.types';
-import { TemplateMailOptions } from './templates/template.factory';
-import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
+import { MailerService } from '@nestjs-modules/mailer';
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
 
   constructor(
-    @Inject('MAIL_PROVIDER') private readonly mailProvider: IMailProvider,
-    private readonly templateService: MailTemplateService,
-    private readonly templateFactory: TemplateFactory,
-    private readonly formSubmissionService: FormSubmissionService,
+    private readonly mailerService: MailerService,
     private readonly configService: ConfigService,
-  ) {
-    this.logger.log(
-      `Mail service initialized with provider: ${this.mailProvider.getName()}`,
-    );
+  ) {}
+
+  // ==================== Auth Emails ====================
+
+  async sendEmailVerification(
+    user: { firstName?: string; email: string },
+    token: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    const verificationUrl = `${this.configService.getOrThrow<string>('api.web_url')}/verify-email?token=${token}`;
+
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Verify Your Email Address',
+      template: 'emails/auth/email-verification',
+      context: {
+        user,
+        verificationUrl,
+        expiresAt: expiresAt.toLocaleString('en-US', {
+          dateStyle: 'long',
+          timeStyle: 'short'
+        }),
+      },
+    });
+
+    this.logger.log(`Email verification sent to: ${user.email}`);
   }
 
-  async sendMail(options: MailOptions): Promise<MailResult> {
-    try {
-      this.logger.debug(`Sending email to: ${JSON.stringify(options.to)}`);
+  async sendLoginNotification(
+    user: { firstName?: string; email: string },
+    loginInfo: {
+      timestamp: string;
+      location?: string;
+      device?: string;
+      browser?: string;
+      os?: string;
+      timezone?: string;
+      language?: string;
+      ip?: string;
+    },
+  ): Promise<void> {
+    const dashboardUrl = `${this.configService.getOrThrow<string>('api.web_url')}/dashboard`;
 
-      let message: MailMessage;
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'New Login Detected',
+      template: 'emails/auth/login-notification',
+      context: {
+        user,
+        loginInfo,
+        dashboardUrl,
+      },
+    });
 
-      if (options.template) {
-        const rendered = await this.templateService.render(
-          options.template,
-          options.context || {},
-        );
-
-        message = {
-          to: options.to,
-          from: options.from,
-          cc: options.cc,
-          bcc: options.bcc,
-          replyTo: options.replyTo,
-          subject: rendered.subject || options.subject,
-          html: rendered.html,
-          text: rendered.text,
-          attachments: [
-            ...(options.attachments || []),
-            ...(rendered.attachments || []),
-          ],
-          headers: options.headers,
-        };
-      } else {
-        message = {
-          to: options.to,
-          from: options.from,
-          cc: options.cc,
-          bcc: options.bcc,
-          replyTo: options.replyTo,
-          subject: options.subject,
-          html: options.html,
-          text: options.text,
-          attachments: options.attachments,
-          headers: options.headers,
-        };
-      }
-
-      const result = await this.mailProvider.send(message);
-
-      if (result.success) {
-        this.logger.log(
-          `Email sent successfully via ${result.provider}. Message ID: ${result.messageId}`,
-        );
-      } else {
-        this.logger.error(`Failed to send email: ${result.error}`);
-      }
-
-      return result;
-    } catch (error) {
-      this.logger.error('Failed to send email:', error);
-      return {
-        success: false,
-        error: error.message,
-        provider: this.mailProvider.getName(),
-        timestamp: new Date(),
-      };
-    }
+    this.logger.log(`Login notification sent to: ${user.email}`);
   }
 
-  async sendTemplatedEmail<T extends TemplateKey>(
-    options: TemplateMailOptions<T>,
-  ): Promise<MailResult> {
-    try {
-      const mailOptions = this.templateFactory.create(options);
-      return await this.sendMail(mailOptions);
-    } catch (error) {
-      this.logger.error(
-        `Failed to send templated email (${options.template}):`,
-        error,
-      );
-      return {
-        success: false,
-        error: error.message,
-        provider: this.mailProvider.getName(),
-        timestamp: new Date(),
-      };
-    }
+  async sendPasswordReset(
+    user: { firstName?: string; email: string },
+    token: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    const resetUrl = `${this.configService.getOrThrow<string>('api.web_url')}/reset-password?token=${token}`;
+
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Password Reset Request',
+      template: 'emails/auth/password-reset',
+      context: {
+        user,
+        resetUrl,
+        expiresAt: expiresAt.toLocaleString('en-US', {
+          dateStyle: 'long',
+          timeStyle: 'short'
+        }),
+      },
+    });
+
+    this.logger.log(`Password reset email sent to: ${user.email}`);
   }
 
-  async previewTemplatedEmail<T extends TemplateKey>(
-    templateKey: T,
-    context: TemplateContextMap[T],
-  ): Promise<string> {
-    try {
-      const mailOptions = this.templateFactory.previewTemplate(
-        templateKey,
-        context,
-      );
-      return await this.previewMail(mailOptions);
-    } catch (error) {
-      this.logger.error(
-        `Failed to preview templated email (${templateKey}):`,
-        error,
-      );
-      throw error;
-    }
+  async sendSignUpWelcome(
+    user: { firstName?: string; email: string },
+  ): Promise<void> {
+    const dashboardUrl = `${this.configService.getOrThrow<string>('api.web_url')}/dashboard`;
+    const appName = 'mpXappointment';
+
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: `Welcome to ${appName}`,
+      template: 'emails/auth/sign-up',
+      context: {
+        user,
+        dashboardUrl,
+        appName,
+      },
+    });
+
+    this.logger.log(`Welcome email sent to: ${user.email}`);
   }
 
-  async previewMail(options: MailOptions): Promise<string> {
-    try {
-      let html: string | undefined;
-
-      if (options.template) {
-        const rendered = await this.templateService.render(
-          options.template,
-          options.context || {},
-          true,
-        );
-        html = rendered.html;
-      } else {
-        html = options.html;
-      }
-
-      return html || 'No HTML content available';
-    } catch (error) {
-      this.logger.error('Failed to preview email:', error);
-      throw error;
-    }
-  }
-
-  async checkConnection(): Promise<boolean> {
-    try {
-      return await this.mailProvider.verify();
-    } catch (error) {
-      this.logger.error('Mail service connection check failed:', error);
-      return false;
-    }
-  }
-
-  async previewTemplate<T extends TemplateKey>(
-    templateKey: T,
-    context?: Partial<TemplateContext<T>>,
-  ): Promise<string> {
-    try {
-      return await this.previewTemplatedEmail(
-        templateKey,
-        (context || {}) as TemplateContext<T>,
-      );
-    } catch (error) {
-      this.logger.error(`Failed to preview template (${templateKey}):`, error);
-      throw error;
-    }
-  }
+  // ==================== Appointment Emails ====================
 
   async sendAppointmentConfirmation(
-    appointment: any,
-    calendar: any,
-  ): Promise<MailResult> {
-    const context = await this.buildAppointmentContext(
-      appointment,
-      calendar,
-      'appointments/confirmation',
-    );
-    const userEmail = await this.extractUserEmail(appointment);
-
-    return this.sendTemplatedEmail({
-      to: { email: userEmail },
-      template: 'appointments/confirmation',
-      context,
+    user: { firstName?: string; email: string },
+    appointment: {
+      title: string;
+      date: string;
+      time: string;
+      location?: string;
+      description?: string;
+      attendees?: string[];
+    },
+    calendar?: { name: string },
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Appointment Confirmed',
+      template: 'emails/appointments/confirmation',
+      context: {
+        user,
+        appointment,
+        calendar,
+      },
     });
+
+    this.logger.log(`Appointment confirmation sent to: ${user.email}`);
   }
 
   async sendAppointmentCancellation(
-    appointment: any,
-    calendar: any,
-  ): Promise<MailResult> {
-    const context = await this.buildAppointmentContext(
-      appointment,
-      calendar,
-      'appointments/cancellation',
-    );
-    const userEmail = await this.extractUserEmail(appointment);
-
-    return this.sendTemplatedEmail({
-      to: { email: userEmail },
-      template: 'appointments/cancellation',
-      context,
+    user: { firstName?: string; email: string },
+    appointment: {
+      title: string;
+      date: string;
+      time: string;
+      location?: string;
+      description?: string;
+    },
+    reason?: string,
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Appointment Cancelled',
+      template: 'emails/appointments/cancellation',
+      context: {
+        user,
+        appointment,
+        reason,
+      },
     });
-  }
 
-  async sendAppointmentPendingConfirmation(
-    appointment: any,
-    calendar: any,
-  ): Promise<MailResult> {
-    const context = (await this.buildAppointmentContext(
-      appointment,
-      calendar,
-      'appointments/pending-confirmation',
-    )) as TemplateContextMap['appointments/pending-confirmation'];
-    context.confirmationToken = appointment.confirmationToken;
-    context.confirmationExpiresAt = appointment.confirmationExpiresAt;
-
-    const userEmail = await this.extractUserEmail(appointment);
-
-    return this.sendTemplatedEmail({
-      to: { email: userEmail },
-      template: 'appointments/pending-confirmation',
-      context,
-    });
+    this.logger.log(`Appointment cancellation sent to: ${user.email}`);
   }
 
   async sendAppointmentDeclined(
-    appointment: any,
-    calendar: any,
-  ): Promise<MailResult> {
-    const context = await this.buildAppointmentContext(
-      appointment,
-      calendar,
-      'appointments/declined',
-    );
-    const userEmail = await this.extractUserEmail(appointment);
-
-    return this.sendTemplatedEmail({
-      to: { email: userEmail },
-      template: 'appointments/declined',
-      context,
+    user: { firstName?: string; email: string },
+    appointment: {
+      title: string;
+      date: string;
+      time: string;
+      location?: string;
+      description?: string;
+    },
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Appointment Declined',
+      template: 'emails/appointments/declined',
+      context: {
+        user,
+        appointment,
+      },
     });
+
+    this.logger.log(`Appointment declined notification sent to: ${user.email}`);
   }
 
-  private async buildAppointmentContext(
-    appointment: any,
-    calendar: any,
-    _templateType: TemplateKey,
-  ): Promise<any> {
-    let user = {
-      fullName: 'User',
-      email: '',
-      phone: '',
-      firstName: '',
-      lastName: '',
-    };
-    let title = 'Appointment';
-    let location = '';
-    let description = 'No details provided';
-
-    if (appointment.formSubmission?.id) {
-      try {
-        const formSubmission = await this.formSubmissionService.findById(
-          appointment.formSubmission.id,
-        );
-        if (formSubmission) {
-          const extractedData =
-            this.formSubmissionService.extractAppointmentData(formSubmission);
-          user = {
-            fullName:
-              `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
-              'User',
-            email: extractedData.email || '',
-            phone: extractedData.phone || '',
-            firstName: extractedData.firstName || '',
-            lastName: extractedData.lastName || '',
-          };
-          title = this.formSubmissionService.generateAppointmentTitle(
-            formSubmission,
-            calendar.name,
-          );
-          location = extractedData.location || '';
-          description =
-            this.formSubmissionService.generateAppointmentDescription(
-              formSubmission,
-            );
-        }
-      } catch (error) {
-        this.logger.warn(
-          `Failed to load form submission for mail context: ${error.message}`,
-        );
-      }
-    }
-
-    return {
-      user,
-      appointment: {
-        id: appointment.id,
-        title,
-        start: appointment.start,
-        end: appointment.end,
-        location,
-        description: appointment.description || description,
+  async sendAppointmentPendingConfirmation(
+    user: { firstName?: string; email: string },
+    appointment: {
+      title: string;
+      date: string;
+      time: string;
+      location?: string;
+      description?: string;
+    },
+    confirmationUrl: string,
+    declineUrl: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Appointment Confirmation Required',
+      template: 'emails/appointments/pending-confirmation',
+      context: {
+        user,
+        appointment,
+        confirmationUrl,
+        declineUrl,
+        expiresAt: expiresAt.toLocaleString('en-US', {
+          dateStyle: 'long',
+          timeStyle: 'short'
+        }),
       },
-      calendar: {
-        id: calendar.id,
-        name: calendar.name,
-        description: calendar.description,
+    });
+
+    this.logger.log(`Pending confirmation email sent to: ${user.email}`);
+  }
+
+  async sendAppointmentReminder(
+    user: { firstName?: string; email: string },
+    appointment: {
+      title: string;
+      dateTime: string;
+      duration: string;
+      location?: string;
+      description?: string;
+    },
+    reminderTime: string,
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Upcoming Appointment Reminder',
+      template: 'emails/appointments/reminder',
+      context: {
+        user,
+        appointment,
+        reminderTime,
       },
-      ...this.getBaseEmailContext(),
-    };
+    });
+
+    this.logger.log(`Appointment reminder sent to: ${user.email}`);
   }
 
-  private async extractUserEmail(appointment: any): Promise<string> {
-    if (appointment.formSubmission?.id) {
-      try {
-        const formSubmission = await this.formSubmissionService.findById(
-          appointment.formSubmission.id,
-        );
-        if (formSubmission) {
-          const extractedData =
-            this.formSubmissionService.extractAppointmentData(formSubmission);
-          const email = extractedData.email;
-          if (email) {
-            return email;
-          }
-        }
-      } catch (error) {
-        this.logger.warn(
-          `Failed to extract email from form submission: ${error.message}`,
-        );
-      }
-    }
+  async sendAppointmentRescheduled(
+    user: { firstName?: string; email: string },
+    oldAppointment: {
+      date: string;
+      time: string;
+    },
+    newAppointment: {
+      title: string;
+      date: string;
+      time: string;
+      location?: string;
+      description?: string;
+    },
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Appointment Rescheduled',
+      template: 'emails/appointments/rescheduled',
+      context: {
+        user,
+        oldAppointment,
+        newAppointment,
+      },
+    });
 
-    this.logger.error('No valid email found in appointment data');
-    throw new Error('No valid email address found in appointment data');
+    this.logger.log(`Appointment rescheduled notification sent to: ${user.email}`);
   }
 
-  private getBaseEmailContext() {
-    return {
-      appName: this.configService.get<string>('APP_NAME') || 'mpXappointment',
-      appUrl: this.configService.getOrThrow<string>('api.web_url'),
-      supportEmail:
-        this.configService.get<string>('SUPPORT_EMAIL') ||
-        this.configService.get<string>('MAIL_FROM_ADDRESS'),
-      year: new Date().getFullYear(),
-      timestamp: new Date(),
-    };
+  // ==================== Notification Emails ====================
+
+  async sendCalendarShared(
+    user: { firstName?: string; email: string },
+    sharedBy: { firstName: string; lastName: string; email: string },
+    calendar: { name: string; description?: string },
+    permissions: string,
+  ): Promise<void> {
+    const accessUrl = `${this.configService.getOrThrow<string>('api.web_url')}/calendars/${calendar.name}`;
+    const calendarsUrl = `${this.configService.getOrThrow<string>('api.web_url')}/calendars`;
+
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: 'Calendar Shared With You',
+      template: 'emails/notifications/calendar-shared',
+      context: {
+        user,
+        sharedBy,
+        calendar,
+        permissions,
+        accessUrl,
+        calendarsUrl,
+      },
+    });
+
+    this.logger.log(`Calendar shared notification sent to: ${user.email}`);
+  }
+
+  async sendMemberInvited(
+    invitee: { name?: string; email: string },
+    inviter: { firstName: string; lastName: string; email: string },
+    organization: { name: string },
+    role: string,
+    acceptUrl: string,
+    expiresAt?: Date,
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: invitee.email,
+      subject: `You're Invited to Join ${organization.name}`,
+      template: 'emails/notifications/member-invited',
+      context: {
+        invitee,
+        inviter,
+        organization,
+        role,
+        acceptUrl,
+        expiresAt: expiresAt?.toLocaleString('en-US', {
+          dateStyle: 'long',
+          timeStyle: 'short'
+        }),
+      },
+    });
+
+    this.logger.log(`Member invitation sent to: ${invitee.email}`);
+  }
+
+  async sendSystemNotification(
+    user: { firstName?: string; email: string },
+    notification: {
+      title: string;
+      message: string;
+      severity?: 'info' | 'warning' | 'error' | 'success';
+    },
+    actionUrl?: string,
+    actionText?: string,
+  ): Promise<void> {
+    await this.mailerService.sendMail({
+      to: user.email,
+      subject: notification.title,
+      template: 'emails/notifications/system-notification',
+      context: {
+        user,
+        notification,
+        actionUrl,
+        actionText,
+      },
+    });
+
+    this.logger.log(`System notification sent to: ${user.email}`);
   }
 }
