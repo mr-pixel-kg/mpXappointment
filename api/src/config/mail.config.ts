@@ -8,6 +8,7 @@ export interface MailConfig {
   provider: MailProviderType;
   smtp?: SmtpConfig;
   mailgun?: MailgunConfig;
+  templateDev: boolean;
   defaults: {
     from: {
       name: string;
@@ -33,8 +34,12 @@ export default registerAs('mail', (): MailConfig => {
     },
   };
 
+  const templateDev =
+    configService.get<string>('API_MAIL_TEMPLATE_DEV') === 'true';
+
   const config: MailConfig = {
     provider,
+    templateDev,
     defaults,
   };
 
