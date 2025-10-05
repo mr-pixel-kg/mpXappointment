@@ -6,9 +6,9 @@ import {
   Post,
   Body,
   Delete,
-  Patch,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -16,7 +16,6 @@ import {
   ApiParam,
   ApiBody,
   ApiResponse,
-  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { AppointmentsService } from './appointments.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
@@ -24,6 +23,8 @@ import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
 import { Appointment } from './entities/appointment.entity';
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
+import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
+import { User } from '@/modules/users/entities/user.entity';
 import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
@@ -96,27 +97,48 @@ export class AppointmentsController {
     return { message: 'Appointment declined successfully' };
   }
 
-  @Patch(':appointmentId/cancel')
-  @Auth(AuthType.Bearer)
-  @ApiBearerAuth()
+  @Get('cancel/:appointmentId')
+  @Auth(AuthType.Bearer, AuthType.None)
+  @ApiOperation({
+    summary: 'Get appointment details for cancellation',
+    description:
+      'Get appointment details for cancellation. Can be accessed with cancellation token (unauthenticated) or Bearer token (authenticated user with contributor access).',
+  })
+  @ApiParam({ name: 'appointmentId', description: 'Appointment UUID' })
+  async getAppointmentForCancellation(
+    @Param('appointmentId', ParseUUIDPipe) appointmentId: string,
+    @Query('token') cancellationToken?: string,
+    @ActiveUser() user?: User,
+  ) {
+    return this.appointmentsService.getAppointmentForCancellation(
+      appointmentId,
+      cancellationToken,
+      user?.id,
+    );
+  }
+
+  @Post('cancel/:appointmentId')
+  @Auth(AuthType.Bearer, AuthType.None)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Cancel an appointment' })
+  @ApiOperation({
+    summary: 'Cancel an appointment',
+    description:
+      'Cancel an appointment. Can be used with a cancellation token (unauthenticated) or with Bearer authentication (authenticated user with contributor access).',
+  })
   @ApiParam({ name: 'appointmentId', description: 'Appointment UUID' })
   @ApiBody({ type: CancelAppointmentDto })
-  @ApiResponse({
-    status: 200,
-    description: 'Appointment cancelled successfully',
-    type: Appointment,
-  })
-  @RequireContributorRole(ContributorRole.CONTRIBUTOR)
   async cancelAppointment(
     @Param('appointmentId', ParseUUIDPipe) appointmentId: string,
     @Body() cancelDto: CancelAppointmentDto,
-  ): Promise<Appointment> {
-    return this.appointmentsService.cancelAppointment(
+    @ActiveUser() user?: User,
+  ) {
+    await this.appointmentsService.cancelAppointment(
       appointmentId,
+      cancelDto.cancellationToken,
       cancelDto.cancellationReason,
+      user?.id,
     );
+    return { message: 'Appointment cancelled successfully' };
   }
 
   @Post('sync/reset/:organizationId/:pluginName')
