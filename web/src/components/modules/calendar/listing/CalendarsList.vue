@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Calendar } from "lucide-vue-next";
+import { Calendar as CalendarIcon } from "lucide-vue-next";
 
 import CalendarCard from "./CalendarCard.vue";
 
-import { CalendarService } from "@/services";
+import type { Calendar } from "@/services/calendar.service";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
-  calendars: CalendarService.Calendar[];
+  calendars: Calendar[];
   loading: boolean;
   searchQuery: string;
   ownershipFilter: string;
@@ -29,15 +29,15 @@ const filteredCalendars = computed(() => {
 
   if (query) {
     filtered = filtered.filter((c) => {
-      const creatorName = getFullName(c.createdBy?.user) || "";
-      const creatorEmail = c.createdBy?.user?.email || "";
+      const creatorName = getFullName(c.createdBy?.membership?.user) || "";
+      const creatorEmail = c.createdBy?.membership?.user?.email || "";
       const nameMatch = c.name?.toLowerCase().includes(query);
 
       const creatorMatch =
         creatorName.toLowerCase().includes(query) ||
         creatorEmail.toLowerCase().includes(query);
 
-      const tagsMatch = c.tags?.some((tag) =>
+      const tagsMatch = c.tags?.some((tag: string) =>
         tag.toLowerCase().includes(query),
       );
 
@@ -45,8 +45,8 @@ const filteredCalendars = computed(() => {
     });
   }
   if (props.ownershipFilter !== "all") {
-    const isOwned = (c: CalendarService.Calendar) =>
-      c.createdBy?.user.id === props.authStore.user?.id;
+    const isOwned = (c: Calendar) =>
+      c.createdBy?.membership?.user?.id === props.authStore.user?.id;
     filtered = filtered.filter((c) =>
       props.ownershipFilter === "mine" ? isOwned(c) : !isOwned(c),
     );
@@ -78,9 +78,9 @@ const isEmptyState = computed(
   () => !props.loading && filteredCalendars.value.length === 0,
 );
 
-function getFullName(user?: { firstName: string; lastName: string }) {
+function getFullName(user?: { firstName?: string; lastName?: string } | null) {
   if (!user) return "";
-  return `${user.firstName} ${user.lastName}`.trim();
+  return `${user.firstName || ''} ${user.lastName || ''}`.trim();
 }
 </script>
 

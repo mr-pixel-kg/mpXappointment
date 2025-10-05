@@ -54,6 +54,7 @@ export interface FormField {
   name: string;
   label: string;
   description: string;
+  placeholder?: string;
   type: FieldType;
   required: boolean;
   options?: FieldOptions[] | string[];

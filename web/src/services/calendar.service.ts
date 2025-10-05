@@ -21,6 +21,8 @@ export interface Calendar {
   isPublic: boolean;
   isActive: boolean;
   tags?: string[];
+  confirmationRequired?: boolean;
+  createdBy?: Contributor;
 }
 
 export interface CalendarIcon {

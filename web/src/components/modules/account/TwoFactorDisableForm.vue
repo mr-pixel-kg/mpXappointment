@@ -5,7 +5,7 @@ import { toast } from "vue-sonner";
 
 import { Card, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserService } from "@/services";
+import UserService from "@/services/user.service";
 import ConfirmDialogDelete from "@/components/common/ConfirmDialogDelete.vue";
 import { useAuthStore } from "@/stores/auth.store.ts";
 const authStore = useAuthStore();

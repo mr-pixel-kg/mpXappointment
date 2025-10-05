@@ -131,8 +131,8 @@ const columns = [
               AvatarFallback,
               {},
               () =>
-                member.user.firstName.charAt(0).toUpperCase() +
-                member.user.lastName.charAt(0).toUpperCase(),
+                (member.user?.firstName?.charAt(0).toUpperCase() || '') +
+                (member.user?.lastName?.charAt(0).toUpperCase() || ''),
             ),
           ],
         },
