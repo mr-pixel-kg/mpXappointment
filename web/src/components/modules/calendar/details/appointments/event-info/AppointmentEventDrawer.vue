@@ -24,9 +24,9 @@
           >Keep Appointment</AlertDialogCancel
         >
         <AlertDialogAction
-          @click.prevent="handleCancelAppointment"
           :disabled="isCancelling"
           class="bg-destructive hover:bg-destructive/90"
+          @click.prevent="handleCancelAppointment"
         >
           <span v-if="isCancelling" class="flex items-center gap-2">
             <span
@@ -135,13 +135,29 @@
                 )
               }}
             </div>
-            <div v-if="event.appointment.source || event.appointment.formSubmission?.metadata?.source">
+            <div
+              v-if="
+                event.appointment.source ||
+                event.appointment.formSubmission?.metadata?.source
+              "
+            >
               <span class="font-medium">Source:</span>
-              {{ event.appointment.source || event.appointment.formSubmission?.metadata?.source }}
+              {{
+                event.appointment.source ||
+                event.appointment.formSubmission?.metadata?.source
+              }}
             </div>
-            <div v-if="event.appointment.deviceType || event.appointment.formSubmission?.metadata?.deviceType">
+            <div
+              v-if="
+                event.appointment.deviceType ||
+                event.appointment.formSubmission?.metadata?.deviceType
+              "
+            >
               <span class="font-medium">Device:</span>
-              {{ event.appointment.deviceType || event.appointment.formSubmission?.metadata?.deviceType }}
+              {{
+                event.appointment.deviceType ||
+                event.appointment.formSubmission?.metadata?.deviceType
+              }}
             </div>
             <div v-if="event.appointment.ip">
               <span class="font-medium">IP Address:</span>
@@ -226,13 +242,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
+import { Separator } from "@/components/ui/separator";
+import AppointmentService, {
   EventInfo,
   statusColors,
   statusVariants,
-} from "@/components/modules/calendar/details/appointments/appointments.types.ts";
-import { Separator } from "@/components/ui/separator";
-import AppointmentService from "@/services/appointment.service";
+} from "@/services/appointment.service";
 
 const props = defineProps<{
   event: EventInfo | null;

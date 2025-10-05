@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import FullCalendar from "@fullcalendar/vue3";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -8,24 +8,21 @@ import interactionPlugin from "@fullcalendar/interaction";
 import multiMonthPlugin from "@fullcalendar/multimonth";
 import { CalendarOptions, EventClickArg } from "@fullcalendar/core";
 import { Calendar } from "lucide-vue-next";
-
 import AppointmentService, {
   Appointment,
-  Attendee,
   CalendarEvent,
   extractAttendeesFromFormSubmission,
   generateAppointmentTitle,
   generateAppointmentDescription,
-} from "@/services/appointment.service.ts";
-import {
   EventInfo,
   statusColors,
   StatusType,
-} from "@/components/modules/calendar/details/appointments/appointments.types.ts";
+} from "@/services/appointment.service.ts";
 import AppointmentsHeader from "@/components/modules/calendar/details/appointments/AppointmentsHeader.vue";
 import EventDetailsDisplay from "@/components/modules/calendar/details/appointments/EventDetailsDisplay.vue";
 
 const route = useRoute();
+const router = useRouter();
 const calendarId = route.params.calendarId as string;
 
 const calendarEvents = ref<CalendarEvent[]>([]);
@@ -158,6 +155,36 @@ onMounted(async () => {
     const data = await AppointmentService.list(calendarId);
     calendarEvents.value = mapToCalendarEvents(data.data);
     calendarOptions.events = calendarEvents.value;
+
+    const appointmentId = route.query.appointmentId as string | undefined;
+    if (appointmentId) {
+      const targetAppointment = data.data.find(
+        (apt) => apt.id === appointmentId,
+      );
+      if (targetAppointment) {
+        eventInfo.value = {
+          title: generateAppointmentTitle(targetAppointment),
+          description: generateAppointmentDescription(targetAppointment),
+          status: targetAppointment.status,
+          attendees: extractAttendeesFromFormSubmission(targetAppointment),
+          start: new Date(targetAppointment.start),
+          end: new Date(targetAppointment.end),
+          appointment: targetAppointment,
+        };
+
+        dropdownPosition.value = {
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 3,
+        };
+      }
+
+      const { appointmentId: _, ...queryWithoutAppointmentId } = route.query;
+      if (Object.keys(queryWithoutAppointmentId).length > 0) {
+        await router.replace({ query: queryWithoutAppointmentId });
+      } else {
+        await router.replace({ query: undefined });
+      }
+    }
   } catch (error) {
     console.error("fail to fetch appointments:", error);
   } finally {

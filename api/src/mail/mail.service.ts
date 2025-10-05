@@ -120,17 +120,23 @@ export class MailService {
       date: string;
       time: string;
       location?: string;
-      description?: string;
-      attendees?: string[];
+      bookedAt?: string;
+      attendees?: Array<{ name: string; email: string; initials: string }>;
     },
     calendar?: { name: string },
     appointmentId?: string,
     cancellationToken?: string,
+    calendarId?: string,
+    organizationId?: string,
   ): Promise<void> {
     const webUrl = this.configService.getOrThrow<string>('api.web_url');
     const cancelUrl =
       appointmentId && cancellationToken
         ? `${webUrl}/appointments/cancel/${appointmentId}?token=${cancellationToken}`
+        : undefined;
+    const viewUrl =
+      appointmentId && calendarId && organizationId
+        ? `${webUrl}/dashboard/organization/${organizationId}/calendars/${calendarId}/appointments?appointmentId=${appointmentId}`
         : undefined;
 
     await this.mailerService.sendMail({
@@ -142,6 +148,7 @@ export class MailService {
         appointment,
         calendar,
         cancelUrl,
+        viewUrl,
       },
     });
 
@@ -154,11 +161,18 @@ export class MailService {
       title: string;
       date: string;
       time: string;
-      location?: string;
-      description?: string;
     },
-    reason?: string,
+    cancellationReason?: string,
+    appointmentId?: string,
+    calendarId?: string,
+    organizationId?: string,
   ): Promise<void> {
+    const webUrl = this.configService.getOrThrow<string>('api.web_url');
+    const viewUrl =
+      appointmentId && calendarId && organizationId
+        ? `${webUrl}/dashboard/organization/${organizationId}/calendars/${calendarId}/appointments?appointmentId=${appointmentId}`
+        : undefined;
+
     await this.mailerService.sendMail({
       to: user.email,
       subject: 'Appointment Cancelled',
@@ -166,7 +180,8 @@ export class MailService {
       context: {
         user,
         appointment,
-        reason,
+        cancellationReason,
+        viewUrl,
       },
     });
 

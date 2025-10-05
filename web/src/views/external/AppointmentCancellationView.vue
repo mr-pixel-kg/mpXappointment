@@ -197,7 +197,9 @@ const actionResult = ref<{ message: string } | null>(null);
 const cancellationReason = ref("");
 
 const appointmentId = computed(() => route.params.appointmentId as string);
-const cancellationToken = computed(() => route.query.token as string | undefined);
+const cancellationToken = computed(
+  () => route.query.token as string | undefined,
+);
 
 const formatDate = (dateString: string): string => {
   return new Date(dateString).toLocaleDateString(undefined, {

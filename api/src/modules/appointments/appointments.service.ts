@@ -545,6 +545,13 @@ export class AppointmentsService {
         calendar,
       );
       if (emailData) {
+        const bookedAt = DateTime.fromJSDate(
+          appointment.createdAt,
+        ).toLocaleString({
+          ...DateTime.DATETIME_MED,
+          timeZoneName: undefined,
+        });
+
         await this.mailService.sendAppointmentConfirmation(
           { firstName: emailData.firstName, email: emailData.email },
           {
@@ -552,12 +559,14 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
             location: emailData.location,
-            description: emailData.description,
+            bookedAt: bookedAt,
             attendees: emailData.attendees,
           },
           { name: calendar.name },
           appointment.id,
           appointment.cancellationToken,
+          appointment.calendar.id,
+          calendar.organization?.id,
         );
       }
     } catch (error) {
@@ -851,10 +860,11 @@ export class AppointmentsService {
             title: emailData.title,
             date: emailData.date,
             time: emailData.time,
-            location: emailData.location,
-            description: emailData.description,
           },
           cancellationReason,
+          appointment.id,
+          appointment.calendar.id,
+          appointment.calendar.organization?.id,
         );
       }
     } catch (error) {
@@ -905,7 +915,7 @@ export class AppointmentsService {
     time: string;
     location?: string;
     description?: string;
-    attendees?: string[];
+    attendees?: Array<{ name: string; email: string; initials: string }>;
   } | null> {
     if (!appointment.formSubmission?.id) {
       return null;
@@ -942,6 +952,44 @@ export class AppointmentsService {
       const startDate = DateTime.fromJSDate(appointment.start);
       const endDate = DateTime.fromJSDate(appointment.end);
 
+      const attendees: Array<{
+        name: string;
+        email: string;
+        initials: string;
+      }> = [];
+
+      if (
+        extractedData.firstName ||
+        extractedData.lastName ||
+        extractedData.email
+      ) {
+        let name = '';
+        if (extractedData.firstName || extractedData.lastName) {
+          name =
+            `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim();
+        } else if (extractedData.email) {
+          name = extractedData.email.split('@')[0];
+        }
+
+        let initials = '';
+        if (extractedData.firstName && extractedData.lastName) {
+          initials =
+            `${extractedData.firstName.charAt(0)}${extractedData.lastName.charAt(0)}`.toUpperCase();
+        } else if (extractedData.firstName) {
+          initials = extractedData.firstName.substring(0, 2).toUpperCase();
+        } else if (extractedData.lastName) {
+          initials = extractedData.lastName.substring(0, 2).toUpperCase();
+        } else if (extractedData.email) {
+          initials = extractedData.email.substring(0, 2).toUpperCase();
+        }
+
+        attendees.push({
+          name,
+          email: extractedData.email || '',
+          initials,
+        });
+      }
+
       return {
         email: extractedData.email,
         firstName: extractedData.firstName,
@@ -950,7 +998,7 @@ export class AppointmentsService {
         time: `${startDate.toLocaleString(DateTime.TIME_SIMPLE)} - ${endDate.toLocaleString(DateTime.TIME_SIMPLE)}`,
         location: extractedData.location,
         description,
-        attendees: extractedData.attendees,
+        attendees,
       };
     } catch (error) {
       this.logger.error(`Failed to build email data: ${error.message}`);

@@ -1,6 +1,5 @@
 import apiClient from "./client.ts";
 
-import { StatusType } from "@/components/modules/calendar/details/appointments/appointments.types.ts";
 import { FormSubmission } from "@/services/forms.service.ts";
 
 export enum BookingSource {
@@ -9,6 +8,35 @@ export enum BookingSource {
   API = "api",
   OTHER = "other",
 }
+
+export interface EventInfo {
+  title: string;
+  description: string;
+  status: string;
+  attendees: Attendee[];
+  start: Date | null;
+  end: Date | null;
+  appointment?: any;
+}
+
+export type StatusType = "confirmed" | "pending" | "cancelled";
+
+export const statusColors: Record<string, string> = {
+  confirmed: "#10b981",
+  pending: "#f59e0b",
+  cancelled: "#ef4444",
+  default: "#6b7280",
+};
+
+export const statusVariants: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  confirmed: "default",
+  pending: "secondary",
+  cancelled: "destructive",
+  default: "outline",
+};
 
 export interface BookingMetadata {
   ip?: string;

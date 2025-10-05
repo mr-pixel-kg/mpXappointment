@@ -38,25 +38,53 @@
     <tr>
         <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
             <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{appointment.title}}</h3>
-            <table style="border-collapse: collapse;">
+            <table style="border-collapse: collapse; width: 100%;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.date}}</td>
                 </tr>
-                <tr{{#unless appointment.location}}{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.time}}</td>
                 </tr>
                 {{#if appointment.location}}
-                <tr{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                <tr style="border-bottom: 1px solid #e5e5e5;">
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
                 </tr>
                 {{/if}}
-                {{#if appointment.description}}
+                {{#if calendar}}
+                <tr style="border-bottom: 1px solid #e5e5e5;">
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Calendar</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{calendar.name}}</td>
+                </tr>
+                {{/if}}
+                {{#if appointment.bookedAt}}
+                <tr{{#unless appointment.attendees}} {{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Booked on</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.bookedAt}}</td>
+                </tr>
+                {{/if}}
+                {{#if appointment.attendees}}
                 <tr>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Description</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.description}}</td>
+                    <td colspan="2" style="padding: 12px 8px 8px 8px;">
+                        <div style="font-weight: 500; color: #737373; font-size: 14px; margin-bottom: 8px;">Attendees</div>
+                        {{#each appointment.attendees}}
+                        <table style="width: 100%; margin-bottom: 8px; background-color: #f9fafb; border-radius: 6px;">
+                            <tr>
+                                <td style="padding: 10px; width: 48px; vertical-align: top;">
+                                    <div style="width: 40px; height: 40px; background-color: #e5e7eb; border-radius: 50%; color: #374151; text-align: center; line-height: 40px; font-weight: 600; font-size: 16px;">
+                                        {{this.initials}}
+                                    </div>
+                                </td>
+                                <td style="padding: 10px 10px 10px 0; vertical-align: top;">
+                                    <div style="color: #0a0a0a; font-size: 14px; font-weight: 600; margin-bottom: 2px;">{{this.name}}</div>
+                                    <div style="color: #6b7280; font-size: 13px;">{{this.email}}</div>
+                                </td>
+                            </tr>
+                        </table>
+                        {{/each}}
+                    </td>
                 </tr>
                 {{/if}}
             </table>
@@ -64,42 +92,19 @@
     </tr>
 </table>
 
-<!-- Calendar Info -->
-{{#if calendar}}
-<table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
-    <tr>
-        <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
-            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>Calendar:</strong> {{calendar.name}}</p>
-        </td>
-    </tr>
-</table>
-{{/if}}
-
-<!-- Attendees -->
-{{#if appointment.attendees}}
-<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
-    <tr>
-        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Attendees</h3>
-            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
-                {{#each appointment.attendees}}
-                <li style="margin: 4px 0;">{{this}}</li>
-                {{/each}}
-            </ul>
-        </td>
-    </tr>
-</table>
-{{/if}}
-
-{{#if cancelUrl}}
+<!-- Action Buttons -->
 <table style="margin-bottom: 24px;">
     <tr>
         <td style="text-align: center;">
+            {{#if viewUrl}}
+            <a href="{{viewUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; margin-right: 8px;">View Appointment Details</a>
+            {{/if}}
+            {{#if cancelUrl}}
             <a href="{{cancelUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px;">Cancel Appointment</a>
+            {{/if}}
         </td>
     </tr>
 </table>
-{{/if}}
 
 <!-- Footer -->
 <table>
