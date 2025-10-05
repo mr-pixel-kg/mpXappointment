@@ -637,6 +637,7 @@ export class AppointmentsService {
             attendees: emailData.attendees,
           },
           { name: calendar.name },
+          appointment.id,
         );
       }
     } catch (error) {
