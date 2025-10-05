@@ -144,13 +144,23 @@
                 )
               }}
             </div>
-            <div v-if="event.appointment.source">
+            <div v-if="event.appointment.source || event.appointment.formSubmission?.metadata?.source">
               <span class="font-medium">Source:</span>
-              {{ event.appointment.source }}
+              {{ event.appointment.source || event.appointment.formSubmission?.metadata?.source }}
             </div>
-            <div v-if="event.appointment.formSubmission?.metadata?.deviceType">
+            <div v-if="event.appointment.deviceType || event.appointment.formSubmission?.metadata?.deviceType">
               <span class="font-medium">Device:</span>
-              {{ event.appointment.formSubmission.metadata.deviceType }}
+              {{ event.appointment.deviceType || event.appointment.formSubmission?.metadata?.deviceType }}
+            </div>
+            <div v-if="event.appointment.ip">
+              <span class="font-medium">IP Address:</span>
+              {{ event.appointment.ip }}
+            </div>
+            <div v-if="event.appointment.userAgent">
+              <span class="font-medium">User Agent:</span>
+              <span class="truncate block max-w-[250px]" :title="event.appointment.userAgent">
+                {{ event.appointment.userAgent }}
+              </span>
             </div>
           </div>
         </div>

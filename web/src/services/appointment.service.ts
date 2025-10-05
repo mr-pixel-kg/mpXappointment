@@ -243,22 +243,7 @@ export function generateAppointmentTitle(appointment: Appointment): string {
 export function generateAppointmentDescription(
   appointment: Appointment,
 ): string {
-  const parts: string[] = [];
-
-  if (appointment.formSubmission?.metadata?.source) {
-    parts.push(`Source: ${appointment.formSubmission.metadata.source}`);
-  }
-
-  if (appointment.formSubmission?.metadata?.deviceType) {
-    parts.push(`Device: ${appointment.formSubmission.metadata.deviceType}`);
-  }
-
-  const attendees = extractAttendeesFromFormSubmission(appointment);
-  if (attendees.length > 0 && attendees[0].phone) {
-    parts.push(`Phone: ${attendees[0].phone}`);
-  }
-
-  return parts.length > 0 ? parts.join(" • ") : "No description available";
+  return "Appointment details";
 }
 
 function formatApiError(error: any): Error {

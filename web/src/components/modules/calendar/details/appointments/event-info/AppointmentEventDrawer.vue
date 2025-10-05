@@ -117,6 +117,45 @@
           </div>
         </div>
 
+        <Separator v-if="event.appointment" />
+
+        <div v-if="event.appointment" class="space-y-2">
+          <div class="flex items-center gap-2 text-sm font-medium">
+            Booking Details
+          </div>
+          <div class="space-y-1 text-sm text-gray-600">
+            <div v-if="event.appointment.confirmationToken === null">
+              <span class="font-medium">Confirmation:</span> Not required
+            </div>
+            <div v-else-if="event.appointment.confirmationExpiresAt">
+              <span class="font-medium">Confirmation expires:</span>
+              {{
+                formatDateTime(
+                  new Date(event.appointment.confirmationExpiresAt),
+                )
+              }}
+            </div>
+            <div v-if="event.appointment.source || event.appointment.formSubmission?.metadata?.source">
+              <span class="font-medium">Source:</span>
+              {{ event.appointment.source || event.appointment.formSubmission?.metadata?.source }}
+            </div>
+            <div v-if="event.appointment.deviceType || event.appointment.formSubmission?.metadata?.deviceType">
+              <span class="font-medium">Device:</span>
+              {{ event.appointment.deviceType || event.appointment.formSubmission?.metadata?.deviceType }}
+            </div>
+            <div v-if="event.appointment.ip">
+              <span class="font-medium">IP Address:</span>
+              {{ event.appointment.ip }}
+            </div>
+            <div v-if="event.appointment.userAgent">
+              <span class="font-medium">User Agent:</span>
+              <div class="text-xs text-gray-500 break-all">
+                {{ event.appointment.userAgent }}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <Separator
           v-if="
             event.status?.toLowerCase() === 'cancelled' &&
