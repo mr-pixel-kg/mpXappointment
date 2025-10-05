@@ -118,7 +118,7 @@ function onTagSelect(tagValue: string) {
         :model-value="props.modelValue"
         :disabled="props.disabled"
         class="w-full"
-        @update:model-value="(val) => emit('update:modelValue', val)"
+        @update:model-value="(val) => emit('update:modelValue', val.filter((v): v is string => typeof v === 'string'))"
       >
         <div class="flex gap-2 flex-wrap items-center">
           <TagsInputItem

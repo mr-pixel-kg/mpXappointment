@@ -39,6 +39,8 @@ export interface BookingResponseDto {
   formSubmissionId?: string;
   confirmationRequired?: boolean;
   errors?: string[];
+  data?: any;
+  message?: string;
 }
 
 const ExternalService = {

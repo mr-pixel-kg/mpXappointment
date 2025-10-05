@@ -3,10 +3,10 @@ import { computed } from "vue";
 import { Plus } from "lucide-vue-next";
 
 import { Button } from "@/components/ui/button";
-import { CalendarService } from "@/services";
+import type { Calendar } from "@/services/calendar.service";
 
 interface Props {
-  calendars: CalendarService.Calendar[];
+  calendars: Calendar[];
   authStore: any;
 }
 
@@ -16,8 +16,8 @@ const emit = defineEmits<{
 }>();
 
 const calendarStats = computed(() => {
-  const isOwned = (c: CalendarService.Calendar) =>
-    c.createdBy?.user?.id === props.authStore.user?.id;
+  const isOwned = (c: Calendar) =>
+    c.createdBy?.membership?.user?.id === props.authStore.user?.id;
 
   return {
     total: props.calendars.length,
