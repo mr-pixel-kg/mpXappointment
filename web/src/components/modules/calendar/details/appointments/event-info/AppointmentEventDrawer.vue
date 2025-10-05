@@ -1,9 +1,50 @@
 <template>
+  <AlertDialog v-model:open="showCancelDialog">
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
+        <AlertDialogDescription>
+          Are you sure you want to cancel this appointment? This action cannot
+          be undone.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <div class="my-4">
+        <label class="text-sm font-medium mb-2 block"
+          >Cancellation Reason (Optional)</label
+        >
+        <Textarea
+          v-model="cancellationReason"
+          placeholder="Enter a reason for cancellation..."
+          class="min-h-[80px]"
+          :disabled="isCancelling"
+        />
+      </div>
+      <AlertDialogFooter>
+        <AlertDialogCancel :disabled="isCancelling"
+          >Keep Appointment</AlertDialogCancel
+        >
+        <AlertDialogAction
+          @click.prevent="handleCancelAppointment"
+          :disabled="isCancelling"
+          class="bg-destructive hover:bg-destructive/90"
+        >
+          <span v-if="isCancelling" class="flex items-center gap-2">
+            <span
+              class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"
+            ></span>
+            Cancelling...
+          </span>
+          <span v-else>Cancel Appointment</span>
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+
   <Drawer
     :open="openInternal"
     size="full"
     placement="bottom"
-    @open-change="openInternal = $event"
+    @update:open="handleOpenChange"
   >
     <DrawerContent class="p-4">
       <DrawerHeader class="p-0 py-5">
@@ -75,13 +116,56 @@
             </p>
           </div>
         </div>
+
+        <Separator
+          v-if="
+            event.status?.toLowerCase() === 'cancelled' &&
+            event.appointment?.cancellationReason
+          "
+        />
+
+        <div
+          v-if="
+            event.status?.toLowerCase() === 'cancelled' &&
+            event.appointment?.cancellationReason
+          "
+          class="space-y-2"
+        >
+          <div class="flex items-center gap-2 text-sm font-medium">
+            <AlertCircle class="w-5 h-5 text-red-500" />
+            Cancellation Reason
+          </div>
+          <div class="p-3 bg-gray-50 rounded-md border border-gray-200">
+            <p class="text-sm text-gray-700">
+              {{ event.appointment.cancellationReason }}
+            </p>
+          </div>
+        </div>
+
+        <Separator v-if="event.status?.toLowerCase() !== 'cancelled'" />
+
+        <div
+          v-if="event.status?.toLowerCase() !== 'cancelled'"
+          class="flex gap-2"
+        >
+          <Button
+            variant="destructive"
+            size="default"
+            class="w-full"
+            @click="openCancelDialog"
+          >
+            <XCircle class="w-4 h-4 mr-2" />
+            Cancel Appointment
+          </Button>
+        </div>
       </div>
     </DrawerContent>
   </Drawer>
 </template>
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { Clock, Users } from "lucide-vue-next";
+import { Clock, Users, XCircle, AlertCircle } from "lucide-vue-next";
+import { toast } from "vue-sonner";
 
 import {
   Drawer,
@@ -90,27 +174,58 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   EventInfo,
   statusColors,
   statusVariants,
 } from "@/components/modules/calendar/details/appointments/appointments.types.ts";
 import { Separator } from "@/components/ui/separator";
+import AppointmentService from "@/services/appointment.service";
 
 const props = defineProps<{
   event: EventInfo | null;
+  position?: { x: number; y: number } | null;
+}>();
+
+const emit = defineEmits<{
+  (e: "cancelled"): void;
+  (e: "close"): void;
 }>();
 
 const openInternal = ref(false);
+const showCancelDialog = ref(false);
+const cancellationReason = ref("");
+const isCancelling = ref(false);
 
 watch(
   () => props.event,
   (newEvent) => {
-    openInternal.value = !!newEvent;
+    if (newEvent) {
+      openInternal.value = true;
+    }
   },
   { immediate: true },
 );
+
+function handleOpenChange(isOpen: boolean) {
+  openInternal.value = isOpen;
+  if (!isOpen) {
+    emit("close");
+  }
+}
 
 function getStatusColor(status: string | undefined): string {
   return (
@@ -133,5 +248,37 @@ function formatDateTime(date: Date | null): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
+}
+
+function openCancelDialog() {
+  showCancelDialog.value = true;
+  openInternal.value = false;
+}
+
+async function handleCancelAppointment() {
+  if (!props.event?.appointment?.id) {
+    toast.error("Unable to cancel appointment");
+    return;
+  }
+
+  try {
+    isCancelling.value = true;
+
+    await AppointmentService.cancelAppointment(
+      props.event.appointment.id,
+      undefined,
+      cancellationReason.value || undefined,
+    );
+
+    toast.success("Appointment cancelled successfully");
+    showCancelDialog.value = false;
+    cancellationReason.value = "";
+    emit("cancelled");
+  } catch (error: any) {
+    console.error("Failed to cancel appointment:", error);
+    toast.error(error.message || "Failed to cancel appointment");
+  } finally {
+    isCancelling.value = false;
+  }
 }
 </script>
