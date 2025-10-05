@@ -125,11 +125,13 @@ export class MailService {
     },
     calendar?: { name: string },
     appointmentId?: string,
+    cancellationToken?: string,
   ): Promise<void> {
     const webUrl = this.configService.getOrThrow<string>('api.web_url');
-    const cancelUrl = appointmentId
-      ? `${webUrl}/appointments/cancel/${appointmentId}`
-      : undefined;
+    const cancelUrl =
+      appointmentId && cancellationToken
+        ? `${webUrl}/appointments/cancel/${appointmentId}?token=${cancellationToken}`
+        : undefined;
 
     await this.mailerService.sendMail({
       to: user.email,
