@@ -750,10 +750,63 @@ export class AppointmentsService {
     return count > 0;
   }
 
+  async getAppointmentForCancellation(
+    appointmentId: string,
+    cancellationToken?: string,
+    userId?: string,
+  ) {
+    const appointment = await this.appointmentRepo.findOne({
+      where: { id: appointmentId },
+      relations: ['calendar', 'calendar.organization', 'formSubmission'],
+    });
+
+    if (!appointment) {
+      throw new NotFoundException('Appointment not found');
+    }
+
+    if (cancellationToken) {
+      if (appointment.cancellationToken !== cancellationToken) {
+        throw new BadRequestException('Invalid cancellation token');
+      }
+    } else if (userId) {
+      await this.validateUserAccessToAppointment(userId, appointment);
+    } else {
+      throw new ForbiddenException(
+        'Either cancellation token or user authentication is required',
+      );
+    }
+
+    if (appointment.status === AppointmentStatus.CANCELLED) {
+      return {
+        appointment: null,
+        alreadyCancelled: true,
+        message: 'This appointment has already been cancelled',
+      };
+    }
+
+    return {
+      appointment: {
+        id: appointment.id,
+        title:
+          appointment.formSubmission?.data?.['appointmentTitle'] ||
+          'Appointment',
+        start: appointment.start,
+        end: appointment.end,
+        status: appointment.status,
+        calendar: appointment.calendar
+          ? { name: appointment.calendar.name }
+          : undefined,
+      },
+      alreadyCancelled: false,
+    };
+  }
+
   async cancelAppointment(
     appointmentId: string,
+    cancellationToken?: string,
     cancellationReason?: string,
-  ): Promise<Appointment> {
+    userId?: string,
+  ): Promise<void> {
     const appointment = await this.appointmentRepo.findOne({
       where: { id: appointmentId },
       relations: ['calendar', 'calendar.organization', 'formSubmission'],
@@ -767,16 +820,28 @@ export class AppointmentsService {
       throw new BadRequestException('Appointment is already cancelled');
     }
 
+    if (cancellationToken) {
+      if (appointment.cancellationToken !== cancellationToken) {
+        throw new BadRequestException('Invalid cancellation token');
+      }
+    } else if (userId) {
+      await this.validateUserAccessToAppointment(userId, appointment);
+    } else {
+      throw new ForbiddenException(
+        'Either cancellation token or user authentication is required',
+      );
+    }
+
     appointment.status = AppointmentStatus.CANCELLED;
     appointment.cancellationReason = cancellationReason;
 
-    const savedAppointment = await this.appointmentRepo.save(appointment);
+    await this.appointmentRepo.save(appointment);
 
     await this.deleteFromPlugins(appointment);
 
     try {
       const emailData = await this.buildAppointmentEmailData(
-        savedAppointment,
+        appointment,
         appointment.calendar,
       );
       if (emailData) {
@@ -795,8 +860,38 @@ export class AppointmentsService {
     } catch (error) {
       this.logger.error(`Cancellation email failed: ${error.message}`);
     }
+  }
 
-    return savedAppointment;
+  private async validateUserAccessToAppointment(
+    userId: string,
+    appointment: Appointment,
+  ): Promise<void> {
+    const membership = await this.membershipRepo.findOne({
+      where: {
+        user: { id: userId },
+        organization: { id: appointment.calendar.organization.id },
+      },
+      relations: ['user', 'organization'],
+    });
+
+    if (!membership) {
+      throw new ForbiddenException(
+        'No membership found for this calendar organization',
+      );
+    }
+
+    const contributor = await this.contributorRepo.findOne({
+      where: {
+        calendar: { id: appointment.calendar.id },
+        membership: { id: membership.id },
+      },
+    });
+
+    if (!contributor) {
+      throw new ForbiddenException(
+        'User is not a contributor of this calendar',
+      );
+    }
   }
 
   private async buildAppointmentEmailData(
