@@ -156,6 +156,52 @@ const AppointmentService = {
       throw formatApiError(error);
     }
   },
+
+  async getCancellationStatus(
+    appointmentId: string,
+    cancellationToken?: string,
+  ): Promise<{
+    appointment?: {
+      id: string;
+      title: string;
+      start: string;
+      end: string;
+      status: string;
+      calendar?: {
+        name: string;
+      };
+    };
+    alreadyCancelled: boolean;
+    message?: string;
+  }> {
+    try {
+      const response = await apiClient.get(
+        `/appointments/cancel/${appointmentId}`,
+        {
+          params: cancellationToken ? { token: cancellationToken } : undefined,
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async cancelAppointment(
+    appointmentId: string,
+    cancellationToken?: string,
+    cancellationReason?: string,
+  ): Promise<{ message: string }> {
+    try {
+      const response = await apiClient.post<{ message: string }>(
+        `/appointments/cancel/${appointmentId}`,
+        { cancellationToken, cancellationReason },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 };
 
 export function extractAttendeesFromFormSubmission(
