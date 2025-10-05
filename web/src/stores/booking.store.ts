@@ -45,7 +45,9 @@ export const useBookingStore = defineStore(
     const canSubmit = computed(
       () => formData.value.length > 0 && !isSubmitting.value,
     );
-    const isLoading = computed(() => isLoadingCalendar.value || isSubmitting.value);
+    const isLoading = computed(
+      () => isLoadingCalendar.value || isSubmitting.value,
+    );
 
     const updateField = (stepIndex: number, fieldName: string, value: any) => {
       while (formData.value.length <= stepIndex) {
@@ -58,7 +60,8 @@ export const useBookingStore = defineStore(
     };
 
     const setFormData = (stepKey: string | number, data: any) => {
-      const stepIndex = typeof stepKey === 'string' ? parseInt(stepKey, 10) : stepKey;
+      const stepIndex =
+        typeof stepKey === "string" ? parseInt(stepKey, 10) : stepKey;
       while (formData.value.length <= stepIndex) {
         formData.value.push({});
       }

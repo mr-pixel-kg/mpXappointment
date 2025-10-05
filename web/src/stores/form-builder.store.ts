@@ -347,7 +347,7 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
       fieldOrder: step.fields.length,
       name: fieldName,
       label,
-      description: '',
+      description: "",
       type: fieldType,
       required: false,
       createdAt: new Date().toISOString(),

@@ -166,7 +166,9 @@ const newAttendee = ref<Attendee>({
 });
 
 const stepKey = computed(() => `step-${props.stepIndex + 1}`);
-const stepData = computed(() => (bookingStore.formData as any)[stepKey.value] || {});
+const stepData = computed(
+  () => (bookingStore.formData as any)[stepKey.value] || {},
+);
 
 // Get the primary attendee from the contact info step
 const primaryAttendee = computed(() => {

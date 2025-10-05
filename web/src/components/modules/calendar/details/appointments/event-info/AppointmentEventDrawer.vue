@@ -49,9 +49,6 @@
     <DrawerContent class="p-4">
       <DrawerHeader class="p-0 py-5">
         <DrawerTitle class="text-lg">{{ event?.title || "" }}</DrawerTitle>
-        <DrawerDescription>
-          {{ event?.description || "No description" }}</DrawerDescription
-        >
       </DrawerHeader>
 
       <div v-if="event" class="space-y-4">

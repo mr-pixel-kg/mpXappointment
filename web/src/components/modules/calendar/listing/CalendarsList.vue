@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Calendar as CalendarIcon } from "lucide-vue-next";
 
 import CalendarCard from "./CalendarCard.vue";
 
@@ -80,7 +79,7 @@ const isEmptyState = computed(
 
 function getFullName(user?: { firstName?: string; lastName?: string } | null) {
   if (!user) return "";
-  return `${user.firstName || ''} ${user.lastName || ''}`.trim();
+  return `${user.firstName || ""} ${user.lastName || ""}`.trim();
 }
 </script>
 

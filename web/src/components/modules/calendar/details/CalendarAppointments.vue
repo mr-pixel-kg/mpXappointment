@@ -8,12 +8,12 @@ import interactionPlugin from "@fullcalendar/interaction";
 import multiMonthPlugin from "@fullcalendar/multimonth";
 import { CalendarOptions, EventClickArg } from "@fullcalendar/core";
 import { Calendar } from "lucide-vue-next";
+
 import AppointmentService, {
   Appointment,
   CalendarEvent,
   extractAttendeesFromFormSubmission,
   generateAppointmentTitle,
-  generateAppointmentDescription,
   EventInfo,
   statusColors,
   StatusType,
@@ -45,7 +45,6 @@ function mapToCalendarEvents(data: Appointment[]): CalendarEvent[] {
     borderColor: getStatusColor(item.status),
     textColor: "#ffffff",
     extendedProps: {
-      description: generateAppointmentDescription(item),
       status: item.status,
       attendees: extractAttendeesFromFormSubmission(item),
       appointment: item,
@@ -64,7 +63,6 @@ function handleEventClick(info: EventClickArg) {
 
   eventInfo.value = {
     title: event.title,
-    description: event.extendedProps.description || "",
     status: event.extendedProps.status || "",
     attendees: event.extendedProps.attendees || [],
     start: event.start,
@@ -164,7 +162,6 @@ onMounted(async () => {
       if (targetAppointment) {
         eventInfo.value = {
           title: generateAppointmentTitle(targetAppointment),
-          description: generateAppointmentDescription(targetAppointment),
           status: targetAppointment.status,
           attendees: extractAttendeesFromFormSubmission(targetAppointment),
           start: new Date(targetAppointment.start),

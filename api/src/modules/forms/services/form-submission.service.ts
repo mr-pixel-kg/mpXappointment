@@ -204,53 +204,6 @@ export class FormSubmissionService {
     return title;
   }
 
-  generateAppointmentDescription(submission: FormSubmission): string {
-    const extractedData = this.extractAppointmentData(submission);
-    const descriptionParts: string[] = [];
-
-    if (extractedData.email) {
-      descriptionParts.push(`Email: ${extractedData.email}`);
-    }
-
-    if (extractedData.phone) {
-      descriptionParts.push(`Phone: ${extractedData.phone}`);
-    }
-
-    if (extractedData.notes || extractedData.message) {
-      const notes = extractedData.notes || extractedData.message;
-      descriptionParts.push(`Notes: ${notes}`);
-    }
-
-    const otherFields: string[] = [];
-    Object.keys(extractedData).forEach((key) => {
-      if (
-        ![
-          'date',
-          'time',
-          'firstName',
-          'lastName',
-          'email',
-          'phone',
-          'appointmentType',
-          'department',
-          'notes',
-          'message',
-        ].includes(key)
-      ) {
-        const value = extractedData[key];
-        if (value && typeof value === 'string') {
-          otherFields.push(`${key}: ${value}`);
-        }
-      }
-    });
-
-    if (otherFields.length > 0) {
-      descriptionParts.push(...otherFields);
-    }
-
-    return descriptionParts.join('\n');
-  }
-
   private async getCalendarAssignmentCount(formId: string): Promise<number> {
     const count = await this.calendarRepository.count({
       where: { form: { id: formId } },

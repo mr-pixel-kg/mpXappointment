@@ -11,7 +11,6 @@ export enum BookingSource {
 
 export interface EventInfo {
   title: string;
-  description: string;
   status: string;
   attendees: Attendee[];
   start: Date | null;
@@ -81,7 +80,6 @@ export interface CalendarEvent {
   start: string;
   end: string;
   extendedProps: {
-    description: string;
     status: string;
     attendees: Attendee[];
   };
@@ -267,12 +265,6 @@ export function generateAppointmentTitle(appointment: Appointment): string {
     return `Appointment with ${attendees[0].email}`;
   }
   return "Appointment";
-}
-
-export function generateAppointmentDescription(
-  appointment: Appointment,
-): string {
-  return "Appointment details";
 }
 
 function formatApiError(error: any): Error {

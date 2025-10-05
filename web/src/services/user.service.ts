@@ -66,7 +66,9 @@ const UserService = {
 
   async get2FASecret(): Promise<{ secret: string }> {
     try {
-      const response = await apiClient.get<{ secret: string }>("/users/2fa/secret");
+      const response = await apiClient.get<{ secret: string }>(
+        "/users/2fa/secret",
+      );
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);
@@ -86,7 +88,9 @@ const UserService = {
 
   async enable2FA(code: string): Promise<User> {
     try {
-      const response = await apiClient.post<User>("/users/2fa/enable", { code });
+      const response = await apiClient.post<User>("/users/2fa/enable", {
+        code,
+      });
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);

@@ -53,9 +53,6 @@
         <p class="text-base font-semibold mb-1">
           {{ event?.title || "" }}
         </p>
-        <p class="text-sm text-gray-600">
-          {{ event?.description || "No description" }}
-        </p>
       </div>
 
       <div v-if="event" class="p-4 !space-y-3">

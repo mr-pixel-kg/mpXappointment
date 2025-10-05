@@ -696,10 +696,7 @@ export class AppointmentsService {
         formSubmission,
         calendarName,
       );
-      const description =
-        this.formSubmissionService.generateAppointmentDescription(
-          formSubmission,
-        );
+
 
       const attendees: Array<{
         email: string;
@@ -944,10 +941,6 @@ export class AppointmentsService {
         formSubmission,
         calendar.name,
       );
-      const description =
-        this.formSubmissionService.generateAppointmentDescription(
-          formSubmission,
-        );
 
       const startDate = DateTime.fromJSDate(appointment.start);
       const endDate = DateTime.fromJSDate(appointment.end);
