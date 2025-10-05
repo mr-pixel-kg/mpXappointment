@@ -43,20 +43,14 @@
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date & Time</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.dateTime}}</td>
                 </tr>
-                <tr{{#unless appointment.location}}{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                <tr{{#if appointment.location}} style="border-bottom: 1px solid #e5e5e5;"{{/if}}>
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Duration</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.duration}}</td>
                 </tr>
                 {{#if appointment.location}}
-                <tr{{#unless appointment.description}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                <tr>
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
-                </tr>
-                {{/if}}
-                {{#if appointment.description}}
-                <tr>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Notes</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.description}}</td>
                 </tr>
                 {{/if}}
             </table>

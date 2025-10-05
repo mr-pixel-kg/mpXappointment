@@ -236,7 +236,7 @@ export class AppointmentsService {
       `[Plugin Sync] Organization ID: ${organizationId}, Calendar ID: ${calendar.id}`,
     );
 
-    const { title, description, organizerEmail, attendees, location } =
+    const { title, organizerEmail, attendees, location } =
       await this.buildAppointmentSyncData(
         appointment.formSubmission?.id,
         calendar.name,
@@ -249,7 +249,6 @@ export class AppointmentsService {
     const appointmentSyncDto: AppointmentSyncDto = {
       id: appointment.id,
       title,
-      description,
       startTime: appointment.start,
       endTime: appointment.end,
       organizerEmail,
@@ -467,7 +466,7 @@ export class AppointmentsService {
       `[Plugin Update] Organization ID: ${organizationId}, Calendar ID: ${appointment.calendar.id}`,
     );
 
-    const { title, description, organizerEmail, attendees, location } =
+    const { title, organizerEmail, attendees, location } =
       await this.buildAppointmentSyncData(
         appointment.formSubmission?.id,
         appointment.calendar.name,
@@ -480,7 +479,6 @@ export class AppointmentsService {
     const appointmentSyncDto: AppointmentSyncDto = {
       id: appointment.id,
       title,
-      description,
       startTime: appointment.start,
       endTime: appointment.end,
       organizerEmail,
@@ -595,7 +593,6 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
             location: emailData.location,
-            description: emailData.description,
           },
           confirmationUrl,
           declineUrl,
@@ -621,7 +618,6 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
             location: emailData.location,
-            description: emailData.description,
           },
         );
       }
@@ -662,7 +658,6 @@ export class AppointmentsService {
     calendarName: string,
   ): Promise<{
     title: string;
-    description: string;
     organizerEmail: string;
     attendees: Array<{
       email: string;
@@ -673,7 +668,6 @@ export class AppointmentsService {
   }> {
     const defaults = {
       title: 'Appointment',
-      description: 'No details provided',
       organizerEmail: '',
       attendees: [],
       location: '',
@@ -697,7 +691,6 @@ export class AppointmentsService {
         calendarName,
       );
 
-
       const attendees: Array<{
         email: string;
         name: string;
@@ -715,7 +708,6 @@ export class AppointmentsService {
 
       return {
         title,
-        description,
         organizerEmail: '',
         attendees,
         location: extractedData.location || '',
@@ -911,7 +903,6 @@ export class AppointmentsService {
     date: string;
     time: string;
     location?: string;
-    description?: string;
     attendees?: Array<{ name: string; email: string; initials: string }>;
   } | null> {
     if (!appointment.formSubmission?.id) {
@@ -990,7 +981,6 @@ export class AppointmentsService {
         date: startDate.toLocaleString(DateTime.DATE_FULL),
         time: `${startDate.toLocaleString(DateTime.TIME_SIMPLE)} - ${endDate.toLocaleString(DateTime.TIME_SIMPLE)}`,
         location: extractedData.location,
-        description,
         attendees,
       };
     } catch (error) {

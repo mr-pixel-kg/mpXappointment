@@ -39,12 +39,6 @@
             <h3 class="font-medium text-lg">
               {{ confirmationStatus.appointment.title }}
             </h3>
-            <p
-              v-if="confirmationStatus.appointment.description"
-              class="text-muted-foreground"
-            >
-              {{ confirmationStatus.appointment.description }}
-            </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -96,12 +90,6 @@
             <h3 class="font-medium text-lg">
               {{ confirmationStatus.appointment.title }}
             </h3>
-            <p
-              v-if="confirmationStatus.appointment.description"
-              class="text-muted-foreground"
-            >
-              {{ confirmationStatus.appointment.description }}
-            </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
