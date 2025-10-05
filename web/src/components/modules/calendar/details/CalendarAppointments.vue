@@ -34,15 +34,7 @@ const dropdownPosition = ref<{ x: number; y: number } | null>(null);
 const currentView = ref("dayGridMonth");
 const calendarRef = ref();
 
-const eventInfo: EventInfo = reactive({
-  title: "",
-  description: "",
-  status: "",
-  attendees: [] as Attendee[],
-  start: null as Date | null,
-  end: null as Date | null,
-  appointment: null,
-});
+const eventInfo = ref<EventInfo | null>(null);
 
 const currentTitle = ref("");
 
@@ -73,7 +65,7 @@ function handleEventClick(info: EventClickArg) {
   const event = info.event;
   const rect = info.el.getBoundingClientRect();
 
-  Object.assign(eventInfo, {
+  eventInfo.value = {
     title: event.title,
     description: event.extendedProps.description || "",
     status: event.extendedProps.status || "",
@@ -81,7 +73,7 @@ function handleEventClick(info: EventClickArg) {
     start: event.start,
     end: event.end,
     appointment: event.extendedProps.appointment,
-  });
+  };
 
   dropdownPosition.value = {
     x: rect.left + rect.width / 2,
@@ -101,6 +93,23 @@ function navigateCalendar(direction: "prev" | "next" | "today") {
   const calendarApi = calendarRef.value?.getApi();
   if (calendarApi) {
     calendarApi[direction]();
+  }
+}
+
+function handleClose() {
+  eventInfo.value = null;
+  dropdownPosition.value = null;
+}
+
+async function handleCancelled() {
+  handleClose();
+
+  try {
+    const data = await AppointmentService.list(calendarId);
+    calendarEvents.value = mapToCalendarEvents(data.data);
+    calendarOptions.events = calendarEvents.value;
+  } catch (error) {
+    console.error("fail to fetch appointments:", error);
   }
 }
 function handleDateClick(info: { dateStr: string }) {
@@ -196,7 +205,12 @@ onMounted(async () => {
       </div>
     </div>
 
-    <EventDetailsDisplay :event="eventInfo" :position="dropdownPosition" />
+    <EventDetailsDisplay
+      :event="eventInfo"
+      :position="dropdownPosition"
+      @cancelled="handleCancelled"
+      @close="handleClose"
+    />
   </div>
 </template>
 

@@ -156,6 +156,52 @@ const AppointmentService = {
       throw formatApiError(error);
     }
   },
+
+  async getCancellationStatus(
+    appointmentId: string,
+    cancellationToken?: string,
+  ): Promise<{
+    appointment?: {
+      id: string;
+      title: string;
+      start: string;
+      end: string;
+      status: string;
+      calendar?: {
+        name: string;
+      };
+    };
+    alreadyCancelled: boolean;
+    message?: string;
+  }> {
+    try {
+      const response = await apiClient.get(
+        `/appointments/cancel/${appointmentId}`,
+        {
+          params: cancellationToken ? { token: cancellationToken } : undefined,
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async cancelAppointment(
+    appointmentId: string,
+    cancellationToken?: string,
+    cancellationReason?: string,
+  ): Promise<{ message: string }> {
+    try {
+      const response = await apiClient.post<{ message: string }>(
+        `/appointments/cancel/${appointmentId}`,
+        { cancellationToken, cancellationReason },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 };
 
 export function extractAttendeesFromFormSubmission(
@@ -197,22 +243,7 @@ export function generateAppointmentTitle(appointment: Appointment): string {
 export function generateAppointmentDescription(
   appointment: Appointment,
 ): string {
-  const parts: string[] = [];
-
-  if (appointment.formSubmission?.metadata?.source) {
-    parts.push(`Source: ${appointment.formSubmission.metadata.source}`);
-  }
-
-  if (appointment.formSubmission?.metadata?.deviceType) {
-    parts.push(`Device: ${appointment.formSubmission.metadata.deviceType}`);
-  }
-
-  const attendees = extractAttendeesFromFormSubmission(appointment);
-  if (attendees.length > 0 && attendees[0].phone) {
-    parts.push(`Phone: ${attendees[0].phone}`);
-  }
-
-  return parts.length > 0 ? parts.join(" • ") : "No description available";
+  return "Appointment details";
 }
 
 function formatApiError(error: any): Error {
