@@ -21,7 +21,7 @@ defaults:
     working-directory: api
 
 jobs:
-  lint-and-typecheck:
+  code-quality:
     name: Code Quality
     runs-on: ubuntu-latest
     permissions:
