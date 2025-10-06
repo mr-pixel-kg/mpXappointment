@@ -23,6 +23,7 @@
     "database:down": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio",
     "database:destroy": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down postgres minio -v",
     "seed": "ts-node -r tsconfig-paths/register src/database/seeds/main.ts",
+    "seed:run": "ts-node -r tsconfig-paths/register src/database/seeds/run-seed.ts",
     "docker:up": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml up -d",
     "docker:down": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down",
     "docker:destroy": "docker compose --env-file stack.env -p mpxappointment-api -f ./docker/docker-compose.yml down -v",
