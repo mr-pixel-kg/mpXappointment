@@ -3003,12 +3003,12 @@
   dependencies:
     defer-to-connect "^2.0.1"
 
-"@testcontainers/postgresql@^11.6.0":
-  version "11.7.0"
-  resolved "https://registry.yarnpkg.com/@testcontainers/postgresql/-/postgresql-11.7.0.tgz#0ed2caf5b30fd808436a7d87ef68c63f138e3bf8"
-  integrity sha512-r76SuGIPZo6ZORfVi/CJSJKz4TOW+KbzQG8aiQAjg+U8V0xFTa8TlV2zKrY10Xg0NqXJ+aR5c9ePpGH4x+Ml+g==
+"@testcontainers/postgresql@^11.7.1":
+  version "11.7.1"
+  resolved "https://registry.yarnpkg.com/@testcontainers/postgresql/-/postgresql-11.7.1.tgz#707a39f618528da7c5eb96ea899c538d56e1ec97"
+  integrity sha512-8PfGNqwdyoMPQuubZM0wd07/tfi4vhLAjXP791tM105vSCmzCOhLfYu2CIq04GKVlmW1J5z5nOZWLNlU9WrUuQ==
   dependencies:
-    testcontainers "^11.7.0"
+    testcontainers "^11.7.1"
 
 "@tokenizer/inflate@^0.2.6", "@tokenizer/inflate@^0.2.7":
   version "0.2.7"
@@ -9854,7 +9854,7 @@ test-exclude@^6.0.0:
     glob "^7.1.4"
     minimatch "^3.0.4"
 
-testcontainers@^11.7.0, testcontainers@^11.7.1:
+testcontainers@^11.7.1:
   version "11.7.1"
   resolved "https://registry.yarnpkg.com/testcontainers/-/testcontainers-11.7.1.tgz#4ee8595f02b594012fae10433e059608a4aaa565"
   integrity sha512-fjut+07G4Avp6Lly/6hQePpUpQFv9ZyQd+7JC5iCDKg+dWa2Sw7fXD3pBrkzslYFfKqGx9M6kyIaLpg9VeMsjw==
