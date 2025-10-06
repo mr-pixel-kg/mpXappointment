@@ -123,12 +123,12 @@ export class MembershipsService {
         throw new ConflictException('User already has a pending invitation');
       }
     } else {
-      const existingInvite = await this.membershipRepo.findOne({
+      const existingInvite = await this.inviteTokenRepo.findOne({
         where: {
           email,
-          organization: { id: organizationId },
-          status: MembershipStatus.PENDING,
+          membership: { organization: { id: organizationId } },
         },
+        relations: ['membership'],
       });
 
       if (existingInvite) {
@@ -159,7 +159,6 @@ export class MembershipsService {
     try {
       const membership = queryRunner.manager.create(Membership, {
         user: existingUser || null,
-        email: existingUser ? null : email,
         organization,
         role,
         status: MembershipStatus.PENDING,
@@ -270,7 +269,6 @@ export class MembershipsService {
 
       if (tokenToRemove) {
         membership.user = user;
-        membership.email = null;
       }
 
       membership.status = MembershipStatus.ACTIVE;
@@ -359,7 +357,7 @@ export class MembershipsService {
         id: membershipId,
         organization: { id: organizationId },
       },
-      relations: ['user', 'organization'],
+      relations: ['user', 'organization', 'inviteToken'],
     });
 
     if (!membership) {
@@ -381,7 +379,7 @@ export class MembershipsService {
 
     const memberInfo = membership.user
       ? `user ${membership.user.id}`
-      : `invited member ${membership.email}`;
+      : `invited member ${membership.inviteToken?.email || 'unknown'}`;
 
     this.logger.log(
       `Removed ${memberInfo} from organization ${organizationId} (membership ID: ${membershipId})`,
@@ -461,6 +459,7 @@ export class MembershipsService {
       .leftJoinAndSelect('user.profilePicture', 'profilePicture')
       .leftJoinAndSelect('membership.organization', 'organization')
       .leftJoinAndSelect('membership.invitedBy', 'invitedBy')
+      .leftJoinAndSelect('membership.inviteToken', 'inviteToken')
       .where('organization.id = :organizationId', { organizationId });
 
     return paginate(query, qb, {
@@ -469,7 +468,7 @@ export class MembershipsService {
         'user.firstName',
         'user.lastName',
         'user.email',
-        'email',
+        'inviteToken.email',
       ],
       defaultSortBy: [
         ['role', 'ASC'],
