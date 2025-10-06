@@ -11,6 +11,15 @@ import { useOrganizationStore } from "@/stores/organization.store.ts";
 import { useNotificationStore } from "@/stores/notification.store.ts";
 import { useMembershipStore } from "@/stores/membership.store.ts";
 
+const version = import.meta.env.VITE_APP_VERSION || "unknown";
+const semverPattern = /^\d+\.\d+\.\d+/;
+const versionDisplay = semverPattern.test(version) ? `v${version}` : version;
+
+console.log(
+  `%c🏷️ mpXappointment ${versionDisplay}`,
+  "color: #10b981; font-weight: bold;",
+);
+
 const app = createApp(App);
 const pinia = createPinia();
 
