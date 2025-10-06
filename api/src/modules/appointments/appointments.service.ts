@@ -851,7 +851,11 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
           },
-          { name: appointment.calendar.name, slug: appointment.calendar.slug },
+          {
+            name: appointment.calendar.name,
+            slug: appointment.calendar.slug,
+            organizationSlug: appointment.calendar.organization?.slug,
+          },
           cancellationReason,
           appointment.id,
           appointment.calendar.id,
