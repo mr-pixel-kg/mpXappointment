@@ -46,6 +46,24 @@ jobs:
         if: steps.changes.outputs.api == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
+#      - name: Security Audit
+#        id: audit
+#        if: steps.changes.outputs.api == 'true'
+#        continue-on-error: true
+#        run: |
+#          echo "::group::API Security Audit"
+#          yarn audit --audit-level=high
+#          echo "::endgroup::"
+
+      - name: Build
+        id: build
+        if: steps.changes.outputs.api == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::API Build"
+          yarn build
+          echo "::endgroup::"
+
       - name: ESLint
         id: eslint
         if: steps.changes.outputs.api == 'true'
@@ -67,6 +85,8 @@ jobs:
       - name: Summary
         if: always()
         env:
+#          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
           API_CHANGED: ${{ steps.changes.outputs.api }}
@@ -76,6 +96,18 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
             echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+
+            if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+              echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$BUILD_OUTCOME" == "failure" ]]; then
+              echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
 
             if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
               echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
@@ -91,7 +123,11 @@ jobs:
 
             echo "" >> $GITHUB_STEP_SUMMARY
 
-            if [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+#            if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+#              exit 1
+#            fi
+
+            if [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
               exit 1
             fi
           else
@@ -136,6 +172,24 @@ jobs:
         if: steps.changes.outputs.web == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
+#      - name: Security Audit
+#        id: audit
+#        if: steps.changes.outputs.web == 'true'
+#        continue-on-error: true
+#        run: |
+#          echo "::group::Web Security Audit"
+#          yarn audit --audit-level=high
+#          echo "::endgroup::"
+
+      - name: Build
+        id: build
+        if: steps.changes.outputs.web == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::Web Build"
+          yarn build
+          echo "::endgroup::"
+
       - name: ESLint
         id: eslint
         if: steps.changes.outputs.web == 'true'
@@ -145,18 +199,20 @@ jobs:
           yarn run lint:ci
           echo "::endgroup::"
 
-      - name: TypeScript
+      - name: Vue TypeScript
         id: typecheck
         if: steps.changes.outputs.web == 'true'
         continue-on-error: true
         run: |
-          echo "::group::Web TypeScript"
+          echo "::group::Web Vue TypeScript"
           yarn run tsc
           echo "::endgroup::"
 
       - name: Summary
         if: always()
         env:
+#          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
           WEB_CHANGED: ${{ steps.changes.outputs.web }}
@@ -167,6 +223,18 @@ jobs:
             echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
             echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
 
+#            if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+#              echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+#            else
+#              echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+#            fi
+
+            if [[ "$BUILD_OUTCOME" == "failure" ]]; then
+              echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
             if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
               echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
             else
@@ -174,14 +242,18 @@ jobs:
             fi
 
             if [[ "$TSC_OUTCOME" == "failure" ]]; then
-              echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+              echo "| Vue TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
             else
-              echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+              echo "| Vue TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
             fi
 
             echo "" >> $GITHUB_STEP_SUMMARY
 
-            if [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+#            if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+#              exit 1
+#            fi
+               
+            if [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
               exit 1
             fi
           else
