@@ -18,6 +18,8 @@ async function createApp() {
 
   app.set('trust proxy', 'loopback');
 
+  // Intentional type error for testing
+  const testNumber: number = "this is a string";
   app.useStaticAssets(
     join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
     {
