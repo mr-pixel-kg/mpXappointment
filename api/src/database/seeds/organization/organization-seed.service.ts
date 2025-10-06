@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { faker } from '@faker-js/faker';
 import slugify from 'slugify';
 
 @Injectable()
@@ -13,52 +12,42 @@ export class OrganizationSeedService {
   ) {}
 
   async run(): Promise<void> {
-    const existingCount = await this.organizationRepository.count();
-    if (existingCount > 0) {
-      console.log('Organizations already exist, skipping...');
-      return;
-    }
-
     const organizations: Partial<Organization>[] = [];
 
-    const acmeName = 'Acme Corporation';
-    organizations.push({
-      name: acmeName,
-      slug: slugify(acmeName, { lower: true, strict: true }),
-      description: 'A leading provider of innovative solutions',
-      isActive: true,
-      color: '#3B82F6',
-      plan: 'premium',
-    });
+    const fixedOrganizations = [
+      {
+        name: 'Acme Corporation',
+        description: 'A leading provider of innovative solutions',
+        color: '#3B82F6',
+        plan: 'premium',
+      },
+      {
+        name: 'Tech Innovators Inc',
+        description: 'Driving the future of technology',
+        color: '#10B981',
+        plan: 'business',
+      },
+    ];
 
-    const techName = 'Tech Innovators Inc';
-    organizations.push({
-      name: techName,
-      slug: slugify(techName, { lower: true, strict: true }),
-      description: 'Driving the future of technology',
-      isActive: true,
-      color: '#10B981',
-      plan: 'business',
-    });
-
-    for (let i = 0; i < 5; i++) {
-      const name = faker.company.name();
-      organizations.push({
-        name,
-        slug: slugify(name, { lower: true, strict: true }),
-        description: faker.company.catchPhrase(),
-        isActive: faker.datatype.boolean(0.9),
-        color: faker.color.rgb({ format: 'hex' }),
-        plan: faker.helpers.arrayElement([
-          'free',
-          'basic',
-          'business',
-          'premium',
-        ]),
+    for (const orgData of fixedOrganizations) {
+      const slug = slugify(orgData.name, { lower: true, strict: true });
+      const exists = await this.organizationRepository.findOne({
+        where: { slug },
       });
+      if (!exists) {
+        organizations.push({
+          ...orgData,
+          slug,
+          isActive: true,
+        });
+      }
     }
 
-    await this.organizationRepository.save(organizations);
-    console.log(`Created ${organizations.length} organizations`);
+    if (organizations.length > 0) {
+      await this.organizationRepository.save(organizations);
+      console.log(`Created ${organizations.length} organizations`);
+    } else {
+      console.log('All organizations already exist');
+    }
   }
 }
