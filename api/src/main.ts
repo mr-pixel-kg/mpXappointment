@@ -18,7 +18,6 @@ async function createApp() {
 
   app.set('trust proxy', 'loopback');
 
-  console.log(testNumber);
   app.useStaticAssets(
     join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
     {
