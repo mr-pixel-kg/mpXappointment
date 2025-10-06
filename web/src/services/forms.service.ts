@@ -83,7 +83,6 @@ export interface Form {
   settings?: FormSettings;
   tags?: string[];
   isActive: boolean;
-  isPublished: boolean;
   organizationId: string;
   steps: FormStep[];
   createdAt: string;
@@ -114,7 +113,6 @@ export interface CreateFormDto {
   settings?: FormSettings;
   tags?: string[];
   isActive?: boolean;
-  isPublished?: boolean;
   steps: FormStepDto[];
 }
 
@@ -124,7 +122,6 @@ export interface UpdateFormDto {
   settings?: FormSettings;
   tags?: string[];
   isActive?: boolean;
-  isPublished?: boolean;
   steps?: FormStepDto[];
 }
 
@@ -251,28 +248,6 @@ const FormsService = {
     }
   },
 
-  async publish(organizationId: string, formId: string): Promise<Form> {
-    try {
-      const response = await apiClient.patch<Form>(
-        `/organizations/${organizationId}/forms/${formId}/publish`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async unpublish(organizationId: string, formId: string): Promise<Form> {
-    try {
-      const response = await apiClient.patch<Form>(
-        `/organizations/${organizationId}/forms/${formId}/unpublish`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
   // Form submissions
   async getSubmissions(
     organizationId: string,
@@ -309,7 +284,6 @@ const FormsService = {
       description: "",
       steps: [],
       isActive: true,
-      isPublished: false,
     };
   },
 
@@ -377,7 +351,6 @@ const FormsService = {
       settings: form.settings,
       tags: form.tags,
       isActive: form.isActive,
-      isPublished: form.isPublished,
       steps: form.steps.map(stepToDto),
     };
   },

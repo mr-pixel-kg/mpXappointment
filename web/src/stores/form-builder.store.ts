@@ -165,38 +165,6 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     }
   }
 
-  async function publishForm() {
-    if (!form.value || !orgId.value) return;
-
-    try {
-      const publishedForm = await formsService.publish(
-        orgId.value,
-        form.value.id,
-      );
-      form.value = publishedForm;
-      originalForm.value = JSON.parse(JSON.stringify(publishedForm));
-    } catch (err: any) {
-      error.value = "Failed to publish form";
-      throw err;
-    }
-  }
-
-  async function unpublishForm() {
-    if (!form.value || !orgId.value) return;
-
-    try {
-      const unpublishedForm = await formsService.unpublish(
-        orgId.value,
-        form.value.id,
-      );
-      form.value = unpublishedForm;
-      originalForm.value = JSON.parse(JSON.stringify(unpublishedForm));
-    } catch (err: any) {
-      error.value = "Failed to unpublish form";
-      throw err;
-    }
-  }
-
   // Form manipulation
   function updateForm(updates: Partial<Form>) {
     if (form.value) {
@@ -461,8 +429,6 @@ export const useFormBuilderStore = defineStore("form-builder", () => {
     loadForm,
     createForm,
     saveForm,
-    publishForm,
-    unpublishForm,
     resetForm,
 
     // Form manipulation

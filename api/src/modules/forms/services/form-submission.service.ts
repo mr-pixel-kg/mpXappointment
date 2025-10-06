@@ -34,7 +34,7 @@ export class FormSubmissionService {
   ): Promise<FormSubmissionResponseDto> {
     const form = await this.formsService.findById(formId);
 
-    if (!form.isPublished || !form.isActive) {
+    if (!form.isActive) {
       throw new BadRequestException('Form is not available for submissions');
     }
 

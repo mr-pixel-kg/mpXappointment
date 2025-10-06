@@ -59,8 +59,6 @@ const {
   loadForm,
   loadTemplates,
   saveForm,
-  publishForm,
-  unpublishForm,
   updateFormName,
   updateFormDescription,
   toggleFormActive,
@@ -85,24 +83,6 @@ async function handleSave() {
     } else {
       toast.error("Failed to save form");
     }
-  }
-}
-
-async function handlePublish() {
-  try {
-    await publishForm();
-    toast.success("Form published successfully");
-  } catch {
-    toast.error("Failed to publish form");
-  }
-}
-
-async function handleUnpublish() {
-  try {
-    await unpublishForm();
-    toast.success("Form unpublished successfully");
-  } catch {
-    toast.error("Failed to unpublish form");
   }
 }
 
@@ -197,28 +177,6 @@ onBeforeUnmount(() => {
               <Button variant="outline" size="sm" @click="showSettings = true">
                 <Settings class="h-4 w-4" />
                 <span class="hidden md:inline">Settings</span>
-              </Button>
-
-              <Button
-                v-if="form?.isPublished"
-                variant="outline"
-                size="sm"
-                :disabled="saving"
-                @click="handleUnpublish"
-              >
-                <EyeOff class="h-4 w-4" />
-                <span class="hidden md:inline">Unpublish</span>
-              </Button>
-
-              <Button
-                v-else
-                variant="outline"
-                size="sm"
-                :disabled="saving || !form"
-                @click="handlePublish"
-              >
-                <Eye class="h-4 w-4" />
-                <span class="hidden md:inline">Publish</span>
               </Button>
 
               <Button
