@@ -70,6 +70,14 @@ tasks:
       - yarn --cwd ./api install
       - yarn --cwd ./web install
 
+  fix:
+    desc: linting fix and type checking for api and web
+    cmds:
+      - yarn --cwd ./api lint:fix
+      - yarn --cwd ./api tsc
+      - yarn --cwd ./web lint:fix
+      - yarn --cwd ./web tsc
+
   # Docker Infrastructure commands
   docker:infra:up:
     desc: Start infrastructure containers like postgres or minio
