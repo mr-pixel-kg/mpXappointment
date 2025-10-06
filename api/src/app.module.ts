@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { SeedModule } from './database/seeds/seed.module';
 import { UsersModule } from '@/modules/users/users.module';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { OrganizationsModule } from '@/modules/organizations/organizations.module';
@@ -33,6 +34,7 @@ import { VersionMiddleware } from '@/middleware/version.middleware';
     SentryModule.forRoot(),
     ConfigModule,
     DatabaseModule,
+    SeedModule,
     FileStorageModule,
     MailModule.forRoot(),
     UsersModule,

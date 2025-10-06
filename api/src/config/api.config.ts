@@ -9,5 +9,6 @@ export default registerAs('api', () => {
     base_url: configService.get<string>('API_URL'),
     web_url: configService.get<string>('WEB_URL'),
     version: configService.get<string>('APP_VERSION', 'unknown'),
+    run_seeds: configService.get<string>('RUN_SEEDS') === 'true',
   };
 });

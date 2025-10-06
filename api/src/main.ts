@@ -101,6 +101,19 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
   const port = configService.getOrThrow<number>('api.port');
 
+  const runSeeds = configService.get<boolean>('api.run_seeds', false);
+  if (runSeeds) {
+    try {
+      const { SeedRunnerService } = await import(
+        './database/seeds/seed-runner.service'
+      );
+      const seedRunner = app.get(SeedRunnerService);
+      await seedRunner.runAll();
+    } catch (error) {
+      console.error(chalk.red('Failed to run seeds:'), error);
+    }
+  }
+
   await app.listen(port);
 
   logStartupInfo(configService);
