@@ -78,6 +78,21 @@ tasks:
       - yarn --cwd ./web lint:fix
       - yarn --cwd ./web tsc
 
+  check:
+    desc: Run all quality checks (same as CI workflow)
+    cmds:
+      - echo "running api quality checks..."
+      - yarn --cwd ./api audit --audit-level=high
+      - yarn --cwd ./api build
+      - yarn --cwd ./api lint:ci
+      - yarn --cwd ./api tsc
+      - echo ""
+      - echo "running web quality checks..."
+      - yarn --cwd ./web audit --audit-level=high
+      - yarn --cwd ./web build
+      - yarn --cwd ./web lint:ci
+      - yarn --cwd ./web tsc
+
   # Docker Infrastructure commands
   docker:infra:up:
     desc: Start infrastructure containers like postgres or minio
