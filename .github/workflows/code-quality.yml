@@ -46,6 +46,27 @@ jobs:
         if: steps.changes.outputs.api == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
+      - name: Validate Lockfile
+        id: lockfile
+        if: steps.changes.outputs.api == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::API Lockfile Validation"
+          # Check if package.json and yarn.lock are in sync
+          if ! yarn install --frozen-lockfile --check-files; then
+            echo "❌ yarn.lock and package.json are out of sync!"
+            echo "Run 'yarn install' to fix this."
+            exit 1
+          fi
+          # Check for npm lockfiles that shouldn't exist
+          if [ -f "package-lock.json" ] || [ -f "npm-shrinkwrap.json" ]; then
+            echo "❌ Found npm lockfiles! This project uses yarn."
+            echo "Remove package-lock.json or npm-shrinkwrap.json and run 'yarn install'"
+            exit 1
+          fi
+          echo "✅ Lockfile validation passed"
+          echo "::endgroup::"
+
       # - name: Security Audit
       #   id: audit
       #   if: steps.changes.outputs.api == 'true'
@@ -86,6 +107,7 @@ jobs:
         if: always()
         env:
           # AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          LOCKFILE_OUTCOME: ${{ steps.lockfile.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
@@ -97,10 +119,16 @@ jobs:
             echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
             echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
 
-            if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
-              echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+            #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            # else
+            #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            # fi
+
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
+              echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
             else
-              echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+              echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
             fi
 
             if [[ "$BUILD_OUTCOME" == "failure" ]]; then
@@ -127,7 +155,7 @@ jobs:
             #   exit 1
             # fi
 
-            if [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
               exit 1
             fi
           else
@@ -172,6 +200,27 @@ jobs:
         if: steps.changes.outputs.web == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
+      - name: Validate Lockfile
+        id: lockfile
+        if: steps.changes.outputs.web == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::Web Lockfile Validation"
+          # Check if package.json and yarn.lock are in sync
+          if ! yarn install --frozen-lockfile --check-files; then
+            echo "❌ yarn.lock and package.json are out of sync!"
+            echo "Run 'yarn install' to fix this."
+            exit 1
+          fi
+          # Check for npm lockfiles that shouldn't exist
+          if [ -f "package-lock.json" ] || [ -f "npm-shrinkwrap.json" ]; then
+            echo "❌ Found npm lockfiles! This project uses yarn."
+            echo "Remove package-lock.json or npm-shrinkwrap.json and run 'yarn install'"
+            exit 1
+          fi
+          echo "✅ Lockfile validation passed"
+          echo "::endgroup::"
+
       # - name: Security Audit
       #   id: audit
       #   if: steps.changes.outputs.web == 'true'
@@ -212,6 +261,7 @@ jobs:
         if: always()
         env:
           # AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          LOCKFILE_OUTCOME: ${{ steps.lockfile.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
@@ -228,6 +278,12 @@ jobs:
             # else
             #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
             # fi
+
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
+              echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
 
             if [[ "$BUILD_OUTCOME" == "failure" ]]; then
               echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
@@ -253,7 +309,7 @@ jobs:
             #   exit 1
             # fi
 
-            if [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
               exit 1
             fi
           else
