@@ -16,6 +16,7 @@ updates:
       - dependencies
       - javascript
       - api
+      - automated
     open-pull-requests-limit: 20
 
   - package-ecosystem: "npm"
@@ -29,6 +30,7 @@ updates:
       - dependencies
       - javascript
       - web
+      - automated
     open-pull-requests-limit: 20
 
   - package-ecosystem: "github-actions"
