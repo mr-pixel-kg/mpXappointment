@@ -20,6 +20,7 @@ async function createApp() {
 
   // Intentional type error for testing
   const testNumber: number = "this is a string";
+  console.log(testNumber);
   app.useStaticAssets(
     join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
     {
