@@ -10,7 +10,6 @@ import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entit
 import { Contributor } from '@/modules/calendars/entities/contributor.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { PluginsModule } from '@/plugins/plugins.module';
-import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from '@/modules/forms/forms.module';
 
 @Module({
@@ -24,7 +23,6 @@ import { FormsModule } from '@/modules/forms/forms.module';
       Membership,
     ]),
     forwardRef(() => PluginsModule),
-    MailModule,
     FormsModule,
   ],
   controllers: [AppointmentsController],

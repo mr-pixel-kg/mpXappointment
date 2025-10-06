@@ -11,7 +11,6 @@ import { MembershipGuard } from '@/modules/memberships/guards/membership.guard';
 import { CalendarsModule } from '@/modules/calendars/calendars.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
-import { MailModule } from '@/mail/mail.module';
 
 @Module({
   imports: [
@@ -20,7 +19,6 @@ import { MailModule } from '@/mail/mail.module';
     OrganizationsModule,
     CalendarsModule,
     NotificationsModule,
-    MailModule,
   ],
   providers: [
     MembershipsService,

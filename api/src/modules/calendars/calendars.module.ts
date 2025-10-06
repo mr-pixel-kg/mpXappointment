@@ -14,7 +14,6 @@ import { CalendarGuard } from '@/modules/calendars/guards/calendar.guard';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { FormsModule } from '@/modules/forms/forms.module';
 import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
-import { MailModule } from '@/mail/mail.module';
 import { UsersModule } from '@/modules/users/users.module';
 
 @Module({
@@ -28,7 +27,6 @@ import { UsersModule } from '@/modules/users/users.module';
     ]),
     TimeSegmentsModule,
     NotificationsModule,
-    MailModule,
     FormsModule,
     UsersModule,
   ],

@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Module, OnModuleInit, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigType } from '@nestjs/config';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
@@ -11,7 +11,31 @@ import { createMailgunTransport } from './transports/mailgun.transport';
 
 @Global()
 @Module({})
-export class MailModule {
+export class MailModule implements OnModuleInit {
+  private static transportInstance: any;
+  private readonly logger = new Logger(MailModule.name);
+
+  async onModuleInit() {
+    if (
+      MailModule.transportInstance &&
+      typeof MailModule.transportInstance.verify === 'function'
+    ) {
+      const transporterName = MailModule.transportInstance.name || 'Unknown';
+      this.logger.log(`Initializing ${transporterName} mail transporter`);
+
+      try {
+        this.logger.log('Verifying mail transporter configuration');
+        await MailModule.transportInstance.verify();
+        this.logger.log('Mail transporter configuration verified successfully');
+      } catch (error) {
+        this.logger.error('Mail transporter verification failed', error);
+        throw new Error(
+          `Mail transporter verification failed: ${error instanceof Error ? error.message : 'Unknown error'}. Please check your mail configuration.`,
+        );
+      }
+    }
+  }
+
   static forRoot() {
     const config = mailConfig();
     return {
@@ -31,6 +55,8 @@ export class MailModule {
             } else {
               throw new Error(`Unsupported mail provider`);
             }
+
+            MailModule.transportInstance = transport;
 
             return {
               transport,
