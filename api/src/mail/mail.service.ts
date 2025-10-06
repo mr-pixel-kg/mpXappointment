@@ -162,6 +162,7 @@ export class MailService {
       date: string;
       time: string;
     },
+    calendar?: { name: string; slug?: string },
     cancellationReason?: string,
     appointmentId?: string,
     calendarId?: string,
@@ -172,6 +173,7 @@ export class MailService {
       appointmentId && calendarId && organizationId
         ? `${webUrl}/dashboard/organization/${organizationId}/calendars/${calendarId}/appointments?appointmentId=${appointmentId}`
         : undefined;
+    const bookingUrl = calendar?.slug ? `${webUrl}/book/${calendar.slug}` : undefined;
 
     await this.mailerService.sendMail({
       to: user.email,
@@ -180,8 +182,10 @@ export class MailService {
       context: {
         user,
         appointment,
+        calendar,
         cancellationReason,
         viewUrl,
+        bookingUrl,
       },
     });
 
@@ -220,6 +224,7 @@ export class MailService {
       location?: string;
       description?: string;
     },
+    calendar: { name: string },
     confirmationUrl: string,
     declineUrl: string,
     expiresAt: Date,
@@ -231,6 +236,7 @@ export class MailService {
       context: {
         user,
         appointment,
+        calendar,
         confirmationUrl,
         declineUrl,
         expiresAt: expiresAt.toLocaleString('en-US', {

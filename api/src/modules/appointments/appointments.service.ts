@@ -583,8 +583,8 @@ export class AppointmentsService {
       );
       if (emailData && appointment.confirmationToken) {
         const webUrl = process.env.WEB_URL || 'http://localhost:3000';
-        const confirmationUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}`;
-        const declineUrl = `${webUrl}/appointments/decline/${appointment.confirmationToken}`;
+        const confirmationUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}?action=confirm`;
+        const declineUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}?action=decline`;
 
         await this.mailService.sendAppointmentPendingConfirmation(
           { firstName: emailData.firstName, email: emailData.email },
@@ -594,6 +594,7 @@ export class AppointmentsService {
             time: emailData.time,
             location: emailData.location,
           },
+          { name: calendar.name },
           confirmationUrl,
           declineUrl,
           appointment.confirmationExpiresAt || new Date(),
@@ -850,6 +851,7 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
           },
+          { name: appointment.calendar.name, slug: appointment.calendar.slug },
           cancellationReason,
           appointment.id,
           appointment.calendar.id,

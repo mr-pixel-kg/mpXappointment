@@ -27,7 +27,7 @@
         </AlertDescription>
       </Alert>
 
-      <Card v-if="confirmationStatus?.appointment" class="border-0 shadow-lg">
+      <Card v-if="confirmationStatus?.appointment">
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Calendar class="h-5 w-5" />
@@ -81,7 +81,7 @@
         </p>
       </div>
 
-      <Card v-if="confirmationStatus.appointment" class="border-0 shadow-lg">
+      <Card v-if="confirmationStatus.appointment">
         <CardHeader>
           <CardTitle>Appointment Details</CardTitle>
         </CardHeader>
