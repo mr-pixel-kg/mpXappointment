@@ -16,7 +16,7 @@ const semverPattern = /^\d+\.\d+\.\d+/;
 const versionDisplay = semverPattern.test(version) ? `v${version}` : version;
 
 console.log(
-  `%c🏷️ mpXappointment ${versionDisplay}`,
+  `%cmpXappointment ${versionDisplay}`,
   "color: #10b981; font-weight: bold;",
 );
 
