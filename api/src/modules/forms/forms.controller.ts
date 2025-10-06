@@ -9,7 +9,6 @@ import {
   HttpStatus,
   HttpCode,
   ForbiddenException,
-  Patch,
 } from '@nestjs/common';
 import {
   ApiTags,
