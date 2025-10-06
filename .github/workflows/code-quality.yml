@@ -11,28 +11,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'automated')
-    outputs:
-      api: ${{ steps.changes.outputs.api }}
-      web: ${{ steps.changes.outputs.web }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: dorny/paths-filter@v3
-        id: changes
-        with:
-          filters: |
-            api:
-              - 'api/**'
-            web:
-              - 'web/**'
-
   api-quality:
     name: API Code Quality
     runs-on: ubuntu-latest
-    needs: changes
-    if: needs.changes.outputs.api == 'true'
+    if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'automated')
     defaults:
       run:
         working-directory: api
@@ -44,7 +26,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Check for API changes
+        uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            api:
+              - 'api/**'
+
       - name: Setup Node.js
+        if: steps.changes.outputs.api == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -52,10 +43,12 @@ jobs:
           cache-dependency-path: 'api/yarn.lock'
 
       - name: Install dependencies
+        if: steps.changes.outputs.api == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
       - name: ESLint
         id: eslint
+        if: steps.changes.outputs.api == 'true'
         continue-on-error: true
         run: |
           echo "::group::API ESLint"
@@ -64,6 +57,7 @@ jobs:
 
       - name: TypeScript
         id: typecheck
+        if: steps.changes.outputs.api == 'true'
         continue-on-error: true
         run: |
           echo "::group::API TypeScript"
@@ -75,35 +69,42 @@ jobs:
         env:
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
+          API_CHANGED: ${{ steps.changes.outputs.api }}
         run: |
-          echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+          if [[ "$API_CHANGED" == "true" ]]; then
+            echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+            echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
 
-          if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
-            echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
+              echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$TSC_OUTCOME" == "failure" ]]; then
+              echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            if [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+              exit 1
+            fi
           else
-            echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          if [[ "$TSC_OUTCOME" == "failure" ]]; then
-            echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          if [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
-            exit 1
+            echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "No API changes detected - skipping quality checks" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
           fi
 
   web-quality:
     name: Web Code Quality
     runs-on: ubuntu-latest
-    needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'automated')
     defaults:
       run:
         working-directory: web
@@ -115,7 +116,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Check for Web changes
+        uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            web:
+              - 'web/**'
+
       - name: Setup Node.js
+        if: steps.changes.outputs.web == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -123,10 +133,12 @@ jobs:
           cache-dependency-path: 'web/yarn.lock'
 
       - name: Install dependencies
+        if: steps.changes.outputs.web == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
       - name: ESLint
         id: eslint
+        if: steps.changes.outputs.web == 'true'
         continue-on-error: true
         run: |
           echo "::group::Web ESLint"
@@ -135,6 +147,7 @@ jobs:
 
       - name: TypeScript
         id: typecheck
+        if: steps.changes.outputs.web == 'true'
         continue-on-error: true
         run: |
           echo "::group::Web TypeScript"
@@ -146,26 +159,35 @@ jobs:
         env:
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
+          WEB_CHANGED: ${{ steps.changes.outputs.web }}
         run: |
-          echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+          if [[ "$WEB_CHANGED" == "true" ]]; then
+            echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+            echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
 
-          if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
-            echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
+              echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$TSC_OUTCOME" == "failure" ]]; then
+              echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            if [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+              exit 1
+            fi
           else
-            echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "No Web changes detected - skipping quality checks" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
           fi
 
-          if [[ "$TSC_OUTCOME" == "failure" ]]; then
-            echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          if [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
-            exit 1
-          fi
