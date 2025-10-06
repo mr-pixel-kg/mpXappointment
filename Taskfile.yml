@@ -81,6 +81,8 @@ tasks:
   check:
     desc: Run all quality checks (same as CI workflow)
     cmds:
+      - rm -rf ./api/node_modules
+      - rm -rf ./web/node_modules
       - echo "running api quality checks..."
       - yarn --cwd ./api audit --audit-level=high
       - yarn --cwd ./api build
