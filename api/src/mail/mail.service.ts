@@ -173,7 +173,9 @@ export class MailService {
       appointmentId && calendarId && organizationId
         ? `${webUrl}/dashboard/organization/${organizationId}/calendars/${calendarId}/appointments?appointmentId=${appointmentId}`
         : undefined;
-    const bookingUrl = calendar?.slug ? `${webUrl}/book/${calendar.slug}` : undefined;
+    const bookingUrl = calendar?.slug
+      ? `${webUrl}/book/${calendar.slug}`
+      : undefined;
 
     await this.mailerService.sendMail({
       to: user.email,
@@ -249,61 +251,6 @@ export class MailService {
     this.logger.log(`Pending confirmation email sent to: ${user.email}`);
   }
 
-  async sendAppointmentReminder(
-    user: { firstName?: string; email: string },
-    appointment: {
-      title: string;
-      dateTime: string;
-      duration: string;
-      location?: string;
-      description?: string;
-    },
-    reminderTime: string,
-  ): Promise<void> {
-    await this.mailerService.sendMail({
-      to: user.email,
-      subject: 'Upcoming Appointment Reminder',
-      template: 'emails/appointments/reminder',
-      context: {
-        user,
-        appointment,
-        reminderTime,
-      },
-    });
-
-    this.logger.log(`Appointment reminder sent to: ${user.email}`);
-  }
-
-  async sendAppointmentRescheduled(
-    user: { firstName?: string; email: string },
-    oldAppointment: {
-      date: string;
-      time: string;
-    },
-    newAppointment: {
-      title: string;
-      date: string;
-      time: string;
-      location?: string;
-      description?: string;
-    },
-  ): Promise<void> {
-    await this.mailerService.sendMail({
-      to: user.email,
-      subject: 'Appointment Rescheduled',
-      template: 'emails/appointments/rescheduled',
-      context: {
-        user,
-        oldAppointment,
-        newAppointment,
-      },
-    });
-
-    this.logger.log(
-      `Appointment rescheduled notification sent to: ${user.email}`,
-    );
-  }
-
   // ==================== Notification Emails ====================
 
   async sendCalendarShared(
@@ -358,30 +305,5 @@ export class MailService {
     });
 
     this.logger.log(`Member invitation sent to: ${invitee.email}`);
-  }
-
-  async sendSystemNotification(
-    user: { firstName?: string; email: string },
-    notification: {
-      title: string;
-      message: string;
-      severity?: 'info' | 'warning' | 'error' | 'success';
-    },
-    actionUrl?: string,
-    actionText?: string,
-  ): Promise<void> {
-    await this.mailerService.sendMail({
-      to: user.email,
-      subject: notification.title,
-      template: 'emails/notifications/system-notification',
-      context: {
-        user,
-        notification,
-        actionUrl,
-        actionText,
-      },
-    });
-
-    this.logger.log(`System notification sent to: ${user.email}`);
   }
 }

@@ -15,6 +15,7 @@ import { NotificationsModule } from '@/modules/notifications/notifications.modul
 import { FormsModule } from '@/modules/forms/forms.module';
 import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
 import { UsersModule } from '@/modules/users/users.module';
+import { MailModule } from '@/mail/mail.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { UsersModule } from '@/modules/users/users.module';
     NotificationsModule,
     FormsModule,
     UsersModule,
+    MailModule,
   ],
   controllers: [CalendarsController],
   providers: [
