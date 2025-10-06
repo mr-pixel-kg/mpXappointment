@@ -11,8 +11,6 @@ import {
   Settings,
   ArrowLeft,
   AlertTriangle,
-  Eye,
-  EyeOff,
   GripVertical,
 } from "lucide-vue-next";
 
