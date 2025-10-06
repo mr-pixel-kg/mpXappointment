@@ -21,17 +21,18 @@ defaults:
     working-directory: api
 
 jobs:
-  lint:
-    name: Lint
+  lint-and-typecheck:
+    name: Code Quality
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
+      checks: write
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Install NodeJs
+      - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -42,7 +43,40 @@ jobs:
         run: yarn install --frozen-lockfile --prefer-offline
 
       - name: Run ESLint
+        id: eslint
+        continue-on-error: true
         run: yarn run lint:ci
+
+      - name: Run TypeScript
+        id: typecheck
+        continue-on-error: true
+        run: yarn run tsc
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ steps.eslint.outcome }}" = "failure" ]; then
+            echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ steps.typecheck.outcome }}" = "failure" ]; then
+            echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ steps.eslint.outcome }}" = "failure" ] || [ "${{ steps.typecheck.outcome }}" = "failure" ]; then
+            exit 1
+          fi
 
 
 #  unit-tests:

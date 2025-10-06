@@ -55,6 +55,7 @@ describe('AppointmentsController (e2e_legacy)', () => {
       await calendarRepo.delete({ id: existingMainCalendar.id });
     }
 
+    // @ts-ignore
     testCalendar = calendarRepo.create({
       name: TEST_CALENDAR_NAME,
       allowedSlotSizes: TEST_CALENDAR_ALLOWED_SLOT_SIZES,
