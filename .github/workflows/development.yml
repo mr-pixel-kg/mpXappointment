@@ -67,7 +67,7 @@ jobs:
             BUILDKIT_INLINE_CACHE=1
             BUILD_DATE=${{ github.event.head_commit.timestamp }}
             VCS_REF=${{ github.sha }}
-            VERSION=dev
+            VERSION=dev-${{ github.sha }}
           no-cache-filters: runner
           pull: true
 
@@ -125,7 +125,7 @@ jobs:
             BUILDKIT_INLINE_CACHE=1
             BUILD_DATE=${{ github.event.head_commit.timestamp }}
             VCS_REF=${{ github.sha }}
-            VERSION=dev
+            VERSION=dev-${{ github.sha }}
           no-cache-filters: runner
           pull: true
 

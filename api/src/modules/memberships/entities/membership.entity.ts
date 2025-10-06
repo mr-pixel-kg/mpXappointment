@@ -18,7 +18,6 @@ import { InviteToken } from './invite-token.entity';
 
 @Entity('memberships')
 @Unique(['organization', 'user'])
-@Unique(['organization', 'email'])
 @Index(['organization', 'status'])
 export class Membership {
   @PrimaryGeneratedColumn('uuid')
@@ -27,9 +26,6 @@ export class Membership {
   @ManyToOne(() => User, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User | null;
-
-  @Column({ name: 'email', type: 'varchar', nullable: true })
-  email: string | null;
 
   @ManyToOne(() => Organization, (organization) => organization.memberships, {
     onDelete: 'CASCADE',
@@ -79,6 +75,6 @@ export class Membership {
   }
 
   get inviteEmail(): string | null {
-    return this.user?.email || this.email;
+    return this.user?.email || this.inviteToken?.email || null;
   }
 }
