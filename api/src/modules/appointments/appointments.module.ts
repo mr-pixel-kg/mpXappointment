@@ -7,8 +7,9 @@ import { AppointmentPluginSync } from '@/modules/appointments/entities/appointme
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
+import { Contributor } from '@/modules/calendars/entities/contributor.entity';
+import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { PluginsModule } from '@/plugins/plugins.module';
-import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from '@/modules/forms/forms.module';
 
 @Module({
@@ -18,9 +19,10 @@ import { FormsModule } from '@/modules/forms/forms.module';
       AppointmentPluginSync,
       Calendar,
       TimeSegment,
+      Contributor,
+      Membership,
     ]),
     forwardRef(() => PluginsModule),
-    MailModule,
     FormsModule,
   ],
   controllers: [AppointmentsController],

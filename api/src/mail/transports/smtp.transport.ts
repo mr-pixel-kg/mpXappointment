@@ -24,6 +24,17 @@ export class SmtpTransport {
     });
   }
 
+  async verify(): Promise<boolean> {
+    try {
+      await this.transporter.verify();
+      return true;
+    } catch (error) {
+      throw new Error(
+        `Failed to verify SMTP connection: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+    }
+  }
+
   send(mail: any, callback: (err: Error | null, info?: any) => void): void {
     this.transporter
       .sendMail({

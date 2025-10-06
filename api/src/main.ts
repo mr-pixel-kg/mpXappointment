@@ -16,8 +16,8 @@ async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
 
-  // configur app settings
   app.set('trust proxy', 'loopback');
+
   app.useStaticAssets(
     join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
     {
@@ -92,21 +92,14 @@ function logStartupInfo(configService: ConfigService) {
 }
 
 async function bootstrap() {
-  let app: NestExpressApplication;
+  const app = await createApp();
+  const configService = app.get(ConfigService);
+  const port = configService.getOrThrow<number>('api.port');
 
-  try {
-    app = await createApp();
-    const configService = app.get(ConfigService);
-    const port = configService.getOrThrow<number>('api.port');
+  await app.listen(port);
 
-    await app.listen(port);
-
-    logStartupInfo(configService);
-    console.log(chalk.grey('🚀 ') + chalk.green('Server startup successful!'));
-  } catch (error) {
-    console.error(chalk.red('❌ Server startup failed:'), error);
-    process.exit(1);
-  }
+  logStartupInfo(configService);
+  console.log(chalk.grey('🚀 ') + chalk.green('Server startup successful!'));
 }
 
 bootstrap().catch((error) => {

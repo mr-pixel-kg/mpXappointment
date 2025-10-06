@@ -59,16 +59,6 @@ export class CreateFormDto {
   isActive?: boolean;
 
   @ApiProperty({
-    description: 'Whether form is published',
-    example: false,
-    required: false,
-    default: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  isPublished?: boolean;
-
-  @ApiProperty({
     description: 'Form steps - can be template-based or custom field-based',
     type: [FormStepDto],
     example: [

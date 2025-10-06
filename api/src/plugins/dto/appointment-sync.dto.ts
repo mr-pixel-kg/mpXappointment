@@ -17,10 +17,6 @@ export class AppointmentSyncDto {
   title: string;
 
   @IsOptional()
-  @IsString()
-  description?: string;
-
-  @IsOptional()
   @IsBoolean()
   confirmed?: boolean;
 

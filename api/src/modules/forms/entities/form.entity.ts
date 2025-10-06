@@ -28,7 +28,6 @@ export interface FormTheme {
 
 @Entity('forms')
 @Index(['isActive'])
-@Index(['isPublished'])
 export class Form {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -47,9 +46,6 @@ export class Form {
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
-
-  @Column({ name: 'is_published', type: 'boolean', default: false })
-  isPublished: boolean;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organization_id' })

@@ -56,6 +56,9 @@ export class Appointment {
   })
   confirmationExpiresAt?: Date;
 
+  @Column({ name: 'cancellation_token', type: 'varchar', nullable: true })
+  cancellationToken?: string;
+
   @Column({ name: 'ip', type: 'varchar', nullable: true })
   ip?: string;
 

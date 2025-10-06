@@ -1,5 +1,46 @@
 <template>
-  <DropdownMenu v-model:open="openInternal">
+  <AlertDialog v-model:open="showCancelDialog">
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
+        <AlertDialogDescription>
+          Are you sure you want to cancel this appointment? This action cannot
+          be undone.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <div class="my-4">
+        <label class="text-sm font-medium mb-2 block"
+          >Cancellation Reason (Optional)</label
+        >
+        <Textarea
+          v-model="cancellationReason"
+          placeholder="Enter a reason for cancellation..."
+          class="min-h-[80px]"
+          :disabled="isCancelling"
+        />
+      </div>
+      <AlertDialogFooter>
+        <AlertDialogCancel :disabled="isCancelling"
+          >Keep Appointment</AlertDialogCancel
+        >
+        <AlertDialogAction
+          :disabled="isCancelling"
+          class="bg-destructive hover:bg-destructive/90"
+          @click.prevent="handleCancelAppointment"
+        >
+          <span v-if="isCancelling" class="flex items-center gap-2">
+            <span
+              class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"
+            ></span>
+            Cancelling...
+          </span>
+          <span v-else>Cancel Appointment</span>
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+
+  <DropdownMenu :open="openInternal" @update:open="handleOpenChange">
     <DropdownMenuTrigger as-child>
       <div
         class="fixed w-0 h-0 pointer-events-none"
@@ -11,9 +52,6 @@
       <div class="p-4 bg-gray-50 border-b">
         <p class="text-base font-semibold mb-1">
           {{ event?.title || "" }}
-        </p>
-        <p class="text-sm text-gray-600">
-          {{ event?.description || "No description" }}
         </p>
       </div>
 
@@ -103,15 +141,88 @@
                 )
               }}
             </div>
-            <div v-if="event.appointment.source">
+            <div
+              v-if="
+                event.appointment.source ||
+                event.appointment.formSubmission?.metadata?.source
+              "
+            >
               <span class="font-medium">Source:</span>
-              {{ event.appointment.source }}
+              {{
+                event.appointment.source ||
+                event.appointment.formSubmission?.metadata?.source
+              }}
             </div>
-            <div v-if="event.appointment.formSubmission?.metadata?.deviceType">
+            <div
+              v-if="
+                event.appointment.deviceType ||
+                event.appointment.formSubmission?.metadata?.deviceType
+              "
+            >
               <span class="font-medium">Device:</span>
-              {{ event.appointment.formSubmission.metadata.deviceType }}
+              {{
+                event.appointment.deviceType ||
+                event.appointment.formSubmission?.metadata?.deviceType
+              }}
+            </div>
+            <div v-if="event.appointment.ip">
+              <span class="font-medium">IP Address:</span>
+              {{ event.appointment.ip }}
+            </div>
+            <div v-if="event.appointment.userAgent">
+              <span class="font-medium">User Agent:</span>
+              <span
+                class="truncate block max-w-[250px]"
+                :title="event.appointment.userAgent"
+              >
+                {{ event.appointment.userAgent }}
+              </span>
             </div>
           </div>
+        </div>
+
+        <DropdownMenuSeparator
+          v-if="
+            event.status?.toLowerCase() === 'cancelled' &&
+            event.appointment?.cancellationReason
+          "
+        />
+
+        <div
+          v-if="
+            event.status?.toLowerCase() === 'cancelled' &&
+            event.appointment?.cancellationReason
+          "
+          class="space-y-2"
+        >
+          <div class="flex items-center gap-2 text-sm font-medium">
+            <AlertCircle class="w-4 h-4 text-red-500" />
+            Cancellation Reason
+          </div>
+          <div class="p-2 bg-gray-50 rounded-md border border-gray-200">
+            <p class="text-xs text-gray-700">
+              {{ event.appointment.cancellationReason }}
+            </p>
+          </div>
+        </div>
+
+        <DropdownMenuSeparator
+          v-if="event.status?.toLowerCase() !== 'cancelled'"
+        />
+
+        <div
+          v-if="event.status?.toLowerCase() !== 'cancelled'"
+          class="flex gap-2"
+        >
+          <Button
+            variant="destructive"
+            size="sm"
+            class="w-full"
+            @click="openCancelDialog"
+          >
+            <XCircle class="w-4 h-4 mr-2" />
+            Cancel Appointment
+          </Button>
         </div>
       </div>
     </DropdownMenuContent>
@@ -120,7 +231,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { Clock, Users } from "lucide-vue-next";
+import { Clock, Users, XCircle, AlertCircle } from "lucide-vue-next";
+import { toast } from "vue-sonner";
 
 import {
   DropdownMenu,
@@ -128,27 +240,56 @@ import {
   DropdownMenuContent,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import AppointmentService, {
   EventInfo,
   statusColors,
   statusVariants,
-} from "@/components/modules/calendar/details/appointments/appointments.types.ts";
+} from "@/services/appointment.service";
 
 const props = defineProps<{
   event: EventInfo | null;
   position: { x: number; y: number } | null;
 }>();
 
+const emit = defineEmits<{
+  (e: "cancelled"): void;
+  (e: "close"): void;
+}>();
+
 const openInternal = ref(false);
+const showCancelDialog = ref(false);
+const cancellationReason = ref("");
+const isCancelling = ref(false);
 
 watch(
   () => props.position,
   (pos) => {
-    openInternal.value = !!pos;
+    if (pos) {
+      openInternal.value = true;
+    }
   },
   { immediate: true },
 );
+
+function handleOpenChange(isOpen: boolean) {
+  openInternal.value = isOpen;
+  if (!isOpen) {
+    emit("close");
+  }
+}
 
 function getStatusColor(status: string | undefined): string {
   return (
@@ -200,5 +341,37 @@ function getAttendeeInitial(attendee: any): string {
     return attendee.email.charAt(0).toUpperCase();
   }
   return "?";
+}
+
+function openCancelDialog() {
+  showCancelDialog.value = true;
+  openInternal.value = false;
+}
+
+async function handleCancelAppointment() {
+  if (!props.event?.appointment?.id) {
+    toast.error("Unable to cancel appointment");
+    return;
+  }
+
+  try {
+    isCancelling.value = true;
+
+    await AppointmentService.cancelAppointment(
+      props.event.appointment.id,
+      undefined,
+      cancellationReason.value || undefined,
+    );
+
+    toast.success("Appointment cancelled successfully");
+    showCancelDialog.value = false;
+    cancellationReason.value = "";
+    emit("cancelled");
+  } catch (error: any) {
+    console.error("Failed to cancel appointment:", error);
+    toast.error(error.message || "Failed to cancel appointment");
+  } finally {
+    isCancelling.value = false;
+  }
 }
 </script>

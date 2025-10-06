@@ -37,6 +37,7 @@ import { NotificationsService } from '@/modules/notifications/notifications.serv
 import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 import { FormsService } from '@/modules/forms/services/forms.service';
+import { MailService } from '@/mail/mail.service';
 import slugify from 'slugify';
 
 @Injectable()
@@ -55,6 +56,7 @@ export class CalendarsService {
     @InjectRepository(CalendarIcon)
     private readonly calendarIconRepository: Repository<CalendarIcon>,
     private readonly formsService: FormsService,
+    private readonly mailService: MailService,
   ) {}
 
   async create(
@@ -321,6 +323,30 @@ export class CalendarsService {
         contributor.membership,
       );
     }
+
+    try {
+      await this.mailService.sendCalendarShared(
+        {
+          firstName: newContributor.membership.user.firstName,
+          email: newContributor.membership.user.email,
+        },
+        {
+          firstName: invitee.membership.user.firstName,
+          lastName: invitee.membership.user.lastName,
+          email: invitee.membership.user.email,
+        },
+        {
+          name: calendar.name,
+          description: calendar.description,
+        },
+        newContributor.role || ContributorRole.CONTRIBUTOR,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to send calendar shared email: ${error.message}`,
+      );
+    }
+
     return newContributor;
   }
 

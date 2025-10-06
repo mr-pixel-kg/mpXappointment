@@ -105,7 +105,6 @@ export class FormsService {
         settings: updateFormDto.settings,
         tags: updateFormDto.tags,
         isActive: updateFormDto.isActive,
-        isPublished: updateFormDto.isPublished,
       });
 
       if (updateFormDto.steps) {
@@ -133,27 +132,6 @@ export class FormsService {
   async delete(id: string): Promise<void> {
     const form = await this.findById(id);
     await this.formRepository.remove(form);
-  }
-
-  async publishForm(id: string): Promise<Form> {
-    const form = await this.findById(id);
-
-    if (!form.steps || form.steps.length === 0) {
-      throw new BadRequestException('Cannot publish form without steps');
-    }
-
-    form.isPublished = true;
-    await this.formRepository.save(form);
-
-    return form;
-  }
-
-  async unpublishForm(id: string): Promise<Form> {
-    const form = await this.findById(id);
-    form.isPublished = false;
-    await this.formRepository.save(form);
-
-    return form;
   }
 
   private async createStepsAndFields(

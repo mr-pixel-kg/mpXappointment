@@ -9,7 +9,6 @@ import {
   HttpStatus,
   HttpCode,
   ForbiddenException,
-  Patch,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -214,54 +213,6 @@ export class FormsController {
       );
     }
     await this.formsService.delete(formId);
-  }
-
-  @Patch('organizations/:organizationId/forms/:formId/publish')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({ summary: 'Publish form' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiParam({ name: 'formId', description: 'Form UUID' })
-  @ApiResponse({
-    status: 200,
-    description: 'Form published successfully',
-    type: Form,
-  })
-  async publishForm(
-    @Param('formId') formId: string,
-    @CurrentOrganization() organization: Organization,
-  ): Promise<Form> {
-    const form = await this.formsService.findById(formId);
-    if (form.organization.id !== organization.id) {
-      throw new ForbiddenException(
-        'You do not have permission to publish this form',
-      );
-    }
-    return await this.formsService.publishForm(formId);
-  }
-
-  @Patch('organizations/:organizationId/forms/:formId/unpublish')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({ summary: 'Unpublish form' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiParam({ name: 'formId', description: 'Form UUID' })
-  @ApiResponse({
-    status: 200,
-    description: 'Form unpublished successfully',
-    type: Form,
-  })
-  async unpublishForm(
-    @Param('formId') formId: string,
-    @CurrentOrganization() organization: Organization,
-  ): Promise<Form> {
-    const form = await this.formsService.findById(formId);
-    if (form.organization.id !== organization.id) {
-      throw new ForbiddenException(
-        'You do not have permission to unpublish this form',
-      );
-    }
-    return await this.formsService.unpublishForm(formId);
   }
 
   @Get('organizations/:organizationId/forms/:formId/submissions')

@@ -70,6 +70,51 @@ tasks:
       - yarn --cwd ./api install
       - yarn --cwd ./web install
 
+  fix:
+    desc: linting fix and type checking for api and web
+    cmds:
+      - yarn --cwd ./api lint:fix
+      - yarn --cwd ./api tsc
+      - yarn --cwd ./web lint:fix
+      - yarn --cwd ./web tsc
+
+  check:
+    desc: Run all quality checks (same as CI workflow)
+    cmds:
+      - rm -rf ./api/node_modules
+      - rm -rf ./web/node_modules
+      - task setup
+      - echo "running api quality checks..."
+      - yarn --cwd ./api build
+      - yarn --cwd ./api lint:ci
+      - yarn --cwd ./api tsc
+      - echo ""
+      - echo "running web quality checks..."
+      - yarn --cwd ./web build
+      - yarn --cwd ./web lint:ci
+      - yarn --cwd ./web tsc
+
+
+  check:web:
+    desc: Run web quality check
+    cmds:
+      - rm -rf ./web/node_modules
+      - yarn --cwd ./web install
+      - echo "running web quality checks..."
+      - yarn --cwd ./web build
+      - yarn --cwd ./web lint:ci
+      - yarn --cwd ./web tsc
+
+  check:api:
+    desc: Run api quality check
+    cmds:
+      - rm -rf ./api/node_modules
+      - yarn --cwd ./api install
+      - echo "running api quality checks..."
+      - yarn --cwd ./api build
+      - yarn --cwd ./api lint:ci
+      - yarn --cwd ./api tsc
+
   # Docker Infrastructure commands
   docker:infra:up:
     desc: Start infrastructure containers like postgres or minio

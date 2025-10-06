@@ -17,7 +17,6 @@ export class KerioMapper {
       id: ewsAppointment.Id?.UniqueId || '',
       externalId: ewsAppointment.Id?.UniqueId,
       title: ewsAppointment.Subject || 'No Subject',
-      description: ewsAppointment.Body?.Text || '',
       startTime: ewsAppointment.Start
         ? new Date(ewsAppointment.Start.ToString())
         : new Date(),
@@ -41,9 +40,6 @@ export class KerioMapper {
     const location = escapeHtml(
       appointment.location || 'No location specified',
     );
-    const description = appointment.description
-      ? `<p><strong>Description:</strong><br>${escapeHtml(appointment.description)}</p>`
-      : '';
     const organizationId = escapeHtml(appointment.organizationId || '');
 
     const formDataSection = '';
@@ -111,7 +107,6 @@ export class KerioMapper {
           <p><strong>Start:</strong> ${start.toISOString()}</p>
           <p><strong>End:</strong> ${end.toISOString()}</p>
           <p><strong>Location:</strong> ${location}</p>
-          ${description}
           ${formDataSection}
           <div class="footer">
             <p>Organization ID: ${organizationId}</p>
@@ -187,7 +182,7 @@ export class KerioMapper {
   ): EwsAppointmentData {
     return {
       subject: appointment.title || '',
-      body: appointment.description || '',
+      body: '',
       start: appointment.startTime,
       end: appointment.endTime,
       location: appointment.location || '',

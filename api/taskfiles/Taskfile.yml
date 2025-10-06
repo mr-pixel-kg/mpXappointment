@@ -22,3 +22,9 @@ tasks:
     dir: api
     cmds:
       - yarn lint:fix
+
+  tsc:
+    desc: Run TypeScript type checking
+    dir: api
+    cmds:
+      - yarn tsc

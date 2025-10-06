@@ -1,20 +1,10 @@
 import { RouteRecordRaw } from "vue-router";
 
-import DashboardLayout from "@/layouts/DashboardLayout.vue";
-import SelectOrganizationView from "@/views/dashboard/account/SelectOrganizationView.vue";
-import ProfileView from "@/views/dashboard/account/ProfileView.vue";
-import MembersView from "@/views/dashboard/organizations/MembersView.vue";
-import ListCalendarsView from "@/views/dashboard/organizations/calendars/ListCalendarsView.vue";
-import CalendarSettings from "@/views/dashboard/organizations/calendars/CalendarSettings.vue";
-import GeneralSettingsView from "@/views/dashboard/organizations/settings/GeneralSettingsView.vue";
-import NotificationsView from "@/views/dashboard/organizations/notifications/NotificationsView.vue";
-import PluginsView from "@/views/dashboard/organizations/plugins/PluginsView.vue";
-
 const dashboardRoutes: RouteRecordRaw = {
   path: "/dashboard",
   name: "Dashboard",
   redirect: "/dashboard/account/organizations",
-  component: DashboardLayout,
+  component: () => import("@/layouts/DashboardLayout.vue"),
   meta: { requiresAuth: true },
   children: [
     {
@@ -27,19 +17,23 @@ const dashboardRoutes: RouteRecordRaw = {
           path: "organizations",
           name: "Organizations",
           meta: { breadcrumb: "Organizations" },
-          component: SelectOrganizationView,
+          component: () =>
+            import("@/views/dashboard/account/SelectOrganizationView.vue"),
         },
         {
           path: "profile",
           name: "Profile",
           meta: { breadcrumb: "Profile" },
-          component: ProfileView,
+          component: () => import("@/views/dashboard/account/ProfileView.vue"),
         },
         {
           path: "notifications",
           name: "Notifications",
           meta: { breadcrumb: "Notifications" },
-          component: NotificationsView,
+          component: () =>
+            import(
+              "@/views/dashboard/organizations/notifications/NotificationsView.vue"
+            ),
         },
       ],
     },
@@ -53,19 +47,24 @@ const dashboardRoutes: RouteRecordRaw = {
           path: "members",
           name: "Members",
           meta: { breadcrumb: "Members" },
-          component: MembersView,
+          component: () =>
+            import("@/views/dashboard/organizations/MembersView.vue"),
         },
         {
           path: "settings",
           name: "OrganizationSettings",
           meta: { breadcrumb: "Settings" },
-          component: GeneralSettingsView,
+          component: () =>
+            import(
+              "@/views/dashboard/organizations/settings/GeneralSettingsView.vue"
+            ),
         },
         {
           path: "plugins",
           name: "Plugins",
           meta: { breadcrumb: "Plugins" },
-          component: PluginsView,
+          component: () =>
+            import("@/views/dashboard/organizations/plugins/PluginsView.vue"),
         },
         {
           path: "calendars",
@@ -75,13 +74,19 @@ const dashboardRoutes: RouteRecordRaw = {
             {
               path: "",
               name: "Calendars",
-              component: ListCalendarsView,
+              component: () =>
+                import(
+                  "@/views/dashboard/organizations/calendars/ListCalendarsView.vue"
+                ),
             },
             {
               path: ":calendarId/:tab?",
               name: "CalendarDetails",
               meta: { breadcrumb: "Details" },
-              component: CalendarSettings,
+              component: () =>
+                import(
+                  "@/views/dashboard/organizations/calendars/CalendarSettings.vue"
+                ),
             },
           ],
         },

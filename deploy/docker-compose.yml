@@ -51,16 +51,75 @@ x-env: &env
   MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
 
 services:
+  # --- Infrastructure Services (Development Only) ---
+  postgres:
+    image: postgres:17-alpine
+    profiles:
+      - development
+    environment:
+      POSTGRES_USER: ${DATABASE_USERNAME:-mpxappointment}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-mpxappointment}
+      POSTGRES_DB: ${DATABASE_NAME:-mpxappointment}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-U", "${DATABASE_USERNAME:-mpxappointment}", "-d", "${DATABASE_NAME:-mpxappointment}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks:
+      - mpxappointment
+
+  minio:
+    image: minio/minio
+    profiles:
+      - development
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME:-mpxappointment}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mpxappointment}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks:
+      - mpxappointment
+
+  # --- Application Services (Both Profiles) ---
   api:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:${IMAGE_TAG:-latest}
+    profiles:
+      - development
+      - production
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+      minio:
+        condition: service_healthy
+        required: false
     environment:
       <<: *env
     restart: unless-stopped
     pull_policy: always
+    networks:
+      - mpxappointment
+
 
   web:
-    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:${IMAGE_TAG:-latest}
+    profiles:
+      - development
+      - production
     environment:
-      MPXAPPOINTMENT_API_URL: ${API_URL}
+      MPXAPPOINTMENT_API_URL: ${API_URL:-localhost:3000}
     restart: unless-stopped
     pull_policy: always
+    networks:
+      - mpxappointment
+
+networks:
+  mpxappointment:
+    driver: bridge
+

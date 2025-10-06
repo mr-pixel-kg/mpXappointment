@@ -54,7 +54,7 @@ describe('AppointmentsController (e2e_legacy)', () => {
       await segmentRepo.delete({ calendar: { id: existingMainCalendar.id } });
       await calendarRepo.delete({ id: existingMainCalendar.id });
     }
-
+    // @ts-expect-error its unused and irrelevant
     testCalendar = calendarRepo.create({
       name: TEST_CALENDAR_NAME,
       allowedSlotSizes: TEST_CALENDAR_ALLOWED_SLOT_SIZES,

@@ -182,7 +182,6 @@ async function handleCreateForm() {
       description: createFormData.value.description.trim() || undefined,
       steps: [],
       isActive: true,
-      isPublished: false,
     };
 
     const newForm = await formBuilderStore.createForm(request);

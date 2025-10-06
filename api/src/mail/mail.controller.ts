@@ -82,9 +82,6 @@ export class MailController {
               margin-bottom: 20px;
             }
           </style>
-          <script>
-            setInterval(() => location.reload(), 2000);
-          </script>
         </head>
         <body>
           <h1>Available Email Templates</h1>

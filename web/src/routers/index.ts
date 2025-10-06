@@ -5,7 +5,6 @@ import publicRoutes from "./public.routes";
 import dashboardRoutes from "./dashboard.routes";
 
 import { useAuthStore } from "@/stores/auth.store.ts";
-import NotFound from "@/views/NotFound.vue";
 import externalRoutes from "@/routers/external.routes.ts";
 import externalService from "@/services/external.service.ts";
 
@@ -18,7 +17,7 @@ const router = createRouter({
     {
       path: "/:pathMatch(.*)*",
       name: "NotFound",
-      component: NotFound,
+      component: () => import("@/views/NotFound.vue"),
     },
   ],
 });

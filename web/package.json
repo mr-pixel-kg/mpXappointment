@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "lint:fix": "eslint --fix .",
     "lint": "eslint .",
-    "lint:ci": "eslint . -f gha --max-warnings=0"
+    "lint:ci": "eslint . -f gha --max-warnings=0",
+    "tsc": "vue-tsc --noEmit",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.19",
@@ -57,7 +59,7 @@
     "@typescript-eslint/eslint-plugin": "^8.44.1",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vue/eslint-config-prettier": "^10.2.0",
-    "eslint": "^9.36.0",
+    "eslint": "^9.37.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-formatter-gha": "^1.6.0",
     "eslint-plugin-import": "^2.32.0",
@@ -71,7 +73,7 @@
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
     "typescript": "^5.8.3",
-    "vite": "^7.1.6",
+    "vite": "^7.1.9",
     "vue-eslint-parser": "^10.2.0",
     "vue-tsc": "^3.1.0"
   },

@@ -87,7 +87,7 @@
                   :is="getStepComponent(step)"
                   v-show="currentStepIndex === index"
                   :ref="
-                    (el) => {
+                    (el: any) => {
                       if (el) stepRefs[index] = el;
                     }
                   "
@@ -314,12 +314,12 @@ const allStepsValid = computed(() => {
 });
 
 const stepComponents: StepComponentsMap = {
-  [StepTemplateType.DATE_TIME_SELECT]: DateTimePickerStep,
-  [StepTemplateType.CONTACT_INFO]: PersonalInformationStep,
-  dateTimePickerStep: DateTimePickerStep,
-  personalInformation: PersonalInformationStep,
-  attendeeManagement: AttendeeManagementStep,
-  default: DynamicStep,
+  [StepTemplateType.DATE_TIME_SELECT]: DateTimePickerStep as any,
+  [StepTemplateType.CONTACT_INFO]: PersonalInformationStep as any,
+  dateTimePickerStep: DateTimePickerStep as any,
+  personalInformation: PersonalInformationStep as any,
+  attendeeManagement: AttendeeManagementStep as any,
+  default: DynamicStep as any,
 };
 
 function getStepComponent(step: FormStep | string | any): StepComponent {

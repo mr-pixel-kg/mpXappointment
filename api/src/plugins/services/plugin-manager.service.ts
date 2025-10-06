@@ -55,7 +55,13 @@ export class PluginManager {
         const result = await plugin.createAppointment(appointment, config);
         results.push(result);
 
-        await this.logOperation(organizationId, pluginName, 'create', result);
+        await this.logOperation(
+          organizationId,
+          pluginName,
+          'create',
+          result,
+          appointment.id,
+        );
         await this.updateConfigStatus(organizationId, pluginName, result);
 
         if (result.success && result.externalId) {
@@ -124,7 +130,13 @@ export class PluginManager {
       }
 
       results.push(result);
-      await this.logOperation(organizationId, pluginName, 'update', result);
+      await this.logOperation(
+        organizationId,
+        pluginName,
+        'update',
+        result,
+        appointmentId,
+      );
 
       const syncData = result.success
         ? {
@@ -179,7 +191,13 @@ export class PluginManager {
         );
         results.push(result);
 
-        await this.logOperation(organizationId, pluginName, 'delete', result);
+        await this.logOperation(
+          organizationId,
+          pluginName,
+          'delete',
+          result,
+          appointmentId,
+        );
 
         if (result.success) {
           await this.appointmentSyncService.deleteSyncRecord(
@@ -246,6 +264,7 @@ export class PluginManager {
             'Fetch successful',
             appointments.length.toString(),
           ),
+          undefined,
         );
       } catch (error) {
         this.logger.error(
@@ -256,6 +275,7 @@ export class PluginManager {
           currentPluginName,
           'fetch',
           SyncResult.failure([error.message], 'Fetch failed'),
+          undefined,
         );
       }
     }
@@ -311,6 +331,7 @@ export class PluginManager {
             'Calendar fetch successful',
             appointments.length.toString(),
           ),
+          undefined,
         );
       } catch (error) {
         this.logger.error(
@@ -321,6 +342,7 @@ export class PluginManager {
           pluginName,
           'fetch',
           SyncResult.failure([error.message], 'Calendar fetch failed'),
+          undefined,
         );
       }
     }
@@ -442,6 +464,7 @@ export class PluginManager {
     pluginName: string,
     operation: 'create' | 'update' | 'delete' | 'fetch',
     result: SyncResult,
+    appointmentId?: string,
   ): Promise<void> {
     const orgConfig = await this.configRepo.findOne({
       where: { organizationId, pluginName },
@@ -451,7 +474,7 @@ export class PluginManager {
       const log = this.syncLogRepo.create({
         pluginConfigId: orgConfig.id,
         organizationId,
-        appointmentId: result.externalId || 'batch-operation',
+        appointmentId: appointmentId || 'batch-operation',
         externalId: result.externalId,
         operationType: operation,
         syncStatus: result.success ? 'success' : 'failure',
