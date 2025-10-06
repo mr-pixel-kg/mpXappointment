@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
@@ -19,6 +19,7 @@ import { FormsModule } from './modules/forms/forms.module';
 import { APP_FILTER } from '@nestjs/core';
 import { MetricsModule } from '@/metrics/metrics.module';
 import { SentryFilter } from '@/common/filters/sentry.filter';
+import { VersionMiddleware } from '@/middleware/version.middleware';
 
 @Module({
   providers: [
@@ -49,4 +50,8 @@ import { SentryFilter } from '@/common/filters/sentry.filter';
   ],
   controllers: [],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(VersionMiddleware).forRoutes('*');
+  }
+}

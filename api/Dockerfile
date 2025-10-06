@@ -13,6 +13,9 @@ RUN --mount=type=cache,id=yarn,target=/root/.yarn \
 FROM node:24-alpine3.20 AS builder
 WORKDIR /usr/src/app
 
+ARG VERSION=unknown
+ENV APP_VERSION=${VERSION}
+
 COPY --from=deps /tmp/node_modules_cache ./node_modules
 
 COPY . .
@@ -30,6 +33,9 @@ RUN --mount=type=cache,id=yarn-prod,target=/root/.yarn \
 
 FROM node:24-alpine3.20 AS runner
 WORKDIR /usr/src/app
+
+ARG VERSION=unknown
+ENV APP_VERSION=${VERSION}
 
 RUN apk add --no-cache tini && \
     addgroup -g 1001 -S nodejs && \

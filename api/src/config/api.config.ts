@@ -8,5 +8,6 @@ export default registerAs('api', () => {
     env: configService.get<string>('API_NODE_ENV'),
     base_url: configService.get<string>('API_URL'),
     web_url: configService.get<string>('WEB_URL'),
+    version: configService.get<string>('APP_VERSION', 'unknown'),
   };
 });

@@ -71,6 +71,7 @@ async function createApp() {
 function logStartupInfo(configService: ConfigService) {
   const baseUrl = configService.get<string>('api.base_url');
   const env = configService.get<string>('api.env');
+  const version = configService.get<string>('api.version', 'unknown');
 
   console.log(
     pastel.multiline(
@@ -86,9 +87,13 @@ function logStartupInfo(configService: ConfigService) {
     );
   }
 
+  const semverPattern = /^\d+\.\d+\.\d+/;
+  const versionDisplay = semverPattern.test(version) ? `v${version}` : version;
+
   console.log();
-  console.log(chalk.grey('⚙️  API:      ') + baseUrl);
-  console.log(chalk.grey('📄  DOC:      ') + `${baseUrl}/doc`);
+  console.log(chalk.grey('⚙️  API:  ') + baseUrl);
+  console.log(chalk.grey('📄  DOC:  ') + `${baseUrl}/doc`);
+  console.log(chalk.grey('🏷️  VER:  ') + versionDisplay);
 }
 
 async function bootstrap() {

@@ -20,7 +20,9 @@ WORKDIR /app
 # Build-time Env (Vite reads import.meta.env.* at build time)
 # If not provided, it can be set dynamically when staring container with ENV variable
 ARG MPXAPPOINTMENT_API_URL="MPXAPPOINTMENT_API_URL"
+ARG VERSION=unknown
 ENV VITE_API_BASE_URL=$MPXAPPOINTMENT_API_URL
+ENV VITE_APP_VERSION=$VERSION
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/package.json ./package.json
