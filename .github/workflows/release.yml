@@ -48,6 +48,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and Push API Docker Image
+        id: build-api
         uses: docker/build-push-action@v6
         with:
           context: ./api
@@ -68,6 +69,22 @@ jobs:
             VERSION=${{ needs.prepare.outputs.tag }}
           no-cache-filters: runner
           pull: true
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## API Release Build" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.build-api.outcome }}" = "success" ]; then
+            echo "✅ API Docker image built and pushed successfully" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "🎯 Version: ${{ needs.prepare.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+            echo "📦 Images:" >> $GITHUB_STEP_SUMMARY
+            echo "- ghcr.io/${{ github.repository_owner }}/mpxappointment-api:${{ needs.prepare.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+            echo "- ghcr.io/${{ github.repository_owner }}/mpxappointment-api:latest" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ API Docker build failed" >> $GITHUB_STEP_SUMMARY
+          fi
 
   build-web:
     needs: [prepare]
@@ -95,6 +112,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and Push WEB Docker Image
+        id: build-web
         uses: docker/build-push-action@v6
         with:
           context: ./web
@@ -116,11 +134,29 @@ jobs:
           no-cache-filters: runner
           pull: true
 
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Web Release Build" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.build-web.outcome }}" = "success" ]; then
+            echo "✅ Web Docker image built and pushed successfully" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "🎯 Version: ${{ needs.prepare.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+            echo "📦 Images:" >> $GITHUB_STEP_SUMMARY
+            echo "- ghcr.io/${{ github.repository_owner }}/mpxappointment-web:${{ needs.prepare.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+            echo "- ghcr.io/${{ github.repository_owner }}/mpxappointment-web:latest" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Web Docker build failed" >> $GITHUB_STEP_SUMMARY
+          fi
+
   deploy:
-    needs: [build-api, build-web]
+    needs: [prepare, build-api, build-web]
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to Dokploy
+        id: deploy
+        continue-on-error: true
         run: |
           curl -X POST "${{ secrets.DOKPLOY_URL }}/api/compose.deploy" \
             -H "x-api-key: ${{ secrets.DOKPLOY_AUTH_TOKEN }}" \
@@ -131,3 +167,37 @@ jobs:
             --retry 3 \
             --retry-delay 10 \
             -f
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Release Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Component | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|:----------|:-------|" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ needs.build-api.result }}" = "success" ]; then
+            echo "| API Build | ✅ Success |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| API Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ needs.build-web.result }}" = "success" ]; then
+            echo "| Web Build | ✅ Success |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Web Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ steps.deploy.outcome }}" = "success" ]; then
+            echo "| Deployment | ✅ Success |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Deployment | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🎆 Release Version: ${{ needs.prepare.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+          echo "🔗 Environment: Production" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ steps.deploy.outcome }}" != "success" ]; then
+            exit 1
+          fi
