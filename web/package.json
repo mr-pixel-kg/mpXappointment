@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "lint:fix": "eslint --fix .",
     "lint": "eslint .",
-    "lint:ci": "eslint . -f gha --max-warnings=0"
+    "lint:ci": "eslint . -f gha --max-warnings=0",
+    "tsc": "vue-tsc --noEmit",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@fullcalendar/core": "^6.1.19",

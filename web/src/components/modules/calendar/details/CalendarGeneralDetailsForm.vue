@@ -317,8 +317,7 @@ watch(
                   <div class="space-y-0.5">
                     <FormLabel class="cursor-pointer">Active</FormLabel>
                     <p class="text-sm text-muted-foreground">
-                      Publish the calendar to the public to access and use it
-                      externally
+                      When disabled form can not be used
                     </p>
                   </div>
                   <FormControl>

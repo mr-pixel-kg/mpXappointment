@@ -14,15 +14,9 @@ import { RoleGuard } from '@/modules/auth/guards/role.guard';
 import { AccessTokenGuard } from '@/modules/auth/guards/access-token.guard';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { MailModule } from '@/mail/mail.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([User]),
-    JwtModule,
-    ConfigModule,
-    MailModule,
-  ],
+  imports: [TypeOrmModule.forFeature([User]), JwtModule, ConfigModule],
   controllers: [AuthController],
   providers: [
     {

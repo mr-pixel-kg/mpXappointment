@@ -1,6 +1,5 @@
 import apiClient from "./client.ts";
 
-import { StatusType } from "@/components/modules/calendar/details/appointments/appointments.types.ts";
 import { FormSubmission } from "@/services/forms.service.ts";
 
 export enum BookingSource {
@@ -9,6 +8,34 @@ export enum BookingSource {
   API = "api",
   OTHER = "other",
 }
+
+export interface EventInfo {
+  title: string;
+  status: string;
+  attendees: Attendee[];
+  start: Date | null;
+  end: Date | null;
+  appointment?: any;
+}
+
+export type StatusType = "confirmed" | "pending" | "cancelled";
+
+export const statusColors: Record<string, string> = {
+  confirmed: "#10b981",
+  pending: "#f59e0b",
+  cancelled: "#ef4444",
+  default: "#6b7280",
+};
+
+export const statusVariants: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  confirmed: "default",
+  pending: "secondary",
+  cancelled: "destructive",
+  default: "outline",
+};
 
 export interface BookingMetadata {
   ip?: string;
@@ -22,6 +49,7 @@ export interface Attendee {
   userId?: string;
   firstName?: string;
   lastName?: string;
+  name?: string;
   email?: string;
   phone?: string;
   role?: string;
@@ -52,7 +80,6 @@ export interface CalendarEvent {
   start: string;
   end: string;
   extendedProps: {
-    description: string;
     status: string;
     attendees: Attendee[];
   };
@@ -156,6 +183,52 @@ const AppointmentService = {
       throw formatApiError(error);
     }
   },
+
+  async getCancellationStatus(
+    appointmentId: string,
+    cancellationToken?: string,
+  ): Promise<{
+    appointment?: {
+      id: string;
+      title: string;
+      start: string;
+      end: string;
+      status: string;
+      calendar?: {
+        name: string;
+      };
+    };
+    alreadyCancelled: boolean;
+    message?: string;
+  }> {
+    try {
+      const response = await apiClient.get(
+        `/appointments/cancel/${appointmentId}`,
+        {
+          params: cancellationToken ? { token: cancellationToken } : undefined,
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async cancelAppointment(
+    appointmentId: string,
+    cancellationToken?: string,
+    cancellationReason?: string,
+  ): Promise<{ message: string }> {
+    try {
+      const response = await apiClient.post<{ message: string }>(
+        `/appointments/cancel/${appointmentId}`,
+        { cancellationToken, cancellationReason },
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
 };
 
 export function extractAttendeesFromFormSubmission(
@@ -192,27 +265,6 @@ export function generateAppointmentTitle(appointment: Appointment): string {
     return `Appointment with ${attendees[0].email}`;
   }
   return "Appointment";
-}
-
-export function generateAppointmentDescription(
-  appointment: Appointment,
-): string {
-  const parts: string[] = [];
-
-  if (appointment.formSubmission?.metadata?.source) {
-    parts.push(`Source: ${appointment.formSubmission.metadata.source}`);
-  }
-
-  if (appointment.formSubmission?.metadata?.deviceType) {
-    parts.push(`Device: ${appointment.formSubmission.metadata.deviceType}`);
-  }
-
-  const attendees = extractAttendeesFromFormSubmission(appointment);
-  if (attendees.length > 0 && attendees[0].phone) {
-    parts.push(`Phone: ${attendees[0].phone}`);
-  }
-
-  return parts.length > 0 ? parts.join(" • ") : "No description available";
 }
 
 function formatApiError(error: any): Error {

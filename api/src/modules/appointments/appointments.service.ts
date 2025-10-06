@@ -3,12 +3,15 @@ import {
   Injectable,
   NotFoundException,
   Logger,
+  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Repository } from 'typeorm';
 import { Appointment, AppointmentStatus } from './entities/appointment.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
+import { Contributor } from '@/modules/calendars/entities/contributor.entity';
+import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { rrulestr, RRule } from 'rrule';
 import { DateTime } from 'luxon';
@@ -20,7 +23,6 @@ import { ConflictResolution } from '@/plugins/interfaces/plugin.interface';
 import * as crypto from 'crypto';
 import { MailService } from '@/mail/mail.service';
 import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
-import { AppointmentPluginSyncService } from './services/appointment-plugin-sync.service';
 
 @Injectable()
 export class AppointmentsService {
@@ -39,11 +41,16 @@ export class AppointmentsService {
     @InjectRepository(TimeSegment)
     private readonly timeSegmentRepo: Repository<TimeSegment>,
 
+    @InjectRepository(Contributor)
+    private readonly contributorRepo: Repository<Contributor>,
+
+    @InjectRepository(Membership)
+    private readonly membershipRepo: Repository<Membership>,
+
     private readonly pluginManager: PluginManager,
     private readonly calendarPluginConfigService: CalendarPluginConfigService,
     private readonly mailService: MailService,
     private readonly formSubmissionService: FormSubmissionService,
-    private readonly appointmentSyncService: AppointmentPluginSyncService,
   ) {}
 
   async create(calendarId: string, dto: CreateAppointmentDto) {
@@ -95,6 +102,9 @@ export class AppointmentsService {
           AppointmentsService.CONFIRMATION_EXPIRY_HOURS * 60 * 60 * 1000,
       );
     }
+
+    // TODO - Unify or split into separate cancellation token generator
+    const cancellationToken = this.generateConfirmationToken();
 
     const startJS = start.toJSDate();
     const endJS = end.toJSDate();
@@ -168,6 +178,7 @@ export class AppointmentsService {
       status,
       confirmationToken,
       confirmationExpiresAt,
+      cancellationToken,
     });
 
     const savedAppointment = await this.appointmentRepo.save(appointment);
@@ -225,59 +236,19 @@ export class AppointmentsService {
       `[Plugin Sync] Organization ID: ${organizationId}, Calendar ID: ${calendar.id}`,
     );
 
-    let title = 'Appointment';
-    let description = 'No details provided';
-    let organizerEmail = '';
-    let attendees: Array<{
-      email: string;
-      name: string;
-      type: 'required' | 'optional' | 'resource';
-    }> = [];
-    let location = '';
+    const { title, organizerEmail, attendees, location } =
+      await this.buildAppointmentSyncData(
+        appointment.formSubmission?.id,
+        calendar.name,
+      );
 
-    if (appointment.formSubmission?.id) {
-      try {
-        const formSubmission = await this.formSubmissionService.findById(
-          appointment.formSubmission.id,
-        );
-        if (formSubmission) {
-          const extractedData =
-            this.formSubmissionService.extractAppointmentData(formSubmission);
-          title = this.formSubmissionService.generateAppointmentTitle(
-            formSubmission,
-            calendar.name,
-          );
-          description =
-            this.formSubmissionService.generateAppointmentDescription(
-              formSubmission,
-            );
-          organizerEmail = '';
-          attendees = [];
-          if (extractedData.email) {
-            attendees.push({
-              email: extractedData.email,
-              name:
-                `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
-                'Attendee',
-              type: 'required' as const,
-            });
-          }
-          location = extractedData.location || '';
-          this.logger.debug(
-            `[Plugin Sync] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
-          );
-        }
-      } catch (error) {
-        this.logger.warn(
-          `Failed to load form submission ${appointment.formSubmission.id}: ${error.message}`,
-        );
-      }
-    }
+    this.logger.debug(
+      `[Plugin Sync] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
+    );
 
     const appointmentSyncDto: AppointmentSyncDto = {
       id: appointment.id,
       title,
-      description,
       startTime: appointment.start,
       endTime: appointment.end,
       organizerEmail,
@@ -495,73 +466,19 @@ export class AppointmentsService {
       `[Plugin Update] Organization ID: ${organizationId}, Calendar ID: ${appointment.calendar.id}`,
     );
 
-    let title = 'Appointment';
-    let description = 'No details provided';
-    let organizerEmail = '';
-    let attendees: Array<{
-      email: string;
-      name: string;
-      type: 'required' | 'optional' | 'resource';
-    }> = [];
-    let location = '';
+    const { title, organizerEmail, attendees, location } =
+      await this.buildAppointmentSyncData(
+        appointment.formSubmission?.id,
+        appointment.calendar.name,
+      );
 
-    if (appointment.formSubmission?.id) {
-      this.logger.debug(
-        `[Plugin Update] Processing form submission ${appointment.formSubmission.id}`,
-      );
-      try {
-        const formSubmission = await this.formSubmissionService.findById(
-          appointment.formSubmission.id,
-        );
-        if (formSubmission) {
-          const extractedData =
-            this.formSubmissionService.extractAppointmentData(formSubmission);
-          this.logger.debug(
-            `[Plugin Update] Extracted form data - email: ${extractedData.email}, name: ${extractedData.firstName} ${extractedData.lastName}`,
-          );
-          title = this.formSubmissionService.generateAppointmentTitle(
-            formSubmission,
-            appointment.calendar.name,
-          );
-          description =
-            this.formSubmissionService.generateAppointmentDescription(
-              formSubmission,
-            );
-          organizerEmail = '';
-          attendees = [];
-          if (extractedData.email) {
-            attendees.push({
-              email: extractedData.email,
-              name:
-                `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
-                'Attendee',
-              type: 'required' as const,
-            });
-          }
-          location = extractedData.location || '';
-          this.logger.debug(
-            `[Plugin Update] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
-          );
-        } else {
-          this.logger.warn(
-            `[Plugin Update] Form submission ${appointment.formSubmission.id} not found`,
-          );
-        }
-      } catch (error) {
-        this.logger.error(
-          `[Plugin Update] Failed to load form submission ${appointment.formSubmission.id}: ${error.message}`,
-        );
-      }
-    } else {
-      this.logger.debug(
-        `[Plugin Update] No form submission associated with appointment ${appointment.id}`,
-      );
-    }
+    this.logger.debug(
+      `[Plugin Update] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
+    );
 
     const appointmentSyncDto: AppointmentSyncDto = {
       id: appointment.id,
       title,
-      description,
       startTime: appointment.start,
       endTime: appointment.end,
       organizerEmail,
@@ -626,6 +543,13 @@ export class AppointmentsService {
         calendar,
       );
       if (emailData) {
+        const bookedAt = DateTime.fromJSDate(
+          appointment.createdAt,
+        ).toLocaleString({
+          ...DateTime.DATETIME_MED,
+          timeZoneName: undefined,
+        });
+
         await this.mailService.sendAppointmentConfirmation(
           { firstName: emailData.firstName, email: emailData.email },
           {
@@ -633,10 +557,14 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
             location: emailData.location,
-            description: emailData.description,
+            bookedAt: bookedAt,
             attendees: emailData.attendees,
           },
           { name: calendar.name },
+          appointment.id,
+          appointment.cancellationToken,
+          appointment.calendar.id,
+          calendar.organization?.id,
         );
       }
     } catch (error) {
@@ -655,8 +583,8 @@ export class AppointmentsService {
       );
       if (emailData && appointment.confirmationToken) {
         const webUrl = process.env.WEB_URL || 'http://localhost:3000';
-        const confirmationUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}`;
-        const declineUrl = `${webUrl}/appointments/decline/${appointment.confirmationToken}`;
+        const confirmationUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}?action=confirm`;
+        const declineUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}?action=decline`;
 
         await this.mailService.sendAppointmentPendingConfirmation(
           { firstName: emailData.firstName, email: emailData.email },
@@ -665,8 +593,8 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
             location: emailData.location,
-            description: emailData.description,
           },
+          { name: calendar.name },
           confirmationUrl,
           declineUrl,
           appointment.confirmationExpiresAt || new Date(),
@@ -691,7 +619,6 @@ export class AppointmentsService {
             date: emailData.date,
             time: emailData.time,
             location: emailData.location,
-            description: emailData.description,
           },
         );
       }
@@ -727,6 +654,73 @@ export class AppointmentsService {
     return 'Appointment';
   }
 
+  private async buildAppointmentSyncData(
+    formSubmissionId: string | undefined,
+    calendarName: string,
+  ): Promise<{
+    title: string;
+    organizerEmail: string;
+    attendees: Array<{
+      email: string;
+      name: string;
+      type: 'required' | 'optional' | 'resource';
+    }>;
+    location: string;
+  }> {
+    const defaults = {
+      title: 'Appointment',
+      organizerEmail: '',
+      attendees: [],
+      location: '',
+    };
+
+    if (!formSubmissionId) {
+      return defaults;
+    }
+
+    try {
+      const formSubmission =
+        await this.formSubmissionService.findById(formSubmissionId);
+      if (!formSubmission) {
+        return defaults;
+      }
+
+      const extractedData =
+        this.formSubmissionService.extractAppointmentData(formSubmission);
+      const title = this.formSubmissionService.generateAppointmentTitle(
+        formSubmission,
+        calendarName,
+      );
+
+      const attendees: Array<{
+        email: string;
+        name: string;
+        type: 'required' | 'optional' | 'resource';
+      }> = [];
+      if (extractedData.email) {
+        attendees.push({
+          email: extractedData.email,
+          name:
+            `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
+            'Attendee',
+          type: 'required' as const,
+        });
+      }
+
+      return {
+        title,
+        organizerEmail: '',
+        attendees,
+        location: extractedData.location || '',
+      };
+    } catch (error) {
+      this.logger.warn(
+        `Failed to load form submission ${formSubmissionId}: ${error.message}`,
+      );
+      return defaults;
+    }
+  }
+
   async checkForConflicts(
     calendarId: string,
     start: Date,
@@ -755,10 +749,63 @@ export class AppointmentsService {
     return count > 0;
   }
 
+  async getAppointmentForCancellation(
+    appointmentId: string,
+    cancellationToken?: string,
+    userId?: string,
+  ) {
+    const appointment = await this.appointmentRepo.findOne({
+      where: { id: appointmentId },
+      relations: ['calendar', 'calendar.organization', 'formSubmission'],
+    });
+
+    if (!appointment) {
+      throw new NotFoundException('Appointment not found');
+    }
+
+    if (cancellationToken) {
+      if (appointment.cancellationToken !== cancellationToken) {
+        throw new BadRequestException('Invalid cancellation token');
+      }
+    } else if (userId) {
+      await this.validateUserAccessToAppointment(userId, appointment);
+    } else {
+      throw new ForbiddenException(
+        'Either cancellation token or user authentication is required',
+      );
+    }
+
+    if (appointment.status === AppointmentStatus.CANCELLED) {
+      return {
+        appointment: null,
+        alreadyCancelled: true,
+        message: 'This appointment has already been cancelled',
+      };
+    }
+
+    return {
+      appointment: {
+        id: appointment.id,
+        title:
+          appointment.formSubmission?.data?.['appointmentTitle'] ||
+          'Appointment',
+        start: appointment.start,
+        end: appointment.end,
+        status: appointment.status,
+        calendar: appointment.calendar
+          ? { name: appointment.calendar.name }
+          : undefined,
+      },
+      alreadyCancelled: false,
+    };
+  }
+
   async cancelAppointment(
     appointmentId: string,
+    cancellationToken?: string,
     cancellationReason?: string,
-  ): Promise<Appointment> {
+    userId?: string,
+  ): Promise<void> {
     const appointment = await this.appointmentRepo.findOne({
       where: { id: appointmentId },
       relations: ['calendar', 'calendar.organization', 'formSubmission'],
@@ -772,16 +819,28 @@ export class AppointmentsService {
       throw new BadRequestException('Appointment is already cancelled');
     }
 
+    if (cancellationToken) {
+      if (appointment.cancellationToken !== cancellationToken) {
+        throw new BadRequestException('Invalid cancellation token');
+      }
+    } else if (userId) {
+      await this.validateUserAccessToAppointment(userId, appointment);
+    } else {
+      throw new ForbiddenException(
+        'Either cancellation token or user authentication is required',
+      );
+    }
+
     appointment.status = AppointmentStatus.CANCELLED;
     appointment.cancellationReason = cancellationReason;
 
-    const savedAppointment = await this.appointmentRepo.save(appointment);
+    await this.appointmentRepo.save(appointment);
 
     await this.deleteFromPlugins(appointment);
 
     try {
       const emailData = await this.buildAppointmentEmailData(
-        savedAppointment,
+        appointment,
         appointment.calendar,
       );
       if (emailData) {
@@ -791,17 +850,49 @@ export class AppointmentsService {
             title: emailData.title,
             date: emailData.date,
             time: emailData.time,
-            location: emailData.location,
-            description: emailData.description,
           },
+          { name: appointment.calendar.name, slug: appointment.calendar.slug },
           cancellationReason,
+          appointment.id,
+          appointment.calendar.id,
+          appointment.calendar.organization?.id,
         );
       }
     } catch (error) {
       this.logger.error(`Cancellation email failed: ${error.message}`);
     }
+  }
 
-    return savedAppointment;
+  private async validateUserAccessToAppointment(
+    userId: string,
+    appointment: Appointment,
+  ): Promise<void> {
+    const membership = await this.membershipRepo.findOne({
+      where: {
+        user: { id: userId },
+        organization: { id: appointment.calendar.organization.id },
+      },
+      relations: ['user', 'organization'],
+    });
+
+    if (!membership) {
+      throw new ForbiddenException(
+        'No membership found for this calendar organization',
+      );
+    }
+
+    const contributor = await this.contributorRepo.findOne({
+      where: {
+        calendar: { id: appointment.calendar.id },
+        membership: { id: membership.id },
+      },
+    });
+
+    if (!contributor) {
+      throw new ForbiddenException(
+        'User is not a contributor of this calendar',
+      );
+    }
   }
 
   private async buildAppointmentEmailData(
@@ -814,8 +905,7 @@ export class AppointmentsService {
     date: string;
     time: string;
     location?: string;
-    description?: string;
-    attendees?: string[];
+    attendees?: Array<{ name: string; email: string; initials: string }>;
   } | null> {
     if (!appointment.formSubmission?.id) {
       return null;
@@ -844,13 +934,47 @@ export class AppointmentsService {
         formSubmission,
         calendar.name,
       );
-      const description =
-        this.formSubmissionService.generateAppointmentDescription(
-          formSubmission,
-        );
 
       const startDate = DateTime.fromJSDate(appointment.start);
       const endDate = DateTime.fromJSDate(appointment.end);
+
+      const attendees: Array<{
+        name: string;
+        email: string;
+        initials: string;
+      }> = [];
+
+      if (
+        extractedData.firstName ||
+        extractedData.lastName ||
+        extractedData.email
+      ) {
+        let name = '';
+        if (extractedData.firstName || extractedData.lastName) {
+          name =
+            `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim();
+        } else if (extractedData.email) {
+          name = extractedData.email.split('@')[0];
+        }
+
+        let initials = '';
+        if (extractedData.firstName && extractedData.lastName) {
+          initials =
+            `${extractedData.firstName.charAt(0)}${extractedData.lastName.charAt(0)}`.toUpperCase();
+        } else if (extractedData.firstName) {
+          initials = extractedData.firstName.substring(0, 2).toUpperCase();
+        } else if (extractedData.lastName) {
+          initials = extractedData.lastName.substring(0, 2).toUpperCase();
+        } else if (extractedData.email) {
+          initials = extractedData.email.substring(0, 2).toUpperCase();
+        }
+
+        attendees.push({
+          name,
+          email: extractedData.email || '',
+          initials,
+        });
+      }
 
       return {
         email: extractedData.email,
@@ -859,8 +983,7 @@ export class AppointmentsService {
         date: startDate.toLocaleString(DateTime.DATE_FULL),
         time: `${startDate.toLocaleString(DateTime.TIME_SIMPLE)} - ${endDate.toLocaleString(DateTime.TIME_SIMPLE)}`,
         location: extractedData.location,
-        description,
-        attendees: extractedData.attendees,
+        attendees,
       };
     } catch (error) {
       this.logger.error(`Failed to build email data: ${error.message}`);

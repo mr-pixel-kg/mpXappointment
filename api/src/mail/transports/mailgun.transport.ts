@@ -21,6 +21,17 @@ export class MailgunTransport {
     });
   }
 
+  async verify(): Promise<boolean> {
+    try {
+      await this.client.domains.get(this.config.domain);
+      return true;
+    } catch (error) {
+      throw new Error(
+        `Failed to verify Mailgun connection: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+    }
+  }
+
   send(mail: any, callback: (err: Error | null, info?: any) => void): void {
     const to = Array.isArray(mail.data.to) ? mail.data.to : [mail.data.to];
 

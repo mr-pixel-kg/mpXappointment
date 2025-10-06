@@ -113,12 +113,18 @@ function getFullName(user?: { firstName: string; lastName: string }) {
                 >
                   <AvatarImage
                     class="rounded-none"
-                    :src="contributor.membership.user.profilePicture?.url || ''"
+                    :src="
+                      contributor.membership.user?.profilePicture?.url || ''
+                    "
                   />
                   <AvatarFallback
                     class="text-xs rounded-none bg-muted text-muted-foreground"
                   >
-                    {{ getInitials(getFullName(contributor.membership.user)) }}
+                    {{
+                      getInitials(
+                        getFullName(contributor.membership.user || undefined),
+                      )
+                    }}
                   </AvatarFallback>
                 </Avatar>
               </div>

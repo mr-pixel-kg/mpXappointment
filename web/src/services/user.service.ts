@@ -7,6 +7,7 @@ export interface User {
   email: string;
   role: string;
   profilePicture: Pfp | null;
+  isTwoFactorEnabled?: boolean;
 }
 
 export interface UpdateUserPayload {
@@ -57,6 +58,48 @@ const UserService = {
       const response = await apiClient.get(`/users/pfp/${userId}`, {
         responseType: "blob",
       });
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async get2FASecret(): Promise<{ secret: string }> {
+    try {
+      const response = await apiClient.get<{ secret: string }>(
+        "/users/2fa/secret",
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async get2FAQRCode(): Promise<Blob> {
+    try {
+      const response = await apiClient.get("/users/2fa/qr", {
+        responseType: "blob",
+      });
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async enable2FA(code: string): Promise<User> {
+    try {
+      const response = await apiClient.post<User>("/users/2fa/enable", {
+        code,
+      });
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async disable2FA(): Promise<User> {
+    try {
+      const response = await apiClient.delete<User>("/users/2fa/disable");
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);

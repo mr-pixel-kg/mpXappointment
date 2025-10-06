@@ -85,7 +85,7 @@ function updateOpen(value: boolean) {
 }
 
 const onSubmit = handleSubmit(async (values) => {
-  if (!props.member) return;
+  if (!props.member || !props.member.user) return;
 
   try {
     await MemberService.updateRole(props.organizationId, props.member.user.id, {
@@ -109,8 +109,8 @@ const onSubmit = handleSubmit(async (values) => {
       <DialogHeader>
         <DialogTitle>Edit Membership</DialogTitle>
         <DialogDescription>
-          of {{ props.member?.user.firstName }}
-          {{ props.member?.user.lastName }}
+          of {{ props.member?.user?.firstName }}
+          {{ props.member?.user?.lastName }}
         </DialogDescription>
       </DialogHeader>
 

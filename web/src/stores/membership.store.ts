@@ -31,7 +31,7 @@ export const useMembershipStore = defineStore("membership", () => {
   const currentMembership = computed(() => {
     if (!authStore.user || !authStore.user.id) return null;
     return (
-      memberships.value.find((m) => m.user.id === authStore?.user?.id) || null
+      memberships.value.find((m) => m.user?.id === authStore?.user?.id) || null
     );
   });
 

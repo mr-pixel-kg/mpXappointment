@@ -233,7 +233,10 @@ const handleInvitationAction = async (state: "accept" | "reject") => {
   }
 
   if (state === "accept") {
-    await membershipService.accept(props.notification.payload.organizationId);
+    await membershipService.accept(
+      props.notification.payload.organizationId,
+      props.notification.payload.identifier || "",
+    );
     await organizationStore.loadOrganizations();
     toast.success("Successfully accepted invitation");
   } else {

@@ -34,6 +34,9 @@ export const useBookingStore = defineStore(
     const error = ref<string | null>(null);
     const showSuccessDialog = ref<boolean>(false);
     const showContinueDialog = ref<boolean>(false);
+    const bookingResult = ref<any>(null);
+    const successMessage = ref<string | null>(null);
+    const timeSlot = ref<{ start: string; end: string } | null>(null);
 
     const totalSteps = computed(() => form.value?.steps?.length || 0);
     const hasPersistedData = computed(
@@ -41,6 +44,9 @@ export const useBookingStore = defineStore(
     );
     const canSubmit = computed(
       () => formData.value.length > 0 && !isSubmitting.value,
+    );
+    const isLoading = computed(
+      () => isLoadingCalendar.value || isSubmitting.value,
     );
 
     const updateField = (stepIndex: number, fieldName: string, value: any) => {
@@ -51,6 +57,15 @@ export const useBookingStore = defineStore(
         formData.value[stepIndex] = {};
       }
       formData.value[stepIndex][fieldName] = value;
+    };
+
+    const setFormData = (stepKey: string | number, data: any) => {
+      const stepIndex =
+        typeof stepKey === "string" ? parseInt(stepKey, 10) : stepKey;
+      while (formData.value.length <= stepIndex) {
+        formData.value.push({});
+      }
+      formData.value[stepIndex] = data;
     };
 
     const setCurrentStep = (index: number) => {
@@ -122,6 +137,8 @@ export const useBookingStore = defineStore(
           bookingRequest,
         );
         if (response.success) {
+          bookingResult.value = response.data || response;
+          successMessage.value = response.message || "Booking successful!";
           showSuccessDialog.value = true;
         } else {
           throw new Error(response.errors?.join(", ") || "Booking failed");
@@ -140,6 +157,9 @@ export const useBookingStore = defineStore(
       error.value = null;
       showContinueDialog.value = false;
       showSuccessDialog.value = false;
+      bookingResult.value = null;
+      successMessage.value = null;
+      timeSlot.value = null;
     };
 
     const continueWithSavedData = () => {
@@ -183,14 +203,19 @@ export const useBookingStore = defineStore(
       error,
       showSuccessDialog,
       showContinueDialog,
+      bookingResult,
+      successMessage,
+      timeSlot,
 
       // Computed
       totalSteps,
       hasPersistedData,
       canSubmit,
+      isLoading,
 
       // Methods
       updateField,
+      setFormData,
       setCurrentStep,
       nextStep,
       prevStep,

@@ -37,32 +37,20 @@
 <table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{appointment.title}}</h3>
-            <table style="border-collapse: collapse;">
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{#if calendar.name}}{{calendar.name}}{{else}}{{appointment.title}}{{/if}}</h3>
+            <table style="border-collapse: collapse; width: 100%;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Was scheduled for</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.scheduledFor}}</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.date}}</td>
                 </tr>
-                <tr{{#unless appointment.location}}{{#unless cancellationReason}}{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Duration</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.duration}}</td>
+                <tr{{#unless cancellationReason}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.time}}</td>
                 </tr>
-                {{#if appointment.location}}
-                <tr{{#unless cancellationReason}}{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
-                </tr>
-                {{/if}}
                 {{#if cancellationReason}}
-                <tr{{#unless cancelledBy}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
+                <tr>
                     <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Reason</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{cancellationReason}}</td>
-                </tr>
-                {{/if}}
-                {{#if cancelledBy}}
-                <tr>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Cancelled by</td>
-                    <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{cancelledBy.firstName}} {{cancelledBy.lastName}}</td>
                 </tr>
                 {{/if}}
             </table>
@@ -70,37 +58,25 @@
     </tr>
 </table>
 
-<!-- Alert Info -->
-<table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
+<!-- Action Buttons -->
+<table style="margin-bottom: 24px;">
     <tr>
-        <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
-            <p style="margin: 0 0 4px 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>What's Next?</strong></p>
-            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;">This time slot is now available in your calendar. Feel free to schedule something else or enjoy the free time!</p>
+        <td style="text-align: center;">
+            {{#if viewUrl}}
+            <a href="{{viewUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; margin-right: 8px;">View Appointment Details</a>
+            {{/if}}
+            {{#if bookingUrl}}
+            <a href="{{bookingUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #10b981; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px;">Schedule New Appointment</a>
+            {{/if}}
         </td>
     </tr>
 </table>
-
-<!-- Attendees -->
-{{#if appointment.attendees}}
-<table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
-    <tr>
-        <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Other Attendees Notified</h3>
-            <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
-                {{#each appointment.attendees}}
-                <li style="margin: 4px 0;">{{this}}</li>
-                {{/each}}
-            </ul>
-        </td>
-    </tr>
-</table>
-{{/if}}
 
 <!-- Footer -->
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">If you'd like to reschedule this appointment, feel free to reach out {{#if cancelledBy}}to {{cancelledBy.firstName}}{{/if}} or create a new booking. All attendees have been notified of the cancellation.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">If you'd like to reschedule, feel free to create a new booking.</p>
         </td>
     </tr>
 </table>

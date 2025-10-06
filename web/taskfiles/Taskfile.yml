@@ -20,3 +20,9 @@ tasks:
     dir: web
     cmds:
       - yarn lint:fix
+
+  tsc:
+    desc: Run TypeScript type checking
+    dir: web
+    cmds:
+      - yarn vue-tsc --noEmit

@@ -27,7 +27,7 @@
         </AlertDescription>
       </Alert>
 
-      <Card v-if="confirmationStatus?.appointment" class="border-0 shadow-lg">
+      <Card v-if="confirmationStatus?.appointment">
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Calendar class="h-5 w-5" />
@@ -39,12 +39,6 @@
             <h3 class="font-medium text-lg">
               {{ confirmationStatus.appointment.title }}
             </h3>
-            <p
-              v-if="confirmationStatus.appointment.description"
-              class="text-muted-foreground"
-            >
-              {{ confirmationStatus.appointment.description }}
-            </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -87,7 +81,7 @@
         </p>
       </div>
 
-      <Card v-if="confirmationStatus.appointment" class="border-0 shadow-lg">
+      <Card v-if="confirmationStatus.appointment">
         <CardHeader>
           <CardTitle>Appointment Details</CardTitle>
         </CardHeader>
@@ -96,12 +90,6 @@
             <h3 class="font-medium text-lg">
               {{ confirmationStatus.appointment.title }}
             </h3>
-            <p
-              v-if="confirmationStatus.appointment.description"
-              class="text-muted-foreground"
-            >
-              {{ confirmationStatus.appointment.description }}
-            </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

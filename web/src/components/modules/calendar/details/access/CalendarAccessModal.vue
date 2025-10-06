@@ -116,7 +116,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     const selectedMember = members.value.find(
       (m) => m.id === values.membershipId,
     );
-    if (selectedMember) {
+    if (selectedMember && selectedMember.user) {
       toast.success(
         `Access granted to ${selectedMember.user.firstName} ${selectedMember.user.lastName}`,
       );
@@ -186,9 +186,9 @@ watch(
                     :key="member.id"
                     :value="member.id"
                   >
-                    {{ member.user.firstName }} {{ member.user.lastName }}
+                    {{ member.user?.firstName }} {{ member.user?.lastName }}
                     <span class="text-muted-foreground ml-1">
-                      ({{ member.user.email }})
+                      ({{ member.user?.email }})
                     </span>
                   </SelectItem>
                 </SelectContent>

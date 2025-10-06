@@ -13,7 +13,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { UserService } from "@/services";
+import UserService from "@/services/user.service";
 import {
   PinInput,
   PinInputGroup,
@@ -61,7 +61,7 @@ const onSubmit = handleSubmit(async (values) => {
           <PinInput
             v-model="otp"
             :length="6"
-            type="number"
+            type="text"
             :disabled="isSubmitting || success"
             @complete="() => onSubmit()"
           >

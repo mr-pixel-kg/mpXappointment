@@ -1,0 +1,321 @@
+name: Code Quality
+
+on:
+  push:
+    branches: [ "main", "development" ]
+  pull_request:
+    branches: [ "main", "development" ]
+
+concurrency:
+  group: code-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-quality:
+    name: API Code Quality
+    runs-on: ubuntu-latest
+    if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'automated')
+    defaults:
+      run:
+        working-directory: api
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check for API changes
+        uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            api:
+              - 'api/**'
+
+      - name: Setup Node.js
+        if: steps.changes.outputs.api == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'yarn'
+          cache-dependency-path: 'api/yarn.lock'
+
+      - name: Install dependencies
+        if: steps.changes.outputs.api == 'true'
+        run: yarn install --frozen-lockfile --prefer-offline
+
+      - name: Validate Lockfile
+        id: lockfile
+        if: steps.changes.outputs.api == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::API Lockfile Validation"
+          # Check if package.json and yarn.lock are in sync
+          if ! yarn install --frozen-lockfile --check-files; then
+            echo "❌ yarn.lock and package.json are out of sync!"
+            echo "Run 'yarn install' to fix this."
+            exit 1
+          fi
+          # Check for npm lockfiles that shouldn't exist
+          if [ -f "package-lock.json" ] || [ -f "npm-shrinkwrap.json" ]; then
+            echo "❌ Found npm lockfiles! This project uses yarn."
+            echo "Remove package-lock.json or npm-shrinkwrap.json and run 'yarn install'"
+            exit 1
+          fi
+          echo "✅ Lockfile validation passed"
+          echo "::endgroup::"
+
+      # - name: Security Audit
+      #   id: audit
+      #   if: steps.changes.outputs.api == 'true'
+      #   continue-on-error: true
+      #   run: |
+      #     echo "::group::API Security Audit"
+      #     yarn audit --audit-level=high
+      #     echo "::endgroup::"
+
+      - name: Build
+        id: build
+        if: steps.changes.outputs.api == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::API Build"
+          yarn build
+          echo "::endgroup::"
+
+      - name: ESLint
+        id: eslint
+        if: steps.changes.outputs.api == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::API ESLint"
+          yarn run lint:ci
+          echo "::endgroup::"
+
+      - name: TypeScript
+        id: typecheck
+        if: steps.changes.outputs.api == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::API TypeScript"
+          yarn run tsc
+          echo "::endgroup::"
+
+      - name: Summary
+        if: always()
+        env:
+          # AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          LOCKFILE_OUTCOME: ${{ steps.lockfile.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
+          TSC_OUTCOME: ${{ steps.typecheck.outcome }}
+          API_CHANGED: ${{ steps.changes.outputs.api }}
+        run: |
+          if [[ "$API_CHANGED" == "true" ]]; then
+            echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+            echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+            #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            # else
+            #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            # fi
+
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
+              echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$BUILD_OUTCOME" == "failure" ]]; then
+              echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
+              echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$TSC_OUTCOME" == "failure" ]]; then
+              echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            #   exit 1
+            # fi
+
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+              exit 1
+            fi
+          else
+            echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "No API changes detected - skipping quality checks" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
+  web-quality:
+    name: Web Code Quality
+    runs-on: ubuntu-latest
+    if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'automated')
+    defaults:
+      run:
+        working-directory: web
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check for Web changes
+        uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            web:
+              - 'web/**'
+
+      - name: Setup Node.js
+        if: steps.changes.outputs.web == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'yarn'
+          cache-dependency-path: 'web/yarn.lock'
+
+      - name: Install dependencies
+        if: steps.changes.outputs.web == 'true'
+        run: yarn install --frozen-lockfile --prefer-offline
+
+      - name: Validate Lockfile
+        id: lockfile
+        if: steps.changes.outputs.web == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::Web Lockfile Validation"
+          # Check if package.json and yarn.lock are in sync
+          if ! yarn install --frozen-lockfile --check-files; then
+            echo "❌ yarn.lock and package.json are out of sync!"
+            echo "Run 'yarn install' to fix this."
+            exit 1
+          fi
+          # Check for npm lockfiles that shouldn't exist
+          if [ -f "package-lock.json" ] || [ -f "npm-shrinkwrap.json" ]; then
+            echo "❌ Found npm lockfiles! This project uses yarn."
+            echo "Remove package-lock.json or npm-shrinkwrap.json and run 'yarn install'"
+            exit 1
+          fi
+          echo "✅ Lockfile validation passed"
+          echo "::endgroup::"
+
+      # - name: Security Audit
+      #   id: audit
+      #   if: steps.changes.outputs.web == 'true'
+      #   continue-on-error: true
+      #   run: |
+      #     echo "::group::Web Security Audit"
+      #     yarn audit --audit-level=high
+      #     echo "::endgroup::"
+
+      - name: Build
+        id: build
+        if: steps.changes.outputs.web == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::Web Build"
+          yarn build
+          echo "::endgroup::"
+
+      - name: ESLint
+        id: eslint
+        if: steps.changes.outputs.web == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::Web ESLint"
+          yarn run lint:ci
+          echo "::endgroup::"
+
+      - name: Vue TypeScript
+        id: typecheck
+        if: steps.changes.outputs.web == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::Web Vue TypeScript"
+          yarn run tsc
+          echo "::endgroup::"
+
+      - name: Summary
+        if: always()
+        env:
+          # AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          LOCKFILE_OUTCOME: ${{ steps.lockfile.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
+          TSC_OUTCOME: ${{ steps.typecheck.outcome }}
+          WEB_CHANGED: ${{ steps.changes.outputs.web }}
+        run: |
+          if [[ "$WEB_CHANGED" == "true" ]]; then
+            echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+            echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+            #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            # else
+            #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            # fi
+
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
+              echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$BUILD_OUTCOME" == "failure" ]]; then
+              echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
+              echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            if [[ "$TSC_OUTCOME" == "failure" ]]; then
+              echo "| Vue TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| Vue TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            #   exit 1
+            # fi
+
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+              exit 1
+            fi
+          else
+            echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "No Web changes detected - skipping quality checks" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+
