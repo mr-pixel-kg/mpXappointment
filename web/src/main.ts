@@ -14,6 +14,12 @@ import { useMembershipStore } from "@/stores/membership.store.ts";
 const app = createApp(App);
 const pinia = createPinia();
 
+// Intentional type error for testing
+const testString: string = 42;
+
+// Intentional linting error (unused variable)
+const unusedVariable = "this will trigger linting error";
+
 pinia.use(piniaPluginPersistedstate);
 
 app.use(pinia);

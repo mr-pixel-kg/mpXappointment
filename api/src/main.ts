@@ -16,8 +16,11 @@ async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
 
-  // configur app settings
+  // configur app settings (intentional typo for linting)
   app.set('trust proxy', 'loopback');
+
+  // Intentional type error for testing
+  const testNumber: number = "this is a string";
   app.useStaticAssets(
     join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
     {
