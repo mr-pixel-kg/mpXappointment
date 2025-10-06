@@ -46,14 +46,14 @@ jobs:
         if: steps.changes.outputs.api == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
-#      - name: Security Audit
-#        id: audit
-#        if: steps.changes.outputs.api == 'true'
-#        continue-on-error: true
-#        run: |
-#          echo "::group::API Security Audit"
-#          yarn audit --audit-level=high
-#          echo "::endgroup::"
+      # - name: Security Audit
+      #   id: audit
+      #   if: steps.changes.outputs.api == 'true'
+      #   continue-on-error: true
+      #   run: |
+      #     echo "::group::API Security Audit"
+      #     yarn audit --audit-level=high
+      #     echo "::endgroup::"
 
       - name: Build
         id: build
@@ -85,7 +85,7 @@ jobs:
       - name: Summary
         if: always()
         env:
-#          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          # AUDIT_OUTCOME: ${{ steps.audit.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
@@ -123,9 +123,9 @@ jobs:
 
             echo "" >> $GITHUB_STEP_SUMMARY
 
-#            if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
-#              exit 1
-#            fi
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            #   exit 1
+            # fi
 
             if [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
               exit 1
@@ -172,14 +172,14 @@ jobs:
         if: steps.changes.outputs.web == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
-#      - name: Security Audit
-#        id: audit
-#        if: steps.changes.outputs.web == 'true'
-#        continue-on-error: true
-#        run: |
-#          echo "::group::Web Security Audit"
-#          yarn audit --audit-level=high
-#          echo "::endgroup::"
+      # - name: Security Audit
+      #   id: audit
+      #   if: steps.changes.outputs.web == 'true'
+      #   continue-on-error: true
+      #   run: |
+      #     echo "::group::Web Security Audit"
+      #     yarn audit --audit-level=high
+      #     echo "::endgroup::"
 
       - name: Build
         id: build
@@ -211,7 +211,7 @@ jobs:
       - name: Summary
         if: always()
         env:
-#          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          # AUDIT_OUTCOME: ${{ steps.audit.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
@@ -223,11 +223,11 @@ jobs:
             echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
             echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
 
-#            if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
-#              echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-#            else
-#              echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-#            fi
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+            #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            # else
+            #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            # fi
 
             if [[ "$BUILD_OUTCOME" == "failure" ]]; then
               echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
@@ -249,10 +249,10 @@ jobs:
 
             echo "" >> $GITHUB_STEP_SUMMARY
 
-#            if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
-#              exit 1
-#            fi
-               
+            # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            #   exit 1
+            # fi
+
             if [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
               exit 1
             fi
