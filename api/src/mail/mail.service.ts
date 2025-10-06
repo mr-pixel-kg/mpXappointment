@@ -173,9 +173,10 @@ export class MailService {
       appointmentId && calendarId && organizationId
         ? `${webUrl}/dashboard/organization/${organizationId}/calendars/${calendarId}/appointments?appointmentId=${appointmentId}`
         : undefined;
-    const bookingUrl = calendar?.slug && calendar?.organizationSlug
-      ? `${webUrl}/${calendar.organizationSlug}/${calendar.slug}`
-      : undefined;
+    const bookingUrl =
+      calendar?.slug && calendar?.organizationSlug
+        ? `${webUrl}/${calendar.organizationSlug}/${calendar.slug}`
+        : undefined;
 
     await this.mailerService.sendMail({
       to: user.email,
