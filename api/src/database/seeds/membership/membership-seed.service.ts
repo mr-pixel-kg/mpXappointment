@@ -37,7 +37,9 @@ export class MembershipSeedService {
     });
 
     if (!alice || !bob || !charlie || !acme || !techInnovators) {
-      console.log('Required users or organizations not found, skipping memberships...');
+      console.log(
+        'Required users or organizations not found, skipping memberships...',
+      );
       return;
     }
 
@@ -91,7 +93,6 @@ export class MembershipSeedService {
         acceptedAt: new Date(),
       });
     }
-
 
     if (memberships.length > 0) {
       await this.membershipRepository.save(memberships);
