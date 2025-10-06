@@ -43,15 +43,21 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile --prefer-offline
 
-      - name: Run ESLint
+      - name: ESLint
         id: eslint
         continue-on-error: true
-        run: yarn run lint:ci
+        run: |
+          echo "::group::API ESLint"
+          yarn run lint:ci
+          echo "::endgroup::"
 
-      - name: Run TypeScript
+      - name: TypeScript
         id: typecheck
         continue-on-error: true
-        run: yarn run tsc
+        run: |
+          echo "::group::API TypeScript"
+          yarn run tsc
+          echo "::endgroup::"
 
       - name: Summary
         if: always()
@@ -106,15 +112,21 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile --prefer-offline
 
-      - name: Run ESLint
+      - name: ESLint
         id: eslint
         continue-on-error: true
-        run: yarn run lint:ci
+        run: |
+          echo "::group::Web ESLint"
+          yarn run lint:ci
+          echo "::endgroup::"
 
-      - name: Run TypeScript
+      - name: TypeScript
         id: typecheck
         continue-on-error: true
-        run: yarn run tsc
+        run: |
+          echo "::group::Web TypeScript"
+          yarn run tsc
+          echo "::endgroup::"
 
       - name: Summary
         if: always()
