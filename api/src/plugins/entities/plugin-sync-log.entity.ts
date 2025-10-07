@@ -25,7 +25,7 @@ export class PluginSyncLog {
   @Index()
   organizationId: string;
 
-  @Column({ name: 'appointment_id' })
+  @Column({ name: 'appointment_id', type: 'string' })
   appointmentId: string;
 
   @Column({ name: 'external_id', nullable: true })
