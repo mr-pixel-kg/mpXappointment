@@ -31,11 +31,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
         with:
-          buildkitd-flags: --debug
           driver-opts: |
             network=host
             image=moby/buildkit:latest
@@ -67,8 +68,6 @@ jobs:
             BUILD_DATE=${{ github.event.head_commit.timestamp }}
             VCS_REF=${{ github.sha }}
             VERSION=${{ needs.prepare.outputs.tag }}
-          no-cache-filters: runner
-          pull: true
 
       - name: Summary
         if: always()
@@ -95,11 +94,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
         with:
-          buildkitd-flags: --debug
           driver-opts: |
             network=host
             image=moby/buildkit:latest
@@ -131,8 +131,6 @@ jobs:
             BUILD_DATE=${{ github.event.head_commit.timestamp }}
             VCS_REF=${{ github.sha }}
             VERSION=${{ needs.prepare.outputs.tag }}
-          no-cache-filters: runner
-          pull: true
 
       - name: Summary
         if: always()
