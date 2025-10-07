@@ -127,7 +127,7 @@ export class PluginConfigService {
       );
     }
 
-    await this.syncLogRepo.delete({ pluginConfigId: id });
+    await this.syncLogRepo.delete({ pluginConfig: { id } });
 
     await this.configRepo.remove(config);
 
