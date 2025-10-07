@@ -3,6 +3,18 @@ on:
   push:
     branches:
       - development
+  workflow_dispatch:
+    inputs:
+      deploy_api:
+        description: 'Deploy API'
+        required: true
+        type: boolean
+        default: true
+      deploy_web:
+        description: 'Deploy Web'
+        required: true
+        type: boolean
+        default: true
 
 concurrency:
   group: deploy-dev-${{ github.ref }}
@@ -12,11 +24,13 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      api: ${{ steps.filter.outputs.api }}
-      web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.final.outputs.api }}
+      web: ${{ steps.final.outputs.web }}
     steps:
       - uses: actions/checkout@v5
+
       - uses: dorny/paths-filter@v3
+        if: github.event_name != 'workflow_dispatch'
         id: filter
         with:
           filters: |
@@ -24,6 +38,19 @@ jobs:
               - 'api/**'
             web:
               - 'web/**'
+
+      - name: Set final outputs
+        id: final
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "api=${{ inputs.deploy_api }}" >> $GITHUB_OUTPUT
+            echo "web=${{ inputs.deploy_web }}" >> $GITHUB_OUTPUT
+            echo "Manual dispatch: API=${{ inputs.deploy_api }}, Web=${{ inputs.deploy_web }}"
+          else
+            echo "api=${{ steps.filter.outputs.api }}" >> $GITHUB_OUTPUT
+            echo "web=${{ steps.filter.outputs.web }}" >> $GITHUB_OUTPUT
+            echo "Push event: detecting changes..."
+          fi
 
   build-and-push-api:
     needs: [changes]
@@ -161,6 +188,15 @@ jobs:
         if: always()
         run: |
           echo "## Deployment Status" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "**Trigger:** Manual Dispatch" >> $GITHUB_STEP_SUMMARY
+            echo "**Requested by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "**Trigger:** Push to development" >> $GITHUB_STEP_SUMMARY
+          fi
+
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Stage | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
