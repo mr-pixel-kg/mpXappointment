@@ -5,6 +5,12 @@ includes:
     taskfile: ./typeorm.taskfile.yml
 
 tasks:
+
+  i18n:validate:
+    desc: validates i18n
+    dir: api
+    cmd: yarn i18n:validate
+
   dev:
     desc: Start API development server
     dir: api
