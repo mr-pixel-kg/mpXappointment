@@ -122,3 +122,4 @@ services:
 networks:
   mpxappointment:
     name: mpxappointment-${COMPOSE_PROFILES}
+    external: true
