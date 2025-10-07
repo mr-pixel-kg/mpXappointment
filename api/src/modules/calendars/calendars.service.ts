@@ -174,17 +174,26 @@ export class CalendarsService {
       });
     }
 
-    return paginate(query, this.calendarRepository, {
-      ...baseOptions,
-      where: {
-        organization: { id: organization.id },
-        contributors: {
-          membership: {
-            id: membership.id,
-          },
-        },
-      },
-    });
+    const queryBuilder = this.calendarRepository
+      .createQueryBuilder('calendar')
+      .leftJoinAndSelect('calendar.contributors', 'contributors')
+      .leftJoinAndSelect('contributors.membership', 'membership')
+      .leftJoinAndSelect('membership.user', 'user')
+      .leftJoinAndSelect('user.profilePicture', 'profilePicture')
+      .leftJoinAndSelect('calendar.form', 'form')
+      .leftJoinAndSelect('calendar.icon', 'icon')
+      .leftJoinAndSelect('icon.calendar', 'iconCalendar')
+      .leftJoinAndSelect('iconCalendar.organization', 'iconOrganization')
+      .where('calendar.organization.id = :organizationId', {
+        organizationId: organization.id,
+      })
+      .andWhere(
+        '(calendar.isPublic = true OR contributors.membership.id = :membershipId)',
+        { membershipId: membership.id },
+      )
+      .orderBy('calendar.createdAt', 'DESC');
+
+    return paginate(query, queryBuilder, baseOptions);
   }
 
   async findOneWithOrganization(calendarId: string): Promise<Calendar | null> {
