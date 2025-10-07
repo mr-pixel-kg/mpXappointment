@@ -69,8 +69,6 @@ services:
     restart: unless-stopped
     networks:
       mpxappointment:
-        aliases:
-          - postgres-dev
 
   minio:
     image: minio/minio
@@ -88,9 +86,6 @@ services:
     restart: unless-stopped
     networks:
       mpxappointment:
-        aliases:
-          - minio-dev
-
   # --- Application Services (Both Profiles) ---
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:${IMAGE_TAG:-latest}
