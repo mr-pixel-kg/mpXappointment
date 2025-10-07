@@ -39,21 +39,12 @@ export class AppointmentPluginSyncService {
       metadata?: Record<string, any>;
     },
   ): Promise<void> {
-    const updateData: any = { lastSyncedAt: new Date() };
-
-    if (updates.externalId !== undefined) {
-      updateData.externalId = updates.externalId;
-    }
-    if (updates.syncStatus !== undefined) {
-      updateData.syncStatus = updates.syncStatus;
-    }
-    if (updates.metadata !== undefined) {
-      updateData.metadata = updates.metadata;
-    }
-
     await this.syncRepo.update(
       { appointmentId, pluginName, organizationId },
-      updateData,
+      {
+        ...updates,
+        lastSyncedAt: new Date(),
+      },
     );
   }
 
