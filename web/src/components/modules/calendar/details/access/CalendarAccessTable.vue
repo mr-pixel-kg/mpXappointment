@@ -268,7 +268,11 @@ const isCurrentUser = (contributor: Contributor) => {
           </TableCell>
 
           <TableCell class="text-muted-foreground">
-            {{ access.membership?.user?.email || "N/A" }}
+            {{
+              access.membership?.user?.email ||
+              access.membership?.inviteToken?.email ||
+              "N/A"
+            }}
           </TableCell>
 
           <TableCell>
