@@ -126,5 +126,5 @@ services:
 
 networks:
   mpxappointment:
+    name: mpxappointment-${COMPOSE_PROFILES}
     driver: bridge
-
