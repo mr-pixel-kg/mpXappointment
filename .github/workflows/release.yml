@@ -58,10 +58,8 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/mpxappointment-api:${{ needs.prepare.outputs.tag }}
             ghcr.io/${{ github.repository_owner }}/mpxappointment-api:latest
-          cache-from: |
-            type=gha
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-api:latest
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=release-api
+          cache-to: type=gha,scope=release-api,mode=max
           platforms: linux/amd64
           build-args: |
             BUILDKIT_INLINE_CACHE=1
@@ -121,10 +119,8 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/mpxappointment-web:${{ needs.prepare.outputs.tag }}
             ghcr.io/${{ github.repository_owner }}/mpxappointment-web:latest
-          cache-from: |
-            type=gha
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/mpxappointment-web:latest
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=release-web
+          cache-to: type=gha,scope=release-web,mode=max
           platforms: linux/amd64
           build-args: |
             BUILDKIT_INLINE_CACHE=1

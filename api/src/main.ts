@@ -94,6 +94,7 @@ function logStartupInfo(configService: ConfigService) {
   console.log(chalk.grey('⚙️  API:  ') + baseUrl);
   console.log(chalk.grey('📄  DOC:  ') + `${baseUrl}/doc`);
   console.log(chalk.grey('🏷️  VER:  ') + versionDisplay);
+  console.log("test")
 }
 async function bootstrap() {
   const app = await createApp();
