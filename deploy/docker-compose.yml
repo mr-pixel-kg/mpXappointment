@@ -122,5 +122,4 @@ services:
 
 networks:
   mpxappointment:
-    driver: bridge
 
