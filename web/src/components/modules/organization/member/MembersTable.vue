@@ -70,7 +70,7 @@ const filteredData = computed(() =>
   members.value.filter((member: Membership) => {
     const searchText = member.user
       ? `${member.user.firstName} ${member.user.lastName}`
-      : member.email || "";
+      : member.email || member.inviteToken?.email || "";
     return searchText.toLowerCase().includes(nameFilter.value.toLowerCase());
   }),
 );
