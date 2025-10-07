@@ -57,7 +57,6 @@ services:
     image: postgres:17-alpine
     profiles:
       - development
-    hostname: postgres-dev
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME:-mpxappointment}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-mpxappointment}
@@ -69,7 +68,9 @@ services:
       retries: 20
     restart: unless-stopped
     networks:
-      - mpxappointment
+      mpxappointment:
+        aliases:
+          - postgres-dev
 
   minio:
     image: minio/minio
@@ -87,7 +88,9 @@ services:
       retries: 20
     restart: unless-stopped
     networks:
-      - mpxappointment
+      mpxappointment:
+        aliases:
+          - minio-dev
 
   # --- Application Services (Both Profiles) ---
   api:
@@ -124,4 +127,5 @@ services:
 
 networks:
   mpxappointment:
+    driver: bridge
 
