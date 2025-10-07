@@ -146,7 +146,7 @@ const columns = [
       const member = row.original as Membership;
       const name = member.user
         ? `${member.user.firstName} ${member.user.lastName}`
-        : member.inviteToken?.email || member.email || "Unknown";
+        : "Unknown";
 
       if (member.status === "pending") {
         return h("div", { class: "flex items-center gap-2" }, [
@@ -170,7 +170,9 @@ const columns = [
     header: "Email",
     cell: ({ row }: any) => {
       const member = row.original as Membership;
-      return member.user?.email || member.email || "N/A";
+      return (
+        member.user?.email || member.email || member.inviteToken?.email || "N/A"
+      );
     },
   },
   {
