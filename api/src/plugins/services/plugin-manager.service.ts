@@ -474,7 +474,7 @@ export class PluginManager {
       const log = this.syncLogRepo.create({
         pluginConfig: { id: orgConfig.id },
         organization: { id: organizationId },
-        appointment: { id: appointmentId },
+        ...(appointmentId && { appointment: { id: appointmentId } }),
         externalId: result.externalId,
         operationType: operation,
         syncStatus: result.success ? 'success' : 'failure',
