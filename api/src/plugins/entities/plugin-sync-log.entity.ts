@@ -12,8 +12,8 @@ import { Organization } from '@/modules/organizations/entities/organization.enti
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 
 @Entity('plugin_sync_logs')
-@Index(['pluginConfigId', 'createdAt'])
-@Index(['organizationId', 'createdAt'])
+@Index(['pluginConfig', 'createdAt'])
+@Index(['organization', 'createdAt'])
 export class PluginSyncLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
