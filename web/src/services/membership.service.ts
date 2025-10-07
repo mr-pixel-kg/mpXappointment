@@ -17,9 +17,17 @@ export interface Membership {
   role: MembershipRole;
   status: "active" | "pending" | "rejected";
   invitedAt?: string;
+  inviteToken?: InviteToken;
   acceptedAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface InviteToken {
+  id: string;
+  email: string;
+  token: string;
+  createdAt: string;
 }
 
 export interface InviteMemberPayload {
