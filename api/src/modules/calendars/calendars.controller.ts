@@ -166,6 +166,7 @@ export class CalendarsController {
 
   @Patch('/organizations/:organizationId/calendars/:calendarId')
   @RequiredMembershipRole(MembershipRole.MEMBER)
+  @RequireContributorRole(ContributorRole.MANAGER)
   @ApiParam({
     name: 'organizationId',
     type: 'string',
@@ -195,6 +196,7 @@ export class CalendarsController {
     required: true,
   })
   @RequiredMembershipRole(MembershipRole.MEMBER)
+  @RequireContributorRole(ContributorRole.CREATOR)
   async remove(
     @Param('calendarId', ParseUUIDPipe) calendarId: string,
     @CurrentOrganization() organization: Organization,

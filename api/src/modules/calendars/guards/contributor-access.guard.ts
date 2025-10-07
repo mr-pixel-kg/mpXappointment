@@ -70,6 +70,14 @@ export class ContributorAccessGuard implements CanActivate {
     });
 
     if (!contributor) {
+      const httpMethod = request.method;
+      const isReadOnlyRequest = httpMethod === 'GET';
+
+      if (calendar.isPublic && isReadOnlyRequest) {
+        request.contributor = null;
+        return true;
+      }
+
       throw new ForbiddenException('Not a contributor of this calendar');
     }
 

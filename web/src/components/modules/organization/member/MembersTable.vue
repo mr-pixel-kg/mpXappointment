@@ -146,7 +146,7 @@ const columns = [
       const member = row.original as Membership;
       const name = member.user
         ? `${member.user.firstName} ${member.user.lastName}`
-        : member.email || "Unknown";
+        : member.inviteToken?.email || member.email || "Unknown";
 
       if (member.status === "pending") {
         return h("div", { class: "flex items-center gap-2" }, [
