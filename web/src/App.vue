@@ -2,7 +2,7 @@
   <Toaster rich-colors />
   <router-view />
   <span
-    class="absolute bottom-3 right-4 text-md text-gray-400 opacity-50 hover:opacity-100 transition-opacity"
+    class="fixed bottom-3 right-4 text-md text-gray-400 opacity-50 hover:opacity-100 transition-opacity"
   >
     v{{ appVersion }}
   </span>
