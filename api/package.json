@@ -16,6 +16,7 @@
     "lint:ci": "eslint \"{src,apps,libs,test}/**/*.ts\" -f gha --max-warnings=0",
     "tsc": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
+    "validate:i18n": "i18n-check --locales src/i18n/translations --source en --format i18next",
     "start": "nest start",
     "dev": "nest start --watch",
     "typeorm": "npx env-cmd -f ./stack.env npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js",
@@ -87,6 +88,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
+    "@lingual/i18n-check": "^0.8.11",
     "@nestjs/cli": "^11.0.10",
     "@swc/cli": "^0.7.8",
     "@swc/core": "^1.13.5",

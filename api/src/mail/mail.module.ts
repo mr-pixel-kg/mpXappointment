@@ -1,16 +1,14 @@
-import { Global, Module, OnModuleInit, Logger, Inject } from '@nestjs/common';
+import { Global, Module, OnModuleInit, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigType } from '@nestjs/config';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { I18nService } from 'nestjs-i18n';
 import { join } from 'path';
-import * as Handlebars from 'handlebars';
 import mailConfig from '@/config/mail.config';
 import { MailService } from './mail.service';
 import { MailController } from './mail.controller';
 import { createSmtpTransport } from './transports/smtp.transport';
 import { createMailgunTransport } from './transports/mailgun.transport';
-import { registerHandlebarsI18nHelpers } from '@/i18n/handlebars-helpers';
 
 @Global()
 @Module({})
@@ -18,12 +16,7 @@ export class MailModule implements OnModuleInit {
   private static transportInstance: any;
   private readonly logger = new Logger(MailModule.name);
 
-  constructor(@Inject(I18nService) private readonly i18nService: I18nService) {}
-
   async onModuleInit() {
-    this.logger.log('Registering Handlebars i18n helpers');
-    registerHandlebarsI18nHelpers(Handlebars, this.i18nService);
-
     if (
       MailModule.transportInstance &&
       typeof MailModule.transportInstance.verify === 'function'
@@ -52,8 +45,11 @@ export class MailModule implements OnModuleInit {
         ConfigModule.forFeature(mailConfig),
         MailerModule.forRootAsync({
           imports: [ConfigModule.forFeature(mailConfig)],
-          inject: [mailConfig.KEY],
-          useFactory: (config: ConfigType<typeof mailConfig>) => {
+          inject: [mailConfig.KEY, I18nService],
+          useFactory: (
+            config: ConfigType<typeof mailConfig>,
+            i18n: I18nService,
+          ) => {
             let transport: any;
 
             if (config.provider === 'smtp') {
@@ -73,7 +69,9 @@ export class MailModule implements OnModuleInit {
               },
               template: {
                 dir: join(__dirname, 'templates'),
-                adapter: new HandlebarsAdapter(),
+                adapter: new HandlebarsAdapter({
+                  t: i18n.hbsHelper,
+                }),
                 options: {
                   strict: false,
                 },

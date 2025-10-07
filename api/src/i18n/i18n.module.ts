@@ -19,6 +19,7 @@ export class I18nModule {
             loaderOptions: config.loaderOptions,
             resolvers: i18nResolvers,
             loader: I18nJsonLoader,
+            viewEngine: 'hbs',
             typesOutputPath:
               process.env.NODE_ENV === 'development'
                 ? './src/i18n/generated/i18n.generated.ts'
