@@ -76,7 +76,6 @@ services:
     image: minio/minio
     profiles:
       - development
-    hostname: minio-dev
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME:-mpxappointment}
