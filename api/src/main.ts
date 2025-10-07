@@ -91,7 +91,6 @@ function logStartupInfo(configService: ConfigService) {
   const versionDisplay = semverPattern.test(version) ? `v${version}` : version;
 
   console.log();
-  console.log('test');
   console.log(chalk.grey('⚙️  API:  ') + baseUrl);
   console.log(chalk.grey('📄  DOC:  ') + `${baseUrl}/doc`);
   console.log(chalk.grey('🏷️  VER:  ') + versionDisplay);
