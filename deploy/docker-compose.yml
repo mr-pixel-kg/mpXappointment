@@ -69,6 +69,8 @@ services:
     restart: unless-stopped
     networks:
       mpxappointment:
+        aliases:
+          - postgres-${COMPOSE_PROFILES}
 
   minio:
     image: minio/minio
@@ -86,6 +88,8 @@ services:
     restart: unless-stopped
     networks:
       mpxappointment:
+        aliases:
+          - minio-${COMPOSE_PROFILES}
   # --- Application Services (Both Profiles) ---
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:${IMAGE_TAG:-latest}
@@ -122,4 +126,4 @@ services:
 networks:
   mpxappointment:
     name: mpxappointment-${COMPOSE_PROFILES}
-    driver: bridge
+    external: true
