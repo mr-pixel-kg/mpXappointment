@@ -49,7 +49,10 @@ export class OrganizationProfilePicture {
   uploadedBy: User;
 
   @Expose()
-  get url(): string {
+  get url(): string | null {
+    if (!this.organization?.id) {
+      return null;
+    }
     return `${process.env.API_URL}/organizations/${this.organization.id}/pfp/${this.id}`;
   }
 }

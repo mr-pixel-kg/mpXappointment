@@ -12,22 +12,11 @@ import { Organization } from '@/modules/organizations/entities/organization.enti
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
 
 @Entity('plugin_sync_logs')
-@Index(['pluginConfigId', 'createdAt'])
-@Index(['organizationId', 'createdAt'])
-@Index(['appointmentId'])
+@Index(['pluginConfig', 'createdAt'])
+@Index(['organization', 'createdAt'])
 export class PluginSyncLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-
-  @Column({ name: 'plugin_config_id' })
-  pluginConfigId: string;
-
-  @Column({ name: 'organization_id' })
-  @Index()
-  organizationId: string;
-
-  @Column({ name: 'appointment_id' })
-  appointmentId: string;
 
   @Column({ name: 'external_id', nullable: true })
   externalId?: string;
@@ -70,7 +59,7 @@ export class PluginSyncLog {
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;
 
-  @ManyToOne(() => Appointment)
+  @ManyToOne(() => Appointment, { nullable: true })
   @JoinColumn({ name: 'appointment_id' })
-  appointment: Appointment;
+  appointment?: Appointment;
 }
