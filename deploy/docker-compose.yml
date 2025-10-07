@@ -68,7 +68,7 @@ services:
       retries: 20
     restart: unless-stopped
     networks:
-      - mpxappointment
+      mpxappointment:
 
   minio:
     image: minio/minio
@@ -85,8 +85,7 @@ services:
       retries: 20
     restart: unless-stopped
     networks:
-      - mpxappointment
-
+      mpxappointment:
   # --- Application Services (Both Profiles) ---
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:${IMAGE_TAG:-latest}
@@ -122,4 +121,5 @@ services:
 
 networks:
   mpxappointment:
-
+    name: mpxappointment-${COMPOSE_PROFILES}
+    driver: bridge
