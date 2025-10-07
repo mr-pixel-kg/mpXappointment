@@ -69,6 +69,7 @@
     "luxon": "^3.7.2",
     "mailgun.js": "^12.1.0",
     "minio": "^8.0.6",
+    "nestjs-i18n": "^10.5.1",
     "nestjs-paginate": "^12.8.2",
     "nodemailer": "^7.0.7",
     "passport": "^0.7.0",

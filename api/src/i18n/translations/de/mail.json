@@ -1,0 +1,164 @@
+{
+  "auth": {
+    "emailVerification": {
+      "subject": "E-Mail-Adresse bestätigen",
+      "title": "Bitte bestätigen Sie Ihre E-Mail",
+      "message": "Um die Einrichtung Ihres Kontos abzuschließen, bestätigen Sie bitte Ihre E-Mail-Adresse.",
+      "button": "E-Mail-Adresse bestätigen",
+      "expiresIn": "Dieser Link läuft ab am {{expiresAt}}.",
+      "alternativeMethod": "Alternative Methode",
+      "alternativeText": "Wenn die Schaltfläche nicht funktioniert, kopieren Sie diesen Link und fügen Sie ihn ein:",
+      "whyVerify": "Warum E-Mail bestätigen?",
+      "reasons": {
+        "security": "Sichern Sie Ihr Konto",
+        "notifications": "Erhalten Sie Terminbenachrichtigungen",
+        "recovery": "Passwortwiederherstellung aktivieren"
+      },
+      "noAction": "Wenn Sie kein Konto erstellt haben, können Sie diese E-Mail ignorieren."
+    },
+    "loginNotification": {
+      "subject": "Neue Anmeldung erkannt",
+      "title": "Neue Anmeldung erkannt",
+      "message": "Wir haben eine neue Anmeldung bei Ihrem Konto festgestellt. Wenn Sie das waren, können Sie diese E-Mail ignorieren.",
+      "details": "Anmeldedetails",
+      "time": "Zeit",
+      "location": "Standort",
+      "device": "Gerät",
+      "browser": "Browser",
+      "os": "Betriebssystem",
+      "timezone": "Zeitzone",
+      "language": "Sprache",
+      "ip": "IP-Adresse",
+      "warning": "Waren Sie das nicht?",
+      "warningText": "Wenn Sie diese Anmeldung nicht erkennen, sichern Sie bitte sofort Ihr Konto, indem Sie Ihr Passwort ändern.",
+      "button": "Dashboard",
+      "security": "Halten Sie Ihr Konto sicher",
+      "tips": {
+        "password": "Verwenden Sie ein starkes, einzigartiges Passwort",
+        "twoFactor": "Aktivieren Sie die Zwei-Faktor-Authentifizierung, falls verfügbar",
+        "logout": "Melden Sie sich von Geräten ab, die Sie nicht mehr verwenden",
+        "review": "Überprüfen Sie regelmäßig Ihre Kontoaktivität"
+      },
+      "footer": "Dies ist eine automatische Sicherheitsbenachrichtigung. Sie erhalten diese, weil Sie Anmeldebenachrichtigungen für Ihr Konto aktiviert haben."
+    },
+    "passwordReset": {
+      "subject": "Anfrage zur Passwortzurücksetzung",
+      "title": "Anfrage zur Passwortzurücksetzung",
+      "message": "Wir haben eine Anfrage zum Zurücksetzen Ihres Passworts erhalten. Klicken Sie auf die Schaltfläche unten, um ein neues Passwort festzulegen.",
+      "button": "Passwort zurücksetzen",
+      "expiresIn": "Dieser Link läuft ab am {{expiresAt}}.",
+      "alternativeLink": "Alternativer Link",
+      "alternativeText": "Wenn die Schaltfläche nicht funktioniert, kopieren Sie diesen Link:",
+      "securityTips": "Sicherheitstipps",
+      "tips": {
+        "strong": "Verwenden Sie ein starkes, einzigartiges Passwort",
+        "noShare": "Teilen Sie Ihr Passwort mit niemandem",
+        "manager": "Erwägen Sie die Verwendung eines Passwort-Managers"
+      },
+      "noAction": "Wenn Sie diese Zurücksetzung nicht angefordert haben, können Sie diese E-Mail ignorieren."
+    },
+    "signUp": {
+      "subject": "Willkommen bei {{appName}}",
+      "title": "Willkommen bei {{appName}}",
+      "message": "Ihr Konto wurde erfolgreich erstellt. Sie können jetzt mit der Verwaltung Ihrer Termine und Kalender beginnen.",
+      "whatYouCanDo": "Was Sie tun können",
+      "features": {
+        "calendars": "Kalender erstellen und verwalten",
+        "appointments": "Termine planen",
+        "collaborate": "Mit Teammitgliedern zusammenarbeiten",
+        "forms": "Terminformulare anpassen"
+      },
+      "button": "Jetzt starten",
+      "tip": "Vervollständigen Sie Ihre Profilkonfiguration, um {{appName}} optimal zu nutzen."
+    }
+  },
+  "appointments": {
+    "confirmation": {
+      "subject": "Termin bestätigt",
+      "title": "Termin bestätigt",
+      "message": "Ihr Termin wurde erfolgreich geplant und bestätigt.",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "location": "Ort",
+      "bookedOn": "Gebucht am",
+      "attendees": "Teilnehmer",
+      "viewDetails": "Termindetails anzeigen",
+      "cancel": "Termin absagen",
+      "footer": "Änderungen erforderlich? Sie können diesen Termin über Ihr Dashboard ändern oder absagen."
+    },
+    "cancellation": {
+      "subject": "Termin abgesagt",
+      "title": "Termin abgesagt",
+      "messageSelf": "Ihr Termin wurde abgesagt",
+      "messageOther": "{{name}} hat abgesagt",
+      "andText": "und ist nicht mehr in Ihrem Zeitplan.",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "reason": "Grund",
+      "viewDetails": "Termindetails anzeigen",
+      "scheduleNew": "Neuen Termin vereinbaren",
+      "footer": "Wenn Sie neu planen möchten, können Sie gerne eine neue Buchung erstellen."
+    },
+    "declined": {
+      "subject": "Termin abgelehnt",
+      "title": "Termin abgelehnt",
+      "greeting": "Sehr geehrte(r) {{name}}",
+      "greetingDefault": "Sehr geehrter Kunde",
+      "message": "Wir haben Ihre Anfrage erhalten und Ihr Termin wurde wie gewünscht erfolgreich storniert.",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "location": "Ort",
+      "calendar": "Kalender",
+      "status": "Status:",
+      "statusText": "Dieser Termin wurde abgesagt und aus allen Kalendern entfernt.",
+      "reschedule": "Neu planen?",
+      "rescheduleText": "Sie können jederzeit über unser Online-Buchungssystem einen neuen Termin buchen.",
+      "button": "Neuen Termin vereinbaren",
+      "footer": "Fragen oder Bedenken? Kontaktieren Sie uns unter {{supportEmail}}. Diese E-Mail wurde von {{appName}} gesendet. Bitte antworten Sie nicht auf diese automatische Nachricht."
+    },
+    "pendingConfirmation": {
+      "subject": "Terminbestätigung erforderlich",
+      "title": "Terminbestätigung erforderlich",
+      "greeting": "Sehr geehrte(r) {{name}}",
+      "greetingDefault": "Sehr geehrter Kunde",
+      "message": "Vielen Dank für die Terminvereinbarung bei uns. Ihre Buchung befindet sich derzeit <strong>in Bestätigung</strong> und erfordert Ihre Genehmigung, um fortzufahren.",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "location": "Ort",
+      "actionRequired": "Aktion erforderlich:",
+      "actionText": "Bitte bestätigen oder lehnen Sie Ihren Termin mit den Schaltflächen unten ab.",
+      "expiresOn": "Dieser Bestätigungslink läuft ab am {{expiresAt}}.",
+      "confirm": "Termin bestätigen",
+      "decline": "Termin ablehnen",
+      "footer": "Benötigen Sie Hilfe? Kontaktieren Sie uns unter {{supportEmail}}. Diese E-Mail wurde von {{appName}} gesendet. Bitte antworten Sie nicht auf diese automatische Nachricht."
+    }
+  },
+  "notifications": {
+    "calendarShared": {
+      "subject": "Kalender mit Ihnen geteilt",
+      "title": "Kalender mit Ihnen geteilt",
+      "message": "<strong>{{sharedByName}}</strong> hat ihren Kalender \"<strong>{{calendarName}}</strong>\" mit Ihnen geteilt.",
+      "description": "Beschreibung",
+      "sharedBy": "Geteilt von",
+      "yourPermissions": "Ihre Berechtigungen",
+      "accessCalendar": "Kalender öffnen",
+      "viewAll": "Alle Kalender anzeigen",
+      "footer": "Sie können freigegebene Kalender verwalten und Berechtigungen über Ihr Dashboard aktualisieren."
+    },
+    "memberInvited": {
+      "subject": "Sie sind eingeladen!",
+      "title": "Sie sind eingeladen!",
+      "message": "<strong>{{inviterName}}</strong> hat Sie eingeladen, <strong>{{organizationName}}</strong> beizutreten.",
+      "invitedBy": "Eingeladen von",
+      "yourRole": "Ihre Rolle",
+      "invitationExpires": "Einladung läuft ab",
+      "invitedAs": "Eingeladen als",
+      "invitedEmail": "Eingeladene E-Mail",
+      "accept": "Einladung annehmen",
+      "footer": "Wenn Sie nicht beitreten möchten, können Sie diese E-Mail einfach ignorieren."
+    }
+  },
+  "layout": {
+    "copyright": "© 2025 mpXappointment. Alle Rechte vorbehalten."
+  }
+}
