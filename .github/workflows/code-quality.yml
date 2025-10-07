@@ -104,6 +104,15 @@ jobs:
           yarn run tsc
           echo "::endgroup::"
 
+      - name: i18n Validation
+        id: i18n
+        if: steps.changes.outputs.api == 'true'
+        continue-on-error: true
+        run: |
+          echo "::group::API i18n Validation"
+          yarn run i18n:validate
+          echo "::endgroup::"
+
       - name: Summary
         if: always()
         env:
@@ -112,6 +121,7 @@ jobs:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
+          I18N_OUTCOME: ${{ steps.i18n.outcome }}
           API_CHANGED: ${{ steps.changes.outputs.api }}
         run: |
           if [[ "$API_CHANGED" == "true" ]]; then
@@ -150,13 +160,19 @@ jobs:
               echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
             fi
 
+            if [[ "$I18N_OUTCOME" == "failure" ]]; then
+              echo "| i18n | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| i18n | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+            fi
+
             echo "" >> $GITHUB_STEP_SUMMARY
 
             # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
             #   exit 1
             # fi
 
-            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]] || [[ "$I18N_OUTCOME" == "failure" ]]; then
               exit 1
             fi
           else

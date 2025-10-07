@@ -16,7 +16,7 @@
     "lint:ci": "eslint \"{src,apps,libs,test}/**/*.ts\" -f gha --max-warnings=0",
     "tsc": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "i18n:validate": "i18n-check --locales src/i18n/translations --source en --format i18next",
+    "i18n:validate": "i18n-check --locales src/i18n/translations --source en --format i18next && i18n-check --locales src/i18n/translations --source en --format i18next --unused src --exclude src/mail/templates --only undefined",
     "start": "nest start",
     "dev": "nest start --watch",
     "typeorm": "npx env-cmd -f ./stack.env npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js",

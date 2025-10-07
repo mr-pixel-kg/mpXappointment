@@ -86,6 +86,7 @@ tasks:
       - task setup
       - echo "running api quality checks..."
       - yarn --cwd ./api build
+      - yarn --cwd ./api i18n:validate
       - yarn --cwd ./api lint:ci
       - yarn --cwd ./api tsc
       - echo ""
