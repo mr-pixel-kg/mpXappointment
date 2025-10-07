@@ -57,6 +57,7 @@ services:
     image: postgres:17-alpine
     profiles:
       - development
+    hostname: postgres-dev
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME:-mpxappointment}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-mpxappointment}
@@ -68,12 +69,13 @@ services:
       retries: 20
     restart: unless-stopped
     networks:
-      - mpxappointment-dev
+      - mpxappointment
 
   minio:
     image: minio/minio
     profiles:
       - development
+    hostname: minio-dev
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME:-mpxappointment}
@@ -85,7 +87,7 @@ services:
       retries: 20
     restart: unless-stopped
     networks:
-      - mpxappointment-dev
+      - mpxappointment
 
   # --- Application Services (Both Profiles) ---
   api:
@@ -106,7 +108,6 @@ services:
     pull_policy: always
     networks:
       - mpxappointment
-      - mpxappointment-dev
 
 
   web:
@@ -123,5 +124,4 @@ services:
 
 networks:
   mpxappointment:
-  mpxappointment-dev:
 
