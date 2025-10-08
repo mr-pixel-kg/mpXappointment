@@ -101,6 +101,8 @@ const getAccessLevelBadgeVariant = (role: ContributorRole) => {
     case ContributorRole.MANAGER:
       return "secondary";
     case ContributorRole.CONTRIBUTOR:
+      return "default";
+    case ContributorRole.SPECTATOR:
     default:
       return "default";
   }
@@ -113,8 +115,10 @@ const getAccessLevelLabel = (role: ContributorRole) => {
     case ContributorRole.MANAGER:
       return "Manager";
     case ContributorRole.CONTRIBUTOR:
-    default:
       return "Contributor";
+    case ContributorRole.SPECTATOR:
+    default:
+      return "Spectator";
   }
 };
 

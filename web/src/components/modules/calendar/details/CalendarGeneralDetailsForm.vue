@@ -8,6 +8,8 @@ import { toast } from "vue-sonner";
 import slugify from "slugify";
 import { WandSparkles } from "lucide-vue-next";
 
+import { useAuthStore } from "@/stores/auth.store";
+import { ContributorRole } from "@/services/contributor.service";
 import {
   Card,
   CardHeader,
@@ -28,14 +30,16 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import CalendarService from "@/services/calendar.service.ts";
+import CalendarService, { Calendar } from "@/services/calendar.service.ts";
 import CalendarTagInput from "@/components/common/CalendarTagInput.vue";
 const route = useRoute();
+const authStore = useAuthStore();
 const calendarId = ref(route.params.calendarId as string);
 const profilePic = ref<string | null>(null);
 const selectedFile = ref<File | null>(null);
 const isCalendarReady = ref(false);
 const hasImageChanged = ref(false);
+const calendar = ref<Calendar | null>(null);
 
 const formSchema = toTypedSchema(
   z.object({
@@ -102,23 +106,36 @@ const isDirty = computed(() => {
   return meta.value.dirty || hasImageChanged.value;
 });
 
+const currentUserRole = computed(() => {
+  if (!calendar.value || !authStore.user) return null;
+  const contributor = calendar.value.contributors?.find(
+    (c) => c.membership?.user?.id === authStore.user?.id,
+  );
+  return contributor?.role ?? null;
+});
+
+const canEditCalendar = computed(() => {
+  const role = currentUserRole.value;
+  return role === ContributorRole.CREATOR || role === ContributorRole.MANAGER;
+});
+
 async function fetchCalendar(id: string) {
   try {
-    const calendar = await CalendarService.getById(
+    calendar.value = await CalendarService.getById(
       route.params.orgId as string,
       id,
     );
 
-    profilePic.value = calendar.icon?.url ?? null;
+    profilePic.value = calendar.value.icon?.url ?? null;
 
     const formValues = {
-      name: calendar.name || "",
-      slug: calendar.slug || "",
-      description: calendar.description || "",
-      isPublic: calendar.isPublic || false,
-      confirmationRequired: calendar.confirmationRequired || false,
-      isActive: calendar.isActive || false,
-      tags: calendar.tags || [],
+      name: calendar.value.name || "",
+      slug: calendar.value.slug || "",
+      description: calendar.value.description || "",
+      isPublic: calendar.value.isPublic || false,
+      confirmationRequired: calendar.value.confirmationRequired || false,
+      isActive: calendar.value.isActive || false,
+      tags: calendar.value.tags || [],
     };
 
     resetForm({
@@ -225,7 +242,8 @@ watch(
                   id="pic-input"
                   type="file"
                   accept="image/*"
-                  class="block cursor-pointer rounded-md border border-input bg-background px-3 py-1.5 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  :disabled="!canEditCalendar"
+                  class="block cursor-pointer rounded-md border border-input bg-background px-3 py-1.5 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
                   @change="handleFileChange"
                 />
                 <span class="text-xs text-gray-500">
@@ -241,6 +259,7 @@ watch(
                   <Input
                     type="text"
                     placeholder="Enter calendar name..."
+                    :disabled="!canEditCalendar"
                     v-bind="componentField"
                   />
                 </FormControl>
@@ -256,9 +275,13 @@ watch(
                     <Input
                       type="text"
                       placeholder="Enter calendar slug..."
+                      :disabled="!canEditCalendar"
                       v-bind="componentField"
                     />
-                    <Button type="button" @click="generateSlug"
+                    <Button
+                      type="button"
+                      :disabled="!canEditCalendar"
+                      @click="generateSlug"
                       ><WandSparkles
                     /></Button>
                   </div>
@@ -274,6 +297,7 @@ watch(
                   <Textarea
                     rows="3"
                     placeholder="Optional description for your calendar..."
+                    :disabled="!canEditCalendar"
                     v-bind="componentField"
                   />
                 </FormControl>
@@ -301,6 +325,7 @@ watch(
                   <FormControl>
                     <Switch
                       :model-value="value"
+                      :disabled="!canEditCalendar"
                       @update:model-value="handleChange"
                     />
                   </FormControl>
@@ -323,6 +348,7 @@ watch(
                   <FormControl>
                     <Switch
                       :model-value="value"
+                      :disabled="!canEditCalendar"
                       @update:model-value="handleChange"
                     />
                   </FormControl>
@@ -351,6 +377,7 @@ watch(
                   <FormControl>
                     <Switch
                       :model-value="value"
+                      :disabled="!canEditCalendar"
                       @update:model-value="handleChange"
                     />
                   </FormControl>
@@ -367,6 +394,7 @@ watch(
                     :model-value="componentField.modelValue"
                     placeholder="Add tags..."
                     :max-tags="10"
+                    :disabled="!canEditCalendar"
                     class="w-full"
                     @update:model-value="componentField['onUpdate:modelValue']"
                   />
@@ -383,7 +411,12 @@ watch(
             <Button
               type="submit"
               class="w-full"
-              :disabled="isSubmitting || !values.name?.trim() || !isDirty"
+              :disabled="
+                !canEditCalendar ||
+                isSubmitting ||
+                !values.name?.trim() ||
+                !isDirty
+              "
             >
               {{ isSubmitting ? "Saving..." : "Save Settings" }}
             </Button>

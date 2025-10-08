@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
@@ -9,6 +9,8 @@ import { MembershipStatus } from '@/modules/memberships/enums/membership-status.
 
 @Injectable()
 export class MembershipSeedService {
+  private readonly logger = new Logger(MembershipSeedService.name);
+
   constructor(
     @InjectRepository(Membership)
     private readonly membershipRepository: Repository<Membership>,
@@ -37,7 +39,7 @@ export class MembershipSeedService {
     });
 
     if (!alice || !bob || !charlie || !acme || !techInnovators) {
-      console.log(
+      this.logger.warn(
         'Required users or organizations not found, skipping memberships...',
       );
       return;
@@ -96,9 +98,9 @@ export class MembershipSeedService {
 
     if (memberships.length > 0) {
       await this.membershipRepository.save(memberships);
-      console.log(`Created ${memberships.length} memberships`);
+      this.logger.log(`Created ${memberships.length} memberships`);
     } else {
-      console.log('All memberships already exist');
+      this.logger.log('All memberships already exist');
     }
   }
 }

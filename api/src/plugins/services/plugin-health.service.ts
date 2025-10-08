@@ -215,7 +215,7 @@ export class PluginHealthService {
   async getAllMetrics(organizationId: string): Promise<PluginMetrics[]> {
     const result = await this.syncLogRepo
       .createQueryBuilder('log')
-      .select('DISTINCT log.pluginConfigId')
+      .select('DISTINCT log.plugin_config_id', 'plugin_config_id')
       .leftJoin('log.pluginConfig', 'config')
       .leftJoin('log.organization', 'organization')
       .where('organization.id = :organizationId', { organizationId })
@@ -228,8 +228,8 @@ export class PluginHealthService {
         .createQueryBuilder('log')
         .leftJoin('log.pluginConfig', 'config')
         .select('config.pluginName')
-        .where('log.pluginConfigId = :configId', {
-          configId: row.log_pluginConfigId,
+        .where('log.plugin_config_id = :configId', {
+          configId: row.plugin_config_id,
         })
         .getRawOne();
 

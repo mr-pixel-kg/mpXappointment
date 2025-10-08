@@ -7,6 +7,8 @@ import { Edit, FileText, Plus, Settings, Trash2 } from "lucide-vue-next";
 import formsService, { Form } from "@/services/forms.service";
 import type { Calendar } from "@/services/calendar.service";
 import calendarService from "@/services/calendar.service";
+import { useAuthStore } from "@/stores/auth.store";
+import { ContributorRole } from "@/services/contributor.service";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -28,6 +30,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const route = useRoute();
 const router = useRouter();
+const authStore = useAuthStore();
 
 // Local state for forms
 const forms = ref<Form[]>([]);
@@ -58,6 +61,19 @@ const showUnassignDialog = ref(false);
 
 const orgId = computed(() => route.params.orgId as string);
 const calendarId = computed(() => route.params.calendarId as string);
+
+const currentUserRole = computed(() => {
+  if (!calendar.value || !authStore.user) return null;
+  const contributor = calendar.value.contributors?.find(
+    (c) => c.membership?.user?.id === authStore.user?.id,
+  );
+  return contributor?.role ?? null;
+});
+
+const canManageForms = computed(() => {
+  const role = currentUserRole.value;
+  return role === ContributorRole.CREATOR || role === ContributorRole.MANAGER;
+});
 
 const assignedForm = computed(() => {
   return calendar.value?.form || null;
@@ -153,7 +169,7 @@ onMounted(() => {
         </p>
       </div>
 
-      <Button @click="createNewForm">
+      <Button :disabled="!canManageForms" @click="createNewForm">
         <Plus class="w-4 h-4 mr-2" />
         Create New Form
       </Button>
@@ -231,7 +247,11 @@ onMounted(() => {
             </div>
 
             <div class="flex items-center gap-2">
-              <Button size="sm" @click="editForm(assignedForm.id)">
+              <Button
+                size="sm"
+                :disabled="!canManageForms"
+                @click="editForm(assignedForm.id)"
+              >
                 <Edit class="w-4 h-4 mr-2" />
                 Edit Form
               </Button>
@@ -239,6 +259,7 @@ onMounted(() => {
               <Button
                 size="sm"
                 variant="outline"
+                :disabled="!canManageForms"
                 @click="showUnassignDialog = true"
               >
                 <Trash2 class="w-4 h-4 mr-2" />
@@ -263,8 +284,11 @@ onMounted(() => {
             <Card
               v-for="form in availableForms"
               :key="form.id"
-              class="cursor-pointer"
-              @click="assignForm(form.id)"
+              :class="{
+                'cursor-pointer': canManageForms,
+                'opacity-60': !canManageForms,
+              }"
+              @click="canManageForms ? assignForm(form.id) : null"
             >
               <CardContent class="p-4">
                 <div class="flex items-center justify-between">
@@ -301,7 +325,7 @@ onMounted(() => {
                   <div class="flex items-center gap-2">
                     <Button
                       size="sm"
-                      :disabled="assigningForm"
+                      :disabled="assigningForm || !canManageForms"
                       @click.stop="assignForm(form.id)"
                     >
                       <Plus v-if="!assigningForm" class="w-4 h-4 mr-2" />
@@ -330,7 +354,7 @@ onMounted(() => {
           <p class="text-gray-600 mb-4">
             You need to create a form before you can assign it to this calendar
           </p>
-          <Button @click="createNewForm">
+          <Button :disabled="!canManageForms" @click="createNewForm">
             <Plus class="w-4 h-4 mr-2" />
             Create First Form
           </Button>

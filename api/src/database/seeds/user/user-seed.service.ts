@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '@/modules/users/entities/user.entity';
@@ -7,6 +7,8 @@ import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserSeedService {
+  private readonly logger = new Logger(UserSeedService.name);
+
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
@@ -64,9 +66,9 @@ export class UserSeedService {
 
     if (users.length > 0) {
       await this.userRepository.save(users);
-      console.log(`Created ${users.length} users`);
+      this.logger.log(`Created ${users.length} users`);
     } else {
-      console.log('All users already exist');
+      this.logger.log('All users already exist');
     }
   }
 }
