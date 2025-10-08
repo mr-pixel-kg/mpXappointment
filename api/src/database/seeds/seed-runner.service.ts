@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { UserSeedService } from './user/user-seed.service';
 import { OrganizationSeedService } from './organization/organization-seed.service';
 import { MembershipSeedService } from './membership/membership-seed.service';
 
 @Injectable()
 export class SeedRunnerService {
+  private readonly logger = new Logger(SeedRunnerService.name);
+
   constructor(
     private readonly userSeedService: UserSeedService,
     private readonly organizationSeedService: OrganizationSeedService,
@@ -12,21 +14,21 @@ export class SeedRunnerService {
   ) {}
 
   async runAll(): Promise<void> {
-    console.log('Running database seeds...');
+    this.logger.log('Running database seeds...');
 
     try {
-      console.log('Seeding users...');
+      this.logger.log('Seeding users...');
       await this.userSeedService.run();
 
-      console.log('Seeding organizations...');
+      this.logger.log('Seeding organizations...');
       await this.organizationSeedService.run();
 
-      console.log('Seeding memberships...');
+      this.logger.log('Seeding memberships...');
       await this.membershipSeedService.run();
 
-      console.log('Database seeding completed.');
+      this.logger.log('Database seeding completed.');
     } catch (error) {
-      console.error('Database seeding failed:', error);
+      this.logger.error('Database seeding failed:', error);
       throw error;
     }
   }
