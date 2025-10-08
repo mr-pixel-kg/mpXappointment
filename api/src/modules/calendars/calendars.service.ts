@@ -656,6 +656,37 @@ export class CalendarsService {
     });
   }
 
+  async checkCalendarAccess(
+    calendar: Calendar,
+    membership: Membership,
+  ): Promise<ContributorRole | null> {
+    const contributor = await this.contributorRepository.findOne({
+      where: {
+        calendar: { id: calendar.id },
+        membership: { id: membership.id },
+      },
+    });
+
+    if (contributor) {
+      return contributor.role ?? ContributorRole.CONTRIBUTOR;
+    }
+
+    const isOwnerOrAdmin = [
+      MembershipRole.OWNER,
+      MembershipRole.ADMIN,
+    ].includes(membership.role);
+
+    if (isOwnerOrAdmin) {
+      return ContributorRole.SPECTATOR;
+    }
+
+    if (calendar.isPublic) {
+      return ContributorRole.SPECTATOR;
+    }
+
+    return null;
+  }
+
   async assignForm(
     calendarId: string,
     formId: string | null | undefined,
