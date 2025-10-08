@@ -125,25 +125,20 @@ jobs:
         if: steps.check.outputs.updated == 'true'
         env:
           TAG_NAME: ${{ needs.prepare.outputs.tag }}
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
           echo "::group::Update Tag"
 
-          # Delete old tag locally and remotely
-          git tag -d "$TAG_NAME"
-          git push origin ":refs/tags/$TAG_NAME"
+          NEW_COMMIT_SHA=$(git rev-parse HEAD)
+          echo "Moving tag $TAG_NAME to commit $NEW_COMMIT_SHA"
 
-          # Create new tag on updated commit
-          git tag "$TAG_NAME"
-          git push origin "$TAG_NAME"
+          git tag -fa "$TAG_NAME" -m "Release $TAG_NAME - Updated version in package.json files"
 
-          echo "✅ Tag $TAG_NAME moved to updated commit"
+          git push origin "$TAG_NAME" --force
+
+          echo "✅ Tag $TAG_NAME successfully moved to commit $NEW_COMMIT_SHA"
+          echo "🔄 This will trigger a new workflow run automatically"
           echo "::endgroup::"
-
-      - name: Trigger Workflow Retry
-        if: steps.check.outputs.updated == 'true'
-        run: |
-          echo "::notice::Version updated and committed. Workflow will automatically re-run with updated versions."
-          exit 0
 
       - name: Summary
         if: always()
