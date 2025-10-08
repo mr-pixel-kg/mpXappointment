@@ -45,20 +45,7 @@ export default defineConfigWithVueTs([
       "vue/require-default-prop": "off",
       "vue/block-lang": "off",
 
-      "import/order": [
-        "warn",
-        {
-          groups: [
-            "builtin",
-            "external",
-            "internal",
-            "parent",
-            "sibling",
-            "index",
-          ],
-          "newlines-between": "always",
-        },
-      ],
+      "import/order": "off",
       "import/no-unresolved": "off",
       "import/no-extraneous-dependencies": "off",
 
