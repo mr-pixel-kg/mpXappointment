@@ -68,6 +68,8 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    volumes:
+      - postgres-dev:/var/lib/postgresql
     networks:
       mpxappointment:
         aliases:
@@ -87,6 +89,8 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    volumes:
+      - minio-dev:/data
     networks:
       mpxappointment:
         aliases:
@@ -128,3 +132,7 @@ networks:
   mpxappointment:
     name: mpxappointment-${COMPOSE_PROFILES}
     external: true
+
+volumes:
+  postgres-dev:
+  minio-dev:
