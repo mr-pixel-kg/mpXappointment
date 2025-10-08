@@ -14,6 +14,7 @@ export enum ContributorRole {
   CREATOR = 'creator',
   MANAGER = 'manager',
   CONTRIBUTOR = 'contributor',
+  SPECTATOR = 'spectator',
 }
 
 @Entity('contributors')

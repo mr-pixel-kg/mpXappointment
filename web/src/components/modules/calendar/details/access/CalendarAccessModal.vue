@@ -139,8 +139,10 @@ const getRoleLabel = (role: ContributorRole) => {
     case ContributorRole.MANAGER:
       return "Manager";
     case ContributorRole.CONTRIBUTOR:
-    default:
       return "Contributor";
+    case ContributorRole.SPECTATOR:
+    default:
+      return "Spectator";
   }
 };
 

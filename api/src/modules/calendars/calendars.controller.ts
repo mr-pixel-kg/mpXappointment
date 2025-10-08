@@ -160,6 +160,7 @@ export class CalendarsController {
   @ApiOperation({ summary: 'Get calendar by ID' })
   @ApiParam({ name: 'calendarId', description: 'Calendar UUID' })
   @RequiredMembershipRole(MembershipRole.MEMBER)
+  @RequireContributorRole(ContributorRole.SPECTATOR)
   get(@CurrentCalendar() calendar: Calendar) {
     return calendar;
   }
