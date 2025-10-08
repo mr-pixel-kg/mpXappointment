@@ -112,11 +112,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
+          git fetch origin main
+          git checkout main
+
+          jq --arg version "$TAG_VERSION" '.version = $version' api/package.json > api/package.json.tmp
+          mv api/package.json.tmp api/package.json
+          jq --arg version "$TAG_VERSION" '.version = $version' web/package.json > web/package.json.tmp
+          mv web/package.json.tmp web/package.json
+
           git add -f api/package.json web/package.json
           git commit -m "chore: update version to $TAG_VERSION"
 
           # Push to main
-          git push origin HEAD:main
+          git push origin main
 
           echo "✅ Version updates committed to main branch"
           echo "::endgroup::"
