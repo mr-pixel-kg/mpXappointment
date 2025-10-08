@@ -2,7 +2,7 @@
 <table>
     <tr>
         <td>
-            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Appointment Confirmed</h2>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">{{t "mail.appointments.confirmation.title"}}</h2>
         </td>
     </tr>
 </table>
@@ -11,7 +11,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "common.greetingWithName" name=user.firstName}},</p>
             </td>
         </tr>
     </table>
@@ -19,7 +19,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "common.greeting"}},</p>
             </td>
         </tr>
     </table>
@@ -28,7 +28,7 @@
 <table>
     <tr>
         <td style="padding-bottom: 24px;">
-            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Your appointment has been successfully scheduled and confirmed.</p>
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.confirmation.message"}}</p>
         </td>
     </tr>
 </table>
@@ -40,29 +40,29 @@
             <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{#if calendar.name}}{{calendar.name}}{{else}}{{appointment.title}}{{/if}}</h3>
             <table style="border-collapse: collapse; width: 100%;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.confirmation.date"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.date}}</td>
                 </tr>
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.confirmation.time"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.time}}</td>
                 </tr>
                 {{#if appointment.location}}
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.confirmation.location"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
                 </tr>
                 {{/if}}
                 {{#if appointment.bookedAt}}
                 <tr{{#unless appointment.attendees}} {{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Booked on</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.confirmation.bookedOn"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.bookedAt}}</td>
                 </tr>
                 {{/if}}
                 {{#if appointment.attendees}}
                 <tr>
                     <td colspan="2" style="padding: 12px 8px 8px 8px;">
-                        <div style="font-weight: 500; color: #737373; font-size: 14px; margin-bottom: 8px;">Attendees</div>
+                        <div style="font-weight: 500; color: #737373; font-size: 14px; margin-bottom: 8px;">{{t "mail.appointments.confirmation.attendees"}}</div>
                         {{#each appointment.attendees}}
                         <table style="width: 100%; margin-bottom: 8px; background-color: #f9fafb; border-radius: 6px;">
                             <tr>
@@ -91,10 +91,10 @@
     <tr>
         <td style="text-align: center;">
             {{#if viewUrl}}
-            <a href="{{viewUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; margin-right: 8px;">View Appointment Details</a>
+            <a href="{{viewUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; margin-right: 8px;">{{t "mail.appointments.confirmation.viewDetails"}}</a>
             {{/if}}
             {{#if cancelUrl}}
-            <a href="{{cancelUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px;">Cancel Appointment</a>
+            <a href="{{cancelUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px;">{{t "mail.appointments.confirmation.cancel"}}</a>
             {{/if}}
         </td>
     </tr>
@@ -104,7 +104,7 @@
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">Need to make changes? You can modify or cancel this appointment from your dashboard.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">{{t "mail.appointments.confirmation.footer"}}</p>
         </td>
     </tr>
 </table>

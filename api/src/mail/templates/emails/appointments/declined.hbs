@@ -2,7 +2,7 @@
 <table>
     <tr>
         <td>
-            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Appointment Declined</h2>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">{{t "mail.appointments.declined.title"}}</h2>
         </td>
     </tr>
 </table>
@@ -11,7 +11,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Dear {{user.firstName}},</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.declined.greeting" name=user.firstName}},</p>
             </td>
         </tr>
     </table>
@@ -19,7 +19,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Dear Customer,</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.declined.greetingDefault"}},</p>
             </td>
         </tr>
     </table>
@@ -28,7 +28,7 @@
 <table>
     <tr>
         <td style="padding-bottom: 24px;">
-            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">We have received your request and your appointment has been successfully cancelled as requested.</p>
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.declined.message"}}</p>
         </td>
     </tr>
 </table>
@@ -40,21 +40,21 @@
             <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{appointment.title}}</h3>
             <table style="border-collapse: collapse;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.declined.date"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.date}}</td>
                 </tr>
                 <tr{{#unless appointment.location}}{{else}} style="border-bottom: 1px solid #e5e5e5;"{{/unless}}>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.declined.time"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.time}}</td>
                 </tr>
                 {{#if appointment.location}}
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.declined.location"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
                 </tr>
                 {{/if}}
                 <tr>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Calendar</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.declined.calendar"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{calendar.name}}</td>
                 </tr>
             </table>
@@ -66,7 +66,7 @@
 <table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
-            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Status:</strong> This appointment has been cancelled and removed from all calendars.</p>
+            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>{{t "mail.appointments.declined.status"}}</strong> {{t "mail.appointments.declined.statusText"}}</p>
         </td>
     </tr>
 </table>
@@ -75,7 +75,7 @@
 <table style="margin-bottom: 24px; border: 1px solid #60a5fa; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #dbeafe; border-radius: 8px;">
-            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>Need to reschedule?</strong> You can book a new appointment at any time using our online booking system.</p>
+            <p style="margin: 0; color: #1e3a8a; font-size: 14px; line-height: 1.5;"><strong>{{t "mail.appointments.declined.reschedule"}}</strong> {{t "mail.appointments.declined.rescheduleText"}}</p>
         </td>
     </tr>
 </table>
@@ -84,7 +84,7 @@
 <table style="margin-bottom: 24px;">
     <tr>
         <td style="text-align: center">
-            <a href="{{appUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">Schedule New Appointment</a>
+            <a href="{{appUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">{{t "mail.appointments.declined.button"}}</a>
         </td>
     </tr>
 </table>
@@ -93,7 +93,7 @@
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">Questions or concerns? Contact us at <a href="mailto:{{supportEmail}}" style="color: #0a0a0a;">{{supportEmail}}</a>. This email was sent by {{appName}}. Please do not reply to this automated message.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">{{{t "mail.appointments.declined.footer" supportEmail=supportEmail appName=appName}}}</p>
         </td>
     </tr>
 </table>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{#if locale}}{{locale}}{{else}}en{{/if}}">
 <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
@@ -65,10 +65,10 @@
                                     <table>
                                         <tr>
                                             <td style="vertical-align: middle; width: 50px; padding-right: 12px;">
-                                                <img src="https://ik.imagekit.io/mpxappointment/favicon-96x96.png" alt="mpXappointment" style="width: 50px; height: 50px; display: block;" />
+                                                <img src="https://ik.imagekit.io/mpxappointment/favicon-96x96.png" alt="{{t "common.appName"}}" style="width: 50px; height: 50px; display: block;" />
                                             </td>
                                             <td style="vertical-align: middle;">
-                                                <h1 style="margin: 0; padding: 0; font-size: 32px; font-weight: 600; line-height: 1.2; color: #0a0a0a;">mpXappointment</h1>
+                                                <h1 style="margin: 0; padding: 0; font-size: 32px; font-weight: 600; line-height: 1.2; color: #0a0a0a;">{{t "common.appName"}}</h1>
                                             </td>
                                         </tr>
                                     </table>
@@ -92,7 +92,7 @@
                                     <table>
                                         <tr>
                                             <td style="text-align: center;">
-                                                <p style="margin: 0; padding: 0; font-size: 14px; color: #737373; line-height: 1.5;">&copy; 2025 mpXappointment. All rights reserved.</p>
+                                                <p style="margin: 0; padding: 0; font-size: 14px; color: #737373; line-height: 1.5;">{{t "mail.layout.copyright"}}</p>
                                             </td>
                                         </tr>
                                     </table>

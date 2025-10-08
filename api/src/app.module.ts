@@ -15,6 +15,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { NotificationSeeder } from '@/database/seeds/notification.seed';
 import { ExternalModule } from './modules/external/external.module';
 import { PluginsModule } from './plugins/plugins.module';
+import { I18nModule } from '@/i18n/i18n.module';
 import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from './modules/forms/forms.module';
 import { APP_FILTER } from '@nestjs/core';
@@ -36,6 +37,7 @@ import { VersionMiddleware } from '@/middleware/version.middleware';
     DatabaseModule,
     SeedModule,
     FileStorageModule,
+    I18nModule.forRoot(),
     MailModule.forRoot(),
     UsersModule,
     AuthModule,

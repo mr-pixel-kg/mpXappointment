@@ -9,6 +9,8 @@ node_modules/
 dist/
 build/
 
+api/src/i18n/generated/
+
 # Testing
 api/test/coverage/
 
