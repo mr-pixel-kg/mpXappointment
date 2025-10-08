@@ -155,7 +155,7 @@ const onSubmit = handleSubmit(async (formValues) => {
                 <input
                   type="file"
                   accept="image/*"
-                  class="block cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-primary-600 focus:border-primary-600"
+                  class="block cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-primary-600 focus:border-primary-600"
                   @change="handleFileChange"
                 />
               </div>
