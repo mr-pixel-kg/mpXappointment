@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, watch, computed } from "vue";
 import { useRoute } from "vue-router";
 import FullCalendar from "@fullcalendar/vue3";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -11,6 +11,10 @@ import {
   DateSelectArg,
   EventClickArg,
 } from "@fullcalendar/core";
+
+import { useAuthStore } from "@/stores/auth.store";
+import { ContributorRole } from "@/services/contributor.service";
+import CalendarService, { Calendar } from "@/services/calendar.service";
 
 const STORAGE_KEY_MIN = "availabilityMinTime";
 const STORAGE_KEY_MAX = "availabilityMaxTime";
@@ -57,9 +61,24 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const route = useRoute();
+const authStore = useAuthStore();
 const calendarId = route.params.calendarId as string;
+const calendar = ref<Calendar | null>(null);
 
 const calendarRef = ref<InstanceType<typeof FullCalendar> | null>(null);
+
+const currentUserRole = computed(() => {
+  if (!calendar.value || !authStore.user) return null;
+  const contributor = calendar.value.contributors?.find(
+    (c) => c.membership?.user?.id === authStore.user?.id,
+  );
+  return contributor?.role ?? null;
+});
+
+const canEditSchedule = computed(() => {
+  const role = currentUserRole.value;
+  return role === ContributorRole.CREATOR || role === ContributorRole.MANAGER;
+});
 
 const eventToSegment = (event: any): TimeSegment => {
   const startDate = new Date(event.start);
@@ -222,12 +241,12 @@ const cancelDelete = () => {
   showDeleteDialog.value = false;
 };
 
-const calendarOptions = ref<CalendarOptions>({
+const calendarOptions = computed<CalendarOptions>(() => ({
   plugins: [timeGridPlugin, interactionPlugin],
   initialView: "timeGridWeek",
   slotDuration: "00:15:00",
-  editable: true,
-  selectable: true,
+  editable: canEditSchedule.value,
+  selectable: canEditSchedule.value,
   selectMirror: true,
   contentHeight: 1000,
   timeZone: "local",
@@ -256,14 +275,17 @@ const calendarOptions = ref<CalendarOptions>({
       },
     },
   },
-});
+}));
 
-watch([minTime, maxTime], ([min, max]) => {
-  calendarOptions.value.slotMinTime = min;
-  calendarOptions.value.slotMaxTime = max;
-});
-
-onMounted(() => {
+onMounted(async () => {
+  try {
+    calendar.value = await CalendarService.getById(
+      route.params.orgId as string,
+      calendarId,
+    );
+  } catch (error) {
+    console.error("Failed to load calendar:", error);
+  }
   loadEvents();
 });
 </script>
@@ -276,17 +298,25 @@ onMounted(() => {
       <div class="flex gap-4 flex-wrap">
         <div class="flex flex-col gap-1">
           <Label class="font-medium">Start Time:</Label>
-          <Input v-model="minTime" type="time" :disabled="loading" />
+          <Input
+            v-model="minTime"
+            type="time"
+            :disabled="loading || !canEditSchedule"
+          />
         </div>
         <div class="flex flex-col gap-1">
           <Label class="font-medium">End Time:</Label>
-          <Input v-model="maxTime" type="time" :disabled="loading" />
+          <Input
+            v-model="maxTime"
+            type="time"
+            :disabled="loading || !canEditSchedule"
+          />
         </div>
       </div>
 
       <Button
         class="px-5 py-2 transition"
-        :disabled="loading"
+        :disabled="loading || !canEditSchedule"
         @click="handleSave"
       >
         <Loader2 v-if="loading" class="w-4 h-4 mr-2 animate-spin" />
@@ -294,7 +324,10 @@ onMounted(() => {
       </Button>
     </div>
 
-    <main class="flex-grow bg-white overflow-auto">
+    <main
+      class="flex-grow bg-white overflow-auto"
+      :class="{ 'opacity-60 pointer-events-none': !canEditSchedule }"
+    >
       <Skeleton v-if="loading" class="max-w-6xl w-full h-[1000px] mx-auto" />
 
       <KeepAlive>

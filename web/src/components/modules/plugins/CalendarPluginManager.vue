@@ -10,6 +10,7 @@
       <Button
         v-if="availablePlugins.length > 0"
         class="gap-2"
+        :disabled="!canManagePlugins"
         @click="showAddPluginDialog = true"
       >
         <Plus class="h-4 w-4" />
@@ -18,7 +19,11 @@
     </div>
 
     <div v-if="configuredPlugins.length > 0" class="space-y-4">
-      <Card v-for="config in configuredPlugins" :key="config.id">
+      <Card
+        v-for="config in configuredPlugins"
+        :key="config.id"
+        :class="{ 'opacity-60': !canManagePlugins }"
+      >
         <CardHeader>
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -40,21 +45,32 @@
               </Badge>
               <DropdownMenu>
                 <DropdownMenuTrigger as-child>
-                  <Button variant="ghost" size="icon">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    :disabled="!canManagePlugins"
+                  >
                     <MoreHorizontal class="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem @click="editPlugin(config)">
+                  <DropdownMenuItem
+                    :disabled="!canManagePlugins"
+                    @click="editPlugin(config)"
+                  >
                     <Settings class="h-4 w-4 mr-2" />
                     Configure
                   </DropdownMenuItem>
-                  <DropdownMenuItem @click="testConnection(config)">
+                  <DropdownMenuItem
+                    :disabled="!canManagePlugins"
+                    @click="testConnection(config)"
+                  >
                     <TestTube class="h-4 w-4 mr-2" />
                     Test Connection
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
+                    :disabled="!canManagePlugins"
                     :class="
                       config.enabled ? 'text-orange-600' : 'text-green-600'
                     "
@@ -64,6 +80,7 @@
                     {{ config.enabled ? "Disable" : "Enable" }}
                   </DropdownMenuItem>
                   <DropdownMenuItem
+                    :disabled="!canManagePlugins"
                     class="text-red-600"
                     @click="deletePlugin(config)"
                   >
@@ -107,6 +124,7 @@
         <Button
           v-if="availablePlugins.length > 0"
           class="gap-2"
+          :disabled="!canManagePlugins"
           @click="showAddPluginDialog = true"
         >
           <Plus class="h-4 w-4" />
@@ -132,7 +150,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { toast } from "vue-sonner";
 import {
   Plus,
@@ -143,6 +161,7 @@ import {
   Trash2,
   MoreHorizontal,
 } from "lucide-vue-next";
+import { useRoute } from "vue-router";
 
 import CalendarPluginConfigDialog from "./CalendarPluginConfigDialog.vue";
 
@@ -158,12 +177,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import PluginService from "@/services/plugin.service";
 import type { PluginInfo, CalendarPluginConfig } from "@/types/plugin.types";
+import { useAuthStore } from "@/stores/auth.store";
+import { ContributorRole } from "@/services/contributor.service";
+import CalendarService, { Calendar } from "@/services/calendar.service";
 
 interface Props {
   calendarId: string;
 }
 
 const props = defineProps<Props>();
+
+const route = useRoute();
+const authStore = useAuthStore();
+const calendar = ref<Calendar | null>(null);
 
 const availablePlugins = ref<PluginInfo[]>([]);
 const configuredPlugins = ref<CalendarPluginConfig[]>([]);
@@ -174,7 +200,28 @@ const editingPlugin = ref<CalendarPluginConfig | null>(null);
 
 const isLoading = ref(false);
 
+const currentUserRole = computed(() => {
+  if (!calendar.value || !authStore.user) return null;
+  const contributor = calendar.value.contributors?.find(
+    (c) => c.membership?.user?.id === authStore.user?.id,
+  );
+  return contributor?.role ?? null;
+});
+
+const canManagePlugins = computed(() => {
+  const role = currentUserRole.value;
+  return role === ContributorRole.CREATOR || role === ContributorRole.MANAGER;
+});
+
 onMounted(async () => {
+  try {
+    calendar.value = await CalendarService.getById(
+      route.params.orgId as string,
+      props.calendarId,
+    );
+  } catch (error) {
+    console.error("Failed to load calendar:", error);
+  }
   await loadData();
 });
 
