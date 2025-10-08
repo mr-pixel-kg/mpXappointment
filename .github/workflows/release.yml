@@ -295,8 +295,8 @@ jobs:
           # Check if schema is in sync
           SCHEMA_LOG=$(npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js schema:log -d src/database/data-source.ts 2>&1 || true)
 
-          # TypeORM outputs "No changes in database schema were found" if schema is in sync
-          if echo "$SCHEMA_LOG" | grep -q "No changes in database schema were found"; then
+          # TypeORM outputs "Your schema is up to date" if schema is in sync
+          if echo "$SCHEMA_LOG" | grep -q "Your schema is up to date"; then
             echo "✅ Database schema matches TypeORM entities perfectly"
             echo "schema_valid=true" >> $GITHUB_OUTPUT
           else
