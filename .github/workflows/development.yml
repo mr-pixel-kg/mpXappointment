@@ -121,7 +121,7 @@ jobs:
           NODE_ENV: test
         run: |
           echo "::group::Running Migrations"
-          yarn typeorm migration:run -d src/database/data-source.ts
+          npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:run -d src/database/data-source.ts
           echo "✅ Migrations executed successfully"
           echo "::endgroup::"
 
@@ -139,7 +139,7 @@ jobs:
           echo "::group::Schema Validation"
 
           # Check if schema is in sync
-          SCHEMA_LOG=$(yarn typeorm schema:log -d src/database/data-source.ts 2>&1 || true)
+          SCHEMA_LOG=$(npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js schema:log -d src/database/data-source.ts 2>&1 || true)
 
           # TypeORM outputs "No changes in database schema were found" if schema is in sync
           if echo "$SCHEMA_LOG" | grep -q "No changes in database schema were found"; then
