@@ -39,7 +39,7 @@ jobs:
         if: steps.changes.outputs.api == 'true'
         uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: '22'
           cache: 'yarn'
           cache-dependency-path: 'api/yarn.lock'
 
@@ -209,7 +209,7 @@ jobs:
         if: steps.changes.outputs.web == 'true'
         uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: '22'
           cache: 'yarn'
           cache-dependency-path: 'web/yarn.lock'
 
