@@ -2,6 +2,7 @@ import { Global, Module, OnModuleInit, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigType } from '@nestjs/config';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+import { I18nService } from 'nestjs-i18n';
 import { join } from 'path';
 import mailConfig from '@/config/mail.config';
 import { MailService } from './mail.service';
@@ -44,8 +45,11 @@ export class MailModule implements OnModuleInit {
         ConfigModule.forFeature(mailConfig),
         MailerModule.forRootAsync({
           imports: [ConfigModule.forFeature(mailConfig)],
-          inject: [mailConfig.KEY],
-          useFactory: (config: ConfigType<typeof mailConfig>) => {
+          inject: [mailConfig.KEY, I18nService],
+          useFactory: (
+            config: ConfigType<typeof mailConfig>,
+            i18n: I18nService,
+          ) => {
             let transport: any;
 
             if (config.provider === 'smtp') {
@@ -65,7 +69,9 @@ export class MailModule implements OnModuleInit {
               },
               template: {
                 dir: join(__dirname, 'templates'),
-                adapter: new HandlebarsAdapter(),
+                adapter: new HandlebarsAdapter({
+                  t: i18n.hbsHelper,
+                }),
                 options: {
                   strict: false,
                 },

@@ -2,7 +2,7 @@
 <table>
     <tr>
         <td>
-            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Calendar Shared With You</h2>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">{{t "mail.notifications.calendarShared.title"}}</h2>
         </td>
     </tr>
 </table>
@@ -11,7 +11,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "common.greetingWithName" greetingArgs}},</p>
             </td>
         </tr>
     </table>
@@ -19,7 +19,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "common.greeting"}},</p>
             </td>
         </tr>
     </table>
@@ -28,7 +28,7 @@
 <table>
     <tr>
         <td style="padding-bottom: 24px;">
-            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;"><strong>{{sharedBy.firstName}} {{sharedBy.lastName}}</strong> has shared their calendar "<strong>{{calendar.name}}</strong>" with you.</p>
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{{t "mail.notifications.calendarShared.message" calendarSharedMessageArgs}}}</p>
         </td>
     </tr>
 </table>
@@ -41,16 +41,16 @@
             <table style="border-collapse: collapse;">
                 {{#if calendar.description}}
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Description</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.notifications.calendarShared.description"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{calendar.description}}</td>
                 </tr>
                 {{/if}}
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Shared by</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.notifications.calendarShared.sharedBy"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{sharedBy.firstName}} {{sharedBy.lastName}} ({{sharedBy.email}})</td>
                 </tr>
                 <tr>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Your permissions</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.notifications.calendarShared.yourPermissions"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{permissions}}</td>
                 </tr>
             </table>
@@ -62,8 +62,8 @@
 <table style="margin-bottom: 24px;">
     <tr>
         <td style="text-align: center">
-            <a href="{{accessUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Access Calendar</a>
-            <a href="{{calendarsUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #ffffff; color: #0a0a0a; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; border: 1px solid #e5e5e5; margin: 4px;">View All Calendars</a>
+            <a href="{{accessUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">{{t "mail.notifications.calendarShared.accessCalendar"}}</a>
+            <a href="{{calendarsUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #ffffff; color: #0a0a0a; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; border: 1px solid #e5e5e5; margin: 4px;">{{t "mail.notifications.calendarShared.viewAll"}}</a>
         </td>
     </tr>
 </table>
@@ -72,7 +72,7 @@
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">You can manage shared calendars and update permissions from your dashboard.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">{{t "mail.notifications.calendarShared.footer"}}</p>
         </td>
     </tr>
 </table>

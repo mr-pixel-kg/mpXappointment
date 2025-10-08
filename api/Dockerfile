@@ -1,5 +1,5 @@
 
-FROM node:24-alpine3.20 AS deps
+FROM node:22-alpine3.20 AS deps
 WORKDIR /usr/src/app
 
 COPY package.json yarn.lock ./
@@ -10,7 +10,7 @@ RUN --mount=type=cache,id=yarn,target=/root/.yarn \
     yarn install --frozen-lockfile --network-timeout 100000 && \
     cp -R node_modules /tmp/node_modules_cache
 
-FROM node:24-alpine3.20 AS builder
+FROM node:22-alpine3.20 AS builder
 WORKDIR /usr/src/app
 
 ARG VERSION=unknown
@@ -22,7 +22,7 @@ COPY . .
 
 RUN yarn build
 
-FROM node:24-alpine3.20 AS prod-deps
+FROM node:22-alpine3.20 AS prod-deps
 WORKDIR /usr/src/app
 
 COPY package.json yarn.lock ./
@@ -31,7 +31,7 @@ RUN --mount=type=cache,id=yarn-prod,target=/root/.yarn \
     --mount=type=cache,id=yarn-cache-prod,target=/usr/local/share/.cache/yarn \
     yarn install --production --frozen-lockfile --ignore-scripts --network-timeout 100000
 
-FROM node:24-alpine3.20 AS runner
+FROM node:22-alpine3.20 AS runner
 WORKDIR /usr/src/app
 
 ARG VERSION=unknown

@@ -2,7 +2,7 @@
 <table>
     <tr>
         <td>
-            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">New Login Detected</h2>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">{{t "mail.auth.loginNotification.title"}}</h2>
         </td>
     </tr>
 </table>
@@ -11,7 +11,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello {{user.firstName}},</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "common.greetingWithName" greetingArgs}},</p>
             </td>
         </tr>
     </table>
@@ -19,7 +19,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Hello,</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "common.greeting"}},</p>
             </td>
         </tr>
     </table>
@@ -28,7 +28,7 @@
 <table>
     <tr>
         <td style="padding-bottom: 24px;">
-            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">We detected a new login to your account. If this was you, you can safely ignore this email.</p>
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.auth.loginNotification.message"}}</p>
         </td>
     </tr>
 </table>
@@ -37,51 +37,51 @@
 <table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Login Details</h3>
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{t "mail.auth.loginNotification.details"}}</h3>
             <table style="border-collapse: collapse;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.time"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.timestamp}}</td>
                 </tr>
                 {{#if loginInfo.location}}
                     <tr style="border-bottom: 1px solid #e5e5e5;">
-                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.location"}}</td>
                         <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.location}}</td>
                     </tr>
                 {{/if}}
                 {{#if loginInfo.device}}
                     <tr style="border-bottom: 1px solid #e5e5e5;">
-                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Device</td>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.device"}}</td>
                         <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.device}}</td>
                     </tr>
                 {{/if}}
                 {{#if loginInfo.browser}}
                     <tr style="border-bottom: 1px solid #e5e5e5;">
-                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Browser</td>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.browser"}}</td>
                         <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.browser}}</td>
                     </tr>
                 {{/if}}
                 {{#if loginInfo.os}}
                     <tr style="border-bottom: 1px solid #e5e5e5;">
-                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Operating System</td>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.os"}}</td>
                         <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.os}}</td>
                     </tr>
                 {{/if}}
                 {{#if loginInfo.timezone}}
                     <tr style="border-bottom: 1px solid #e5e5e5;">
-                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Timezone</td>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.timezone"}}</td>
                         <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.timezone}}</td>
                     </tr>
                 {{/if}}
                 {{#if loginInfo.language}}
                     <tr style="border-bottom: 1px solid #e5e5e5;">
-                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Language</td>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.language"}}</td>
                         <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.language}}</td>
                     </tr>
                 {{/if}}
                 {{#if loginInfo.ip}}
                     <tr>
-                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">IP Address</td>
+                        <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.auth.loginNotification.ip"}}</td>
                         <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{loginInfo.ip}}</td>
                     </tr>
                 {{/if}}
@@ -94,7 +94,7 @@
 <table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
-            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Wasn't you?</strong> If you don't recognize this login, please secure your account immediately by changing your password.</p>
+            <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>{{t "mail.auth.loginNotification.warning"}}</strong> {{t "mail.auth.loginNotification.warningText"}}</p>
         </td>
     </tr>
 </table>
@@ -103,7 +103,7 @@
 <table style="margin-bottom: 24px;">
     <tr>
         <td style="text-align: center">
-            <a href="{{dashboardUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">Dashboard</a>
+            <a href="{{dashboardUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px;">{{t "mail.auth.loginNotification.button"}}</a>
         </td>
     </tr>
 </table>
@@ -112,12 +112,12 @@
 <table style="margin-bottom: 24px; border: 1px solid #e5e5e5; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #ffffff; border-radius: 8px;">
-            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">Keep Your Account Secure</h3>
+            <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{t "mail.auth.loginNotification.security"}}</h3>
             <ul style="margin: 8px 0; padding-left: 20px; color: #0a0a0a; font-size: 14px; line-height: 1.5;">
-                <li style="margin: 4px 0;">Use a strong, unique password</li>
-                <li style="margin: 4px 0;">Enable two-factor authentication if available</li>
-                <li style="margin: 4px 0;">Log out from devices you no longer use</li>
-                <li style="margin: 4px 0;">Review your account activity regularly</li>
+                <li style="margin: 4px 0;">{{t "mail.auth.loginNotification.tips.password"}}</li>
+                <li style="margin: 4px 0;">{{t "mail.auth.loginNotification.tips.twoFactor"}}</li>
+                <li style="margin: 4px 0;">{{t "mail.auth.loginNotification.tips.logout"}}</li>
+                <li style="margin: 4px 0;">{{t "mail.auth.loginNotification.tips.review"}}</li>
             </ul>
         </td>
     </tr>
@@ -127,7 +127,7 @@
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">This is an automated security notification. You're receiving this because you have login notifications enabled for your account.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">{{t "mail.auth.loginNotification.footer"}}</p>
         </td>
     </tr>
 </table>

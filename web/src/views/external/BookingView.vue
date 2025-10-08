@@ -74,7 +74,7 @@
         </div>
       </div>
 
-      <Card class="border-0 shadow-lg">
+      <Card>
         <CardContent class="px-6">
           <template v-if="bookingStore.form">
             <!-- Form has steps -->

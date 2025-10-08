@@ -9,6 +9,7 @@ export interface MailConfig {
   smtp?: SmtpConfig;
   mailgun?: MailgunConfig;
   templateDev: boolean;
+  defaultLocale: string;
   defaults: {
     from: {
       name: string;
@@ -37,9 +38,15 @@ export default registerAs('mail', (): MailConfig => {
   const templateDev =
     configService.get<string>('API_MAIL_TEMPLATE_DEV') === 'true';
 
+  const defaultLocale = configService.get<string>(
+    'API_MAIL_DEFAULT_LOCALE',
+    'en',
+  );
+
   const config: MailConfig = {
     provider,
     templateDev,
+    defaultLocale,
     defaults,
   };
 

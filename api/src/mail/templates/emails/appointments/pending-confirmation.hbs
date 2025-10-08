@@ -2,7 +2,7 @@
 <table>
     <tr>
         <td>
-            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">Appointment Confirmation Required</h2>
+            <h2 style="margin: 0 0 16px 0; color: #0a0a0a; font-size: 24px; font-weight: 600;">{{t "mail.appointments.pendingConfirmation.title"}}</h2>
         </td>
     </tr>
 </table>
@@ -11,7 +11,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Dear {{user.firstName}},</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.pendingConfirmation.greeting" greetingArgs}},</p>
             </td>
         </tr>
     </table>
@@ -19,7 +19,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Dear Customer,</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.pendingConfirmation.greetingDefault"}},</p>
             </td>
         </tr>
     </table>
@@ -28,7 +28,7 @@
 <table>
     <tr>
         <td style="padding-bottom: 24px;">
-            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">Thank you for scheduling an appointment with us. Your booking is currently <strong>pending confirmation</strong> and requires your approval to proceed.</p>
+            <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{{t "mail.appointments.pendingConfirmation.message"}}}</p>
         </td>
     </tr>
 </table>
@@ -40,16 +40,16 @@
             <h3 style="margin: 0 0 12px 0; color: #0a0a0a; font-size: 18px; font-weight: 600;">{{#if calendar.name}}{{calendar.name}}{{else}}{{appointment.title}}{{/if}}</h3>
             <table style="border-collapse: collapse; width: 100%;">
                 <tr style="border-bottom: 1px solid #e5e5e5;">
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Date</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.pendingConfirmation.date"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.date}}</td>
                 </tr>
                 <tr{{#if appointment.location}} style="border-bottom: 1px solid #e5e5e5;"{{/if}}>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Time</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.pendingConfirmation.time"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.time}}</td>
                 </tr>
                 {{#if appointment.location}}
                 <tr>
-                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">Location</td>
+                    <td style="padding: 8px; font-weight: 500; color: #737373; font-size: 14px; vertical-align: top;">{{t "mail.appointments.pendingConfirmation.location"}}</td>
                     <td style="padding: 8px; text-align: right; color: #0a0a0a; font-size: 14px;">{{appointment.location}}</td>
                 </tr>
                 {{/if}}
@@ -62,9 +62,9 @@
 <table style="margin-bottom: 24px; border: 1px solid #f59e0b; border-radius: 8px; border-collapse: separate; border-spacing: 0;">
     <tr>
         <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
-            <p style="margin: 0{{#if confirmationExpiresAt}} 0 8px 0{{/if}}; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>Action Required:</strong> Please confirm or decline your appointment using the buttons below.</p>
+            <p style="margin: 0{{#if confirmationExpiresAt}} 0 8px 0{{/if}}; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>{{t "mail.appointments.pendingConfirmation.actionRequired"}}</strong> {{t "mail.appointments.pendingConfirmation.actionText"}}</p>
             {{#if confirmationExpiresAt}}
-            <p style="margin: 0; color: #92400e; font-size: 12px; line-height: 1.5;">This confirmation link expires on {{confirmationExpiresAt}}.</p>
+            <p style="margin: 0; color: #92400e; font-size: 12px; line-height: 1.5;">{{t "mail.appointments.pendingConfirmation.expiresOn" expiresOnArgs}}</p>
             {{/if}}
         </td>
     </tr>
@@ -74,8 +74,8 @@
 <table style="margin-bottom: 24px;">
     <tr>
         <td style="text-align: center">
-            <a href="{{confirmationUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Confirm Appointment</a>
-            <a href="{{declineUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">Decline Appointment</a>
+            <a href="{{confirmationUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #0a0a0a; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">{{t "mail.appointments.pendingConfirmation.confirm"}}</a>
+            <a href="{{declineUrl}}" style="display: inline-block; padding: 12px 24px; background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 6px; margin: 4px;">{{t "mail.appointments.pendingConfirmation.decline"}}</a>
         </td>
     </tr>
 </table>
@@ -84,7 +84,7 @@
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">Need assistance? Contact us at <a href="mailto:{{supportEmail}}" style="color: #0a0a0a;">{{supportEmail}}</a>. This email was sent by {{appName}}. Please do not reply to this automated message.</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">{{{t "mail.appointments.pendingConfirmation.footer" footerArgs}}}</p>
         </td>
     </tr>
 </table>

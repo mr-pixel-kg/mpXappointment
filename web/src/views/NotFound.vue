@@ -1,7 +1,7 @@
 <template>
   <div class="flex items-center justify-center min-h-screen bg-background px-4">
     <Card
-      class="max-w-md w-full text-center p-8 shadow-xl border border-border rounded-2xl flex flex-col justify-center"
+      class="max-w-md w-full text-center p-8 border border-border rounded-2xl flex flex-col justify-center"
     >
       <div class="flex h-40 items-center justify-center">
         <img class="h-22 spin" src="@/assets/pixel.png" alt="pixel" />

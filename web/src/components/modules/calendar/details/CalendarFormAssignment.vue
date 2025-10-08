@@ -263,7 +263,7 @@ onMounted(() => {
             <Card
               v-for="form in availableForms"
               :key="form.id"
-              class="hover:shadow-md transition-shadow cursor-pointer"
+              class="cursor-pointer"
               @click="assignForm(form.id)"
             >
               <CardContent class="p-4">
