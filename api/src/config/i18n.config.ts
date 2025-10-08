@@ -1,5 +1,4 @@
 import { registerAs } from '@nestjs/config';
-import { AcceptLanguageResolver, HeaderResolver } from 'nestjs-i18n';
 import { join } from 'path';
 
 export interface I18nConfig {
@@ -19,8 +18,3 @@ export default registerAs('i18n', (): I18nConfig => {
     },
   };
 });
-
-export const i18nResolvers = [
-  new HeaderResolver(['x-locale']),
-  AcceptLanguageResolver,
-];
