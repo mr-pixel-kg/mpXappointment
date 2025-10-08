@@ -112,8 +112,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # Commit changes
-          git add api/package.json web/package.json
+          git add -f api/package.json web/package.json
           git commit -m "chore: update version to $TAG_VERSION [skip ci]"
 
           # Push to main
