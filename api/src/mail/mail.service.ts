@@ -40,7 +40,7 @@ export class MailService {
           dateStyle: 'long',
           timeStyle: 'short',
         }),
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -79,7 +79,7 @@ export class MailService {
         user,
         loginInfo,
         dashboardUrl,
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -113,7 +113,7 @@ export class MailService {
           dateStyle: 'long',
           timeStyle: 'short',
         }),
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -147,7 +147,7 @@ export class MailService {
         user,
         dashboardUrl,
         appName,
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -199,7 +199,7 @@ export class MailService {
         calendar,
         cancelUrl,
         viewUrl,
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -249,7 +249,7 @@ export class MailService {
         cancellationReason,
         viewUrl,
         bookingUrl,
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -282,7 +282,7 @@ export class MailService {
       context: {
         user,
         appointment,
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -326,7 +326,7 @@ export class MailService {
           dateStyle: 'long',
           timeStyle: 'short',
         }),
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -364,7 +364,7 @@ export class MailService {
         permissions,
         accessUrl,
         calendarsUrl,
-        locale,
+        i18nLang: locale,
       },
     });
 
@@ -406,7 +406,7 @@ export class MailService {
           dateStyle: 'long',
           timeStyle: 'short',
         }),
-        locale,
+        i18nLang: locale,
       },
     });
 
