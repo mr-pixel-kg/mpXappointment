@@ -29,7 +29,7 @@ export class Appointment {
   @Column({ name: 'start', type: 'timestamp' })
   start: Date;
 
-  @Column({ name: 'end', type: 'timestamp' })
+  @Column({ name: 'end', type: 'varchar' })
   end: Date;
 
   @ManyToOne(() => Calendar, (calendar) => calendar.appointments, {
