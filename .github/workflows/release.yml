@@ -14,16 +14,161 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.get_tag.outputs.tag }}
+      version: ${{ steps.get_tag.outputs.version }}
     steps:
       - name: Extract Git Tag
         id: get_tag
         run: |
           TAG=${GITHUB_REF#refs/tags/}
+          VERSION=${TAG#v}
           echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Tag: $TAG"
+          echo "Version: $VERSION"
+
+  version-check:
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      updated: ${{ steps.check.outputs.updated }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Check and Update Versions
+        id: check
+        env:
+          TAG_VERSION: ${{ needs.prepare.outputs.version }}
+          TAG_NAME: ${{ needs.prepare.outputs.tag }}
+        run: |
+          echo "::group::Version Check"
+
+          # Extract versions from package.json files
+          API_VERSION=$(jq -r '.version' api/package.json)
+          WEB_VERSION=$(jq -r '.version' web/package.json)
+
+          echo "📋 Version Comparison:"
+          echo "  Git Tag:     $TAG_VERSION"
+          echo "  API package: $API_VERSION"
+          echo "  Web package: $WEB_VERSION"
+          echo ""
+
+          # Check if versions match
+          if [ "$API_VERSION" = "$TAG_VERSION" ] && [ "$WEB_VERSION" = "$TAG_VERSION" ]; then
+            echo "✅ All versions match! No update needed."
+            echo "updated=false" >> $GITHUB_OUTPUT
+            echo "::endgroup::"
+            exit 0
+          fi
+
+          # Check if this is a retry (commit message check)
+          LAST_COMMIT_MSG=$(git log -1 --pretty=%B)
+          if [[ "$LAST_COMMIT_MSG" == *"chore: update version to $TAG_VERSION"* ]]; then
+            echo "⚠️  Version mismatch detected but auto-update already attempted."
+            echo "❌ Manual intervention required."
+            echo "::endgroup::"
+            echo "::error::Version mismatch: API=$API_VERSION, Web=$WEB_VERSION, Tag=$TAG_VERSION. Auto-update already attempted."
+            exit 1
+          fi
+
+          echo "🔧 Version mismatch detected. Updating package.json files..."
+
+          # Update API package.json
+          if [ "$API_VERSION" != "$TAG_VERSION" ]; then
+            echo "  Updating API: $API_VERSION → $TAG_VERSION"
+            jq --arg version "$TAG_VERSION" '.version = $version' api/package.json > api/package.json.tmp
+            mv api/package.json.tmp api/package.json
+          fi
+
+          # Update Web package.json
+          if [ "$WEB_VERSION" != "$TAG_VERSION" ]; then
+            echo "  Updating Web: $WEB_VERSION → $TAG_VERSION"
+            jq --arg version "$TAG_VERSION" '.version = $version' web/package.json > web/package.json.tmp
+            mv web/package.json.tmp web/package.json
+          fi
+
+          echo "updated=true" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Commit Version Updates
+        if: steps.check.outputs.updated == 'true'
+        env:
+          TAG_VERSION: ${{ needs.prepare.outputs.version }}
+          TAG_NAME: ${{ needs.prepare.outputs.tag }}
+        run: |
+          echo "::group::Commit Changes"
+
+          # Configure git
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Commit changes
+          git add api/package.json web/package.json
+          git commit -m "chore: update version to $TAG_VERSION [skip ci]"
+
+          # Push to main
+          git push origin HEAD:main
+
+          echo "✅ Version updates committed to main branch"
+          echo "::endgroup::"
+
+      - name: Move Tag to New Commit
+        if: steps.check.outputs.updated == 'true'
+        env:
+          TAG_NAME: ${{ needs.prepare.outputs.tag }}
+        run: |
+          echo "::group::Update Tag"
+
+          # Delete old tag locally and remotely
+          git tag -d "$TAG_NAME"
+          git push origin ":refs/tags/$TAG_NAME"
+
+          # Create new tag on updated commit
+          git tag "$TAG_NAME"
+          git push origin "$TAG_NAME"
+
+          echo "✅ Tag $TAG_NAME moved to updated commit"
+          echo "::endgroup::"
+
+      - name: Trigger Workflow Retry
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          echo "::notice::Version updated and committed. Workflow will automatically re-run with updated versions."
+          exit 0
+
+      - name: Summary
+        if: always()
+        env:
+          TAG_VERSION: ${{ needs.prepare.outputs.version }}
+          UPDATED: ${{ steps.check.outputs.updated }}
+        run: |
+          echo "## Version Check" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🎯 Release Version: $TAG_VERSION" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ "$UPDATED" = "true" ]; then
+            echo "⚠️  **Version Mismatch Detected**" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Automatically updated package.json files and re-tagged." >> $GITHUB_STEP_SUMMARY
+            echo "Workflow will re-run automatically." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "✅ All versions match the release tag" >> $GITHUB_STEP_SUMMARY
+          fi
 
   build-api:
-    needs: [prepare]
+    needs: [prepare, version-check]
+    if: needs.version-check.outputs.updated == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -84,7 +229,8 @@ jobs:
           fi
 
   build-web:
-    needs: [prepare]
+    needs: [prepare, version-check]
+    if: needs.version-check.outputs.updated == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: read
