@@ -5,7 +5,7 @@
       "title": "Please Verify Your Email",
       "message": "To complete your account setup, please verify your email address.",
       "button": "Verify Email Address",
-      "expiresIn": "This link will expire on {{expiresAt}}.",
+      "expiresIn": "This link will expire on {expiresAt}.",
       "alternativeMethod": "Alternative Method",
       "alternativeText": "If the button doesn't work, copy and paste this link:",
       "whyVerify": "Why Verify Your Email?",
@@ -46,7 +46,7 @@
       "title": "Password Reset Request",
       "message": "We received a request to reset your password. Click the button below to set a new password.",
       "button": "Reset Password",
-      "expiresIn": "This link will expire on {{expiresAt}}.",
+      "expiresIn": "This link will expire on {expiresAt}.",
       "alternativeLink": "Alternative Link",
       "alternativeText": "If the button doesn't work, copy this link:",
       "securityTips": "Security Tips",
@@ -58,8 +58,8 @@
       "noAction": "If you didn't request this reset, you can safely ignore this email."
     },
     "signUp": {
-      "subject": "Welcome to {{appName}}",
-      "title": "Welcome to {{appName}}",
+      "subject": "Welcome to {appName}",
+      "title": "Welcome to {appName}",
       "message": "Your account has been successfully created. You can now start managing your appointments and calendars.",
       "whatYouCanDo": "What you can do",
       "features": {
@@ -69,7 +69,7 @@
         "forms": "Customize appointment forms"
       },
       "button": "Get Started",
-      "tip": "Complete your profile setup to get the most out of {{appName}}."
+      "tip": "Complete your profile setup to get the most out of {appName}."
     }
   },
   "appointments": {
@@ -90,7 +90,7 @@
       "subject": "Appointment Cancelled",
       "title": "Appointment Cancelled",
       "messageSelf": "Your appointment has been cancelled",
-      "messageOther": "{{name}} has cancelled",
+      "messageOther": "{name} has cancelled",
       "andText": "and is no longer on your schedule.",
       "date": "Date",
       "time": "Time",
@@ -102,7 +102,7 @@
     "declined": {
       "subject": "Appointment Declined",
       "title": "Appointment Declined",
-      "greeting": "Dear {{name}}",
+      "greeting": "Dear {name}",
       "greetingDefault": "Dear Customer",
       "message": "We have received your request and your appointment has been successfully cancelled as requested.",
       "date": "Date",
@@ -114,12 +114,12 @@
       "reschedule": "Need to reschedule?",
       "rescheduleText": "You can book a new appointment at any time using our online booking system.",
       "button": "Schedule New Appointment",
-      "footer": "Questions or concerns? Contact us at {{supportEmail}}. This email was sent by {{appName}}. Please do not reply to this automated message."
+      "footer": "Questions or concerns? Contact us at {supportEmail}. This email was sent by {appName}. Please do not reply to this automated message."
     },
     "pendingConfirmation": {
       "subject": "Appointment Confirmation Required",
       "title": "Appointment Confirmation Required",
-      "greeting": "Dear {{name}}",
+      "greeting": "Dear {name}",
       "greetingDefault": "Dear Customer",
       "message": "Thank you for scheduling an appointment with us. Your booking is currently <strong>pending confirmation</strong> and requires your approval to proceed.",
       "date": "Date",
@@ -127,17 +127,17 @@
       "location": "Location",
       "actionRequired": "Action Required:",
       "actionText": "Please confirm or decline your appointment using the buttons below.",
-      "expiresOn": "This confirmation link expires on {{expiresAt}}.",
+      "expiresOn": "This confirmation link expires on {expiresAt}.",
       "confirm": "Confirm Appointment",
       "decline": "Decline Appointment",
-      "footer": "Need assistance? Contact us at {{supportEmail}}. This email was sent by {{appName}}. Please do not reply to this automated message."
+      "footer": "Need assistance? Contact us at {supportEmail}. This email was sent by {appName}. Please do not reply to this automated message."
     }
   },
   "notifications": {
     "calendarShared": {
       "subject": "Calendar Shared With You",
       "title": "Calendar Shared With You",
-      "message": "<strong>{{sharedByName}}</strong> has shared their calendar \"<strong>{{calendarName}}</strong>\" with you.",
+      "message": "<strong>{sharedByName}</strong> has shared their calendar \"<strong>{calendarName}</strong>\" with you.",
       "description": "Description",
       "sharedBy": "Shared by",
       "yourPermissions": "Your permissions",
@@ -148,7 +148,7 @@
     "memberInvited": {
       "subject": "You're Invited!",
       "title": "You're Invited!",
-      "message": "<strong>{{inviterName}}</strong> has invited you to join <strong>{{organizationName}}</strong>.",
+      "message": "<strong>{inviterName}</strong> has invited you to join <strong>{organizationName}</strong>.",
       "invitedBy": "Invited by",
       "yourRole": "Your role",
       "invitationExpires": "Invitation expires",

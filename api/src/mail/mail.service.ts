@@ -29,6 +29,11 @@ export class MailService {
       { lang: locale },
     );
 
+    const expiresAtFormatted = expiresAt.toLocaleString(locale, {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    });
+
     await this.mailerService.sendMail({
       to: user.email,
       subject,
@@ -36,10 +41,9 @@ export class MailService {
       context: {
         user,
         verificationUrl,
-        expiresAt: expiresAt.toLocaleString(locale, {
-          dateStyle: 'long',
-          timeStyle: 'short',
-        }),
+        expiresAt: expiresAtFormatted,
+        greetingArgs: { name: user.firstName },
+        expiresInArgs: { expiresAt: expiresAtFormatted },
         i18nLang: locale,
       },
     });
@@ -79,6 +83,7 @@ export class MailService {
         user,
         loginInfo,
         dashboardUrl,
+        greetingArgs: { name: user.firstName },
         i18nLang: locale,
       },
     });
@@ -102,6 +107,11 @@ export class MailService {
       { lang: locale },
     );
 
+    const expiresAtFormatted = expiresAt.toLocaleString(locale, {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    });
+
     await this.mailerService.sendMail({
       to: user.email,
       subject,
@@ -109,10 +119,9 @@ export class MailService {
       context: {
         user,
         resetUrl,
-        expiresAt: expiresAt.toLocaleString(locale, {
-          dateStyle: 'long',
-          timeStyle: 'short',
-        }),
+        expiresAt: expiresAtFormatted,
+        greetingArgs: { name: user.firstName },
+        expiresInArgs: { expiresAt: expiresAtFormatted },
         i18nLang: locale,
       },
     });
@@ -147,6 +156,9 @@ export class MailService {
         user,
         dashboardUrl,
         appName,
+        titleArgs: { appName },
+        greetingArgs: { name: user.firstName },
+        tipArgs: { appName },
         i18nLang: locale,
       },
     });
@@ -199,6 +211,7 @@ export class MailService {
         calendar,
         cancelUrl,
         viewUrl,
+        greetingArgs: { name: user.firstName },
         i18nLang: locale,
       },
     });
@@ -220,6 +233,7 @@ export class MailService {
     appointmentId?: string,
     calendarId?: string,
     organizationId?: string,
+    cancelledBy?: { firstName?: string },
   ): Promise<void> {
     const locale =
       user.locale || this.configService.get<string>('mail.defaultLocale', 'en');
@@ -247,8 +261,11 @@ export class MailService {
         appointment,
         calendar,
         cancellationReason,
+        cancelledBy,
         viewUrl,
         bookingUrl,
+        greetingArgs: { name: user.firstName },
+        messageOtherArgs: { name: cancelledBy?.firstName },
         i18nLang: locale,
       },
     });
@@ -267,9 +284,20 @@ export class MailService {
       location?: string;
       description?: string;
     },
+    calendar?: { name: string },
+    appUrl?: string,
+    supportEmail?: string,
   ): Promise<void> {
     const locale =
       user.locale || this.configService.get<string>('mail.defaultLocale', 'en');
+    const webUrl = this.configService.getOrThrow<string>('api.web_url');
+    const finalAppUrl = appUrl || webUrl;
+    const finalSupportEmail =
+      supportEmail || this.configService.get<string>('mail.defaultFrom');
+    const appName = this.i18nService.translate('common.appName', {
+      lang: locale,
+    });
+
     const subject = this.i18nService.translate(
       'mail.appointments.declined.subject',
       { lang: locale },
@@ -282,6 +310,11 @@ export class MailService {
       context: {
         user,
         appointment,
+        calendar,
+        appUrl: finalAppUrl,
+        supportEmail: finalSupportEmail,
+        greetingArgs: { name: user.firstName },
+        footerArgs: { supportEmail: finalSupportEmail, appName },
         i18nLang: locale,
       },
     });
@@ -304,9 +337,20 @@ export class MailService {
     confirmationUrl: string,
     declineUrl: string,
     expiresAt: Date,
+    supportEmail?: string,
   ): Promise<void> {
     const locale =
       user.locale || this.configService.get<string>('mail.defaultLocale', 'en');
+    const finalSupportEmail =
+      supportEmail || this.configService.get<string>('mail.defaultFrom');
+    const appName = this.i18nService.translate('common.appName', {
+      lang: locale,
+    });
+    const confirmationExpiresAt = expiresAt.toLocaleString(locale, {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    });
+
     const subject = this.i18nService.translate(
       'mail.appointments.pendingConfirmation.subject',
       { lang: locale },
@@ -322,10 +366,11 @@ export class MailService {
         calendar,
         confirmationUrl,
         declineUrl,
-        expiresAt: expiresAt.toLocaleString(locale, {
-          dateStyle: 'long',
-          timeStyle: 'short',
-        }),
+        confirmationExpiresAt,
+        supportEmail: finalSupportEmail,
+        greetingArgs: { name: user.firstName },
+        expiresOnArgs: { expiresAt: confirmationExpiresAt },
+        footerArgs: { supportEmail: finalSupportEmail, appName },
         i18nLang: locale,
       },
     });
@@ -364,6 +409,11 @@ export class MailService {
         permissions,
         accessUrl,
         calendarsUrl,
+        greetingArgs: { name: user.firstName },
+        calendarSharedMessageArgs: {
+          sharedByName: `${sharedBy.firstName} ${sharedBy.lastName}`,
+          calendarName: calendar.name,
+        },
         i18nLang: locale,
       },
     });
@@ -406,6 +456,11 @@ export class MailService {
           dateStyle: 'long',
           timeStyle: 'short',
         }),
+        greetingArgs: { name: invitee.name },
+        memberInvitedMessageArgs: {
+          inviterName: `${inviter.firstName} ${inviter.lastName}`,
+          organizationName: organization.name,
+        },
         i18nLang: locale,
       },
     });

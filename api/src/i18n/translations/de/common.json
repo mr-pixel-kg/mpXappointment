@@ -1,10 +1,10 @@
 {
   "appName": "mpXappointment",
   "greeting": "Hallo",
-  "greetingWithName": "Hallo {{name}}",
+  "greetingWithName": "Hallo {name}",
   "regards": "Mit freundlichen Grüßen",
-  "team": "Das {{appName}} Team",
-  "copyright": "© {{year}} {{appName}}. Alle Rechte vorbehalten.",
+  "team": "Das {appName} Team",
+  "copyright": "© {year} {appName}. Alle Rechte vorbehalten.",
   "needHelp": "Benötigen Sie Hilfe?",
   "contactUs": "Kontaktieren Sie uns",
   "unsubscribe": "Von diesen E-Mails abmelden"

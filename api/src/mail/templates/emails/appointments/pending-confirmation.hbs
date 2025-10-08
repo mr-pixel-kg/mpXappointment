@@ -11,7 +11,7 @@
     <table>
         <tr>
             <td style="padding-bottom: 16px;">
-                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.pendingConfirmation.greeting" name=user.firstName}},</p>
+                <p style="margin: 0; color: #0a0a0a; font-size: 14px; line-height: 1.5;">{{t "mail.appointments.pendingConfirmation.greeting" greetingArgs}},</p>
             </td>
         </tr>
     </table>
@@ -64,7 +64,7 @@
         <td style="padding: 16px; background-color: #fef3c7; border-radius: 8px;">
             <p style="margin: 0{{#if confirmationExpiresAt}} 0 8px 0{{/if}}; color: #92400e; font-size: 14px; line-height: 1.5;"><strong>{{t "mail.appointments.pendingConfirmation.actionRequired"}}</strong> {{t "mail.appointments.pendingConfirmation.actionText"}}</p>
             {{#if confirmationExpiresAt}}
-            <p style="margin: 0; color: #92400e; font-size: 12px; line-height: 1.5;">{{t "mail.appointments.pendingConfirmation.expiresOn" expiresAt=confirmationExpiresAt}}</p>
+            <p style="margin: 0; color: #92400e; font-size: 12px; line-height: 1.5;">{{t "mail.appointments.pendingConfirmation.expiresOn" expiresOnArgs}}</p>
             {{/if}}
         </td>
     </tr>
@@ -84,7 +84,7 @@
 <table>
     <tr>
         <td>
-            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">{{{t "mail.appointments.pendingConfirmation.footer" supportEmail=supportEmail appName=appName}}}</p>
+            <p style="margin: 0; color: #737373; font-size: 12px; line-height: 1.5;">{{{t "mail.appointments.pendingConfirmation.footer" footerArgs}}}</p>
         </td>
     </tr>
 </table>
