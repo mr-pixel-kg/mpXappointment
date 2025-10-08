@@ -50,6 +50,9 @@ export class CalendarIcon {
 
   @Expose()
   get url(): string {
+    if (!this.calendar?.organization?.id || !this.calendar?.id) {
+      return '';
+    }
     return `${process.env.API_URL}/organizations/${this.calendar.organization.id}/calendars/${this.calendar.id}/icons/${this.id}`;
   }
 }
