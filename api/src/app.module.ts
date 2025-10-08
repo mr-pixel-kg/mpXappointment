@@ -14,6 +14,7 @@ import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { NotificationSeeder } from '@/database/seeds/notification.seed';
 import { ExternalModule } from './modules/external/external.module';
+import { PluginModule } from '@/plugin-system';
 import { I18nModule } from '@/i18n/i18n.module';
 import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from './modules/forms/forms.module';
@@ -47,6 +48,9 @@ import { VersionMiddleware } from '@/middleware/version.middleware';
     AppointmentsModule,
     NotificationsModule,
     ExternalModule,
+    PluginModule.forRoot({
+      plugins: [],
+    }),
     FormsModule,
     MetricsModule,
   ],
