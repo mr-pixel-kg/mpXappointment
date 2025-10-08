@@ -26,7 +26,7 @@ export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'start', type: 'timestamp' })
+  @Column({ name: 'start', type: 'varchar' })
   start: Date;
 
   @Column({ name: 'end', type: 'timestamp' })
