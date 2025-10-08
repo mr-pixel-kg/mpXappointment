@@ -1,0 +1,248 @@
+name: Generate TypeORM Migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      migration_name:
+        description: 'Migration name (e.g., AddUserEmailColumn)'
+        required: true
+        type: string
+
+concurrency:
+  group: generate-migration-${{ github.actor }}
+  cancel-in-progress: true
+
+jobs:
+  generate-migration:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: mpxappointment_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GH_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'yarn'
+          cache-dependency-path: api/yarn.lock
+
+      - name: Install Dependencies
+        working-directory: ./api
+        run: yarn install --frozen-lockfile
+
+      - name: Run Existing Migrations
+        working-directory: ./api
+        env:
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 5432
+          DATABASE_USERNAME: test
+          DATABASE_PASSWORD: test
+          DATABASE_NAME: mpxappointment_test
+          NODE_ENV: test
+        run: |
+          echo "::group::Running Existing Migrations"
+          npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:run -d src/database/data-source.ts
+          echo "::endgroup::"
+
+      - name: Generate Migration
+        id: generate
+        working-directory: ./api
+        env:
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 5432
+          DATABASE_USERNAME: test
+          DATABASE_PASSWORD: test
+          DATABASE_NAME: mpxappointment_test
+          NODE_ENV: test
+        run: |
+          echo "::group::Generating Migration"
+
+          MIGRATION_OUTPUT=$(npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:generate src/database/migrations/${{ inputs.migration_name }} -d src/database/data-source.ts 2>&1)
+          GENERATION_EXIT_CODE=$?
+
+          echo "$MIGRATION_OUTPUT"
+
+          echo "$MIGRATION_OUTPUT" > /tmp/migration_output.txt
+
+          if [ $GENERATION_EXIT_CODE -ne 0 ]; then
+            if echo "$MIGRATION_OUTPUT" | grep -q "No changes"; then
+              echo "::warning::No schema changes detected. Migration was not generated."
+              echo "has_changes=false" >> $GITHUB_OUTPUT
+            else
+              echo "::error::Migration generation failed"
+              exit 1
+            fi
+          else
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+
+            MIGRATION_FILE=$(echo "$MIGRATION_OUTPUT" | grep -o 'migrations/[^[:space:]]*\.ts' | head -1 | sed 's|migrations/||')
+            echo "migration_file=$MIGRATION_FILE" >> $GITHUB_OUTPUT
+
+            if [ -n "$MIGRATION_FILE" ]; then
+              echo "Generated migration file: $MIGRATION_FILE"
+            fi
+          fi
+
+          echo "::endgroup::"
+
+      - name: Extract Migration Content
+        id: extract
+        if: steps.generate.outputs.has_changes == 'true'
+        working-directory: ./api
+        run: |
+          echo "::group::Extracting Migration Details"
+
+          MIGRATION_FILE="${{ steps.generate.outputs.migration_file }}"
+
+          if [ -f "src/database/migrations/$MIGRATION_FILE" ]; then
+            MIGRATION_CONTENT=$(cat "src/database/migrations/$MIGRATION_FILE")
+
+            echo "$MIGRATION_CONTENT" > /tmp/migration_content.txt
+
+            echo "Migration content extracted successfully"
+          else
+            echo "::warning::Migration file not found at expected path"
+          fi
+
+          echo "::endgroup::"
+
+      - name: Configure Git
+        if: steps.generate.outputs.has_changes == 'true'
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+
+      - name: Create Branch and Commit
+        id: commit
+        if: steps.generate.outputs.has_changes == 'true'
+        run: |
+          SAFE_NAME=$(echo "${{ inputs.migration_name }}" | tr -cs '[:alnum:]' '-' | tr '[:upper:]' '[:lower:]' | sed 's/-*$//' | sed 's/^-*//')
+          BRANCH_NAME="migration/${SAFE_NAME}-$(date +%s)"
+          echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+
+          git checkout -b "$BRANCH_NAME"
+          git add api/src/database/migrations/
+          git commit -m "feat: add migration ${{ inputs.migration_name }}" \
+            -m "Generated migration for schema changes." \
+            -m "Co-Authored-By: ${{ github.actor }} <${{ github.actor }}@users.noreply.github.com>"
+
+          git push origin "$BRANCH_NAME"
+
+      - name: Validate GH_TOKEN
+        if: steps.generate.outputs.has_changes == 'true'
+        run: |
+          if [ -z "${{ secrets.GH_TOKEN }}" ]; then
+            echo "::error::GH_TOKEN secret is not configured. Please add it to repository secrets."
+            exit 1
+          fi
+
+      - name: Create Pull Request
+        id: create_pr
+        if: steps.generate.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          MIGRATION_OUTPUT=$(cat /tmp/migration_output.txt)
+
+          if [ -f /tmp/migration_content.txt ]; then
+            MIGRATION_CONTENT=$(cat /tmp/migration_content.txt)
+          else
+            MIGRATION_CONTENT="Migration content not available"
+          fi
+
+          BASE_BRANCH="${GITHUB_REF#refs/heads/}"
+
+          {
+            echo "## 🔄 Database Migration"
+            echo ""
+            echo "This PR adds a new TypeORM migration: **${{ inputs.migration_name }}**"
+            echo ""
+            echo "### Summary"
+            echo "Generated migration to synchronize database schema with entity definitions."
+            echo ""
+            echo "### What changed?"
+            echo "<details>"
+            echo "<summary>📜 migration file content</summary>"
+            echo ""
+            echo '```typescript'
+            echo "${MIGRATION_CONTENT}"
+            echo '```'
+            echo ""
+            echo "</details>"
+            echo ""
+            echo "<details>"
+            echo "<summary>📋 generation logs</summary>"
+            echo ""
+            echo '```'
+            echo "${MIGRATION_OUTPUT}"
+            echo '```'
+            echo ""
+            echo "</details>"
+            echo ""
+            echo "### Testing Checklist"
+            echo "- [ ] Review the migration SQL queries"
+            echo "- [ ] Verify the migration runs successfully"
+            echo ""
+            echo "---"
+            echo ""
+            echo "**Triggered by:** @${{ github.actor }}"
+            echo "**Base branch:** ${BASE_BRANCH}"
+            echo ""
+          } > /tmp/pr_body.md
+
+          gh pr create \
+            --base "$BASE_BRANCH" \
+            --head "${{ steps.commit.outputs.branch_name }}" \
+            --title "feat: add migration ${{ inputs.migration_name }}" \
+            --body-file /tmp/pr_body.md
+
+          echo "Pull request created successfully"
+
+      - name: Summary
+        if: always()
+        run: |
+          BASE_BRANCH="${GITHUB_REF#refs/heads/}"
+
+          echo "## Migration Generation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Migration Name:** ${{ inputs.migration_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Base Branch:** $BASE_BRANCH" >> $GITHUB_STEP_SUMMARY
+          echo "**Triggered by:** @${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ steps.generate.outputs.has_changes }}" = "true" ]; then
+            echo "### ✅ Migration Generated Successfully" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Branch:** \`${{ steps.commit.outputs.branch_name }}\`" >> $GITHUB_STEP_SUMMARY
+            echo "**File:** \`${{ steps.generate.outputs.migration_file }}\`" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "A pull request has been created for review." >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ steps.generate.outputs.has_changes }}" = "false" ]; then
+            echo "### ⚠️ No Changes Detected" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "No schema changes were found. Your entities are already in sync with the database." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "### ❌ Migration Generation Failed" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Please check the workflow logs for details." >> $GITHUB_STEP_SUMMARY
+          fi
