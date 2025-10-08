@@ -125,16 +125,17 @@ jobs:
         if: steps.check.outputs.updated == 'true'
         env:
           TAG_NAME: ${{ needs.prepare.outputs.tag }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "::group::Update Tag"
 
-          # Delete old tag locally and remotely
-          git tag -d "$TAG_NAME"
-          git push origin ":refs/tags/$TAG_NAME"
+          git push origin ":refs/tags/$TAG_NAME" || true
 
-          # Create new tag on updated commit
+          git tag -d "$TAG_NAME" || true
+
           git tag "$TAG_NAME"
-          git push origin "$TAG_NAME"
+
+          git push origin "$TAG_NAME" --force
 
           echo "✅ Tag $TAG_NAME moved to updated commit"
           echo "::endgroup::"
@@ -142,7 +143,8 @@ jobs:
       - name: Trigger Workflow Retry
         if: steps.check.outputs.updated == 'true'
         run: |
-          echo "::notice::Version updated and committed. Workflow will automatically re-run with updated versions."
+          echo "::notice::Version updated and committed. Tag moved. Workflow will automatically re-run with updated versions."
+          echo "🔄 The release workflow will restart automatically when the tag is detected on the new commit."
           exit 0
 
       - name: Summary
