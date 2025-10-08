@@ -1,21 +1,188 @@
 import apiClient from "./client.ts";
+import { convertSchemaToForm } from "@/utils/plugin-schema-converter";
 
-import type {
-  PluginConfigurationSchema,
-  PluginInfo,
-  PluginConfig,
-  CalendarPluginConfig,
-  CreatePluginConfigPayload,
-  CreateCalendarPluginConfigPayload,
-  UpdatePluginConfigPayload,
-  UpdateCalendarPluginConfigPayload,
-  TestPluginConnectionResponse,
-  PluginHealth,
-  PluginHealthSummary,
-  PluginServiceState,
-  PluginMetrics,
-  PluginActivityLog,
-} from "@/types/plugin.types";
+export enum PluginScope {
+  ORGANIZATION = "organization",
+  CALENDAR = "calendar",
+  USER = "user",
+}
+
+export enum PluginCategory {
+  CALENDAR_SYNC = "calendar_sync",
+  COMMUNICATION = "communication",
+  ANALYTICS = "analytics",
+  AUTOMATION = "automation",
+  PAYMENT = "payment",
+  MARKETING = "marketing",
+  PRODUCTIVITY = "productivity",
+  SECURITY = "security",
+}
+
+export interface PluginCapabilities {
+  scheduling?: boolean;
+  dataStorage?: boolean;
+  userInterface?: boolean;
+  apiExtensions?: boolean;
+  notifications?: boolean;
+}
+
+export interface PluginMetadata {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  author: string;
+  icon?: string;
+  homepage?: string;
+  repository?: string;
+  license?: string;
+  tags?: string[];
+  capabilities: PluginCapabilities;
+  supportedScopes: PluginScope[];
+  requiredPermissions?: string[];
+  dependencies?: Record<string, string>;
+  category: PluginCategory;
+  beta?: boolean;
+}
+
+export interface PluginActivation {
+  id: string;
+  scope: PluginScope;
+  calendarId?: string;
+  enabled: boolean;
+  activatedAt: Date;
+}
+
+export interface PluginDto {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  author: string;
+  category: PluginCategory;
+  icon?: string;
+  tags?: string[];
+  activations: PluginActivation[];
+}
+
+export enum ConfigInheritanceStrategy {
+  MERGE = "merge",
+  OVERRIDE = "override",
+  INHERIT_ONLY = "inherit_only",
+}
+
+export interface PluginConfigSchema {
+  type: "object" | "string" | "number" | "boolean" | "array";
+  properties?: Record<string, PluginConfigSchema>;
+  items?: PluginConfigSchema;
+  required?: string[];
+  default?: any;
+  description?: string;
+  enum?: any[];
+  minimum?: number;
+  maximum?: number;
+  pattern?: string;
+  sensitive?: boolean;
+  inheritable?: boolean;
+}
+
+export interface PluginHierarchicalConfigSchema {
+  baseConfigSchema?: PluginConfigSchema;
+  scopedConfigSchema?: PluginConfigSchema;
+  inheritanceStrategy?: ConfigInheritanceStrategy;
+  inheritanceRules?: Record<string, ConfigInheritanceStrategy>;
+}
+
+export interface ResolvedConfig {
+  config: Record<string, any>;
+  hierarchy: {
+    organization?: {
+      baseConfig: Record<string, any>;
+      localConfig: Record<string, any>;
+    };
+    calendar?: {
+      baseConfig: Record<string, any>;
+      localConfig: Record<string, any>;
+    };
+  };
+  sources: Record<string, string>;
+}
+
+export interface ActivatePluginDto {
+  calendarId?: string;
+  baseConfig?: Record<string, any>;
+  localConfig?: Record<string, any>;
+}
+
+export interface UpdatePluginConfigDto {
+  baseConfig?: Record<string, any>;
+  localConfig?: Record<string, any>;
+}
+
+export interface ActivatePluginResponseDto {
+  success: boolean;
+  activationId: string;
+  message: string;
+}
+
+export interface PluginHealthDto {
+  healthy: boolean;
+  message?: string;
+}
+
+export interface OrganizationUsageDto {
+  totalActive: number;
+  byCategory: Record<string, number>;
+}
+
+export interface PluginStatisticsDto {
+  totalPlugins: number;
+  totalActivations: number;
+  activationsByScope: Record<PluginScope, number>;
+  activationsByCategory: Record<PluginCategory, number>;
+  topPlugins: Array<{
+    pluginId: string;
+    activationCount: number;
+  }>;
+}
+
+export interface PluginServiceState {
+  isLoading: boolean;
+  error: string | null;
+  lastUpdated: string | null;
+}
+
+export interface PluginFormField {
+  key: string;
+  label: string;
+  type:
+    | "text"
+    | "password"
+    | "email"
+    | "url"
+    | "number"
+    | "boolean"
+    | "select"
+    | "multiselect";
+  description?: string;
+  required: boolean;
+  defaultValue?: any;
+  placeholder?: string;
+  sensitive?: boolean;
+  inheritable?: boolean;
+  validation?: {
+    min?: number;
+    max?: number;
+    pattern?: string;
+    options?: Array<{ value: any; label: string }>;
+  };
+}
+
+export interface PluginFormSchema {
+  baseFields: PluginFormField[];
+  scopedFields: PluginFormField[];
+  inheritanceStrategy?: ConfigInheritanceStrategy;
+}
 
 const PluginService = {
   state: {
@@ -24,12 +191,12 @@ const PluginService = {
     lastUpdated: null,
   } as PluginServiceState,
 
-  async getAvailablePlugins(orgId: string): Promise<PluginInfo[]> {
+  async getAvailablePlugins(orgId: string): Promise<PluginDto[]> {
     try {
       this.state.isLoading = true;
       this.state.error = null;
 
-      const response = await apiClient.get<PluginInfo[]>(
+      const response = await apiClient.get<PluginDto[]>(
         `/organizations/${orgId}/plugins/available`,
       );
 
@@ -43,32 +210,15 @@ const PluginService = {
     }
   },
 
-  async getPluginConfigs(orgId: string): Promise<PluginConfig[]> {
-    try {
-      this.state.isLoading = true;
-      this.state.error = null;
-
-      const response = await apiClient.get<PluginConfig[]>(
-        `/organizations/${orgId}/plugins`,
-      );
-
-      this.state.lastUpdated = new Date().toISOString();
-      return response.data;
-    } catch (error: any) {
-      this.state.error = formatApiError(error).message;
-      throw formatApiError(error);
-    } finally {
-      this.state.isLoading = false;
-    }
-  },
-
-  async getPluginConfig(
+  async activatePluginForOrganization(
     orgId: string,
-    pluginName: string,
-  ): Promise<PluginConfig> {
+    pluginId: string,
+    dto: ActivatePluginDto,
+  ): Promise<ActivatePluginResponseDto> {
     try {
-      const response = await apiClient.get<PluginConfig>(
-        `/organizations/${orgId}/plugins/${pluginName}`,
+      const response = await apiClient.post<ActivatePluginResponseDto>(
+        `/organizations/${orgId}/plugins/${pluginId}/activate`,
+        dto,
       );
       return response.data;
     } catch (error: any) {
@@ -76,42 +226,44 @@ const PluginService = {
     }
   },
 
-  async getOrganizationConfigurationSchema(
+  async removePluginFromOrganization(
     orgId: string,
-    pluginName: string,
-  ): Promise<PluginConfigurationSchema> {
+    pluginId: string,
+  ): Promise<{ success: boolean; message: string }> {
     try {
-      const response = await apiClient.get<PluginConfigurationSchema>(
-        `/organizations/${orgId}/plugins/${pluginName}/schema/organization`,
-      );
+      const response = await apiClient.delete<{
+        success: boolean;
+        message: string;
+      }>(`/organizations/${orgId}/plugins/${pluginId}`);
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);
     }
   },
 
-  async getCalendarConfigurationSchema(
+  async updateConfigForOrganization(
     orgId: string,
-    pluginName: string,
-  ): Promise<PluginConfigurationSchema> {
+    pluginId: string,
+    dto: UpdatePluginConfigDto,
+  ): Promise<{ success: boolean; message: string }> {
     try {
-      const response = await apiClient.get<PluginConfigurationSchema>(
-        `/organizations/${orgId}/plugins/${pluginName}/schema/calendar`,
-      );
+      const response = await apiClient.put<{
+        success: boolean;
+        message: string;
+      }>(`/organizations/${orgId}/plugins/${pluginId}/config`, dto);
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);
     }
   },
 
-  async createPluginConfig(
+  async checkHealthForOrganization(
     orgId: string,
-    payload: CreatePluginConfigPayload,
-  ): Promise<PluginConfig> {
+    pluginId: string,
+  ): Promise<PluginHealthDto> {
     try {
-      const response = await apiClient.post<PluginConfig>(
-        `/organizations/${orgId}/plugins`,
-        payload,
+      const response = await apiClient.get<PluginHealthDto>(
+        `/organizations/${orgId}/plugins/${pluginId}/health`,
       );
       return response.data;
     } catch (error: any) {
@@ -119,15 +271,24 @@ const PluginService = {
     }
   },
 
-  async updatePluginConfig(
+  async getOrganizationUsage(orgId: string): Promise<OrganizationUsageDto> {
+    try {
+      const response = await apiClient.get<OrganizationUsageDto>(
+        `/organizations/${orgId}/plugins/usage`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async getConfigHierarchyForOrganization(
     orgId: string,
-    pluginName: string,
-    payload: UpdatePluginConfigPayload,
-  ): Promise<PluginConfig> {
+    pluginId: string,
+  ): Promise<ResolvedConfig> {
     try {
-      const response = await apiClient.put<PluginConfig>(
-        `/organizations/${orgId}/plugins/${pluginName}`,
-        payload,
+      const response = await apiClient.get<ResolvedConfig>(
+        `/organizations/${orgId}/plugins/${pluginId}/config/hierarchy`,
       );
       return response.data;
     } catch (error: any) {
@@ -135,113 +296,30 @@ const PluginService = {
     }
   },
 
-  async deletePluginConfig(orgId: string, pluginName: string): Promise<void> {
-    try {
-      await apiClient.delete(`/organizations/${orgId}/plugins/${pluginName}`);
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async testPluginConnection(
+  async getPluginSchema(
     orgId: string,
-    pluginName: string,
-    payload?: UpdatePluginConfigPayload,
-  ): Promise<TestPluginConnectionResponse> {
+    pluginId: string,
+  ): Promise<PluginFormSchema> {
     try {
-      this.state.isLoading = true;
-      this.state.error = null;
-
-      const response = await apiClient.post<TestPluginConnectionResponse>(
-        `/organizations/${orgId}/plugins/${pluginName}/test`,
-        payload || {},
+      const response = await apiClient.get<PluginHierarchicalConfigSchema>(
+        `/organizations/${orgId}/plugins/${pluginId}/schema`,
       );
-
-      return response.data;
+      return convertSchemaToForm(response.data);
     } catch (error: any) {
-      this.state.error = formatApiError(error).message;
       throw formatApiError(error);
-    } finally {
-      this.state.isLoading = false;
     }
   },
 
-  async getPluginHealth(
+  async activatePluginForCalendar(
     orgId: string,
-    pluginName: string,
-  ): Promise<PluginHealth> {
-    try {
-      const response = await apiClient.get<PluginHealth>(
-        `/organizations/${orgId}/plugins/${pluginName}/health`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async getPluginMetrics(
-    orgId: string,
-    pluginName: string,
-    days?: number,
-  ): Promise<PluginMetrics> {
-    try {
-      const params = days ? { days } : {};
-      const response = await apiClient.get<PluginMetrics>(
-        `/organizations/${orgId}/plugins/${pluginName}/metrics`,
-        { params },
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async getHealthSummary(orgId: string): Promise<PluginHealthSummary> {
-    try {
-      const response = await apiClient.get<PluginHealthSummary>(
-        `/organizations/${orgId}/plugins/health/summary`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async enablePlugin(
-    orgId: string,
-    pluginName: string,
-  ): Promise<{ message: string }> {
-    try {
-      const response = await apiClient.post<{ message: string }>(
-        `/organizations/${orgId}/plugins/${pluginName}/enable`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async disablePlugin(
-    orgId: string,
-    pluginName: string,
-  ): Promise<{ message: string }> {
-    try {
-      const response = await apiClient.post<{ message: string }>(
-        `/organizations/${orgId}/plugins/${pluginName}/disable`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async getCalendarPluginConfigs(
     calendarId: string,
-  ): Promise<CalendarPluginConfig[]> {
+    pluginId: string,
+    dto: ActivatePluginDto,
+  ): Promise<ActivatePluginResponseDto> {
     try {
-      const response = await apiClient.get<CalendarPluginConfig[]>(
-        `/calendars/${calendarId}/plugins`,
+      const response = await apiClient.post<ActivatePluginResponseDto>(
+        `/organizations/${orgId}/calendars/${calendarId}/plugins/${pluginId}/activate`,
+        dto,
       );
       return response.data;
     } catch (error: any) {
@@ -249,202 +327,98 @@ const PluginService = {
     }
   },
 
-  async getAvailableCalendarPlugins(calendarId: string): Promise<PluginInfo[]> {
-    try {
-      const response = await apiClient.get<PluginInfo[]>(
-        `/calendars/${calendarId}/plugins/available`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async getCalendarPluginConfig(
-    calendarId: string,
-    pluginName: string,
-  ): Promise<CalendarPluginConfig> {
-    try {
-      const response = await apiClient.get<CalendarPluginConfig>(
-        `/calendars/${calendarId}/plugins/${pluginName}`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async createCalendarPluginConfig(
-    calendarId: string,
-    payload: CreateCalendarPluginConfigPayload,
-  ): Promise<CalendarPluginConfig> {
-    try {
-      const response = await apiClient.post<CalendarPluginConfig>(
-        `/calendars/${calendarId}/plugins`,
-        payload,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async updateCalendarPluginConfig(
-    calendarId: string,
-    pluginName: string,
-    payload: UpdateCalendarPluginConfigPayload,
-  ): Promise<CalendarPluginConfig> {
-    try {
-      const response = await apiClient.put<CalendarPluginConfig>(
-        `/calendars/${calendarId}/plugins/${pluginName}`,
-        payload,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async deleteCalendarPluginConfig(
-    calendarId: string,
-    pluginName: string,
-  ): Promise<void> {
-    try {
-      await apiClient.delete(`/calendars/${calendarId}/plugins/${pluginName}`);
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async testCalendarPluginConnection(
-    calendarId: string,
-    pluginName: string,
-    payload?: UpdateCalendarPluginConfigPayload,
-  ): Promise<TestPluginConnectionResponse> {
-    try {
-      const response = await apiClient.post<TestPluginConnectionResponse>(
-        `/calendars/${calendarId}/plugins/${pluginName}/test`,
-        payload || {},
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async enableCalendarPlugin(
-    calendarId: string,
-    pluginName: string,
-  ): Promise<{ message: string }> {
-    try {
-      const response = await apiClient.post<{ message: string }>(
-        `/calendars/${calendarId}/plugins/${pluginName}/enable`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async disableCalendarPlugin(
-    calendarId: string,
-    pluginName: string,
-  ): Promise<{ message: string }> {
-    try {
-      const response = await apiClient.post<{ message: string }>(
-        `/calendars/${calendarId}/plugins/${pluginName}/disable`,
-      );
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async getCalendarPluginSchema(
-    calendarId: string,
-    pluginName: string,
-  ): Promise<{
-    organizationSchema: PluginConfigurationSchema;
-    calendarSchema: PluginConfigurationSchema;
-  }> {
-    try {
-      const response = await apiClient.get<{
-        organizationSchema: PluginConfigurationSchema;
-        calendarSchema: PluginConfigurationSchema;
-      }>(`/calendars/${calendarId}/plugins/${pluginName}/schema`);
-      return response.data;
-    } catch (error: any) {
-      throw formatApiError(error);
-    }
-  },
-
-  async getActivityLogs(
+  async removePluginFromCalendar(
     orgId: string,
-    options?: {
-      pluginName?: string;
-      operationType?: "create" | "update" | "delete" | "fetch";
-      syncStatus?: "success" | "failure" | "warning" | "pending" | "retrying";
-      limit?: number;
-      offset?: number;
-    },
-  ): Promise<{
-    logs: PluginActivityLog[];
-    total: number;
-    limit: number;
-    offset: number;
-  }> {
+    calendarId: string,
+    pluginId: string,
+  ): Promise<{ success: boolean; message: string }> {
     try {
-      const params = new URLSearchParams();
-      if (options?.pluginName) params.append("pluginName", options.pluginName);
-      if (options?.operationType)
-        params.append("operationType", options.operationType);
-      if (options?.syncStatus) params.append("syncStatus", options.syncStatus);
-      if (options?.limit) params.append("limit", options.limit.toString());
-      if (options?.offset) params.append("offset", options.offset.toString());
-
-      const response = await apiClient.get<{
-        logs: PluginActivityLog[];
-        total: number;
-        limit: number;
-        offset: number;
-      }>(`/organizations/${orgId}/plugins/logs/activity?${params.toString()}`);
+      const response = await apiClient.delete<{
+        success: boolean;
+        message: string;
+      }>(`/organizations/${orgId}/calendars/${calendarId}/plugins/${pluginId}`);
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);
     }
   },
 
-  async getPluginActivityLogs(
+  async updateConfigForCalendar(
     orgId: string,
-    pluginName: string,
-    options?: {
-      operationType?: "create" | "update" | "delete" | "fetch";
-      syncStatus?: "success" | "failure" | "warning" | "pending" | "retrying";
-      limit?: number;
-      offset?: number;
-    },
-  ): Promise<{
-    logs: PluginActivityLog[];
-    total: number;
-    limit: number;
-    offset: number;
-  }> {
+    calendarId: string,
+    pluginId: string,
+    dto: UpdatePluginConfigDto,
+  ): Promise<{ success: boolean; message: string }> {
     try {
-      const params = new URLSearchParams();
-      if (options?.operationType)
-        params.append("operationType", options.operationType);
-      if (options?.syncStatus) params.append("syncStatus", options.syncStatus);
-      if (options?.limit) params.append("limit", options.limit.toString());
-      if (options?.offset) params.append("offset", options.offset.toString());
-
-      const response = await apiClient.get<{
-        logs: PluginActivityLog[];
-        total: number;
-        limit: number;
-        offset: number;
+      const response = await apiClient.put<{
+        success: boolean;
+        message: string;
       }>(
-        `/organizations/${orgId}/plugins/${pluginName}/logs/activity?${params.toString()}`,
+        `/organizations/${orgId}/calendars/${calendarId}/plugins/${pluginId}/config`,
+        dto,
       );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async checkHealthForCalendar(
+    orgId: string,
+    calendarId: string,
+    pluginId: string,
+  ): Promise<PluginHealthDto> {
+    try {
+      const response = await apiClient.get<PluginHealthDto>(
+        `/organizations/${orgId}/calendars/${calendarId}/plugins/${pluginId}/health`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async getConfigHierarchyForCalendar(
+    orgId: string,
+    calendarId: string,
+    pluginId: string,
+  ): Promise<ResolvedConfig> {
+    try {
+      const response = await apiClient.get<ResolvedConfig>(
+        `/organizations/${orgId}/calendars/${calendarId}/plugins/${pluginId}/config/hierarchy`,
+      );
+      return response.data;
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async getPluginSchemaForCalendar(
+    orgId: string,
+    calendarId: string,
+    pluginId: string,
+  ): Promise<PluginFormSchema & { inheritedConfig?: Record<string, any> }> {
+    try {
+      const response = await apiClient.get<
+        PluginHierarchicalConfigSchema & {
+          inheritedConfig?: Record<string, any>;
+        }
+      >(
+        `/organizations/${orgId}/calendars/${calendarId}/plugins/${pluginId}/schema`,
+      );
+      return {
+        ...convertSchemaToForm(response.data),
+        inheritedConfig: response.data.inheritedConfig,
+      };
+    } catch (error: any) {
+      throw formatApiError(error);
+    }
+  },
+
+  async getPluginStatistics(): Promise<PluginStatisticsDto> {
+    try {
+      const response =
+        await apiClient.get<PluginStatisticsDto>(`/plugins/statistics`);
       return response.data;
     } catch (error: any) {
       throw formatApiError(error);
