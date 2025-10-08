@@ -1,4 +1,4 @@
-import { Module, forwardRef } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { AppointmentsController } from './appointments.controller';
 import { AppointmentsService } from './appointments.service';
 import { AppointmentPluginSyncService } from './services/appointment-plugin-sync.service';
@@ -9,7 +9,6 @@ import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
 import { Contributor } from '@/modules/calendars/entities/contributor.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { PluginsModule } from '@/plugins/plugins.module';
 import { FormsModule } from '@/modules/forms/forms.module';
 
 @Module({
@@ -22,7 +21,6 @@ import { FormsModule } from '@/modules/forms/forms.module';
       Contributor,
       Membership,
     ]),
-    forwardRef(() => PluginsModule),
     FormsModule,
   ],
   controllers: [AppointmentsController],

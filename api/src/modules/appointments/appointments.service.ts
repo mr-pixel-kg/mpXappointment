@@ -16,10 +16,6 @@ import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { rrulestr, RRule } from 'rrule';
 import { DateTime } from 'luxon';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import { PluginManager } from '@/plugins/services/plugin-manager.service';
-import { AppointmentSyncDto } from '@/plugins/dto/appointment-sync.dto';
-import { CalendarPluginConfigService } from '@/plugins/services/calendar-plugin-config.service';
-import { ConflictResolution } from '@/plugins/interfaces/plugin.interface';
 import * as crypto from 'crypto';
 import { MailService } from '@/mail/mail.service';
 import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
@@ -47,8 +43,6 @@ export class AppointmentsService {
     @InjectRepository(Membership)
     private readonly membershipRepo: Repository<Membership>,
 
-    private readonly pluginManager: PluginManager,
-    private readonly calendarPluginConfigService: CalendarPluginConfigService,
     private readonly mailService: MailService,
     private readonly formSubmissionService: FormSubmissionService,
   ) {}
@@ -166,7 +160,8 @@ export class AppointmentsService {
       throw new BadRequestException('Time slot is already booked');
     }
 
-    await this.checkExternalConflicts(calendarId, startJS, endJS);
+    // TODO: Re-enable with new plugin system
+    // await this.checkExternalConflicts(calendarId, startJS, endJS);
 
     const appointment = this.appointmentRepo.create({
       calendar,
@@ -184,11 +179,12 @@ export class AppointmentsService {
     const savedAppointment = await this.appointmentRepo.save(appointment);
 
     const isConfirmed = status === AppointmentStatus.CONFIRMED;
-    await this.syncAppointmentWithPlugins(
-      savedAppointment,
-      calendar,
-      isConfirmed,
-    );
+    // TODO: Re-enable plugin sync with new plugin system
+    // await this.syncAppointmentWithPlugins(
+    //   savedAppointment,
+    //   calendar,
+    //   isConfirmed,
+    // );
 
     if (isConfirmed) {
       await this.sendConfirmationEmail(savedAppointment, calendar);
@@ -215,160 +211,23 @@ export class AppointmentsService {
     });
   }
 
-  private async syncAppointmentWithPlugins(
-    appointment: Appointment,
-    calendar: Calendar,
-    confirmed: boolean = false,
-  ): Promise<void> {
-    this.logger.debug(
-      `[Plugin Sync] Starting initial plugin sync for appointment ${appointment.id}, confirmed: ${confirmed}`,
-    );
+  // TODO: Re-implement with new plugin system using event emitters
+  // private async syncAppointmentWithPlugins(
+  //   appointment: Appointment,
+  //   calendar: Calendar,
+  //   confirmed: boolean = false,
+  // ): Promise<void> {
+  //   // Will be replaced with event emission: appointment.created
+  // }
 
-    const organizationId = calendar.organization?.id;
-    if (!organizationId) {
-      this.logger.warn(
-        `[Plugin Sync] No organization found for appointment ${appointment.id}, skipping plugin sync`,
-      );
-      return;
-    }
-
-    this.logger.debug(
-      `[Plugin Sync] Organization ID: ${organizationId}, Calendar ID: ${calendar.id}`,
-    );
-
-    const { title, organizerEmail, attendees, location } =
-      await this.buildAppointmentSyncData(
-        appointment.formSubmission?.id,
-        calendar.name,
-      );
-
-    this.logger.debug(
-      `[Plugin Sync] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
-    );
-
-    const appointmentSyncDto: AppointmentSyncDto = {
-      id: appointment.id,
-      title,
-      startTime: appointment.start,
-      endTime: appointment.end,
-      organizerEmail,
-      organizationId,
-      attendees,
-      confirmed,
-      location,
-      showAs: confirmed ? 'busy' : 'tentative',
-      formSubmissionId: appointment.formSubmission?.id,
-      metadata: {
-        calendarId: calendar.id,
-        calendarName: calendar.name,
-      },
-    };
-
-    this.logger.debug(
-      `[Plugin Sync] Created AppointmentSyncDto - id: ${appointmentSyncDto.id}, confirmed: ${appointmentSyncDto.confirmed}, showAs: ${appointmentSyncDto.showAs}, title: "${appointmentSyncDto.title}"`,
-    );
-
-    try {
-      this.logger.debug(
-        `[Plugin Sync] Calling plugin manager to CREATE appointment ${appointment.id}`,
-      );
-      const syncResults = await this.pluginManager.createAppointment(
-        organizationId,
-        appointmentSyncDto,
-        calendar.id,
-      );
-
-      this.logger.debug(
-        `[Plugin Sync] Plugin manager returned ${syncResults.length} create result(s): ${JSON.stringify(syncResults.map((r) => ({ success: r.success, message: r.message })))}`,
-      );
-
-      syncResults.forEach((result) => {
-        if (!result.success) {
-          this.logger.error(
-            `[Plugin Sync] Plugin sync failed for ${appointment.id}: ${result.errors?.join(', ')}`,
-          );
-        } else {
-          this.logger.debug(
-            `[Plugin Sync] Plugin sync succeeded for ${appointment.id}: ${result.message}`,
-          );
-        }
-      });
-    } catch (error) {
-      this.logger.error(
-        `[Plugin Sync] Plugin sync error for ${appointment.id}: ${error.message}`,
-      );
-    }
-  }
-
-  private async checkExternalConflicts(
-    calendarId: string,
-    startJS: Date,
-    endJS: Date,
-  ): Promise<void> {
-    try {
-      const pluginConfigs =
-        await this.calendarPluginConfigService.findByCalendar(calendarId);
-      const conflictCheckConfigs = pluginConfigs.filter(
-        (config) =>
-          config.enabled &&
-          config.settings.conflictResolution === ConflictResolution.ERROR,
-      );
-
-      if (conflictCheckConfigs.length === 0) {
-        return;
-      }
-
-      for (const config of conflictCheckConfigs) {
-        try {
-          const calendar = await this.calendarRepo.findOne({
-            where: { id: calendarId },
-            relations: ['organization'],
-          });
-
-          if (!calendar?.organization?.id) {
-            continue;
-          }
-
-          const fetchResults = await this.pluginManager.fetchAppointments(
-            calendar.organization.id,
-            startJS,
-            endJS,
-            config.pluginName,
-            calendar.id,
-          );
-
-          const pluginResult = fetchResults.find(
-            (result) => result.pluginName === config.pluginName,
-          );
-
-          const externalAppointments = pluginResult?.appointments || [];
-
-          const hasConflict = externalAppointments.some((extApp) => {
-            const extStart = new Date(extApp.startTime);
-            const extEnd = new Date(extApp.endTime);
-            return !(endJS <= extStart || startJS >= extEnd);
-          });
-
-          if (hasConflict) {
-            this.logger.warn(
-              `Appointment conflicts with external calendar (${config.pluginName}). Please choose a different time slot.`,
-            );
-          }
-        } catch (error) {
-          this.logger.warn(
-            `Failed to check conflicts with plugin ${config.pluginName}: ${error.message}`,
-          );
-        }
-      }
-    } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-      this.logger.error(
-        `Error during external conflict check: ${error.message}`,
-      );
-    }
-  }
+  // TODO: Re-implement with new plugin system
+  // private async checkExternalConflicts(
+  //   calendarId: string,
+  //   startJS: Date,
+  //   endJS: Date,
+  // ): Promise<void> {
+  //   // Will be replaced with new plugin system conflict checking
+  // }
 
   async confirmAppointment(token: string): Promise<Appointment> {
     const appointment = await this.appointmentRepo.findOne({
@@ -390,7 +249,8 @@ export class AppointmentsService {
 
     const savedAppointment = await this.appointmentRepo.save(appointment);
 
-    await this.updatePluginAppointmentStatus(savedAppointment, true);
+    // TODO: Re-enable with new plugin system
+    // await this.updatePluginAppointmentStatus(savedAppointment, true);
     await this.sendConfirmationEmail(savedAppointment, appointment.calendar);
 
     return savedAppointment;
@@ -409,7 +269,8 @@ export class AppointmentsService {
       throw new NotFoundException('Invalid confirmation token');
     }
 
-    await this.deleteFromPlugins(appointment);
+    // TODO: Re-enable with new plugin system
+    // await this.deleteFromPlugins(appointment);
     await this.appointmentRepo.remove(appointment);
     await this.sendDeclineEmail(appointment);
   }
@@ -446,92 +307,18 @@ export class AppointmentsService {
     };
   }
 
-  private async updatePluginAppointmentStatus(
-    appointment: Appointment,
-    confirmed: boolean,
-  ): Promise<void> {
-    this.logger.debug(
-      `[Plugin Update] Starting plugin status update for appointment ${appointment.id}, confirmed: ${confirmed}`,
-    );
+  // TODO: Re-implement with new plugin system using event emitters
+  // private async updatePluginAppointmentStatus(
+  //   appointment: Appointment,
+  //   confirmed: boolean,
+  // ): Promise<void> {
+  //   // Will be replaced with event emission: appointment.updated
+  // }
 
-    const organizationId = appointment.calendar.organization?.id;
-    if (!organizationId) {
-      this.logger.warn(
-        `[Plugin Update] No organization ID found for appointment ${appointment.id}, skipping plugin update`,
-      );
-      return;
-    }
-
-    this.logger.debug(
-      `[Plugin Update] Organization ID: ${organizationId}, Calendar ID: ${appointment.calendar.id}`,
-    );
-
-    const { title, organizerEmail, attendees, location } =
-      await this.buildAppointmentSyncData(
-        appointment.formSubmission?.id,
-        appointment.calendar.name,
-      );
-
-    this.logger.debug(
-      `[Plugin Update] Built appointment data - title: "${title}", attendees: ${attendees.length}`,
-    );
-
-    const appointmentSyncDto: AppointmentSyncDto = {
-      id: appointment.id,
-      title,
-      startTime: appointment.start,
-      endTime: appointment.end,
-      organizerEmail,
-      organizationId,
-      attendees,
-      confirmed,
-      location,
-      showAs: confirmed ? 'busy' : 'tentative',
-      formSubmissionId: appointment.formSubmission?.id,
-      metadata: {
-        calendarId: appointment.calendar.id,
-        calendarName: appointment.calendar.name,
-      },
-    };
-
-    this.logger.debug(
-      `[Plugin Update] Created AppointmentSyncDto - id: ${appointmentSyncDto.id}, confirmed: ${appointmentSyncDto.confirmed}, showAs: ${appointmentSyncDto.showAs}, title: "${appointmentSyncDto.title}"`,
-    );
-
-    try {
-      this.logger.debug(
-        `[Plugin Update] Calling plugin manager to update appointment ${appointment.id}`,
-      );
-      const results = await this.pluginManager.updateAppointment(
-        organizationId,
-        appointment.id,
-        appointmentSyncDto,
-        appointment.calendar.id,
-      );
-      this.logger.debug(
-        `[Plugin Update] Plugin manager returned ${results.length} result(s): ${JSON.stringify(results.map((r) => ({ success: r.success, message: r.message })))}`,
-      );
-    } catch (error) {
-      this.logger.error(
-        `[Plugin Update] Plugin update failed: ${error.message}`,
-      );
-    }
-  }
-
-  private async deleteFromPlugins(appointment: Appointment): Promise<void> {
-    const organizationId = appointment.calendar.organization?.id;
-    if (!organizationId) return;
-
-    try {
-      await this.pluginManager.deleteAppointment(
-        organizationId,
-        appointment.id,
-        appointment.calendar.id,
-      );
-    } catch (error) {
-      this.logger.error(`Plugin deletion failed: ${error.message}`);
-    }
-  }
+  // TODO: Re-implement with new plugin system using event emitters
+  // private async deleteFromPlugins(appointment: Appointment): Promise<void> {
+  //   // Will be replaced with event emission: appointment.deleted
+  // }
 
   private async sendConfirmationEmail(
     appointment: Appointment,
@@ -836,7 +623,8 @@ export class AppointmentsService {
 
     await this.appointmentRepo.save(appointment);
 
-    await this.deleteFromPlugins(appointment);
+    // TODO: Re-enable with new plugin system
+    // await this.deleteFromPlugins(appointment);
 
     try {
       const emailData = await this.buildAppointmentEmailData(
