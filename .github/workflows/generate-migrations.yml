@@ -148,6 +148,14 @@ jobs:
 
           echo "::endgroup::"
 
+      - name: Run Lint Fix
+        if: steps.generate.outputs.has_changes == 'true'
+        working-directory: ./api
+        run: |
+          echo "::group::Running lint:fix"
+          yarn lint:fix
+          echo "::endgroup::"
+
       - name: Configure Git
         if: steps.generate.outputs.has_changes == 'true'
         run: |
