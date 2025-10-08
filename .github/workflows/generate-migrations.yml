@@ -77,29 +77,51 @@ jobs:
         run: |
           echo "::group::Generating Migration"
 
+          # Run migration generation and capture output
+          set +e
           MIGRATION_OUTPUT=$(npx ts-node --require tsconfig-paths/register node_modules/typeorm/cli.js migration:generate src/database/migrations/${{ inputs.migration_name }} -d src/database/data-source.ts 2>&1)
           GENERATION_EXIT_CODE=$?
+          set -e
 
+          # Always show the output
           echo "$MIGRATION_OUTPUT"
 
+          # Save output for PR body
           echo "$MIGRATION_OUTPUT" > /tmp/migration_output.txt
 
+          # Check if migration was generated successfully
           if [ $GENERATION_EXIT_CODE -ne 0 ]; then
-            if echo "$MIGRATION_OUTPUT" | grep -q "No changes"; then
+            if echo "$MIGRATION_OUTPUT" | grep -qi "no changes\|nothing to change"; then
               echo "::warning::No schema changes detected. Migration was not generated."
               echo "has_changes=false" >> $GITHUB_OUTPUT
             else
-              echo "::error::Migration generation failed"
+              echo "::error::Migration generation failed with exit code $GENERATION_EXIT_CODE"
+              echo "::error::Output: $MIGRATION_OUTPUT"
               exit 1
             fi
           else
-            echo "has_changes=true" >> $GITHUB_OUTPUT
+            # Check if migration was actually created or if there were no changes
+            if echo "$MIGRATION_OUTPUT" | grep -qi "no changes\|nothing to change"; then
+              echo "::warning::No schema changes detected. Migration was not generated."
+              echo "has_changes=false" >> $GITHUB_OUTPUT
+            else
+              echo "has_changes=true" >> $GITHUB_OUTPUT
 
-            MIGRATION_FILE=$(echo "$MIGRATION_OUTPUT" | grep -o 'migrations/[^[:space:]]*\.ts' | head -1 | sed 's|migrations/||')
-            echo "migration_file=$MIGRATION_FILE" >> $GITHUB_OUTPUT
+              # Extract the generated migration file path
+              MIGRATION_FILE=$(echo "$MIGRATION_OUTPUT" | grep -o 'migrations/[^[:space:]]*\.ts' | head -1 | sed 's|migrations/||')
 
-            if [ -n "$MIGRATION_FILE" ]; then
-              echo "Generated migration file: $MIGRATION_FILE"
+              # Fallback: try to find the most recent migration file
+              if [ -z "$MIGRATION_FILE" ]; then
+                MIGRATION_FILE=$(ls -t src/database/migrations/*.ts 2>/dev/null | head -1 | xargs basename)
+              fi
+
+              echo "migration_file=$MIGRATION_FILE" >> $GITHUB_OUTPUT
+
+              if [ -n "$MIGRATION_FILE" ]; then
+                echo "Generated migration file: $MIGRATION_FILE"
+              else
+                echo "::warning::Could not determine migration file name"
+              fi
             fi
           fi
 
