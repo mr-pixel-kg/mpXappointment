@@ -1,93 +1,215 @@
 <template>
   <Dialog :open="open" @update:open="$emit('close')">
-    <DialogContent class="max-w-2xl">
+    <DialogContent class="!max-w-3xl w-full">
       <DialogHeader>
-        <DialogTitle>Plugin Health Check</DialogTitle>
+        <DialogTitle class="flex items-center gap-2">
+          <Activity class="h-5 w-5" />
+          Plugin Health Check
+        </DialogTitle>
         <DialogDescription>
-          Check the health status of this plugin integration
+          Verify the health and connectivity of this plugin integration
         </DialogDescription>
       </DialogHeader>
 
-      <div v-if="isLoading" class="space-y-4">
-        <Skeleton class="h-24 w-full" />
-        <Skeleton class="h-16 w-full" />
+      <!-- Loading State -->
+      <div v-if="isLoading" class="space-y-4 py-4">
+        <div class="flex items-center justify-center py-8">
+          <div class="text-center space-y-3">
+            <Loader2 class="h-12 w-12 animate-spin text-primary mx-auto" />
+            <p class="text-sm text-muted-foreground">Running health check...</p>
+          </div>
+        </div>
+        <Skeleton class="h-20 w-full" />
       </div>
 
+      <!-- Error State -->
       <div v-else-if="error" class="space-y-4">
-        <Alert variant="destructive">
-          <AlertCircle class="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
-          <AlertDescription>{{ error }}</AlertDescription>
-        </Alert>
-      </div>
-
-      <div v-else-if="healthStatus" class="space-y-4">
-        <Card>
+        <Card
+          class="border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20"
+        >
           <CardContent class="pt-6">
-            <div class="flex items-center gap-4">
+            <div class="flex items-start gap-4">
               <div
-                :class="[
-                  'p-4 rounded-full',
-                  healthStatus.healthy
-                    ? 'bg-green-100 dark:bg-green-900/20'
-                    : 'bg-red-100 dark:bg-red-900/20',
-                ]"
+                class="p-3 rounded-full bg-red-100 dark:bg-red-900/40 shrink-0"
               >
-                <CheckCircle2
-                  v-if="healthStatus.healthy"
-                  class="h-8 w-8 text-green-600 dark:text-green-400"
-                />
-                <XCircle
-                  v-else
-                  class="h-8 w-8 text-red-600 dark:text-red-400"
-                />
+                <AlertCircle class="h-6 w-6 text-red-600 dark:text-red-400" />
               </div>
-              <div class="flex-1">
-                <h3 class="text-lg font-semibold">
-                  {{ healthStatus.healthy ? "Healthy" : "Unhealthy" }}
+              <div class="flex-1 space-y-2">
+                <h3 class="font-semibold text-red-900 dark:text-red-100">
+                  Health Check Failed
                 </h3>
-                <p
-                  v-if="healthStatus.message"
-                  class="text-sm text-muted-foreground"
-                >
-                  {{ healthStatus.message }}
+                <p class="text-sm text-red-800 dark:text-red-200">
+                  {{ error }}
                 </p>
+                <div class="pt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    class="border-red-200 dark:border-red-800"
+                    @click="loadHealthStatus"
+                  >
+                    <RefreshCw class="h-3 w-3 mr-2" />
+                    Retry
+                  </Button>
+                </div>
               </div>
-              <Badge
-                :variant="healthStatus.healthy ? 'default' : 'destructive'"
-              >
-                {{ healthStatus.healthy ? "Active" : "Issues Detected" }}
-              </Badge>
             </div>
           </CardContent>
         </Card>
 
         <Alert>
           <Info class="h-4 w-4" />
+          <AlertTitle>Troubleshooting Tips</AlertTitle>
+          <AlertDescription>
+            <ul class="list-disc list-inside space-y-1 mt-2 text-sm">
+              <li>Verify that the plugin configuration is correct</li>
+              <li>Check network connectivity to external services</li>
+              <li>Ensure credentials are valid and not expired</li>
+              <li>Review the plugin logs for detailed error messages</li>
+            </ul>
+          </AlertDescription>
+        </Alert>
+      </div>
+
+      <!-- Health Status -->
+      <div v-else-if="healthStatus" class="space-y-3">
+        <!-- Main Status Card -->
+        <Card
+          :class="[
+            'border transition-colors',
+            healthStatus.healthy
+              ? 'border-green-200 dark:border-green-900 bg-green-50/50 dark:bg-green-950/20'
+              : 'border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20',
+          ]"
+        >
+          <CardContent class="pt-4 pb-4">
+            <div class="flex items-start gap-3">
+              <div
+                :class="[
+                  'rounded-full shrink-0',
+                  healthStatus.healthy
+                    ? 'bg-green-100 dark:bg-green-900/40'
+                    : 'bg-red-100 dark:bg-red-900/40',
+                ]"
+              >
+                <CheckCircle2
+                  v-if="healthStatus.healthy"
+                  class="h-6 w-6 text-green-600 dark:text-green-400"
+                />
+                <XCircle
+                  v-else
+                  class="h-6 w-6 text-red-600 dark:text-red-400"
+                />
+              </div>
+              <div class="flex-1 space-y-1.5">
+                <h3
+                  :class="[
+                    'text-lg font-semibold',
+                    healthStatus.healthy
+                      ? 'text-green-900 dark:text-green-100'
+                      : 'text-red-900 dark:text-red-100',
+                  ]"
+                >
+                  {{ healthStatus.healthy ? "Healthy" : "Unhealthy" }}
+                </h3>
+                <p
+                  v-if="healthStatus.message"
+                  :class="[
+                    'text-sm leading-relaxed',
+                    healthStatus.healthy
+                      ? 'text-green-800 dark:text-green-200'
+                      : 'text-red-800 dark:text-red-200',
+                  ]"
+                >
+                  {{ healthStatus.message }}
+                </p>
+                <div
+                  class="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5"
+                >
+                  <Clock class="h-3 w-3" />
+                  <span>{{ formatTimestamp(checkedAt) }}</span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <!-- Information Card -->
+        <Alert variant="default">
+          <Info class="h-4 w-4" />
           <AlertTitle>About Health Checks</AlertTitle>
           <AlertDescription>
             Health checks verify that the plugin can successfully communicate
-            with external services and perform its configured operations.
+            with external services and perform its configured operations. This
+            includes testing authentication, network connectivity, and basic
+            functionality.
           </AlertDescription>
         </Alert>
 
-        <div v-if="!healthStatus.healthy" class="flex justify-end">
-          <Button :disabled="isLoading" @click="loadHealthStatus">
-            <RefreshCw class="h-4 w-4 mr-2" />
-            Retry Health Check
-          </Button>
+        <!-- Technical Details (Collapsible) -->
+        <div class="border rounded-md">
+          <button
+            class="w-full px-3 py-2 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-md"
+            @click="showTechnicalDetails = !showTechnicalDetails"
+          >
+            <div class="flex items-center gap-2">
+              <Code class="h-4 w-4" />
+              <span class="text-sm font-medium">Technical Details</span>
+            </div>
+            <ChevronDown
+              :class="[
+                'h-4 w-4 transition-transform',
+                showTechnicalDetails && 'rotate-180',
+              ]"
+            />
+          </button>
+          <div
+            v-if="showTechnicalDetails"
+            class="px-3 py-3 border-t bg-muted/20"
+          >
+            <dl class="space-y-3 text-sm">
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Status:</dt>
+                <dd class="font-mono">
+                  {{ healthStatus.healthy ? "healthy" : "unhealthy" }}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground">Message:</dt>
+                <dd
+                  class="font-mono text-sm overflow-y-auto bg-gray-100"
+                >
+                  {{ healthStatus.message || "N/A" }}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Timestamp:</dt>
+                <dd class="font-mono text-xs">
+                  {{ new Date(checkedAt).toISOString() }}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Plugin ID:</dt>
+                <dd class="font-mono text-xs break-all">{{ pluginId }}</dd>
+              </div>
+              <div v-if="calendarId" class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Scope:</dt>
+                <dd class="font-mono">calendar</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </div>
 
-      <DialogFooter>
+      <DialogFooter class="gap-2">
         <Button variant="outline" @click="$emit('close')"> Close </Button>
         <Button
-          variant="outline"
           :disabled="isLoading"
+          :variant="healthStatus?.healthy ? 'outline' : 'default'"
           @click="loadHealthStatus"
         >
           <RefreshCw :class="['h-4 w-4 mr-2', isLoading && 'animate-spin']" />
-          Refresh
+          {{ isLoading ? "Checking..." : "Run Health Check" }}
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -102,6 +224,11 @@ import {
   CheckCircle2,
   XCircle,
   RefreshCw,
+  Activity,
+  Loader2,
+  Clock,
+  Code,
+  ChevronDown,
 } from "lucide-vue-next";
 import {
   Dialog,
@@ -112,7 +239,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -134,6 +260,8 @@ defineEmits<{
 const healthStatus = ref<PluginHealthDto | null>(null);
 const isLoading = ref(false);
 const error = ref<string | null>(null);
+const checkedAt = ref<Date>(new Date());
+const showTechnicalDetails = ref(false);
 
 onMounted(() => {
   loadHealthStatus();
@@ -156,10 +284,27 @@ async function loadHealthStatus() {
         props.pluginId,
       );
     }
+
+    checkedAt.value = new Date();
   } catch (err: any) {
     error.value = err.message || "Failed to check plugin health";
+    checkedAt.value = new Date();
   } finally {
     isLoading.value = false;
   }
+}
+
+function formatTimestamp(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+
+  if (diffSec < 10) return "just now";
+  if (diffSec < 60) return `${diffSec} seconds ago`;
+  if (diffMin === 1) return "1 minute ago";
+  if (diffMin < 60) return `${diffMin} minutes ago`;
+
+  return date.toLocaleString();
 }
 </script>
