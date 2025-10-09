@@ -590,7 +590,10 @@ export class PluginActivationService {
       query.enabled = filters.enabled;
     }
 
-    return this.activationRepo.find({ where: query });
+    return this.activationRepo.find({
+      where: query,
+      relations: ['organization', 'calendar'],
+    });
   }
 
   async updateHealthCheck(
