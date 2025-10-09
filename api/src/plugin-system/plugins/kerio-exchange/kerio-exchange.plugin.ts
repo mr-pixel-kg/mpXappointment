@@ -16,11 +16,7 @@ import { ExchangeConflictService } from './services/exchange-conflict.service';
 import { ExchangeAppointmentService } from './services/exchange-appointment.service';
 import { ExchangeAvailabilityService } from './services/exchange-availability.service';
 import { ExchangeValidator } from './utils/exchange-validator.util';
-import {
-  KerioExchangeBaseConfig,
-  KerioExchangeScopedConfig,
-  KerioExchangeResolvedConfig,
-} from './types/config.types';
+import { KerioExchangeResolvedConfig } from './types/config.types';
 import { KERIO_CONSTANTS, STORAGE_KEYS } from './constants/kerio.constants';
 import { AppointmentPluginSyncService } from '@/modules/appointments/services/appointment-plugin-sync.service';
 
@@ -619,35 +615,12 @@ export class KerioExchangePlugin implements Plugin {
     try {
       const config = this.resolveConfig(context.config);
 
-      context.logger.info(
-        '[KERIO DEBUG] Resolved config for getExternalAppointments',
-        {
-          conflictResolution: config.conflictResolution,
-          targetMailbox: config.targetMailbox,
-          calendarId: context.calendarId,
-          organizationId: context.organizationId,
-          rawConfig: JSON.stringify(context.config),
-        },
-      );
-
       if (config.conflictResolution === 'ignore') {
-        context.logger.info(
-          '[KERIO DEBUG] Conflict resolution set to "ignore" - not fetching external appointments',
-          {
-            calendarId: context.calendarId,
-            conflictResolution: config.conflictResolution,
-          },
+        context.logger.debug(
+          'Conflict resolution set to "ignore" - not fetching external appointments',
         );
         return [];
       }
-
-      context.logger.info(
-        '[KERIO DEBUG] Conflict resolution set to "error" - will fetch and return blocking appointments',
-        {
-          calendarId: context.calendarId,
-          conflictResolution: config.conflictResolution,
-        },
-      );
 
       await this.ensureServicesInitialized(context);
 

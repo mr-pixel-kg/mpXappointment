@@ -28,16 +28,6 @@ export class PluginQueryService {
       activation.organization?.id || activation.organizationId;
     const calendarId = activation.calendar?.id || activation.calendarId;
 
-    this.logger.debug(`[CONFIG DEBUG] Creating plugin context`, {
-      pluginId,
-      activationId: activation.id,
-      scope: activation.scope,
-      organizationId,
-      calendarId,
-      hasOrganizationRelation: !!activation.organization,
-      hasCalendarRelation: !!activation.calendar,
-    });
-
     const resolved = await this.configService.resolveConfig(
       pluginId,
       organizationId,
@@ -107,16 +97,6 @@ export class PluginQueryService {
       const allData: T[] = [];
 
       for (const activation of activations) {
-        this.logger.debug(
-          `[CONFIG DEBUG] Processing activation for plugin ${activation.pluginId}`,
-          {
-            activationId: activation.id,
-            scope: activation.scope,
-            calendarId: activation.calendar?.id,
-            organizationId: activation.organization?.id,
-          },
-        );
-
         const plugin = this.registryService.getPlugin(activation.pluginId);
 
         if (!plugin) {
