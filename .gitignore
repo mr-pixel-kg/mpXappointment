@@ -23,5 +23,4 @@ Thumbs.db
 .idea/
 .vscode/
 api/erdiadb.json
-/web
 package-lock.json

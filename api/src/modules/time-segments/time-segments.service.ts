@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   Logger,
+  Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
@@ -15,7 +16,11 @@ import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { DateTime } from 'luxon';
 import { validateSync } from 'class-validator';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
-import { PluginManager } from '@/plugins/services/plugin-manager.service';
+import { PluginQueryService } from '@/plugin-system/core/services/plugin-query.service';
+import {
+  PluginDataType,
+  ExternalAppointment,
+} from '@/plugin-system/core/interfaces/plugin.interface';
 
 @Injectable()
 export class TimeSegmentsService {
@@ -28,7 +33,8 @@ export class TimeSegmentsService {
     private readonly appointmentRepo: Repository<Appointment>,
     @InjectRepository(Calendar)
     private readonly calendarRepo: Repository<Calendar>,
-    private readonly pluginManager: PluginManager,
+    @Inject(PluginQueryService)
+    private readonly pluginQueryService: PluginQueryService,
   ) {}
 
   async getAvailableSlots(
@@ -68,12 +74,17 @@ export class TimeSegmentsService {
       `Found ${appointments.length} local appointments for calendar ${calendarId}`,
     );
 
-    const externalAppointments = await this.fetchExternalAppointments(
-      calendarId,
-      calendar.organization?.id || '',
-      fromDate,
-      toDate,
-    );
+    // Use generic data provider pattern to fetch appointments from all plugins
+    const externalAppointments =
+      await this.pluginQueryService.queryData<ExternalAppointment>(
+        PluginDataType.APPOINTMENTS,
+        {
+          calendarId,
+          organizationId: calendar.organization?.id || '',
+          fromDate,
+          toDate,
+        },
+      );
 
     this.logger.debug(
       `Found ${externalAppointments.length} external appointments that will block slots`,
@@ -82,7 +93,7 @@ export class TimeSegmentsService {
     const allBlockingAppointments = [...appointments, ...externalAppointments];
 
     this.logger.debug(
-      `Total blocking appointments: ${allBlockingAppointments.length} (${appointments.length} local + ${externalAppointments.length} external)`,
+      `Total blocking appointments: ${allBlockingAppointments.length} (${appointments.length} local, ${externalAppointments.length} external)`,
     );
 
     const slots: { start: Date; end: Date }[] = [];
@@ -218,52 +229,5 @@ export class TimeSegmentsService {
       where: { calendar: { id: calendarId } },
       order: { startTime: 'ASC' },
     });
-  }
-
-  private async fetchExternalAppointments(
-    calendarId: string,
-    organizationId: string,
-    fromDate: Date,
-    toDate: Date,
-  ): Promise<Appointment[]> {
-    try {
-      const fetchResults =
-        await this.pluginManager.fetchAppointmentsForCalendar(
-          organizationId,
-          calendarId,
-          fromDate,
-          toDate,
-        );
-
-      const allExternalAppointments: Appointment[] = [];
-
-      for (const result of fetchResults) {
-        const externalAppointments = result.appointments.map((dto) => {
-          const appointment = new Appointment();
-          appointment.id = `external-${result.pluginName}-${dto.id}`;
-          appointment.start = new Date(dto.startTime);
-          appointment.end = new Date(dto.endTime);
-          (appointment as any).metadata = {
-            external: true,
-            pluginName: result.pluginName,
-            externalId: dto.id,
-          };
-          return appointment;
-        });
-
-        allExternalAppointments.push(...externalAppointments);
-      }
-
-      this.logger.debug(
-        `Total external appointments for slot blocking: ${allExternalAppointments.length}`,
-      );
-
-      return allExternalAppointments;
-    } catch (error) {
-      this.logger.error(
-        `Error fetching external appointments for calendar ${calendarId}: ${error.message}`,
-      );
-      return [];
-    }
   }
 }

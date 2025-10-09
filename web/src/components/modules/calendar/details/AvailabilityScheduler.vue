@@ -28,25 +28,13 @@ watch(minTime, (newVal) => {
 watch(maxTime, (newVal) => {
   localStorage.setItem(STORAGE_KEY_MAX, newVal);
 });
+
 function isMobile(): boolean {
   return window.innerWidth <= 768;
 }
-onMounted(() => {
-  if (isMobile()) {
-    toast.warning(
-      "Schedule setup is recommended on desktop for best experience.",
-    );
-  }
 
-  const storedMin = localStorage.getItem(STORAGE_KEY_MIN);
-  const storedMax = localStorage.getItem(STORAGE_KEY_MAX);
-  if (storedMin) minTime.value = storedMin;
-  if (storedMax) maxTime.value = storedMax;
-
-  loadEvents();
-});
-
-const loading = ref(false);
+const loading = ref(true);
+const loadingEvents = ref(false);
 
 const showDeleteDialog = ref(false);
 const eventToDelete = ref<null | EventClickArg["event"]>(null);
@@ -115,12 +103,13 @@ const createUtcDate = (dateStr: string, timeStr: string) => {
 };
 const loadEvents = async () => {
   try {
-    loading.value = true;
     const segments = await TimeSegmentsService.list(calendarId);
-    loading.value = false;
 
     const calendarApi = calendarRef.value?.getApi();
-    if (!calendarApi) return;
+    if (!calendarApi) {
+      console.warn("Calendar API not available yet");
+      return;
+    }
 
     calendarApi.removeAllEvents();
     segments.forEach((segment: TimeSegment) => {
@@ -277,7 +266,30 @@ const calendarOptions = computed<CalendarOptions>(() => ({
   },
 }));
 
+// Watch for calendar ref to become available, then load events
+watch(calendarRef, async (newRef) => {
+  if (newRef && !loadingEvents.value) {
+    loadingEvents.value = true;
+    await loadEvents();
+    loadingEvents.value = false;
+  }
+});
+
 onMounted(async () => {
+  // Mobile warning
+  if (isMobile()) {
+    toast.warning(
+      "Schedule setup is recommended on desktop for best experience.",
+    );
+  }
+
+  // Load stored time preferences
+  const storedMin = localStorage.getItem(STORAGE_KEY_MIN);
+  const storedMax = localStorage.getItem(STORAGE_KEY_MAX);
+  if (storedMin) minTime.value = storedMin;
+  if (storedMax) maxTime.value = storedMax;
+
+  // Load calendar data
   try {
     calendar.value = await CalendarService.getById(
       route.params.orgId as string,
@@ -286,7 +298,9 @@ onMounted(async () => {
   } catch (error) {
     console.error("Failed to load calendar:", error);
   }
-  loadEvents();
+
+  // Mark initial loading as complete
+  loading.value = false;
 });
 </script>
 
