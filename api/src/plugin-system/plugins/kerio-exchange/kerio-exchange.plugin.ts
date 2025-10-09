@@ -3,7 +3,6 @@ import {
   Plugin,
   PluginContext,
   PluginScope,
-  PluginCategory,
   PluginEventType,
   PluginConfigurationSchema,
   PluginDecorator,

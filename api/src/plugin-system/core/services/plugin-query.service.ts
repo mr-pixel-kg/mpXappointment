@@ -5,7 +5,6 @@ import { PluginConfigService } from './plugin-config.service';
 import { PluginStorageService } from './plugin-storage.service';
 import {
   PluginContext,
-  ExternalAppointment,
   PluginDataType,
   PluginDataQuery,
 } from '../interfaces/plugin.interface';

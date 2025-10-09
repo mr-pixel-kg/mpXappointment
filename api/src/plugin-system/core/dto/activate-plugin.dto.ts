@@ -38,7 +38,8 @@ export class ActivatePluginDto {
 
 export class UpdatePluginConfigDto {
   @ApiPropertyOptional({
-    description: 'Updated shared configuration overrides (organization-level settings)',
+    description:
+      'Updated shared configuration overrides (organization-level settings)',
     example: {
       password: 'newPassword123',
       timeout: 60000,
@@ -49,7 +50,8 @@ export class UpdatePluginConfigDto {
   baseConfig?: Record<string, any>;
 
   @ApiPropertyOptional({
-    description: 'Updated scope-specific configuration (calendar/organization settings)',
+    description:
+      'Updated scope-specific configuration (calendar/organization settings)',
     example: {
       conflictResolution: 'ignore',
       targetMailbox: 'updated@example.com',

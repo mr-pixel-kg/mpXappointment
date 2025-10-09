@@ -8,7 +8,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { PluginScope } from '../interfaces/plugin.interface';
+import { PluginScope } from '@/plugin-system';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { PluginRegistrationEntity } from './plugin-registration.entity';
@@ -21,7 +21,10 @@ export class PluginActivationEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => PluginRegistrationEntity, { onDelete: 'CASCADE', nullable: true })
+  @ManyToOne(() => PluginRegistrationEntity, {
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
   @JoinColumn({ name: 'registration_id' })
   registration?: PluginRegistrationEntity;
 

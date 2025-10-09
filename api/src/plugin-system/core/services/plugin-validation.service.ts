@@ -41,11 +41,7 @@ export class PluginValidationService {
     }
   }
 
-  private validateField(
-    fieldName: string,
-    value: any,
-    schema: any,
-  ): string[] {
+  private validateField(fieldName: string, value: any, schema: any): string[] {
     const errors: string[] = [];
 
     const typeError = this.validateType(value, schema.type);

@@ -474,7 +474,9 @@ export class PluginManagerService implements OnModuleInit {
 
     // Load full activations with relations to get calendar IDs
     const fullActivations = await Promise.all(
-      activations.map((a) => this.activationService.getActivationById(a.id, true)),
+      activations.map((a) =>
+        this.activationService.getActivationById(a.id, true),
+      ),
     );
 
     return availablePlugins.map((plugin) => ({
