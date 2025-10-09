@@ -1,331 +1,233 @@
 <template>
   <Dialog :open="open" @update:open="$emit('close')">
-    <DialogContent
-      class="!max-w-5xl w-full max-h-[70vh] h-[70vh] overflow-hidden"
-    >
+    <DialogContent class="!max-w-3xl w-full">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <Activity class="h-5 w-5" />
-          Plugin Health & Metrics
+          Plugin Health Check
         </DialogTitle>
         <DialogDescription>
-          Health status and performance metrics for
-          {{ formatPluginName(pluginName) }}
+          Verify the health and connectivity of this plugin integration
         </DialogDescription>
       </DialogHeader>
 
-      <div v-if="isLoading" class="relative h-[70vh] overflow-y-auto space-y-6">
-        <Skeleton class="h-8 w-1/3" />
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Skeleton
-            v-for="i in 4"
-            :key="`card-${i}`"
-            class="h-24 w-full rounded"
-          />
-        </div>
-
-        <Skeleton class="h-5 w-1/4 mt-4" />
-        <div class="space-y-2">
-          <div
-            v-for="i in 3"
-            :key="`detail-${i}`"
-            class="p-3 rounded-lg border flex justify-between items-center"
-          >
-            <div class="flex items-center gap-3 w-3/4">
-              <Skeleton class="h-3 w-3 rounded-full" />
-              <div class="w-full">
-                <Skeleton class="h-4 w-1/2 mb-1" />
-                <Skeleton class="h-3 w-3/4" />
-              </div>
-            </div>
-            <Skeleton class="h-4 w-12" />
+      <!-- Loading State -->
+      <div v-if="isLoading" class="space-y-4 py-4">
+        <div class="flex items-center justify-center py-8">
+          <div class="text-center space-y-3">
+            <Loader2 class="h-12 w-12 animate-spin text-primary mx-auto" />
+            <p class="text-sm text-muted-foreground">Running health check...</p>
           </div>
         </div>
-
-        <Skeleton class="h-6 w-1/3 mt-4" />
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Skeleton
-            v-for="i in 4"
-            :key="`metric-${i}`"
-            class="h-24 w-full rounded"
-          />
-        </div>
-
-        <Skeleton class="h-20 w-full mt-4 rounded" />
-
-        <Skeleton class="h-5 w-1/4 mt-4" />
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Skeleton
-            v-for="i in 4"
-            :key="`op-${i}`"
-            class="h-16 w-full rounded"
-          />
-        </div>
-
-        <Skeleton class="h-20 w-full mt-4 rounded" />
+        <Skeleton class="h-20 w-full" />
       </div>
-      <div v-else-if="healthData || metricsData" class="space-y-6">
-        <div v-if="healthData">
-          <h3 class="text-lg font-semibold mb-4">Health Status</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card>
-              <CardContent class="p-4">
-                <div class="flex items-center gap-2">
-                  <Badge
-                    :variant="
-                      healthData.health.status === 'healthy'
-                        ? 'default'
-                        : healthData.health.status === 'degraded'
-                          ? 'secondary'
-                          : 'destructive'
-                    "
-                    class="capitalize"
-                  >
-                    {{ healthData.health.status }}
-                  </Badge>
-                </div>
-                <p class="text-sm text-muted-foreground mt-1">Overall Status</p>
-              </CardContent>
-            </Card>
 
-            <Card>
-              <CardContent class="p-4">
-                <div
-                  v-if="metricsData?.uptime !== undefined"
-                  class="text-2xl font-bold"
-                >
-                  {{ metricsData.uptime }}%
-                </div>
-                <p class="text-sm text-muted-foreground">Uptime</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent class="p-4">
-                <div class="text-2xl font-bold text-red-600">
-                  {{ Math.round((healthData.health.errorRate || 0) * 100) }}%
-                </div>
-                <p class="text-sm text-muted-foreground">Error Rate</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent class="p-4">
-                <div class="text-2xl font-bold">
-                  {{ Math.round(healthData.health.responseTime || 0) }}ms
-                </div>
-                <p class="text-sm text-muted-foreground">Response Time</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div
-            v-if="
-              healthData.health.details && healthData.health.details.length > 0
-            "
-            class="mt-6"
-          >
-            <h4 class="text-md font-semibold mb-3">Component Health Details</h4>
-            <div class="space-y-2">
+      <!-- Error State -->
+      <div v-else-if="error" class="space-y-4">
+        <Card
+          class="border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20"
+        >
+          <CardContent class="pt-6">
+            <div class="flex items-start gap-4">
               <div
-                v-for="detail in healthData.health.details"
-                :key="detail.component"
-                class="flex items-center justify-between p-3 rounded-lg border"
+                class="p-3 rounded-full bg-red-100 dark:bg-red-900/40 shrink-0"
               >
-                <div class="flex items-center gap-3">
-                  <div
-                    :class="[
-                      'h-3 w-3 rounded-full',
-                      detail.status === 'ok'
-                        ? 'bg-green-500'
-                        : detail.status === 'warning'
-                          ? 'bg-yellow-500'
-                          : 'bg-red-500',
-                    ]"
-                  ></div>
-                  <div>
-                    <div class="font-medium">{{ detail.component }}</div>
-                    <div class="text-sm text-muted-foreground">
-                      {{ detail.message }}
-                    </div>
-                  </div>
-                </div>
-                <div class="text-right text-sm">
-                  <div
-                    v-if="detail.status === 'ok' && detail.responseTime"
-                    class="text-muted-foreground"
+                <AlertCircle class="h-6 w-6 text-red-600 dark:text-red-400" />
+              </div>
+              <div class="flex-1 space-y-2">
+                <h3 class="font-semibold text-red-900 dark:text-red-100">
+                  Health Check Failed
+                </h3>
+                <p class="text-sm text-red-800 dark:text-red-200">
+                  {{ error }}
+                </p>
+                <div class="pt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    class="border-red-200 dark:border-red-800"
+                    @click="loadHealthStatus"
                   >
-                    {{ Math.round(detail.responseTime) }}ms
-                  </div>
-                  <div
-                    v-else-if="detail.status !== 'ok'"
-                    class="text-red-600 text-xs"
-                  >
-                    {{ detail.message.substring(0, 50) }}...
-                  </div>
+                    <RefreshCw class="h-3 w-3 mr-2" />
+                    Retry
+                  </Button>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div v-if="metricsData">
-          <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card>
-              <CardContent class="p-4">
-                <div class="text-2xl font-bold">
-                  {{ metricsData.totalSyncs }}
-                </div>
-                <p class="text-sm text-muted-foreground">Total Syncs</p>
-              </CardContent>
-            </Card>
+        <Alert>
+          <Info class="h-4 w-4" />
+          <AlertTitle>Troubleshooting Tips</AlertTitle>
+          <AlertDescription>
+            <ul class="list-disc list-inside space-y-1 mt-2 text-sm">
+              <li>Verify that the plugin configuration is correct</li>
+              <li>Check network connectivity to external services</li>
+              <li>Ensure credentials are valid and not expired</li>
+              <li>Review the plugin logs for detailed error messages</li>
+            </ul>
+          </AlertDescription>
+        </Alert>
+      </div>
 
-            <Card>
-              <CardContent class="p-4">
-                <div class="text-2xl font-bold text-green-600">
-                  {{ metricsData.successfulSyncs }}
-                </div>
-                <p class="text-sm text-muted-foreground">Successful</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent class="p-4">
-                <div class="text-2xl font-bold text-red-600">
-                  {{ metricsData.failedSyncs }}
-                </div>
-                <p class="text-sm text-muted-foreground">Failed</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent class="p-4">
-                <div class="text-2xl font-bold">
-                  {{ metricsData.averageResponseTime }}ms
-                </div>
-                <p class="text-sm text-muted-foreground">Avg Response Time</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div class="mt-4">
-            <Card>
-              <CardContent class="p-4">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium">Success Rate</span>
-                  <span class="text-sm text-muted-foreground"
-                    >{{ successRate }}%</span
-                  >
-                </div>
-                <div class="w-full bg-gray-200 rounded-full h-2">
-                  <div
-                    class="bg-green-600 h-2 rounded-full transition-all"
-                    :style="{ width: `${successRate}%` }"
-                  ></div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div class="mt-6">
-            <h4 class="text-md font-semibold mb-3">Operations Breakdown</h4>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div class="text-center p-3 bg-muted/30 rounded">
-                <div class="text-lg font-semibold">
-                  {{ metricsData.operationsCount.create }}
-                </div>
-                <div class="text-xs text-muted-foreground">Created</div>
+      <!-- Health Status -->
+      <div v-else-if="healthStatus" class="space-y-3">
+        <!-- Main Status Card -->
+        <Card
+          :class="[
+            'border transition-colors',
+            healthStatus.healthy
+              ? 'border-green-200 dark:border-green-900 bg-green-50/50 dark:bg-green-950/20'
+              : 'border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20',
+          ]"
+        >
+          <CardContent class="pt-4 pb-4">
+            <div class="flex items-start gap-3">
+              <div
+                :class="[
+                  'rounded-full shrink-0',
+                  healthStatus.healthy
+                    ? 'bg-green-100 dark:bg-green-900/40'
+                    : 'bg-red-100 dark:bg-red-900/40',
+                ]"
+              >
+                <CheckCircle2
+                  v-if="healthStatus.healthy"
+                  class="h-6 w-6 text-green-600 dark:text-green-400"
+                />
+                <XCircle
+                  v-else
+                  class="h-6 w-6 text-red-600 dark:text-red-400"
+                />
               </div>
-              <div class="text-center p-3 bg-muted/30 rounded">
-                <div class="text-lg font-semibold">
-                  {{ metricsData.operationsCount.update }}
+              <div class="flex-1 space-y-1.5">
+                <h3
+                  :class="[
+                    'text-lg font-semibold',
+                    healthStatus.healthy
+                      ? 'text-green-900 dark:text-green-100'
+                      : 'text-red-900 dark:text-red-100',
+                  ]"
+                >
+                  {{ healthStatus.healthy ? "Healthy" : "Unhealthy" }}
+                </h3>
+                <p
+                  v-if="healthStatus.message"
+                  :class="[
+                    'text-sm leading-relaxed',
+                    healthStatus.healthy
+                      ? 'text-green-800 dark:text-green-200'
+                      : 'text-red-800 dark:text-red-200',
+                  ]"
+                >
+                  {{ healthStatus.message }}
+                </p>
+                <div
+                  class="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5"
+                >
+                  <Clock class="h-3 w-3" />
+                  <span>{{ formatTimestamp(checkedAt) }}</span>
                 </div>
-                <div class="text-xs text-muted-foreground">Updated</div>
-              </div>
-              <div class="text-center p-3 bg-muted/30 rounded">
-                <div class="text-lg font-semibold">
-                  {{ metricsData.operationsCount.delete }}
-                </div>
-                <div class="text-xs text-muted-foreground">Deleted</div>
-              </div>
-              <div class="text-center p-3 bg-muted/30 rounded">
-                <div class="text-lg font-semibold">
-                  {{ metricsData.operationsCount.fetch }}
-                </div>
-                <div class="text-xs text-muted-foreground">Fetched</div>
               </div>
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          <div v-if="metricsData.lastSyncAt" class="mt-4">
-            <Card class="p-6">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h4 class="font-medium">Last Synchronization</h4>
-                  <p class="text-sm text-muted-foreground">
-                    {{ formatDate(metricsData.lastSyncAt) }}
-                  </p>
-                </div>
-                <Badge variant="outline">
-                  {{ metricsData.uptime }}% uptime
-                </Badge>
+        <!-- Information Card -->
+        <Alert variant="default">
+          <Info class="h-4 w-4" />
+          <AlertTitle>About Health Checks</AlertTitle>
+          <AlertDescription>
+            Health checks verify that the plugin can successfully communicate
+            with external services and perform its configured operations. This
+            includes testing authentication, network connectivity, and basic
+            functionality.
+          </AlertDescription>
+        </Alert>
+
+        <!-- Technical Details (Collapsible) -->
+        <div class="border rounded-md">
+          <button
+            class="w-full px-3 py-2 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-md"
+            @click="showTechnicalDetails = !showTechnicalDetails"
+          >
+            <div class="flex items-center gap-2">
+              <Code class="h-4 w-4" />
+              <span class="text-sm font-medium">Technical Details</span>
+            </div>
+            <ChevronDown
+              :class="[
+                'h-4 w-4 transition-transform',
+                showTechnicalDetails && 'rotate-180',
+              ]"
+            />
+          </button>
+          <div
+            v-if="showTechnicalDetails"
+            class="px-3 py-3 border-t bg-muted/20"
+          >
+            <dl class="space-y-3 text-sm">
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Status:</dt>
+                <dd class="font-mono">
+                  {{ healthStatus.healthy ? "healthy" : "unhealthy" }}
+                </dd>
               </div>
-            </Card>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground">Message:</dt>
+                <dd class="font-mono text-sm overflow-y-auto bg-gray-100">
+                  {{ healthStatus.message || "N/A" }}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Timestamp:</dt>
+                <dd class="font-mono text-xs">
+                  {{ new Date(checkedAt).toISOString() }}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Plugin ID:</dt>
+                <dd class="font-mono text-xs break-all">{{ pluginId }}</dd>
+              </div>
+              <div v-if="calendarId" class="flex justify-between gap-4">
+                <dt class="text-muted-foreground shrink-0">Scope:</dt>
+                <dd class="font-mono">calendar</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </div>
 
-      <div v-else class="text-center py-8">
-        <Activity class="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-        <h3 class="text-lg font-semibold mb-2">No data available</h3>
-        <p class="text-muted-foreground">
-          Unable to load health and metrics data for this plugin.
-        </p>
-      </div>
-
-      <DialogFooter class="flex w-full items-center gap-2">
-        <div class="flex gap-2">
-          <template v-if="isLoading">
-            <Skeleton class="h-10 w-32" />
-            <Skeleton class="h-10 w-40" />
-          </template>
-          <template v-else>
-            <Button
-              :disabled="isLoading"
-              variant="outline"
-              @click="refreshData"
-            >
-              <RefreshCw class="h-4 w-4 mr-2" />
-              Refresh
-            </Button>
-            <Button
-              :disabled="isTestingConnection"
-              variant="outline"
-              @click="testConnection"
-            >
-              <TestTube class="h-4 w-4 mr-2" />
-              {{ isTestingConnection ? "Testing..." : "Test Connection" }}
-            </Button>
-          </template>
-        </div>
-
-        <Button @click="$emit('close')"> Close </Button>
+      <DialogFooter class="gap-2">
+        <Button variant="outline" @click="$emit('close')"> Close </Button>
+        <Button
+          :disabled="isLoading"
+          :variant="healthStatus?.healthy ? 'outline' : 'default'"
+          @click="loadHealthStatus"
+        >
+          <RefreshCw :class="['h-4 w-4 mr-2', isLoading && 'animate-spin']" />
+          {{ isLoading ? "Checking..." : "Run Health Check" }}
+        </Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue";
-import { useRoute } from "vue-router";
-import { toast } from "vue-sonner";
-import { Activity, RefreshCw, TestTube } from "lucide-vue-next";
-
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ref, onMounted } from "vue";
+import {
+  Info,
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+  Activity,
+  Loader2,
+  Clock,
+  Code,
+  ChevronDown,
+} from "lucide-vue-next";
 import {
   Dialog,
   DialogContent,
@@ -334,16 +236,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 import PluginService from "@/services/plugin.service";
-import type {
-  PluginHealth,
-  PluginMetrics,
-  TestPluginConnectionResponse,
-} from "@/types/plugin.types";
+import type { PluginHealthDto } from "@/services/plugin.service";
 
 interface Props {
   open: boolean;
-  pluginName: string;
+  pluginId: string;
+  orgId: string;
+  calendarId?: string;
 }
 
 const props = defineProps<Props>();
@@ -351,102 +255,54 @@ defineEmits<{
   close: [];
 }>();
 
-const route = useRoute();
-const orgId = computed(() => route.params.orgId as string);
-
-const healthData = ref<PluginHealth | null>(null);
-const metricsData = ref<PluginMetrics | null>(null);
-const testResult = ref<TestPluginConnectionResponse | null>(null);
+const healthStatus = ref<PluginHealthDto | null>(null);
 const isLoading = ref(false);
-const isTestingConnection = ref(false);
+const error = ref<string | null>(null);
+const checkedAt = ref<Date>(new Date());
+const showTechnicalDetails = ref(false);
 
-const successRate = computed(() => {
-  if (!metricsData.value || metricsData.value.totalSyncs === 0) return 0;
-  return Math.round(
-    (metricsData.value.successfulSyncs / metricsData.value.totalSyncs) * 100,
-  );
+onMounted(() => {
+  loadHealthStatus();
 });
 
-onMounted(async () => {
-  await loadData();
-});
-
-async function loadData() {
+async function loadHealthStatus() {
   try {
     isLoading.value = true;
-    await Promise.all([loadHealthData(), loadMetricsData()]);
-  } catch (error: any) {
-    toast.error("Failed to load plugin data", {
-      description: error.message,
-    });
+    error.value = null;
+
+    if (props.calendarId) {
+      healthStatus.value = await PluginService.checkHealthForCalendar(
+        props.orgId,
+        props.calendarId,
+        props.pluginId,
+      );
+    } else {
+      healthStatus.value = await PluginService.checkHealthForOrganization(
+        props.orgId,
+        props.pluginId,
+      );
+    }
+
+    checkedAt.value = new Date();
+  } catch (err: any) {
+    error.value = err.message || "Failed to check plugin health";
+    checkedAt.value = new Date();
   } finally {
     isLoading.value = false;
   }
 }
 
-async function loadHealthData() {
-  try {
-    healthData.value = await PluginService.getPluginHealth(
-      orgId.value,
-      props.pluginName,
-    );
-  } catch (error) {
-    console.warn("Failed to load health data:", error);
-    healthData.value = null;
-  }
-}
+function formatTimestamp(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
 
-async function loadMetricsData() {
-  try {
-    metricsData.value = await PluginService.getPluginMetrics(
-      orgId.value,
-      props.pluginName,
-    );
-  } catch (error) {
-    console.warn("Failed to load metrics data:", error);
-    metricsData.value = null;
-  }
-}
+  if (diffSec < 10) return "just now";
+  if (diffSec < 60) return `${diffSec} seconds ago`;
+  if (diffMin === 1) return "1 minute ago";
+  if (diffMin < 60) return `${diffMin} minutes ago`;
 
-async function refreshData() {
-  testResult.value = null;
-  await loadData();
-}
-async function testConnection() {
-  try {
-    isTestingConnection.value = true;
-
-    testResult.value = await PluginService.testPluginConnection(
-      orgId.value,
-      props.pluginName,
-    );
-
-    if (testResult.value?.success) {
-      toast.success("Connection successful");
-    } else {
-      toast.error(testResult.value?.message || "Connection test failed");
-    }
-  } catch (error: any) {
-    const msg =
-      error?.message || "An unexpected error occurred during testing.";
-    toast.error(msg);
-    testResult.value = {
-      success: false,
-      message: msg,
-      testedAt: new Date().toISOString(),
-    };
-  } finally {
-    isTestingConnection.value = false;
-  }
-}
-function formatPluginName(name: string): string {
-  return name
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleString();
+  return date.toLocaleString();
 }
 </script>

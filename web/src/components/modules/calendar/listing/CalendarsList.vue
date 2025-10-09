@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { Calendar as CalendarIcon } from "lucide-vue-next";
 
 import CalendarCard from "./CalendarCard.vue";
 
@@ -93,7 +94,7 @@ function getFullName(user?: { firstName?: string; lastName?: string } | null) {
   </div>
 
   <div v-else-if="isEmptyState" class="text-center py-12">
-    <Calendar class="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+    <CalendarIcon class="h-12 w-12 mx-auto text-muted-foreground mb-4" />
     <h2 class="text-lg font-semibold mb-2">No calendars found</h2>
     <p class="text-muted-foreground mb-4">
       {{

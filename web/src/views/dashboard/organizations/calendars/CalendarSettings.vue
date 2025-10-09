@@ -8,7 +8,7 @@ import CalendarDetails from "@/components/modules/calendar/details/CalendarDetai
 import AvailabilityScheduler from "@/components/modules/calendar/details/AvailabilityScheduler.vue";
 import CalendarAppointments from "@/components/modules/calendar/details/CalendarAppointments.vue";
 import CalendarFormAssignment from "@/components/modules/calendar/details/CalendarFormAssignment.vue";
-import CalendarPluginManager from "@/components/modules/plugins/CalendarPluginManager.vue";
+import CalendarPluginManager from "@/components/modules/calendar/details/plugins/CalendarPluginManager.vue";
 import { Button } from "@/components/ui/button";
 
 const route = useRoute();

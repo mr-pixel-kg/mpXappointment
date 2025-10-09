@@ -22,10 +22,18 @@
         "
         :placeholder="field.placeholder || getFieldPlaceholder(field)"
         :required="field.required"
+        :readonly="readonly"
+        :disabled="readonly"
         :class="getFieldClasses()"
         @update:model-value="handleInputChange"
         @blur="validateField"
       />
+      <p
+        v-if="inheritedValue !== undefined && !readonly"
+        class="text-xs text-blue-600 dark:text-blue-400"
+      >
+        Inherited: {{ inheritedValue }}
+      </p>
       <p
         v-if="field.description && !isCompact"
         class="text-xs text-muted-foreground"
@@ -54,6 +62,8 @@
           :type="showPassword ? 'text' : 'password'"
           :placeholder="field.placeholder || 'Enter password'"
           :required="field.required"
+          :readonly="readonly"
+          :disabled="readonly"
           :class="getFieldClasses()"
           @update:model-value="handleInputChange"
           @blur="validateField"
@@ -98,10 +108,18 @@
         :max="field.validation?.max"
         :placeholder="field.placeholder || getNumberPlaceholder()"
         :required="field.required"
+        :readonly="readonly"
+        :disabled="readonly"
         :class="getFieldClasses()"
         @update:model-value="handleNumberChange"
         @blur="validateField"
       />
+      <p
+        v-if="inheritedValue !== undefined && !readonly"
+        class="text-xs text-blue-600 dark:text-blue-400"
+      >
+        Inherited: {{ inheritedValue }}
+      </p>
       <p
         v-if="field.description && !isCompact"
         class="text-xs text-muted-foreground"
@@ -144,8 +162,9 @@
         </div>
         <Switch
           :id="fieldId"
-          :checked="!!modelValue"
-          @update:checked="handleBooleanChange"
+          :model-value="!!modelValue"
+          :disabled="readonly"
+          @update:model-value="handleBooleanChange"
         />
       </div>
     </div>
@@ -162,6 +181,7 @@
       </Label>
       <Select
         :model-value="modelValue"
+        :disabled="readonly"
         @update:model-value="handleSelectChange"
       >
         <SelectTrigger :id="fieldId" :class="getFieldClasses()">
@@ -179,6 +199,12 @@
           </SelectItem>
         </SelectContent>
       </Select>
+      <p
+        v-if="inheritedValue !== undefined && !readonly"
+        class="text-xs text-blue-600 dark:text-blue-400"
+      >
+        Inherited: {{ inheritedValue }}
+      </p>
       <p
         v-if="field.description && !isCompact"
         class="text-xs text-muted-foreground"
@@ -211,6 +237,7 @@
             :checked="
               Array.isArray(modelValue) && modelValue.includes(option.value)
             "
+            :disabled="readonly"
             @update:checked="handleMultiSelectChange(option.value, $event)"
           />
           <Label
@@ -227,6 +254,17 @@
           No options available
         </div>
       </div>
+      <p
+        v-if="inheritedValue !== undefined && !readonly"
+        class="text-xs text-blue-600 dark:text-blue-400"
+      >
+        Inherited:
+        {{
+          Array.isArray(inheritedValue)
+            ? inheritedValue.join(", ")
+            : inheritedValue
+        }}
+      </p>
       <p
         v-if="field.description && !isCompact"
         class="text-xs text-muted-foreground"
@@ -254,6 +292,8 @@
         type="text"
         :placeholder="field.placeholder || 'Enter value'"
         :required="field.required"
+        :readonly="readonly"
+        :disabled="readonly"
         :class="getFieldClasses()"
         @update:model-value="handleInputChange"
         @blur="validateField"
@@ -296,17 +336,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { PluginConfigField } from "@/types/plugin.types";
+import type { PluginFormField } from "@/services/plugin.service";
 
 interface Props {
   modelValue: any;
-  field: PluginConfigField;
+  field: PluginFormField;
   fieldId: string;
   isCompact?: boolean;
+  readonly?: boolean;
+  inheritedValue?: any;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   isCompact: false,
+  readonly: false,
+  inheritedValue: undefined,
 });
 
 const emit = defineEmits<{
@@ -449,7 +493,7 @@ function getFieldClasses() {
   };
 }
 
-function getFieldPlaceholder(field: PluginConfigField): string {
+function getFieldPlaceholder(field: PluginFormField): string {
   switch (field.type) {
     case "email":
       return "Enter email address";
