@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   Logger,
+  Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
@@ -15,6 +16,11 @@ import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { DateTime } from 'luxon';
 import { validateSync } from 'class-validator';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
+import { PluginQueryService } from '@/plugin-system/core/services/plugin-query.service';
+import {
+  PluginDataType,
+  ExternalAppointment,
+} from '@/plugin-system/core/interfaces/plugin.interface';
 
 @Injectable()
 export class TimeSegmentsService {
@@ -27,6 +33,8 @@ export class TimeSegmentsService {
     private readonly appointmentRepo: Repository<Appointment>,
     @InjectRepository(Calendar)
     private readonly calendarRepo: Repository<Calendar>,
+    @Inject(PluginQueryService)
+    private readonly pluginQueryService: PluginQueryService,
   ) {}
 
   async getAvailableSlots(
@@ -66,22 +74,26 @@ export class TimeSegmentsService {
       `Found ${appointments.length} local appointments for calendar ${calendarId}`,
     );
 
-    // TODO: Re-enable with new plugin system
-    // const externalAppointments = await this.fetchExternalAppointments(
-    //   calendarId,
-    //   calendar.organization?.id || '',
-    //   fromDate,
-    //   toDate,
-    // );
-
-    // this.logger.debug(
-    //   `Found ${externalAppointments.length} external appointments that will block slots`,
-    // );
-
-    const allBlockingAppointments = [...appointments];
+    // Use generic data provider pattern to fetch appointments from all plugins
+    const externalAppointments =
+      await this.pluginQueryService.queryData<ExternalAppointment>(
+        PluginDataType.APPOINTMENTS,
+        {
+          calendarId,
+          organizationId: calendar.organization?.id || '',
+          fromDate,
+          toDate,
+        },
+      );
 
     this.logger.debug(
-      `Total blocking appointments: ${allBlockingAppointments.length} (${appointments.length} local)`,
+      `Found ${externalAppointments.length} external appointments that will block slots`,
+    );
+
+    const allBlockingAppointments = [...appointments, ...externalAppointments];
+
+    this.logger.debug(
+      `Total blocking appointments: ${allBlockingAppointments.length} (${appointments.length} local, ${externalAppointments.length} external)`,
     );
 
     const slots: { start: Date; end: Date }[] = [];
@@ -218,15 +230,4 @@ export class TimeSegmentsService {
       order: { startTime: 'ASC' },
     });
   }
-
-  // TODO: Re-implement with new plugin system
-  // private async fetchExternalAppointments(
-  //   calendarId: string,
-  //   organizationId: string,
-  //   fromDate: Date,
-  //   toDate: Date,
-  // ): Promise<Appointment[]> {
-  //   // Will be replaced with new plugin system
-  //   return [];
-  // }
 }

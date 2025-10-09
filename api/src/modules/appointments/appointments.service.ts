@@ -4,9 +4,11 @@ import {
   NotFoundException,
   Logger,
   ForbiddenException,
+  Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Repository } from 'typeorm';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Appointment, AppointmentStatus } from './entities/appointment.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
@@ -19,6 +21,12 @@ import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import * as crypto from 'crypto';
 import { MailService } from '@/mail/mail.service';
 import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
+import { AppointmentPluginSyncService } from './services/appointment-plugin-sync.service';
+import { PluginQueryService } from '@/plugin-system/core/services/plugin-query.service';
+import {
+  PluginDataType,
+  ExternalAppointment,
+} from '@/plugin-system/core/interfaces/plugin.interface';
 
 @Injectable()
 export class AppointmentsService {
@@ -45,6 +53,10 @@ export class AppointmentsService {
 
     private readonly mailService: MailService,
     private readonly formSubmissionService: FormSubmissionService,
+    private readonly eventEmitter: EventEmitter2,
+    private readonly appointmentSyncService: AppointmentPluginSyncService,
+    @Inject(PluginQueryService)
+    private readonly pluginQueryService: PluginQueryService,
   ) {}
 
   async create(calendarId: string, dto: CreateAppointmentDto) {
@@ -90,15 +102,14 @@ export class AppointmentsService {
     let confirmationExpiresAt: Date | undefined;
 
     if (requiresConfirmation) {
-      confirmationToken = this.generateConfirmationToken();
+      confirmationToken = this.generateSecureToken();
       confirmationExpiresAt = new Date(
         Date.now() +
           AppointmentsService.CONFIRMATION_EXPIRY_HOURS * 60 * 60 * 1000,
       );
     }
 
-    // TODO - Unify or split into separate cancellation token generator
-    const cancellationToken = this.generateConfirmationToken();
+    const cancellationToken = this.generateSecureToken();
 
     const startJS = start.toJSDate();
     const endJS = end.toJSDate();
@@ -160,8 +171,7 @@ export class AppointmentsService {
       throw new BadRequestException('Time slot is already booked');
     }
 
-    // TODO: Re-enable with new plugin system
-    // await this.checkExternalConflicts(calendarId, startJS, endJS);
+    await this.checkExternalConflicts(calendar, startJS, endJS);
 
     const appointment = this.appointmentRepo.create({
       calendar,
@@ -179,12 +189,10 @@ export class AppointmentsService {
     const savedAppointment = await this.appointmentRepo.save(appointment);
 
     const isConfirmed = status === AppointmentStatus.CONFIRMED;
-    // TODO: Re-enable plugin sync with new plugin system
-    // await this.syncAppointmentWithPlugins(
-    //   savedAppointment,
-    //   calendar,
-    //   isConfirmed,
-    // );
+
+    await this.emitAppointmentEvent('created', savedAppointment, calendar, {
+      externalId: null,
+    });
 
     if (isConfirmed) {
       await this.sendConfirmationEmail(savedAppointment, calendar);
@@ -211,23 +219,49 @@ export class AppointmentsService {
     });
   }
 
-  // TODO: Re-implement with new plugin system using event emitters
-  // private async syncAppointmentWithPlugins(
-  //   appointment: Appointment,
-  //   calendar: Calendar,
-  //   confirmed: boolean = false,
-  // ): Promise<void> {
-  //   // Will be replaced with event emission: appointment.created
-  // }
+  private async checkExternalConflicts(
+    calendar: Calendar,
+    start: Date,
+    end: Date,
+  ): Promise<void> {
+    if (!calendar.organization?.id) {
+      return;
+    }
 
-  // TODO: Re-implement with new plugin system
-  // private async checkExternalConflicts(
-  //   calendarId: string,
-  //   startJS: Date,
-  //   endJS: Date,
-  // ): Promise<void> {
-  //   // Will be replaced with new plugin system conflict checking
-  // }
+    try {
+      const externalAppointments =
+        await this.pluginQueryService.queryData<ExternalAppointment>(
+          PluginDataType.APPOINTMENTS,
+          {
+            calendarId: calendar.id,
+            organizationId: calendar.organization.id,
+            fromDate: start,
+            toDate: end,
+          },
+        );
+
+      const hasConflict = externalAppointments.some(
+        (extAppt) => !(end <= extAppt.start || start >= extAppt.end),
+      );
+
+      if (hasConflict) {
+        this.logger.warn(
+          `External conflict detected for calendar ${calendar.id} in time range ${start.toISOString()} to ${end.toISOString()}`,
+        );
+        throw new BadRequestException(
+          'Appointment conflicts with external calendar events',
+        );
+      }
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      this.logger.error(
+        `Failed to check external conflicts: ${error.message}`,
+        error.stack,
+      );
+    }
+  }
 
   async confirmAppointment(token: string): Promise<Appointment> {
     const appointment = await this.appointmentRepo.findOne({
@@ -249,8 +283,12 @@ export class AppointmentsService {
 
     const savedAppointment = await this.appointmentRepo.save(appointment);
 
-    // TODO: Re-enable with new plugin system
-    // await this.updatePluginAppointmentStatus(savedAppointment, true);
+    await this.emitAppointmentEvent(
+      'updated',
+      savedAppointment,
+      appointment.calendar,
+    );
+
     await this.sendConfirmationEmail(savedAppointment, appointment.calendar);
 
     return savedAppointment;
@@ -269,8 +307,12 @@ export class AppointmentsService {
       throw new NotFoundException('Invalid confirmation token');
     }
 
-    // TODO: Re-enable with new plugin system
-    // await this.deleteFromPlugins(appointment);
+    await this.emitAppointmentEvent(
+      'deleted',
+      appointment,
+      appointment.calendar,
+    );
+
     await this.appointmentRepo.remove(appointment);
     await this.sendDeclineEmail(appointment);
   }
@@ -306,19 +348,6 @@ export class AppointmentsService {
       expired: isExpired,
     };
   }
-
-  // TODO: Re-implement with new plugin system using event emitters
-  // private async updatePluginAppointmentStatus(
-  //   appointment: Appointment,
-  //   confirmed: boolean,
-  // ): Promise<void> {
-  //   // Will be replaced with event emission: appointment.updated
-  // }
-
-  // TODO: Re-implement with new plugin system using event emitters
-  // private async deleteFromPlugins(appointment: Appointment): Promise<void> {
-  //   // Will be replaced with event emission: appointment.deleted
-  // }
 
   private async sendConfirmationEmail(
     appointment: Appointment,
@@ -414,7 +443,7 @@ export class AppointmentsService {
     }
   }
 
-  private generateConfirmationToken(): string {
+  private generateSecureToken(): string {
     return crypto
       .randomBytes(AppointmentsService.CONFIRMATION_TOKEN_BYTES)
       .toString('hex');
@@ -623,8 +652,11 @@ export class AppointmentsService {
 
     await this.appointmentRepo.save(appointment);
 
-    // TODO: Re-enable with new plugin system
-    // await this.deleteFromPlugins(appointment);
+    await this.emitAppointmentEvent(
+      'deleted',
+      appointment,
+      appointment.calendar,
+    );
 
     try {
       const emailData = await this.buildAppointmentEmailData(
@@ -683,6 +715,58 @@ export class AppointmentsService {
     if (!contributor) {
       throw new ForbiddenException(
         'User is not a contributor of this calendar',
+      );
+    }
+  }
+
+  private async getAppointmentExternalId(
+    appointmentId: string,
+    pluginName: string = 'kerio-exchange',
+  ): Promise<string | null> {
+    const syncs =
+      await this.appointmentSyncService.getAllSyncsForAppointment(
+        appointmentId,
+      );
+    return syncs.find((s) => s.pluginName === pluginName)?.externalId || null;
+  }
+
+  private async emitAppointmentEvent(
+    eventType: 'created' | 'updated' | 'deleted',
+    appointment: Appointment,
+    calendar: Calendar,
+    additionalData?: Record<string, any>,
+  ): Promise<void> {
+    try {
+      const syncData = await this.buildAppointmentSyncData(
+        appointment.formSubmission?.id,
+        calendar.name,
+      );
+
+      const externalId =
+        additionalData?.externalId ??
+        (await this.getAppointmentExternalId(appointment.id));
+
+      this.eventEmitter.emit(`appointment.${eventType}`, {
+        event: `appointment.${eventType}`,
+        id: appointment.id,
+        calendarId: calendar.id,
+        organizationId: calendar.organization?.id,
+        title: syncData.title,
+        startTime: appointment.start,
+        endTime: appointment.end,
+        location: syncData.location,
+        confirmed: appointment.status === AppointmentStatus.CONFIRMED,
+        externalId,
+        attendees: syncData.attendees,
+        ...additionalData,
+      });
+
+      this.logger.log(
+        `Emitted appointment.${eventType} event for appointment ${appointment.id}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to emit appointment.${eventType} event: ${error.message}`,
       );
     }
   }
