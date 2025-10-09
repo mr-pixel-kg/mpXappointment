@@ -1,4 +1,11 @@
-import { Module, Global, DynamicModule, Type, Inject } from '@nestjs/common';
+import {
+  Module,
+  Global,
+  DynamicModule,
+  Provider,
+  Type,
+  forwardRef,
+} from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ScheduleModule } from '@nestjs/schedule';
 import { EventEmitterModule } from '@nestjs/event-emitter';
@@ -15,13 +22,13 @@ import { PluginActivationService } from './core/services/plugin-activation.servi
 import { PluginValidationService } from './core/services/plugin-validation.service';
 
 import { PluginController } from './core/controllers/plugin.controller';
-
 import { Plugin } from './core/interfaces/plugin.interface';
+import { AppointmentsModule } from '@/modules/appointments/appointments.module';
+import { PluginQueryService } from '@/plugin-system/core/services/plugin-query.service';
+import { PluginRegistrationEntity } from '@/plugin-system/core/entities/plugin-registration.entity';
 
 export interface PluginModuleOptions {
   plugins?: Type<Plugin>[];
-
-  storageCleanupInterval?: number;
 }
 
 @Global()
@@ -30,58 +37,59 @@ export class PluginModule {
   static forRoot(options: PluginModuleOptions = {}): DynamicModule {
     const { plugins = [] } = options;
 
-    const providers = [
+    const optionProvider: Provider = {
+      provide: 'PLUGIN_OPTIONS',
+      useValue: options,
+    };
+
+    const coreProviders: Provider[] = [
       PluginManagerService,
       PluginStorageService,
       PluginConfigService,
       PluginRegistryService,
       PluginActivationService,
       PluginValidationService,
-      ...plugins,
-      {
-        provide: 'PLUGIN_OPTIONS',
-        useValue: options,
-      },
+      PluginQueryService,
     ];
-
-    const controllers = [PluginController];
 
     return {
       module: PluginModule,
+      global: true,
       imports: [
-        TypeOrmModule.forFeature([PluginActivationEntity, PluginStorageEntity]),
-
+        TypeOrmModule.forFeature([
+          PluginActivationEntity,
+          PluginStorageEntity,
+          PluginRegistrationEntity,
+        ]),
         ScheduleModule.forRoot(),
-
         EventEmitterModule.forRoot({
           wildcard: true,
           delimiter: '.',
           maxListeners: 100,
           verboseMemoryLeak: true,
         }),
-
         ConfigModule,
+        forwardRef(() => AppointmentsModule),
       ],
-      providers,
-      controllers,
-      exports: [
-        PluginManagerService,
-        PluginStorageService,
-        PluginConfigService,
-        PluginRegistryService,
-        PluginActivationService,
-        PluginValidationService,
+      controllers: [PluginController],
+      providers: [
+        ...coreProviders,
+        ...plugins,
+        optionProvider,
+        {
+          provide: 'PLUGIN_INITIALIZER',
+          useFactory: (
+            registryService: PluginRegistryService,
+            opts: PluginModuleOptions,
+          ) => {
+            if (opts.plugins?.length) {
+              registryService.registerPlugins(opts.plugins);
+            }
+          },
+          inject: [PluginRegistryService, 'PLUGIN_OPTIONS'],
+        },
       ],
+      exports: [...coreProviders],
     };
-  }
-
-  constructor(
-    private readonly registryService: PluginRegistryService,
-    @Inject('PLUGIN_OPTIONS')
-    private readonly options: PluginModuleOptions,
-  ) {
-    if (this.options.plugins && this.options.plugins.length > 0) {
-      this.registryService.registerPlugins(this.options.plugins);
-    }
   }
 }

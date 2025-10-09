@@ -70,6 +70,7 @@ export class PluginController {
       undefined,
       dto.baseConfig,
       dto.localConfig,
+      undefined,
     );
 
     return {
@@ -123,8 +124,8 @@ export class PluginController {
       pluginId,
       org.id,
       undefined,
-      dto.baseConfig || {},
       dto.localConfig || {},
+      dto.baseConfig || {},
     );
 
     return {
@@ -184,48 +185,6 @@ export class PluginController {
     return this.pluginManager.getResolvedConfig(pluginId, org.id, undefined);
   }
 
-  @Get('organizations/:organizationId/plugins/:pluginId/config/hierarchy')
-  @ApiOperation({
-    summary: 'Get plugin configuration hierarchy for organization',
-    description:
-      'Returns the full configuration hierarchy showing base and local configs at each scope level',
-  })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-  })
-  @ApiParam({ name: 'pluginId', description: 'Plugin ID' })
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  async getConfigHierarchyForOrganization(
-    @Param('pluginId') pluginId: string,
-    @CurrentOrganization() org: Organization,
-  ) {
-    return this.pluginManager.getConfigHierarchy(pluginId, org.id, undefined);
-  }
-
-  @Get('organizations/:organizationId/plugins/:pluginId/schema')
-  @ApiOperation({
-    summary: 'Get plugin configuration schema',
-    description:
-      'Returns the hierarchical configuration schema for the plugin, defining base and scoped configuration fields',
-  })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-  })
-  @ApiParam({ name: 'pluginId', description: 'Plugin ID' })
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  getPluginSchema(
-    @Param('pluginId') pluginId: string,
-    @CurrentOrganization() _org: Organization,
-  ) {
-    return this.pluginManager.getPluginSchema(pluginId);
-  }
-
   @Post(
     'organizations/:organizationId/calendars/:calendarId/plugins/:pluginId/activate',
   )
@@ -256,6 +215,7 @@ export class PluginController {
       calendar.id,
       dto.baseConfig,
       dto.localConfig,
+      undefined,
     );
 
     return {
@@ -327,8 +287,8 @@ export class PluginController {
       pluginId,
       org.id,
       calendar.id,
-      dto.baseConfig || {},
       dto.localConfig || {},
+      dto.baseConfig || {},
     );
 
     return {
@@ -337,38 +297,15 @@ export class PluginController {
     };
   }
 
-  @Get(
-    'organizations/:organizationId/calendars/:calendarId/plugins/:pluginId/schema',
-  )
+  @Get('plugins/:pluginId/schema')
   @ApiOperation({
-    summary: 'Get plugin configuration schema for calendar',
-    description:
-      'Returns the hierarchical configuration schema and inherited organization config',
-  })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-  })
-  @ApiParam({
-    name: 'calendarId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Calendar UUID',
+    summary: 'Get plugin configuration schema',
+    description: 'Returns the hierarchical configuration schema for the plugin',
   })
   @ApiParam({ name: 'pluginId', description: 'Plugin ID' })
   @RequiredMembershipRole(MembershipRole.MEMBER)
-  async getPluginSchemaForCalendar(
-    @Param('pluginId') pluginId: string,
-    @CurrentOrganization() org: Organization,
-    @CurrentCalendar() calendar: Calendar,
-  ) {
-    return this.pluginManager.getPluginSchemaWithInheritance(
-      pluginId,
-      org.id,
-      calendar.id,
-    );
+  getPluginSchema(@Param('pluginId') pluginId: string) {
+    return this.pluginManager.getPluginSchema(pluginId);
   }
 
   @Get(
@@ -425,36 +362,6 @@ export class PluginController {
     @CurrentCalendar() calendar: Calendar,
   ) {
     return this.pluginManager.getResolvedConfig(pluginId, org.id, calendar.id);
-  }
-
-  @Get(
-    'organizations/:organizationId/calendars/:calendarId/plugins/:pluginId/config/hierarchy',
-  )
-  @ApiOperation({
-    summary: 'Get plugin configuration hierarchy for calendar',
-    description:
-      'Returns the full configuration hierarchy showing organization and calendar configs',
-  })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-  })
-  @ApiParam({
-    name: 'calendarId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Calendar UUID',
-  })
-  @ApiParam({ name: 'pluginId', description: 'Plugin ID' })
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  async getConfigHierarchyForCalendar(
-    @Param('pluginId') pluginId: string,
-    @CurrentOrganization() org: Organization,
-    @CurrentCalendar() calendar: Calendar,
-  ) {
-    return this.pluginManager.getConfigHierarchy(pluginId, org.id, calendar.id);
   }
 
   @Get('plugins/statistics')

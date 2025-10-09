@@ -5,8 +5,9 @@ export {
   PluginContext,
   PluginMetadata,
   PluginConfigSchema,
-  PluginHierarchicalConfigSchema,
-  ConfigInheritanceStrategy,
+  PluginConfigurationSchema,
+  PluginSharedConfigSchema,
+  PluginScopeConfigSchemas,
   PluginStorage,
   PluginLogger,
   PluginEventBus,
@@ -16,12 +17,17 @@ export {
   PluginEventType,
   PluginCapabilities,
   PluginCategory,
+  ExternalAppointment,
+  PluginDataType,
+  DataProviderCapability,
+  PluginDataQuery,
 } from './core/interfaces/plugin.interface';
 
 export {
   PluginDecorator,
   OnPluginEvent,
   Scheduled,
+  ProvideData,
 } from './core/interfaces/plugin.interface';
 
 export { PluginManagerService } from './core/services/plugin-manager.service';
@@ -33,9 +39,11 @@ export {
   ResolvedConfig,
 } from './core/services/plugin-config.service';
 export { PluginValidationService } from './core/services/plugin-validation.service';
+export { PluginQueryService } from './core/services/plugin-query.service';
 
 export { PluginActivationEntity } from './core/entities/plugin-activation.entity';
 export { PluginStorageEntity } from './core/entities/plugin-storage.entity';
+export { PluginRegistrationEntity } from './core/entities/plugin-registration.entity';
 
 export {
   ActivatePluginDto,
