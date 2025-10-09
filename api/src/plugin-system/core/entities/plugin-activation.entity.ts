@@ -8,7 +8,7 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { PluginScope } from '@/plugin-system';
+import { PluginScope } from '../interfaces/plugin.interface';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { PluginRegistrationEntity } from './plugin-registration.entity';
