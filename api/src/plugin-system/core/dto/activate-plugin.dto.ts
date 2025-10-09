@@ -12,10 +12,11 @@ export class ActivatePluginDto {
 
   @ApiPropertyOptional({
     description:
-      'Base configuration (inherited by child scopes). Set at org level, inherited by calendars.',
+      'Shared configuration overrides (organization-level settings). Overrides the shared config set during plugin registration.',
     example: {
-      botToken: 'xoxb-org-token',
-      defaultChannel: '#general',
+      username: 'admin@example.com',
+      password: 'newPassword',
+      serverUrl: 'https://exchange.example.com',
     },
   })
   @IsOptional()
@@ -24,9 +25,10 @@ export class ActivatePluginDto {
 
   @ApiPropertyOptional({
     description:
-      'Local configuration (scope-specific overrides). Overrides base config for this specific scope.',
+      'Scope-specific configuration (calendar or organization settings specific to this activation).',
     example: {
-      defaultChannel: '#sales',
+      targetMailbox: 'calendar@example.com',
+      conflictResolution: 'error',
     },
   })
   @IsOptional()
@@ -36,9 +38,10 @@ export class ActivatePluginDto {
 
 export class UpdatePluginConfigDto {
   @ApiPropertyOptional({
-    description: 'Updated base configuration (inherited by child scopes)',
+    description: 'Updated shared configuration overrides (organization-level settings)',
     example: {
-      botToken: 'xoxb-new-token',
+      password: 'newPassword123',
+      timeout: 60000,
     },
   })
   @IsOptional()
@@ -46,9 +49,10 @@ export class UpdatePluginConfigDto {
   baseConfig?: Record<string, any>;
 
   @ApiPropertyOptional({
-    description: 'Updated local configuration (scope-specific overrides)',
+    description: 'Updated scope-specific configuration (calendar/organization settings)',
     example: {
-      defaultChannel: '#engineering',
+      conflictResolution: 'ignore',
+      targetMailbox: 'updated@example.com',
     },
   })
   @IsOptional()

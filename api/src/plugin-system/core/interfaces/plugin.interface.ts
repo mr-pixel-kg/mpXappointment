@@ -51,48 +51,38 @@ export interface PluginMetadata {
   version: string;
   description: string;
   author: string;
-  icon?: string;
-  homepage?: string;
-  repository?: string;
-  license?: string;
   tags?: string[];
-  capabilities: PluginCapabilities;
-  supportedScopes: PluginScope[];
-  requiredPermissions?: string[];
-  dependencies?: Record<string, string>;
-  category: PluginCategory;
   beta?: boolean;
 }
 
-export interface PluginConfigSchema {
-  type: 'object' | 'string' | 'number' | 'boolean' | 'array';
-  properties?: Record<string, PluginConfigSchema>;
-  items?: PluginConfigSchema;
-  required?: string[];
-  default?: any;
+export interface PluginConfigFieldSchema {
+  type: 'string' | 'number' | 'boolean' | 'array' | 'object';
   description?: string;
+  required?: boolean;
+  default?: any;
   enum?: any[];
   minimum?: number;
   maximum?: number;
   pattern?: string;
   sensitive?: boolean;
-  inheritable?: boolean;
+  items?: PluginConfigFieldSchema;
+  fields?: Record<string, PluginConfigFieldSchema>;
 }
 
-export enum ConfigInheritanceStrategy {
-  MERGE = 'merge',
-  OVERRIDE = 'override',
-  INHERIT_ONLY = 'inherit_only',
+export type PluginConfigSchema = Record<string, PluginConfigFieldSchema>;
+
+export interface PluginSharedConfigSchema {
+  schema: PluginConfigSchema;
 }
 
-export interface PluginHierarchicalConfigSchema {
-  baseConfigSchema?: PluginConfigSchema;
+export interface PluginScopeConfigSchemas {
+  organization?: PluginConfigSchema;
+  calendar?: PluginConfigSchema;
+}
 
-  scopedConfigSchema?: PluginConfigSchema;
-
-  inheritanceStrategy?: ConfigInheritanceStrategy;
-
-  inheritanceRules?: Record<string, ConfigInheritanceStrategy>;
+export interface PluginConfigurationSchema {
+  shared?: PluginSharedConfigSchema;
+  scopes?: PluginScopeConfigSchemas;
 }
 
 export interface PluginStorage {
@@ -125,10 +115,43 @@ export interface PluginContext {
   storage: PluginStorage;
   logger: PluginLogger;
   eventBus: PluginEventBus;
+  syncService?: any;
+}
+
+export interface ExternalAppointment {
+  externalId: string;
+  start: Date;
+  end: Date;
+  subject?: string;
+  location?: string;
+  attendees?: string[];
+  metadata?: Record<string, any>;
+}
+
+export enum PluginDataType {
+  APPOINTMENTS = 'appointments',
+  AVAILABILITY = 'availability',
+  CONTACTS = 'contacts',
+  TASKS = 'tasks',
+  EVENTS = 'events',
+}
+
+export interface DataProviderCapability {
+  type: PluginDataType;
+  method: string;
+}
+
+export interface PluginDataQuery {
+  calendarId?: string;
+  organizationId?: string;
+  fromDate?: Date;
+  toDate?: Date;
+  filters?: Record<string, any>;
 }
 
 export interface Plugin {
-  hierarchicalConfigSchema?: PluginHierarchicalConfigSchema;
+  configSchema?: PluginConfigurationSchema;
+  dataProviders?: DataProviderCapability[];
 
   onActivate?(context: PluginContext): Promise<void>;
   onDeactivate?(context: PluginContext): Promise<void>;
@@ -144,17 +167,17 @@ export interface Plugin {
     message?: string;
   }>;
 
-  validateConfig?(config: Record<string, any>): Promise<{
+  validateSharedConfig?(config: Record<string, any>): Promise<{
     valid: boolean;
     errors?: string[];
   }>;
 
-  validateBaseConfig?(config: Record<string, any>): Promise<{
+  validateOrganizationConfig?(config: Record<string, any>): Promise<{
     valid: boolean;
     errors?: string[];
   }>;
 
-  validateScopedConfig?(config: Record<string, any>): Promise<{
+  validateCalendarConfig?(config: Record<string, any>): Promise<{
     valid: boolean;
     errors?: string[];
   }>;
@@ -196,6 +219,24 @@ export function Scheduled(cronExpression: string) {
       Reflect.getMetadata('plugin:scheduled', target.constructor) || [];
     jobs.push({ cron: cronExpression, method: propertyKey });
     Reflect.defineMetadata('plugin:scheduled', jobs, target.constructor);
+    return descriptor;
+  };
+}
+
+export function ProvideData(dataType: PluginDataType) {
+  return function (
+    target: any,
+    propertyKey: string,
+    descriptor: PropertyDescriptor,
+  ) {
+    const providers =
+      Reflect.getMetadata('plugin:dataProviders', target.constructor) || [];
+    providers.push({ type: dataType, method: propertyKey });
+    Reflect.defineMetadata(
+      'plugin:dataProviders',
+      providers,
+      target.constructor,
+    );
     return descriptor;
   };
 }
