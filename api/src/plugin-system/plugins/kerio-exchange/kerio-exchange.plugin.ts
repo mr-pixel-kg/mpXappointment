@@ -612,17 +612,42 @@ export class KerioExchangePlugin implements Plugin {
     context.logger.debug('Fetching external appointments from Exchange', {
       fromDate: fromDate.toISOString(),
       toDate: toDate.toISOString(),
+      calendarId: context.calendarId,
+      organizationId: context.organizationId,
     });
 
     try {
       const config = this.resolveConfig(context.config);
 
+      context.logger.info(
+        '[KERIO DEBUG] Resolved config for getExternalAppointments',
+        {
+          conflictResolution: config.conflictResolution,
+          targetMailbox: config.targetMailbox,
+          calendarId: context.calendarId,
+          organizationId: context.organizationId,
+          rawConfig: JSON.stringify(context.config),
+        },
+      );
+
       if (config.conflictResolution === 'ignore') {
-        context.logger.debug(
-          'Conflict resolution set to "ignore" - not fetching external appointments',
+        context.logger.info(
+          '[KERIO DEBUG] Conflict resolution set to "ignore" - not fetching external appointments',
+          {
+            calendarId: context.calendarId,
+            conflictResolution: config.conflictResolution,
+          },
         );
         return [];
       }
+
+      context.logger.info(
+        '[KERIO DEBUG] Conflict resolution set to "error" - will fetch and return blocking appointments',
+        {
+          calendarId: context.calendarId,
+          conflictResolution: config.conflictResolution,
+        },
+      );
 
       await this.ensureServicesInitialized(context);
 
@@ -717,18 +742,15 @@ export class KerioExchangePlugin implements Plugin {
   private resolveConfig(
     config: Record<string, any>,
   ): KerioExchangeResolvedConfig {
-    const baseConfig = config as KerioExchangeBaseConfig;
-    const scopedConfig = config as KerioExchangeScopedConfig;
-
     return {
-      username: baseConfig.username,
-      password: baseConfig.password,
-      serverUrl: ExchangeValidator.normalizeServerUrl(baseConfig.serverUrl),
-      timeout: baseConfig.timeout || KERIO_CONSTANTS.DEFAULT_TIMEOUT,
-      maxRetries: baseConfig.maxRetries || KERIO_CONSTANTS.DEFAULT_MAX_RETRIES,
-      customUserAgent: baseConfig.customUserAgent,
-      targetMailbox: scopedConfig.targetMailbox || baseConfig.username,
-      conflictResolution: scopedConfig.conflictResolution || 'error',
+      username: config.username,
+      password: config.password,
+      serverUrl: ExchangeValidator.normalizeServerUrl(config.serverUrl),
+      timeout: config.timeout || KERIO_CONSTANTS.DEFAULT_TIMEOUT,
+      maxRetries: config.maxRetries || KERIO_CONSTANTS.DEFAULT_MAX_RETRIES,
+      customUserAgent: config.customUserAgent,
+      targetMailbox: config.targetMailbox || config.username,
+      conflictResolution: config.conflictResolution || 'error',
     };
   }
 }
