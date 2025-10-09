@@ -60,24 +60,18 @@
         </p>
       </CardHeader>
       <CardContent>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="text-center p-4 bg-muted/30 rounded-lg">
             <div class="text-2xl font-bold">
+              {{ usageStats.totalRegistered }}
+            </div>
+            <div class="text-sm text-muted-foreground">Total Registered</div>
+          </div>
+          <div class="text-center p-4 bg-primary/5 rounded-lg">
+            <div class="text-2xl font-bold text-primary">
               {{ usageStats.totalActive }}
             </div>
             <div class="text-sm text-muted-foreground">Total Active</div>
-          </div>
-          <div
-            v-for="(count, category) in usageStats.byCategory"
-            :key="category"
-            class="text-center p-4 bg-primary/5 rounded-lg"
-          >
-            <div class="text-2xl font-bold text-primary">
-              {{ count }}
-            </div>
-            <div class="text-sm text-muted-foreground capitalize">
-              {{ formatCategory(category) }}
-            </div>
           </div>
         </div>
       </CardContent>
@@ -111,9 +105,6 @@
                   "
                 >
                   {{ isPluginEnabledForOrg(plugin) ? "Enabled" : "Disabled" }}
-                </Badge>
-                <Badge variant="outline" class="text-xs capitalize">
-                  {{ plugin.category.replace("_", " ") }}
                 </Badge>
                 <DropdownMenu>
                   <DropdownMenuTrigger as-child>
@@ -211,11 +202,6 @@
               <p class="text-sm text-muted-foreground">
                 {{ plugin.description }}
               </p>
-              <div class="flex flex-wrap gap-1">
-                <Badge variant="outline" class="text-xs capitalize">
-                  {{ plugin.category.replace("_", " ") }}
-                </Badge>
-              </div>
             </div>
           </CardContent>
           <CardFooter>
@@ -434,10 +420,6 @@ function isPluginEnabledForOrg(plugin: PluginDto): boolean {
 
 function getOrgActivation(plugin: PluginDto) {
   return plugin.activations.find((a) => a.scope === "organization");
-}
-
-function formatCategory(category: string): string {
-  return category.replace(/_/g, " ");
 }
 
 function formatDate(date: Date | string): string {
