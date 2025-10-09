@@ -3,7 +3,8 @@ import {
   Plugin,
   PluginMetadata,
   RegisteredPlugin,
-  PluginCategory,
+  PluginDataType,
+  DataProviderCapability,
 } from '../interfaces/plugin.interface';
 import { PluginValidationService } from './plugin-validation.service';
 
@@ -72,12 +73,6 @@ export class PluginRegistryService {
     return Array.from(this.plugins.values());
   }
 
-  getPluginsByCategory(category: PluginCategory): RegisteredPlugin[] {
-    return this.getAllPlugins().filter(
-      (plugin) => plugin.metadata.category === category,
-    );
-  }
-
   getPluginEventHandlers(
     pluginId: string,
   ): Array<{ event: string; method: string }> {
@@ -100,31 +95,57 @@ export class PluginRegistryService {
     return Reflect.getMetadata('plugin:scheduled', plugin.class) || [];
   }
 
+  getPluginDataProviders(pluginId: string): DataProviderCapability[] {
+    const plugin = this.getPlugin(pluginId);
+    if (!plugin) {
+      return [];
+    }
+
+    const decoratorProviders =
+      Reflect.getMetadata('plugin:dataProviders', plugin.class) || [];
+
+    const explicitProviders = plugin.instance.dataProviders || [];
+
+    const allProviders = [...decoratorProviders, ...explicitProviders];
+
+    const seen = new Set<string>();
+    return allProviders.filter((provider) => {
+      const key = `${provider.type}:${provider.method}`;
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+  }
+
+  getPluginsByDataType(dataType: PluginDataType): RegisteredPlugin[] {
+    return this.getAllPlugins().filter((plugin) => {
+      const providers = this.getPluginDataProviders(plugin.metadata.id);
+      return providers.some((provider) => provider.type === dataType);
+    });
+  }
+
+  getAllDataProviders(): Map<string, DataProviderCapability[]> {
+    const providerMap = new Map<string, DataProviderCapability[]>();
+
+    for (const plugin of this.getAllPlugins()) {
+      const providers = this.getPluginDataProviders(plugin.metadata.id);
+      if (providers.length > 0) {
+        providerMap.set(plugin.metadata.id, providers);
+      }
+    }
+
+    return providerMap;
+  }
+
   getStatistics(): {
     totalPlugins: number;
-    byCategory: Record<string, number>;
-    withScheduling: number;
-    withStorage: number;
   } {
     const plugins = this.getAllPlugins();
 
-    const byCategory: Record<string, number> = {};
-    let withScheduling = 0;
-    let withStorage = 0;
-
-    for (const plugin of plugins) {
-      const category = plugin.metadata.category;
-      byCategory[category] = (byCategory[category] || 0) + 1;
-
-      if (plugin.metadata.capabilities.scheduling) withScheduling++;
-      if (plugin.metadata.capabilities.dataStorage) withStorage++;
-    }
-
     return {
       totalPlugins: plugins.length,
-      byCategory,
-      withScheduling,
-      withStorage,
     };
   }
 

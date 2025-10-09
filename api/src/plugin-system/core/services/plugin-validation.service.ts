@@ -12,31 +12,20 @@ export class PluginValidationService {
     const errors: string[] = [];
 
     try {
-      if (schema.required && schema.type === 'object') {
-        for (const requiredField of schema.required) {
-          if (
-            config[requiredField] === undefined ||
-            config[requiredField] === null
-          ) {
-            errors.push(`Missing required field: ${requiredField}`);
-          }
+      for (const [key, fieldSchema] of Object.entries(schema)) {
+        const value = config[key];
+
+        if (fieldSchema.required && (value === undefined || value === null)) {
+          errors.push(`Missing required field: ${key}`);
+          continue;
         }
-      }
 
-      if (schema.properties && schema.type === 'object') {
-        for (const [key, fieldSchema] of Object.entries(schema.properties)) {
-          const value = config[key];
-
-          if (
-            value === undefined &&
-            (!schema.required || !schema.required.includes(key))
-          ) {
-            continue;
-          }
-
-          const fieldErrors = this.validateField(key, value, fieldSchema);
-          errors.push(...fieldErrors);
+        if (value === undefined && !fieldSchema.required) {
+          continue;
         }
+
+        const fieldErrors = this.validateField(key, value, fieldSchema);
+        errors.push(...fieldErrors);
       }
 
       return {
@@ -55,7 +44,7 @@ export class PluginValidationService {
   private validateField(
     fieldName: string,
     value: any,
-    schema: PluginConfigSchema,
+    schema: any,
   ): string[] {
     const errors: string[] = [];
 
@@ -95,18 +84,18 @@ export class PluginValidationService {
           const itemErrors = this.validateField(
             `${fieldName}[${index}]`,
             item,
-            schema.items!,
+            schema.items,
           );
           errors.push(...itemErrors);
         });
       }
     }
 
-    if (schema.type === 'object' && schema.properties) {
+    if (schema.type === 'object' && schema.fields) {
       if (typeof value !== 'object' || value === null) {
         errors.push(`${fieldName}: must be an object`);
       } else {
-        for (const [key, nestedSchema] of Object.entries(schema.properties)) {
+        for (const [key, nestedSchema] of Object.entries(schema.fields)) {
           if (value[key] !== undefined) {
             const nestedErrors = this.validateField(
               `${fieldName}.${key}`,
@@ -144,13 +133,9 @@ export class PluginValidationService {
     config: Record<string, any>,
     schema: PluginConfigSchema,
   ): Record<string, any> {
-    if (!schema.properties || schema.type !== 'object') {
-      return config;
-    }
-
     const withDefaults = { ...config };
 
-    for (const [key, fieldSchema] of Object.entries(schema.properties)) {
+    for (const [key, fieldSchema] of Object.entries(schema)) {
       if (
         withDefaults[key] === undefined &&
         fieldSchema.default !== undefined
@@ -183,23 +168,6 @@ export class PluginValidationService {
 
     if (!metadata.author || typeof metadata.author !== 'string') {
       errors.push('Plugin author is required and must be a string');
-    }
-
-    if (!metadata.capabilities || typeof metadata.capabilities !== 'object') {
-      errors.push('Plugin capabilities are required and must be an object');
-    }
-
-    if (
-      !Array.isArray(metadata.supportedScopes) ||
-      metadata.supportedScopes.length === 0
-    ) {
-      errors.push(
-        'Plugin must support at least one scope (organization, calendar, user)',
-      );
-    }
-
-    if (!metadata.category || typeof metadata.category !== 'string') {
-      errors.push('Plugin category is required and must be a string');
     }
 
     return {

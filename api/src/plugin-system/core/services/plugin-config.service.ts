@@ -4,29 +4,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'crypto';
 import { promisify } from 'util';
+import { PluginRegistrationEntity } from '../entities/plugin-registration.entity';
 import { PluginActivationEntity } from '../entities/plugin-activation.entity';
-import {
-  PluginConfigSchema,
-  ConfigInheritanceStrategy,
-  PluginHierarchicalConfigSchema,
-} from '../interfaces/plugin.interface';
+import { PluginConfigSchema } from '../interfaces/plugin.interface';
 
 const scryptAsync = promisify(scrypt);
 
 export interface ResolvedConfig {
   config: Record<string, any>;
-
-  hierarchy: {
-    organization?: {
-      baseConfig: Record<string, any>;
-      localConfig: Record<string, any>;
-    };
-    calendar?: {
-      baseConfig: Record<string, any>;
-      localConfig: Record<string, any>;
-    };
-  };
-
   sources: Record<string, string>;
 }
 
@@ -37,8 +22,10 @@ export class PluginConfigService {
   private encryptionKey: Buffer | null = null;
 
   constructor(
+    @InjectRepository(PluginRegistrationEntity)
+    private readonly registrationRepo: Repository<PluginRegistrationEntity>,
     @InjectRepository(PluginActivationEntity)
-    private readonly activationRepository: Repository<PluginActivationEntity>,
+    private readonly activationRepo: Repository<PluginActivationEntity>,
     private readonly configService: ConfigService,
   ) {
     void this.initializeEncryptionKey();
@@ -63,143 +50,77 @@ export class PluginConfigService {
     }
   }
 
-  async resolveHierarchicalConfig(
+  async resolveConfig(
     pluginId: string,
     organizationId: string,
     calendarId?: string,
-    hierarchicalSchema?: PluginHierarchicalConfigSchema,
   ): Promise<ResolvedConfig> {
     try {
       const result: ResolvedConfig = {
         config: {},
-        hierarchy: {},
         sources: {},
       };
 
-      const orgActivation = await this.activationRepository.findOne({
+      const registration = await this.registrationRepo.findOne({
         where: {
           pluginId,
-          organizationId,
-          calendarId: IsNull(),
+          organization: { id: organizationId },
         },
       });
 
-      if (orgActivation) {
-        const decryptedBase = this.decryptConfig(
-          orgActivation.baseConfig || {},
+      if (!registration) {
+        this.logger.warn(
+          `No registration found for plugin ${pluginId} in org ${organizationId}`,
         );
-        const decryptedLocal = this.decryptConfig(
-          orgActivation.localConfig || {},
-        );
-
-        result.hierarchy.organization = {
-          baseConfig: decryptedBase,
-          localConfig: decryptedLocal,
-        };
-
-        result.config = this.deepMerge(result.config, decryptedBase);
-        this.trackSources(result.sources, decryptedBase, 'org.base');
-
-        result.config = this.deepMerge(result.config, decryptedLocal);
-        this.trackSources(result.sources, decryptedLocal, 'org.local');
+        return result;
       }
+
+      const sharedConfig = this.decryptConfig(registration.sharedConfig);
+      result.config = { ...sharedConfig };
+      this.trackSources(result.sources, sharedConfig, 'shared');
+
+      const whereClause: any = {
+        pluginId,
+        organization: { id: organizationId },
+      };
 
       if (calendarId) {
-        const calActivation = await this.activationRepository.findOne({
-          where: {
-            pluginId,
-            organizationId,
-            calendarId,
-          },
-        });
-
-        if (calActivation) {
-          const decryptedBase = this.decryptConfig(
-            calActivation.baseConfig || {},
-          );
-          const decryptedLocal = this.decryptConfig(
-            calActivation.localConfig || {},
-          );
-
-          result.hierarchy.calendar = {
-            baseConfig: decryptedBase,
-            localConfig: decryptedLocal,
-          };
-
-          const strategy =
-            hierarchicalSchema?.inheritanceStrategy ||
-            ConfigInheritanceStrategy.MERGE;
-
-          if (strategy === ConfigInheritanceStrategy.OVERRIDE) {
-            result.config = this.deepMerge(decryptedBase, decryptedLocal);
-            this.trackSources(result.sources, decryptedBase, 'cal.base');
-            this.trackSources(result.sources, decryptedLocal, 'cal.local');
-          } else if (strategy === ConfigInheritanceStrategy.INHERIT_ONLY) {
-            const newFields = this.deepMerge(decryptedBase, decryptedLocal);
-            for (const key of Object.keys(newFields)) {
-              if (!(key in result.config)) {
-                result.config[key] = newFields[key];
-                result.sources[key] =
-                  key in decryptedLocal ? 'cal.local' : 'cal.base';
-              }
-            }
-          } else {
-            result.config = this.deepMerge(result.config, decryptedBase);
-            this.trackSources(result.sources, decryptedBase, 'cal.base');
-
-            result.config = this.deepMerge(result.config, decryptedLocal);
-            this.trackSources(result.sources, decryptedLocal, 'cal.local');
-          }
-        }
+        whereClause.calendar = { id: calendarId };
+      } else {
+        whereClause.calendar = IsNull();
       }
+
+      const activation = await this.activationRepo.findOne({
+        where: whereClause,
+      });
+
+      if (!activation) {
+        this.logger.debug(
+          `No activation found for plugin ${pluginId} at scope ${calendarId ? 'calendar' : 'organization'}`,
+        );
+        return result;
+      }
+
+      const sharedOverrides = this.decryptConfig(activation.sharedOverrides);
+      result.config = { ...result.config, ...sharedOverrides };
+      this.trackSources(result.sources, sharedOverrides, 'shared.override');
+
+      const scopeConfig = this.decryptConfig(activation.scopeConfig);
+      result.config = { ...result.config, ...scopeConfig };
+      this.trackSources(
+        result.sources,
+        scopeConfig,
+        calendarId ? 'calendar' : 'organization',
+      );
 
       return result;
     } catch (error) {
       this.logger.error(
-        `Failed to resolve hierarchical config for plugin ${pluginId}`,
+        `Failed to resolve config for plugin ${pluginId}`,
         error.stack,
       );
       throw error;
     }
-  }
-
-  async getPluginConfig(
-    pluginId: string,
-    organizationId: string,
-    calendarId?: string,
-    hierarchicalSchema?: PluginHierarchicalConfigSchema,
-  ): Promise<Record<string, any>> {
-    const resolved = await this.resolveHierarchicalConfig(
-      pluginId,
-      organizationId,
-      calendarId,
-      hierarchicalSchema,
-    );
-    return resolved.config;
-  }
-
-  private deepMerge(
-    target: Record<string, any>,
-    source: Record<string, any>,
-  ): Record<string, any> {
-    const result = { ...target };
-
-    for (const key in source) {
-      if (source[key] === null) {
-        delete result[key];
-      } else if (
-        typeof source[key] === 'object' &&
-        !Array.isArray(source[key]) &&
-        typeof target[key] === 'object' &&
-        !Array.isArray(target[key])
-      ) {
-        result[key] = this.deepMerge(target[key] || {}, source[key]);
-      } else {
-        result[key] = source[key];
-      }
-    }
-
-    return result;
   }
 
   private trackSources(
@@ -223,9 +144,7 @@ export class PluginConfigService {
     const encrypted = { ...config };
 
     try {
-      for (const [key, fieldSchema] of Object.entries(
-        schema.properties || {},
-      )) {
+      for (const [key, fieldSchema] of Object.entries(schema)) {
         if (fieldSchema.sensitive && encrypted[key] !== undefined) {
           encrypted[key] = this.encrypt(String(encrypted[key]));
         }
@@ -322,51 +241,12 @@ export class PluginConfigService {
 
     const sanitized = { ...config };
 
-    for (const [key, fieldSchema] of Object.entries(schema.properties || {})) {
+    for (const [key, fieldSchema] of Object.entries(schema)) {
       if (fieldSchema.sensitive && sanitized[key] !== undefined) {
         sanitized[key] = '***REDACTED***';
       }
     }
 
     return sanitized;
-  }
-
-  async updateConfig(
-    pluginId: string,
-    organizationId: string,
-    calendarId: string | undefined,
-    baseConfig: Record<string, any>,
-    localConfig: Record<string, any>,
-    hierarchicalSchema?: PluginHierarchicalConfigSchema,
-  ): Promise<void> {
-    try {
-      const encryptedBase = this.encryptConfig(
-        baseConfig,
-        hierarchicalSchema?.baseConfigSchema,
-      );
-      const encryptedLocal = this.encryptConfig(
-        localConfig,
-        hierarchicalSchema?.scopedConfigSchema,
-      );
-
-      await this.activationRepository.update(
-        {
-          pluginId,
-          organizationId,
-          calendarId: calendarId === undefined ? (IsNull() as any) : calendarId,
-        },
-        {
-          baseConfig: encryptedBase,
-          localConfig: encryptedLocal,
-          updatedAt: new Date(),
-        },
-      );
-    } catch (error) {
-      this.logger.error(
-        `Failed to update config for plugin ${pluginId}`,
-        error.stack,
-      );
-      throw error;
-    }
   }
 }

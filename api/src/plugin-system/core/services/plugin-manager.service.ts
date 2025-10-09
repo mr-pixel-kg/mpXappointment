@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, Inject } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
@@ -12,6 +12,7 @@ import { PluginConfigService } from './plugin-config.service';
 import { PluginRegistryService } from './plugin-registry.service';
 import { PluginActivationService } from './plugin-activation.service';
 import { PluginValidationService } from './plugin-validation.service';
+import { AppointmentPluginSyncService } from '@/modules/appointments/services/appointment-plugin-sync.service';
 
 @Injectable()
 export class PluginManagerService implements OnModuleInit {
@@ -26,6 +27,8 @@ export class PluginManagerService implements OnModuleInit {
     private readonly registryService: PluginRegistryService,
     private readonly activationService: PluginActivationService,
     private readonly validationService: PluginValidationService,
+    @Inject(AppointmentPluginSyncService)
+    private readonly syncService: AppointmentPluginSyncService,
   ) {}
 
   async onModuleInit() {
@@ -38,25 +41,45 @@ export class PluginManagerService implements OnModuleInit {
       this.logger.log('Initializing active plugins...');
 
       const allPlugins = this.registryService.getAllPlugins();
+      this.logger.log(`Found ${allPlugins.length} registered plugins`);
 
       for (const plugin of allPlugins) {
+        this.logger.debug(
+          `Checking activations for plugin ${plugin.metadata.id}`,
+        );
+
         const activations = await this.activationService.getActivations({
-          organizationId: '',
           pluginId: plugin.metadata.id,
           enabled: true,
         });
 
+        this.logger.log(
+          `Found ${activations.length} activations for plugin ${plugin.metadata.id}`,
+        );
+
         for (const activation of activations) {
+          // Load the activation with relations to get IDs
+          const fullActivation = await this.activationService.getActivationById(
+            activation.id,
+            true,
+          );
+
+          if (!fullActivation) continue;
+
+          this.logger.debug(
+            `Initializing activation ${fullActivation.id} for plugin ${plugin.metadata.id} (org: ${fullActivation.organization.id}, cal: ${fullActivation.calendar?.id})`,
+          );
+
           try {
             await this.handlePluginActivated({
-              pluginId: activation.pluginId,
-              organizationId: activation.organizationId,
-              calendarId: activation.calendarId,
-              activationId: activation.id,
+              pluginId: fullActivation.pluginId,
+              organizationId: fullActivation.organization.id,
+              calendarId: fullActivation.calendar?.id,
+              activationId: fullActivation.id,
             });
           } catch (error) {
             this.logger.error(
-              `Failed to initialize plugin ${plugin.metadata.id} for activation ${activation.id}`,
+              `Failed to initialize plugin ${plugin.metadata.id} for activation ${fullActivation.id}`,
               error.stack,
             );
           }
@@ -64,7 +87,7 @@ export class PluginManagerService implements OnModuleInit {
       }
 
       this.logger.log(
-        `Initialized ${this.activeHandlers.size} active plugin types`,
+        `Initialized ${this.activeHandlers.size} active plugin types (total activations: ${Array.from(this.activeHandlers.values()).reduce((sum, set) => sum + set.size, 0)})`,
       );
     } catch (error) {
       this.logger.error('Failed to initialize active plugins', error.stack);
@@ -93,13 +116,31 @@ export class PluginManagerService implements OnModuleInit {
     calendarId?: string;
     activationId: string;
   }) {
+    this.logger.debug(
+      `Handling plugin.activated event for ${event.pluginId} (activation: ${event.activationId})`,
+    );
+
     const plugin = this.registryService.getPlugin(event.pluginId);
-    if (!plugin) return;
+    if (!plugin) {
+      this.logger.warn(
+        `Plugin ${event.pluginId} not found in registry during activation`,
+      );
+      return;
+    }
 
     const activation = await this.activationService.getActivationById(
       event.activationId,
     );
-    if (!activation) return;
+    if (!activation) {
+      this.logger.warn(
+        `Activation ${event.activationId} not found for plugin ${event.pluginId}`,
+      );
+      return;
+    }
+
+    this.logger.debug(
+      `Creating plugin context for ${event.pluginId} (orgId: ${event.organizationId}, calId: ${event.calendarId})`,
+    );
 
     const context = await this.createPluginContext(event.pluginId, activation);
 
@@ -111,6 +152,7 @@ export class PluginManagerService implements OnModuleInit {
 
     if (plugin.instance.onActivate) {
       try {
+        this.logger.debug(`Calling onActivate for plugin ${event.pluginId}`);
         await plugin.instance.onActivate(context);
       } catch (error) {
         this.logger.error(`Failed to activate plugin ${event.pluginId}`, error);
@@ -124,10 +166,14 @@ export class PluginManagerService implements OnModuleInit {
       context,
     );
 
+    this.logger.debug(
+      `Registering activation handlers for ${event.pluginId} (activation: ${event.activationId})`,
+    );
+
     this.registerActivationHandlers(event.pluginId, event.activationId);
 
     this.logger.log(
-      `Plugin ${event.pluginId} activated for activation ${event.activationId}`,
+      `Plugin ${event.pluginId} activated for activation ${event.activationId} (activeHandlers size: ${this.activeHandlers.size})`,
     );
   }
 
@@ -193,14 +239,15 @@ export class PluginManagerService implements OnModuleInit {
 
     if (plugin.instance.onConfigUpdate) {
       try {
-        const oldConfig = {
-          ...activation.baseConfig,
-          ...activation.localConfig,
-        };
+        const oldConfig = { ...activation.scopeConfig };
         await plugin.instance.onConfigUpdate(context, oldConfig);
       } catch (error) {
-        this.logger.error(`Error during config update`, error);
-        throw error;
+        this.logger.error(
+          `Error during config update for plugin ${event.pluginId}`,
+          error.stack,
+        );
+        // Don't re-throw - this is an event handler, errors should not crash the app
+        return;
       }
     }
 
@@ -228,22 +275,62 @@ export class PluginManagerService implements OnModuleInit {
   private async forwardEventToPlugins(eventPattern: string, data: any) {
     const event = data.event || eventPattern;
 
+    this.logger.debug(
+      `Forwarding event ${event} to plugins (activeHandlers: ${this.activeHandlers.size})`,
+    );
+
     for (const [pluginId, activationIds] of this.activeHandlers.entries()) {
+      this.logger.debug(
+        `Checking plugin ${pluginId} (activations: ${activationIds.size})`,
+      );
+
       const plugin = this.registryService.getPlugin(pluginId);
-      if (!plugin) continue;
+      if (!plugin) {
+        this.logger.warn(`Plugin ${pluginId} not found in registry`);
+        continue;
+      }
 
       const eventHandlers =
         this.registryService.getPluginEventHandlers(pluginId);
       const hasHandler = eventHandlers.some((h) => h.event === event);
 
-      if (!hasHandler && !plugin.instance.onEvent) continue;
+      this.logger.debug(
+        `Plugin ${pluginId} has ${eventHandlers.length} event handlers, hasHandler for ${event}: ${hasHandler}`,
+      );
+
+      if (!hasHandler && !plugin.instance.onEvent) {
+        this.logger.debug(
+          `Plugin ${pluginId} has no handler for ${event}, skipping`,
+        );
+        continue;
+      }
 
       for (const activationId of activationIds) {
-        const activation =
-          await this.activationService.getActivationById(activationId);
-        if (!activation || !activation.enabled) continue;
+        const activation = await this.activationService.getActivationById(
+          activationId,
+          true,
+        );
+        if (!activation || !activation.enabled) {
+          this.logger.debug(
+            `Activation ${activationId} not found or disabled, skipping`,
+          );
+          continue;
+        }
 
-        if (!this.isEventRelevantToScope(event, data, activation)) continue;
+        this.logger.debug(
+          `Checking scope for activation ${activationId}: scope=${activation.scope}, orgId=${activation.organization.id}, calId=${activation.calendar?.id}`,
+        );
+
+        if (!this.isEventRelevantToScope(event, data, activation)) {
+          this.logger.debug(
+            `Event not relevant to activation ${activationId} scope, skipping`,
+          );
+          continue;
+        }
+
+        this.logger.debug(
+          `Forwarding event ${event} to plugin ${pluginId} activation ${activationId}`,
+        );
 
         const context = await this.createPluginContext(pluginId, activation);
 
@@ -253,9 +340,13 @@ export class PluginManagerService implements OnModuleInit {
             const method = plugin.instance[specificHandler.method];
             if (method) {
               await method.call(plugin.instance, data, context);
+              this.logger.debug(
+                `Successfully called handler ${specificHandler.method} for event ${event}`,
+              );
             }
           } else if (plugin.instance.onEvent) {
             await plugin.instance.onEvent(event, data, context);
+            this.logger.debug(`Successfully called onEvent for event ${event}`);
           }
         } catch (error) {
           this.logger.error(
@@ -272,17 +363,32 @@ export class PluginManagerService implements OnModuleInit {
     data: any,
     activation: any,
   ): boolean {
+    const activationOrgId = activation.organization.id;
+    const activationCalId = activation.calendar?.id;
+
+    this.logger.debug(
+      `Scope check: activation.scope=${activation.scope}, data.orgId=${data.organizationId}, data.calId=${data.calendarId}, activation.orgId=${activationOrgId}, activation.calId=${activationCalId}`,
+    );
+
     if (activation.scope === PluginScope.ORGANIZATION) {
-      return data.organizationId === activation.organizationId;
+      const isRelevant = data.organizationId === activationOrgId;
+      this.logger.debug(
+        `Organization scope check: ${isRelevant} (${data.organizationId} === ${activationOrgId})`,
+      );
+      return isRelevant;
     }
 
     if (activation.scope === PluginScope.CALENDAR) {
-      return (
-        data.organizationId === activation.organizationId &&
-        data.calendarId === activation.calendarId
+      const isRelevant =
+        data.organizationId === activationOrgId &&
+        data.calendarId === activationCalId;
+      this.logger.debug(
+        `Calendar scope check: ${isRelevant} (orgMatch: ${data.organizationId === activationOrgId}, calMatch: ${data.calendarId === activationCalId})`,
       );
+      return isRelevant;
     }
 
+    this.logger.debug(`Unknown scope: ${activation.scope}, returning false`);
     return false;
   }
 
@@ -320,8 +426,10 @@ export class PluginManagerService implements OnModuleInit {
         if (!activationIds) return;
 
         for (const activationId of activationIds) {
-          const activation =
-            await this.activationService.getActivationById(activationId);
+          const activation = await this.activationService.getActivationById(
+            activationId,
+            true,
+          );
           if (!activation || !activation.enabled) continue;
 
           const context = await this.createPluginContext(pluginId, activation);
@@ -364,16 +472,21 @@ export class PluginManagerService implements OnModuleInit {
       organizationId,
     });
 
+    // Load full activations with relations to get calendar IDs
+    const fullActivations = await Promise.all(
+      activations.map((a) => this.activationService.getActivationById(a.id, true)),
+    );
+
     return availablePlugins.map((plugin) => ({
       ...plugin.metadata,
-      activations: activations
-        .filter((a) => a.pluginId === plugin.metadata.id)
+      activations: fullActivations
+        .filter((a) => a && a.pluginId === plugin.metadata.id)
         .map((a) => ({
-          id: a.id,
-          scope: a.scope,
-          calendarId: a.calendarId,
-          enabled: a.enabled,
-          activatedAt: a.createdAt,
+          id: a!.id,
+          scope: a!.scope,
+          calendarId: a!.calendar?.id,
+          enabled: a!.enabled,
+          activatedAt: a!.activatedAt,
         })),
     }));
   }
@@ -382,57 +495,26 @@ export class PluginManagerService implements OnModuleInit {
     pluginId: string,
     organizationId: string,
     calendarId?: string,
-    baseConfig?: Record<string, any>,
-    localConfig?: Record<string, any>,
+    sharedConfig?: Record<string, any>,
+    scopeConfig?: Record<string, any>,
+    sharedOverrides?: Record<string, any>,
   ): Promise<string> {
     const plugin = this.registryService.getPlugin(pluginId);
     if (!plugin) {
       throw new Error(`Plugin ${pluginId} not found`);
     }
 
-    const hierarchicalSchema = plugin.instance.hierarchicalConfigSchema;
+    const existingRegistration = await this.activationService.getRegistration(
+      pluginId,
+      organizationId,
+    );
 
-    if (baseConfig && hierarchicalSchema?.baseConfigSchema) {
-      const validation = this.validationService.validateConfig(
-        baseConfig,
-        hierarchicalSchema.baseConfigSchema,
+    if (!existingRegistration && sharedConfig) {
+      await this.activationService.registerPlugin(
+        pluginId,
+        organizationId,
+        sharedConfig,
       );
-      if (!validation.valid) {
-        throw new Error(
-          `Invalid base configuration: ${validation.errors.join(', ')}`,
-        );
-      }
-    }
-
-    if (localConfig && hierarchicalSchema?.scopedConfigSchema) {
-      const validation = this.validationService.validateConfig(
-        localConfig,
-        hierarchicalSchema.scopedConfigSchema,
-      );
-      if (!validation.valid) {
-        throw new Error(
-          `Invalid local configuration: ${validation.errors.join(', ')}`,
-        );
-      }
-    }
-
-    if (baseConfig && plugin.instance.validateBaseConfig) {
-      const validation = await plugin.instance.validateBaseConfig(baseConfig);
-      if (!validation.valid) {
-        throw new Error(
-          `Invalid base configuration: ${validation.errors?.join(', ')}`,
-        );
-      }
-    }
-
-    if (localConfig && plugin.instance.validateScopedConfig) {
-      const validation =
-        await plugin.instance.validateScopedConfig(localConfig);
-      if (!validation.valid) {
-        throw new Error(
-          `Invalid scoped configuration: ${validation.errors?.join(', ')}`,
-        );
-      }
     }
 
     const context = {
@@ -450,13 +532,13 @@ export class PluginManagerService implements OnModuleInit {
       }
     }
 
-    return await this.activationService.activatePlugin({
+    return await this.activationService.activatePlugin(
       pluginId,
       organizationId,
       calendarId,
-      baseConfig,
-      localConfig,
-    });
+      scopeConfig,
+      sharedOverrides,
+    );
   }
 
   async removePlugin(
@@ -464,57 +546,35 @@ export class PluginManagerService implements OnModuleInit {
     organizationId: string,
     calendarId: string | undefined,
   ): Promise<void> {
-    await this.activationService.removePlugin(
-      pluginId,
-      organizationId,
-      calendarId,
-    );
+    if (calendarId) {
+      await this.activationService.deactivatePlugin(
+        pluginId,
+        organizationId,
+        calendarId,
+      );
+    } else {
+      await this.activationService.unregisterPlugin(pluginId, organizationId);
+    }
   }
 
   async updatePluginConfig(
     pluginId: string,
     organizationId: string,
     calendarId: string | undefined,
-    baseConfig: Record<string, any>,
-    localConfig: Record<string, any>,
+    scopeConfig?: Record<string, any>,
+    sharedOverrides?: Record<string, any>,
   ): Promise<void> {
     const plugin = this.registryService.getPlugin(pluginId);
     if (!plugin) {
       throw new Error(`Plugin ${pluginId} not found`);
     }
 
-    const hierarchicalSchema = plugin.instance.hierarchicalConfigSchema;
-
-    if (!calendarId && baseConfig && hierarchicalSchema?.baseConfigSchema) {
-      const validation = this.validationService.validateConfig(
-        baseConfig,
-        hierarchicalSchema.baseConfigSchema,
-      );
-      if (!validation.valid) {
-        throw new Error(
-          `Invalid base configuration: ${validation.errors.join(', ')}`,
-        );
-      }
-    }
-
-    if (localConfig && hierarchicalSchema?.scopedConfigSchema) {
-      const validation = this.validationService.validateConfig(
-        localConfig,
-        hierarchicalSchema.scopedConfigSchema,
-      );
-      if (!validation.valid) {
-        throw new Error(
-          `Invalid local configuration: ${validation.errors.join(', ')}`,
-        );
-      }
-    }
-
     await this.activationService.updateActivationConfig(
       pluginId,
       organizationId,
       calendarId,
-      baseConfig,
-      localConfig,
+      scopeConfig,
+      sharedOverrides,
     );
   }
 
@@ -528,7 +588,7 @@ export class PluginManagerService implements OnModuleInit {
       return { healthy: false, message: 'Plugin not found' };
     }
 
-    const activation = await this.activationService.getEffectiveActivation(
+    const activation = await this.activationService.getActivation(
       pluginId,
       organizationId,
       calendarId,
@@ -561,27 +621,29 @@ export class PluginManagerService implements OnModuleInit {
     pluginId: string,
     activation: any,
   ): Promise<PluginContext> {
-    const plugin = this.registryService.getPlugin(pluginId);
-    const hierarchicalSchema = plugin?.instance.hierarchicalConfigSchema;
+    const organizationId = activation.organization.id;
+    const calendarId = activation.calendar?.id;
+
+    const resolved = await this.configService.resolveConfig(
+      pluginId,
+      organizationId,
+      calendarId,
+    );
 
     return {
-      organizationId: activation.organizationId,
-      calendarId: activation.calendarId,
+      organizationId,
+      calendarId,
       userId: undefined,
       scope: activation.scope,
-      config: await this.configService.getPluginConfig(
-        pluginId,
-        activation.organizationId,
-        activation.calendarId,
-        hierarchicalSchema,
-      ),
+      config: resolved.config,
       storage: this.storageService.getPluginStorage(
         pluginId,
-        activation.organizationId,
-        activation.calendarId,
+        organizationId,
+        calendarId,
       ),
       logger: this.createPluginLogger(pluginId),
       eventBus: this.createPluginEventBus(pluginId),
+      syncService: this.syncService,
     };
   }
 
@@ -643,12 +705,10 @@ export class PluginManagerService implements OnModuleInit {
       throw new Error(`Plugin ${pluginId} not found`);
     }
 
-    const hierarchicalSchema = plugin.instance.hierarchicalConfigSchema;
-    const resolved = await this.configService.resolveHierarchicalConfig(
+    const resolved = await this.configService.resolveConfig(
       pluginId,
       organizationId,
       calendarId,
-      hierarchicalSchema,
     );
 
     return {
@@ -657,75 +717,12 @@ export class PluginManagerService implements OnModuleInit {
     };
   }
 
-  async getConfigHierarchy(
-    pluginId: string,
-    organizationId: string,
-    calendarId?: string,
-  ) {
-    const plugin = this.registryService.getPlugin(pluginId);
-    if (!plugin) {
-      throw new Error(`Plugin ${pluginId} not found`);
-    }
-
-    const hierarchicalSchema = plugin.instance.hierarchicalConfigSchema;
-    const resolved = await this.configService.resolveHierarchicalConfig(
-      pluginId,
-      organizationId,
-      calendarId,
-      hierarchicalSchema,
-    );
-
-    return resolved.hierarchy;
-  }
-
   getPluginSchema(pluginId: string) {
     const plugin = this.registryService.getPlugin(pluginId);
     if (!plugin) {
       throw new Error(`Plugin ${pluginId} not found`);
     }
 
-    return (
-      plugin.instance.hierarchicalConfigSchema || {
-        baseConfigSchema: undefined,
-        scopedConfigSchema: undefined,
-        inheritanceStrategy: undefined,
-        inheritanceRules: {},
-      }
-    );
-  }
-
-  async getPluginSchemaWithInheritance(
-    pluginId: string,
-    organizationId: string,
-    calendarId: string,
-  ) {
-    const plugin = this.registryService.getPlugin(pluginId);
-    if (!plugin) {
-      throw new Error(`Plugin ${pluginId} not found`);
-    }
-
-    const schema = plugin.instance.hierarchicalConfigSchema || {
-      baseConfigSchema: undefined,
-      scopedConfigSchema: undefined,
-      inheritanceStrategy: undefined,
-      inheritanceRules: {},
-    };
-
-    const hierarchicalSchema = plugin.instance.hierarchicalConfigSchema;
-    const orgResolved = await this.configService.resolveHierarchicalConfig(
-      pluginId,
-      organizationId,
-      undefined,
-      hierarchicalSchema,
-    );
-
-    this.logger.debug(
-      `Got schema with inheritance for plugin ${pluginId} for calendar ${calendarId}`,
-    );
-
-    return {
-      ...schema,
-      inheritedConfig: orgResolved.config,
-    };
+    return plugin.instance.configSchema || {};
   }
 }
