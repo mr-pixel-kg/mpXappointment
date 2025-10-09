@@ -176,9 +176,7 @@
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-muted-foreground">Message:</dt>
-                <dd
-                  class="font-mono text-sm overflow-y-auto bg-gray-100"
-                >
+                <dd class="font-mono text-sm overflow-y-auto bg-gray-100">
                   {{ healthStatus.message || "N/A" }}
                 </dd>
               </div>
