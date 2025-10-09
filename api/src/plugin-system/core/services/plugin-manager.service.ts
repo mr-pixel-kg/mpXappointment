@@ -130,6 +130,7 @@ export class PluginManagerService implements OnModuleInit {
 
     const activation = await this.activationService.getActivationById(
       event.activationId,
+      true,
     );
     if (!activation) {
       this.logger.warn(
@@ -188,6 +189,7 @@ export class PluginManagerService implements OnModuleInit {
 
     const activation = await this.activationService.getActivationById(
       event.activationId,
+      true,
     );
     if (!activation) return;
 
@@ -232,6 +234,7 @@ export class PluginManagerService implements OnModuleInit {
 
     const activation = await this.activationService.getActivationById(
       event.activationId,
+      true,
     );
     if (!activation) return;
 
@@ -594,6 +597,7 @@ export class PluginManagerService implements OnModuleInit {
       pluginId,
       organizationId,
       calendarId,
+      true,
     );
 
     if (!activation) {

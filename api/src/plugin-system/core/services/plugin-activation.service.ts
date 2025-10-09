@@ -541,6 +541,7 @@ export class PluginActivationService {
     pluginId: string,
     organizationId: string,
     calendarId?: string,
+    withRelations: boolean = false,
   ): Promise<PluginActivationEntity | null> {
     const whereClause: any = {
       pluginId,
@@ -555,6 +556,9 @@ export class PluginActivationService {
 
     return this.activationRepo.findOne({
       where: whereClause,
+      relations: withRelations
+        ? ['organization', 'calendar', 'registration']
+        : undefined,
     });
   }
 
