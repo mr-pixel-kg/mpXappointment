@@ -3,7 +3,7 @@ export const KERIO_CONSTANTS = {
   PLUGIN_NAME: 'Kerio Exchange Calendar Sync',
   PLUGIN_VERSION: '4.0.0',
   PLUGIN_DESCRIPTION:
-    'Event-driven appointment synchronization with Kerio Connect/Exchange servers using EWS protocol',
+    'Synchronize calendars with Kerio Connect and automatically exclude time slots that conflict with your existing calendar schedule',
   PLUGIN_AUTHOR: 'mpXappointment Team',
   DEFAULT_TIMEOUT: 30000,
   DEFAULT_MAX_RETRIES: 3,
