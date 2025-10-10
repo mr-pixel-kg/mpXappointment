@@ -1,24 +1,112 @@
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h3 class="text-lg font-semibold">Plugin Configuration</h3>
-        <p class="text-sm text-muted-foreground">
-          Configure calendar-specific plugin settings and integrations.
-        </p>
+    <div
+      class="relative overflow-hidden rounded-lg bg-gradient-to-r from-blue-500/10 via-blue-500/5 to-transparent p-6 border"
+    >
+      <div class="relative z-10">
+        <div class="flex items-start justify-between">
+          <div class="space-y-2">
+            <h2
+              class="text-2xl font-bold tracking-tight flex items-center gap-3"
+            >
+              <div class="p-2 bg-blue-500/10 rounded-lg">
+                <Puzzle class="h-6 w-6 text-blue-600 dark:text-blue-400" />
+              </div>
+              Calendar Plugins
+            </h2>
+            <p class="text-muted-foreground max-w-2xl">
+              Activate and configure plugins for this specific calendar. Plugins
+              can inherit base settings in organization installation
+              configurations.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="isLoading"
+            @click="loadData"
+          >
+            <RefreshCw :class="['h-4 w-4 mr-2', isLoading && 'animate-spin']" />
+            Refresh
+          </Button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <Card>
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-green-100 dark:bg-green-950 rounded-lg">
+                  <CheckCircle
+                    class="h-5 w-5 text-green-600 dark:text-green-400"
+                  />
+                </div>
+                <div>
+                  <div
+                    class="text-2xl font-bold text-green-600 dark:text-green-400"
+                  >
+                    {{ pluginsByStatus.active.length }}
+                  </div>
+                  <div class="text-xs text-muted-foreground">
+                    Active Plugins
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-100 dark:bg-blue-950 rounded-lg">
+                  <Layers class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div>
+                  <div class="text-2xl font-bold">
+                    {{ pluginsWithOrgConfig.length }}
+                  </div>
+                  <div class="text-xs text-muted-foreground">Inherited</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-orange-100 dark:bg-orange-950 rounded-lg">
+                  <Package
+                    class="h-5 w-5 text-orange-600 dark:text-orange-400"
+                  />
+                </div>
+                <div>
+                  <div class="text-2xl font-bold">
+                    {{ pluginsByStatus.available.length }}
+                  </div>
+                  <div class="text-xs text-muted-foreground">Available</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-      <Button
-        v-if="availablePlugins.length > 0"
-        class="gap-2"
-        :disabled="!canManagePlugins || isLoading"
-        @click="showActivatePluginDialog = true"
-      >
-        <Plus class="h-4 w-4" />
-        Activate Plugin
-      </Button>
     </div>
 
-    <Alert v-if="error && !isLoading" variant="destructive" class="mb-6">
+    <Alert
+      v-if="!canManagePlugins"
+      variant="default"
+      class="bg-yellow-50 dark:bg-yellow-950/30 border-yellow-200 dark:border-yellow-800"
+    >
+      <Info class="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+      <AlertTitle class="text-yellow-900 dark:text-yellow-100">
+        Limited Permissions
+      </AlertTitle>
+      <AlertDescription class="text-yellow-800 dark:text-yellow-200">
+        You need Creator or Manager role to activate and configure plugins for
+        this calendar.
+      </AlertDescription>
+    </Alert>
+
+    <Alert v-if="error && !isLoading" variant="destructive">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>Error Loading Plugins</AlertTitle>
       <AlertDescription>
@@ -29,173 +117,92 @@
       </AlertDescription>
     </Alert>
 
-    <div v-if="isLoading && !activatedPlugins.length" class="space-y-4">
-      <Skeleton class="h-32 w-full" />
-      <Skeleton class="h-32 w-full" />
-    </div>
+    <PluginStoreFilters
+      v-model:search-query="searchQuery"
+      v-model:selected-category="selectedCategory"
+      v-model:selected-status="selectedStatus"
+      v-model:sort-by="sortBy"
+      :has-active-filters="hasActiveFilters"
+      :category-counts="categoryCounts"
+      :status-counts="{
+        all: availablePlugins.length,
+        installed: pluginsByStatus.installed.length,
+        available: pluginsByStatus.available.length,
+      }"
+      @reset-filters="resetFilters"
+    />
 
-    <!-- Activated Plugins -->
-    <div v-if="activatedPlugins.length > 0">
-      <div class="flex items-center justify-between mb-4">
-        <h4 class="text-sm font-semibold">Calendar Plugins</h4>
-        <Badge variant="outline">{{ activatedPlugins.length }} active</Badge>
-      </div>
-
-      <div class="space-y-4">
-        <Card
-          v-for="plugin in activatedPlugins"
-          :key="plugin.id"
-          :class="{ 'opacity-60': !canManagePlugins }"
-        >
-          <CardHeader>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="p-2 bg-primary/10 rounded-lg">
-                  <Puzzle class="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle class="text-base">{{ plugin.name }}</CardTitle>
-                  <p class="text-sm text-muted-foreground">
-                    v{{ plugin.version }} • {{ plugin.description }}
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <Badge
-                  :variant="
-                    isPluginEnabledForCalendar(plugin) ? 'default' : 'secondary'
-                  "
-                >
-                  {{
-                    isPluginEnabledForCalendar(plugin) ? "Enabled" : "Disabled"
-                  }}
-                </Badge>
-                <DropdownMenu>
-                  <DropdownMenuTrigger as-child>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      :disabled="!canManagePlugins"
-                    >
-                      <MoreHorizontal class="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      :disabled="!canManagePlugins"
-                      @click="editConfig(plugin)"
-                    >
-                      <Settings class="h-4 w-4 mr-2" />
-                      Edit Configuration
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      :disabled="!canManagePlugins"
-                      @click="viewHealth(plugin)"
-                    >
-                      <Activity class="h-4 w-4 mr-2" />
-                      Check Health
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      :disabled="!canManagePlugins"
-                      class="text-red-600"
-                      @click="removePlugin(plugin)"
-                    >
-                      <Power class="h-4 w-4 mr-2" />
-                      Remove Plugin
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div class="space-y-2">
-              <div class="text-xs text-muted-foreground">
-                Activated:
-                {{
-                  formatDate(
-                    getCalendarActivation(plugin)?.activatedAt || new Date(),
-                  )
-                }}
-              </div>
-              <div
-                v-if="hasInheritedConfig(plugin)"
-                class="text-xs text-muted-foreground flex items-center gap-1"
-              >
-                <span
-                  class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"
-                ></span>
-                Inherits configuration from organization level
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+    <div v-if="isLoading && !availablePlugins.length" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Skeleton v-for="i in 4" :key="i" class="h-[320px] w-full" />
       </div>
     </div>
 
-    <!-- Available Plugins (not yet activated) -->
-    <div v-if="unactivatedPlugins.length > 0">
-      <div class="flex items-center justify-between mb-4">
-        <h4 class="text-sm font-semibold">Available Plugins</h4>
-        <Badge variant="outline"
-          >{{ unactivatedPlugins.length }} available</Badge
-        >
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card
-          v-for="plugin in unactivatedPlugins"
-          :key="plugin.id"
-          class="cursor-pointer border-dashed hover:border-solid hover:border-primary/50"
-          @click="activatePluginFromAvailable(plugin)"
-        >
-          <CardHeader>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="p-2 bg-primary/10 rounded-lg">
-                  <Puzzle class="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle class="text-sm">{{ plugin.name }}</CardTitle>
-                  <Badge variant="secondary" class="text-xs mt-1"
-                    >v{{ plugin.version }}</Badge
-                  >
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div class="space-y-3">
-              <p class="text-sm text-muted-foreground">
-                {{ plugin.description }}
-              </p>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button
-              class="w-full"
-              variant="outline"
-              :disabled="!canManagePlugins"
-            >
-              <Plus class="h-4 w-4 mr-2" />
-              Activate for Calendar
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
+    <div class="min-h-[32px] flex items-center justify-between">
+      <p
+        v-if="!isLoading && filteredPlugins.length > 0"
+        class="text-sm text-muted-foreground"
+      >
+        Showing
+        <span class="font-semibold text-foreground">{{
+          filteredPlugins.length
+        }}</span>
+        {{ filteredPlugins.length === 1 ? "plugin" : "plugins" }}
+        <span v-if="hasActiveFilters">matching your filters</span>
+      </p>
     </div>
 
-    <!-- Empty State -->
+    <div
+      v-if="!isLoading && filteredPlugins.length > 0"
+      class="grid grid-cols-1 md:grid-cols-2 gap-6"
+    >
+      <PluginStoreCard
+        v-for="plugin in filteredPlugins"
+        :key="plugin.id"
+        :plugin="plugin"
+        scope="calendar"
+        :calendar-id="calendarId"
+        :disabled="!canManagePlugins"
+        :show-inheritance="true"
+        @install="activatePluginFromCard(plugin)"
+        @configure="configurePlugin(plugin)"
+        @activate="activatePlugin(plugin)"
+        @uninstall="removePlugin(plugin)"
+        @view-details="viewPluginDetails(plugin)"
+        @check-health="checkPluginHealth(plugin)"
+      />
+    </div>
+
     <Card
-      v-if="availablePlugins.length === 0 && !isLoading"
+      v-if="!isLoading && filteredPlugins.length === 0 && hasActiveFilters"
       class="border-dashed"
     >
-      <CardContent class="flex flex-col items-center justify-center py-12">
-        <div class="p-3 bg-muted rounded-full mb-4">
+      <CardContent class="flex flex-col items-center justify-center py-16">
+        <div class="p-4 bg-muted rounded-full mb-4">
+          <Search class="h-8 w-8 text-muted-foreground" />
+        </div>
+        <h3 class="text-lg font-semibold mb-2">No plugins found</h3>
+        <p class="text-muted-foreground text-center max-w-sm mb-4">
+          We couldn't find any plugins matching your current filters. Try
+          adjusting your search criteria.
+        </p>
+        <Button variant="outline" @click="resetFilters">
+          <X class="h-4 w-4 mr-2" />
+          Clear Filters
+        </Button>
+      </CardContent>
+    </Card>
+
+    <Card
+      v-if="!isLoading && availablePlugins.length === 0 && !hasActiveFilters"
+      class="border-dashed"
+    >
+      <CardContent class="flex flex-col items-center justify-center py-16">
+        <div class="p-4 bg-muted rounded-full mb-4">
           <Puzzle class="h-8 w-8 text-muted-foreground" />
         </div>
         <h3 class="text-lg font-semibold mb-2">No plugins available</h3>
-        <p class="text-muted-foreground text-center mb-4 max-w-sm">
+        <p class="text-muted-foreground text-center max-w-sm">
           No plugins are available. Contact your administrator to activate
           organization-level plugins first.
         </p>
@@ -204,9 +211,9 @@
 
     <!-- Dialogs -->
     <CalendarPluginActivationDialog
-      v-if="showActivatePluginDialog"
+      v-if="showActivatePluginDialog && selectedPlugin"
       :open="showActivatePluginDialog"
-      :available-plugins="unactivatedPlugins"
+      :available-plugins="[selectedPlugin]"
       :org-id="orgId"
       :calendar-id="calendarId"
       @close="showActivatePluginDialog = false"
@@ -226,10 +233,25 @@
     <PluginHealthDialog
       v-if="showHealthDialog && selectedPlugin"
       :open="showHealthDialog"
-      :plugin-id="selectedPlugin.id"
+      :plugin="selectedPlugin"
       :org-id="orgId"
       :calendar-id="calendarId"
       @close="showHealthDialog = false"
+    />
+
+    <PluginDetailView
+      v-if="showDetailView && selectedPlugin"
+      :open="showDetailView"
+      :plugin="selectedPlugin"
+      scope="calendar"
+      :calendar-id="calendarId"
+      :show-inheritance="true"
+      @close="showDetailView = false"
+      @install="activatePluginFromCard(selectedPlugin)"
+      @configure="configurePlugin(selectedPlugin)"
+      @activate="activatePlugin(selectedPlugin)"
+      @uninstall="removePlugin(selectedPlugin)"
+      @check-health="checkPluginHealth(selectedPlugin)"
     />
   </div>
 </template>
@@ -238,43 +260,35 @@
 import { ref, onMounted, computed } from "vue";
 import { toast } from "vue-sonner";
 import {
-  Plus,
   Puzzle,
-  Settings,
-  Activity,
-  Power,
-  MoreHorizontal,
+  RefreshCw,
   AlertCircle,
+  CheckCircle,
+  Layers,
+  Package,
+  Info,
+  Search,
+  X,
 } from "lucide-vue-next";
 import { useRoute } from "vue-router";
 
 import CalendarPluginActivationDialog from "./CalendarPluginActivationDialog.vue";
 import PluginConfigEditDialog from "@/components/modules/plugins/PluginConfigEditDialog.vue";
 import PluginHealthDialog from "@/components/modules/plugins/PluginHealthDialog.vue";
+import PluginStoreCard from "@/components/modules/plugins/PluginStoreCard.vue";
+import PluginStoreFilters from "@/components/modules/plugins/PluginStoreFilters.vue";
+import PluginDetailView from "@/components/modules/plugins/PluginDetailView.vue";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import PluginService from "@/services/plugin.service";
 import type { PluginDto } from "@/services/plugin.service";
 import { useAuthStore } from "@/stores/auth.store";
 import { ContributorRole } from "@/services/contributor.service";
 import CalendarService, { Calendar } from "@/services/calendar.service";
+import { usePluginFilters } from "@/composables/UsePluginFilters.ts";
 
 interface Props {
   calendarId: string;
@@ -293,6 +307,7 @@ const availablePlugins = ref<PluginDto[]>([]);
 const showActivatePluginDialog = ref(false);
 const showEditConfigDialog = ref(false);
 const showHealthDialog = ref(false);
+const showDetailView = ref(false);
 const selectedPlugin = ref<PluginDto | null>(null);
 
 const isLoading = ref(false);
@@ -311,22 +326,21 @@ const canManagePlugins = computed(() => {
   return role === ContributorRole.CREATOR || role === ContributorRole.MANAGER;
 });
 
-// Computed: Plugins that have calendar-level activations
-const activatedPlugins = computed(() =>
-  availablePlugins.value.filter((p) =>
-    p.activations.some(
-      (a) => a.scope === "calendar" && a.calendarId === props.calendarId,
-    ),
-  ),
-);
+const {
+  searchQuery,
+  selectedCategory,
+  selectedStatus,
+  sortBy,
+  filteredPlugins,
+  pluginsByStatus,
+  categoryCounts,
+  hasActiveFilters,
+  resetFilters,
+} = usePluginFilters(availablePlugins, "calendar", props.calendarId);
 
-// Computed: Plugins that are not yet activated at calendar level
-const unactivatedPlugins = computed(() =>
-  availablePlugins.value.filter(
-    (p) =>
-      !p.activations.some(
-        (a) => a.scope === "calendar" && a.calendarId === props.calendarId,
-      ),
+const pluginsWithOrgConfig = computed(() =>
+  availablePlugins.value.filter((p) =>
+    p.activations.some((a) => a.scope === "organization"),
   ),
 );
 
@@ -368,17 +382,29 @@ async function loadAvailablePlugins() {
   }
 }
 
-function activatePluginFromAvailable(plugin: PluginDto) {
+function viewPluginDetails(plugin: PluginDto) {
+  selectedPlugin.value = plugin;
+  showDetailView.value = true;
+}
+
+function activatePluginFromCard(plugin: PluginDto) {
+  if (!canManagePlugins.value) return;
   selectedPlugin.value = plugin;
   showActivatePluginDialog.value = true;
 }
 
-function editConfig(plugin: PluginDto) {
+function configurePlugin(plugin: PluginDto) {
+  if (!canManagePlugins.value) return;
   selectedPlugin.value = plugin;
   showEditConfigDialog.value = true;
 }
 
-function viewHealth(plugin: PluginDto) {
+function activatePlugin(plugin: PluginDto) {
+  if (!canManagePlugins.value) return;
+  configurePlugin(plugin);
+}
+
+function checkPluginHealth(plugin: PluginDto) {
   selectedPlugin.value = plugin;
   showHealthDialog.value = true;
 }
@@ -390,6 +416,8 @@ async function handleConfigUpdated() {
 }
 
 async function removePlugin(plugin: PluginDto) {
+  if (!canManagePlugins.value) return;
+
   if (
     !confirm(
       `Are you sure you want to remove the ${plugin.name} plugin from this calendar? This will permanently delete all plugin data and configuration for this calendar. This action cannot be undone.`,
@@ -415,29 +443,8 @@ async function removePlugin(plugin: PluginDto) {
 
 async function handlePluginActivated() {
   showActivatePluginDialog.value = false;
+  showDetailView.value = false;
   selectedPlugin.value = null;
   await loadData();
-}
-
-function isPluginEnabledForCalendar(plugin: PluginDto): boolean {
-  const calendarActivation = plugin.activations.find(
-    (a) => a.scope === "calendar" && a.calendarId === props.calendarId,
-  );
-  return calendarActivation?.enabled || false;
-}
-
-function getCalendarActivation(plugin: PluginDto) {
-  return plugin.activations.find(
-    (a) => a.scope === "calendar" && a.calendarId === props.calendarId,
-  );
-}
-
-function hasInheritedConfig(plugin: PluginDto): boolean {
-  // A plugin has inherited config if it's also activated at org level
-  return plugin.activations.some((a) => a.scope === "organization");
-}
-
-function formatDate(date: Date | string): string {
-  return new Date(date).toLocaleDateString();
 }
 </script>

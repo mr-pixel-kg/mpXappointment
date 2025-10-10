@@ -1,37 +1,117 @@
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight">Plugin Management</h1>
-        <p class="text-muted-foreground mt-2">
-          Activate and manage plugin integrations for your organization. Plugins
-          provide extended functionality like calendar sync, notifications, and
-          automation.
-        </p>
-      </div>
-      <div class="flex items-center gap-3">
-        <Button
-          variant="outline"
-          size="sm"
-          :disabled="isLoading"
-          @click="loadData"
-        >
-          <RefreshCw :class="['h-4 w-4', isLoading && 'animate-spin']" />
-          Refresh
-        </Button>
-        <Button
-          v-if="availablePlugins.length > 0"
-          class="gap-2"
-          :disabled="isLoading"
-          @click="showActivatePluginDialog = true"
-        >
-          <Plus class="h-4 w-4" />
-          Activate Plugin
-        </Button>
+    <div
+      class="relative overflow-hidden rounded-lg bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-8 border"
+    >
+      <div class="relative z-10">
+        <div class="flex items-start justify-between">
+          <div class="space-y-2">
+            <h1
+              class="text-3xl font-bold tracking-tight flex items-center gap-3"
+            >
+              <div class="p-2 bg-primary/10 rounded-lg">
+                <Store class="h-8 w-8 text-primary" />
+              </div>
+              Plugin Store
+            </h1>
+            <p class="text-muted-foreground max-w-2xl">
+              Discover and manage powerful integrations to extend your
+              organization's capabilities. Seamlessly connect with third-party
+              services and automate your workflows.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="isLoading"
+            @click="loadData"
+          >
+            <RefreshCw :class="['h-4 w-4 mr-2', isLoading && 'animate-spin']" />
+            Refresh
+          </Button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+          <Card>
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-100 dark:bg-blue-950 rounded-lg">
+                  <Package class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div>
+                  <div class="text-2xl font-bold">
+                    {{ usageStats?.totalRegistered || availablePlugins.length }}
+                  </div>
+                  <div class="text-xs text-muted-foreground">
+                    Total Available
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-green-100 dark:bg-green-950 rounded-lg">
+                  <CheckCircle
+                    class="h-5 w-5 text-green-600 dark:text-green-400"
+                  />
+                </div>
+                <div>
+                  <div
+                    class="text-2xl font-bold text-green-600 dark:text-green-400"
+                  >
+                    {{ pluginsByStatus.active.length }}
+                  </div>
+                  <div class="text-xs text-muted-foreground">
+                    Active Plugins
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-purple-100 dark:bg-purple-950 rounded-lg">
+                  <Download
+                    class="h-5 w-5 text-purple-600 dark:text-purple-400"
+                  />
+                </div>
+                <div>
+                  <div class="text-2xl font-bold">
+                    {{ pluginsByStatus.installed.length }}
+                  </div>
+                  <div class="text-xs text-muted-foreground">Installed</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-orange-100 dark:bg-orange-950 rounded-lg">
+                  <Sparkles
+                    class="h-5 w-5 text-orange-600 dark:text-orange-400"
+                  />
+                </div>
+                <div>
+                  <div class="text-2xl font-bold">
+                    {{ pluginsByStatus.available.length }}
+                  </div>
+                  <div class="text-xs text-muted-foreground">Discover New</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
 
-    <Alert v-if="error && !isLoading" variant="destructive" class="mb-6">
+    <Alert v-if="error && !isLoading" variant="destructive">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>Error Loading Plugins</AlertTitle>
       <AlertDescription>
@@ -42,183 +122,84 @@
       </AlertDescription>
     </Alert>
 
-    <div v-if="isLoading && !activatedPlugins.length" class="space-y-4">
-      <Skeleton class="h-32 w-full" />
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Skeleton v-for="i in 4" :key="i" class="h-48 w-full" />
+    <PluginStoreFilters
+      v-model:search-query="searchQuery"
+      v-model:selected-category="selectedCategory"
+      v-model:selected-status="selectedStatus"
+      v-model:sort-by="sortBy"
+      :has-active-filters="hasActiveFilters"
+      :category-counts="categoryCounts"
+      :status-counts="{
+        all: availablePlugins.length,
+        installed: pluginsByStatus.installed.length,
+        available: pluginsByStatus.available.length,
+      }"
+      @reset-filters="resetFilters"
+    />
+
+    <div v-if="isLoading && !availablePlugins.length" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Skeleton v-for="i in 6" :key="i" class="h-[320px] w-full" />
       </div>
     </div>
 
-    <Card v-if="usageStats && activatedPlugins.length > 0">
-      <CardHeader>
-        <CardTitle class="flex items-center gap-2">
-          <Activity class="h-5 w-5" />
-          Organization Plugin Usage
-        </CardTitle>
-        <p class="text-sm text-muted-foreground mt-1">
-          Active plugins across your organization
-        </p>
-      </CardHeader>
-      <CardContent>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="text-center p-4 bg-muted/30 rounded-lg">
-            <div class="text-2xl font-bold">
-              {{ usageStats.totalRegistered }}
-            </div>
-            <div class="text-sm text-muted-foreground">Total Registered</div>
-          </div>
-          <div class="text-center p-4 bg-primary/5 rounded-lg">
-            <div class="text-2xl font-bold text-primary">
-              {{ usageStats.totalActive }}
-            </div>
-            <div class="text-sm text-muted-foreground">Total Active</div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-
-    <div v-if="activatedPlugins.length > 0">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold">Activated Plugins</h2>
-        <Badge variant="outline">{{ activatedPlugins.length }} active</Badge>
-      </div>
-
-      <div class="space-y-4">
-        <Card v-for="plugin in activatedPlugins" :key="plugin.id">
-          <CardHeader>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="p-2 bg-primary/10 rounded-lg">
-                  <Puzzle class="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle class="text-lg">{{ plugin.name }}</CardTitle>
-                  <p class="text-sm text-muted-foreground">
-                    v{{ plugin.version }} • {{ plugin.description }}
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <Badge
-                  :variant="
-                    isPluginEnabledForOrg(plugin) ? 'default' : 'secondary'
-                  "
-                >
-                  {{ isPluginEnabledForOrg(plugin) ? "Enabled" : "Disabled" }}
-                </Badge>
-                <DropdownMenu>
-                  <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal class="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem @click="editConfig(plugin)">
-                      <Settings class="h-4 w-4 mr-2" />
-                      Edit Configuration
-                    </DropdownMenuItem>
-                    <DropdownMenuItem @click="viewHealth(plugin)">
-                      <Activity class="h-4 w-4 mr-2" />
-                      Check Health
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      class="text-red-600"
-                      @click="removePlugin(plugin)"
-                    >
-                      <Power class="h-4 w-4 mr-2" />
-                      Remove Plugin
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div class="space-y-2">
-              <div class="flex flex-wrap gap-2">
-                <Badge
-                  v-for="activation in plugin.activations"
-                  :key="activation.id"
-                  variant="outline"
-                  class="text-xs"
-                >
-                  <span class="capitalize">{{ activation.scope }}</span>
-                  <span v-if="activation.calendarId" class="ml-1">
-                    (Calendar)
-                  </span>
-                </Badge>
-              </div>
-              <div class="text-xs text-muted-foreground">
-                Activated:
-                {{
-                  formatDate(
-                    getOrgActivation(plugin)?.activatedAt || new Date(),
-                  )
-                }}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    <div class="min-h-[32px] flex items-center justify-between">
+      <p
+        v-if="!isLoading && filteredPlugins.length > 0"
+        class="text-sm text-muted-foreground"
+      >
+        Showing
+        <span class="font-semibold text-foreground">{{
+          filteredPlugins.length
+        }}</span>
+        {{ filteredPlugins.length === 1 ? "plugin" : "plugins" }}
+        <span v-if="hasActiveFilters">matching your filters</span>
+      </p>
     </div>
 
     <div
-      v-if="
-        unactivatedPlugins.length > 0 ||
-        (availablePlugins.length > 0 && activatedPlugins.length === 0)
-      "
+      v-if="!isLoading && filteredPlugins.length > 0"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
     >
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold">Available Plugins</h2>
-        <Badge variant="outline"
-          >{{ unactivatedPlugins.length }} available</Badge
-        >
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card
-          v-for="plugin in unactivatedPlugins"
-          :key="plugin.id"
-          class="cursor-pointer border-dashed hover:border-solid hover:border-primary/50"
-          @click="activatePluginFromAvailable(plugin)"
-        >
-          <CardHeader>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="p-2 bg-primary/10 rounded-lg">
-                  <Puzzle class="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle class="text-base">{{ plugin.name }}</CardTitle>
-                  <Badge variant="secondary" class="text-xs"
-                    >v{{ plugin.version }}</Badge
-                  >
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div class="space-y-3">
-              <p class="text-sm text-muted-foreground">
-                {{ plugin.description }}
-              </p>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button class="w-full" variant="outline">
-              <Plus class="h-4 w-4 mr-2" />
-              Activate Plugin
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
+      <PluginStoreCard
+        v-for="plugin in filteredPlugins"
+        :key="plugin.id"
+        :plugin="plugin"
+        scope="organization"
+        @install="activatePluginFromCard(plugin)"
+        @configure="configurePlugin(plugin)"
+        @activate="activatePlugin(plugin)"
+        @uninstall="removePlugin(plugin)"
+        @view-details="viewPluginDetails(plugin)"
+        @check-health="checkPluginHealth(plugin)"
+      />
     </div>
 
     <Card
-      v-if="availablePlugins.length === 0 && !isLoading"
+      v-if="!isLoading && filteredPlugins.length === 0 && hasActiveFilters"
       class="border-dashed"
     >
-      <CardContent class="flex flex-col items-center justify-center py-12">
+      <CardContent class="flex flex-col items-center justify-center py-16">
+        <div class="p-4 bg-muted rounded-full mb-4">
+          <Search class="h-8 w-8 text-muted-foreground" />
+        </div>
+        <h3 class="text-lg font-semibold mb-2">No plugins found</h3>
+        <p class="text-muted-foreground text-center max-w-sm mb-4">
+          We couldn't find any plugins matching your current filters. Try
+          adjusting your search criteria.
+        </p>
+        <Button variant="outline" @click="resetFilters">
+          <X class="h-4 w-4 mr-2" />
+          Clear Filters
+        </Button>
+      </CardContent>
+    </Card>
+
+    <Card
+      v-if="!isLoading && availablePlugins.length === 0 && !hasActiveFilters"
+      class="border-dashed"
+    >
+      <CardContent class="flex flex-col items-center justify-center py-16">
         <div class="p-4 bg-muted rounded-full mb-4">
           <Puzzle class="h-8 w-8 text-muted-foreground" />
         </div>
@@ -231,9 +212,9 @@
     </Card>
 
     <PluginActivationDialog
-      v-if="showActivatePluginDialog"
+      v-if="showActivatePluginDialog && selectedPlugin"
       :open="showActivatePluginDialog"
-      :available-plugins="unactivatedPlugins"
+      :available-plugins="[selectedPlugin]"
       :org-id="orgId"
       @close="showActivatePluginDialog = false"
       @success="handlePluginActivated"
@@ -251,9 +232,22 @@
     <PluginHealthDialog
       v-if="showHealthDialog && selectedPlugin"
       :open="showHealthDialog"
-      :plugin-id="selectedPlugin.id"
+      :plugin="selectedPlugin"
       :org-id="orgId"
       @close="showHealthDialog = false"
+    />
+
+    <PluginDetailView
+      v-if="showDetailView && selectedPlugin"
+      :open="showDetailView"
+      :plugin="selectedPlugin"
+      scope="organization"
+      @close="showDetailView = false"
+      @install="activatePluginFromCard(selectedPlugin)"
+      @configure="configurePlugin(selectedPlugin)"
+      @activate="activatePlugin(selectedPlugin)"
+      @uninstall="removePlugin(selectedPlugin)"
+      @check-health="checkPluginHealth(selectedPlugin)"
     />
   </div>
 </template>
@@ -263,42 +257,36 @@ import { ref, onMounted, computed } from "vue";
 import { useRoute } from "vue-router";
 import { toast } from "vue-sonner";
 import {
-  Plus,
-  Puzzle,
-  Activity,
-  Settings,
-  Power,
-  MoreHorizontal,
+  Store,
   RefreshCw,
   AlertCircle,
+  Package,
+  CheckCircle,
+  Download,
+  Sparkles,
+  Puzzle,
+  Search,
+  X,
 } from "lucide-vue-next";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+
+import PluginStoreCard from "@/components/modules/plugins/PluginStoreCard.vue";
+import PluginStoreFilters from "@/components/modules/plugins/PluginStoreFilters.vue";
+import PluginDetailView from "@/components/modules/plugins/PluginDetailView.vue";
 import PluginActivationDialog from "@/components/modules/organization/plugins/PluginActivationDialog.vue";
 import PluginConfigEditDialog from "@/components/modules/plugins/PluginConfigEditDialog.vue";
 import PluginHealthDialog from "@/components/modules/plugins/PluginHealthDialog.vue";
+
 import PluginService from "@/services/plugin.service";
 import type {
   PluginDto,
   OrganizationUsageDto,
 } from "@/services/plugin.service";
+import { usePluginFilters } from "@/composables/UsePluginFilters.ts";
 
 const route = useRoute();
 const orgId = computed(() => route.params.orgId as string);
@@ -309,22 +297,23 @@ const usageStats = ref<OrganizationUsageDto | null>(null);
 const showActivatePluginDialog = ref(false);
 const showEditConfigDialog = ref(false);
 const showHealthDialog = ref(false);
+const showDetailView = ref(false);
 const selectedPlugin = ref<PluginDto | null>(null);
 
 const isLoading = ref(false);
 const error = ref<string | null>(null);
 
-const activatedPlugins = computed(() =>
-  availablePlugins.value.filter((p) =>
-    p.activations.some((a) => a.scope === "organization"),
-  ),
-);
-
-const unactivatedPlugins = computed(() =>
-  availablePlugins.value.filter(
-    (p) => !p.activations.some((a) => a.scope === "organization"),
-  ),
-);
+const {
+  searchQuery,
+  selectedCategory,
+  selectedStatus,
+  sortBy,
+  filteredPlugins,
+  pluginsByStatus,
+  categoryCounts,
+  hasActiveFilters,
+  resetFilters,
+} = usePluginFilters(availablePlugins, "organization");
 
 onMounted(() => {
   loadData();
@@ -360,29 +349,32 @@ async function loadUsageStats() {
   try {
     usageStats.value = await PluginService.getOrganizationUsage(orgId.value);
   } catch (err: any) {
-    console.warn("fail to load usag stats:", err);
+    console.warn("Failed to load usage stats:", err);
   }
 }
 
-function activatePluginFromAvailable(plugin: PluginDto) {
+function viewPluginDetails(plugin: PluginDto) {
+  selectedPlugin.value = plugin;
+  showDetailView.value = true;
+}
+
+function activatePluginFromCard(plugin: PluginDto) {
   selectedPlugin.value = plugin;
   showActivatePluginDialog.value = true;
 }
 
-function editConfig(plugin: PluginDto) {
+function configurePlugin(plugin: PluginDto) {
   selectedPlugin.value = plugin;
   showEditConfigDialog.value = true;
 }
 
-function viewHealth(plugin: PluginDto) {
-  selectedPlugin.value = plugin;
-  showHealthDialog.value = true;
+function activatePlugin(plugin: PluginDto) {
+  configurePlugin(plugin);
 }
 
-async function handleConfigUpdated() {
-  showEditConfigDialog.value = false;
-  selectedPlugin.value = null;
-  await loadData();
+function checkPluginHealth(plugin: PluginDto) {
+  selectedPlugin.value = plugin;
+  showHealthDialog.value = true;
 }
 
 async function removePlugin(plugin: PluginDto) {
@@ -407,22 +399,14 @@ async function removePlugin(plugin: PluginDto) {
 
 async function handlePluginActivated() {
   showActivatePluginDialog.value = false;
+  showDetailView.value = false;
   selectedPlugin.value = null;
   await loadData();
 }
 
-function isPluginEnabledForOrg(plugin: PluginDto): boolean {
-  const orgActivation = plugin.activations.find(
-    (a) => a.scope === "organization",
-  );
-  return orgActivation?.enabled || false;
-}
-
-function getOrgActivation(plugin: PluginDto) {
-  return plugin.activations.find((a) => a.scope === "organization");
-}
-
-function formatDate(date: Date | string): string {
-  return new Date(date).toLocaleDateString();
+async function handleConfigUpdated() {
+  showEditConfigDialog.value = false;
+  selectedPlugin.value = null;
+  await loadData();
 }
 </script>
