@@ -2,6 +2,8 @@ import { Injectable, Logger, OnModuleInit, Inject } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
+import { join } from 'path';
+import { existsSync } from 'fs';
 import {
   PluginContext,
   PluginScope,
@@ -58,7 +60,6 @@ export class PluginManagerService implements OnModuleInit {
         );
 
         for (const activation of activations) {
-          // Load the activation with relations to get IDs
           const fullActivation = await this.activationService.getActivationById(
             activation.id,
             true,
@@ -96,15 +97,30 @@ export class PluginManagerService implements OnModuleInit {
 
   private setupEventListeners() {
     this.eventEmitter.on('plugin.activated', (event) => {
-      void this.handlePluginActivated(event);
+      this.handlePluginActivated(event).catch((error) => {
+        this.logger.error(
+          `Unhandled error in plugin.activated event handler for ${event.pluginId}`,
+          error.stack,
+        );
+      });
     });
 
     this.eventEmitter.on('plugin.deactivated', (event) => {
-      void this.handlePluginDeactivated(event);
+      this.handlePluginDeactivated(event).catch((error) => {
+        this.logger.error(
+          `Unhandled error in plugin.deactivated event handler for ${event.pluginId}`,
+          error.stack,
+        );
+      });
     });
 
     this.eventEmitter.on('plugin.config_updated', (event) => {
-      void this.handleConfigUpdated(event);
+      this.handleConfigUpdated(event).catch((error) => {
+        this.logger.error(
+          `Unhandled error in plugin.config_updated event handler for ${event.pluginId}`,
+          error.stack,
+        );
+      });
     });
 
     this.setupApplicationEventForwarding();
@@ -156,8 +172,28 @@ export class PluginManagerService implements OnModuleInit {
         this.logger.debug(`Calling onActivate for plugin ${event.pluginId}`);
         await plugin.instance.onActivate(context);
       } catch (error) {
-        this.logger.error(`Failed to activate plugin ${event.pluginId}`, error);
-        throw error;
+        this.logger.error(
+          `Failed to activate plugin ${event.pluginId}`,
+          error.stack,
+        );
+
+        try {
+          await this.activationService.updateHealthCheck(event.activationId, {
+            healthy: false,
+            message: `Activation failed: ${error.message}`,
+          });
+
+          this.logger.warn(
+            `Plugin ${event.pluginId} activation ${event.activationId} marked as unhealthy`,
+          );
+        } catch (dbError) {
+          this.logger.error(
+            `Failed to update health status for activation ${event.activationId}`,
+            dbError.stack,
+          );
+        }
+
+        return;
       }
     }
 
@@ -249,7 +285,6 @@ export class PluginManagerService implements OnModuleInit {
           `Error during config update for plugin ${event.pluginId}`,
           error.stack,
         );
-        // Don't re-throw - this is an event handler, errors should not crash the app
         return;
       }
     }
@@ -475,7 +510,6 @@ export class PluginManagerService implements OnModuleInit {
       organizationId,
     });
 
-    // Load full activations with relations to get calendar IDs
     const fullActivations = await Promise.all(
       activations.map((a) =>
         this.activationService.getActivationById(a.id, true),
@@ -484,6 +518,7 @@ export class PluginManagerService implements OnModuleInit {
 
     return availablePlugins.map((plugin) => ({
       ...plugin.metadata,
+      logoUrl: this.getPluginLogoUrl(plugin.metadata.id),
       activations: fullActivations
         .filter((a) => a && a.pluginId === plugin.metadata.id)
         .map((a) => ({
@@ -494,6 +529,35 @@ export class PluginManagerService implements OnModuleInit {
           activatedAt: a!.activatedAt,
         })),
     }));
+  }
+
+  private getPluginLogoUrl(pluginId: string): string | undefined {
+    const isCompiledCode = __dirname.includes('/dist/');
+
+    const pluginPath = isCompiledCode
+      ? join(
+          __dirname,
+          '..',
+          '..',
+          '..',
+          '..',
+          'src',
+          'plugin-system',
+          'plugins',
+          pluginId,
+        )
+      : join(__dirname, '..', '..', 'plugins', pluginId);
+
+    const logoFormats = ['logo.svg', 'logo.png', 'logo.jpg', 'logo.jpeg'];
+
+    for (const format of logoFormats) {
+      const logoPath = join(pluginPath, format);
+      if (existsSync(logoPath)) {
+        return `/assets/plugins/${pluginId}/${format}`;
+      }
+    }
+
+    return undefined;
   }
 
   async activatePlugin(

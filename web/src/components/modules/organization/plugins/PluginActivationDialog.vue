@@ -25,7 +25,17 @@
               <CardContent class="p-4">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-3">
-                    <Puzzle class="h-5 w-5" />
+                    <div
+                      v-if="plugin.logoUrl"
+                      class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-1.5"
+                    >
+                      <img
+                        :src="apiBaseUrl + plugin.logoUrl"
+                        :alt="plugin.name + ' logo'"
+                        class="w-full h-full object-contain"
+                      />
+                    </div>
+                    <Puzzle v-else class="h-5 w-5" />
                     <div>
                       <h4 class="font-medium">{{ plugin.name }}</h4>
                       <p class="text-sm text-muted-foreground">
@@ -51,7 +61,17 @@
           class="space-y-6"
         >
           <div class="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-            <Puzzle class="h-6 w-6" />
+            <div
+              v-if="selectedPlugin.logoUrl"
+              class="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-2"
+            >
+              <img
+                :src="apiBaseUrl + selectedPlugin.logoUrl"
+                :alt="selectedPlugin.name + ' logo'"
+                class="w-full h-full object-contain"
+              />
+            </div>
+            <Puzzle v-else class="h-6 w-6" />
             <div class="flex-1">
               <h4 class="font-medium">{{ selectedPlugin.name }}</h4>
               <p class="text-sm text-muted-foreground">
@@ -187,6 +207,7 @@ import type {
   PluginConfigurationSchema,
   PluginConfigSchema,
 } from "@/services/plugin.service";
+import { getApiBaseUrl } from "@/services/client";
 
 interface PluginFormField {
   key: string;
@@ -225,6 +246,7 @@ const emit = defineEmits<{
   success: [];
 }>();
 
+const apiBaseUrl = getApiBaseUrl();
 const selectedPlugin = ref<PluginDto | null>(null);
 const pluginSchema = ref<PluginConfigurationSchema | null>(null);
 const isLoadingSchema = ref(false);
@@ -471,7 +493,6 @@ function resetSelection() {
   validationErrors.organizationScope = {};
 }
 
-// Reset form when dialog closes
 watch(
   () => props.open,
   (isOpen) => {
@@ -479,5 +500,15 @@ watch(
       resetSelection();
     }
   },
+);
+
+watch(
+  () => props.availablePlugins,
+  (plugins) => {
+    if (plugins.length === 1 && !selectedPlugin.value && props.open) {
+      selectPlugin(plugins[0]);
+    }
+  },
+  { immediate: true },
 );
 </script>

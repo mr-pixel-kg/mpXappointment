@@ -29,6 +29,16 @@ import { AppointmentPluginSyncService } from '@/modules/appointments/services/ap
   author: KERIO_CONSTANTS.PLUGIN_AUTHOR,
   tags: ['calendar', 'sync', 'exchange', 'kerio', 'ews'],
   beta: false,
+  features: [
+    'Bi-directional calendar synchronization with Kerio Connect Exchange',
+    'Real-time appointment updates with automatic conflict detection',
+    'Automatic attendee management and meeting invitation handling',
+    'Calendar availability checking with external appointment integration',
+    'Configurable conflict resolution strategies (ignore or error)',
+    'Built-in health monitoring and connection diagnostics',
+    'Retry mechanism with configurable timeout and retry limits',
+    'Secure credential handling with sensitive data protection',
+  ],
 })
 export class KerioExchangePlugin implements Plugin {
   private connectionService?: ExchangeConnectionService;
