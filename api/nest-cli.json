@@ -6,7 +6,8 @@
     "deleteOutDir": true,
     "assets": [
       { "include": "**/*.hbs", "watchAssets": true },
-      { "include": "i18n/translations/**/*.json", "watchAssets": true }
+      { "include": "i18n/translations/**/*.json", "watchAssets": true },
+      { "include": "plugin-system/plugins/**/logo.*", "watchAssets": true }
     ]
   },
   "exclude": ["node_modules", "dist", "test"]

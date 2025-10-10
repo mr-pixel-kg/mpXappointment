@@ -532,21 +532,7 @@ export class PluginManagerService implements OnModuleInit {
   }
 
   private getPluginLogoUrl(pluginId: string): string | undefined {
-    const isCompiledCode = __dirname.includes('/dist/');
-
-    const pluginPath = isCompiledCode
-      ? join(
-          __dirname,
-          '..',
-          '..',
-          '..',
-          '..',
-          'src',
-          'plugin-system',
-          'plugins',
-          pluginId,
-        )
-      : join(__dirname, '..', '..', 'plugins', pluginId);
+    const pluginPath = join(__dirname, '..', '..', 'plugins', pluginId);
 
     const logoFormats = ['logo.svg', 'logo.png', 'logo.jpg', 'logo.jpeg'];
 
