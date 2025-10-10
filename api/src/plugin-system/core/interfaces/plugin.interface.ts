@@ -53,6 +53,8 @@ export interface PluginMetadata {
   author: string;
   tags?: string[];
   beta?: boolean;
+  features?: string[];
+  logoUrl?: string;
 }
 
 export interface PluginConfigFieldSchema {
