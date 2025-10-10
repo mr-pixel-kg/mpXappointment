@@ -1,6 +1,6 @@
 <template>
   <Dialog :open="open" @update:open="$emit('close')">
-    <DialogContent class="max-h-[85vh] !max-w-4xl w-full overflow-y-auto">
+    <DialogContent class="max-h-[85vh] !max-w-4xl overflow-y-auto">
       <DialogHeader>
         <DialogTitle>Edit {{ plugin.name }} Configuration</DialogTitle>
         <DialogDescription>
@@ -22,11 +22,20 @@
       </div>
 
       <div v-else-if="pluginSchema" class="space-y-6">
-        <!-- Plugin Header -->
         <div class="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-          <Settings class="h-6 w-6" />
-          <div class="flex-1">
-            <h4 class="font-medium">{{ plugin.name }}</h4>
+          <div
+            v-if="plugin.logoUrl"
+            class="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-2"
+          >
+            <img
+              :src="apiBaseUrl + plugin.logoUrl"
+              :alt="plugin.name + ' logo'"
+              class="w-full h-full object-contain"
+            />
+          </div>
+          <Settings v-else class="h-6 w-6 flex-shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="font-medium truncate">{{ plugin.name }}</h4>
             <p class="text-sm text-muted-foreground">
               {{
                 calendarId
@@ -46,26 +55,27 @@
           "
           class="space-y-4"
         >
-          <div class="flex items-center justify-between">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+          >
             <div>
               <h3 class="text-lg font-semibold flex items-center gap-2">
-                <Layers class="h-5 w-5 text-blue-600" />
+                <Layers class="h-5 w-5 text-blue-600 flex-shrink-0" />
                 Base Configuration
               </h3>
               <p class="text-sm text-muted-foreground mt-1">
                 Settings inherited from organization level (read-only)
               </p>
             </div>
-            <Badge variant="secondary" class="text-xs">
+            <Badge variant="secondary" class="text-xs shrink-0 w-fit">
               <span
                 class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 mr-1"
               ></span>
               From Organization
             </Badge>
           </div>
-
           <div
-            class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-blue-50/50 dark:bg-blue-950/20 rounded-lg border border-blue-200/50"
+            class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-blue-50/50 dark:bg-blue-950/20 rounded-lg border border-blue-200/50"
           >
             <SchemaFormField
               v-for="field in sharedFields"
@@ -81,11 +91,10 @@
           </div>
         </div>
 
-        <!-- Shared Configuration Section (Organization Level Only) -->
         <div v-if="!calendarId && sharedFields.length > 0" class="space-y-4">
           <div>
             <h3 class="text-lg font-semibold flex items-center gap-2">
-              <Settings class="h-5 w-5" />
+              <Settings class="h-5 w-5 flex-shrink-0" />
               Base Configuration
             </h3>
             <p class="text-sm text-muted-foreground mt-1">
@@ -93,8 +102,7 @@
               organization
             </p>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <SchemaFormField
               v-for="field in sharedFields"
               :key="field.key"
@@ -108,12 +116,13 @@
           </div>
         </div>
 
-        <!-- Scope Configuration Section -->
         <div v-if="scopeFields.length > 0" class="space-y-4">
           <div>
             <h3 class="text-lg font-semibold flex items-center gap-2">
-              <Layers v-if="!calendarId" class="h-5 w-5" />
-              <Settings v-else class="h-5 w-5" />
+              <component
+                :is="calendarId ? Settings : Layers"
+                class="h-5 w-5 flex-shrink-0"
+              />
               {{
                 calendarId
                   ? "Calendar Scope Settings"
@@ -128,8 +137,7 @@
               }}
             </p>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <SchemaFormField
               v-for="field in scopeFields"
               :key="field.key"
@@ -148,7 +156,6 @@
           </div>
         </div>
 
-        <!-- No Configuration Message -->
         <Alert v-if="sharedFields.length === 0 && scopeFields.length === 0">
           <Info class="h-4 w-4" />
           <AlertTitle>No Configuration Available</AlertTitle>
@@ -158,8 +165,8 @@
         </Alert>
       </div>
 
-      <DialogFooter>
-        <Button variant="outline" @click="$emit('close')"> Cancel </Button>
+      <DialogFooter class="gap-2">
+        <Button variant="outline" @click="$emit('close')">Cancel</Button>
         <Button
           v-if="pluginSchema"
           :disabled="isSubmitting || hasValidationErrors || isLoadingSchema"
@@ -197,6 +204,7 @@ import type {
   PluginConfigSchema,
   ResolvedConfig,
 } from "@/services/plugin.service";
+import { getApiBaseUrl } from "@/services/client";
 
 interface Props {
   open: boolean;
@@ -236,32 +244,15 @@ const emit = defineEmits<{
   success: [];
 }>();
 
+const apiBaseUrl = getApiBaseUrl();
 const pluginSchema = ref<PluginConfigurationSchema | null>(null);
 const currentResolvedConfig = ref<ResolvedConfig | null>(null);
-
-/**
- * Resolved configuration inherited from organization level (calendar scope only).
- * Corresponds to ResolvedConfig from API endpoint:
- * GET /organizations/:orgId/plugins/:pluginId/config/resolved
- */
 const organizationResolvedConfig = ref<ResolvedConfig | null>(null);
 const isLoadingSchema = ref(false);
 const schemaError = ref<string | null>(null);
 const isSubmitting = ref(false);
-
-/**
- * Form values for shared configuration (inherited by all scopes).
- * Maps to API DTO property: baseConfig
- */
 const sharedConfigValues = reactive<Record<string, any>>({});
-
-/**
- * Form values for scope-specific configuration (organization or calendar).
- * Maps to API DTO property: localConfig
- */
 const scopeConfigValues = reactive<Record<string, any>>({});
-
-// Validation errors
 const validationErrors = reactive<
   Record<string, Record<string, string | null>>
 >({
@@ -284,36 +275,22 @@ const hasOrganizationConfig = computed(() => {
   );
 });
 
-/**
- * Form fields derived from the 'shared' schema section.
- * These are base configuration values inherited by all scopes.
- */
 const sharedFields = computed((): PluginFormField[] => {
   if (!pluginSchema.value?.shared) return [];
   return convertSchemaToFields(pluginSchema.value.shared.schema);
 });
 
-/**
- * Form fields derived from the appropriate 'scopes' schema section.
- * Returns organization or calendar scope fields based on context.
- */
 const scopeFields = computed((): PluginFormField[] => {
   if (!pluginSchema.value?.scopes) return [];
-
   const targetScope = props.calendarId ? "calendar" : "organization";
   const scopeSchema = pluginSchema.value.scopes[targetScope];
-
   if (!scopeSchema) return [];
-
   return convertSchemaToFields(scopeSchema);
 });
-
-// Helper: Convert backend schema to form fields
 function convertSchemaToFields(schema: PluginConfigSchema): PluginFormField[] {
   const fields: PluginFormField[] = [];
-
   for (const [key, fieldSchema] of Object.entries(schema)) {
-    const field: PluginFormField = {
+    fields.push({
       key,
       label: generateLabel(key),
       type: mapSchemaTypeToFormType(fieldSchema),
@@ -322,24 +299,15 @@ function convertSchemaToFields(schema: PluginConfigSchema): PluginFormField[] {
       defaultValue: fieldSchema.default,
       sensitive: fieldSchema.sensitive || false,
       validation: extractValidation(fieldSchema),
-    };
-
-    fields.push(field);
+    });
   }
-
   return fields;
 }
-
-// Helper: Map schema type to form type
 function mapSchemaTypeToFormType(schema: any): PluginFormField["type"] {
   if (schema.enum && schema.enum.length > 0) {
     return schema.type === "array" ? "multiselect" : "select";
   }
-
-  if (schema.sensitive && schema.type === "string") {
-    return "password";
-  }
-
+  if (schema.sensitive && schema.type === "string") return "password";
   if (schema.type === "string" && schema.pattern) {
     if (
       schema.pattern.includes("@") ||
@@ -354,7 +322,6 @@ function mapSchemaTypeToFormType(schema: any): PluginFormField["type"] {
       return "url";
     }
   }
-
   switch (schema.type) {
     case "string":
       return "text";
@@ -368,34 +335,19 @@ function mapSchemaTypeToFormType(schema: any): PluginFormField["type"] {
       return "text";
   }
 }
-
-// Helper: Extract validation rules
 function extractValidation(schema: any): PluginFormField["validation"] {
   const validation: PluginFormField["validation"] = {};
-
-  if (schema.minimum !== undefined) {
-    validation.min = schema.minimum;
-  }
-
-  if (schema.maximum !== undefined) {
-    validation.max = schema.maximum;
-  }
-
-  if (schema.pattern) {
-    validation.pattern = schema.pattern;
-  }
-
+  if (schema.minimum !== undefined) validation.min = schema.minimum;
+  if (schema.maximum !== undefined) validation.max = schema.maximum;
+  if (schema.pattern) validation.pattern = schema.pattern;
   if (schema.enum && schema.enum.length > 0) {
     validation.options = schema.enum.map((value: any) => ({
       value,
       label: typeof value === "string" ? generateLabel(value) : String(value),
     }));
   }
-
   return Object.keys(validation).length > 0 ? validation : undefined;
 }
-
-// Helper: Generate label from key
 function generateLabel(key: string): string {
   return key
     .replace(/([A-Z])/g, " $1")
@@ -406,23 +358,16 @@ function generateLabel(key: string): string {
     .trim();
 }
 
-// Helper: Convert form values to config object
 function convertFormToConfig(
   fields: PluginFormField[],
   values: Record<string, any>,
 ): Record<string, any> {
   const config: Record<string, any> = {};
-
   for (const field of fields) {
     const value = values[field.key];
-
-    if ((value === undefined || value === null) && !field.required) {
-      continue;
-    }
-
+    if ((value === undefined || value === null) && !field.required) continue;
     config[field.key] = value;
   }
-
   return config;
 }
 
@@ -435,10 +380,8 @@ async function loadSchemaAndConfig() {
     isLoadingSchema.value = true;
     schemaError.value = null;
 
-    // Load schema from unified endpoint
     pluginSchema.value = await PluginService.getPluginSchema(props.plugin.id);
 
-    // Load current resolved config
     if (props.calendarId) {
       currentResolvedConfig.value =
         await PluginService.getResolvedConfigForCalendar(
@@ -446,8 +389,6 @@ async function loadSchemaAndConfig() {
           props.calendarId,
           props.plugin.id,
         );
-
-      // Get organization resolved config (for inheritance display)
       organizationResolvedConfig.value =
         await PluginService.getResolvedConfigForOrganization(
           props.orgId,
@@ -461,17 +402,13 @@ async function loadSchemaAndConfig() {
         );
     }
 
-    // Populate form with current config values
     if (currentResolvedConfig.value?.config) {
       const config = currentResolvedConfig.value.config;
       const sources = currentResolvedConfig.value.sources;
 
-      // For organization level: populate shared and scope configs based on sources
       if (!props.calendarId) {
         Object.entries(config).forEach(([key, value]) => {
           const source = sources[key];
-
-          // shared.override means shared config that was overridden - still goes in shared fields
           if (source === "shared" || source === "shared.override") {
             sharedConfigValues[key] = value;
           } else if (source === "organization") {
@@ -479,10 +416,8 @@ async function loadSchemaAndConfig() {
           }
         });
       } else {
-        // For calendar level: only populate scope config (calendar-specific)
         Object.entries(config).forEach(([key, value]) => {
           const source = sources[key];
-
           if (source === "calendar") {
             scopeConfigValues[key] = value;
           }
@@ -490,7 +425,6 @@ async function loadSchemaAndConfig() {
       }
     }
 
-    // Fill in defaults for any fields not in current config
     sharedFields.value.forEach((field) => {
       if (
         sharedConfigValues[field.key] === undefined &&
@@ -530,23 +464,17 @@ async function handleSave() {
   try {
     isSubmitting.value = true;
 
-    // Update configuration
     if (props.calendarId) {
-      // Calendar level: only update localConfig (calendar scope)
       const localConfig = convertFormToConfig(
         scopeFields.value,
         scopeConfigValues,
       );
-
       const payload: {
         baseConfig?: Record<string, any>;
         localConfig?: Record<string, any>;
       } = {};
-
-      if (Object.keys(localConfig).length > 0) {
+      if (Object.keys(localConfig).length > 0)
         payload.localConfig = localConfig;
-      }
-
       await PluginService.updateConfigForCalendar(
         props.orgId,
         props.calendarId,
@@ -554,7 +482,6 @@ async function handleSave() {
         payload,
       );
     } else {
-      // Organization level: update both baseConfig (shared) and localConfig (org scope)
       const baseConfig = convertFormToConfig(
         sharedFields.value,
         sharedConfigValues,
@@ -563,20 +490,13 @@ async function handleSave() {
         scopeFields.value,
         scopeConfigValues,
       );
-
       const payload: {
         baseConfig?: Record<string, any>;
         localConfig?: Record<string, any>;
       } = {};
-
-      if (Object.keys(baseConfig).length > 0) {
-        payload.baseConfig = baseConfig;
-      }
-
-      if (Object.keys(localConfig).length > 0) {
+      if (Object.keys(baseConfig).length > 0) payload.baseConfig = baseConfig;
+      if (Object.keys(localConfig).length > 0)
         payload.localConfig = localConfig;
-      }
-
       await PluginService.updateConfigForOrganization(
         props.orgId,
         props.plugin.id,
@@ -587,7 +507,6 @@ async function handleSave() {
     toast.success("Configuration updated successfully", {
       description: `${props.plugin.name} configuration has been saved`,
     });
-
     emit("success");
   } catch (error: any) {
     toast.error("Failed to update configuration", {
@@ -597,8 +516,6 @@ async function handleSave() {
     isSubmitting.value = false;
   }
 }
-
-// Reset form when dialog closes
 watch(
   () => props.open,
   (isOpen) => {

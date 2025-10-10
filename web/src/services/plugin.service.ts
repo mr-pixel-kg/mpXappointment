@@ -32,6 +32,8 @@ export interface PluginDto {
   author: string;
   icon?: string;
   tags?: string[];
+  features?: string[];
+  logoUrl?: string;
   activations: PluginActivation[];
 }
 

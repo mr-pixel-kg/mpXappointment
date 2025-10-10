@@ -1,17 +1,25 @@
 <template>
   <Dialog :open="open" @update:open="$emit('close')">
-    <DialogContent class="!max-w-3xl w-full">
+    <DialogContent class="!max-w-3xl">
       <DialogHeader>
-        <DialogTitle class="flex items-center gap-2">
-          <Activity class="h-5 w-5" />
+        <DialogTitle class="flex items-center gap-3">
+          <div
+            v-if="plugin.logoUrl"
+            class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-1"
+          >
+            <img
+              :src="apiBaseUrl + plugin.logoUrl"
+              :alt="plugin.name + ' logo'"
+              class="w-full h-full object-contain"
+            />
+          </div>
+          <Activity v-else class="h-5 w-5 flex-shrink-0" />
           Plugin Health Check
         </DialogTitle>
         <DialogDescription>
-          Verify the health and connectivity of this plugin integration
+          Verify the health and connectivity of {{ plugin.name }}
         </DialogDescription>
       </DialogHeader>
-
-      <!-- Loading State -->
       <div v-if="isLoading" class="space-y-4 py-4">
         <div class="flex items-center justify-center py-8">
           <div class="text-center space-y-3">
@@ -19,10 +27,8 @@
             <p class="text-sm text-muted-foreground">Running health check...</p>
           </div>
         </div>
-        <Skeleton class="h-20 w-full" />
+        <Skeleton class="h-20" />
       </div>
-
-      <!-- Error State -->
       <div v-else-if="error" class="space-y-4">
         <Card
           class="border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20"
@@ -34,7 +40,7 @@
               >
                 <AlertCircle class="h-6 w-6 text-red-600 dark:text-red-400" />
               </div>
-              <div class="flex-1 space-y-2">
+              <div class="flex-1 space-y-2 min-w-0">
                 <h3 class="font-semibold text-red-900 dark:text-red-100">
                   Health Check Failed
                 </h3>
@@ -71,9 +77,7 @@
         </Alert>
       </div>
 
-      <!-- Health Status -->
       <div v-else-if="healthStatus" class="space-y-3">
-        <!-- Main Status Card -->
         <Card
           :class="[
             'border transition-colors',
@@ -82,11 +86,11 @@
               : 'border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20',
           ]"
         >
-          <CardContent class="pt-4 pb-4">
+          <CardContent class="py-4">
             <div class="flex items-start gap-3">
               <div
                 :class="[
-                  'rounded-full shrink-0',
+                  'p-2 rounded-full shrink-0',
                   healthStatus.healthy
                     ? 'bg-green-100 dark:bg-green-900/40'
                     : 'bg-red-100 dark:bg-red-900/40',
@@ -101,7 +105,7 @@
                   class="h-6 w-6 text-red-600 dark:text-red-400"
                 />
               </div>
-              <div class="flex-1 space-y-1.5">
+              <div class="flex-1 space-y-1.5 min-w-0">
                 <h3
                   :class="[
                     'text-lg font-semibold',
@@ -115,7 +119,7 @@
                 <p
                   v-if="healthStatus.message"
                   :class="[
-                    'text-sm leading-relaxed',
+                    'text-sm leading-relaxed break-words',
                     healthStatus.healthy
                       ? 'text-green-800 dark:text-green-200'
                       : 'text-red-800 dark:text-red-200',
@@ -126,7 +130,7 @@
                 <div
                   class="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5"
                 >
-                  <Clock class="h-3 w-3" />
+                  <Clock class="h-3 w-3 flex-shrink-0" />
                   <span>{{ formatTimestamp(checkedAt) }}</span>
                 </div>
               </div>
@@ -134,9 +138,8 @@
           </CardContent>
         </Card>
 
-        <!-- Information Card -->
         <Alert variant="default">
-          <Info class="h-4 w-4" />
+          <Info class="h-4 w-4 flex-shrink-0" />
           <AlertTitle>About Health Checks</AlertTitle>
           <AlertDescription>
             Health checks verify that the plugin can successfully communicate
@@ -145,20 +148,18 @@
             functionality.
           </AlertDescription>
         </Alert>
-
-        <!-- Technical Details (Collapsible) -->
         <div class="border rounded-md">
           <button
             class="w-full px-3 py-2 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-md"
             @click="showTechnicalDetails = !showTechnicalDetails"
           >
             <div class="flex items-center gap-2">
-              <Code class="h-4 w-4" />
+              <Code class="h-4 w-4 flex-shrink-0" />
               <span class="text-sm font-medium">Technical Details</span>
             </div>
             <ChevronDown
               :class="[
-                'h-4 w-4 transition-transform',
+                'h-4 w-4 transition-transform flex-shrink-0',
                 showTechnicalDetails && 'rotate-180',
               ]"
             />
@@ -170,29 +171,33 @@
             <dl class="space-y-3 text-sm">
               <div class="flex justify-between gap-4">
                 <dt class="text-muted-foreground shrink-0">Status:</dt>
-                <dd class="font-mono">
+                <dd class="font-mono text-xs">
                   {{ healthStatus.healthy ? "healthy" : "unhealthy" }}
                 </dd>
               </div>
-              <div class="flex justify-between gap-4">
+              <div class="flex flex-col gap-2">
                 <dt class="text-muted-foreground">Message:</dt>
-                <dd class="font-mono text-sm overflow-y-auto bg-gray-100">
+                <dd class="font-mono text-xs break-words bg-muted p-2 rounded">
                   {{ healthStatus.message || "N/A" }}
                 </dd>
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-muted-foreground shrink-0">Timestamp:</dt>
-                <dd class="font-mono text-xs">
+                <dd class="font-mono text-xs break-all">
                   {{ new Date(checkedAt).toISOString() }}
                 </dd>
               </div>
+              <div class="flex flex-col gap-2">
+                <dt class="text-muted-foreground">Plugin ID:</dt>
+                <dd class="font-mono text-xs break-all">{{ plugin.id }}</dd>
+              </div>
               <div class="flex justify-between gap-4">
-                <dt class="text-muted-foreground shrink-0">Plugin ID:</dt>
-                <dd class="font-mono text-xs break-all">{{ pluginId }}</dd>
+                <dt class="text-muted-foreground shrink-0">Plugin Name:</dt>
+                <dd class="font-mono text-xs truncate">{{ plugin.name }}</dd>
               </div>
               <div v-if="calendarId" class="flex justify-between gap-4">
                 <dt class="text-muted-foreground shrink-0">Scope:</dt>
-                <dd class="font-mono">calendar</dd>
+                <dd class="font-mono text-xs">calendar</dd>
               </div>
             </dl>
           </div>
@@ -200,7 +205,7 @@
       </div>
 
       <DialogFooter class="gap-2">
-        <Button variant="outline" @click="$emit('close')"> Close </Button>
+        <Button variant="outline" @click="$emit('close')">Close</Button>
         <Button
           :disabled="isLoading"
           :variant="healthStatus?.healthy ? 'outline' : 'default'"
@@ -241,11 +246,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import PluginService from "@/services/plugin.service";
-import type { PluginHealthDto } from "@/services/plugin.service";
+import type { PluginHealthDto, PluginDto } from "@/services/plugin.service";
+import { getApiBaseUrl } from "@/services/client";
 
 interface Props {
   open: boolean;
-  pluginId: string;
+  plugin: PluginDto;
   orgId: string;
   calendarId?: string;
 }
@@ -255,6 +261,7 @@ defineEmits<{
   close: [];
 }>();
 
+const apiBaseUrl = getApiBaseUrl();
 const healthStatus = ref<PluginHealthDto | null>(null);
 const isLoading = ref(false);
 const error = ref<string | null>(null);
@@ -274,12 +281,12 @@ async function loadHealthStatus() {
       healthStatus.value = await PluginService.checkHealthForCalendar(
         props.orgId,
         props.calendarId,
-        props.pluginId,
+        props.plugin.id,
       );
     } else {
       healthStatus.value = await PluginService.checkHealthForOrganization(
         props.orgId,
-        props.pluginId,
+        props.plugin.id,
       );
     }
 
