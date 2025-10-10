@@ -25,12 +25,9 @@ async function createApp() {
     },
   );
 
-  app.useStaticAssets(
-    join(__dirname, '..', 'src', 'plugin-system', 'plugins'),
-    {
-      prefix: '/assets/plugins',
-    },
-  );
+  app.useStaticAssets(join(__dirname, 'plugin-system', 'plugins'), {
+    prefix: '/assets/plugins',
+  });
 
   // Global pipes and interceptors
   app.useGlobalPipes(
