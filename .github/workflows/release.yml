@@ -263,6 +263,10 @@ jobs:
         working-directory: ./api
         run: bun install --frozen-lockfile
 
+      - name: Build Project
+        working-directory: ./api
+        run: bun run build
+
       - name: Run Migrations
         id: migrate
         working-directory: ./api
@@ -275,7 +279,7 @@ jobs:
           NODE_ENV: test
         run: |
           echo "::group::Running Migrations"
-          bun --bun node_modules/typeorm/cli.js migration:run -d src/database/data-source.ts
+          bun --bun node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
           echo "✅ Migrations executed successfully"
           echo "::endgroup::"
 
@@ -293,7 +297,7 @@ jobs:
           echo "::group::Schema Validation"
 
           # Check if schema is in sync
-          SCHEMA_LOG=$(bun --bun node_modules/typeorm/cli.js schema:log -d src/database/data-source.ts 2>&1 || true)
+          SCHEMA_LOG=$(bun --bun node_modules/typeorm/cli.js schema:log -d dist/database/data-source.js 2>&1 || true)
 
           # TypeORM outputs "Your schema is up to date" if schema is in sync
           if echo "$SCHEMA_LOG" | grep -q "Your schema is up to date"; then

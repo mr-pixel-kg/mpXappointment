@@ -48,6 +48,10 @@ jobs:
         working-directory: ./api
         run: bun install --frozen-lockfile
 
+      - name: Build Project
+        working-directory: ./api
+        run: bun run build
+
       - name: Run Existing Migrations
         working-directory: ./api
         env:
@@ -59,7 +63,7 @@ jobs:
           NODE_ENV: test
         run: |
           echo "::group::Running Existing Migrations"
-          bun --bun node_modules/typeorm/cli.js migration:run -d src/database/data-source.ts
+          bun --bun node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
           echo "::endgroup::"
 
       - name: Generate Migration
@@ -77,7 +81,7 @@ jobs:
 
           # Run migration generation and capture output
           set +e
-          MIGRATION_OUTPUT=$(bun --bun node_modules/typeorm/cli.js migration:generate src/database/migrations/${{ inputs.migration_name }} -d src/database/data-source.ts 2>&1)
+          MIGRATION_OUTPUT=$(bun --bun node_modules/typeorm/cli.js migration:generate src/database/migrations/${{ inputs.migration_name }} -d dist/database/data-source.js 2>&1)
           GENERATION_EXIT_CODE=$?
           set -e
 
