@@ -4,7 +4,7 @@ vars:
   DATA_SOURCE: './src/database/typeorm.config.ts'
   MIGRATION_DIR: './src/database/migrations'
   ENV_FILE: '../.env'
-  TYPEORM_CLI: 'npx dotenv-cli -e {{.ENV_FILE}} -- npx ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js'
+  TYPEORM_CLI: 'bun --env-file={{.ENV_FILE}} ./node_modules/typeorm/cli.js'
 
 tasks:
   migration:create:
