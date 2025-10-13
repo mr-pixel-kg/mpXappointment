@@ -1,20 +1,17 @@
 ############################
 # 1) Dependencies (cached)
 ############################
-FROM node:24-alpine AS deps
+FROM oven/bun:1.3.0-alpine AS deps
 WORKDIR /app
-# Enable yarn
-RUN corepack enable
-COPY package.json yarn.lock ./
+COPY package.json bun.lock ./
 # Use BuildKit cache for faster rebuilds
-RUN --mount=type=cache,target=/root/.yarn \
-    --mount=type=cache,target=/usr/local/share/.cache/yarn \
-    yarn install --immutable --frozen-lockfile
+RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 
 ############################
 # 2) Build
 ############################
-FROM node:24-alpine AS builder
+FROM oven/bun:1.3.0-alpine AS builder
 WORKDIR /app
 
 # Build-time Env (Vite reads import.meta.env.* at build time)
@@ -29,7 +26,7 @@ COPY --from=deps /app/package.json ./package.json
 
 COPY . .
 
-RUN yarn build
+RUN bun run build
 
 ############################
 # 3) Runtime (only static files)
