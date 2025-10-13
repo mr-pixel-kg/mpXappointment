@@ -142,13 +142,13 @@ export class AuthService {
   }
 
   private async generateAccessToken(userId: string): Promise<string> {
-    return this.jwtService.signAsync(
-      { id: userId },
-      {
-        secret: this.jwtConfiguration.secret,
-        expiresIn: this.jwtConfiguration.expiresIn,
-      },
-    );
+    const options: any = {
+      secret: this.jwtConfiguration.secret,
+    };
+    if (this.jwtConfiguration.expiresIn) {
+      options.expiresIn = this.jwtConfiguration.expiresIn;
+    }
+    return this.jwtService.signAsync({ id: userId }, options);
   }
   async getUserFromTokenPayload(payload: { id: string }) {
     const user = await this.userRepository.findOne({

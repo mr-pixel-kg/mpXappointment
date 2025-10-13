@@ -7,22 +7,22 @@ tasks:
     env:
       VITE_API_BASE_URL: '{{.API_URL}}'
     cmds:
-      - yarn dev
+      - bun dev
 
   lint:
     desc: Run web linting
     dir: web
     cmds:
-      - yarn lint
+      - bun lint
 
   lint:fix:
     desc: Run web linting with auto-fix
     dir: web
     cmds:
-      - yarn lint:fix
+      - bun lint:fix
 
   tsc:
     desc: Run TypeScript type checking
     dir: web
     cmds:
-      - yarn vue-tsc --noEmit
+      - bun vue-tsc --noEmit
