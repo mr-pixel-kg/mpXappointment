@@ -1,5 +1,6 @@
 <template>
-  <div class="container mx-auto p-6 max-w-2xl">
+  <div class="min-h-screen flex flex-col">
+  <div class="container mx-auto p-6 max-w-2xl flex-grow">
     <div v-if="bookingStore.error" class="mb-6">
       <Alert variant="destructive">
         <AlertCircle class="h-4 w-4" />
@@ -256,6 +257,7 @@
       <a href="https://mr-pixel.de/impressum/">Impressum</a>
       <a href="https://mr-pixel.de/datenschutz/">Datenschutz</a>
     </p>
+  </div>
   </div>
 </template>
 
