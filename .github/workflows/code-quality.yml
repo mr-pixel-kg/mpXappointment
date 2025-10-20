@@ -14,7 +14,7 @@ concurrency:
 jobs:
   api-quality:
     name: API Code Quality
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'automated')
     defaults:
       run:
@@ -161,7 +161,7 @@ jobs:
 
   web-quality:
     name: Web Code Quality
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'automated')
     defaults:
       run:

@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   prepare:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.get_tag.outputs.tag }}
       version: ${{ steps.get_tag.outputs.version }}
@@ -28,7 +28,7 @@ jobs:
 
   version-check:
     needs: [prepare]
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     outputs:
@@ -171,7 +171,7 @@ jobs:
   build-api:
     needs: [prepare, version-check]
     if: needs.version-check.outputs.updated == 'false'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -231,7 +231,7 @@ jobs:
   validate-migrations:
     needs: [prepare, version-check]
     if: needs.version-check.outputs.updated == 'false'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16-alpine
@@ -337,7 +337,7 @@ jobs:
   build-web:
     needs: [prepare, version-check]
     if: needs.version-check.outputs.updated == 'false'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -396,7 +396,7 @@ jobs:
 
   deploy:
     needs: [prepare, build-api, build-web, validate-migrations]
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Deploy to Dokploy
         id: deploy
