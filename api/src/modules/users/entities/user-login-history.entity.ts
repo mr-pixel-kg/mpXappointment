@@ -47,6 +47,12 @@ export class UserLoginHistory {
   @Column({ name: 'city', nullable: true })
   city?: string;
 
+  @Column({ name: 'timezone', nullable: true })
+  timezone?: string;
+
+  @Column({ name: 'language', nullable: true })
+  language?: string;
+
   @Column({
     name: 'status',
     type: 'enum',

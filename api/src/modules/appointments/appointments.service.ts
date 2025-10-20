@@ -322,7 +322,7 @@ export class AppointmentsService {
       throw new BadRequestException('Confirmation token has expired');
     }
 
-    if (confirmationToken.isUsed) {
+    if (confirmationToken.isConfirmed) {
       throw new BadRequestException('Confirmation token has already been used');
     }
 
@@ -331,8 +331,8 @@ export class AppointmentsService {
 
     const savedAppointment = await this.appointmentRepo.save(appointment);
 
-    confirmationToken.isUsed = true;
-    confirmationToken.usedAt = new Date();
+    confirmationToken.isConfirmed = true;
+    confirmationToken.confirmedAt = new Date();
     confirmationToken.confirmedIp = ipAddress;
     confirmationToken.confirmationAttempts += 1;
     await this.confirmationTokenRepo.save(confirmationToken);
@@ -752,8 +752,8 @@ export class AppointmentsService {
     await this.appointmentRepo.save(appointment);
 
     if (tokenEntity) {
-      tokenEntity.isUsed = true;
-      tokenEntity.usedAt = new Date();
+      tokenEntity.isCancelled = true;
+      tokenEntity.cancelledAt = new Date();
       tokenEntity.cancelledByUser = cancelledByUser;
       tokenEntity.cancellationReason = cancellationReason;
       await this.cancellationTokenRepo.save(tokenEntity);

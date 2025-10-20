@@ -134,12 +134,13 @@ export class AuthService {
       userAgent: loginInfo?.userAgent || signInDto.deviceInfo?.userAgent,
       browser: deviceInfo.browser,
       os: deviceInfo.os,
-      device: this.deviceParserService.formatDeviceInfo(deviceInfo),
+      deviceType: this.deviceParserService.formatDeviceInfo(deviceInfo),
       country: location?.country,
       city: location?.city,
       timezone: signInDto.deviceInfo?.timezone,
       language: signInDto.deviceInfo?.language,
     });
+
     await this.userLoginHistoryRepository.save(loginHistory);
 
     await this.mailService.sendLoginNotification(
