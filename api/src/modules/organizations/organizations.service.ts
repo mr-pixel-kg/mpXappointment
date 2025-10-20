@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Organization } from './entities/organization.entity';
+import { OrganizationSubscription } from './entities/organization-subscription.entity';
 import { Repository, DataSource } from 'typeorm';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { MembershipStatus } from '@/modules/memberships/enums/membership-status.enum';
@@ -25,6 +26,8 @@ export class OrganizationsService {
   constructor(
     @InjectRepository(Organization)
     private organizationRepository: Repository<Organization>,
+    @InjectRepository(OrganizationSubscription)
+    private organizationSubscriptionRepository: Repository<OrganizationSubscription>,
     private memberships: MembershipsService,
     private dataSource: DataSource,
     private readonly fileStorageService: FileStorageService,
@@ -52,6 +55,13 @@ export class OrganizationsService {
       });
       const saved = await manager.save(organization);
 
+      const subscription = manager.create(OrganizationSubscription, {
+        organization: saved,
+        isActive: true,
+        maxCalendars: 1,
+      });
+      await manager.save(subscription);
+
       await manager.save(
         manager.create(Membership, {
           user: { id: ownerId },
@@ -62,7 +72,9 @@ export class OrganizationsService {
         }),
       );
 
-      this.logger.log(`Organization ${saved.id} created by user ${ownerId}`);
+      this.logger.log(
+        `Organization ${saved.id} created by user ${ownerId} with default subscription (maxCalendars: 1)`,
+      );
       return saved;
     });
   }
@@ -106,6 +118,36 @@ export class OrganizationsService {
     }
 
     return org;
+  }
+
+  async getSubscription(
+    organizationId: string,
+  ): Promise<OrganizationSubscription> {
+    const subscription = await this.organizationSubscriptionRepository.findOne({
+      where: { organization: { id: organizationId } },
+      relations: ['organization'],
+    });
+
+    if (!subscription) {
+      throw new NotFoundException('Organization subscription not found');
+    }
+
+    return subscription;
+  }
+
+  async updateSubscription(
+    organizationId: string,
+    updates: Partial<OrganizationSubscription>,
+  ): Promise<OrganizationSubscription> {
+    const subscription = await this.getSubscription(organizationId);
+
+    Object.assign(subscription, updates);
+
+    const updated =
+      await this.organizationSubscriptionRepository.save(subscription);
+
+    this.logger.log(`Subscription updated for organization ${organizationId}`);
+    return updated;
   }
   async updateOrganization(
     id: string,

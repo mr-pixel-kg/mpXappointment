@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { OrganizationsController } from './organizations.controller';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
+import { OrganizationSubscription } from '@/modules/organizations/entities/organization-subscription.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { Membership } from '@/modules/memberships/entities/membership.entity';
@@ -17,6 +18,7 @@ import { UsersModule } from '@/modules/users/users.module';
   imports: [
     TypeOrmModule.forFeature([
       Organization,
+      OrganizationSubscription,
       InviteToken,
       Membership,
       OrganizationProfilePicture,

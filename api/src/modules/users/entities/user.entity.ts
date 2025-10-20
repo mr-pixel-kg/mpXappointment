@@ -50,32 +50,6 @@ export class User {
   @Column({ name: 'email_verified', default: false })
   emailVerified: boolean;
 
-  @Column({ name: 'email_verification_token', nullable: true, select: false })
-  emailVerificationToken?: string;
-
-  @Column({
-    name: 'email_verification_token_expires',
-    nullable: true,
-    select: false,
-  })
-  emailVerificationTokenExpires?: Date;
-
-  @Column({ name: 'password_reset_token', nullable: true, select: false })
-  passwordResetToken?: string;
-
-  @Column({
-    name: 'password_reset_token_expires',
-    nullable: true,
-    select: false,
-  })
-  passwordResetTokenExpires?: Date;
-
-  @Column({ name: 'last_login_at', nullable: true })
-  lastLoginAt?: Date;
-
-  @Column({ name: 'last_login_ip', nullable: true })
-  lastLoginIp?: string;
-
   @Exclude()
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
