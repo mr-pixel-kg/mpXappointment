@@ -9,6 +9,10 @@ import { Repository, IsNull } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PluginRegistrationEntity } from '../entities/plugin-registration.entity';
 import { PluginActivationEntity } from '../entities/plugin-activation.entity';
+import {
+  PluginHealthCheck,
+  HealthCheckStatus,
+} from '../entities/plugin-health-check.entity';
 import { PluginScope } from '../interfaces/plugin.interface';
 import { PluginRegistryService } from './plugin-registry.service';
 import { PluginStorageService } from './plugin-storage.service';
@@ -23,6 +27,8 @@ export class PluginActivationService {
     private readonly registrationRepo: Repository<PluginRegistrationEntity>,
     @InjectRepository(PluginActivationEntity)
     private readonly activationRepo: Repository<PluginActivationEntity>,
+    @InjectRepository(PluginHealthCheck)
+    private readonly healthCheckRepo: Repository<PluginHealthCheck>,
     private readonly registryService: PluginRegistryService,
     private readonly storageService: PluginStorageService,
     private readonly configService: PluginConfigService,
@@ -598,22 +604,51 @@ export class PluginActivationService {
 
   async updateHealthCheck(
     activationId: string,
-    result: { healthy: boolean; message?: string },
+    result: {
+      healthy: boolean;
+      message?: string;
+      responseTimeMs?: number;
+      errorDetails?: Record<string, any>;
+    },
   ): Promise<void> {
     try {
-      await this.activationRepo.update(
-        { id: activationId },
-        {
-          lastHealthCheckAt: new Date(),
-          lastHealthCheckResult: {
-            ...result,
-            checkedAt: new Date(),
-          },
-        },
+      const activation = await this.activationRepo.findOne({
+        where: { id: activationId },
+      });
+
+      if (!activation) {
+        this.logger.warn(
+          `Activation ${activationId} not found for health check update`,
+        );
+        return;
+      }
+
+      let status: HealthCheckStatus;
+      if (result.healthy) {
+        status = HealthCheckStatus.HEALTHY;
+      } else if (result.message?.includes('degraded')) {
+        status = HealthCheckStatus.DEGRADED;
+      } else {
+        status = HealthCheckStatus.UNHEALTHY;
+      }
+
+      const healthCheck = this.healthCheckRepo.create({
+        activation,
+        status,
+        message: result.message,
+        responseTimeMs: result.responseTimeMs,
+        errorDetails: result.errorDetails,
+        checkedAt: new Date(),
+      });
+
+      await this.healthCheckRepo.save(healthCheck);
+
+      this.logger.debug(
+        `Created health check record for activation ${activationId}: ${status}`,
       );
     } catch (error) {
       this.logger.error(
-        `Failed to update health check for activation ${activationId}`,
+        `Failed to create health check for activation ${activationId}`,
         error.stack,
       );
     }
