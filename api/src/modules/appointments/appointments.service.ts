@@ -10,6 +10,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Repository } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Appointment, AppointmentStatus } from './entities/appointment.entity';
+import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
+import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
+import { AppointmentBookingMetadata } from './entities/appointment-booking-metadata.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
 import { Contributor } from '@/modules/calendars/entities/contributor.entity';
@@ -38,6 +41,15 @@ export class AppointmentsService {
   constructor(
     @InjectRepository(Appointment)
     private readonly appointmentRepo: Repository<Appointment>,
+
+    @InjectRepository(AppointmentConfirmationToken)
+    private readonly confirmationTokenRepo: Repository<AppointmentConfirmationToken>,
+
+    @InjectRepository(AppointmentCancellationToken)
+    private readonly cancellationTokenRepo: Repository<AppointmentCancellationToken>,
+
+    @InjectRepository(AppointmentBookingMetadata)
+    private readonly bookingMetadataRepo: Repository<AppointmentBookingMetadata>,
 
     @InjectRepository(Calendar)
     private readonly calendarRepo: Repository<Calendar>,
@@ -97,19 +109,6 @@ export class AppointmentsService {
     const status = requiresConfirmation
       ? AppointmentStatus.PENDING
       : AppointmentStatus.CONFIRMED;
-
-    let confirmationToken: string | undefined;
-    let confirmationExpiresAt: Date | undefined;
-
-    if (requiresConfirmation) {
-      confirmationToken = this.generateSecureToken();
-      confirmationExpiresAt = new Date(
-        Date.now() +
-          AppointmentsService.CONFIRMATION_EXPIRY_HOURS * 60 * 60 * 1000,
-      );
-    }
-
-    const cancellationToken = this.generateSecureToken();
 
     const startJS = start.toJSDate();
     const endJS = end.toJSDate();
@@ -181,12 +180,44 @@ export class AppointmentsService {
         ? { id: dto.formSubmissionId }
         : undefined,
       status,
-      confirmationToken,
-      confirmationExpiresAt,
-      cancellationToken,
     });
 
     const savedAppointment = await this.appointmentRepo.save(appointment);
+
+    if (requiresConfirmation) {
+      const confirmationToken = this.confirmationTokenRepo.create({
+        appointment: savedAppointment,
+        token: this.generateSecureToken(),
+        expiresAt: new Date(
+          Date.now() +
+            AppointmentsService.CONFIRMATION_EXPIRY_HOURS * 60 * 60 * 1000,
+        ),
+      });
+      await this.confirmationTokenRepo.save(confirmationToken);
+    }
+
+    const cancellationToken = this.cancellationTokenRepo.create({
+      appointment: savedAppointment,
+      token: this.generateSecureToken(),
+    });
+    await this.cancellationTokenRepo.save(cancellationToken);
+
+    if (dto.metadata) {
+      const bookingMetadata = this.bookingMetadataRepo.create({
+        appointment: savedAppointment,
+        ipAddress: dto.metadata.ip,
+        userAgent: dto.metadata.userAgent,
+        deviceType: dto.metadata.deviceType,
+        source: dto.metadata.source,
+        referrer: dto.metadata.referrer,
+        utmSource: dto.metadata.utmSource,
+        utmMedium: dto.metadata.utmMedium,
+        utmCampaign: dto.metadata.utmCampaign,
+        locale: dto.metadata.locale,
+        timezone: dto.metadata.timezone,
+      });
+      await this.bookingMetadataRepo.save(bookingMetadata);
+    }
 
     const isConfirmed = status === AppointmentStatus.CONFIRMED;
 
@@ -263,25 +294,48 @@ export class AppointmentsService {
     }
   }
 
-  async confirmAppointment(token: string): Promise<Appointment> {
-    const appointment = await this.appointmentRepo.findOne({
+  async confirmAppointment(
+    token: string,
+    ipAddress?: string,
+  ): Promise<Appointment> {
+    const confirmationToken = await this.confirmationTokenRepo.findOne({
       where: {
-        confirmationToken: token,
-        status: AppointmentStatus.PENDING,
-        confirmationExpiresAt: MoreThan(new Date()),
+        token,
       },
-      relations: ['calendar', 'calendar.organization', 'formSubmission'],
+      relations: [
+        'appointment',
+        'appointment.calendar',
+        'appointment.calendar.organization',
+        'appointment.formSubmission',
+      ],
     });
 
-    if (!appointment) {
-      throw new NotFoundException('Invalid or expired confirmation token');
+    if (!confirmationToken) {
+      throw new NotFoundException('Invalid confirmation token');
     }
 
+    if (confirmationToken.appointment.status !== AppointmentStatus.PENDING) {
+      throw new BadRequestException('Appointment is not pending confirmation');
+    }
+
+    if (confirmationToken.isExpired) {
+      throw new BadRequestException('Confirmation token has expired');
+    }
+
+    if (confirmationToken.isUsed) {
+      throw new BadRequestException('Confirmation token has already been used');
+    }
+
+    const appointment = confirmationToken.appointment;
     appointment.status = AppointmentStatus.CONFIRMED;
-    appointment.confirmationToken = undefined;
-    appointment.confirmationExpiresAt = undefined;
 
     const savedAppointment = await this.appointmentRepo.save(appointment);
+
+    confirmationToken.isUsed = true;
+    confirmationToken.usedAt = new Date();
+    confirmationToken.confirmedIp = ipAddress;
+    confirmationToken.confirmationAttempts += 1;
+    await this.confirmationTokenRepo.save(confirmationToken);
 
     await this.emitAppointmentEvent(
       'updated',
@@ -295,16 +349,26 @@ export class AppointmentsService {
   }
 
   async declineAppointment(token: string): Promise<void> {
-    const appointment = await this.appointmentRepo.findOne({
+    const confirmationToken = await this.confirmationTokenRepo.findOne({
       where: {
-        confirmationToken: token,
-        status: AppointmentStatus.PENDING,
+        token,
       },
-      relations: ['calendar', 'calendar.organization', 'formSubmission'],
+      relations: [
+        'appointment',
+        'appointment.calendar',
+        'appointment.calendar.organization',
+        'appointment.formSubmission',
+      ],
     });
 
-    if (!appointment) {
+    if (!confirmationToken) {
       throw new NotFoundException('Invalid confirmation token');
+    }
+
+    const appointment = confirmationToken.appointment;
+
+    if (appointment.status !== AppointmentStatus.PENDING) {
+      throw new BadRequestException('Appointment is not pending confirmation');
     }
 
     await this.emitAppointmentEvent(
@@ -313,26 +377,28 @@ export class AppointmentsService {
       appointment.calendar,
     );
 
-    await this.appointmentRepo.remove(appointment);
     await this.sendDeclineEmail(appointment);
+
+    await this.appointmentRepo.remove(appointment);
   }
 
   async getConfirmationStatus(token: string) {
-    const appointment = await this.appointmentRepo.findOne({
+    const confirmationToken = await this.confirmationTokenRepo.findOne({
       where: {
-        confirmationToken: token,
-        status: AppointmentStatus.PENDING,
+        token,
       },
-      relations: ['calendar'],
+      relations: ['appointment', 'appointment.calendar'],
     });
 
-    if (!appointment) {
+    if (!confirmationToken) {
       throw new NotFoundException('Invalid confirmation token');
     }
 
-    const isExpired =
-      appointment.confirmationExpiresAt &&
-      new Date() > appointment.confirmationExpiresAt;
+    const appointment = confirmationToken.appointment;
+
+    if (appointment.status !== AppointmentStatus.PENDING) {
+      throw new BadRequestException('Appointment is not pending confirmation');
+    }
 
     return {
       appointment: {
@@ -345,7 +411,7 @@ export class AppointmentsService {
         },
         title: await this.getAppointmentTitle(appointment),
       },
-      expired: isExpired,
+      expired: confirmationToken.isExpired,
     };
   }
 
@@ -358,30 +424,37 @@ export class AppointmentsService {
         appointment,
         calendar,
       );
+
       if (emailData) {
-        const bookedAt = DateTime.fromJSDate(
-          appointment.createdAt,
-        ).toLocaleString({
-          ...DateTime.DATETIME_MED,
-          timeZoneName: undefined,
+        const cancellationToken = await this.cancellationTokenRepo.findOne({
+          where: { appointment: { id: appointment.id } },
         });
 
-        await this.mailService.sendAppointmentConfirmation(
-          { firstName: emailData.firstName, email: emailData.email },
-          {
-            title: emailData.title,
-            date: emailData.date,
-            time: emailData.time,
-            location: emailData.location,
-            bookedAt: bookedAt,
-            attendees: emailData.attendees,
-          },
-          { name: calendar.name },
-          appointment.id,
-          appointment.cancellationToken,
-          appointment.calendar.id,
-          calendar.organization?.id,
-        );
+        if (cancellationToken) {
+          const bookedAt = DateTime.fromJSDate(
+            appointment.createdAt,
+          ).toLocaleString({
+            ...DateTime.DATETIME_MED,
+            timeZoneName: undefined,
+          });
+
+          await this.mailService.sendAppointmentConfirmation(
+            { firstName: emailData.firstName, email: emailData.email },
+            {
+              title: emailData.title,
+              date: emailData.date,
+              time: emailData.time,
+              location: emailData.location,
+              bookedAt: bookedAt,
+              attendees: emailData.attendees,
+            },
+            { name: calendar.name },
+            appointment.id,
+            cancellationToken.token,
+            appointment.calendar.id,
+            calendar.organization?.id,
+          );
+        }
       }
     } catch (error) {
       this.logger.error(`Confirmation email failed: ${error.message}`);
@@ -397,24 +470,31 @@ export class AppointmentsService {
         appointment,
         calendar,
       );
-      if (emailData && appointment.confirmationToken) {
-        const webUrl = process.env.WEB_URL || 'http://localhost:3000';
-        const confirmationUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}?action=confirm`;
-        const declineUrl = `${webUrl}/appointments/confirm/${appointment.confirmationToken}?action=decline`;
 
-        await this.mailService.sendAppointmentPendingConfirmation(
-          { firstName: emailData.firstName, email: emailData.email },
-          {
-            title: emailData.title,
-            date: emailData.date,
-            time: emailData.time,
-            location: emailData.location,
-          },
-          { name: calendar.name },
-          confirmationUrl,
-          declineUrl,
-          appointment.confirmationExpiresAt || new Date(),
-        );
+      if (emailData) {
+        const confirmationToken = await this.confirmationTokenRepo.findOne({
+          where: { appointment: { id: appointment.id } },
+        });
+
+        if (confirmationToken) {
+          const webUrl = process.env.WEB_URL || 'http://localhost:3000';
+          const confirmationUrl = `${webUrl}/appointments/confirm/${confirmationToken.token}?action=confirm`;
+          const declineUrl = `${webUrl}/appointments/confirm/${confirmationToken.token}?action=decline`;
+
+          await this.mailService.sendAppointmentPendingConfirmation(
+            { firstName: emailData.firstName, email: emailData.email },
+            {
+              title: emailData.title,
+              date: emailData.date,
+              time: emailData.time,
+              location: emailData.location,
+            },
+            { name: calendar.name },
+            confirmationUrl,
+            declineUrl,
+            confirmationToken.expiresAt,
+          );
+        }
       }
     } catch (error) {
       this.logger.error(`Pending confirmation email failed: ${error.message}`);
@@ -580,7 +660,14 @@ export class AppointmentsService {
     }
 
     if (cancellationToken) {
-      if (appointment.cancellationToken !== cancellationToken) {
+      const tokenEntity = await this.cancellationTokenRepo.findOne({
+        where: {
+          token: cancellationToken,
+          appointment: { id: appointmentId },
+        },
+      });
+
+      if (!tokenEntity) {
         throw new BadRequestException('Invalid cancellation token');
       }
     } else if (userId) {
@@ -635,12 +722,26 @@ export class AppointmentsService {
       throw new BadRequestException('Appointment is already cancelled');
     }
 
+    let tokenEntity: AppointmentCancellationToken | null = null;
+    const cancelledByUser = !!userId;
+
     if (cancellationToken) {
-      if (appointment.cancellationToken !== cancellationToken) {
+      tokenEntity = await this.cancellationTokenRepo.findOne({
+        where: {
+          token: cancellationToken,
+          appointment: { id: appointmentId },
+        },
+      });
+
+      if (!tokenEntity) {
         throw new BadRequestException('Invalid cancellation token');
       }
     } else if (userId) {
       await this.validateUserAccessToAppointment(userId, appointment);
+
+      tokenEntity = await this.cancellationTokenRepo.findOne({
+        where: { appointment: { id: appointmentId } },
+      });
     } else {
       throw new ForbiddenException(
         'Either cancellation token or user authentication is required',
@@ -648,9 +749,15 @@ export class AppointmentsService {
     }
 
     appointment.status = AppointmentStatus.CANCELLED;
-    appointment.cancellationReason = cancellationReason;
-
     await this.appointmentRepo.save(appointment);
+
+    if (tokenEntity) {
+      tokenEntity.isUsed = true;
+      tokenEntity.usedAt = new Date();
+      tokenEntity.cancelledByUser = cancelledByUser;
+      tokenEntity.cancellationReason = cancellationReason;
+      await this.cancellationTokenRepo.save(tokenEntity);
+    }
 
     await this.emitAppointmentEvent(
       'deleted',

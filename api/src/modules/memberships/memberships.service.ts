@@ -530,12 +530,15 @@ export class MembershipsService {
     }
 
     const webUrl = this.configService.getOrThrow<string>('api.web_url');
-    const isToken = !user;
-    const expiresAt = isToken
-      ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-      : undefined;
-
     const inviteUrl = `${webUrl}/invite/${identifier}`;
+
+    let expiresAt: Date | undefined;
+    if (!user) {
+      const inviteToken = await this.inviteTokenRepo.findOne({
+        where: { token: identifier },
+      });
+      expiresAt = inviteToken?.expiresAt;
+    }
 
     await this.mailService.sendMemberInvited(
       user ? { name: `${user.firstName} ${user.lastName}`, email } : { email },

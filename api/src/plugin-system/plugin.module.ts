@@ -13,6 +13,8 @@ import { ConfigModule } from '@nestjs/config';
 
 import { PluginActivationEntity } from './core/entities/plugin-activation.entity';
 import { PluginStorageEntity } from './core/entities/plugin-storage.entity';
+import { PluginHealthCheck } from './core/entities/plugin-health-check.entity';
+import { PluginRegistrationEntity } from '@/plugin-system/core/entities/plugin-registration.entity';
 
 import { PluginManagerService } from './core/services/plugin-manager.service';
 import { PluginStorageService } from './core/services/plugin-storage.service';
@@ -25,7 +27,6 @@ import { PluginController } from './core/controllers/plugin.controller';
 import { Plugin } from './core/interfaces/plugin.interface';
 import { AppointmentsModule } from '@/modules/appointments/appointments.module';
 import { PluginQueryService } from '@/plugin-system/core/services/plugin-query.service';
-import { PluginRegistrationEntity } from '@/plugin-system/core/entities/plugin-registration.entity';
 
 export interface PluginModuleOptions {
   plugins?: Type<Plugin>[];
@@ -60,6 +61,7 @@ export class PluginModule {
           PluginActivationEntity,
           PluginStorageEntity,
           PluginRegistrationEntity,
+          PluginHealthCheck,
         ]),
         ScheduleModule.forRoot(),
         EventEmitterModule.forRoot({

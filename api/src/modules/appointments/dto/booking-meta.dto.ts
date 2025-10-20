@@ -45,4 +45,58 @@ export class BookingMetadataDto {
   @IsEnum(BookingSource)
   @IsOptional()
   source?: BookingSource;
+
+  @ApiProperty({
+    description: 'Referrer URL',
+    example: 'https://google.com',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  referrer?: string;
+
+  @ApiProperty({
+    description: 'UTM source parameter',
+    example: 'google',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  utmSource?: string;
+
+  @ApiProperty({
+    description: 'UTM medium parameter',
+    example: 'cpc',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  utmMedium?: string;
+
+  @ApiProperty({
+    description: 'UTM campaign parameter',
+    example: 'summer_sale',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  utmCampaign?: string;
+
+  @ApiProperty({
+    description: 'User locale/language',
+    example: 'en-US',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  locale?: string;
+
+  @ApiProperty({
+    description: 'User timezone',
+    example: 'America/New_York',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  timezone?: string;
 }

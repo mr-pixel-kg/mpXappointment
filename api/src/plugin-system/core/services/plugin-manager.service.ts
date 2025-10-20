@@ -637,7 +637,7 @@ export class PluginManagerService implements OnModuleInit {
     pluginId: string,
     organizationId: string,
     calendarId?: string,
-  ): Promise<{ healthy: boolean; message?: string }> {
+  ): Promise<{ healthy: boolean; message?: string; responseTimeMs?: number }> {
     const plugin = this.registryService.getPlugin(pluginId);
     if (!plugin) {
       return { healthy: false, message: 'Plugin not found' };
@@ -661,13 +661,33 @@ export class PluginManagerService implements OnModuleInit {
     const context = await this.createPluginContext(pluginId, activation);
 
     try {
+      const startTime = Date.now();
       const result = await plugin.instance.healthCheck(context);
+      const responseTimeMs = Date.now() - startTime;
 
-      await this.activationService.updateHealthCheck(activation.id, result);
+      const healthCheckData = {
+        ...result,
+        responseTimeMs,
+      };
 
-      return result;
+      await this.activationService.updateHealthCheck(
+        activation.id,
+        healthCheckData,
+      );
+
+      return healthCheckData;
     } catch (error) {
-      const result = { healthy: false, message: error.message };
+      const responseTimeMs = Date.now();
+      const result = {
+        healthy: false,
+        message: error.message,
+        responseTimeMs,
+        errorDetails: {
+          name: error.name,
+          stack: error.stack,
+          ...error,
+        },
+      };
       await this.activationService.updateHealthCheck(activation.id, result);
       return result;
     }
