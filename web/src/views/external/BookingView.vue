@@ -1,148 +1,177 @@
 <template>
   <div class="min-h-screen flex flex-col">
-  <div class="container mx-auto p-6 max-w-2xl flex-grow">
-    <div v-if="bookingStore.error" class="mb-6">
-      <Alert variant="destructive">
-        <AlertCircle class="h-4 w-4" />
-        <AlertTitle>Error</AlertTitle>
-        <AlertDescription>{{ bookingStore.error }}</AlertDescription>
-      </Alert>
-    </div>
-
-    <div
-      v-if="!bookingStore.calendar && bookingStore.isLoading"
-      class="text-center py-12"
-    >
-      <div
-        class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"
-      ></div>
-      <p class="text-muted-foreground">Loading booking form...</p>
-    </div>
-
-    <div v-else-if="bookingStore.calendar" class="space-y-6">
-      <div class="w-full bg-muted rounded-full h-2">
-        <div
-          class="bg-primary h-2 rounded-full transition-all duration-300 ease-in-out"
-          :style="{
-            width: `${totalSteps > 0 ? ((currentStepIndex + 1) / totalSteps) * 100 : 0}%`,
-          }"
-        />
-      </div>
-      <div class="w-full h-full justify-center">
-        <div class="flex justify-center">
-          <Avatar
-            v-if="bookingStore.calendar?.icon?.url"
-            class="rounded-lg w-40 h-40"
-          >
-            <AvatarImage
-              class="rounded-lg object-cover"
-              :src="bookingStore.calendar?.icon?.url || ''"
-            />
-            <AvatarFallback class="rounded-lg">CN</AvatarFallback>
-          </Avatar>
-        </div>
+    <div class="container mx-auto p-6 max-w-2xl flex-grow">
+      <div v-if="bookingStore.error" class="mb-6">
+        <Alert variant="destructive">
+          <AlertCircle class="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{{ bookingStore.error }}</AlertDescription>
+        </Alert>
       </div>
 
       <div
-        v-if="totalSteps > 0"
-        class="flex justify-center items-center flex-wrap gap-4"
+        v-if="!bookingStore.calendar && bookingStore.isLoading"
+        class="text-center py-12"
       >
         <div
-          v-for="stepNumber in totalSteps"
-          :key="stepNumber"
-          class="flex items-center gap-2"
-        >
-          <button
-            type="button"
-            :class="[
-              'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all',
-              'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
-              currentStepIndex + 1 > stepNumber
-                ? 'bg-primary text-white'
-                : currentStepIndex + 1 === stepNumber
-                  ? 'bg-primary text-white ring-2 ring-primary ring-offset-2'
-                  : 'bg-muted text-muted-foreground hover:bg-muted/80',
-            ]"
-            @click="goToStep(stepNumber - 1)"
-          >
-            <Check v-if="currentStepIndex + 1 > stepNumber" class="w-4 h-4" />
-            <span v-else>{{ stepNumber }}</span>
-          </button>
-          <ChevronRight
-            v-if="stepNumber < totalSteps"
-            class="w-4 h-4 text-muted-foreground"
-          />
-        </div>
+          class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"
+        ></div>
+        <p class="text-muted-foreground">Loading booking form...</p>
       </div>
 
-      <Card>
-        <CardContent class="px-6">
-          <template v-if="bookingStore.form">
-            <!-- Form has steps -->
-            <template v-if="bookingStore.form.steps.length > 0">
-              <div
-                v-for="(step, index) in bookingStore.form.steps"
-                :key="`${bookingStore.form.id}-${index}`"
-              >
-                <component
-                  :is="getStepComponent(step)"
-                  v-show="currentStepIndex === index"
-                  :ref="
-                    (el: any) => {
-                      if (el) stepRefs[index] = el;
-                    }
-                  "
-                  :step="step"
-                  :step-index="index"
-                />
+      <div v-else-if="bookingStore.calendar" class="space-y-6">
+        <div class="w-full bg-muted rounded-full h-2">
+          <div
+            class="bg-primary h-2 rounded-full transition-all duration-300 ease-in-out"
+            :style="{
+              width: `${totalSteps > 0 ? ((currentStepIndex + 1) / totalSteps) * 100 : 0}%`,
+            }"
+          />
+        </div>
+        <div class="w-full h-full justify-center">
+          <div class="flex justify-center">
+            <Avatar
+              v-if="bookingStore.calendar?.icon?.url"
+              class="rounded-lg w-40 h-40"
+            >
+              <AvatarImage
+                class="rounded-lg object-cover"
+                :src="bookingStore.calendar?.icon?.url || ''"
+              />
+              <AvatarFallback class="rounded-lg">CN</AvatarFallback>
+            </Avatar>
+          </div>
+        </div>
+
+        <div
+          v-if="totalSteps > 0"
+          class="flex justify-center items-center flex-wrap gap-4"
+        >
+          <div
+            v-for="stepNumber in totalSteps"
+            :key="stepNumber"
+            class="flex items-center gap-2"
+          >
+            <button
+              type="button"
+              :class="[
+                'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all',
+                'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
+                currentStepIndex + 1 > stepNumber
+                  ? 'bg-primary text-white'
+                  : currentStepIndex + 1 === stepNumber
+                    ? 'bg-primary text-white ring-2 ring-primary ring-offset-2'
+                    : 'bg-muted text-muted-foreground hover:bg-muted/80',
+              ]"
+              @click="goToStep(stepNumber - 1)"
+            >
+              <Check v-if="currentStepIndex + 1 > stepNumber" class="w-4 h-4" />
+              <span v-else>{{ stepNumber }}</span>
+            </button>
+            <ChevronRight
+              v-if="stepNumber < totalSteps"
+              class="w-4 h-4 text-muted-foreground"
+            />
+          </div>
+        </div>
+
+        <Card>
+          <CardContent class="px-6">
+            <template v-if="bookingStore.form">
+              <!-- Form has steps -->
+              <template v-if="bookingStore.form.steps.length > 0">
+                <div
+                  v-for="(step, index) in bookingStore.form.steps"
+                  :key="`${bookingStore.form.id}-${index}`"
+                >
+                  <component
+                    :is="getStepComponent(step)"
+                    v-show="currentStepIndex === index"
+                    :ref="
+                      (el: any) => {
+                        if (el) stepRefs[index] = el;
+                      }
+                    "
+                    :step="step"
+                    :step-index="index"
+                  />
+                </div>
+              </template>
+
+              <!-- Form has no steps -->
+              <div v-else class="text-center py-16">
+                <CheckCircle class="w-16 h-16 text-green-500 mx-auto mb-4" />
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">
+                  Ready to complete your booking!
+                </h3>
+                <p class="text-muted-foreground mb-6">
+                  This booking form doesn't require any additional information.
+                  Click the button below to confirm your appointment.
+                </p>
               </div>
             </template>
-
-            <!-- Form has no steps -->
-            <div v-else class="text-center py-16">
-              <CheckCircle class="w-16 h-16 text-green-500 mx-auto mb-4" />
-              <h3 class="text-xl font-semibold text-gray-900 mb-2">
-                Ready to complete your booking!
-              </h3>
-              <p class="text-muted-foreground mb-6">
-                This booking form doesn't require any additional information.
-                Click the button below to confirm your appointment.
+            <div
+              v-else-if="bookingStore.calendar && !bookingStore.form"
+              class="text-center py-12"
+            >
+              <p class="text-muted-foreground">
+                No form has been assigned to this calendar.
               </p>
             </div>
-          </template>
-          <div
-            v-else-if="bookingStore.calendar && !bookingStore.form"
-            class="text-center py-12"
-          >
-            <p class="text-muted-foreground">
-              No form has been assigned to this calendar.
-            </p>
-          </div>
 
-          <div class="flex justify-between items-center mt-8 pt-6 border-t">
-            <!-- Navigation for forms with steps -->
-            <template v-if="totalSteps > 0">
-              <Button
-                variant="outline"
-                :disabled="currentStepIndex === 0 || bookingStore.isLoading"
-                @click="bookingStore.prevStep()"
-              >
-                <ChevronLeft class="w-4 h-4 mr-2" />
-                Previous
-              </Button>
-
-              <div class="flex space-x-2">
+            <div class="flex justify-between items-center mt-8 pt-6 border-t">
+              <!-- Navigation for forms with steps -->
+              <template v-if="totalSteps > 0">
                 <Button
-                  v-if="currentStepIndex < totalSteps - 1"
-                  :disabled="bookingStore.isLoading || !currentStepIsValid"
-                  @click="bookingStore.nextStep()"
+                  variant="outline"
+                  :disabled="currentStepIndex === 0 || bookingStore.isLoading"
+                  @click="bookingStore.prevStep()"
                 >
-                  Next
-                  <ChevronRight class="w-4 h-4 ml-2" />
+                  <ChevronLeft class="w-4 h-4 mr-2" />
+                  Previous
                 </Button>
 
+                <div class="flex space-x-2">
+                  <Button
+                    v-if="currentStepIndex < totalSteps - 1"
+                    :disabled="bookingStore.isLoading || !currentStepIsValid"
+                    @click="bookingStore.nextStep()"
+                  >
+                    Next
+                    <ChevronRight class="w-4 h-4 ml-2" />
+                  </Button>
+
+                  <Button
+                    v-if="currentStepIndex === totalSteps - 1"
+                    :disabled="
+                      !bookingStore.canSubmit ||
+                      bookingStore.isSubmitting ||
+                      !allStepsValid
+                    "
+                    @click="handleSubmit"
+                  >
+                    <div
+                      v-if="bookingStore.isSubmitting"
+                      class="flex items-center"
+                    >
+                      <div
+                        class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
+                      ></div>
+                      Booking...
+                    </div>
+                    <div v-else class="flex items-center">
+                      <CheckCircle class="w-4 h-4 mr-2" />
+                      Complete Booking
+                    </div>
+                  </Button>
+                </div>
+              </template>
+
+              <!-- Navigation for forms with no steps -->
+              <template v-else>
+                <div></div>
+                <!-- Spacer for left side -->
                 <Button
-                  v-if="currentStepIndex === totalSteps - 1"
                   :disabled="
                     !bookingStore.canSubmit ||
                     bookingStore.isSubmitting ||
@@ -164,100 +193,74 @@
                     Complete Booking
                   </div>
                 </Button>
-              </div>
-            </template>
+              </template>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-            <!-- Navigation for forms with no steps -->
-            <template v-else>
-              <div></div>
-              <!-- Spacer for left side -->
-              <Button
-                :disabled="
-                  !bookingStore.canSubmit ||
-                  bookingStore.isSubmitting ||
-                  !allStepsValid
-                "
-                @click="handleSubmit"
-              >
-                <div v-if="bookingStore.isSubmitting" class="flex items-center">
-                  <div
-                    class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
-                  ></div>
-                  Booking...
-                </div>
-                <div v-else class="flex items-center">
-                  <CheckCircle class="w-4 h-4 mr-2" />
-                  Complete Booking
-                </div>
-              </Button>
-            </template>
+      <ContinueBookingDialog />
+
+      <Dialog v-model:open="bookingStore.showSuccessDialog">
+        <DialogContent class="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle class="flex items-center gap-2">
+              <CheckCircle class="h-5 w-5 text-green-600" />
+              {{
+                bookingStore.bookingResult?.confirmationRequired
+                  ? "Booking Submitted!"
+                  : "Booking Confirmed!"
+              }}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div class="space-y-4">
+            <p class="text-muted-foreground">
+              {{
+                bookingStore.successMessage ||
+                "Your appointment has been successfully booked."
+              }}
+            </p>
+
+            <div
+              v-if="getTimeSlotForDisplay()"
+              class="bg-muted p-4 rounded-lg space-y-2 text-sm"
+            >
+              <p>
+                <strong>Date:</strong>
+                {{ formatDate(getTimeSlotForDisplay()!.start) }}
+              </p>
+              <p>
+                <strong>Time:</strong>
+                {{ formatTime(getTimeSlotForDisplay()!.start) }} -
+                {{ formatTime(getTimeSlotForDisplay()!.end) }}
+              </p>
+              <p v-if="bookingStore.bookingResult?.confirmationRequired">
+                <strong>Status:</strong> Pending confirmation
+              </p>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+
+          <DialogFooter class="mt-4">
+            <Button @click="bookingStore.resetAll()">Book Another</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
-
-    <ContinueBookingDialog />
-
-    <Dialog v-model:open="bookingStore.showSuccessDialog">
-      <DialogContent class="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle class="flex items-center gap-2">
-            <CheckCircle class="h-5 w-5 text-green-600" />
-            {{
-              bookingStore.bookingResult?.confirmationRequired
-                ? "Booking Submitted!"
-                : "Booking Confirmed!"
-            }}
-          </DialogTitle>
-        </DialogHeader>
-
-        <div class="space-y-4">
-          <p class="text-muted-foreground">
-            {{
-              bookingStore.successMessage ||
-              "Your appointment has been successfully booked."
-            }}
-          </p>
-
-          <div
-            v-if="getTimeSlotForDisplay()"
-            class="bg-muted p-4 rounded-lg space-y-2 text-sm"
-          >
-            <p>
-              <strong>Date:</strong>
-              {{ formatDate(getTimeSlotForDisplay()!.start) }}
-            </p>
-            <p>
-              <strong>Time:</strong>
-              {{ formatTime(getTimeSlotForDisplay()!.start) }} -
-              {{ formatTime(getTimeSlotForDisplay()!.end) }}
-            </p>
-            <p v-if="bookingStore.bookingResult?.confirmationRequired">
-              <strong>Status:</strong> Pending confirmation
-            </p>
-          </div>
-        </div>
-
-        <DialogFooter class="mt-4">
-          <Button @click="bookingStore.resetAll()">Book Another</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  </div>
-  <div class="container mx-auto p-6 max-w-2xl text-center">
-    <p class="text-muted-foreground">
-      <a href="https://www.mpxappointment.app" class="underline"
-        >mpXappointment</a
-      >
-      was crafted with &hearts; by
-      <a href="https://www.mr-pixel.de" class="underline">mr. pixel</a>
-      in Bavaria.
-    </p>
-    <p class="mt-2 space-x-4">
-      <a href="https://mr-pixel.de/impressum/">Impressum</a>
-      <a href="https://mr-pixel.de/datenschutz/">Datenschutz</a>
-    </p>
-  </div>
+    <div class="container mx-auto p-6 max-w-2xl text-center">
+      <p class="text-muted-foreground">
+        <a href="https://www.mpxappointment.app" class="underline"
+          >mpXappointment</a
+        >
+        was crafted with &hearts; by
+        <a href="https://www.mr-pixel.de" class="underline">mr. pixel</a>
+        in Bavaria.
+      </p>
+      <p class="mt-2 space-x-4">
+        <a href="https://mr-pixel.de/impressum/">Impressum</a>
+        <a href="https://mr-pixel.de/datenschutz/">Datenschutz</a>
+      </p>
+    </div>
   </div>
 </template>
 
