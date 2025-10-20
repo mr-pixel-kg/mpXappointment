@@ -20,7 +20,7 @@ export class DatabaseNormalization1760939815081 implements MigrationInterface {
       `CREATE TYPE "public"."user_login_history_status_enum" AS ENUM('success', 'failed', 'blocked')`,
     );
     await queryRunner.query(
-    `CREATE TABLE "user_login_history" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "ip_address" character varying, "user_agent" text, "device_type" character varying, "browser" character varying, "os" character varying, "country" character varying, "city" character varying, "status" "public"."user_login_history_status_enum" NOT NULL DEFAULT 'success', "failure_reason" text, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "user_id" uuid, CONSTRAINT "PK_cc6cb18451f716b40ed6cd898b1" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "user_login_history" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "ip_address" character varying, "user_agent" text, "device_type" character varying, "browser" character varying, "os" character varying, "country" character varying, "city" character varying, "status" "public"."user_login_history_status_enum" NOT NULL DEFAULT 'success', "failure_reason" text, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "user_id" uuid, CONSTRAINT "PK_cc6cb18451f716b40ed6cd898b1" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
       `CREATE INDEX "IDX_c4df81342f3666093d268f2c33" ON "user_login_history" ("status") `,
