@@ -75,7 +75,7 @@ jobs:
           fi
 
   validate-migrations:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16-alpine
@@ -180,7 +180,7 @@ jobs:
 
   build-and-push-web:
     if: github.event_name != 'workflow_dispatch' || inputs.deploy_web
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -234,7 +234,7 @@ jobs:
   deploy:
     needs: [build-and-push-api, build-and-push-web, validate-migrations]
     if: always() && (needs.build-and-push-api.result == 'success' || needs.build-and-push-web.result == 'success') && needs.validate-migrations.result == 'success'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Deploy to Dokploy
         id: deploy
