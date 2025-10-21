@@ -1,6 +1,6 @@
-import 'reflect-metadata';
-import './metrics/sentry.instrument';
+import './tracing';
 
+import 'reflect-metadata';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';

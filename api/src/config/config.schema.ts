@@ -78,11 +78,14 @@ const baseConfigSchema = Joi.object({
     otherwise: Joi.optional(),
   }),
 
-  // Sentry Configuration
-  API_SENTRY_DSN: Joi.string().allow('').optional(),
-  API_SENTRY_ENVIRONMENT: Joi.string().default('development'),
-  API_SENTRY_TRACES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
-  API_SENTRY_PROFILES_SAMPLE_RATE: Joi.number().min(0).max(1).default(1.0),
+  // opentelemetry
+  OTEL_EXPORTER_OTLP_ENDPOINT: Joi.string()
+    .uri()
+    .default('http://localhost:4318'),
+  OTEL_SERVICE_NAME: Joi.string().default('mpxappointment-api'),
+  OTEL_SERVICE_VERSION: Joi.string().default('1.0.0'),
+  OTEL_SERVICE_NAMESPACE: Joi.string().default('backend'),
+  OTEL_TRACES_SAMPLER_ARG: Joi.number().min(0).max(1).default(1.0),
 
   // File Storage Configuration
   API_FILE_STORAGE_TYPE: Joi.string().valid('minio', 'local').required(),

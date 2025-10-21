@@ -1,5 +1,4 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { SentryModule } from '@sentry/nestjs/setup';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { SeedModule } from './database/seeds/seed.module';
@@ -19,21 +18,11 @@ import { KerioExchangePlugin } from '@/plugin-system/plugins/kerio-exchange';
 import { I18nModule } from '@/i18n/i18n.module';
 import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from './modules/forms/forms.module';
-import { APP_FILTER } from '@nestjs/core';
-import { MetricsModule } from '@/metrics/metrics.module';
-import { SentryFilter } from '@/common/filters/sentry.filter';
 import { VersionMiddleware } from '@/middleware/version.middleware';
 
 @Module({
-  providers: [
-    {
-      provide: APP_FILTER,
-      useClass: SentryFilter,
-    },
-    NotificationSeeder,
-  ],
+  providers: [NotificationSeeder],
   imports: [
-    SentryModule.forRoot(),
     ConfigModule,
     DatabaseModule,
     SeedModule,
@@ -53,7 +42,6 @@ import { VersionMiddleware } from '@/middleware/version.middleware';
       plugins: [KerioExchangePlugin],
     }),
     FormsModule,
-    MetricsModule,
   ],
   controllers: [],
 })
