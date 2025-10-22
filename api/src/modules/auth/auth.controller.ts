@@ -57,14 +57,23 @@ export class AuthController {
   @Post('request-password-reset')
   async requestPasswordReset(
     @Body() requestPasswordResetDto: RequestPasswordResetDto,
+    @Req() request: Request,
   ) {
-    return await this.authService.requestPasswordReset(requestPasswordResetDto);
+    const userAgent = request.get('user-agent');
+    return await this.authService.requestPasswordReset(
+      requestPasswordResetDto,
+      userAgent,
+    );
   }
 
   @HttpCode(HttpStatus.OK)
   @Post('reset-password')
-  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    return await this.authService.resetPassword(resetPasswordDto);
+  async resetPassword(
+    @Body() resetPasswordDto: ResetPasswordDto,
+    @Req() request: Request,
+  ) {
+    const ipAddress = request.ip || request.socket?.remoteAddress;
+    return await this.authService.resetPassword(resetPasswordDto, ipAddress);
   }
 
   @HttpCode(HttpStatus.OK)

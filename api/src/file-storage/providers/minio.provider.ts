@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { OnModuleInit } from '@nestjs/common';
+import { PinoLogger } from 'nestjs-pino';
 import { Client } from 'minio';
 import { Readable } from 'stream';
 import { IFileStorageProvider } from '../interfaces/file-storage.interface';
@@ -12,13 +13,14 @@ export interface MinioConfig {
   bucket: string;
 }
 
-@Injectable()
 export class MinioProvider implements IFileStorageProvider, OnModuleInit {
-  private readonly logger = new Logger(MinioProvider.name);
   private readonly minioClient: Client;
   private readonly defaultBucket: string;
 
-  constructor(private readonly config: MinioConfig) {
+  constructor(
+    private readonly logger: PinoLogger,
+    private readonly config: MinioConfig,
+  ) {
     this.minioClient = new Client({
       endPoint: this.config.endPoint,
       port: this.config.port,
@@ -37,11 +39,11 @@ export class MinioProvider implements IFileStorageProvider, OnModuleInit {
     try {
       const exists = await this.minioClient.bucketExists(this.defaultBucket);
       if (!exists) {
-        this.logger.log(`Creating bucket "${this.defaultBucket}"...`);
+        this.logger.info(`Creating bucket "${this.defaultBucket}"...`);
         await this.minioClient.makeBucket(this.defaultBucket);
-        this.logger.log(`Bucket "${this.defaultBucket}" created.`);
+        this.logger.info(`Bucket "${this.defaultBucket}" created.`);
       } else {
-        this.logger.log(`Bucket "${this.defaultBucket}" already exists.`);
+        this.logger.info(`Bucket "${this.defaultBucket}" already exists.`);
       }
     } catch (error) {
       this.logger.error(`Failed to initialize bucket: ${error.message}`);
@@ -65,7 +67,7 @@ export class MinioProvider implements IFileStorageProvider, OnModuleInit {
         size,
         metaData,
       );
-      this.logger.log(`File uploaded to ${path}`);
+      this.logger.info(`File uploaded to ${path}`);
       return path;
     } catch (error) {
       this.logger.error(`Failed to upload file to ${path}: ${error.message}`);
@@ -87,7 +89,7 @@ export class MinioProvider implements IFileStorageProvider, OnModuleInit {
   async deleteFile(path: string): Promise<void> {
     try {
       await this.minioClient.removeObject(this.defaultBucket, path);
-      this.logger.log(`File deleted: ${path}`);
+      this.logger.info(`File deleted: ${path}`);
     } catch (error) {
       this.logger.error(`Failed to delete file at ${path}: ${error.message}`);
       throw error;

@@ -7,8 +7,8 @@ import {
   Post,
   Body,
   Req,
-  Logger,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { Request } from 'express';
 import {
   ApiOperation,
@@ -34,9 +34,9 @@ import {
 @Controller('external')
 @Auth(AuthType.None)
 export class ExternalController {
-  private readonly logger = new Logger(ExternalController.name);
-
   constructor(
+    @InjectPinoLogger(ExternalController.name)
+    private readonly logger: PinoLogger,
     private readonly externalService: ExternalService,
     private readonly timeSegmentsService: TimeSegmentsService,
     private readonly formsService: FormsService,

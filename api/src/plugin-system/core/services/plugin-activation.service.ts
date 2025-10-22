@@ -1,14 +1,18 @@
 import {
   Injectable,
-  Logger,
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PluginRegistrationEntity } from '../entities/plugin-registration.entity';
 import { PluginActivationEntity } from '../entities/plugin-activation.entity';
+import {
+  PluginHealthCheck,
+  HealthCheckStatus,
+} from '../entities/plugin-health-check.entity';
 import { PluginScope } from '../interfaces/plugin.interface';
 import { PluginRegistryService } from './plugin-registry.service';
 import { PluginStorageService } from './plugin-storage.service';
@@ -16,13 +20,15 @@ import { PluginConfigService } from './plugin-config.service';
 
 @Injectable()
 export class PluginActivationService {
-  private readonly logger = new Logger(PluginActivationService.name);
-
   constructor(
+    @InjectPinoLogger(PluginActivationService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(PluginRegistrationEntity)
     private readonly registrationRepo: Repository<PluginRegistrationEntity>,
     @InjectRepository(PluginActivationEntity)
     private readonly activationRepo: Repository<PluginActivationEntity>,
+    @InjectRepository(PluginHealthCheck)
+    private readonly healthCheckRepo: Repository<PluginHealthCheck>,
     private readonly registryService: PluginRegistryService,
     private readonly storageService: PluginStorageService,
     private readonly configService: PluginConfigService,
@@ -81,7 +87,7 @@ export class PluginActivationService {
         registrationId: saved.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Registered plugin ${pluginId} for organization ${organizationId}`,
       );
 
@@ -139,7 +145,7 @@ export class PluginActivationService {
         registrationId: registration.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Updated registration for plugin ${pluginId} in org ${organizationId}`,
       );
     } catch (error) {
@@ -188,7 +194,7 @@ export class PluginActivationService {
         registrationId: registration.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Unregistered plugin ${pluginId} from organization ${organizationId}`,
       );
     } catch (error) {
@@ -336,7 +342,7 @@ export class PluginActivationService {
         scope,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Activated plugin ${pluginId} at ${scope} scope (org: ${organizationId}${calendarId ? `, cal: ${calendarId}` : ''})`,
       );
 
@@ -390,7 +396,7 @@ export class PluginActivationService {
         activationId: activation.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Deactivated plugin ${pluginId} at ${activation.scope} scope`,
       );
     } catch (error) {
@@ -504,7 +510,7 @@ export class PluginActivationService {
         activationId: activation.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Updated config for plugin ${pluginId} at ${activation.scope} scope`,
       );
     } catch (error) {
@@ -598,22 +604,51 @@ export class PluginActivationService {
 
   async updateHealthCheck(
     activationId: string,
-    result: { healthy: boolean; message?: string },
+    result: {
+      healthy: boolean;
+      message?: string;
+      responseTimeMs?: number;
+      errorDetails?: Record<string, any>;
+    },
   ): Promise<void> {
     try {
-      await this.activationRepo.update(
-        { id: activationId },
-        {
-          lastHealthCheckAt: new Date(),
-          lastHealthCheckResult: {
-            ...result,
-            checkedAt: new Date(),
-          },
-        },
+      const activation = await this.activationRepo.findOne({
+        where: { id: activationId },
+      });
+
+      if (!activation) {
+        this.logger.warn(
+          `Activation ${activationId} not found for health check update`,
+        );
+        return;
+      }
+
+      let status: HealthCheckStatus;
+      if (result.healthy) {
+        status = HealthCheckStatus.HEALTHY;
+      } else if (result.message?.includes('degraded')) {
+        status = HealthCheckStatus.DEGRADED;
+      } else {
+        status = HealthCheckStatus.UNHEALTHY;
+      }
+
+      const healthCheck = this.healthCheckRepo.create({
+        activation,
+        status,
+        message: result.message,
+        responseTimeMs: result.responseTimeMs,
+        errorDetails: result.errorDetails,
+        checkedAt: new Date(),
+      });
+
+      await this.healthCheckRepo.save(healthCheck);
+
+      this.logger.debug(
+        `Created health check record for activation ${activationId}: ${status}`,
       );
     } catch (error) {
       this.logger.error(
-        `Failed to update health check for activation ${activationId}`,
+        `Failed to create health check for activation ${activationId}`,
         error.stack,
       );
     }

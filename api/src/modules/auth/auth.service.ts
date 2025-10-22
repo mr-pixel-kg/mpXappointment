@@ -7,6 +7,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '@/modules/users/entities/user.entity';
+import { EmailVerificationToken } from '@/modules/users/entities/email-verification-token.entity';
+import { PasswordResetToken } from '@/modules/users/entities/password-reset-token.entity';
+import {
+  UserLoginHistory,
+  LoginStatus,
+} from '@/modules/users/entities/user-login-history.entity';
 import { Repository } from 'typeorm';
 import { HashingService } from './hashing/hashing.service';
 import { SignUpDto } from './dto/sign-up.dto';
@@ -26,6 +32,12 @@ import { DeviceParserService } from './utils/device-parser.service';
 export class AuthService {
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
+    @InjectRepository(EmailVerificationToken)
+    private readonly emailVerificationTokenRepository: Repository<EmailVerificationToken>,
+    @InjectRepository(PasswordResetToken)
+    private readonly passwordResetTokenRepository: Repository<PasswordResetToken>,
+    @InjectRepository(UserLoginHistory)
+    private readonly userLoginHistoryRepository: Repository<UserLoginHistory>,
     private readonly hashingService: HashingService,
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
@@ -45,22 +57,26 @@ export class AuthService {
       throw new ConflictException('User already exists');
     }
 
-    const verificationToken = this.cryptoService.generateVerificationToken();
-    const verificationTokenExpires = this.cryptoService.generateTokenExpiry(24); // 24 hours
-
     const user = {
       ...signUpDto,
       emailVerified: false,
-      emailVerificationToken: this.cryptoService.hashToken(verificationToken),
-      emailVerificationTokenExpires: verificationTokenExpires,
     };
     user.password = await this.hashingService.hash(user.password);
     const savedUser = await this.userRepository.save(user);
 
+    const verificationToken = this.cryptoService.generateVerificationToken();
+    const emailToken = this.emailVerificationTokenRepository.create({
+      user: savedUser,
+      token: this.cryptoService.hashToken(verificationToken),
+      expiresAt: this.cryptoService.generateTokenExpiry(24), // 24 hours
+    });
+    const savedToken =
+      await this.emailVerificationTokenRepository.save(emailToken);
+
     await this.mailService.sendEmailVerification(
       { firstName: savedUser.firstName, email: savedUser.email },
       verificationToken,
-      verificationTokenExpires,
+      savedToken.expiresAt,
     );
 
     return savedUser;
@@ -101,11 +117,6 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    await this.userRepository.update(user.id, {
-      lastLoginAt: new Date(),
-      lastLoginIp: loginInfo?.ip,
-    });
-
     const token = await this.generateAccessToken(user.id);
 
     const location = loginInfo?.ip
@@ -115,6 +126,22 @@ export class AuthService {
     const deviceInfo = signInDto.deviceInfo?.userAgent
       ? this.deviceParserService.parseUserAgent(signInDto.deviceInfo.userAgent)
       : this.deviceParserService.parseUserAgent(loginInfo?.userAgent);
+
+    const loginHistory = this.userLoginHistoryRepository.create({
+      user,
+      status: LoginStatus.SUCCESS,
+      ipAddress: loginInfo?.ip,
+      userAgent: loginInfo?.userAgent || signInDto.deviceInfo?.userAgent,
+      browser: deviceInfo.browser,
+      os: deviceInfo.os,
+      deviceType: this.deviceParserService.formatDeviceInfo(deviceInfo),
+      country: location?.country,
+      city: location?.city,
+      timezone: signInDto.deviceInfo?.timezone,
+      language: signInDto.deviceInfo?.language,
+    });
+
+    await this.userLoginHistoryRepository.save(loginHistory);
 
     await this.mailService.sendLoginNotification(
       {
@@ -167,45 +194,40 @@ export class AuthService {
     const { token } = verifyEmailDto;
     const hashedToken = this.cryptoService.hashToken(token);
 
-    const user = await this.userRepository.findOne({
+    const emailToken = await this.emailVerificationTokenRepository.findOne({
       where: {
-        emailVerificationToken: hashedToken,
+        token: hashedToken,
       },
-      select: [
-        'id',
-        'email',
-        'firstName',
-        'lastName',
-        'emailVerified',
-        'emailVerificationToken',
-        'emailVerificationTokenExpires',
-      ],
+      relations: ['user'],
     });
 
-    if (!user) {
+    if (!emailToken) {
       throw new BadRequestException('Invalid verification token');
     }
 
-    if (user.emailVerified) {
+    if (emailToken.user.emailVerified) {
       throw new BadRequestException('Email is already verified');
     }
 
-    if (
-      !user.emailVerificationTokenExpires ||
-      this.cryptoService.isTokenExpired(user.emailVerificationTokenExpires)
-    ) {
+    if (emailToken.isUsed) {
+      throw new BadRequestException('Verification token has already been used');
+    }
+
+    if (emailToken.isExpired) {
       throw new BadRequestException('Verification token has expired');
     }
 
-    await this.userRepository.update(user.id, {
+    emailToken.isUsed = true;
+    emailToken.usedAt = new Date();
+    await this.emailVerificationTokenRepository.save(emailToken);
+
+    await this.userRepository.update(emailToken.user.id, {
       emailVerified: true,
-      emailVerificationToken: undefined,
-      emailVerificationTokenExpires: undefined,
     });
 
     await this.mailService.sendSignUpWelcome({
-      firstName: user.firstName,
-      email: user.email,
+      firstName: emailToken.user.firstName,
+      email: emailToken.user.email,
     });
 
     return { message: 'Email verified successfully' };
@@ -213,6 +235,7 @@ export class AuthService {
 
   async requestPasswordReset(
     requestPasswordResetDto: RequestPasswordResetDto,
+    userAgent?: string,
   ): Promise<{ message: string }> {
     const { email } = requestPasswordResetDto;
 
@@ -229,12 +252,15 @@ export class AuthService {
     }
 
     const resetToken = this.cryptoService.generatePasswordResetToken();
-    const resetTokenExpires = this.cryptoService.generateTokenExpiry(1); // 1 hour
 
-    await this.userRepository.update(user.id, {
-      passwordResetToken: this.cryptoService.hashToken(resetToken),
-      passwordResetTokenExpires: resetTokenExpires,
+    const passwordToken = this.passwordResetTokenRepository.create({
+      user,
+      token: this.cryptoService.hashToken(resetToken),
+      expiresAt: this.cryptoService.generateTokenExpiry(1), // 1 hour
+      userAgent,
     });
+    const savedToken =
+      await this.passwordResetTokenRepository.save(passwordToken);
 
     await this.mailService.sendPasswordReset(
       {
@@ -242,7 +268,7 @@ export class AuthService {
         email: user.email,
       },
       resetToken,
-      resetTokenExpires,
+      savedToken.expiresAt,
     );
 
     return {
@@ -253,41 +279,39 @@ export class AuthService {
 
   async resetPassword(
     resetPasswordDto: ResetPasswordDto,
+    ipAddress?: string,
   ): Promise<{ message: string }> {
     const { token, password } = resetPasswordDto;
     const hashedToken = this.cryptoService.hashToken(token);
 
-    const user = await this.userRepository.findOne({
+    const passwordToken = await this.passwordResetTokenRepository.findOne({
       where: {
-        passwordResetToken: hashedToken,
+        token: hashedToken,
       },
-      select: [
-        'id',
-        'email',
-        'firstName',
-        'lastName',
-        'passwordResetToken',
-        'passwordResetTokenExpires',
-      ],
+      relations: ['user'],
     });
 
-    if (!user) {
+    if (!passwordToken) {
       throw new BadRequestException('Invalid reset token');
     }
 
-    if (
-      !user.passwordResetTokenExpires ||
-      this.cryptoService.isTokenExpired(user.passwordResetTokenExpires)
-    ) {
+    if (passwordToken.isUsed) {
+      throw new BadRequestException('Reset token has already been used');
+    }
+
+    if (passwordToken.isExpired) {
       throw new BadRequestException('Reset token has expired');
     }
 
     const hashedPassword = await this.hashingService.hash(password);
 
-    await this.userRepository.update(user.id, {
+    passwordToken.isUsed = true;
+    passwordToken.usedAt = new Date();
+    passwordToken.ipAddress = ipAddress;
+    await this.passwordResetTokenRepository.save(passwordToken);
+
+    await this.userRepository.update(passwordToken.user.id, {
       password: hashedPassword,
-      passwordResetToken: undefined,
-      passwordResetTokenExpires: undefined,
     });
 
     return { message: 'Password reset successfully' };

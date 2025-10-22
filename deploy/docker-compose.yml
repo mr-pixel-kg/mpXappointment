@@ -51,6 +51,12 @@ x-env: &env
   MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mpxappointment}
   MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
   MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
+  # OpenTelemetry configuration
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-mpxappointment-api}
+  OTEL_SERVICE_VERSION: ${OTEL_SERVICE_VERSION:-1.0.0}
+  OTEL_SERVICE_NAMESPACE: ${OTEL_SERVICE_NAMESPACE:-backend}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1.0}
 
 services:
   # --- Infrastructure Services (Development Only) ---

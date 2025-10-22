@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { OnModuleInit } from '@nestjs/common';
+import { PinoLogger } from 'nestjs-pino';
 import { Readable } from 'stream';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -14,12 +15,13 @@ export interface LocalConfig {
   createIfNotExists: boolean;
 }
 
-@Injectable()
 export class LocalProvider implements IFileStorageProvider, OnModuleInit {
-  private readonly logger = new Logger(LocalProvider.name);
   private readonly storagePath: string;
 
-  constructor(private readonly config: LocalConfig) {
+  constructor(
+    private readonly logger: PinoLogger,
+    private readonly config: LocalConfig,
+  ) {
     this.storagePath = path.resolve(this.config.path);
   }
 
@@ -32,12 +34,12 @@ export class LocalProvider implements IFileStorageProvider, OnModuleInit {
       if (!fs.existsSync(this.storagePath)) {
         if (this.config.createIfNotExists) {
           await mkdir(this.storagePath, { recursive: true });
-          this.logger.log(`Created storage directory at ${this.storagePath}`);
+          this.logger.info(`Created storage directory at ${this.storagePath}`);
         } else {
           throw new Error(`Storage path ${this.storagePath} does not exist`);
         }
       } else {
-        this.logger.log(
+        this.logger.info(
           `Using existing storage directory at ${this.storagePath}`,
         );
       }
@@ -72,7 +74,7 @@ export class LocalProvider implements IFileStorageProvider, OnModuleInit {
         });
       }
 
-      this.logger.log(`File uploaded to ${filePath}`);
+      this.logger.info(`File uploaded to ${filePath}`);
       return filePath;
     } catch (error) {
       this.logger.error(
@@ -105,7 +107,7 @@ export class LocalProvider implements IFileStorageProvider, OnModuleInit {
 
       if (fs.existsSync(fullPath)) {
         await unlink(fullPath);
-        this.logger.log(`File deleted: ${filePath}`);
+        this.logger.info(`File deleted: ${filePath}`);
       } else {
         this.logger.warn(`File not found for deletion: ${filePath}`);
       }

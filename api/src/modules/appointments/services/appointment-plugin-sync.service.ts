@@ -1,13 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AppointmentPluginSync } from '../entities/appointment-plugin-sync.entity';
 
 @Injectable()
 export class AppointmentPluginSyncService {
-  private readonly logger = new Logger(AppointmentPluginSyncService.name);
-
   constructor(
+    @InjectPinoLogger(AppointmentPluginSyncService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(AppointmentPluginSync)
     private readonly syncRepo: Repository<AppointmentPluginSync>,
   ) {}
@@ -119,7 +120,7 @@ export class AppointmentPluginSyncService {
     const deletedCount = result.affected || 0;
 
     if (deletedCount > 0) {
-      this.logger.log(
+      this.logger.info(
         `Deleted ${deletedCount} sync records for ${pluginName} in organization ${organizationId}`,
       );
     }

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
@@ -9,9 +10,9 @@ import { MembershipStatus } from '@/modules/memberships/enums/membership-status.
 
 @Injectable()
 export class MembershipSeedService {
-  private readonly logger = new Logger(MembershipSeedService.name);
-
   constructor(
+    @InjectPinoLogger(MembershipSeedService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(Membership)
     private readonly membershipRepository: Repository<Membership>,
     @InjectRepository(User)
@@ -98,9 +99,9 @@ export class MembershipSeedService {
 
     if (memberships.length > 0) {
       await this.membershipRepository.save(memberships);
-      this.logger.log(`Created ${memberships.length} memberships`);
+      this.logger.info(`Created ${memberships.length} memberships`);
     } else {
-      this.logger.log('All memberships already exist');
+      this.logger.info('All memberships already exist');
     }
   }
 }

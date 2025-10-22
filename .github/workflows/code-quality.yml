@@ -27,16 +27,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Check for API changes
-        uses: dorny/paths-filter@v3
-        id: changes
-        with:
-          filters: |
-            api:
-              - 'api/**'
-
       - name: Setup Node.js
-        if: steps.changes.outputs.api == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -44,12 +35,10 @@ jobs:
           cache-dependency-path: 'api/yarn.lock'
 
       - name: Install dependencies
-        if: steps.changes.outputs.api == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
       - name: Validate Lockfile
         id: lockfile
-        if: steps.changes.outputs.api == 'true'
         continue-on-error: true
         run: |
           echo "::group::API Lockfile Validation"
@@ -79,7 +68,6 @@ jobs:
 
       - name: Build
         id: build
-        if: steps.changes.outputs.api == 'true'
         continue-on-error: true
         run: |
           echo "::group::API Build"
@@ -88,7 +76,6 @@ jobs:
 
       - name: ESLint
         id: eslint
-        if: steps.changes.outputs.api == 'true'
         continue-on-error: true
         run: |
           echo "::group::API ESLint"
@@ -97,7 +84,6 @@ jobs:
 
       - name: TypeScript
         id: typecheck
-        if: steps.changes.outputs.api == 'true'
         continue-on-error: true
         run: |
           echo "::group::API TypeScript"
@@ -106,7 +92,6 @@ jobs:
 
       - name: i18n Validation
         id: i18n
-        if: steps.changes.outputs.api == 'true'
         continue-on-error: true
         run: |
           echo "::group::API i18n Validation"
@@ -122,64 +107,56 @@ jobs:
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
           I18N_OUTCOME: ${{ steps.i18n.outcome }}
-          API_CHANGED: ${{ steps.changes.outputs.api }}
         run: |
-          if [[ "$API_CHANGED" == "true" ]]; then
-            echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-            echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+          echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
 
-            # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
-            #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            # else
-            #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            # fi
+          # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+          #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          # else
+          #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          # fi
 
-            if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
-              echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            if [[ "$BUILD_OUTCOME" == "failure" ]]; then
-              echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
-              echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            if [[ "$TSC_OUTCOME" == "failure" ]]; then
-              echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            if [[ "$I18N_OUTCOME" == "failure" ]]; then
-              echo "| i18n | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| i18n | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            echo "" >> $GITHUB_STEP_SUMMARY
-
-            # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
-            #   exit 1
-            # fi
-
-            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]] || [[ "$I18N_OUTCOME" == "failure" ]]; then
-              exit 1
-            fi
+          if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
+            echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
           else
-            echo "## API Code Quality" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "No API changes detected - skipping quality checks" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [[ "$BUILD_OUTCOME" == "failure" ]]; then
+            echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
+            echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [[ "$TSC_OUTCOME" == "failure" ]]; then
+            echo "| TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [[ "$I18N_OUTCOME" == "failure" ]]; then
+            echo "| i18n | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| i18n | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+          #   exit 1
+          # fi
+
+          if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]] || [[ "$I18N_OUTCOME" == "failure" ]]; then
+            exit 1
           fi
 
   web-quality:
@@ -197,16 +174,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Check for Web changes
-        uses: dorny/paths-filter@v3
-        id: changes
-        with:
-          filters: |
-            web:
-              - 'web/**'
-
       - name: Setup Node.js
-        if: steps.changes.outputs.web == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -214,12 +182,10 @@ jobs:
           cache-dependency-path: 'web/yarn.lock'
 
       - name: Install dependencies
-        if: steps.changes.outputs.web == 'true'
         run: yarn install --frozen-lockfile --prefer-offline
 
       - name: Validate Lockfile
         id: lockfile
-        if: steps.changes.outputs.web == 'true'
         continue-on-error: true
         run: |
           echo "::group::Web Lockfile Validation"
@@ -249,7 +215,6 @@ jobs:
 
       - name: Build
         id: build
-        if: steps.changes.outputs.web == 'true'
         continue-on-error: true
         run: |
           echo "::group::Web Build"
@@ -258,7 +223,6 @@ jobs:
 
       - name: ESLint
         id: eslint
-        if: steps.changes.outputs.web == 'true'
         continue-on-error: true
         run: |
           echo "::group::Web ESLint"
@@ -267,7 +231,6 @@ jobs:
 
       - name: Vue TypeScript
         id: typecheck
-        if: steps.changes.outputs.web == 'true'
         continue-on-error: true
         run: |
           echo "::group::Web Vue TypeScript"
@@ -282,57 +245,49 @@ jobs:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           ESLINT_OUTCOME: ${{ steps.eslint.outcome }}
           TSC_OUTCOME: ${{ steps.typecheck.outcome }}
-          WEB_CHANGED: ${{ steps.changes.outputs.web }}
         run: |
-          if [[ "$WEB_CHANGED" == "true" ]]; then
-            echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-            echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
+          echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|:------|:-------|" >> $GITHUB_STEP_SUMMARY
 
-            # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
-            #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            # else
-            #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            # fi
+          # if [[ "$AUDIT_OUTCOME" == "failure" ]]; then
+          #   echo "| Security Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          # else
+          #   echo "| Security Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          # fi
 
-            if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
-              echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            if [[ "$BUILD_OUTCOME" == "failure" ]]; then
-              echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
-              echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            if [[ "$TSC_OUTCOME" == "failure" ]]; then
-              echo "| Vue TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "| Vue TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-            fi
-
-            echo "" >> $GITHUB_STEP_SUMMARY
-
-            # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
-            #   exit 1
-            # fi
-
-            if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
-              exit 1
-            fi
+          if [[ "$LOCKFILE_OUTCOME" == "failure" ]]; then
+            echo "| Lockfile | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
           else
-            echo "## Web Code Quality" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "No Web changes detected - skipping quality checks" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Lockfile | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [[ "$BUILD_OUTCOME" == "failure" ]]; then
+            echo "| Build | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Build | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [[ "$ESLINT_OUTCOME" == "failure" ]]; then
+            echo "| ESLint | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| ESLint | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [[ "$TSC_OUTCOME" == "failure" ]]; then
+            echo "| Vue TypeScript | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Vue TypeScript | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # if [[ "$AUDIT_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+          #   exit 1
+          # fi
+
+          if [[ "$LOCKFILE_OUTCOME" == "failure" ]] || [[ "$BUILD_OUTCOME" == "failure" ]] || [[ "$ESLINT_OUTCOME" == "failure" ]] || [[ "$TSC_OUTCOME" == "failure" ]]; then
+            exit 1
           fi
 

@@ -11,8 +11,8 @@ import {
   Res,
   UploadedFile,
   UseInterceptors,
-  Logger,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   ApiBody,
   ApiConsumes,
@@ -52,9 +52,9 @@ import { CurrentContributor } from '@/modules/calendars/decorators/current-contr
 @Controller()
 @Auth(AuthType.Bearer)
 export class CalendarsController {
-  private readonly logger = new Logger(CalendarsController.name);
-
   constructor(
+    @InjectPinoLogger(CalendarsController.name)
+    private readonly logger: PinoLogger,
     private readonly calendarsService: CalendarsService,
     private readonly timeSegmentsService: TimeSegmentsService,
   ) {}

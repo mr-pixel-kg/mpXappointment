@@ -2,9 +2,9 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, QueryRunner, Repository } from 'typeorm';
 import { Membership } from './entities/membership.entity';
@@ -26,9 +26,9 @@ import { UsersService } from '@/modules/users/users.service';
 
 @Injectable()
 export class MembershipsService {
-  private readonly logger = new Logger(MembershipsService.name);
-
   constructor(
+    @InjectPinoLogger(MembershipsService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(Membership)
     private readonly membershipRepo: Repository<Membership>,
     @InjectRepository(InviteToken)
@@ -282,7 +282,7 @@ export class MembershipsService {
 
       await queryRunner.commitTransaction();
 
-      this.logger.log(
+      this.logger.info(
         `User ${user.id} accepted invitation for organization ${organizationId}`,
       );
 
@@ -342,7 +342,7 @@ export class MembershipsService {
     membership.status = MembershipStatus.REJECTED;
     await this.membershipRepo.save(membership);
 
-    this.logger.log(
+    this.logger.info(
       `User ${userId} rejected invitation for organization ${organizationId}`,
     );
   }
@@ -381,7 +381,7 @@ export class MembershipsService {
       ? `user ${membership.user.id}`
       : `invited member ${membership.inviteToken?.email || 'unknown'}`;
 
-    this.logger.log(
+    this.logger.info(
       `Removed ${memberInfo} from organization ${organizationId} (membership ID: ${membershipId})`,
     );
   }
@@ -406,7 +406,7 @@ export class MembershipsService {
 
     membership.role = newRole;
 
-    this.logger.log(
+    this.logger.info(
       `Updated user ${userId} role to ${newRole} in organization ${organizationId}`,
     );
 
@@ -530,12 +530,15 @@ export class MembershipsService {
     }
 
     const webUrl = this.configService.getOrThrow<string>('api.web_url');
-    const isToken = !user;
-    const expiresAt = isToken
-      ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-      : undefined;
-
     const inviteUrl = `${webUrl}/invite/${identifier}`;
+
+    let expiresAt: Date | undefined;
+    if (!user) {
+      const inviteToken = await this.inviteTokenRepo.findOne({
+        where: { token: identifier },
+      });
+      expiresAt = inviteToken?.expiresAt;
+    }
 
     await this.mailService.sendMemberInvited(
       user ? { name: `${user.firstName} ${user.lastName}`, email } : { email },

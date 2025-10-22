@@ -38,9 +38,6 @@ export class Organization {
   @Column({ name: 'color', length: 50, nullable: true })
   color?: string;
 
-  @Column({ name: 'plan', length: 50, default: 'free' })
-  plan: string;
-
   @OneToMany(() => Membership, (membership) => membership.organization, {
     cascade: true,
     onDelete: 'CASCADE',

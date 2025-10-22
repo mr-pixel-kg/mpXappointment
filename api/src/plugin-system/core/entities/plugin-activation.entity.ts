@@ -59,14 +59,4 @@ export class PluginActivationEntity {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
-
-  @Column({ name: 'last_health_check_at', type: 'timestamp', nullable: true })
-  lastHealthCheckAt?: Date;
-
-  @Column({ name: 'last_health_check_result', type: 'jsonb', nullable: true })
-  lastHealthCheckResult?: {
-    healthy: boolean;
-    message?: string;
-    checkedAt: Date;
-  };
 }

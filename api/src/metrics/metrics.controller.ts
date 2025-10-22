@@ -11,4 +11,9 @@ export class MetricsController {
       status: 'healthy',
     };
   }
+
+  @Get('test')
+  test(): { status: string } {
+    throw new Error('ddd');
+  }
 }

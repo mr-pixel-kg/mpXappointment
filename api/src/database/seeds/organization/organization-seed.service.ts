@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
@@ -6,9 +7,9 @@ import slugify from 'slugify';
 
 @Injectable()
 export class OrganizationSeedService {
-  private readonly logger = new Logger(OrganizationSeedService.name);
-
   constructor(
+    @InjectPinoLogger(OrganizationSeedService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(Organization)
     private readonly organizationRepository: Repository<Organization>,
   ) {}
@@ -47,9 +48,9 @@ export class OrganizationSeedService {
 
     if (organizations.length > 0) {
       await this.organizationRepository.save(organizations);
-      this.logger.log(`Created ${organizations.length} organizations`);
+      this.logger.info(`Created ${organizations.length} organizations`);
     } else {
-      this.logger.log('All organizations already exist');
+      this.logger.info('All organizations already exist');
     }
   }
 }

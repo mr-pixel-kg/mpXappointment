@@ -9,7 +9,9 @@ import {
   HttpCode,
   HttpStatus,
   Query,
+  Req,
 } from '@nestjs/common';
+import { Request } from 'express';
 import {
   ApiTags,
   ApiOperation,
@@ -86,8 +88,12 @@ export class AppointmentsController {
 
   @Post('confirm/:token')
   @Auth(AuthType.None)
-  async confirmAppointment(@Param('token') token: string) {
-    return this.appointmentsService.confirmAppointment(token);
+  async confirmAppointment(
+    @Param('token') token: string,
+    @Req() request: Request,
+  ) {
+    const ipAddress = request.ip || request.socket?.remoteAddress;
+    return this.appointmentsService.confirmAppointment(token, ipAddress);
   }
 
   @Delete('confirm/:token')

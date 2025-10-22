@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
@@ -17,11 +18,12 @@ export interface ResolvedConfig {
 
 @Injectable()
 export class PluginConfigService {
-  private readonly logger = new Logger(PluginConfigService.name);
   private readonly algorithm = 'aes-256-gcm';
   private encryptionKey: Buffer | null = null;
 
   constructor(
+    @InjectPinoLogger(PluginConfigService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(PluginRegistrationEntity)
     private readonly registrationRepo: Repository<PluginRegistrationEntity>,
     @InjectRepository(PluginActivationEntity)
@@ -43,7 +45,7 @@ export class PluginConfigService {
 
     try {
       this.encryptionKey = (await scryptAsync(key, 'salt', 32)) as Buffer;
-      this.logger.log('Plugin config encryption initialized');
+      this.logger.info('Plugin config encryption initialized');
     } catch (error) {
       this.logger.error('Failed to initialize encryption key', error.stack);
       throw error;

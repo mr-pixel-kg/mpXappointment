@@ -10,7 +10,6 @@ import {
   Index,
 } from 'typeorm';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
-import { BookingSource } from '@/modules/appointments/dto/booking-meta.dto';
 import { FormSubmission } from '@/modules/forms/entities/form-submission.entity';
 
 export enum AppointmentStatus {
@@ -45,39 +44,6 @@ export class Appointment {
     default: AppointmentStatus.CONFIRMED,
   })
   status: AppointmentStatus;
-
-  @Column({ name: 'confirmation_token', type: 'varchar', nullable: true })
-  confirmationToken?: string;
-
-  @Column({
-    name: 'confirmation_expires_at',
-    type: 'timestamp',
-    nullable: true,
-  })
-  confirmationExpiresAt?: Date;
-
-  @Column({ name: 'cancellation_token', type: 'varchar', nullable: true })
-  cancellationToken?: string;
-
-  @Column({ name: 'ip', type: 'varchar', nullable: true })
-  ip?: string;
-
-  @Column({ name: 'device_type', type: 'varchar', nullable: true })
-  deviceType?: string;
-
-  @Column({ name: 'user_agent', type: 'varchar', nullable: true })
-  userAgent?: string;
-
-  @Column({
-    name: 'source',
-    type: 'enum',
-    enum: BookingSource,
-    nullable: true,
-  })
-  source?: BookingSource;
-
-  @Column({ name: 'cancellation_reason', type: 'varchar', nullable: true })
-  cancellationReason?: string;
 
   @OneToOne(() => FormSubmission, (submission) => submission.appointment, {
     nullable: true,

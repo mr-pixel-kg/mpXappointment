@@ -1,4 +1,5 @@
-import { Injectable, Logger, Type } from '@nestjs/common';
+import { Injectable, Type } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   Plugin,
   PluginMetadata,
@@ -10,10 +11,13 @@ import { PluginValidationService } from './plugin-validation.service';
 
 @Injectable()
 export class PluginRegistryService {
-  private readonly logger = new Logger(PluginRegistryService.name);
   private readonly plugins = new Map<string, RegisteredPlugin>();
 
-  constructor(private readonly validationService: PluginValidationService) {}
+  constructor(
+    @InjectPinoLogger(PluginRegistryService.name)
+    private readonly logger: PinoLogger,
+    private readonly validationService: PluginValidationService,
+  ) {}
 
   registerPlugin(pluginClass: Type<Plugin>): void {
     try {
@@ -47,7 +51,7 @@ export class PluginRegistryService {
         class: pluginClass,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Registered plugin: ${metadata.name} (${metadata.id}) v${metadata.version}`,
       );
     } catch (error) {
