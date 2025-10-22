@@ -45,6 +45,7 @@ const sdk = new NodeSDK({
     getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-fs': { enabled: false },
       '@opentelemetry/instrumentation-dns': { enabled: false },
+      '@opentelemetry/instrumentation-nestjs-core': { enabled: true },
       '@opentelemetry/instrumentation-pino': {
         enabled: true,
         disableLogCorrelation: false,
