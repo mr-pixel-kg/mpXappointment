@@ -358,10 +358,13 @@ const goToStep = (stepIndex: number): void => {
 };
 
 const handleSubmit = async (): Promise<void> => {
-  if (!bookingStore.calendar?.slug) return;
+  const orgSlug = route.params.orgSlug as string;
+  const calendarSlug = route.params.calendarSlug as string;
+
+  if (!orgSlug || !calendarSlug) return;
 
   try {
-    await bookingStore.submitBooking(bookingStore.calendar.slug);
+    await bookingStore.submitBooking(orgSlug, calendarSlug);
   } catch (error) {
     console.error("Booking submission failed:", error);
   }
@@ -399,7 +402,7 @@ onMounted(async () => {
   try {
     await Promise.all([
       bookingStore.fetchOrganization(orgSlug),
-      bookingStore.fetchCalendar(calendarSlug),
+      bookingStore.fetchCalendar(orgSlug, calendarSlug),
     ]);
   } catch (error) {
     console.error("Failed to load booking data:", error);

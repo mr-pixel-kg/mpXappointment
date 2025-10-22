@@ -98,14 +98,17 @@ export class BookingService {
   }
 
   async createBooking(
+    organizationSlug: string,
     calendarSlug: string,
     bookingRequest: BookingRequestDto,
     clientIp?: string,
     userAgent?: string,
   ): Promise<BookingResponseDto> {
     try {
-      const calendar =
-        await this.externalService.findCalendarBySlug(calendarSlug);
+      const calendar = await this.externalService.findCalendarBySlug(
+        organizationSlug,
+        calendarSlug,
+      );
       if (!calendar) throw new NotFoundException('Calendar not found');
       if (!calendar.form?.id)
         throw new BadRequestException(
@@ -178,13 +181,16 @@ export class BookingService {
   }
 
   async getAvailableSlots(
+    organizationSlug: string,
     calendarSlug: string,
     from: string,
     to: string,
     slotSize?: number,
   ): Promise<{ start: Date; end: Date }[]> {
-    const calendar =
-      await this.externalService.findCalendarBySlug(calendarSlug);
+    const calendar = await this.externalService.findCalendarBySlug(
+      organizationSlug,
+      calendarSlug,
+    );
     if (!calendar) throw new NotFoundException('Calendar not found');
     return this.externalService.getAvailableSlots(
       calendar.id,

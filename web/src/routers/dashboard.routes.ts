@@ -5,7 +5,7 @@ const dashboardRoutes: RouteRecordRaw = {
   name: "Dashboard",
   redirect: "/dashboard/account/organizations",
   component: () => import("@/layouts/DashboardLayout.vue"),
-  meta: { requiresAuth: true },
+  meta: { requiresAuth: true, appContext: "authenticated" },
   children: [
     {
       path: "account",

@@ -9,7 +9,7 @@ import { useAuthStore } from "@/stores/auth.store";
  * - "/path" -> current domain with specified path
  * - "domain:port/path" -> exact specification
  */
-function resolveApiUrl(): string {
+export function resolveApiUrl(): string {
   const webApiUrl = import.meta.env.VITE_API_BASE_URL;
 
   if (!webApiUrl) {

@@ -76,7 +76,12 @@ export class CalendarsService {
     let counter = 1;
 
     while (
-      await this.calendarRepository.findOne({ where: { slug: uniqueSlug } })
+      await this.calendarRepository.findOne({
+        where: {
+          slug: uniqueSlug,
+          organization: { id: organizationId },
+        },
+      })
     ) {
       uniqueSlug = `${baseSlug}-${counter}`;
       counter++;
@@ -519,6 +524,22 @@ export class CalendarsService {
     organization: Organization,
   ): Promise<Calendar> {
     const calendar = await this.findOne(id, organization);
+
+    if (updateCalendarDto.slug && updateCalendarDto.slug !== calendar.slug) {
+      const existingCalendar = await this.calendarRepository.findOne({
+        where: {
+          slug: updateCalendarDto.slug,
+          organization: { id: organization.id },
+        },
+      });
+
+      if (existingCalendar) {
+        throw new ConflictException(
+          `Calendar with slug "${updateCalendarDto.slug}" already exists in this organization`,
+        );
+      }
+    }
+
     Object.assign(calendar, updateCalendarDto);
     const updated = await this.calendarRepository.save(calendar);
 

@@ -3,6 +3,7 @@ import { isUUID } from "validator";
 
 import publicRoutes from "./public.routes";
 import dashboardRoutes from "./dashboard.routes";
+import embedRoutes from "./embed.routes";
 
 import { useAuthStore } from "@/stores/auth.store.ts";
 import externalRoutes from "@/routers/external.routes.ts";
@@ -13,6 +14,7 @@ const router = createRouter({
   routes: [
     ...publicRoutes,
     dashboardRoutes,
+    ...embedRoutes,
     ...externalRoutes,
     {
       path: "/:pathMatch(.*)*",
@@ -23,11 +25,11 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore();
-
   if (to.meta.isExternal) {
     return next();
   }
+
+  const authStore = useAuthStore();
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next({ name: "Login" });

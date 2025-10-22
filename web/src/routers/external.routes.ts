@@ -4,7 +4,7 @@ const externalRoutes: RouteRecordRaw[] = [
   {
     path: "/:orgSlug/:calendarSlug",
     name: "CalendarView",
-    meta: { requiresAuth: false, isExternal: true },
+    meta: { requiresAuth: false, isExternal: true, appContext: "external" },
     component: () => import("@/views/external/BookingView.vue"),
   },
 ];
