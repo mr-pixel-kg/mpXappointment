@@ -9,12 +9,20 @@ import AvailabilityScheduler from "@/components/modules/calendar/details/Availab
 import CalendarAppointments from "@/components/modules/calendar/details/CalendarAppointments.vue";
 import CalendarFormAssignment from "@/components/modules/calendar/details/CalendarFormAssignment.vue";
 import CalendarPluginManager from "@/components/modules/calendar/details/plugins/CalendarPluginManager.vue";
+import CalendarWidgetGenerator from "@/components/modules/calendar/details/integrations/CalendarWidgetGenerator.vue";
 import { Button } from "@/components/ui/button";
 
 const route = useRoute();
 const router = useRouter();
 
-const validTabs = ["details", "schedule", "forms", "plugins", "appointments"];
+const validTabs = [
+  "details",
+  "schedule",
+  "forms",
+  "plugins",
+  "integrations",
+  "appointments",
+];
 const defaultTab = "details";
 const activeTab = ref(defaultTab);
 
@@ -72,6 +80,7 @@ const calendarUrl = computed(
           <TabsTrigger value="schedule">Schedule</TabsTrigger>
           <TabsTrigger value="forms">Forms</TabsTrigger>
           <TabsTrigger value="plugins">Plugins</TabsTrigger>
+          <TabsTrigger value="integrations">Integrations</TabsTrigger>
           <TabsTrigger value="appointments">Appointments</TabsTrigger>
         </TabsList>
 
@@ -93,6 +102,9 @@ const calendarUrl = computed(
         <CalendarPluginManager
           :calendar-id="route.params.calendarId as string"
         />
+      </TabsContent>
+      <TabsContent class="w-full" value="integrations">
+        <CalendarWidgetGenerator />
       </TabsContent>
       <TabsContent class="w-full" value="appointments">
         <CalendarAppointments />

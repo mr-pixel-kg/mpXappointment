@@ -79,9 +79,7 @@ const baseConfigSchema = Joi.object({
   }),
 
   // opentelemetry
-  OTEL_EXPORTER_OTLP_ENDPOINT: Joi.string()
-    .uri()
-    .default('http://localhost:4318'),
+  OTEL_EXPORTER_OTLP_ENDPOINT: Joi.optional(),
   OTEL_SERVICE_NAME: Joi.string().default('mpxappointment-api'),
   OTEL_SERVICE_VERSION: Joi.string().default('1.0.0'),
   OTEL_SERVICE_NAMESPACE: Joi.string().default('backend'),

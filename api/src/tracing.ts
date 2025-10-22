@@ -15,7 +15,7 @@ import {
 
 const otlpEndpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT;
 
-if (!otlpEndpoint) {
+if (!otlpEndpoint || otlpEndpoint.length === 0) {
   console.log('[OpenTelemetry] Skipped - no OTEL_EXPORTER_OTLP_ENDPOINT set');
 } else {
   const resource = resourceFromAttributes({

@@ -58,10 +58,16 @@ export class ExternalService {
     };
   }
 
-  async findCalendarBySlug(slug: string): Promise<Calendar> {
+  async findCalendarBySlug(
+    organizationSlug: string,
+    calendarSlug: string,
+  ): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({
       where: {
-        slug: slug,
+        slug: calendarSlug,
+        organization: {
+          slug: organizationSlug,
+        },
       },
       relations: [
         'contributors',
@@ -75,7 +81,9 @@ export class ExternalService {
       ],
     });
     if (!calendar) {
-      throw new NotFoundException('Calendar not found');
+      throw new NotFoundException(
+        `Calendar "${calendarSlug}" not found in organization "${organizationSlug}"`,
+      );
     }
     return calendar;
   }

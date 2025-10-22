@@ -166,6 +166,7 @@ const props = defineProps<Props>();
 const route = useRoute();
 const bookingStore = useBookingStore();
 
+const organizationSlug = computed(() => route.params.orgSlug as string);
 const calendarSlug = computed(() => route.params.calendarSlug as string);
 const stepData = computed(() => bookingStore.formData[props.stepIndex] || {});
 // Duration configuration
@@ -272,15 +273,19 @@ const fetchAvailableSlots = async (
   to: string,
   slotSize: number,
 ) => {
-  if (!calendarSlug.value) return;
+  if (!organizationSlug.value || !calendarSlug.value) return;
 
   isLoadingSlots.value = true;
   try {
-    const slots = await ExternalService.getAvailableSlots(calendarSlug.value, {
-      from,
-      to,
-      slotSize,
-    });
+    const slots = await ExternalService.getAvailableSlots(
+      organizationSlug.value,
+      calendarSlug.value,
+      {
+        from,
+        to,
+        slotSize,
+      },
+    );
     availableSlots.value = slots;
   } catch (error) {
     console.error("Failed to fetch available slots:", error);

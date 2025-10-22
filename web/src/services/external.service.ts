@@ -55,10 +55,13 @@ const ExternalService = {
     }
   },
 
-  async getCalendarBySlug(calendarSlug: string): Promise<ExternalCalendar> {
+  async getCalendarBySlug(
+    organizationSlug: string,
+    calendarSlug: string,
+  ): Promise<ExternalCalendar> {
     try {
       const response = await apiClient.get<ExternalCalendar>(
-        `/external/calendar/${calendarSlug}`,
+        `/external/calendar/${organizationSlug}/${calendarSlug}`,
       );
       return response.data;
     } catch (error: any) {
@@ -86,6 +89,7 @@ const ExternalService = {
   },
 
   async getAvailableSlots(
+    organizationSlug: string,
     calendarSlug: string,
     query: AvailableSlotsQuery,
   ): Promise<TimeSlot[]> {
@@ -97,7 +101,7 @@ const ExternalService = {
       });
 
       const response = await apiClient.get<TimeSlot[]>(
-        `/external/calendar/${calendarSlug}/slots?${params.toString()}`,
+        `/external/calendar/${organizationSlug}/${calendarSlug}/slots?${params.toString()}`,
       );
       return response.data;
     } catch (error: any) {
@@ -106,12 +110,13 @@ const ExternalService = {
   },
 
   async createBooking(
+    organizationSlug: string,
     calendarSlug: string,
     bookingRequest: BookingRequestDto,
   ): Promise<BookingResponseDto> {
     try {
       const response = await apiClient.post<BookingResponseDto>(
-        `/external/calendar/${calendarSlug}/book`,
+        `/external/calendar/${organizationSlug}/${calendarSlug}/book`,
         bookingRequest,
       );
       return response.data;

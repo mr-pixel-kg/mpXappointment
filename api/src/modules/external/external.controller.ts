@@ -55,10 +55,17 @@ export class ExternalController {
     return await this.externalService.getOrganizationBySlug(organizationSlug);
   }
 
-  @Get('calendar/:calendarSlug')
+  @Get('calendar/:organizationSlug/:calendarSlug')
   @ApiOperation({ summary: 'Get calendar by slug for external booking' })
+  @ApiParam({
+    name: 'organizationSlug',
+    description: 'Organization slug identifier',
+  })
   @ApiParam({ name: 'calendarSlug', description: 'Calendar slug identifier' })
-  async getCalendar(@Param('calendarSlug') calendarSlug: string): Promise<{
+  async getCalendar(
+    @Param('organizationSlug') organizationSlug: string,
+    @Param('calendarSlug') calendarSlug: string,
+  ): Promise<{
     id: string;
     name: string;
     slug: string;
@@ -66,8 +73,10 @@ export class ExternalController {
     icon: CalendarIcon | undefined;
     form?: Form | undefined;
   }> {
-    const calendar =
-      await this.externalService.findCalendarBySlug(calendarSlug);
+    const calendar = await this.externalService.findCalendarBySlug(
+      organizationSlug,
+      calendarSlug,
+    );
 
     let form: Form | undefined;
 
@@ -114,8 +123,15 @@ export class ExternalController {
     return this.externalService.idToSlug(calendarId, organizationId);
   }
 
-  @Get('calendar/:calendarSlug/slots')
+  @Get('calendar/:organizationSlug/:calendarSlug/slots')
   @ApiOperation({ summary: 'Get available time slots for a calendar' })
+  @ApiParam({
+    name: 'organizationSlug',
+    type: 'string',
+    required: true,
+    description: 'Organization SLUG',
+    example: 'my-org',
+  })
   @ApiParam({
     name: 'calendarSlug',
     type: 'string',
@@ -145,6 +161,7 @@ export class ExternalController {
     example: 30,
   })
   async getAvailableSlots(
+    @Param('organizationSlug') organizationSlug: string,
     @Param('calendarSlug') calendarSlug: string,
     @Query('from') from: string,
     @Query('to') to: string,
@@ -152,8 +169,10 @@ export class ExternalController {
   ): Promise<{ start: Date; end: Date }[]> {
     const slotSizeMinutes = slotSize ? parseInt(slotSize, 10) : 30;
 
-    const calendar =
-      await this.externalService.findCalendarBySlug(calendarSlug);
+    const calendar = await this.externalService.findCalendarBySlug(
+      organizationSlug,
+      calendarSlug,
+    );
 
     return this.timeSegmentsService.getAvailableSlots(
       calendar.id,
@@ -163,11 +182,18 @@ export class ExternalController {
     );
   }
 
-  @Post('calendar/:calendarSlug/book')
+  @Post('calendar/:organizationSlug/:calendarSlug/book')
   @ApiOperation({
     summary: 'Create a booking with form submission and appointment',
     description:
       'Complete booking flow: submits form data and creates appointment atomically',
+  })
+  @ApiParam({
+    name: 'organizationSlug',
+    type: 'string',
+    required: true,
+    description: 'Organization SLUG',
+    example: 'my-org',
   })
   @ApiParam({
     name: 'calendarSlug',
@@ -194,6 +220,7 @@ export class ExternalController {
     description: 'Calendar or form not found',
   })
   async createBooking(
+    @Param('organizationSlug') organizationSlug: string,
     @Param('calendarSlug') calendarSlug: string,
     @Body() bookingRequest: BookingRequestDto,
     @Req() request: Request,
@@ -206,6 +233,7 @@ export class ExternalController {
     const userAgent = request.headers['user-agent'];
 
     return this.bookingService.createBooking(
+      organizationSlug,
       calendarSlug,
       bookingRequest,
       clientIp,

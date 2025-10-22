@@ -22,7 +22,7 @@ import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity'
 import slugify from 'slugify';
 
 @Entity('calendars')
-@Index(['slug'], { unique: true })
+@Index(['organization', 'slug'], { unique: true })
 @Index(['isPublic'])
 @Index(['isActive'])
 export class Calendar {
@@ -37,7 +37,7 @@ export class Calendar {
   @Column({ name: 'name', length: 255, unique: false })
   name: string;
 
-  @Column({ name: 'slug', length: 255, unique: true })
+  @Column({ name: 'slug', length: 255, unique: false })
   slug: string;
 
   @Column({ name: 'description', unique: false, nullable: true })
