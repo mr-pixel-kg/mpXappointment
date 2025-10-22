@@ -1,13 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { ConfigService } from '@nestjs/config';
 import { MailerService } from '@nestjs-modules/mailer';
 import { I18nService } from 'nestjs-i18n';
 
 @Injectable()
 export class MailService {
-  private readonly logger = new Logger(MailService.name);
-
   constructor(
+    @InjectPinoLogger(MailService.name)
+    private readonly logger: PinoLogger,
     private readonly mailerService: MailerService,
     private readonly configService: ConfigService,
     private readonly i18nService: I18nService,
@@ -48,7 +49,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Email verification sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -88,7 +89,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Login notification sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -126,7 +127,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Password reset email sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -163,7 +164,9 @@ export class MailService {
       },
     });
 
-    this.logger.log(`Welcome email sent to: ${user.email} (locale: ${locale})`);
+    this.logger.info(
+      `Welcome email sent to: ${user.email} (locale: ${locale})`,
+    );
   }
 
   // ==================== Appointment Emails ====================
@@ -216,7 +219,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Appointment confirmation sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -270,7 +273,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Appointment cancellation sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -319,7 +322,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Appointment declined notification sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -375,7 +378,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Pending confirmation email sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -418,7 +421,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Calendar shared notification sent to: ${user.email} (locale: ${locale})`,
     );
   }
@@ -465,7 +468,7 @@ export class MailService {
       },
     });
 
-    this.logger.log(
+    this.logger.info(
       `Member invitation sent to: ${invitee.email} (locale: ${locale})`,
     );
   }

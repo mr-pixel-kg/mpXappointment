@@ -2,9 +2,9 @@ import {
   Injectable,
   ConflictException,
   NotFoundException,
-  Logger,
   BadRequestException,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Organization } from './entities/organization.entity';
 import { OrganizationSubscription } from './entities/organization-subscription.entity';
@@ -21,9 +21,9 @@ import sharp from 'sharp';
 
 @Injectable()
 export class OrganizationsService {
-  private readonly logger = new Logger(OrganizationsService.name);
-
   constructor(
+    @InjectPinoLogger(OrganizationsService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(Organization)
     private organizationRepository: Repository<Organization>,
     @InjectRepository(OrganizationSubscription)
@@ -72,7 +72,7 @@ export class OrganizationsService {
         }),
       );
 
-      this.logger.log(
+      this.logger.info(
         `Organization ${saved.id} created by user ${ownerId} with default subscription (maxCalendars: 1)`,
       );
       return saved;
@@ -146,7 +146,7 @@ export class OrganizationsService {
     const updated =
       await this.organizationSubscriptionRepository.save(subscription);
 
-    this.logger.log(`Subscription updated for organization ${organizationId}`);
+    this.logger.info(`Subscription updated for organization ${organizationId}`);
     return updated;
   }
   async updateOrganization(
@@ -171,7 +171,7 @@ export class OrganizationsService {
       updatedAt: new Date(),
     });
 
-    this.logger.log(`Organization ${id} updated by user ${userId}`);
+    this.logger.info(`Organization ${id} updated by user ${userId}`);
     return updated;
   }
 
@@ -183,7 +183,7 @@ export class OrganizationsService {
 
     if (result.affected === 0)
       throw new NotFoundException('Organization not found');
-    this.logger.log(`Organization ${id} deactivated by user ${userId}`);
+    this.logger.info(`Organization ${id} deactivated by user ${userId}`);
   }
 
   async updateOrganizationPfp(

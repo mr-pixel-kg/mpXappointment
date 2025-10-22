@@ -1,9 +1,13 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { PluginConfigSchema } from '../interfaces/plugin.interface';
 
 @Injectable()
 export class PluginValidationService {
-  private readonly logger = new Logger(PluginValidationService.name);
+  constructor(
+    @InjectPinoLogger(PluginValidationService.name)
+    private readonly logger: PinoLogger,
+  ) {}
 
   validateConfig(
     config: Record<string, any>,

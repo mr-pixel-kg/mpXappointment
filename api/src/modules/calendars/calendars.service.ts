@@ -3,9 +3,9 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -27,7 +27,6 @@ import { Membership } from '@/modules/memberships/entities/membership.entity';
 import sharp from 'sharp';
 import { FileStorageService } from '@/file-storage/file-storage.service';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
-import { OrganizationsService } from '@/modules/organizations/organizations.service';
 import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
 import {
   NotificationPriority,
@@ -42,9 +41,9 @@ import slugify from 'slugify';
 
 @Injectable()
 export class CalendarsService {
-  private readonly logger = new Logger(OrganizationsService.name);
-
   constructor(
+    @InjectPinoLogger(CalendarsService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(Calendar)
     private readonly calendarRepository: Repository<Calendar>,
 

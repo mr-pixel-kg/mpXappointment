@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import axios from 'axios';
 
 export interface LocationInfo {
@@ -15,7 +16,10 @@ export interface LocationInfo {
 
 @Injectable()
 export class GeolocationService {
-  private readonly logger = new Logger(GeolocationService.name);
+  constructor(
+    @InjectPinoLogger(GeolocationService.name)
+    private readonly logger: PinoLogger,
+  ) {}
 
   async getLocationFromIp(ip: string): Promise<LocationInfo | null> {
     if (

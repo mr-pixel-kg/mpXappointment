@@ -2,9 +2,9 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  Logger,
   Inject,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
 import { TimeSegment } from './entities/time-segment.entity';
@@ -24,9 +24,9 @@ import {
 
 @Injectable()
 export class TimeSegmentsService {
-  private readonly logger = new Logger(TimeSegmentsService.name);
-
   constructor(
+    @InjectPinoLogger(TimeSegmentsService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(TimeSegment)
     private readonly timeSegmentRepo: Repository<TimeSegment>,
     @InjectRepository(Appointment)

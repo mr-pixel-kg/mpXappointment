@@ -2,8 +2,8 @@ import {
   Injectable,
   BadRequestException,
   NotFoundException,
-  Logger,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { DataSource } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { ValidateNested } from 'class-validator';
@@ -46,9 +46,9 @@ export class BookingResponseDto {
 
 @Injectable()
 export class BookingService {
-  private readonly logger = new Logger(BookingService.name);
-
   constructor(
+    @InjectPinoLogger(BookingService.name)
+    private readonly logger: PinoLogger,
     private readonly dataSource: DataSource,
     private readonly formsService: FormsService,
     private readonly formSubmissionService: FormSubmissionService,
@@ -153,7 +153,7 @@ export class BookingService {
         SubmissionStatus.COMPLETED,
       );
 
-      this.logger.log(
+      this.logger.info(
         `Booking created: appointment ${appointment.id} with form submission ${submissionResponse.id}`,
       );
 

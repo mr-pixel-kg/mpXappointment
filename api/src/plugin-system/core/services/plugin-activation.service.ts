@@ -1,9 +1,9 @@
 import {
   Injectable,
-  Logger,
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -20,9 +20,9 @@ import { PluginConfigService } from './plugin-config.service';
 
 @Injectable()
 export class PluginActivationService {
-  private readonly logger = new Logger(PluginActivationService.name);
-
   constructor(
+    @InjectPinoLogger(PluginActivationService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(PluginRegistrationEntity)
     private readonly registrationRepo: Repository<PluginRegistrationEntity>,
     @InjectRepository(PluginActivationEntity)
@@ -87,7 +87,7 @@ export class PluginActivationService {
         registrationId: saved.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Registered plugin ${pluginId} for organization ${organizationId}`,
       );
 
@@ -145,7 +145,7 @@ export class PluginActivationService {
         registrationId: registration.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Updated registration for plugin ${pluginId} in org ${organizationId}`,
       );
     } catch (error) {
@@ -194,7 +194,7 @@ export class PluginActivationService {
         registrationId: registration.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Unregistered plugin ${pluginId} from organization ${organizationId}`,
       );
     } catch (error) {
@@ -342,7 +342,7 @@ export class PluginActivationService {
         scope,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Activated plugin ${pluginId} at ${scope} scope (org: ${organizationId}${calendarId ? `, cal: ${calendarId}` : ''})`,
       );
 
@@ -396,7 +396,7 @@ export class PluginActivationService {
         activationId: activation.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Deactivated plugin ${pluginId} at ${activation.scope} scope`,
       );
     } catch (error) {
@@ -510,7 +510,7 @@ export class PluginActivationService {
         activationId: activation.id,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Updated config for plugin ${pluginId} at ${activation.scope} scope`,
       );
     } catch (error) {
