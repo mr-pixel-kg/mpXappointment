@@ -90,11 +90,17 @@ export const useBookingStore = defineStore(
       }
     };
 
-    const fetchCalendar = async (slug: string) => {
+    const fetchCalendar = async (
+      organizationSlug: string,
+      calendarSlug: string,
+    ) => {
       isLoadingCalendar.value = true;
       error.value = null;
       try {
-        const cal = await ExternalService.getCalendarBySlug(slug);
+        const cal = await ExternalService.getCalendarBySlug(
+          organizationSlug,
+          calendarSlug,
+        );
         calendar.value = cal;
         form.value = cal.form || null;
 
@@ -113,7 +119,10 @@ export const useBookingStore = defineStore(
       }
     };
 
-    const submitBooking = async (calendarSlug: string) => {
+    const submitBooking = async (
+      organizationSlug: string,
+      calendarSlug: string,
+    ) => {
       if (!canSubmit.value) throw new Error("Form is not ready for submission");
 
       isSubmitting.value = true;
@@ -133,6 +142,7 @@ export const useBookingStore = defineStore(
         };
 
         const response = await ExternalService.createBooking(
+          organizationSlug,
           calendarSlug,
           bookingRequest,
         );
