@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { PluginRegistryService } from './plugin-registry.service';
 import { PluginActivationService } from './plugin-activation.service';
 import { PluginConfigService } from './plugin-config.service';
@@ -11,9 +12,9 @@ import {
 
 @Injectable()
 export class PluginQueryService {
-  private readonly logger = new Logger(PluginQueryService.name);
-
   constructor(
+    @InjectPinoLogger(PluginQueryService.name)
+    private readonly logger: PinoLogger,
     private readonly registryService: PluginRegistryService,
     private readonly activationService: PluginActivationService,
     private readonly configService: PluginConfigService,
@@ -51,10 +52,10 @@ export class PluginQueryService {
   }
 
   private createPluginLogger(pluginId: string) {
-    const logger = new Logger(`Plugin:${pluginId}:Query`);
+    const logger = new PinoLogger({ renameContext: `Plugin:${pluginId}:Query` });
     return {
       debug: (message: string, context?: any) => logger.debug(message, context),
-      info: (message: string, context?: any) => logger.log(message, context),
+      info: (message: string, context?: any) => logger.info(message, context),
       warn: (message: string, context?: any) => logger.warn(message, context),
       error: (message: string, error?: Error, context?: any) =>
         logger.error(message, error?.stack, context),

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -7,9 +8,9 @@ import { PluginStorage } from '../interfaces/plugin.interface';
 
 @Injectable()
 export class PluginStorageService {
-  private readonly logger = new Logger(PluginStorageService.name);
-
   constructor(
+    @InjectPinoLogger(PluginStorageService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(PluginStorageEntity)
     private readonly storageRepository: Repository<PluginStorageEntity>,
   ) {}
@@ -98,7 +99,7 @@ export class PluginStorageService {
   private async clear(scope: string): Promise<void> {
     try {
       await this.storageRepository.delete({ scope });
-      this.logger.log(`Cleared all storage for scope ${scope}`);
+      this.logger.info(`Cleared all storage for scope ${scope}`);
     } catch (error) {
       this.logger.error(
         `Failed to clear storage for scope ${scope}`,
@@ -146,7 +147,7 @@ export class PluginStorageService {
       });
 
       if (result.affected && result.affected > 0) {
-        this.logger.log(
+        this.logger.info(
           `Cleaned up ${result.affected} expired storage entries`,
         );
       }

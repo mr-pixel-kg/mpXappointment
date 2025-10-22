@@ -1,4 +1,5 @@
-import { Global, Module, OnModuleInit, Logger } from '@nestjs/common';
+import { Global, Module, OnModuleInit } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { ConfigModule, ConfigType } from '@nestjs/config';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
@@ -14,7 +15,11 @@ import { createMailgunTransport } from './transports/mailgun.transport';
 @Module({})
 export class MailModule implements OnModuleInit {
   private static transportInstance: any;
-  private readonly logger = new Logger(MailModule.name);
+
+  constructor(
+    @InjectPinoLogger(MailModule.name)
+    private readonly logger: PinoLogger,
+  ) {}
 
   async onModuleInit() {
     if (
@@ -22,12 +27,12 @@ export class MailModule implements OnModuleInit {
       typeof MailModule.transportInstance.verify === 'function'
     ) {
       const transporterName = MailModule.transportInstance.name || 'Unknown';
-      this.logger.log(`Initializing ${transporterName} mail transporter`);
+      this.logger.info(`Initializing ${transporterName} mail transporter`);
 
       try {
-        this.logger.log('Verifying mail transporter configuration');
+        this.logger.info('Verifying mail transporter configuration');
         await MailModule.transportInstance.verify();
-        this.logger.log('Mail transporter configuration verified successfully');
+        this.logger.info('Mail transporter configuration verified successfully');
       } catch (error) {
         this.logger.error('Mail transporter verification failed', error);
         throw new Error(

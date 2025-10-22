@@ -11,9 +11,13 @@ import figlet from 'figlet';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
+import { Logger } from 'nestjs-pino';
 
 async function createApp() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+  });
+  app.useLogger(app.get(Logger));
   const configService = app.get(ConfigService);
 
   app.set('trust proxy', 'loopback');
@@ -102,6 +106,7 @@ function logStartupInfo(configService: ConfigService) {
 async function bootstrap() {
   const app = await createApp();
   const configService = app.get(ConfigService);
+  const logger = app.get(Logger);
   const port = configService.getOrThrow<number>('api.port');
 
   const runSeeds = configService.get<boolean>('api.run_seeds', false);
@@ -113,6 +118,7 @@ async function bootstrap() {
       const seedRunner = app.get(SeedRunnerService);
       await seedRunner.runAll();
     } catch (error) {
+      logger.error('Failed to run seeds', error);
       console.error(chalk.red('Failed to run seeds:'), error);
     }
   }

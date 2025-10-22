@@ -19,10 +19,13 @@ import { I18nModule } from '@/i18n/i18n.module';
 import { MailModule } from '@/mail/mail.module';
 import { FormsModule } from './modules/forms/forms.module';
 import { VersionMiddleware } from '@/middleware/version.middleware';
+import { MetricsModule } from '@/metrics/metrics.module';
+import { LoggerModule } from '@/common/logger/logger.module';
 
 @Module({
   providers: [NotificationSeeder],
   imports: [
+    LoggerModule,
     ConfigModule,
     DatabaseModule,
     SeedModule,
@@ -37,6 +40,7 @@ import { VersionMiddleware } from '@/middleware/version.middleware';
     TimeSegmentsModule,
     AppointmentsModule,
     NotificationsModule,
+    MetricsModule,
     ExternalModule,
     PluginModule.forRoot({
       plugins: [KerioExchangePlugin],

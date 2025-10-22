@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleInit, Inject } from '@nestjs/common';
+import { Injectable, OnModuleInit, Inject } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
@@ -18,10 +19,11 @@ import { AppointmentPluginSyncService } from '@/modules/appointments/services/ap
 
 @Injectable()
 export class PluginManagerService implements OnModuleInit {
-  private readonly logger = new Logger(PluginManagerService.name);
   private readonly activeHandlers = new Map<string, Set<string>>();
 
   constructor(
+    @InjectPinoLogger(PluginManagerService.name)
+    private readonly logger: PinoLogger,
     private readonly eventEmitter: EventEmitter2,
     private readonly schedulerRegistry: SchedulerRegistry,
     private readonly storageService: PluginStorageService,
@@ -40,10 +42,10 @@ export class PluginManagerService implements OnModuleInit {
 
   private async initializeActivePlugins() {
     try {
-      this.logger.log('Initializing active plugins...');
+      this.logger.info('Initializing active plugins...');
 
       const allPlugins = this.registryService.getAllPlugins();
-      this.logger.log(`Found ${allPlugins.length} registered plugins`);
+      this.logger.info(`Found ${allPlugins.length} registered plugins`);
 
       for (const plugin of allPlugins) {
         this.logger.debug(
@@ -55,7 +57,7 @@ export class PluginManagerService implements OnModuleInit {
           enabled: true,
         });
 
-        this.logger.log(
+        this.logger.info(
           `Found ${activations.length} activations for plugin ${plugin.metadata.id}`,
         );
 
@@ -87,7 +89,7 @@ export class PluginManagerService implements OnModuleInit {
         }
       }
 
-      this.logger.log(
+      this.logger.info(
         `Initialized ${this.activeHandlers.size} active plugin types (total activations: ${Array.from(this.activeHandlers.values()).reduce((sum, set) => sum + set.size, 0)})`,
       );
     } catch (error) {
@@ -209,7 +211,7 @@ export class PluginManagerService implements OnModuleInit {
 
     this.registerActivationHandlers(event.pluginId, event.activationId);
 
-    this.logger.log(
+    this.logger.info(
       `Plugin ${event.pluginId} activated for activation ${event.activationId} (activeHandlers size: ${this.activeHandlers.size})`,
     );
   }
@@ -253,7 +255,7 @@ export class PluginManagerService implements OnModuleInit {
 
     this.unregisterActivationHandlers(event.pluginId, event.activationId);
 
-    this.logger.log(
+    this.logger.info(
       `Plugin ${event.pluginId} deactivated for activation ${event.activationId}`,
     );
   }
@@ -486,7 +488,7 @@ export class PluginManagerService implements OnModuleInit {
       this.schedulerRegistry.addCronJob(jobName, job);
       job.start();
 
-      this.logger.log(`Registered scheduled job ${jobName} with cron: ${cron}`);
+      this.logger.info(`Registered scheduled job ${jobName} with cron: ${cron}`);
     }
   }
 
@@ -498,7 +500,7 @@ export class PluginManagerService implements OnModuleInit {
 
       if (this.schedulerRegistry.doesExist('cron', jobName)) {
         this.schedulerRegistry.deleteCronJob(jobName);
-        this.logger.log(`Unregistered scheduled job ${jobName}`);
+        this.logger.info(`Unregistered scheduled job ${jobName}`);
       }
     }
   }
@@ -724,10 +726,10 @@ export class PluginManagerService implements OnModuleInit {
   }
 
   private createPluginLogger(pluginId: string) {
-    const logger = new Logger(`Plugin:${pluginId}`);
+    const logger = new PinoLogger({ renameContext: `Plugin:${pluginId}` });
     return {
       debug: (message: string, context?: any) => logger.debug(message, context),
-      info: (message: string, context?: any) => logger.log(message, context),
+      info: (message: string, context?: any) => logger.info(message, context),
       warn: (message: string, context?: any) => logger.warn(message, context),
       error: (message: string, error?: Error, context?: any) =>
         logger.error(message, error?.stack, context),

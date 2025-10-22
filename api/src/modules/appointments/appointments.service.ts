@@ -2,10 +2,10 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
-  Logger,
   ForbiddenException,
   Inject,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Repository } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -33,12 +33,12 @@ import {
 
 @Injectable()
 export class AppointmentsService {
-  private readonly logger = new Logger(AppointmentsService.name);
-
   private static readonly CONFIRMATION_TOKEN_BYTES = 32;
   private static readonly CONFIRMATION_EXPIRY_HOURS = 24;
 
   constructor(
+    @InjectPinoLogger(AppointmentsService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(Appointment)
     private readonly appointmentRepo: Repository<Appointment>,
 
@@ -868,7 +868,7 @@ export class AppointmentsService {
         ...additionalData,
       });
 
-      this.logger.log(
+      this.logger.info(
         `Emitted appointment.${eventType} event for appointment ${appointment.id}`,
       );
     } catch (error) {

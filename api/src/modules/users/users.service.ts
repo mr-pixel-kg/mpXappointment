@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -12,12 +11,13 @@ import { PaginateQuery, paginate, Paginated } from 'nestjs-paginate';
 import sharp from 'sharp';
 import { UserProfilePicture } from '@/modules/users/entities/user-pfp.entity';
 import { FileStorageService } from '@/file-storage/file-storage.service';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 
 @Injectable()
 export class UsersService {
-  private readonly logger = new Logger(UsersService.name);
-
   constructor(
+    @InjectPinoLogger(UsersService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     @InjectRepository(UserProfilePicture)

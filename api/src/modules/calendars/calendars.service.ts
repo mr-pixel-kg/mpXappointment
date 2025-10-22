@@ -3,9 +3,9 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -42,9 +42,9 @@ import slugify from 'slugify';
 
 @Injectable()
 export class CalendarsService {
-  private readonly logger = new Logger(OrganizationsService.name);
-
   constructor(
+    @InjectPinoLogger(CalendarsService.name)
+    private readonly logger: PinoLogger,
     @InjectRepository(Calendar)
     private readonly calendarRepository: Repository<Calendar>,
 
