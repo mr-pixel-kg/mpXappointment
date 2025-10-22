@@ -4,6 +4,7 @@ export interface WidgetProps {
   theme?: string;
   primaryColor?: string;
   buttonText?: string;
+  description?: string;
 }
 
 export interface CalendarInfo {

@@ -45,7 +45,7 @@
             {{ widgetCard.calendar.value.description }}
           </CardDescription>
           <CardDescription v-else>
-            Schedule your appointment with us
+            {{ props.description }}
           </CardDescription>
         </CardHeader>
 
@@ -108,6 +108,7 @@ const props = withDefaults(defineProps<WidgetProps>(), {
   theme: "light",
   primaryColor: "#10b981",
   buttonText: "Book Now",
+  description: "Schedule your appointment with us",
 });
 
 const widgetCard = useWidgetCard(props.calendarSlug, props.organizationSlug);

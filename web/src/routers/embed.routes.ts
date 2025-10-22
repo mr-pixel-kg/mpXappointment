@@ -12,6 +12,7 @@ const embedRoutes: RouteRecordRaw[] = [
       theme: (route.query.theme as string) || "light",
       primaryColor: route.query.color as string,
       buttonText: route.query.buttonText as string,
+      description: route.query.description as string,
     }),
   },
 ];
