@@ -1965,10 +1965,10 @@
   resolved "https://registry.npmjs.org/@js-sdsl/ordered-map/-/ordered-map-4.4.2.tgz"
   integrity sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==
 
-"@lingual/i18n-check@^0.8.11":
-  version "0.8.11"
-  resolved "https://registry.npmjs.org/@lingual/i18n-check/-/i18n-check-0.8.11.tgz"
-  integrity sha512-rEc48i9i/AaaDqjZUpSDXBCH3zVXhAaATfmUcR0FzQR96CPlEPWB8c9Pn7APrrNoQJiGVXrmz20hFFge9AhMUw==
+"@lingual/i18n-check@^0.8.12":
+  version "0.8.12"
+  resolved "https://registry.yarnpkg.com/@lingual/i18n-check/-/i18n-check-0.8.12.tgz#9eb7f95937337b68d89305fbb430d3e5f3c08191"
+  integrity sha512-acHNkd697vW8QKs/4ZtJhSgovunQ3F3nHqsW+L3kaCmT+qrL3pE1zPzthH4ULy73R0AjRYTvfBVoS2vQgmIbjg==
   dependencies:
     "@formatjs/cli-lib" "^6.6.6"
     "@formatjs/icu-messageformat-parser" "^2.11.2"
