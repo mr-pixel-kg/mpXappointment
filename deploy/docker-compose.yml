@@ -6,6 +6,7 @@ x-env: &env
   # Core API configuration
   API_URL: ${API_URL:-localhost:3000}
   WEB_URL: ${WEB_URL:-localhost:8080}
+  NODE_ENV: ${NODE_ENV:-production}
   API_NODE_ENV: ${API_NODE_ENV:-production}
   API_JWT_SECRET: ${API_JWT_SECRET:-testsecret}
   API_JWT_EXPIRES_IN: ${API_JWT_EXPIRES_IN:-2d}
