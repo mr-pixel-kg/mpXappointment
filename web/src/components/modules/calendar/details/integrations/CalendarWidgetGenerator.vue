@@ -156,19 +156,55 @@
               Customize the description text shown in the widget
             </p>
           </div>
+
+          <Separator />
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="space-y-1">
+                <Label for="enable-animations" class="text-base font-semibold">
+                  Enable Animations
+                </Label>
+                <p class="text-xs text-muted-foreground">
+                  Show smooth intro animation when widget loads
+                </p>
+              </div>
+              <Switch
+                id="enable-animations"
+                :model-value="enableAnimations"
+                @update:model-value="(value) => (enableAnimations = value)"
+              />
+            </div>
+          </div>
         </CardContent>
       </Card>
 
       <div class="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle class="flex items-center gap-2">
-              <Monitor class="h-5 w-5" />
-              Live Preview
-            </CardTitle>
-            <CardDescription>
-              See how your widget will appear on external sites
-            </CardDescription>
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <CardTitle class="flex items-center gap-2">
+                  <Monitor class="h-5 w-5" />
+                  Live Preview
+                </CardTitle>
+                <CardDescription>
+                  See how your widget will appear on external sites
+                </CardDescription>
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                class="h-8 w-8 -mt-1"
+                :disabled="isLoading || !orgSlug || !calendarSlug"
+                @click="reloadPreview"
+              >
+                <RefreshCw
+                  class="h-4 w-4"
+                  :class="{ 'animate-spin': isRefreshing }"
+                />
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <div
@@ -190,7 +226,7 @@
 
               <template v-else>
                 <iframe
-                  :key="widgetUrl"
+                  :key="`${widgetUrl}-${previewKey}`"
                   :src="widgetUrl"
                   :width="widgetWidth"
                   :height="widgetHeight"
@@ -350,6 +386,7 @@ import {
   BookOpen,
   AlertCircle,
   Maximize2,
+  RefreshCw,
 } from "lucide-vue-next";
 
 import { Button } from "@/components/ui/button";
@@ -370,6 +407,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import CalendarService, { Calendar } from "@/services/calendar.service";
@@ -392,11 +430,14 @@ const theme = ref<"light" | "dark">("light");
 const primaryColor = ref(DEFAULT_PRIMARY_COLOR);
 const buttonText = ref(DEFAULT_BUTTON_TEXT);
 const description = ref(DEFAULT_DESCRIPTION);
+const enableAnimations = ref(true);
 const copied = ref(false);
 const copiedDirectLink = ref(false);
 const calendar = ref<Calendar | null>(null);
 const organization = ref<Organization | null>(null);
 const isLoading = ref(true);
+const previewKey = ref(0);
+const isRefreshing = ref(false);
 
 const orgSlug = computed(() => organization.value?.slug || "");
 const calendarSlug = computed(() => calendar.value?.slug || "");
@@ -419,6 +460,10 @@ const widgetUrl = computed(() => {
 
   if (description.value && description.value !== DEFAULT_DESCRIPTION) {
     params.set("description", description.value);
+  }
+
+  if (!enableAnimations.value) {
+    params.set("enableAnimations", "false");
   }
 
   const queryString = params.toString();
@@ -483,6 +528,15 @@ async function copyDirectLink(): Promise<void> {
       description: "Please try selecting and copying manually",
     });
   }
+}
+
+function reloadPreview(): void {
+  isRefreshing.value = true;
+  previewKey.value++;
+
+  setTimeout(() => {
+    isRefreshing.value = false;
+  }, 600);
 }
 
 onMounted(async () => {

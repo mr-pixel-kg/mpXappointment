@@ -13,6 +13,7 @@ const embedRoutes: RouteRecordRaw[] = [
       primaryColor: route.query.color as string,
       buttonText: route.query.buttonText as string,
       description: route.query.description as string,
+      enableAnimations: route.query.enableAnimations !== "false",
     }),
   },
 ];

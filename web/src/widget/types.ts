@@ -5,6 +5,7 @@ export interface WidgetProps {
   primaryColor?: string;
   buttonText?: string;
   description?: string;
+  enableAnimations?: boolean;
 }
 
 export interface CalendarInfo {
