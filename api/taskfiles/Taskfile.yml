@@ -16,6 +16,12 @@ tasks:
     dir: api
     cmds:
       - API_NODE_ENV=development yarn dev
+  prod:
+    desc: Start API production server
+    dir: api
+    cmds:
+      - API_NODE_ENV=production yarn start
+
 
   lint:
     desc: Run API linting
