@@ -22,6 +22,7 @@ const samplerArg = parseFloat(process.env.OTEL_TRACES_SAMPLER_ARG || '1.0');
 const resource = resourceFromAttributes({
   [ATTR_SERVICE_NAME]: serviceName,
   [ATTR_SERVICE_VERSION]: serviceVersion,
+  environment: process.env.NODE_ENV || 'development',
 });
 
 const traceExporter = new OTLPTraceExporter({
