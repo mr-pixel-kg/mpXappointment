@@ -14,6 +14,6 @@ export class MetricsController {
 
   @Get('test')
   test(): { status: string } {
-    throw new Error('test');
+    throw new Error('ddd');
   }
 }
