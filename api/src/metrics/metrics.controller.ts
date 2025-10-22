@@ -7,8 +7,6 @@ import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 export class MetricsController {
   @Get()
   health(): { status: string } {
-    return {
-      status: 'healthy',
-    };
+    throw new Error("test");
   }
 }
