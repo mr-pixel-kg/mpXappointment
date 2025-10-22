@@ -4,7 +4,7 @@
   </div>
 </template>
 
-<style scoped>
+<style>
 html,
 body,
 #app {
@@ -14,11 +14,9 @@ body,
   margin: 0;
   padding: 0;
 }
+</style>
 
-:root {
-  --background: transparent !important;
-}
-
+<style scoped>
 .widget-root {
   width: 100%;
   height: 100%;
