@@ -5,6 +5,7 @@ import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 import "./style.css";
 import router from "./routers";
 import App from "./App.vue";
+import WidgetApp from "./WidgetApp.vue";
 
 import { useAuthStore } from "@/stores/auth.store.ts";
 import { useOrganizationStore } from "@/stores/organization.store.ts";
@@ -20,30 +21,50 @@ console.log(
   "color: #10b981; font-weight: bold;",
 );
 
-const app = createApp(App);
-const pinia = createPinia();
+const matched = router.resolve(window.location.pathname);
+const appContext = (matched.meta.appContext as string) || "authenticated";
 
-pinia.use(piniaPluginPersistedstate);
+console.log(
+  `%cApp Context: ${appContext}`,
+  "color: #3b82f6; font-weight: bold;",
+);
 
-app.use(pinia);
-app.use(router);
+if (appContext === "widget") {
+  const app = createApp(WidgetApp);
+  app.use(router);
+  app.mount("#app");
+} else if (appContext === "external") {
+  const app = createApp(App);
+  const pinia = createPinia();
 
-app.mount("#app");
+  pinia.use(piniaPluginPersistedstate);
+  app.use(pinia);
+  app.use(router);
+  app.mount("#app");
+} else {
+  const app = createApp(App);
+  const pinia = createPinia();
 
-router.isReady().then(async () => {
-  const currentRoute = router.currentRoute.value;
+  pinia.use(piniaPluginPersistedstate);
+  app.use(pinia);
+  app.use(router);
+  app.mount("#app");
 
-  if (currentRoute.meta.requiresAuth) {
-    const auth = useAuthStore();
-    const notificationStore = useNotificationStore();
-    useOrganizationStore();
-    useMembershipStore();
+  router.isReady().then(async () => {
+    const currentRoute = router.currentRoute.value;
 
-    await auth.hydrate();
-    await notificationStore.hydrate();
+    if (currentRoute.meta.requiresAuth) {
+      const auth = useAuthStore();
+      const notificationStore = useNotificationStore();
+      useOrganizationStore();
+      useMembershipStore();
 
-    setInterval(() => {
-      notificationStore.hydrate();
-    }, 60 * 1000);
-  }
-});
+      await auth.hydrate();
+      await notificationStore.hydrate();
+
+      setInterval(() => {
+        notificationStore.hydrate();
+      }, 60 * 1000);
+    }
+  });
+}

@@ -4,7 +4,7 @@ const embedRoutes: RouteRecordRaw[] = [
   {
     path: "/embed/:organizationSlug/:calendarSlug",
     name: "EmbedWidget",
-    meta: { requiresAuth: false, isExternal: true },
+    meta: { requiresAuth: false, isExternal: true, appContext: "widget" },
     component: () => import("@widget/Widget.vue"),
     props: (route) => ({
       organizationSlug: route.params.organizationSlug as string,

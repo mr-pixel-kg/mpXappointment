@@ -118,24 +118,6 @@ onMounted(() => {
 });
 </script>
 
-<style>
-html,
-body,
-#app {
-  background: transparent !important;
-  background-color: transparent !important;
-  min-height: 100vh;
-  width: 100vw;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
-:root {
-  --background: transparent !important;
-}
-</style>
-
 <style scoped>
 .widget-wrapper {
   width: 100vw;
