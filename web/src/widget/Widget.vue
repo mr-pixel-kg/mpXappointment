@@ -151,7 +151,7 @@ body,
   height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
-  overflow: auto;
+  overflow: visible;
 }
 
 .flex-grow {
