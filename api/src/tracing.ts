@@ -21,7 +21,7 @@ if (!otlpEndpoint) {
   const resource = resourceFromAttributes({
     [ATTR_SERVICE_NAME]: process.env.OTEL_SERVICE_NAME || 'mpxappointment-api',
     [ATTR_SERVICE_VERSION]: process.env.OTEL_SERVICE_VERSION || '1.0.0',
-    'environment.name': process.env.NODE_ENV || 'development',
+    'deployment.environment': process.env.NODE_ENV || 'development',
   });
 
   const traceExporter = new OTLPTraceExporter({
@@ -46,6 +46,7 @@ if (!otlpEndpoint) {
         '@opentelemetry/instrumentation-fs': { enabled: false },
         '@opentelemetry/instrumentation-dns': { enabled: false },
         '@opentelemetry/instrumentation-http': { enabled: true },
+        '@opentelemetry/instrumentation-nestjs-core': { enabled: true },
       }),
     ],
   });
