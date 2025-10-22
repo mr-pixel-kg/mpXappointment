@@ -488,7 +488,9 @@ export class PluginManagerService implements OnModuleInit {
       this.schedulerRegistry.addCronJob(jobName, job);
       job.start();
 
-      this.logger.info(`Registered scheduled job ${jobName} with cron: ${cron}`);
+      this.logger.info(
+        `Registered scheduled job ${jobName} with cron: ${cron}`,
+      );
     }
   }
 

@@ -164,7 +164,9 @@ export class MailService {
       },
     });
 
-    this.logger.info(`Welcome email sent to: ${user.email} (locale: ${locale})`);
+    this.logger.info(
+      `Welcome email sent to: ${user.email} (locale: ${locale})`,
+    );
   }
 
   // ==================== Appointment Emails ====================

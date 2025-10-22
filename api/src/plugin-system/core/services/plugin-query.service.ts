@@ -52,7 +52,9 @@ export class PluginQueryService {
   }
 
   private createPluginLogger(pluginId: string) {
-    const logger = new PinoLogger({ renameContext: `Plugin:${pluginId}:Query` });
+    const logger = new PinoLogger({
+      renameContext: `Plugin:${pluginId}:Query`,
+    });
     return {
       debug: (message: string, context?: any) => logger.debug(message, context),
       info: (message: string, context?: any) => logger.info(message, context),

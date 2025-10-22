@@ -27,7 +27,6 @@ import { Membership } from '@/modules/memberships/entities/membership.entity';
 import sharp from 'sharp';
 import { FileStorageService } from '@/file-storage/file-storage.service';
 import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
-import { OrganizationsService } from '@/modules/organizations/organizations.service';
 import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
 import {
   NotificationPriority,

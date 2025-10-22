@@ -32,7 +32,9 @@ export class MailModule implements OnModuleInit {
       try {
         this.logger.info('Verifying mail transporter configuration');
         await MailModule.transportInstance.verify();
-        this.logger.info('Mail transporter configuration verified successfully');
+        this.logger.info(
+          'Mail transporter configuration verified successfully',
+        );
       } catch (error) {
         this.logger.error('Mail transporter verification failed', error);
         throw new Error(
