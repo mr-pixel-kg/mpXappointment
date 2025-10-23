@@ -5,9 +5,9 @@
     >
       <div class="space-y-2">
         <h2 class="text-2xl font-bold tracking-tight flex items-center gap-3">
-          <div class="p-2 bg-purple-500/10 rounded-lg">
+          <span class="p-2 bg-purple-500/10 rounded-lg">
             <Code class="h-6 w-6 text-purple-600 dark:text-purple-400" />
-          </div>
+          </span>
           Widget Embed Code
         </h2>
         <p class="text-muted-foreground max-w-2xl">
@@ -175,6 +175,87 @@
                 @update:model-value="(value) => (enableAnimations = value)"
               />
             </div>
+          </div>
+
+          <Separator />
+
+          <div class="space-y-3">
+            <Label class="text-base font-semibold">Advanced Styling</Label>
+            <p class="text-xs text-muted-foreground">
+              Customize the widget's appearance with advanced styling options
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <Label for="card-border-radius" class="text-base font-semibold">
+              Card Border Radius
+            </Label>
+            <Input
+              id="card-border-radius"
+              v-model="cardBorderRadius"
+              placeholder="e.g., 8px, 1rem"
+            />
+            <p class="text-xs text-muted-foreground">
+              Border radius for the main card (leave empty for default)
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <Label for="border-color" class="text-base font-semibold">
+              Border Color
+            </Label>
+            <div class="flex items-center gap-3">
+              <Input
+                id="border-color"
+                v-model="borderColor"
+                type="color"
+                class="w-20 h-10 cursor-pointer"
+              />
+              <Input
+                v-model="borderColor"
+                placeholder="#000000"
+                class="flex-1 font-mono"
+              />
+            </div>
+            <p class="text-xs text-muted-foreground">
+              Border color for card and icon (leave empty for no border)
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <Label for="card-bg-color" class="text-base font-semibold">
+              Card Background Color
+            </Label>
+            <div class="flex items-center gap-3">
+              <Input
+                id="card-bg-color"
+                v-model="cardBackgroundColor"
+                type="color"
+                class="w-20 h-10 cursor-pointer"
+              />
+              <Input
+                v-model="cardBackgroundColor"
+                placeholder="#ffffff"
+                class="flex-1 font-mono"
+              />
+            </div>
+            <p class="text-xs text-muted-foreground">
+              Background color for the card (leave empty for default)
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <Label for="icon-border-radius" class="text-base font-semibold">
+              Icon Border Radius
+            </Label>
+            <Input
+              id="icon-border-radius"
+              v-model="iconBorderRadius"
+              placeholder="e.g., 4px, 0.5rem"
+            />
+            <p class="text-xs text-muted-foreground">
+              Border radius for the calendar icon (leave empty for default)
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -499,6 +580,10 @@ const primaryColor = ref(DEFAULT_PRIMARY_COLOR);
 const buttonText = ref(DEFAULT_BUTTON_TEXT);
 const description = ref(DEFAULT_DESCRIPTION);
 const enableAnimations = ref(true);
+const cardBorderRadius = ref("");
+const borderColor = ref("");
+const cardBackgroundColor = ref("");
+const iconBorderRadius = ref("");
 const copied = ref(false);
 const copiedDirectLink = ref(false);
 const calendar = ref<Calendar | null>(null);
@@ -533,6 +618,18 @@ const widgetUrl = computed(() => {
   }
   if (!enableAnimations.value) {
     params.set("enableAnimations", "false");
+  }
+  if (cardBorderRadius.value) {
+    params.set("cardBorderRadius", cardBorderRadius.value);
+  }
+  if (borderColor.value) {
+    params.set("borderColor", borderColor.value);
+  }
+  if (cardBackgroundColor.value) {
+    params.set("cardBackgroundColor", cardBackgroundColor.value);
+  }
+  if (iconBorderRadius.value) {
+    params.set("iconBorderRadius", iconBorderRadius.value);
   }
 
   const queryString = params.toString();
