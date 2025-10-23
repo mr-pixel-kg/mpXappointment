@@ -1,6 +1,6 @@
 <template>
   <Card
-    class="w-full h-full flex overflow-visible shadow-none"
+    class="w-full h-full flex py-0 overflow-visible shadow-none"
     :class="{ 'animate-enabled': enableAnimations }"
   >
     <div class="flex w-full h-full p-6 gap-8">
