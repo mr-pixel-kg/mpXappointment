@@ -234,7 +234,7 @@
                         :src="widgetUrl"
                         :width="widgetWidth"
                         :height="widgetHeight"
-                        class="border-0 block pointer-events-none"
+                        class="border-0 block"
                         :style="previewIframeStyle"
                         frameborder="0"
                         allow="clipboard-write"
