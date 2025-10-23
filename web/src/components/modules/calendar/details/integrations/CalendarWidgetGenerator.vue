@@ -234,7 +234,10 @@
                         :src="widgetUrl"
                         :width="widgetWidth"
                         :height="widgetHeight"
-                        class="border-0 block"
+                        :class="[
+                          'border-0 block',
+                          { 'pointer-events-none': isResizing },
+                        ]"
                         :style="previewIframeStyle"
                         frameborder="0"
                         allow="clipboard-write"
