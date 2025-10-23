@@ -25,6 +25,7 @@ export interface ExternalCalendar {
   name: string;
   slug: string;
   description: string;
+  isActive: boolean;
   icon?: CalendarIcon;
   form?: Form;
 }

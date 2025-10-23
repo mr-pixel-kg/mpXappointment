@@ -5,7 +5,8 @@ import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 import { toast } from "vue-sonner";
 import slugify from "slugify";
-import { WandSparkles } from "lucide-vue-next";
+import { WandSparkles, Trash2, AlertTriangle } from "lucide-vue-next";
+import { useRouter } from "vue-router";
 
 import {
   Card,
@@ -24,16 +25,41 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import OrganizationService from "@/services/organization.service";
 import { useOrganizationStore } from "@/stores/organization.store";
+import { useMembershipStore } from "@/stores/membership.store";
+import { MembershipRole } from "@/services/membership.service";
 
+const router = useRouter();
 const organizationStore = useOrganizationStore();
+const membershipStore = useMembershipStore();
 const organization = computed(() => organizationStore.currentOrganization);
 const organizationId = computed(() => organizationStore.currentOrgId);
 
 const profilePic = ref("");
 const selectedFile = ref<File | null>(null);
+
+const showDeleteDialog = ref(false);
+const deleteConfirmationText = ref("");
+const isDeletingOrg = ref(false);
+
+const isOwner = computed(() => {
+  return membershipStore.currentMembership?.role === MembershipRole.OWNER;
+});
+
+const deleteConfirmationMatch = computed(() => {
+  return deleteConfirmationText.value === organization.value?.name;
+});
 
 const formSchema = toTypedSchema(
   z.object({
@@ -160,10 +186,46 @@ const hasChanges = computed(() => {
   const changes = getChangedFields(formValues, organization.value);
   return Object.keys(changes).length > 0 || selectedFile.value !== null;
 });
+
+async function handleDeleteOrganization() {
+  if (!organization.value || !organizationId.value) {
+    toast.error("Organization not found");
+    return;
+  }
+
+  if (!deleteConfirmationMatch.value) {
+    toast.error("Please type the organization name to confirm deletion");
+    return;
+  }
+
+  isDeletingOrg.value = true;
+
+  try {
+    await OrganizationService.deactivate(organizationId.value);
+    toast.success(
+      `Organization "${organization.value.name}" has been permanently deleted`,
+    );
+
+    showDeleteDialog.value = false;
+    deleteConfirmationText.value = "";
+
+    await organizationStore.loadOrganizations();
+    router.push("/dashboard/organizations");
+  } catch (error: any) {
+    toast.error(error.message || "Failed to delete organization");
+  } finally {
+    isDeletingOrg.value = false;
+  }
+}
+
+function openDeleteDialog() {
+  deleteConfirmationText.value = "";
+  showDeleteDialog.value = true;
+}
 </script>
 
 <template>
-  <div class="w-full max-w-2xl mx-auto p-4">
+  <div class="w-full max-w-2xl flex flex-col gap-5 mx-auto p-4">
     <Card>
       <CardHeader>
         <CardTitle class="text-2xl">Organization Settings</CardTitle>
@@ -303,5 +365,101 @@ const hasChanges = computed(() => {
         </CardFooter>
       </form>
     </Card>
+    <Card v-if="isOwner" class="border-red-500">
+      <CardHeader>
+        <CardTitle class="text-2xl text-red-600">Danger Zone</CardTitle>
+        <CardDescription>
+          Be careful, this could ruin your day.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent class="space-y-4">
+        <Alert variant="destructive">
+          <AlertTriangle class="h-4 w-4" />
+          <AlertTitle>Delete Organization</AlertTitle>
+          <AlertDescription>
+            Permanently delete this organization, including all calendars,
+            appointments, forms, and member access. This action cannot be
+            undone.
+          </AlertDescription>
+        </Alert>
+
+        <Button
+          type="button"
+          variant="destructive"
+          class="w-full"
+          @click="openDeleteDialog"
+        >
+          <Trash2 class="w-4 h-4 mr-2" />
+          Delete Organization
+        </Button>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="showDeleteDialog">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle class="flex items-center gap-2 text-red-600">
+            <AlertTriangle class="h-5 w-5" />
+            Delete Organization
+          </DialogTitle>
+          <DialogDescription>
+            This action cannot be undone. This will permanently delete the
+            organization and all associated data.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="space-y-4 py-4">
+          <Alert variant="destructive">
+            <AlertTriangle class="h-4 w-4" />
+            <AlertTitle>Warning</AlertTitle>
+            <AlertDescription class="space-y-2">
+              <p>Deleting this organization will:</p>
+              <ul class="list-disc list-inside space-y-1 text-sm">
+                <li>Remove all calendars and their configurations</li>
+                <li>Delete all appointments and bookings</li>
+                <li>Remove all forms and submissions</li>
+                <li>Revoke access for all members</li>
+                <li>Delete all associated files and data</li>
+              </ul>
+            </AlertDescription>
+          </Alert>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium">
+              Type <span class="font-bold">{{ organization?.name }}</span> to
+              confirm:
+            </label>
+            <Input
+              v-model="deleteConfirmationText"
+              :placeholder="organization?.name"
+              class="w-full"
+              :disabled="isDeletingOrg"
+            />
+          </div>
+        </div>
+
+        <DialogFooter class="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="isDeletingOrg"
+            @click="showDeleteDialog = false"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            :disabled="!deleteConfirmationMatch || isDeletingOrg"
+            @click="handleDeleteOrganization"
+          >
+            <Trash2 v-if="!isDeletingOrg" class="w-4 h-4 mr-2" />
+            <span v-if="isDeletingOrg">Deleting...</span>
+            <span v-else>Delete Organization</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

@@ -1,7 +1,18 @@
 <template>
   <div class="min-h-screen flex flex-col">
     <div class="container mx-auto p-6 max-w-2xl flex-grow">
-      <div v-if="bookingStore.error" class="mb-6">
+      <div v-if="isCalendarDeactivated" class="mb-6">
+        <Alert variant="destructive">
+          <AlertCircle class="h-4 w-4" />
+          <AlertTitle>Calendar Deactivated</AlertTitle>
+          <AlertDescription>
+            This calendar is currently deactivated and not accepting bookings.
+            Please contact the organization for more information.
+          </AlertDescription>
+        </Alert>
+      </div>
+
+      <div v-else-if="bookingStore.error" class="mb-6">
         <Alert variant="destructive">
           <AlertCircle class="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
@@ -19,7 +30,10 @@
         <p class="text-muted-foreground">Loading booking form...</p>
       </div>
 
-      <div v-else-if="bookingStore.calendar" class="space-y-6">
+      <div
+        v-else-if="bookingStore.calendar && !isCalendarDeactivated"
+        class="space-y-6"
+      >
         <div class="w-full bg-muted rounded-full h-2">
           <div
             class="bg-primary h-2 rounded-full transition-all duration-300 ease-in-out"
@@ -302,6 +316,13 @@ const bookingStore = useBookingStore();
 
 const currentStepIndex = computed(() => bookingStore.currentStepIndex);
 const totalSteps = computed(() => bookingStore.totalSteps);
+
+const isCalendarDeactivated = computed(() => {
+  return (
+    bookingStore.error?.includes("deactivated") ||
+    bookingStore.error?.includes("not accepting bookings")
+  );
+});
 
 // Step component refs for validation
 const stepRefs = ref<any[]>([]);

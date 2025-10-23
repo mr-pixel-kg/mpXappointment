@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Organization } from '@/modules/organizations/entities/organization.entity';
@@ -83,6 +87,11 @@ export class ExternalService {
     if (!calendar) {
       throw new NotFoundException(
         `Calendar "${calendarSlug}" not found in organization "${organizationSlug}"`,
+      );
+    }
+    if (!calendar.isActive) {
+      throw new ForbiddenException(
+        'This calendar is currently deactivated and not accepting bookings',
       );
     }
     return calendar;

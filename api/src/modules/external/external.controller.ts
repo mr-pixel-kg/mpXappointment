@@ -70,6 +70,7 @@ export class ExternalController {
     name: string;
     slug: string;
     description: string;
+    isActive: boolean;
     icon: CalendarIcon | undefined;
     form?: Form | undefined;
   }> {
@@ -104,6 +105,7 @@ export class ExternalController {
       name: calendar.name,
       slug: calendar.slug,
       description: calendar.description,
+      isActive: calendar.isActive,
       icon: calendar.icon,
       form,
     };
@@ -228,7 +230,7 @@ export class ExternalController {
     const clientIp =
       request.ip ||
       (request.headers['x-forwarded-for'] as string) ||
-      request.connection.remoteAddress;
+      request.socket.remoteAddress;
 
     const userAgent = request.headers['user-agent'];
 
