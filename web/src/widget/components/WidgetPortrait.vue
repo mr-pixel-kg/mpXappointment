@@ -25,7 +25,7 @@
       </CardDescription>
     </CardHeader>
 
-    <div class="grow min-h-4" />
+    <div class="grow" />
 
     <CardContent class="shrink-0 widget-content">
       <div
