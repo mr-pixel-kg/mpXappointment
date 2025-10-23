@@ -207,9 +207,7 @@
             </div>
           </CardHeader>
           <CardContent>
-            <div
-              class="relative bg-muted rounded-lg p-4 overflow-auto max-h-[700px]"
-            >
+            <div class="relative bg-muted rounded-lg p-4 overflow-hidden">
               <Skeleton v-if="isLoading" class="w-full h-[500px]" />
 
               <Alert
@@ -225,32 +223,81 @@
               </Alert>
 
               <template v-else>
-                <iframe
-                  :key="`${widgetUrl}-${previewKey}`"
-                  :src="widgetUrl"
-                  :width="widgetWidth"
-                  :height="widgetHeight"
-                  class="mx-auto border-none"
-                  frameborder="0"
-                  allow="clipboard-write"
-                  scrolling="no"
-                  loading="lazy"
-                  title="Calendar Widget Preview"
-                />
-                <div
-                  class="text-center mt-3 flex items-center justify-center gap-2"
-                >
+                <div class="flex flex-col items-center justify-center">
                   <div
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-xs font-medium"
+                    class="relative rounded-lg p-3"
+                    :style="previewContainerStyle"
                   >
-                    <Maximize2 class="h-3 w-3" />
-                    <span>{{ widgetWidth }} × {{ widgetHeight }}</span>
+                    <div class="relative w-full h-full overflow-hidden rounded">
+                      <iframe
+                        :key="`${widgetUrl}-${previewKey}`"
+                        :src="widgetUrl"
+                        :width="widgetWidth"
+                        :height="widgetHeight"
+                        class="border-0 block pointer-events-none"
+                        :style="previewIframeStyle"
+                        frameborder="0"
+                        allow="clipboard-write"
+                        scrolling="no"
+                        loading="lazy"
+                        title="Calendar Widget Preview"
+                      />
+                    </div>
+
+                    <div
+                      class="absolute left-1/2 top-0.5 -translate-x-1/2 w-10 h-1.5 bg-white rounded-sm shadow-sm cursor-ns-resize z-20"
+                      @mousedown="startResize('n', $event)"
+                    />
+                    <div
+                      class="absolute left-1/2 bottom-0.5 -translate-x-1/2 w-10 h-1.5 bg-white rounded-sm shadow-sm cursor-ns-resize z-20"
+                      @mousedown="startResize('s', $event)"
+                    />
+                    <div
+                      class="absolute top-1/2 right-0.5 -translate-y-1/2 w-1.5 h-10 bg-white rounded-sm shadow-sm cursor-ew-resize z-20"
+                      @mousedown="startResize('e', $event)"
+                    />
+                    <div
+                      class="absolute top-1/2 left-0.5 -translate-y-1/2 w-1.5 h-10 bg-white rounded-xs shadow-sm cursor-ew-resize z-20"
+                      @mousedown="startResize('w', $event)"
+                    />
+                    <div
+                      class="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-white rounded-xs shadow-sm cursor-nesw-resize z-20"
+                      @mousedown="startResize('ne', $event)"
+                    />
+                    <div
+                      class="absolute top-0.5 left-0.5 w-2.5 h-2.5 bg-white rounded-xs shadow-sm cursor-nwse-resize z-20"
+                      @mousedown="startResize('nw', $event)"
+                    />
+                    <div
+                      class="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 bg-white rounded-xs shadow-sm cursor-nwse-resize z-20"
+                      @mousedown="startResize('se', $event)"
+                    />
+                    <div
+                      class="absolute bottom-0.5 left-0.5 w-2.5 h-2.5 bg-white rounded-xs shadow-sm cursor-nesw-resize z-20"
+                      @mousedown="startResize('sw', $event)"
+                    />
                   </div>
                   <div
-                    v-if="dimensionType === 'default'"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-medium"
+                    class="text-center mt-3 flex items-center justify-center gap-2"
                   >
-                    Recommended
+                    <div
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-xs font-medium"
+                    >
+                      <Maximize2 class="h-3 w-3" />
+                      <span>{{ widgetWidth }} × {{ widgetHeight }}</span>
+                    </div>
+                    <div
+                      v-if="dimensionType === 'default'"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-medium"
+                    >
+                      Recommended
+                    </div>
+                    <div
+                      v-if="previewScale < 1"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400 text-xs font-medium"
+                    >
+                      {{ Math.round(previewScale * 100) }}% scale
+                    </div>
                   </div>
                 </div>
               </template>
@@ -275,7 +322,7 @@
                 variant="outline"
                 class="gap-2"
                 :disabled="isLoading || !orgSlug || !calendarSlug"
-                @click="copyToClipboard"
+                @click="copyEmbedCode"
               >
                 <Copy v-if="!copied" class="h-4 w-4" />
                 <Check v-else class="h-4 w-4 text-green-600" />
@@ -372,7 +419,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, type Ref } from "vue";
 import { toast } from "vue-sonner";
 import { useRoute } from "vue-router";
 import {
@@ -422,10 +469,28 @@ const RECOMMENDED_HEIGHT = 360;
 const DEFAULT_PRIMARY_COLOR = "#10b981";
 const DEFAULT_BUTTON_TEXT = "Book Now";
 const DEFAULT_DESCRIPTION = "Schedule your appointment with us";
+const MAX_PREVIEW_WIDTH = 450;
+const MAX_PREVIEW_HEIGHT = 650;
+const MIN_WIDGET_SIZE = 200;
+const MAX_WIDGET_WIDTH = 1200;
+const MAX_WIDGET_HEIGHT = 800;
+const COPY_TIMEOUT = 2000;
+const REFRESH_TIMEOUT = 600;
+
+const RESIZE_CURSORS: Record<string, string> = {
+  n: "ns-resize",
+  s: "ns-resize",
+  e: "ew-resize",
+  w: "ew-resize",
+  ne: "nesw-resize",
+  nw: "nwse-resize",
+  se: "nwse-resize",
+  sw: "nesw-resize",
+};
 
 const dimensionType = ref<"default" | "fixed">("default");
-const width = ref(String(RECOMMENDED_WIDTH));
-const height = ref(String(RECOMMENDED_HEIGHT));
+const width = ref(RECOMMENDED_WIDTH.toString());
+const height = ref(RECOMMENDED_HEIGHT.toString());
 const theme = ref<"light" | "dark">("light");
 const primaryColor = ref(DEFAULT_PRIMARY_COLOR);
 const buttonText = ref(DEFAULT_BUTTON_TEXT);
@@ -438,6 +503,12 @@ const organization = ref<Organization | null>(null);
 const isLoading = ref(true);
 const previewKey = ref(0);
 const isRefreshing = ref(false);
+const isResizing = ref(false);
+const resizeDirection = ref("");
+const startX = ref(0);
+const startY = ref(0);
+const startWidth = ref(0);
+const startHeight = ref(0);
 
 const orgSlug = computed(() => organization.value?.slug || "");
 const calendarSlug = computed(() => calendar.value?.slug || "");
@@ -445,46 +516,66 @@ const calendarSlug = computed(() => calendar.value?.slug || "");
 const widgetUrl = computed(() => {
   if (!orgSlug.value || !calendarSlug.value) return "";
 
-  const baseUrl = window.location.origin;
   const params = new URLSearchParams();
-
   params.set("theme", theme.value);
 
-  if (primaryColor.value && primaryColor.value !== DEFAULT_PRIMARY_COLOR) {
+  if (primaryColor.value !== DEFAULT_PRIMARY_COLOR) {
     params.set("color", primaryColor.value);
   }
-
-  if (buttonText.value && buttonText.value !== DEFAULT_BUTTON_TEXT) {
+  if (buttonText.value !== DEFAULT_BUTTON_TEXT) {
     params.set("buttonText", buttonText.value);
   }
-
-  if (description.value && description.value !== DEFAULT_DESCRIPTION) {
+  if (description.value !== DEFAULT_DESCRIPTION) {
     params.set("description", description.value);
   }
-
   if (!enableAnimations.value) {
     params.set("enableAnimations", "false");
   }
 
   const queryString = params.toString();
-  return `${baseUrl}/embed/${orgSlug.value}/${calendarSlug.value}${queryString ? `?${queryString}` : ""}`;
+  return `${window.location.origin}/embed/${orgSlug.value}/${calendarSlug.value}${queryString ? `?${queryString}` : ""}`;
 });
 
 const widgetWidth = computed(() => {
-  if (dimensionType.value === "default") return `${RECOMMENDED_WIDTH}px`;
-  const w = Number(width.value) || RECOMMENDED_WIDTH;
+  const w =
+    dimensionType.value === "default"
+      ? RECOMMENDED_WIDTH
+      : Number(width.value) || RECOMMENDED_WIDTH;
   return `${w}px`;
 });
 
 const widgetHeight = computed(() => {
-  if (dimensionType.value === "default") return `${RECOMMENDED_HEIGHT}px`;
-  const h = Number(height.value) || RECOMMENDED_HEIGHT;
+  const h =
+    dimensionType.value === "default"
+      ? RECOMMENDED_HEIGHT
+      : Number(height.value) || RECOMMENDED_HEIGHT;
   return `${h}px`;
 });
 
+const widgetDimensions = computed(() => ({
+  width: parseInt(widgetWidth.value),
+  height: parseInt(widgetHeight.value),
+}));
+
+const previewScale = computed(() => {
+  const { width: actualWidth, height: actualHeight } = widgetDimensions.value;
+  const widthScale = MAX_PREVIEW_WIDTH / actualWidth;
+  const heightScale = MAX_PREVIEW_HEIGHT / actualHeight;
+  return Math.min(widthScale, heightScale, 1);
+});
+
+const previewContainerStyle = computed(() => ({
+  width: `${widgetDimensions.value.width * previewScale.value + 24}px`,
+  height: `${widgetDimensions.value.height * previewScale.value + 24}px`,
+}));
+
+const previewIframeStyle = computed(() => ({
+  transform: `scale(${previewScale.value})`,
+  transformOrigin: "top left",
+}));
+
 const embedCode = computed(() => {
   if (!widgetUrl.value) return "";
-
   return `<iframe
   src="${widgetUrl.value}"
   width="${widgetWidth.value}"
@@ -498,61 +589,95 @@ const embedCode = computed(() => {
 ></iframe>`;
 });
 
-async function copyToClipboard(): Promise<void> {
+async function copyToClipboard(text: string, successRef: Ref<boolean>) {
   try {
-    await navigator.clipboard.writeText(embedCode.value);
-    copied.value = true;
-
-    setTimeout(() => {
-      copied.value = false;
-    }, 2000);
-  } catch (error) {
-    console.error("Failed to copy code:", error);
-    toast.error("Failed to copy code", {
+    await navigator.clipboard.writeText(text);
+    successRef.value = true;
+    setTimeout(() => (successRef.value = false), COPY_TIMEOUT);
+  } catch {
+    toast.error("Failed to copy", {
       description: "Please try selecting and copying manually",
     });
   }
 }
 
-async function copyDirectLink(): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(widgetUrl.value);
-    copiedDirectLink.value = true;
-
-    setTimeout(() => {
-      copiedDirectLink.value = false;
-    }, 2000);
-  } catch (error) {
-    console.error("Failed to copy direct link:", error);
-    toast.error("Failed to copy link", {
-      description: "Please try selecting and copying manually",
-    });
-  }
+function copyEmbedCode() {
+  copyToClipboard(embedCode.value, copied);
 }
 
-function reloadPreview(): void {
+function copyDirectLink() {
+  copyToClipboard(widgetUrl.value, copiedDirectLink);
+}
+
+function reloadPreview() {
   isRefreshing.value = true;
   previewKey.value++;
+  setTimeout(() => (isRefreshing.value = false), REFRESH_TIMEOUT);
+}
 
-  setTimeout(() => {
-    isRefreshing.value = false;
-  }, 600);
+function startResize(direction: string, event: MouseEvent) {
+  event.preventDefault();
+  dimensionType.value = "fixed";
+  isResizing.value = true;
+  resizeDirection.value = direction;
+  startX.value = event.clientX;
+  startY.value = event.clientY;
+  startWidth.value = Number(width.value) || RECOMMENDED_WIDTH;
+  startHeight.value = Number(height.value) || RECOMMENDED_HEIGHT;
+
+  document.addEventListener("mousemove", handleResize);
+  document.addEventListener("mouseup", stopResize);
+  document.body.style.userSelect = "none";
+  document.body.style.cursor = RESIZE_CURSORS[direction] || "default";
+}
+
+function handleResize(event: MouseEvent) {
+  if (!isResizing.value) return;
+
+  const scale = previewScale.value;
+  const direction = resizeDirection.value;
+  const deltaX = ((event.clientX - startX.value) / scale) * 2;
+  const deltaY = (event.clientY - startY.value) / scale;
+
+  let newWidth = startWidth.value;
+  let newHeight = startHeight.value;
+
+  if (direction.includes("e")) newWidth += deltaX;
+  if (direction.includes("w")) newWidth -= deltaX;
+  if (direction.includes("s")) newHeight += deltaY;
+  if (direction.includes("n")) newHeight -= deltaY;
+
+  width.value = Math.round(
+    Math.max(MIN_WIDGET_SIZE, Math.min(MAX_WIDGET_WIDTH, newWidth)),
+  ).toString();
+  height.value = Math.round(
+    Math.max(MIN_WIDGET_SIZE, Math.min(MAX_WIDGET_HEIGHT, newHeight)),
+  ).toString();
+}
+
+function stopResize() {
+  isResizing.value = false;
+  resizeDirection.value = "";
+  document.removeEventListener("mousemove", handleResize);
+  document.removeEventListener("mouseup", stopResize);
+  document.body.style.userSelect = "";
+  document.body.style.cursor = "";
 }
 
 onMounted(async () => {
-  const orgId = route.params.orgId as string;
-  const calendarId = route.params.calendarId as string;
+  const { orgId, calendarId } = route.params as {
+    orgId: string;
+    calendarId: string;
+  };
 
   try {
     const [calendarData, orgData] = await Promise.all([
       CalendarService.getById(orgId, calendarId),
       OrganizationService.getById(orgId),
     ]);
-
     calendar.value = calendarData;
     organization.value = orgData;
-  } catch (error) {
-    console.error("Failed to load data:", error);
+  } catch {
     toast.error("Failed to load calendar or organization details");
   } finally {
     isLoading.value = false;
