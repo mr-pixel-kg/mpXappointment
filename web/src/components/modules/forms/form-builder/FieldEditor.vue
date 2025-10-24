@@ -2,7 +2,12 @@
 import { computed } from "vue";
 
 import { useFormBuilderStore } from "@/stores/form-builder.store";
-import { FieldType, FormField, FieldOptions } from "@/services/forms.service";
+import {
+  FieldType,
+  FormField,
+  FieldOptions,
+  FieldConditions,
+} from "@/services/forms.service";
 import formsService from "@/services/forms.service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import ConditionBuilder from "./conditions/ConditionBuilder.vue";
+import { storeToRefs } from "pinia";
 
 interface Props {
   field: FormField;
@@ -27,6 +34,7 @@ const props = defineProps<Props>();
 
 const formBuilderStore = useFormBuilderStore();
 const { updateField } = formBuilderStore;
+const { form } = storeToRefs(formBuilderStore);
 
 const fieldTypeOptions = computed(() => {
   return Object.values(FieldType).map((type) => ({
@@ -132,6 +140,22 @@ function handleDefaultValueChange(value: string | number) {
 function handleBooleanDefaultChange(value: boolean | string | number) {
   updateFieldProperty("defaultValue", Boolean(value));
 }
+
+function handleConditionsUpdate(conditions: FieldConditions) {
+  updateFieldProperty("conditions", conditions);
+}
+
+// Get current step for context
+const currentStep = computed(() => {
+  if (!form.value) return undefined;
+  return form.value.steps[props.stepIndex];
+});
+
+// Get all available steps for condition builder
+const availableSteps = computed(() => {
+  if (!form.value) return [];
+  return form.value.steps;
+});
 </script>
 
 <template>
@@ -281,6 +305,14 @@ function handleBooleanDefaultChange(value: boolean | string | number) {
           />
         </div>
       </div>
+
+      <!-- Conditional Logic -->
+      <ConditionBuilder
+        :conditions="field.conditions"
+        :available-steps="availableSteps"
+        :current-step-id="currentStep?.id"
+        @update="handleConditionsUpdate"
+      />
     </div>
   </div>
 </template>

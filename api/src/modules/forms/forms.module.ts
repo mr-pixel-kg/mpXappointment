@@ -9,6 +9,7 @@ import { FormsService } from './services/forms.service';
 import { TemplateService } from './services/template.service';
 import { FormSubmissionService } from './services/form-submission.service';
 import { FormValidationService } from './services/form-validation.service';
+import { FormConditionService } from './services/form-condition.service';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
 
 @Module({
@@ -27,6 +28,7 @@ import { Calendar } from '@/modules/calendars/entities/calendar.entity';
     TemplateService,
     FormSubmissionService,
     FormValidationService,
+    FormConditionService,
   ],
   exports: [FormsService, FormSubmissionService],
 })

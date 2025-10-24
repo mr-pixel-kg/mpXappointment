@@ -92,6 +92,7 @@
               placeholder="+1 (555) 123-4567"
               class="pl-10"
               autocomplete="tel"
+              :disabled="phoneDisabled"
             />
           </div>
         </div>
@@ -106,6 +107,7 @@
             v-model="notes"
             placeholder="Any additional information or special requests..."
             :rows="3"
+            :disabled="noteDisabled"
           />
           <p class="text-xs text-muted-foreground">
             {{ requireNote ? "Required" : "Optional" }}: Share any specific
@@ -118,18 +120,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, toRef } from "vue";
 import { User, Mail, Phone } from "lucide-vue-next";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useBookingStore } from "@/stores/booking.store";
-import type { FormStep } from "@/services/forms.service";
+import type { FormStep, FormField } from "@/services/forms.service";
 import {
   isValidEmail,
   isValidPhone,
   isValidMinLength,
 } from "@/utils/validation";
+import { useFormConditions } from "@/composables/UseFormConditions.ts";
 
 interface Props {
   step: FormStep;
@@ -139,11 +142,94 @@ interface Props {
 const props = defineProps<Props>();
 const bookingStore = useBookingStore();
 
-// Config computed properties
-const includePhone = computed(() => props.step.config?.includePhone ?? true);
-const requirePhone = computed(() => props.step.config?.requirePhone ?? true);
-const includeNote = computed(() => props.step.config?.includeNote ?? false);
-const requireNote = computed(() => props.step.config?.requireNote ?? false);
+const formDataRef = toRef(bookingStore, "formData");
+const formStepsRef = computed(() => bookingStore.form?.steps || []);
+const { isFieldVisible, isFieldRequired, isFieldDisabled } = useFormConditions(
+  formDataRef,
+  formStepsRef,
+);
+
+const phoneField = computed((): FormField => {
+  return {
+    name: "phone",
+    label: "Phone Number",
+    type: "text",
+    required: props.step.config?.requirePhone ?? true,
+    conditions: props.step.config?.phoneConditions,
+  } as FormField;
+});
+
+const noteField = computed((): FormField => {
+  return {
+    name: "notes",
+    label: "Additional Notes",
+    type: "textarea",
+    required: props.step.config?.requireNote ?? false,
+    conditions: props.step.config?.noteConditions,
+  } as FormField;
+});
+
+const includePhone = computed(() => {
+  const baseInclude = props.step.config?.includePhone ?? true;
+  if (!baseInclude) return false;
+
+  const field = phoneField.value;
+  if (field.conditions?.visibility && field.conditions.visibility.length > 0) {
+    return isFieldVisible(field, props.stepIndex);
+  }
+
+  return baseInclude;
+});
+
+const includeNote = computed(() => {
+  const baseInclude = props.step.config?.includeNote ?? false;
+  if (!baseInclude) return false;
+
+  const field = noteField.value;
+  if (field.conditions?.visibility && field.conditions.visibility.length > 0) {
+    return isFieldVisible(field, props.stepIndex);
+  }
+
+  return baseInclude;
+});
+
+const requirePhone = computed(() => {
+  if (!includePhone.value) return false;
+
+  const field = phoneField.value;
+  if (field.conditions?.required && field.conditions.required.length > 0) {
+    return isFieldRequired(field, props.stepIndex);
+  }
+
+  return props.step.config?.requirePhone ?? true;
+});
+
+const requireNote = computed(() => {
+  if (!includeNote.value) return false;
+
+  const field = noteField.value;
+  if (field.conditions?.required && field.conditions.required.length > 0) {
+    return isFieldRequired(field, props.stepIndex);
+  }
+
+  return props.step.config?.requireNote ?? false;
+});
+
+const phoneDisabled = computed(() => {
+  const field = phoneField.value;
+  if (field.conditions?.disabled && field.conditions.disabled.length > 0) {
+    return isFieldDisabled(field, props.stepIndex);
+  }
+  return false;
+});
+
+const noteDisabled = computed(() => {
+  const field = noteField.value;
+  if (field.conditions?.disabled && field.conditions.disabled.length > 0) {
+    return isFieldDisabled(field, props.stepIndex);
+  }
+  return false;
+});
 
 // Direct store binding with computed getters/setters
 const firstName = computed({
@@ -183,9 +269,12 @@ const isValidEmailField = computed(() => isValidEmail(email.value));
 const isValidPhoneField = computed(() => {
   if (!includePhone.value) return true;
   if (!requirePhone.value && !phone.value) return true;
-  return requirePhone.value
-    ? isValidPhone(phone.value)
-    : !phone.value || isValidPhone(phone.value);
+
+  if (requirePhone.value) {
+    return isValidPhone(phone.value);
+  }
+
+  return !phone.value || isValidPhone(phone.value);
 });
 const isValidNotesField = computed(() => {
   if (!includeNote.value) return true;

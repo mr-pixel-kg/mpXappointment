@@ -11,7 +11,7 @@
 
     <form @submit.prevent>
       <div class="space-y-4">
-        <div v-for="field in step.fields" :key="field.name">
+        <div v-for="field in visibleFields" :key="field.name">
           <!-- Text/Textarea/Email/URL/Tel fields -->
           <div
             v-if="
@@ -21,17 +21,21 @@
             <div class="space-y-2">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
               <Textarea
                 v-if="field.type === 'textarea'"
                 v-model="createFieldBinding(field.name).value"
                 :rows="3"
+                :disabled="getFieldDisabled(field)"
               />
               <Input
                 v-else
                 v-model="createFieldBinding(field.name).value"
                 :type="field.type"
+                :disabled="getFieldDisabled(field)"
               />
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
@@ -44,12 +48,15 @@
             <div class="space-y-2">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
               <Input
                 v-model="createFieldBinding(field.name).value"
                 type="number"
                 :placeholder="field.placeholder || ''"
+                :disabled="getFieldDisabled(field)"
               />
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
@@ -62,9 +69,14 @@
             <div class="space-y-2">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
-              <Select v-model="createFieldBinding(field.name).value">
+              <Select
+                v-model="createFieldBinding(field.name).value"
+                :disabled="getFieldDisabled(field)"
+              >
                 <SelectTrigger>
                   <SelectValue
                     :placeholder="field.placeholder || 'Select an option'"
@@ -91,11 +103,14 @@
             <div class="space-y-3">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
               <RadioGroup
                 v-model="createFieldBinding(field.name).value"
                 class="flex flex-col space-y-2"
+                :disabled="getFieldDisabled(field)"
               >
                 <div
                   v-for="option in getFieldOptions(field)"
@@ -122,11 +137,14 @@
             <div class="flex flex-row items-start space-x-3 space-y-0">
               <Checkbox
                 v-model:checked="createFieldBinding(field.name).value"
+                :disabled="getFieldDisabled(field)"
               />
               <div class="space-y-1 leading-none">
                 <label class="text-sm font-medium leading-none">
                   {{ field.label }}
-                  <span v-if="field.required" class="text-destructive">*</span>
+                  <span v-if="getFieldRequired(field)" class="text-destructive"
+                    >*</span
+                  >
                 </label>
                 <p
                   v-if="field.description"
@@ -144,7 +162,9 @@
               <div class="space-y-1 leading-none">
                 <label class="text-sm font-medium leading-none">
                   {{ field.label }}
-                  <span v-if="field.required" class="text-destructive">*</span>
+                  <span v-if="getFieldRequired(field)" class="text-destructive"
+                    >*</span
+                  >
                 </label>
                 <p
                   v-if="field.description"
@@ -153,7 +173,10 @@
                   {{ field.description }}
                 </p>
               </div>
-              <Switch v-model="createFieldBinding(field.name).value" />
+              <Switch
+                v-model="createFieldBinding(field.name).value"
+                :disabled="getFieldDisabled(field)"
+              />
             </div>
           </div>
 
@@ -162,12 +185,15 @@
             <div class="space-y-2">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
               <Input
                 v-model="createFieldBinding(field.name).value"
                 type="date"
                 :placeholder="field.placeholder || ''"
+                :disabled="getFieldDisabled(field)"
               />
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
@@ -180,12 +206,15 @@
             <div class="space-y-2">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
               <Input
                 v-model="createFieldBinding(field.name).value"
                 type="datetime-local"
                 :placeholder="field.placeholder || ''"
+                :disabled="getFieldDisabled(field)"
               />
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
@@ -198,12 +227,15 @@
             <div class="space-y-2">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
               <Input
                 v-model="createFieldBinding(field.name).value"
                 type="time"
                 :placeholder="field.placeholder || ''"
+                :disabled="getFieldDisabled(field)"
               />
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
@@ -216,12 +248,15 @@
             <div class="space-y-2">
               <label class="text-sm font-medium leading-none">
                 {{ field.label }}
-                <span v-if="field.required" class="text-destructive">*</span>
+                <span v-if="getFieldRequired(field)" class="text-destructive"
+                  >*</span
+                >
               </label>
               <Input
                 v-model="createFieldBinding(field.name).value"
                 type="password"
                 :placeholder="field.placeholder || ''"
+                :disabled="getFieldDisabled(field)"
               />
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
@@ -235,7 +270,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, toRef } from "vue";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -261,6 +296,7 @@ import {
   isValidNumber,
   isValidDate,
 } from "@/utils/validation";
+import { useFormConditions } from "@/composables/UseFormConditions.ts";
 
 interface Props {
   step: FormStep;
@@ -269,6 +305,28 @@ interface Props {
 
 const props = defineProps<Props>();
 const bookingStore = useBookingStore();
+
+const formDataRef = toRef(bookingStore, "formData");
+const formStepsRef = computed(() => bookingStore.form?.steps || []);
+const { isFieldVisible, isFieldRequired, isFieldDisabled } = useFormConditions(
+  formDataRef,
+  formStepsRef,
+);
+
+const visibleFields = computed(() => {
+  if (!props.step.fields) return [];
+  return props.step.fields.filter((field) =>
+    isFieldVisible(field, props.stepIndex),
+  );
+});
+
+const getFieldRequired = (field: FormFieldType): boolean => {
+  return isFieldRequired(field, props.stepIndex);
+};
+
+const getFieldDisabled = (field: FormFieldType): boolean => {
+  return isFieldDisabled(field, props.stepIndex);
+};
 
 // Helper to create direct field binding
 const createFieldBinding = (fieldName: string) => {
@@ -316,13 +374,19 @@ const getOptionLabel = (option: any): string => {
 
 // Validation helper for individual fields
 const validateField = (field: FormFieldType, value: any): boolean => {
+  if (!isFieldVisible(field, props.stepIndex)) {
+    return true;
+  }
+
+  const fieldRequired = isFieldRequired(field, props.stepIndex);
+
   // Check required fields
-  if (field.required && !isValidRequired(value)) {
+  if (fieldRequired && !isValidRequired(value)) {
     return false;
   }
 
   // Skip validation if field is empty and not required
-  if (!value && !field.required) {
+  if (!value && !fieldRequired) {
     return true;
   }
 
