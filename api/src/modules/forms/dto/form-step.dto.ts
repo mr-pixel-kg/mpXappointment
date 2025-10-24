@@ -21,6 +21,15 @@ export class FormStepDto {
   title: string;
 
   @ApiProperty({
+    description: 'Technical name for step identification in conditions',
+    example: 'personal_info',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @ApiProperty({
     description: 'Step description',
     example: 'Please provide your personal details',
     required: false,

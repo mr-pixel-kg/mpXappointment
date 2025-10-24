@@ -4,6 +4,7 @@ import { FormStep } from '../entities/form-step.entity';
 import { FormField } from '../entities/form-field.entity';
 import { FieldType } from '../enums/field-type.enum';
 import { TemplateService } from './template.service';
+import { FormConditionService } from './form-condition.service';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -18,19 +19,40 @@ export interface ValidationError {
 
 @Injectable()
 export class FormValidationService {
-  constructor(private readonly templateService: TemplateService) {}
+  constructor(
+    private readonly templateService: TemplateService,
+    private readonly conditionService: FormConditionService,
+  ) {}
 
   validateSubmission(form: Form, data: any[]): ValidationResult {
     const errors: ValidationError[] = [];
-
     const expandedSteps = this.getExpandedSteps(form.steps);
+    const stepNameToIndexMap = this.buildStepNameMap(expandedSteps);
 
     for (const step of expandedSteps) {
       const stepData = data[step.stepOrder] || {};
 
       for (const field of step.fields) {
+        const isVisible = this.conditionService.isVisible(
+          field,
+          step.stepOrder,
+          data,
+          stepNameToIndexMap,
+        );
+
+        if (!isVisible) {
+          continue;
+        }
+
         const fieldValue = stepData[field.name];
-        const fieldErrors = this.validateField(field, fieldValue, step.title);
+        const fieldErrors = this.validateField(
+          field,
+          fieldValue,
+          step.title,
+          step.stepOrder,
+          data,
+          stepNameToIndexMap,
+        );
         errors.push(...fieldErrors);
       }
     }
@@ -39,6 +61,16 @@ export class FormValidationService {
       isValid: errors.length === 0,
       errors,
     };
+  }
+
+  private buildStepNameMap(steps: FormStep[]): Map<string, number> {
+    const map = new Map<string, number>();
+    steps.forEach((step) => {
+      if (step.name) {
+        map.set(step.name, step.stepOrder);
+      }
+    });
+    return map;
   }
 
   private getExpandedSteps(steps: FormStep[]): FormStep[] {
@@ -66,6 +98,7 @@ export class FormValidationService {
               required: fieldDto.required || false,
               options: fieldDto.options,
               defaultValue: fieldDto.defaultValue,
+              conditions: fieldDto.conditions as any,
               createdAt: new Date(),
               updatedAt: new Date(),
             })) || [],
@@ -83,11 +116,21 @@ export class FormValidationService {
   private validateField(
     field: FormField,
     value: any,
-    stepTitle?: string,
+    stepTitle: string | undefined,
+    currentStepIndex: number,
+    formData: any[],
+    stepNameToIndexMap: Map<string, number>,
   ): ValidationError[] {
     const errors: ValidationError[] = [];
 
-    if (field.required && this.isEmpty(value)) {
+    const isRequired = this.conditionService.isRequired(
+      field,
+      currentStepIndex,
+      formData,
+      stepNameToIndexMap,
+    );
+
+    if (isRequired && this.isEmpty(value)) {
       errors.push({
         field: field.name,
         message: `${field.label} is required`,

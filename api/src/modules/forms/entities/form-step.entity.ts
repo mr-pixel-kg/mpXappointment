@@ -29,6 +29,9 @@ export class FormStep {
   @Column({ name: 'title', type: 'varchar', length: 255 })
   title: string;
 
+  @Column({ name: 'name', type: 'varchar', length: 255, nullable: true })
+  name?: string;
+
   @Column({ name: 'description', type: 'text', nullable: true })
   description?: string;
 

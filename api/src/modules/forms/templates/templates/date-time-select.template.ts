@@ -24,6 +24,8 @@ export const dateTimeSelectTemplate: StepTemplate = {
         value: '40',
       },
     ],
+    dateConditions: undefined,
+    durationConditions: undefined,
   },
   generateFields: (config: any): FormFieldDto[] => {
     return [
@@ -32,6 +34,7 @@ export const dateTimeSelectTemplate: StepTemplate = {
         label: config.dateLabel || 'Date',
         type: FieldType.DATE,
         required: true,
+        conditions: config.dateConditions,
       },
       {
         name: 'duration',
@@ -39,6 +42,7 @@ export const dateTimeSelectTemplate: StepTemplate = {
         type: FieldType.SELECT,
         required: true,
         options: config.durations,
+        conditions: config.durationConditions,
       },
     ];
   },
