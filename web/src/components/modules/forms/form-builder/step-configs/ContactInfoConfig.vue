@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { StepTemplateType } from "@/services/forms.service";
+import {
+  StepTemplateType,
+  FieldConditions,
+  FormStep,
+} from "@/services/forms.service";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import ConditionBuilder from "../conditions/ConditionBuilder.vue";
+import { storeToRefs } from "pinia";
+import { useFormBuilderStore } from "@/stores/form-builder.store";
 
 interface ContactInfoConfig {
   title?: string;
@@ -16,9 +23,12 @@ interface ContactInfoConfig {
   requireNote?: boolean;
   includeEmail?: boolean;
   includePreferences?: boolean;
+  phoneConditions?: FieldConditions;
+  noteConditions?: FieldConditions;
 }
 
 interface Props {
+  step: FormStep;
   template: StepTemplateType;
   config: ContactInfoConfig;
 }
@@ -29,10 +39,22 @@ const emit = defineEmits<{
   "update-config": [config: ContactInfoConfig];
 }>();
 
+const formBuilderStore = useFormBuilderStore();
+const { form } = storeToRefs(formBuilderStore);
+
 const includePhone = computed(() => props.config.includePhone ?? true);
 const requirePhone = computed(() => props.config.requirePhone ?? true);
 const includeNote = computed(() => props.config.includeNote ?? false);
 const requireNote = computed(() => props.config.requireNote ?? false);
+
+// Get all available steps for condition builder
+const availableSteps = computed<FormStep[]>(() => {
+  if (!form.value) return [];
+  return form.value.steps;
+});
+
+// Use the actual step ID from the step prop
+const currentStepId = computed(() => props.step.id);
 
 function updateConfig(key: keyof ContactInfoConfig, value: any) {
   emit("update-config", { ...props.config, [key]: value });
@@ -60,6 +82,14 @@ function handleRequirePhone(value: boolean) {
 
 function handleRequireNote(value: boolean) {
   updateConfig("requireNote", value);
+}
+
+function handlePhoneConditionsUpdate(conditions: FieldConditions) {
+  updateConfig("phoneConditions", conditions);
+}
+
+function handleNoteConditionsUpdate(conditions: FieldConditions) {
+  updateConfig("noteConditions", conditions);
 }
 </script>
 
@@ -139,6 +169,28 @@ function handleRequireNote(value: boolean) {
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Phone Field Conditions -->
+    <div v-if="includePhone" class="space-y-2">
+      <h4 class="text-sm font-medium">Phone Field Conditions</h4>
+      <ConditionBuilder
+        :conditions="config.phoneConditions"
+        :available-steps="availableSteps"
+        :current-step-id="currentStepId"
+        @update="handlePhoneConditionsUpdate"
+      />
+    </div>
+
+    <!-- Note Field Conditions -->
+    <div v-if="includeNote" class="space-y-2">
+      <h4 class="text-sm font-medium">Preferences Field Conditions</h4>
+      <ConditionBuilder
+        :conditions="config.noteConditions"
+        :available-steps="availableSteps"
+        :current-step-id="currentStepId"
+        @update="handleNoteConditionsUpdate"
+      />
     </div>
   </div>
 </template>

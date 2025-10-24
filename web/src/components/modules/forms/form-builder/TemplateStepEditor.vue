@@ -4,11 +4,12 @@ import { Zap } from "lucide-vue-next";
 
 import { getStepConfigComponent } from "./step-configs";
 
-import { StepTemplateType } from "@/services/forms.service";
+import { StepTemplateType, FormStep } from "@/services/forms.service";
 import formsService from "@/services/forms.service";
 import { Card, CardContent } from "@/components/ui/card";
 
 interface Props {
+  step: FormStep;
   template: StepTemplateType;
   config: Record<string, any>;
 }
@@ -48,6 +49,7 @@ function updateConfig(config: Record<string, any>) {
       <component
         :is="configComponent"
         v-if="configComponent"
+        :step="step"
         :template="template"
         :config="config"
         @update-config="updateConfig"

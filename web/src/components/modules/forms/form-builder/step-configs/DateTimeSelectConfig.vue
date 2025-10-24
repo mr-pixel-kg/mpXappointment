@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { Plus, Trash2, GripVertical } from "lucide-vue-next";
 import draggable from "vuedraggable";
+import { computed } from "vue";
 
-import { StepTemplateType } from "@/services/forms.service";
+import {
+  StepTemplateType,
+  FieldConditions,
+  FormStep,
+} from "@/services/forms.service";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import ConditionBuilder from "../conditions/ConditionBuilder.vue";
+import { storeToRefs } from "pinia";
+import { useFormBuilderStore } from "@/stores/form-builder.store";
 
 interface Duration {
   label: string;
@@ -21,9 +29,12 @@ interface DateTimeSelectConfig {
   minDate?: number;
   maxDate?: number;
   durations?: Duration[];
+  dateConditions?: FieldConditions;
+  durationConditions?: FieldConditions;
 }
 
 interface Props {
+  step: FormStep;
   template: StepTemplateType;
   config: DateTimeSelectConfig;
 }
@@ -33,6 +44,18 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   "update-config": [config: DateTimeSelectConfig];
 }>();
+
+const formBuilderStore = useFormBuilderStore();
+const { form } = storeToRefs(formBuilderStore);
+
+// Get all available steps for condition builder
+const availableSteps = computed<FormStep[]>(() => {
+  if (!form.value) return [];
+  return form.value.steps;
+});
+
+// Use the actual step ID from the step prop
+const currentStepId = computed(() => props.step.id);
 
 function updateConfig(key: keyof DateTimeSelectConfig, value: any) {
   emit("update-config", { ...props.config, [key]: value });
@@ -66,6 +89,14 @@ function updateDuration(index: number, field: "label" | "value", value: any) {
 
 function handleDurationsReorder(newDurations: Duration[]) {
   updateConfig("durations", newDurations);
+}
+
+function handleDateConditionsUpdate(conditions: FieldConditions) {
+  updateConfig("dateConditions", conditions);
+}
+
+function handleDurationConditionsUpdate(conditions: FieldConditions) {
+  updateConfig("durationConditions", conditions);
 }
 </script>
 
@@ -222,6 +253,28 @@ function handleDurationsReorder(newDurations: Duration[]) {
           </div>
         </template>
       </draggable>
+    </div>
+
+    <!-- Date Field Conditions -->
+    <div class="space-y-2">
+      <h4 class="text-sm font-medium">Date Field Conditions</h4>
+      <ConditionBuilder
+        :conditions="config.dateConditions"
+        :available-steps="availableSteps"
+        :current-step-id="currentStepId"
+        @update="handleDateConditionsUpdate"
+      />
+    </div>
+
+    <!-- Duration Field Conditions -->
+    <div class="space-y-2">
+      <h4 class="text-sm font-medium">Duration Field Conditions</h4>
+      <ConditionBuilder
+        :conditions="config.durationConditions"
+        :available-steps="availableSteps"
+        :current-step-id="currentStepId"
+        @update="handleDurationConditionsUpdate"
+      />
     </div>
   </div>
 </template>
