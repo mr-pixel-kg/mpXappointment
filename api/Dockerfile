@@ -21,7 +21,7 @@ RUN npm run build
 FROM oven/bun:alpine AS prod-deps
 WORKDIR /usr/src/app
 
-COPY package.json bun.lockb ./
+COPY package.json bun.lock ./
 
 RUN --mount=type=cache,id=bun-prod,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --production
