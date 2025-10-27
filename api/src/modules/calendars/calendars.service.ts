@@ -613,7 +613,7 @@ export class CalendarsService {
       originalname: file.originalname.replace(/\.[^.]+$/, '.jpeg'),
     };
 
-    const filePath = `calendars/${calendarId}/icon.jpeg`;
+    const filePath = `organizations/${organizationId}/calendars/${calendarId}/icon.jpeg`;
 
     const media = await this.mediaService.upload(
       processedFile,
