@@ -237,9 +237,6 @@ const handleDateChange = (date: DateValue | undefined) => {
   };
 
   updateDate(dateValue);
-
-  // Clear time slot when date changes
-  bookingStore.updateField(props.stepIndex, "timeSlot", null);
 };
 
 const isDateDisabled = (date: DateValue): boolean => {
@@ -266,6 +263,13 @@ const formatDateValue = (date: any): string => {
     return new Date(date.year, date.month - 1, date.day).toLocaleDateString();
   }
   return "";
+};
+
+const getTimeOfDay = (isoString: string): string => {
+  const date = new Date(isoString);
+  const hours = date.getHours().toString().padStart(2, "0");
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  return `${hours}:${minutes}`;
 };
 
 const fetchAvailableSlots = async (
@@ -341,13 +345,22 @@ watch(
 
         await fetchAvailableSlots(from, to, effectiveDuration);
 
-        // After slots are loaded, restore the persisted time slot if it exists and is available
         if (persistedTimeSlot && availableSlots.value.length > 0) {
-          const matchingSlot = availableSlots.value.find(
+          let matchingSlot = availableSlots.value.find(
             (slot) => slot.start === persistedTimeSlot.start,
           );
+
+          if (!matchingSlot) {
+            const persistedTime = getTimeOfDay(persistedTimeSlot.start);
+            matchingSlot = availableSlots.value.find(
+              (slot) => getTimeOfDay(slot.start) === persistedTime,
+            );
+          }
+
           if (matchingSlot) {
             bookingStore.updateField(props.stepIndex, "timeSlot", matchingSlot);
+          } else {
+            bookingStore.updateField(props.stepIndex, "timeSlot", null);
           }
         } else if (
           !stepData.value.timeSlot &&
