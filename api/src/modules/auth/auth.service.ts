@@ -180,7 +180,7 @@ export class AuthService {
   async getUserFromTokenPayload(payload: { id: string }) {
     const user = await this.userRepository.findOne({
       where: { id: payload.id },
-      relations: ['profilePicture', 'profilePicture.user'],
+      relations: ['profilePicture'],
     });
 
     if (!user) throw new UnauthorizedException('User not found');
