@@ -1,7 +1,0 @@
-# Bun configuration file for package management
-# https://bun.sh/docs/runtime/bunfig
-
-[install]
-auto = true
-
-linkNativeLibs = true

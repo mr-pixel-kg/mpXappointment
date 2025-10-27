@@ -9,34 +9,34 @@ tasks:
   i18n:validate:
     desc: validates i18n
     dir: api
-    cmd: bun run i18n:validate
+    cmd: yarn i18n:validate
 
   dev:
     desc: Start API development server
     dir: api
     cmds:
-      - API_NODE_ENV=development bun run dev
+      - API_NODE_ENV=development yarn dev
   prod:
     desc: Start API production server
     dir: api
     cmds:
-      - API_NODE_ENV=production bun run start
+      - API_NODE_ENV=production yarn start
 
 
   lint:
     desc: Run API linting
     dir: api
     cmds:
-      - bun run lint
+      - yarn lint
 
   lint:fix:
     desc: Run API linting with auto-fix
     dir: api
     cmds:
-      - bun run lint:fix
+      - yarn lint:fix
 
   tsc:
     desc: Run TypeScript type checking
     dir: api
     cmds:
-      - bun run tsc
+      - yarn tsc
