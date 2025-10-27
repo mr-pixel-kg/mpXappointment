@@ -31,8 +31,19 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: '22'
-          cache: 'yarn'
-          cache-dependency-path: 'api/yarn.lock'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Cache Bun Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('api/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile --prefer-offline
