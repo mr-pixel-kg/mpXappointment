@@ -59,7 +59,7 @@ jobs:
 
       - name: Install Dependencies
         working-directory: ./api
-        run: bun install --frozen-lockfile
+        run: yarn install --frozen-lockfile
 
       - name: Run Existing Migrations
         working-directory: ./api
@@ -164,7 +164,7 @@ jobs:
         working-directory: ./api
         run: |
           echo "::group::Running lint:fix"
-          bun run lint:fix
+          yarn lint:fix
           echo "::endgroup::"
 
       - name: Configure Git

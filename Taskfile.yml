@@ -67,14 +67,14 @@ tasks:
   setup:
     desc: Setup the whole project. Usefully after git clone
     cmds:
-      - cd ./api && bun install
+      - yarn --cwd ./api install
       - yarn --cwd ./web install
 
   fix:
     desc: linting fix and type checking for api and web
     cmds:
-      - cd ./api && bun run lint:fix
-      - cd ./api && bun run tsc
+      - yarn --cwd ./api lint:fix
+      - yarn --cwd ./api tsc
       - yarn --cwd ./web lint:fix
       - yarn --cwd ./web tsc
 
@@ -85,10 +85,10 @@ tasks:
       - rm -rf ./web/node_modules
       - task setup
       - echo "running api quality checks..."
-      - cd ./api && bun run build
-      - cd ./api && bun run i18n:validate
-      - cd ./api && bun run lint:ci
-      - cd ./api && bun run tsc
+      - yarn --cwd ./api build
+      - yarn --cwd ./api i18n:validate
+      - yarn --cwd ./api lint:ci
+      - yarn --cwd ./api tsc
       - echo ""
       - echo "running web quality checks..."
       - yarn --cwd ./web build
@@ -110,11 +110,11 @@ tasks:
     desc: Run api quality check
     cmds:
       - rm -rf ./api/node_modules
-      - cd ./api && bun install
+      - yarn --cwd ./api install
       - echo "running api quality checks..."
-      - cd ./api && bun run build
-      - cd ./api && bun run lint:ci
-      - cd ./api && bun run tsc
+      - yarn --cwd ./api build
+      - yarn --cwd ./api lint:ci
+      - yarn --cwd ./api tsc
 
   # Docker Infrastructure commands
   docker:infra:up:

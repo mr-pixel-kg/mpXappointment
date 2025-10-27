@@ -1,11 +1,14 @@
 
-FROM oven/bun:alpine AS deps
+FROM node:22-alpine3.20 AS deps
 WORKDIR /usr/src/app
 
 COPY package.json bun.lock ./
 
-RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile
+RUN --mount=type=cache,id=yarn,target=/root/.yarn \
+    --mount=type=cache,id=yarn-cache,target=/usr/local/share/.cache/yarn \
+    --mount=type=cache,id=node-modules,target=/usr/src/app/node_modules \
+    yarn install --frozen-lockfile --network-timeout 100000 && \
+    cp -R node_modules /tmp/node_modules_cache
 
 FROM node:22-alpine3.20 AS builder
 WORKDIR /usr/src/app
@@ -13,18 +16,20 @@ WORKDIR /usr/src/app
 ARG VERSION=unknown
 ENV APP_VERSION=${VERSION}
 
-COPY --from=deps /usr/src/app/node_modules ./node_modules
+COPY --from=deps /tmp/node_modules_cache ./node_modules
+
 COPY . .
 
-RUN npm run build
+RUN yarn build
 
-FROM oven/bun:alpine AS prod-deps
+FROM node:22-alpine3.20 AS prod-deps
 WORKDIR /usr/src/app
 
 COPY package.json bun.lock ./
 
-RUN --mount=type=cache,id=bun-prod,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --production
+RUN --mount=type=cache,id=yarn-prod,target=/root/.yarn \
+    --mount=type=cache,id=yarn-cache-prod,target=/usr/local/share/.cache/yarn \
+    yarn install --production --frozen-lockfile --ignore-scripts --network-timeout 100000
 
 FROM node:22-alpine3.20 AS runner
 WORKDIR /usr/src/app
