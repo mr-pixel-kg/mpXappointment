@@ -3925,12 +3925,12 @@
   dependencies:
     defer-to-connect "^2.0.1"
 
-"@testcontainers/postgresql@^11.7.1":
-  version "11.7.1"
-  resolved "https://registry.npmjs.org/@testcontainers/postgresql/-/postgresql-11.7.1.tgz"
-  integrity sha512-8PfGNqwdyoMPQuubZM0wd07/tfi4vhLAjXP791tM105vSCmzCOhLfYu2CIq04GKVlmW1J5z5nOZWLNlU9WrUuQ==
+"@testcontainers/postgresql@^11.7.2":
+  version "11.7.2"
+  resolved "https://registry.yarnpkg.com/@testcontainers/postgresql/-/postgresql-11.7.2.tgz#a940f0ede0cc9687808165dd4e7eddb5506f2962"
+  integrity sha512-sG0J/q/i2XWToDzoGhwNT+z1ae/65wvINg4t171rGRYdtW777w5rvin4hkT7poe5thsTrs6zBkrlF+r55Zt5/g==
   dependencies:
-    testcontainers "^11.7.1"
+    testcontainers "^11.7.2"
 
 "@tokenizer/inflate@^0.2.6", "@tokenizer/inflate@^0.2.7":
   version "0.2.7"
