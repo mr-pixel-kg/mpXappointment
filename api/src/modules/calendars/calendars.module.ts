@@ -6,7 +6,6 @@ import { Calendar } from './entities/calendar.entity';
 import { Contributor } from '@/modules/calendars/entities/contributor.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { TimeSegmentsModule } from '@/modules/time-segments/time-segments.module';
-import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
 import { APP_GUARD } from '@nestjs/core';
 import { ContributorAccessGuard } from '@/modules/calendars/guards/contributor-access.guard';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
@@ -15,17 +14,13 @@ import { NotificationsModule } from '@/modules/notifications/notifications.modul
 import { FormsModule } from '@/modules/forms/forms.module';
 import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
 import { UsersModule } from '@/modules/users/users.module';
+import { MediaModule } from '@/modules/media/media.module';
 import { MailModule } from '@/mail/mail.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      Calendar,
-      Contributor,
-      Membership,
-      CalendarIcon,
-      InviteToken,
-    ]),
+    TypeOrmModule.forFeature([Calendar, Contributor, Membership, InviteToken]),
+    MediaModule,
     TimeSegmentsModule,
     NotificationsModule,
     FormsModule,

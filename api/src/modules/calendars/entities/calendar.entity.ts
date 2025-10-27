@@ -7,7 +7,6 @@ import {
   ManyToOne,
   JoinColumn,
   OneToMany,
-  OneToOne,
   BeforeInsert,
   BeforeUpdate,
   Index,
@@ -18,7 +17,7 @@ import { Exclude } from 'class-transformer';
 import { Contributor } from '@/modules/calendars/entities/contributor.entity';
 import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
 import { Appointment } from '@/modules/appointments/entities/appointment.entity';
-import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
+import { Media } from '@/modules/media/entities/media.entity';
 import slugify from 'slugify';
 
 @Entity('calendars')
@@ -52,14 +51,13 @@ export class Calendar {
   @Column({ name: 'confirmation_required', default: false })
   confirmationRequired: boolean;
 
-  @OneToOne(() => CalendarIcon, (icon) => icon.calendar, {
-    cascade: true,
+  @ManyToOne(() => Media, {
+    eager: true,
     onDelete: 'SET NULL',
     nullable: true,
-    eager: true,
   })
   @JoinColumn({ name: 'icon_id' })
-  icon?: CalendarIcon;
+  icon?: Media;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organization_id' })

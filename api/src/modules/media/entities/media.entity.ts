@@ -6,13 +6,12 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   JoinColumn,
-  OneToOne,
 } from 'typeorm';
 import { User } from '@/modules/users/entities/user.entity';
 import { Exclude, Expose } from 'class-transformer';
 
-@Entity('user_profile_pictures')
-export class UserProfilePicture {
+@Entity('media')
+export class Media {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -29,6 +28,11 @@ export class UserProfilePicture {
   @Column({ name: 'file_size' })
   fileSize: number;
 
+  @ManyToOne(() => User, { eager: false, onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'uploaded_by_id' })
+  @Exclude()
+  uploadedBy?: User;
+
   @CreateDateColumn({ name: 'created_at' })
   @Exclude()
   createdAt: Date;
@@ -37,25 +41,9 @@ export class UserProfilePicture {
   @Exclude()
   updatedAt: Date;
 
-  @Column({ name: 'user_id' })
-  @Exclude()
-  userId: string;
-
-  @OneToOne(() => User, (user) => user.profilePicture, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'user_id' })
-  @Exclude()
-  user: User;
-
-  @ManyToOne(() => User, { eager: false, onDelete: 'SET NULL', nullable: true })
-  @JoinColumn({ name: 'uploaded_by_id' })
-  @Exclude()
-  uploadedBy: User;
-
   @Expose()
   get url(): string {
     const baseUrl = process.env.API_URL?.replace(/\/$/, '') || '';
-    return `${baseUrl}/users/${this.userId}/pfp/${this.id}`;
+    return `${baseUrl}/media/${this.id}`;
   }
 }

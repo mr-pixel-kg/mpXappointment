@@ -10,7 +10,6 @@ import {
   Patch,
   Post,
   Put,
-  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -35,7 +34,6 @@ import { RequiredMembershipRole } from '@/modules/memberships/decorators/members
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Response } from 'express';
 
 @ApiTags('organizations')
 @Controller('organizations')
@@ -87,33 +85,6 @@ export class OrganizationsController {
     @Param('organizationId', ParseUUIDPipe) id: string,
   ): Promise<void> {
     await this.organizationsService.deleteOrganization(id, user.id);
-  }
-  @Get(':organizationId/pfp/:pfpId')
-  @Auth(AuthType.None)
-  @ApiOperation({ summary: 'Get organization profile picture' })
-  async getOrganizationPfp(
-    @Param('organizationId', ParseUUIDPipe) organizationId: string,
-    @Param('pfpId', ParseUUIDPipe) pfpId: string,
-    @Res() res: Response,
-  ) {
-    const pfp = await this.organizationsService.getOrganizationPfp(
-      organizationId,
-      pfpId,
-    );
-
-    const stream = await this.organizationsService.getProfilePictureStream(
-      pfp.filePath,
-    );
-
-    res.setHeader('Content-Type', 'image/jpeg');
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-
-    stream.on('error', (err) => {
-      console.error('Stream error:', err);
-      res.status(500).send('Error streaming file.');
-    });
-
-    stream.pipe(res);
   }
 
   @Auth(AuthType.Bearer)

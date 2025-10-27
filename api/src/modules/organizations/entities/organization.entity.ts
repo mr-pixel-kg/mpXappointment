@@ -5,15 +5,15 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
-  Index,
-  OneToOne,
+  ManyToOne,
   JoinColumn,
+  Index,
   BeforeInsert,
   BeforeUpdate,
 } from 'typeorm';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { OrganizationProfilePicture } from './organization-pfp.entity';
 import { Calendar } from '@/modules/calendars/entities/calendar.entity';
+import { Media } from '@/modules/media/entities/media.entity';
 import { Exclude } from 'class-transformer';
 import slugify from 'slugify';
 
@@ -44,14 +44,9 @@ export class Organization {
   })
   memberships: Membership[];
 
-  @OneToOne(() => OrganizationProfilePicture, (pfp) => pfp.organization, {
-    cascade: true,
-    onDelete: 'SET NULL',
-    eager: true,
-    nullable: true,
-  })
-  @JoinColumn({ name: 'profile_picture' })
-  profilePicture?: OrganizationProfilePicture;
+  @ManyToOne(() => Media, { eager: true, onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'profile_picture_id' })
+  profilePicture?: Media;
 
   @OneToMany(() => Calendar, (calendar) => calendar.organization)
   @Exclude()

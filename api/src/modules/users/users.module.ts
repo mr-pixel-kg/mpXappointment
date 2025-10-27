@@ -3,10 +3,10 @@ import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { UserProfilePicture } from '@/modules/users/entities/user-pfp.entity';
+import { MediaModule } from '@/modules/media/media.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, UserProfilePicture])],
+  imports: [TypeOrmModule.forFeature([User]), MediaModule],
   controllers: [UsersController],
   providers: [UsersService],
   exports: [UsersService],

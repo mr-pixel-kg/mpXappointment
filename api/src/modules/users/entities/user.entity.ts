@@ -5,12 +5,12 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   OneToMany,
-  OneToOne,
+  ManyToOne,
   JoinColumn,
 } from 'typeorm';
 import { UserRole } from '../enums/user-role.enum';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { UserProfilePicture } from '@/modules/users/entities/user-pfp.entity';
+import { Media } from '@/modules/media/entities/media.entity';
 import { Exclude } from 'class-transformer';
 
 @Entity({ name: 'users' })
@@ -30,14 +30,9 @@ export class User {
   @Column({ name: 'password', select: false })
   password: string;
 
-  @OneToOne(() => UserProfilePicture, (pfp) => pfp.user, {
-    cascade: true,
-    onDelete: 'SET NULL',
-    eager: true,
-    nullable: true,
-  })
+  @ManyToOne(() => Media, { eager: true, onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'profile_picture_id' })
-  profilePicture?: UserProfilePicture;
+  profilePicture?: Media;
 
   @Column({
     name: 'role',
