@@ -138,7 +138,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, ref } from "vue";
+import { computed, watch, ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { Clock } from "lucide-vue-next";
 import {
@@ -349,6 +349,11 @@ watch(
           if (matchingSlot) {
             bookingStore.updateField(props.stepIndex, "timeSlot", matchingSlot);
           }
+        } else if (
+          !stepData.value.timeSlot &&
+          availableSlots.value.length > 0
+        ) {
+          selectTimeSlot(availableSlots.value[0]);
         }
       }
     } else {
@@ -362,10 +367,21 @@ watch(
   { deep: true, immediate: true },
 );
 
-// Initialize default duration if only one option
-if (durationOptions.value.length === 1 && !selectedDuration.value) {
-  updateDuration(durationOptions.value[0].value);
-}
+onMounted(() => {
+  if (durationOptions.value.length > 0 && !selectedDuration.value) {
+    updateDuration(durationOptions.value[0].value);
+  }
+
+  if (!selectedDate.value) {
+    const todayDate = today(getLocalTimeZone());
+    const dateValue = {
+      year: todayDate.year,
+      month: todayDate.month,
+      day: todayDate.day,
+    };
+    updateDate(dateValue);
+  }
+});
 
 // Validation computed properties
 const isValidDateField = computed(() => isValidDate(selectedDate.value));
