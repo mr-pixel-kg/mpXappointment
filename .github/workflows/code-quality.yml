@@ -31,38 +31,27 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: '22'
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Cache Bun Dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('api/bun.lockb') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
+          cache: 'yarn'
+          cache-dependency-path: 'api/yarn.lock'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: yarn install --frozen-lockfile --prefer-offline
 
       - name: Validate Lockfile
         id: lockfile
         continue-on-error: true
         run: |
           echo "::group::API Lockfile Validation"
-          # Check if package.json and bun.lockb are in sync
-          if ! bun install --frozen-lockfile; then
-            echo "❌ bun.lockb and package.json are out of sync!"
-            echo "Run 'bun install' to fix this."
+          # Check if package.json and yarn.lock are in sync
+          if ! yarn install --frozen-lockfile --check-files; then
+            echo "❌ yarn.lock and package.json are out of sync!"
+            echo "Run 'yarn install' to fix this."
             exit 1
           fi
-          # Check for yarn/npm lockfiles that shouldn't exist
-          if [ -f "yarn.lock" ] || [ -f "package-lock.json" ] || [ -f "npm-shrinkwrap.json" ]; then
-            echo "❌ Found yarn/npm lockfiles! This project uses Bun."
-            echo "Remove yarn.lock, package-lock.json or npm-shrinkwrap.json and run 'bun install'"
+          # Check for npm lockfiles that shouldn't exist
+          if [ -f "package-lock.json" ] || [ -f "npm-shrinkwrap.json" ]; then
+            echo "❌ Found npm lockfiles! This project uses yarn."
+            echo "Remove package-lock.json or npm-shrinkwrap.json and run 'yarn install'"
             exit 1
           fi
           echo "✅ Lockfile validation passed"
@@ -82,7 +71,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "::group::API Build"
-          bun run build
+          yarn build
           echo "::endgroup::"
 
       - name: ESLint
@@ -90,7 +79,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "::group::API ESLint"
-          bun run lint:ci
+          yarn run lint:ci
           echo "::endgroup::"
 
       - name: TypeScript
@@ -98,7 +87,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "::group::API TypeScript"
-          bun run tsc
+          yarn run tsc
           echo "::endgroup::"
 
       - name: i18n Validation
@@ -106,7 +95,7 @@ jobs:
         continue-on-error: true
         run: |
           echo "::group::API i18n Validation"
-          bun run i18n:validate
+          yarn run i18n:validate
           echo "::endgroup::"
 
       - name: Summary
