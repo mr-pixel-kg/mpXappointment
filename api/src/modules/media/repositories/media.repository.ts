@@ -32,4 +32,24 @@ export class MediaRepository {
   async remove(media: Media): Promise<void> {
     await this.repository.remove(media);
   }
+
+  async findByPathPrefix(pathPrefix: string): Promise<Media[]> {
+    return this.repository
+      .createQueryBuilder('media')
+      .where('media.file_path LIKE :pathPrefix', {
+        pathPrefix: `${pathPrefix}%`,
+      })
+      .getMany();
+  }
+
+  async deleteByPathPrefix(pathPrefix: string): Promise<number> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .delete()
+      .from(Media)
+      .where('file_path LIKE :pathPrefix', { pathPrefix: `${pathPrefix}%` })
+      .execute();
+
+    return result.affected || 0;
+  }
 }

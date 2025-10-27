@@ -181,17 +181,19 @@ export class OrganizationsService {
       throw new NotFoundException('Organization not found');
     }
 
-    if (org.profilePicture?.id) {
-      try {
-        await this.mediaService.delete(org.profilePicture.id);
-        this.logger.info(
-          `Deleted profile picture for organization ${id}: ${org.profilePicture.id}`,
-        );
-      } catch (error) {
-        this.logger.warn(
-          `Failed to delete profile picture for organization ${id}: ${error.message}`,
-        );
-      }
+    const organizationFolderPath = `organizations/${id}/`;
+
+    try {
+      const deletedCount = await this.mediaService.deleteByPathPrefix(
+        organizationFolderPath,
+      );
+      this.logger.info(
+        `Deleted organization folder and ${deletedCount} media records for organization ${id}`,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete organization media folder for ${id}: ${error.message}`,
+      );
     }
 
     try {

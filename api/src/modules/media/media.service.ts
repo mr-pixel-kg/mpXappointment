@@ -76,4 +76,23 @@ export class MediaService {
     await this.mediaRepository.remove(media);
     this.logger.info(`Media deleted: ${id}`);
   }
+
+  async deleteByPathPrefix(pathPrefix: string): Promise<number> {
+    try {
+      await this.fileStorageService.deleteDirectory(pathPrefix);
+      this.logger.info(`Deleted directory from storage: ${pathPrefix}`);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete directory from storage: ${pathPrefix} - ${error.message}`,
+      );
+    }
+
+    const deletedCount =
+      await this.mediaRepository.deleteByPathPrefix(pathPrefix);
+    this.logger.info(
+      `Deleted ${deletedCount} media records with path prefix: ${pathPrefix}`,
+    );
+
+    return deletedCount;
+  }
 }

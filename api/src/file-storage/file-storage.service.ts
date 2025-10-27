@@ -27,4 +27,8 @@ export class FileStorageService implements IFileStorageProvider {
   async deleteFile(path: string): Promise<void> {
     return this.provider.deleteFile(path);
   }
+
+  async deleteDirectory(pathPrefix: string): Promise<void> {
+    return this.provider.deleteDirectory(pathPrefix);
+  }
 }
