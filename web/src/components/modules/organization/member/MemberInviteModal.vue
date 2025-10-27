@@ -48,7 +48,9 @@ function isValidEmail(email: string): boolean {
   return emailRegex.test(email);
 }
 
-function updateEmails(newEmails: (string | Record<string, any>)[]) {
+function updateEmails(
+  newEmails: (string | number | bigint | Record<string, any>)[],
+) {
   emails.value = newEmails.map((email) =>
     typeof email === "string" ? email : String(email),
   );
@@ -62,7 +64,7 @@ function convertEmail(value: string): string {
   return trimmed;
 }
 
-function onInvalidEmail(email: string | Record<string, any>) {
+function onInvalidEmail(email: string | number | bigint | Record<string, any>) {
   const emailStr = typeof email === "string" ? email : String(email);
   toast.error(`"${emailStr}" is not a valid email address`);
 }

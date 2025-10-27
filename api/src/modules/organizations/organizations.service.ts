@@ -9,14 +9,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Organization } from './entities/organization.entity';
 import { OrganizationSubscription } from './entities/organization-subscription.entity';
 import { Repository, DataSource } from 'typeorm';
-import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { MembershipStatus } from '@/modules/memberships/enums/membership-status.enum';
 import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
 import { CreateOrganizationDto } from '@/modules/organizations/dto/create-organization.dto';
 import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { FileStorageService } from '@/file-storage/file-storage.service';
-import { OrganizationProfilePicture } from './entities/organization-pfp.entity';
+import { Media } from '@/modules/media/entities/media.entity';
+import { MediaService } from '@/modules/media/media.service';
 import { AppointmentPluginSync } from '@/modules/appointments/entities/appointment-plugin-sync.entity';
 import sharp from 'sharp';
 
@@ -29,11 +28,8 @@ export class OrganizationsService {
     private organizationRepository: Repository<Organization>,
     @InjectRepository(OrganizationSubscription)
     private organizationSubscriptionRepository: Repository<OrganizationSubscription>,
-    private memberships: MembershipsService,
     private dataSource: DataSource,
-    private readonly fileStorageService: FileStorageService,
-    @InjectRepository(OrganizationProfilePicture)
-    private readonly organizationProfilePictureRepository: Repository<OrganizationProfilePicture>,
+    private readonly mediaService: MediaService,
     @InjectRepository(AppointmentPluginSync)
     private readonly appointmentPluginSyncRepository: Repository<AppointmentPluginSync>,
   ) {}
@@ -89,7 +85,6 @@ export class OrganizationsService {
       .createQueryBuilder('organization')
       .innerJoin('organization.memberships', 'membership')
       .leftJoinAndSelect('organization.profilePicture', 'profilePicture')
-      .leftJoinAndSelect('profilePicture.organization', 'pfpOrganization')
       .where('membership.user_id = :userId', { userId })
       .andWhere('membership.status = :status', {
         status: MembershipStatus.ACTIVE,
@@ -110,9 +105,7 @@ export class OrganizationsService {
         isActive: true,
       },
       relations: {
-        profilePicture: {
-          organization: true,
-        },
+        profilePicture: true,
       },
     });
 
@@ -181,22 +174,26 @@ export class OrganizationsService {
   async deleteOrganization(id: string, userId: string): Promise<void> {
     const org = await this.organizationRepository.findOne({
       where: { id },
-      relations: ['memberships', 'profilePicture'],
+      relations: ['memberships'],
     });
 
     if (!org) {
       throw new NotFoundException('Organization not found');
     }
 
-    if (org.profilePicture?.filePath) {
-      try {
-        await this.fileStorageService.deleteFile(org.profilePicture.filePath);
-        this.logger.info(`Deleted profile picture file for organization ${id}`);
-      } catch (err) {
-        this.logger.warn(
-          `Failed to delete profile picture file: ${err.message}`,
-        );
-      }
+    const organizationFolderPath = `organizations/${id}/`;
+
+    try {
+      const deletedCount = await this.mediaService.deleteByPathPrefix(
+        organizationFolderPath,
+      );
+      this.logger.info(
+        `Deleted organization folder and ${deletedCount} media records for organization ${id}`,
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete organization media folder for ${id}: ${error.message}`,
+      );
     }
 
     try {
@@ -222,10 +219,9 @@ export class OrganizationsService {
     organizationId: string,
     userId: string,
     file: Express.Multer.File,
-  ): Promise<OrganizationProfilePicture> {
+  ): Promise<Media> {
     const org = await this.organizationRepository.findOne({
       where: { id: organizationId },
-      relations: ['profilePicture', 'profilePicture.organization'],
     });
 
     if (!org) throw new NotFoundException('Organization not found');
@@ -234,65 +230,46 @@ export class OrganizationsService {
       throw new BadRequestException('Only image files are allowed');
     }
 
+    if (org.profilePicture?.id) {
+      try {
+        await this.mediaService.delete(org.profilePicture.id);
+        this.logger.info(
+          `Deleted old profile picture: ${org.profilePicture.id}`,
+        );
+      } catch (error) {
+        this.logger.warn(
+          `Failed to delete old profile picture: ${error.message}`,
+        );
+      }
+    }
+
     const processedBuffer = await sharp(file.buffer)
       .resize(512, 512, { fit: 'cover' })
       .jpeg({ quality: 80 })
       .toBuffer();
 
+    const processedFile: Express.Multer.File = {
+      ...file,
+      buffer: processedBuffer,
+      mimetype: 'image/jpeg',
+      originalname: file.originalname.replace(/\.[^.]+$/, '.jpeg'),
+    };
+
     const filePath = `organizations/${organizationId}/pfp.jpeg`;
 
-    if (org.profilePicture) {
-      try {
-        await this.fileStorageService.deleteFile(org.profilePicture.filePath);
-      } catch (err) {
-        this.logger.warn(`Failed to delete old MinIO file: ${err.message}`);
-      }
-
-      await this.organizationProfilePictureRepository.remove(
-        org.profilePicture,
-      );
-    }
-
-    await this.fileStorageService.uploadFile(
+    const media = await this.mediaService.upload(
+      processedFile,
       filePath,
-      processedBuffer,
-      'image/jpeg',
+      userId,
     );
 
-    const newPfp = this.organizationProfilePictureRepository.create({
-      filePath,
-      fileName: file.originalname,
-      mimeType: 'image/jpeg',
-      fileSize: processedBuffer.length,
-      uploadedBy: { id: userId },
-      organization: { id: organizationId },
-    });
-
-    await this.organizationProfilePictureRepository.save(newPfp);
-
-    org.profilePicture = newPfp;
+    org.profilePicture = media;
     await this.organizationRepository.save(org);
 
-    return newPfp;
-  }
+    this.logger.info(
+      `Updated profile picture for organization ${organizationId}: ${media.id}`,
+    );
 
-  async getOrganizationPfp(
-    organizationId: string,
-    pfpId: string,
-  ): Promise<OrganizationProfilePicture> {
-    const pfp = await this.organizationProfilePictureRepository.findOne({
-      where: {
-        id: pfpId,
-        organization: { id: organizationId },
-      },
-      relations: ['organization'],
-    });
-
-    if (!pfp) throw new NotFoundException('Profile picture not found');
-    return pfp;
-  }
-
-  getProfilePictureStream(filePath: string) {
-    return this.fileStorageService.getFile(filePath);
+    return media;
   }
 }

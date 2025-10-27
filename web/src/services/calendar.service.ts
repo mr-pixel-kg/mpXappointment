@@ -26,8 +26,13 @@ export interface Calendar {
 }
 
 export interface CalendarIcon {
-  url: string;
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  createdAt: Date;
   updatedAt: string;
+  url: string;
 }
 export interface CreateCalendarPayload {
   name: string;

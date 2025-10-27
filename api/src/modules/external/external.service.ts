@@ -21,7 +21,7 @@ export class ExternalService {
   async getOrganizationBySlug(slug: string): Promise<any> {
     const organization = await this.organizationRepository.findOne({
       where: { slug },
-      relations: ['calendars', 'profilePicture', 'profilePicture.organization'],
+      relations: ['calendars', 'profilePicture'],
     });
     if (!organization) {
       throw new NotFoundException('No such organization');
@@ -79,8 +79,6 @@ export class ExternalService {
         'contributors.membership',
         'contributors.membership.user',
         'icon',
-        'icon.calendar',
-        'icon.calendar.organization',
         'form',
       ],
     });

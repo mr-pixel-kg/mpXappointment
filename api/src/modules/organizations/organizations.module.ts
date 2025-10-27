@@ -9,10 +9,10 @@ import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { MembershipsService } from '@/modules/memberships/memberships.service';
 import { APP_GUARD } from '@nestjs/core';
 import { OrganizationGuard } from '@/modules/organizations/guards/organization.guard';
-import { OrganizationProfilePicture } from '@/modules/organizations/entities/organization-pfp.entity';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
 import { UsersModule } from '@/modules/users/users.module';
+import { MediaModule } from '@/modules/media/media.module';
 import { AppointmentPluginSync } from '@/modules/appointments/entities/appointment-plugin-sync.entity';
 
 @Module({
@@ -22,9 +22,9 @@ import { AppointmentPluginSync } from '@/modules/appointments/entities/appointme
       OrganizationSubscription,
       InviteToken,
       Membership,
-      OrganizationProfilePicture,
       AppointmentPluginSync,
     ]),
+    MediaModule,
     NotificationsModule,
     UsersModule,
   ],

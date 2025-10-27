@@ -95,4 +95,35 @@ export class MinioProvider implements IFileStorageProvider, OnModuleInit {
       throw error;
     }
   }
+
+  async deleteDirectory(pathPrefix: string): Promise<void> {
+    try {
+      const objectsList: string[] = [];
+      const objectsStream = this.minioClient.listObjects(
+        this.defaultBucket,
+        pathPrefix,
+        true,
+      );
+
+      for await (const obj of objectsStream) {
+        if (obj.name) {
+          objectsList.push(obj.name);
+        }
+      }
+
+      if (objectsList.length > 0) {
+        await this.minioClient.removeObjects(this.defaultBucket, objectsList);
+        this.logger.info(
+          `Deleted ${objectsList.length} objects with prefix: ${pathPrefix}`,
+        );
+      } else {
+        this.logger.info(`No objects found with prefix: ${pathPrefix}`);
+      }
+    } catch (error) {
+      this.logger.error(
+        `Failed to delete directory at ${pathPrefix}: ${error.message}`,
+      );
+      throw error;
+    }
+  }
 }

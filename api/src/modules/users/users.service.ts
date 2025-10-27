@@ -8,10 +8,10 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PaginateQuery, paginate, Paginated } from 'nestjs-paginate';
-import sharp from 'sharp';
-import { UserProfilePicture } from '@/modules/users/entities/user-pfp.entity';
-import { FileStorageService } from '@/file-storage/file-storage.service';
+import { Media } from '@/modules/media/entities/media.entity';
+import { MediaService } from '@/modules/media/media.service';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
+import sharp from 'sharp';
 
 @Injectable()
 export class UsersService {
@@ -20,9 +20,7 @@ export class UsersService {
     private readonly logger: PinoLogger,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-    @InjectRepository(UserProfilePicture)
-    private readonly userProfilePictureRepository: Repository<UserProfilePicture>,
-    private readonly fileStorageService: FileStorageService,
+    private readonly mediaService: MediaService,
   ) {}
 
   async findAll(query: PaginateQuery): Promise<Paginated<User>> {
@@ -68,16 +66,29 @@ export class UsersService {
 
   async remove(id: string): Promise<void> {
     const user = await this.findOne(id);
+
+    if (user.profilePicture?.id) {
+      try {
+        await this.mediaService.delete(user.profilePicture.id);
+        this.logger.info(
+          `Deleted profile picture for user ${id}: ${user.profilePicture.id}`,
+        );
+      } catch (error) {
+        this.logger.warn(
+          `Failed to delete profile picture for user ${id}: ${error.message}`,
+        );
+      }
+    }
+
     await this.userRepository.remove(user);
   }
 
   async updateUserPfp(
     userId: string,
     file: Express.Multer.File,
-  ): Promise<UserProfilePicture> {
+  ): Promise<Media> {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      relations: ['profilePicture', 'profilePicture.user'],
     });
 
     if (!user) throw new NotFoundException('User not found');
@@ -86,60 +97,44 @@ export class UsersService {
       throw new BadRequestException('Only image files are allowed');
     }
 
+    if (user.profilePicture?.id) {
+      try {
+        await this.mediaService.delete(user.profilePicture.id);
+        this.logger.info(
+          `Deleted old profile picture: ${user.profilePicture.id}`,
+        );
+      } catch (error) {
+        this.logger.warn(
+          `Failed to delete old profile picture: ${error.message}`,
+        );
+      }
+    }
+
     const processedBuffer = await sharp(file.buffer)
       .resize(512, 512, { fit: 'cover' })
       .jpeg({ quality: 80 })
       .toBuffer();
 
+    const processedFile: Express.Multer.File = {
+      ...file,
+      buffer: processedBuffer,
+      mimetype: 'image/jpeg',
+      originalname: file.originalname.replace(/\.[^.]+$/, '.jpeg'),
+    };
+
     const filePath = `users/${userId}/pfp.jpeg`;
 
-    if (user.profilePicture) {
-      try {
-        await this.fileStorageService.deleteFile(user.profilePicture.filePath);
-      } catch (err) {
-        this.logger.warn(`Failed to delete old MinIO file: ${err.message}`);
-      }
-
-      await this.userProfilePictureRepository.remove(user.profilePicture);
-    }
-
-    await this.fileStorageService.uploadFile(
+    const media = await this.mediaService.upload(
+      processedFile,
       filePath,
-      processedBuffer,
-      'image/jpeg',
+      userId,
     );
 
-    const newPfp = this.userProfilePictureRepository.create({
-      filePath,
-      fileName: file.originalname,
-      mimeType: 'image/jpeg',
-      fileSize: processedBuffer.length,
-      uploadedBy: { id: userId },
-      user: { id: userId },
-    });
-
-    await this.userProfilePictureRepository.save(newPfp);
-
-    user.profilePicture = newPfp;
+    user.profilePicture = media;
     await this.userRepository.save(user);
 
-    return newPfp;
-  }
+    this.logger.info(`Updated profile picture for user ${userId}: ${media.id}`);
 
-  async getUserPfp(userId: string, pfpId: string): Promise<UserProfilePicture> {
-    const pfp = await this.userProfilePictureRepository.findOne({
-      where: {
-        id: pfpId,
-        user: { id: userId },
-      },
-      relations: ['user'],
-    });
-
-    if (!pfp) throw new NotFoundException('Profile picture not found');
-    return pfp;
-  }
-
-  getProfilePictureStream(filePath: string) {
-    return this.fileStorageService.getFile(filePath);
+    return media;
   }
 }

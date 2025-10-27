@@ -21,6 +21,7 @@ import { FormsModule } from './modules/forms/forms.module';
 import { VersionMiddleware } from '@/middleware/version.middleware';
 import { MetricsModule } from '@/metrics/metrics.module';
 import { LoggerModule } from '@/common/logger/logger.module';
+import { MediaModule } from '@/modules/media/media.module';
 
 @Module({
   providers: [NotificationSeeder],
@@ -30,6 +31,7 @@ import { LoggerModule } from '@/common/logger/logger.module';
     DatabaseModule,
     SeedModule,
     FileStorageModule,
+    MediaModule,
     I18nModule.forRoot(),
     MailModule.forRoot(),
     UsersModule,

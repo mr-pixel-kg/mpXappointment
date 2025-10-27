@@ -11,6 +11,8 @@ export interface IFileStorageProvider {
 
   deleteFile(path: string): Promise<void>;
 
+  deleteDirectory(pathPrefix: string): Promise<void>;
+
   initialize?(): Promise<void>;
 }
 

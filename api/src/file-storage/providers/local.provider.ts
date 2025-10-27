@@ -9,6 +9,7 @@ import { IFileStorageProvider } from '../interfaces/file-storage.interface';
 const mkdir = promisify(fs.mkdir);
 const unlink = promisify(fs.unlink);
 const writeFile = promisify(fs.writeFile);
+const rm = promisify(fs.rm);
 
 export interface LocalConfig {
   path: string;
@@ -114,6 +115,24 @@ export class LocalProvider implements IFileStorageProvider, OnModuleInit {
     } catch (error) {
       this.logger.error(
         `Failed to delete file at ${filePath}: ${error.message}`,
+      );
+      throw error;
+    }
+  }
+
+  async deleteDirectory(pathPrefix: string): Promise<void> {
+    try {
+      const fullPath = path.join(this.storagePath, pathPrefix);
+
+      if (fs.existsSync(fullPath)) {
+        await rm(fullPath, { recursive: true, force: true });
+        this.logger.info(`Directory deleted: ${pathPrefix}`);
+      } else {
+        this.logger.warn(`Directory not found for deletion: ${pathPrefix}`);
+      }
+    } catch (error) {
+      this.logger.error(
+        `Failed to delete directory at ${pathPrefix}: ${error.message}`,
       );
       throw error;
     }

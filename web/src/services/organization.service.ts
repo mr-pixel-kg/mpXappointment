@@ -12,8 +12,13 @@ export interface Organization {
   plan: string;
 }
 export interface Pfp {
-  url: string;
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  createdAt: Date;
   updatedAt: string;
+  url: string;
 }
 export interface CreateOrganizationPayload {
   name: string;
