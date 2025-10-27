@@ -24,9 +24,7 @@ import {
   ContributorRole,
 } from '@/modules/calendars/entities/contributor.entity';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
-import sharp from 'sharp';
-import { FileStorageService } from '@/file-storage/file-storage.service';
-import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
+import { MediaService } from '@/modules/media/media.service';
 import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
 import {
   NotificationPriority,
@@ -38,6 +36,7 @@ import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum
 import { FormsService } from '@/modules/forms/services/forms.service';
 import { MailService } from '@/mail/mail.service';
 import slugify from 'slugify';
+import sharp from 'sharp';
 
 @Injectable()
 export class CalendarsService {
@@ -49,11 +48,9 @@ export class CalendarsService {
 
     @InjectRepository(Contributor)
     private readonly contributorRepository: Repository<Contributor>,
-    private readonly fileStorageService: FileStorageService,
+    private readonly mediaService: MediaService,
     private readonly membershipsService: MembershipsService,
     private readonly notificationsService: NotificationsService,
-    @InjectRepository(CalendarIcon)
-    private readonly calendarIconRepository: Repository<CalendarIcon>,
     private readonly formsService: FormsService,
     private readonly mailService: MailService,
   ) {}
@@ -162,8 +159,6 @@ export class CalendarsService {
         'contributors.membership.user.profilePicture',
         'form',
         'icon',
-        'icon.calendar',
-        'icon.calendar.organization',
       ],
       sortableColumns: ['id', 'name', 'createdAt', 'updatedAt'],
       searchableColumns: ['name'],
@@ -171,33 +166,35 @@ export class CalendarsService {
       nullSort: 'last',
     };
 
+    let result: Paginated<Calendar>;
+
     if (isAdmin) {
-      return paginate(query, this.calendarRepository, {
+      result = await paginate(query, this.calendarRepository, {
         ...baseOptions,
         where: { organization: { id: organization.id } },
       });
+    } else {
+      const queryBuilder = this.calendarRepository
+        .createQueryBuilder('calendar')
+        .leftJoinAndSelect('calendar.contributors', 'contributors')
+        .leftJoinAndSelect('contributors.membership', 'membership')
+        .leftJoinAndSelect('membership.user', 'user')
+        .leftJoinAndSelect('user.profilePicture', 'profilePicture')
+        .leftJoinAndSelect('calendar.form', 'form')
+        .leftJoinAndSelect('calendar.icon', 'icon')
+        .where('calendar.organization.id = :organizationId', {
+          organizationId: organization.id,
+        })
+        .andWhere(
+          '(calendar.isPublic = true OR contributors.membership.id = :membershipId)',
+          { membershipId: membership.id },
+        )
+        .orderBy('calendar.createdAt', 'DESC');
+
+      result = await paginate(query, queryBuilder, baseOptions);
     }
 
-    const queryBuilder = this.calendarRepository
-      .createQueryBuilder('calendar')
-      .leftJoinAndSelect('calendar.contributors', 'contributors')
-      .leftJoinAndSelect('contributors.membership', 'membership')
-      .leftJoinAndSelect('membership.user', 'user')
-      .leftJoinAndSelect('user.profilePicture', 'profilePicture')
-      .leftJoinAndSelect('calendar.form', 'form')
-      .leftJoinAndSelect('calendar.icon', 'icon')
-      .leftJoinAndSelect('icon.calendar', 'iconCalendar')
-      .leftJoinAndSelect('iconCalendar.organization', 'iconOrganization')
-      .where('calendar.organization.id = :organizationId', {
-        organizationId: organization.id,
-      })
-      .andWhere(
-        '(calendar.isPublic = true OR contributors.membership.id = :membershipId)',
-        { membershipId: membership.id },
-      )
-      .orderBy('calendar.createdAt', 'DESC');
-
-    return paginate(query, queryBuilder, baseOptions);
+    return result;
   }
 
   async findOneWithOrganization(calendarId: string): Promise<Calendar | null> {
@@ -215,11 +212,7 @@ export class CalendarsService {
       relations: {
         organization: true,
         form: true,
-        icon: {
-          calendar: {
-            organization: true,
-          },
-        },
+        icon: true,
         contributors: {
           membership: {
             user: {
@@ -249,8 +242,6 @@ export class CalendarsService {
         'contributors.membership.user',
         'form',
         'icon',
-        'icon.calendar',
-        'icon.calendar.organization',
       ],
     });
     if (!calendar) {
@@ -566,6 +557,20 @@ export class CalendarsService {
 
   async remove(id: string, organization: Organization): Promise<void> {
     const calendar = await this.findOne(id, organization);
+
+    if (calendar.icon?.id) {
+      try {
+        await this.mediaService.delete(calendar.icon.id);
+        this.logger.info(
+          `Deleted icon for calendar ${id}: ${calendar.icon.id}`,
+        );
+      } catch (error) {
+        this.logger.warn(
+          `Failed to delete icon for calendar ${id}: ${error.message}`,
+        );
+      }
+    }
+
     await this.calendarRepository.remove(calendar);
   }
 
@@ -577,7 +582,7 @@ export class CalendarsService {
   ): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId, organization: { id: organizationId } },
-      relations: ['icon', 'organization'],
+      relations: ['organization'],
     });
 
     if (!calendar) throw new NotFoundException('Calendar not found');
@@ -585,47 +590,48 @@ export class CalendarsService {
       throw new BadRequestException('Only image files are allowed');
     }
 
+    if (calendar.icon?.id) {
+      try {
+        await this.mediaService.delete(calendar.icon.id);
+        this.logger.info(`Deleted old calendar icon: ${calendar.icon.id}`);
+      } catch (error) {
+        this.logger.warn(
+          `Failed to delete old calendar icon: ${error.message}`,
+        );
+      }
+    }
+
     const processedBuffer = await sharp(file.buffer)
       .resize(512, 512, { fit: 'cover' })
       .jpeg({ quality: 80 })
       .toBuffer();
 
-    const filePath = `organizations/${organizationId}/calendars/${calendarId}/icon.jpeg`;
+    const processedFile: Express.Multer.File = {
+      ...file,
+      buffer: processedBuffer,
+      mimetype: 'image/jpeg',
+      originalname: file.originalname.replace(/\.[^.]+$/, '.jpeg'),
+    };
 
-    if (calendar.icon) {
-      try {
-        await this.fileStorageService.deleteFile(calendar.icon.filePath);
-      } catch (err) {
-        this.logger.warn(`Failed to delete old icon: ${err.message}`);
-      }
-      await this.calendarIconRepository.remove(calendar.icon);
-    }
+    const filePath = `calendars/${calendarId}/icon.jpeg`;
 
-    await this.fileStorageService.uploadFile(
+    const media = await this.mediaService.upload(
+      processedFile,
       filePath,
-      processedBuffer,
-      'image/jpeg',
+      userId,
     );
 
-    const newIcon = this.calendarIconRepository.create({
-      filePath,
-      fileName: file.originalname,
-      mimeType: 'image/jpeg',
-      fileSize: processedBuffer.length,
-      uploadedBy: { id: userId },
-      calendar: { id: calendarId },
-    });
-
-    await this.calendarIconRepository.save(newIcon);
-    calendar.icon = newIcon;
+    calendar.icon = media;
     await this.calendarRepository.save(calendar);
+
+    this.logger.info(`Updated icon for calendar ${calendarId}: ${media.id}`);
 
     const notification = new CreateNotificationDto();
     notification.type = NotificationType.ORGANIZATION;
     notification.title = `Calendar icon updated`;
     notification.message = `The icon for calendar "${calendar.name}" has been updated.`;
     notification.priority = NotificationPriority.LOW;
-    notification.payload = { calendarId: calendar.id, iconPath: filePath };
+    notification.payload = { calendarId: calendar.id };
 
     const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
     for (const contributor of privileged) {
@@ -636,29 +642,6 @@ export class CalendarsService {
     }
 
     return this.findById(calendar.id);
-  }
-
-  async getCalendarIcon(
-    organizationId: string,
-    calendarId: string,
-    iconId: string,
-  ): Promise<CalendarIcon> {
-    const icon = await this.calendarIconRepository.findOne({
-      where: {
-        id: iconId,
-        calendar: {
-          id: calendarId,
-          organization: { id: organizationId },
-        },
-      },
-      relations: ['calendar', 'calendar.organization'],
-    });
-
-    if (!icon) throw new NotFoundException('Calendar icon not found');
-    return icon;
-  }
-  getCalendarIconStream(filePath: string) {
-    return this.fileStorageService.getFile(filePath);
   }
 
   async getPrivilegedContributorsCalendar(
