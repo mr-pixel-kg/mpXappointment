@@ -22,7 +22,7 @@ import { ExternalService } from '@/modules/external/external.service';
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
-import { CalendarIcon } from '@/modules/calendars/entities/calendar-icon.entity';
+import { Media } from '@/modules/media/entities/media.entity';
 import { FormsService } from '@/modules/forms/services/forms.service';
 import { Form } from '@/modules/forms/entities/form.entity';
 import {
@@ -71,7 +71,7 @@ export class ExternalController {
     slug: string;
     description: string;
     isActive: boolean;
-    icon: CalendarIcon | undefined;
+    icon: Media | undefined;
     form?: Form | undefined;
   }> {
     const calendar = await this.externalService.findCalendarBySlug(

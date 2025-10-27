@@ -8,7 +8,6 @@ import {
   Patch,
   Post,
   Put,
-  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -43,7 +42,6 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
 import { User } from '@/modules/users/entities/user.entity';
-import { Response } from 'express';
 import { CurrentCalendar } from '@/modules/calendars/decorators/current-calendar.decorator';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
 import { CurrentContributor } from '@/modules/calendars/decorators/current-contributor.decorator';
@@ -108,35 +106,6 @@ export class CalendarsController {
     );
   }
 
-  @Get('/organizations/:organizationId/calendars/:calendarId/icons/:iconId')
-  @Auth(AuthType.None)
-  @ApiOperation({ summary: 'Get calendar icon' })
-  async getCalendarIcon(
-    @Param('organizationId', ParseUUIDPipe) organizationId: string,
-    @Param('calendarId', ParseUUIDPipe) calendarId: string,
-    @Param('iconId', ParseUUIDPipe) iconId: string,
-    @Res() res: Response,
-  ) {
-    const icon = await this.calendarsService.getCalendarIcon(
-      organizationId,
-      calendarId,
-      iconId,
-    );
-
-    const stream = await this.calendarsService.getCalendarIconStream(
-      icon.filePath,
-    );
-
-    res.setHeader('Content-Type', icon.mimeType || 'image/jpeg');
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-
-    stream.on('error', (err) => {
-      this.logger.error('Stream error:', err);
-      res.status(500).send('Error streaming file.');
-    });
-
-    stream.pipe(res);
-  }
   @Get('/organizations/:organizationId/calendars')
   @ApiOperation({ summary: 'Get all calendars for the current organization' })
   @ApiPaginationQuery()

@@ -25,3 +25,4 @@ Thumbs.db
 api/erdiadb.json
 package-lock.json
 *.tsbuildinfo
+/api/uploads
