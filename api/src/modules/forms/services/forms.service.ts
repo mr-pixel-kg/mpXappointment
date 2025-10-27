@@ -152,6 +152,7 @@ export class FormsService {
         form: { id: formId },
         stepOrder: stepIndex,
         title: stepDto.title,
+        name: stepDto.name,
         description: stepDto.description,
         template: stepDto.template,
         config: stepDto.config,
@@ -202,6 +203,7 @@ export class FormsService {
         required: fieldDto.required || false,
         options: fieldDto.options,
         defaultValue: fieldDto.defaultValue,
+        conditions: fieldDto.conditions as any,
       };
 
       await queryRunner.manager

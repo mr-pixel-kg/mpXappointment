@@ -173,6 +173,7 @@ function handleRemoveField(fieldIndex: number) {
     <div v-if="isTemplateStep" class="flex-1 overflow-y-auto min-h-0">
       <TemplateStepEditor
         v-if="currentStep.template"
+        :step="currentStep"
         :template="currentStep.template"
         :config="currentStep.config || {}"
         @update-config="

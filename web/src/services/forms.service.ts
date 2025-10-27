@@ -27,6 +27,20 @@ export enum SubmissionStatus {
   FAILED = "failed",
 }
 
+export enum ComparisonOperator {
+  EQUALS = "equals",
+  NOT_EQUALS = "notEquals",
+  IS_EMPTY = "isEmpty",
+  IS_NOT_EMPTY = "isNotEmpty",
+  IN = "in",
+  NOT_IN = "notIn",
+}
+
+export enum LogicalOperator {
+  AND = "AND",
+  OR = "OR",
+}
+
 // Backend-aligned interfaces
 export interface FormSettings {
   submitButtonText?: string;
@@ -46,6 +60,24 @@ export interface FieldOptions {
   value: string | number | boolean;
 }
 
+export interface ConditionRule {
+  sourceField: string;
+  sourceStep?: string;
+  operator: ComparisonOperator;
+  value?: any;
+}
+
+export interface ConditionGroup {
+  operator: LogicalOperator;
+  rules: ConditionRule[];
+}
+
+export interface FieldConditions {
+  visibility?: ConditionGroup[];
+  required?: ConditionGroup[];
+  disabled?: ConditionGroup[];
+}
+
 // Entity interfaces (from backend responses)
 export interface FormField {
   id: string;
@@ -59,6 +91,7 @@ export interface FormField {
   required: boolean;
   options?: FieldOptions[] | string[];
   defaultValue?: any;
+  conditions?: FieldConditions;
   createdAt: string;
   updatedAt: string;
 }
@@ -97,6 +130,7 @@ export interface FormFieldDto {
   required?: boolean;
   options?: FieldOptions[] | string[];
   defaultValue?: any;
+  conditions?: FieldConditions;
 }
 
 export interface FormStepDto {
@@ -437,6 +471,7 @@ function fieldToDto(field: FormField): FormFieldDto {
     required: field.required,
     options: field.options,
     defaultValue: field.defaultValue,
+    conditions: field.conditions,
   };
 }
 

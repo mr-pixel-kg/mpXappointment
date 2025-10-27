@@ -51,6 +51,9 @@ export class FormField {
   @Column({ name: 'default_value', type: 'jsonb', nullable: true })
   defaultValue?: any;
 
+  @Column({ name: 'conditions', type: 'jsonb', nullable: true })
+  conditions?: any;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

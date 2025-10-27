@@ -14,6 +14,10 @@ const embedRoutes: RouteRecordRaw[] = [
       buttonText: route.query.buttonText as string,
       description: route.query.description as string,
       enableAnimations: route.query.enableAnimations !== "false",
+      cardBorderRadius: route.query.cardBorderRadius as string,
+      borderColor: route.query.borderColor as string,
+      cardBackgroundColor: route.query.cardBackgroundColor as string,
+      iconBorderRadius: route.query.iconBorderRadius as string,
     }),
   },
 ];

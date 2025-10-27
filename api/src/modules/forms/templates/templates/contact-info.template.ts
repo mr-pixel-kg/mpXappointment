@@ -14,6 +14,8 @@ export const contactInfoTemplate: StepTemplate = {
     includeNote: false,
     requirePhone: true,
     requireNote: false,
+    phoneConditions: undefined,
+    noteConditions: undefined,
   },
   generateFields: (config: any): FormFieldDto[] => {
     const fields: FormFieldDto[] = [];
@@ -33,6 +35,7 @@ export const contactInfoTemplate: StepTemplate = {
         label: 'Phone Number',
         type: FieldType.TEXT,
         required: config.requirePhone ?? true,
+        conditions: config.phoneConditions,
       });
     }
 
@@ -42,6 +45,7 @@ export const contactInfoTemplate: StepTemplate = {
         label: 'Additional message',
         type: FieldType.TEXTAREA,
         required: config.requireNote ?? false,
+        conditions: config.noteConditions,
       });
     }
 

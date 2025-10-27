@@ -10,6 +10,10 @@
       :button-text="props.buttonText"
       :description="props.description"
       :enable-animations="props.enableAnimations"
+      :card-border-radius="props.cardBorderRadius"
+      :border-color="props.borderColor"
+      :card-background-color="props.cardBackgroundColor"
+      :icon-border-radius="props.iconBorderRadius"
       @retry="widgetCard.init()"
     />
     <WidgetPortrait
@@ -22,6 +26,10 @@
       :button-text="props.buttonText"
       :description="props.description"
       :enable-animations="props.enableAnimations"
+      :card-border-radius="props.cardBorderRadius"
+      :border-color="props.borderColor"
+      :card-background-color="props.cardBackgroundColor"
+      :icon-border-radius="props.iconBorderRadius"
       @retry="widgetCard.init()"
     />
   </div>

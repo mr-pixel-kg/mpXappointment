@@ -2,12 +2,14 @@
   <Card
     class="w-full h-full flex py-0 overflow-visible shadow-none"
     :class="{ 'animate-enabled': enableAnimations }"
+    :style="cardStyles"
   >
     <div class="flex w-full h-full p-6 gap-8">
       <div class="flex items-center justify-center h-full widget-left">
         <div class="flex h-full w-full aspect-square">
           <Avatar
-            class="icon-avatar w-full h-full max-h-none max-w-none rounded-md"
+            class="icon-avatar w-full h-full max-h-none max-w-none !rounded-md"
+            :style="iconStyles"
           >
             <AvatarImage
               v-if="calendar?.icon?.url"
@@ -83,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { Calendar, ArrowRight, AlertCircle } from "lucide-vue-next";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -99,12 +102,45 @@ interface Props {
   buttonText?: string;
   description?: string;
   enableAnimations?: boolean;
+  cardBorderRadius?: string;
+  borderColor?: string;
+  cardBackgroundColor?: string;
+  iconBorderRadius?: string;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 defineEmits<{
   retry: [];
 }>();
+
+const cardStyles = computed(() => {
+  const styles: Record<string, string> = {};
+  if (props.cardBorderRadius) {
+    styles.borderRadius = `${props.cardBorderRadius} !important`;
+  }
+  if (props.borderColor) {
+    styles.borderColor = props.borderColor;
+    styles.borderWidth = "1px";
+    styles.borderStyle = "solid";
+  }
+  if (props.cardBackgroundColor) {
+    styles.backgroundColor = `${props.cardBackgroundColor} !important`;
+  }
+  return styles;
+});
+
+const iconStyles = computed(() => {
+  const styles: Record<string, string> = {};
+  if (props.iconBorderRadius) {
+    styles.borderRadius = `${props.iconBorderRadius} !important`;
+  }
+  if (props.borderColor) {
+    styles.borderColor = props.borderColor;
+    styles.borderWidth = "1px";
+    styles.borderStyle = "solid";
+  }
+  return styles;
+});
 </script>
 
 <style scoped>

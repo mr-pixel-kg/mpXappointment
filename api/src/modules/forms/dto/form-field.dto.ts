@@ -4,10 +4,13 @@ import {
   IsBoolean,
   IsOptional,
   IsArray,
+  ValidateNested,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import { FieldType } from '../enums/field-type.enum';
 import { FieldOptionDto } from './field-option.dto';
+import { FieldConditionsDto } from './field-condition.dto';
 
 export class FormFieldDto {
   @ApiProperty({
@@ -61,4 +64,15 @@ export class FormFieldDto {
   })
   @IsOptional()
   defaultValue?: any;
+
+  @ApiProperty({
+    description:
+      'Conditional logic for field behavior (visibility, required, disabled)',
+    type: () => FieldConditionsDto,
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => FieldConditionsDto)
+  conditions?: FieldConditionsDto;
 }

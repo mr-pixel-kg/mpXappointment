@@ -78,13 +78,15 @@ export class OrganizationsController {
   }
 
   @Delete(':organizationId')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @RequiredMembershipRole(MembershipRole.OWNER)
-  @ApiOperation({ summary: 'Deactivate organization' })
-  async deactivate(
+  @ApiOperation({ summary: 'Delete organization (owner only)' })
+  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
+  async delete(
     @ActiveUser() user: User,
     @Param('organizationId', ParseUUIDPipe) id: string,
-  ) {
-    await this.organizationsService.deactivateOrganization(id, user.id);
+  ): Promise<void> {
+    await this.organizationsService.deleteOrganization(id, user.id);
   }
   @Get(':organizationId/pfp/:pfpId')
   @Auth(AuthType.None)

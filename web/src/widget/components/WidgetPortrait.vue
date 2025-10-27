@@ -2,10 +2,11 @@
   <Card
     class="w-full h-full flex flex-col overflow-visible shadow-none"
     :class="{ 'animate-enabled': enableAnimations }"
+    :style="cardStyles"
   >
     <CardHeader class="text-center shrink-0 widget-header">
       <div class="flex justify-center mb-4">
-        <Avatar class="h-25 w-25 rounded-md">
+        <Avatar class="h-25 w-25 rounded-md" :style="iconStyles">
           <AvatarImage
             v-if="calendar?.icon?.url"
             :src="calendar.icon.url"
@@ -79,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { Calendar, ArrowRight, AlertCircle } from "lucide-vue-next";
 import {
   Card,
@@ -102,12 +104,45 @@ interface Props {
   buttonText?: string;
   description?: string;
   enableAnimations?: boolean;
+  cardBorderRadius?: string;
+  borderColor?: string;
+  cardBackgroundColor?: string;
+  iconBorderRadius?: string;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 defineEmits<{
   retry: [];
 }>();
+
+const cardStyles = computed(() => {
+  const styles: Record<string, string> = {};
+  if (props.cardBorderRadius) {
+    styles.borderRadius = `${props.cardBorderRadius} !important`;
+  }
+  if (props.borderColor) {
+    styles.borderColor = props.borderColor;
+    styles.borderWidth = "1px";
+    styles.borderStyle = "solid";
+  }
+  if (props.cardBackgroundColor) {
+    styles.backgroundColor = `${props.cardBackgroundColor} !important`;
+  }
+  return styles;
+});
+
+const iconStyles = computed(() => {
+  const styles: Record<string, string> = {};
+  if (props.iconBorderRadius) {
+    styles.borderRadius = `${props.iconBorderRadius} !important`;
+  }
+  if (props.borderColor) {
+    styles.borderColor = props.borderColor;
+    styles.borderWidth = "1px";
+    styles.borderStyle = "solid";
+  }
+  return styles;
+});
 </script>
 
 <style scoped>

@@ -13,6 +13,7 @@ import { OrganizationProfilePicture } from '@/modules/organizations/entities/org
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
 import { UsersModule } from '@/modules/users/users.module';
+import { AppointmentPluginSync } from '@/modules/appointments/entities/appointment-plugin-sync.entity';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { UsersModule } from '@/modules/users/users.module';
       InviteToken,
       Membership,
       OrganizationProfilePicture,
+      AppointmentPluginSync,
     ]),
     NotificationsModule,
     UsersModule,

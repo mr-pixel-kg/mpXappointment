@@ -27,6 +27,12 @@ export class ExternalCalendarDto {
   description: string;
 
   @ApiProperty({
+    description: 'Whether the calendar is active and accepting bookings',
+    example: true,
+  })
+  isActive: boolean;
+
+  @ApiProperty({
     description: 'Calendar form configuration',
     type: Form,
     required: false,

@@ -17,6 +17,7 @@ import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
 import { Membership } from '@/modules/memberships/entities/membership.entity';
 import { FileStorageService } from '@/file-storage/file-storage.service';
 import { OrganizationProfilePicture } from './entities/organization-pfp.entity';
+import { AppointmentPluginSync } from '@/modules/appointments/entities/appointment-plugin-sync.entity';
 import sharp from 'sharp';
 
 @Injectable()
@@ -33,6 +34,8 @@ export class OrganizationsService {
     private readonly fileStorageService: FileStorageService,
     @InjectRepository(OrganizationProfilePicture)
     private readonly organizationProfilePictureRepository: Repository<OrganizationProfilePicture>,
+    @InjectRepository(AppointmentPluginSync)
+    private readonly appointmentPluginSyncRepository: Repository<AppointmentPluginSync>,
   ) {}
 
   async create(
@@ -175,15 +178,44 @@ export class OrganizationsService {
     return updated;
   }
 
-  async deactivateOrganization(id: string, userId: string): Promise<void> {
-    const result = await this.organizationRepository.update(id, {
-      isActive: false,
-      updatedAt: new Date(),
+  async deleteOrganization(id: string, userId: string): Promise<void> {
+    const org = await this.organizationRepository.findOne({
+      where: { id },
+      relations: ['memberships', 'profilePicture'],
     });
 
-    if (result.affected === 0)
+    if (!org) {
       throw new NotFoundException('Organization not found');
-    this.logger.info(`Organization ${id} deactivated by user ${userId}`);
+    }
+
+    if (org.profilePicture?.filePath) {
+      try {
+        await this.fileStorageService.deleteFile(org.profilePicture.filePath);
+        this.logger.info(`Deleted profile picture file for organization ${id}`);
+      } catch (err) {
+        this.logger.warn(
+          `Failed to delete profile picture file: ${err.message}`,
+        );
+      }
+    }
+
+    try {
+      const deleteResult = await this.appointmentPluginSyncRepository.delete({
+        organizationId: id,
+      });
+      this.logger.info(
+        `Deleted ${deleteResult.affected || 0} appointment plugin syncs for organization ${id}`,
+      );
+    } catch (err) {
+      this.logger.warn(
+        `Failed to delete appointment plugin syncs: ${err.message}`,
+      );
+    }
+
+    await this.organizationRepository.remove(org);
+    this.logger.info(
+      `Organization ${id} permanently deleted by user ${userId}`,
+    );
   }
 
   async updateOrganizationPfp(

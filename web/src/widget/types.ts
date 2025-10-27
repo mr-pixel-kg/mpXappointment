@@ -6,6 +6,10 @@ export interface WidgetProps {
   buttonText?: string;
   description?: string;
   enableAnimations?: boolean;
+  cardBorderRadius?: string;
+  borderColor?: string;
+  cardBackgroundColor?: string;
+  iconBorderRadius?: string;
 }
 
 export interface CalendarInfo {
