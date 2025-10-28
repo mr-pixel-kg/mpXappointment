@@ -2,10 +2,10 @@
   <div class="space-y-6">
     <header class="text-center">
       <h2 class="text-2xl font-semibold">
-        {{ step.title || "Select Date & Time" }}
+        {{ step.config?.title }}
       </h2>
       <p class="text-muted-foreground">
-        {{ step.description || "Choose your preferred appointment time" }}
+        {{ step.config?.description }}
       </p>
     </header>
 
@@ -14,7 +14,9 @@
         <!-- Duration Selection -->
         <div v-if="durationOptions.length > 1">
           <div>
-            <label class="text-base font-medium">Duration</label>
+            <label class="text-base font-medium">{{
+              step.config?.durationLabel
+            }}</label>
             <div class="flex flex-row gap-2 w-full mt-2">
               <Button
                 v-for="option in durationOptions"
@@ -38,12 +40,14 @@
           </div>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-3">
+        <div class="flex md:flex-row flex-col gap-3">
           <!-- Date Selection -->
-          <div>
-            <div>
-              <label class="text-base font-medium">Select Date</label>
-              <div class="border h-[354px] rounded-lg mt-2">
+          <div class="flex flex-1">
+            <div class="flex flex-col w-full h-full">
+              <label class="text-base font-medium">{{
+                step.config?.dateLabel
+              }}</label>
+              <div class="border rounded-lg mt-2">
                 <Calendar
                   :model-value="calendarDateFromValue(selectedDate)"
                   class="w-full h-full"
@@ -61,10 +65,10 @@
           </div>
 
           <!-- Time Slot Selection -->
-          <div>
-            <div>
+          <div class="flex min-h-50 flex-1">
+            <div class="w-full flex flex-col h-full">
               <label class="text-base font-medium">
-                Available Time Slots
+                {{ step.config?.timeSlotsLabel }}
                 <span
                   v-if="selectedDate"
                   class="text-sm text-muted-foreground ml-2"
@@ -72,7 +76,9 @@
                   {{ formatDateValue(selectedDate) }}
                 </span>
               </label>
-              <div class="relative flex h-[354px] border rounded-lg p-4 mt-2">
+              <div
+                class="relative h-full min-h-50 flex border rounded-lg p-4 mt-2"
+              >
                 <!-- Loading State -->
                 <div
                   v-if="isLoadingSlots"
