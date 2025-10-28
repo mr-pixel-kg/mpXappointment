@@ -7,13 +7,10 @@
         <User class="w-6 h-6 text-primary" />
       </div>
       <h2 class="text-2xl font-bold tracking-tight">
-        {{ step.config?.title || "Contact Information" }}
+        {{ step.config?.title }}
       </h2>
       <p class="text-muted-foreground text-sm">
-        {{
-          step.config?.description ||
-          "Please provide your contact details to continue"
-        }}
+        {{ step.config?.description }}
       </p>
     </header>
 
@@ -23,7 +20,8 @@
           <!-- First Name -->
           <div class="space-y-2">
             <label class="text-sm font-medium leading-none">
-              First Name <span class="text-destructive">*</span>
+              {{ step.config?.firstNameLabel }}
+              <span class="text-destructive">*</span>
             </label>
             <div class="relative">
               <User
@@ -41,7 +39,8 @@
           <!-- Last Name -->
           <div class="space-y-2">
             <label class="text-sm font-medium leading-none">
-              Last Name <span class="text-destructive">*</span>
+              {{ step.config?.lastNameLabel }}
+              <span class="text-destructive">*</span>
             </label>
             <div class="relative">
               <User
@@ -60,7 +59,8 @@
         <!-- Email -->
         <div class="space-y-2">
           <label class="text-sm font-medium leading-none">
-            Email Address <span class="text-destructive">*</span>
+            {{ step.config?.emailAddressLabel }}
+            <span class="text-destructive">*</span>
           </label>
           <div class="relative">
             <Mail
@@ -79,7 +79,7 @@
         <!-- Phone - Only show if includePhone is true -->
         <div v-if="includePhone" class="space-y-2">
           <label class="text-sm font-medium leading-none">
-            Phone Number
+            {{ step.config?.phoneNumberLabel }}
             <span v-if="requirePhone" class="text-destructive">*</span>
           </label>
           <div class="relative">
@@ -100,7 +100,7 @@
         <!-- Notes - Only show if includeNote is true -->
         <div v-if="includeNote" class="space-y-2">
           <label class="text-sm font-medium leading-none">
-            Contact Preferences
+            {{ step.config?.contactPreferenceLabel }}
             <span v-if="requireNote" class="text-destructive">*</span>
           </label>
           <Textarea

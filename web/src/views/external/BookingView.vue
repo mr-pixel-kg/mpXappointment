@@ -34,62 +34,66 @@
         v-else-if="bookingStore.calendar && !isCalendarDeactivated"
         class="space-y-6"
       >
-        <div class="w-full bg-muted rounded-full h-2">
-          <div
-            class="bg-primary h-2 rounded-full transition-all duration-300 ease-in-out"
-            :style="{
-              width: `${totalSteps > 0 ? ((currentStepIndex + 1) / totalSteps) * 100 : 0}%`,
-            }"
-          />
-        </div>
-        <div class="w-full h-full justify-center">
-          <div class="flex justify-center">
-            <Avatar
-              v-if="bookingStore.calendar?.icon?.url"
-              class="rounded-lg w-40 h-40"
-            >
-              <AvatarImage
-                class="rounded-lg object-cover"
-                :src="bookingStore.calendar?.icon?.url || ''"
-              />
-              <AvatarFallback class="rounded-lg">CN</AvatarFallback>
-            </Avatar>
-          </div>
-        </div>
-
-        <div
-          v-if="totalSteps > 0"
-          class="flex justify-center items-center flex-wrap gap-4"
-        >
-          <div
-            v-for="stepNumber in totalSteps"
-            :key="stepNumber"
-            class="flex items-center gap-2"
-          >
-            <button
-              type="button"
-              :class="[
-                'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all',
-                'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
-                currentStepIndex + 1 > stepNumber
-                  ? 'bg-primary text-white'
-                  : currentStepIndex + 1 === stepNumber
-                    ? 'bg-primary text-white ring-2 ring-primary ring-offset-2'
-                    : 'bg-muted text-muted-foreground hover:bg-muted/80',
-              ]"
-              @click="goToStep(stepNumber - 1)"
-            >
-              <Check v-if="currentStepIndex + 1 > stepNumber" class="w-4 h-4" />
-              <span v-else>{{ stepNumber }}</span>
-            </button>
-            <ChevronRight
-              v-if="stepNumber < totalSteps"
-              class="w-4 h-4 text-muted-foreground"
-            />
-          </div>
-        </div>
-
         <Card>
+          <CardHeader class="space-y-6">
+            <div class="w-full bg-muted rounded-full h-2">
+              <div
+                class="bg-primary h-2 rounded-full transition-all duration-300 ease-in-out"
+                :style="{
+                  width: `${totalSteps > 0 ? ((currentStepIndex + 1) / totalSteps) * 100 : 0}%`,
+                }"
+              />
+            </div>
+            <div class="w-full h-full justify-center">
+              <div class="flex justify-center">
+                <Avatar
+                  v-if="bookingStore.calendar?.icon?.url"
+                  class="rounded-lg w-40 h-40"
+                >
+                  <AvatarImage
+                    class="rounded-lg object-cover"
+                    :src="bookingStore.calendar?.icon?.url || ''"
+                  />
+                  <AvatarFallback class="rounded-lg">CN</AvatarFallback>
+                </Avatar>
+              </div>
+            </div>
+            <div
+              v-if="totalSteps > 0"
+              class="flex justify-center items-center flex-wrap gap-4"
+            >
+              <div
+                v-for="stepNumber in totalSteps"
+                :key="stepNumber"
+                class="flex items-center gap-2"
+              >
+                <button
+                  type="button"
+                  :class="[
+                    'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all',
+                    'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
+                    currentStepIndex + 1 > stepNumber
+                      ? 'bg-primary text-white'
+                      : currentStepIndex + 1 === stepNumber
+                        ? 'bg-primary text-white ring-2 ring-primary ring-offset-2'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80',
+                  ]"
+                  @click="goToStep(stepNumber - 1)"
+                >
+                  <Check
+                    v-if="currentStepIndex + 1 > stepNumber"
+                    class="w-4 h-4"
+                  />
+                  <span v-else>{{ stepNumber }}</span>
+                </button>
+                <ChevronRight
+                  v-if="stepNumber < totalSteps"
+                  class="w-4 h-4 text-muted-foreground"
+                />
+              </div>
+            </div>
+          </CardHeader>
+
           <CardContent class="px-6">
             <template v-if="bookingStore.form">
               <!-- Form has steps -->
@@ -290,7 +294,7 @@ import {
 } from "lucide-vue-next";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

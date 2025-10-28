@@ -11,7 +11,8 @@ export const dateTimeSelectTemplate: StepTemplate = {
     title: 'Select Date & Time',
     description: 'Choose your preferred date and time',
     dateLabel: 'Date',
-    durationLabel: 'Time',
+    durationLabel: 'Duration',
+    timeSlotsLabel: 'Available Time Slots',
     minDate: 0,
     maxDate: 30,
     durations: [

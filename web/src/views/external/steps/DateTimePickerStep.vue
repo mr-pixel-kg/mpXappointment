@@ -2,10 +2,10 @@
   <div class="space-y-6">
     <header class="text-center">
       <h2 class="text-2xl font-semibold">
-        {{ step.title || "Select Date & Time" }}
+        {{ step.config?.title }}
       </h2>
       <p class="text-muted-foreground">
-        {{ step.description || "Choose your preferred appointment time" }}
+        {{ step.config?.description }}
       </p>
     </header>
 
@@ -14,7 +14,9 @@
         <!-- Duration Selection -->
         <div v-if="durationOptions.length > 1">
           <div>
-            <label class="text-base font-medium">Duration</label>
+            <label class="text-base font-medium">{{
+              step.config?.durationLabel
+            }}</label>
             <div class="flex flex-row gap-2 w-full mt-2">
               <Button
                 v-for="option in durationOptions"
@@ -38,15 +40,17 @@
           </div>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-3">
+        <div class="flex md:flex-row flex-col gap-3 md:items-start">
           <!-- Date Selection -->
-          <div>
-            <div>
-              <label class="text-base font-medium">Select Date</label>
-              <div class="border h-[354px] rounded-lg mt-2">
+          <div class="flex flex-1">
+            <div class="flex flex-col w-full">
+              <label class="text-base font-medium">{{
+                step.config?.dateLabel
+              }}</label>
+              <div class="border rounded-lg mt-2">
                 <Calendar
                   :model-value="calendarDateFromValue(selectedDate)"
-                  class="w-full h-full"
+                  class="w-full"
                   :is-date-disabled="isDateDisabled"
                   @update:model-value="handleDateChange"
                 />
@@ -61,10 +65,10 @@
           </div>
 
           <!-- Time Slot Selection -->
-          <div>
-            <div>
+          <div class="flex min-h-80 md:min-h-0 flex-1 md:self-stretch">
+            <div class="w-full flex flex-col">
               <label class="text-base font-medium">
-                Available Time Slots
+                {{ step.config?.timeSlotsLabel }}
                 <span
                   v-if="selectedDate"
                   class="text-sm text-muted-foreground ml-2"
@@ -72,11 +76,13 @@
                   {{ formatDateValue(selectedDate) }}
                 </span>
               </label>
-              <div class="relative flex h-[354px] border rounded-lg p-4 mt-2">
+              <div
+                class="relative flex-1 flex flex-col border rounded-lg p-4 mt-2 min-h-0"
+              >
                 <!-- Loading State -->
                 <div
                   v-if="isLoadingSlots"
-                  class="flex items-center justify-center h-full w-full"
+                  class="flex items-center justify-center h-full"
                 >
                   <div
                     class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
@@ -86,7 +92,7 @@
                 <!-- Available Slots -->
                 <div
                   v-else-if="availableSlots.length > 0"
-                  class="space-y-2 w-full overflow-y-auto"
+                  class="space-y-2 overflow-y-auto absolute inset-4"
                 >
                   <Button
                     v-for="slot in availableSlots"
@@ -138,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, ref } from "vue";
+import { computed, watch, ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { Clock } from "lucide-vue-next";
 import {
@@ -237,9 +243,6 @@ const handleDateChange = (date: DateValue | undefined) => {
   };
 
   updateDate(dateValue);
-
-  // Clear time slot when date changes
-  bookingStore.updateField(props.stepIndex, "timeSlot", null);
 };
 
 const isDateDisabled = (date: DateValue): boolean => {
@@ -266,6 +269,13 @@ const formatDateValue = (date: any): string => {
     return new Date(date.year, date.month - 1, date.day).toLocaleDateString();
   }
   return "";
+};
+
+const getTimeOfDay = (isoString: string): string => {
+  const date = new Date(isoString);
+  const hours = date.getHours().toString().padStart(2, "0");
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  return `${hours}:${minutes}`;
 };
 
 const fetchAvailableSlots = async (
@@ -341,14 +351,28 @@ watch(
 
         await fetchAvailableSlots(from, to, effectiveDuration);
 
-        // After slots are loaded, restore the persisted time slot if it exists and is available
         if (persistedTimeSlot && availableSlots.value.length > 0) {
-          const matchingSlot = availableSlots.value.find(
+          let matchingSlot = availableSlots.value.find(
             (slot) => slot.start === persistedTimeSlot.start,
           );
+
+          if (!matchingSlot) {
+            const persistedTime = getTimeOfDay(persistedTimeSlot.start);
+            matchingSlot = availableSlots.value.find(
+              (slot) => getTimeOfDay(slot.start) === persistedTime,
+            );
+          }
+
           if (matchingSlot) {
             bookingStore.updateField(props.stepIndex, "timeSlot", matchingSlot);
+          } else {
+            bookingStore.updateField(props.stepIndex, "timeSlot", null);
           }
+        } else if (
+          !stepData.value.timeSlot &&
+          availableSlots.value.length > 0
+        ) {
+          selectTimeSlot(availableSlots.value[0]);
         }
       }
     } else {
@@ -362,10 +386,21 @@ watch(
   { deep: true, immediate: true },
 );
 
-// Initialize default duration if only one option
-if (durationOptions.value.length === 1 && !selectedDuration.value) {
-  updateDuration(durationOptions.value[0].value);
-}
+onMounted(() => {
+  if (durationOptions.value.length > 0 && !selectedDuration.value) {
+    updateDuration(durationOptions.value[0].value);
+  }
+
+  if (!selectedDate.value) {
+    const todayDate = today(getLocalTimeZone());
+    const dateValue = {
+      year: todayDate.year,
+      month: todayDate.month,
+      day: todayDate.day,
+    };
+    updateDate(dateValue);
+  }
+});
 
 // Validation computed properties
 const isValidDateField = computed(() => isValidDate(selectedDate.value));

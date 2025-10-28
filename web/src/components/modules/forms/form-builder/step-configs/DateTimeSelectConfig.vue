@@ -26,6 +26,7 @@ interface DateTimeSelectConfig {
   description?: string;
   dateLabel?: string;
   durationLabel?: string;
+  timeSlotsLabel?: string;
   minDate?: number;
   maxDate?: number;
   durations?: Duration[];
@@ -148,10 +149,21 @@ function handleDurationConditionsUpdate(conditions: FieldConditions) {
         <Label for="duration-label">Duration Field Label</Label>
         <Input
           id="duration-label"
-          :model-value="config.durationLabel || 'Time'"
-          placeholder="Time"
+          :model-value="config.durationLabel || 'Duration'"
+          placeholder="Duration"
           @update:model-value="
             (value) => updateConfigString('durationLabel', value)
+          "
+        />
+      </div>
+      <div class="space-y-2">
+        <Label for="duration-label">Time Slot Select Label</Label>
+        <Input
+          id="timeslot-label"
+          :model-value="config.timeSlotsLabel || 'Time Slots'"
+          placeholder="Time Slots"
+          @update:model-value="
+            (value) => updateConfigString('timeSlotsLabel', value)
           "
         />
       </div>

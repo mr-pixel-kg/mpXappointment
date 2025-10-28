@@ -18,6 +18,12 @@ interface ContactInfoConfig {
   title?: string;
   description?: string;
   includePhone?: boolean;
+  firstNameLabel?: string;
+  lastNameLabel?: string;
+  emailLabel?: string;
+  phoneNumberLabel?: string;
+  emailAddressLabel?: string;
+  contactPreferenceLabel?: string;
   requirePhone?: boolean;
   includeNote?: boolean;
   requireNote?: boolean;
@@ -117,6 +123,83 @@ function handleNoteConditionsUpdate(conditions: FieldConditions) {
         rows="2"
         @update:model-value="(value) => updateConfig('description', value)"
       />
+    </div>
+
+    <!-- Field Labels -->
+    <div class="space-y-2">
+      <h4 class="text-sm font-medium">Field Labels</h4>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <Label for="first-name-label">First Name Label</Label>
+          <Input
+            id="first-name-label"
+            :model-value="config.firstNameLabel || 'First Name'"
+            placeholder="First Name"
+            @update:model-value="
+              (value) => updateConfig('firstNameLabel', value)
+            "
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label for="last-name-label">Last Name Label</Label>
+          <Input
+            id="last-name-label"
+            :model-value="config.lastNameLabel || 'Last Name'"
+            placeholder="Last Name"
+            @update:model-value="
+              (value) => updateConfig('lastNameLabel', value)
+            "
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label for="email-label">Email Label</Label>
+          <Input
+            id="email-label"
+            :model-value="config.emailLabel || 'Email'"
+            placeholder="Email"
+            @update:model-value="(value) => updateConfig('emailLabel', value)"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label for="phone-number-label">Phone Number Label</Label>
+          <Input
+            id="phone-number-label"
+            :model-value="config.phoneNumberLabel || 'Phone Number'"
+            placeholder="Phone Number"
+            @update:model-value="
+              (value) => updateConfig('phoneNumberLabel', value)
+            "
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label for="email-address-label">Email Address Label</Label>
+          <Input
+            id="email-address-label"
+            :model-value="config.emailAddressLabel || 'Email Address'"
+            placeholder="Email Address"
+            @update:model-value="
+              (value) => updateConfig('emailAddressLabel', value)
+            "
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label for="contact-preference-label">Contact Preference Label</Label>
+          <Input
+            id="contact-preference-label"
+            :model-value="config.contactPreferenceLabel || 'Contact Preference'"
+            placeholder="Contact Preference"
+            @update:model-value="
+              (value) => updateConfig('contactPreferenceLabel', value)
+            "
+          />
+        </div>
+      </div>
     </div>
 
     <!-- Field Toggles -->
