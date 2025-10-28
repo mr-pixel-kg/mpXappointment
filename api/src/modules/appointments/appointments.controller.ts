@@ -28,6 +28,7 @@ import { AuthType } from '@/modules/auth/enums/auth-type.enum';
 import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
 import { User } from '@/modules/users/entities/user.entity';
 import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
+import { extractClientIp } from '@/common/utils/ip-extraction.util';
 import { Paginate, PaginateQuery } from 'nestjs-paginate';
 import { RequireContributorRole } from '@/modules/calendars/decorators/contributor-role.decorator';
 import { ContributorRole } from '@/modules/calendars/entities/contributor.entity';
@@ -92,7 +93,7 @@ export class AppointmentsController {
     @Param('token') token: string,
     @Req() request: Request,
   ) {
-    const ipAddress = request.ip || request.socket?.remoteAddress;
+    const ipAddress = extractClientIp(request);
     return this.appointmentsService.confirmAppointment(token, ipAddress);
   }
 

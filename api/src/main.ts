@@ -20,7 +20,7 @@ async function createApp() {
   app.useLogger(app.get(Logger));
   const configService = app.get(ConfigService);
 
-  app.set('trust proxy', 'loopback');
+  app.set('trust proxy', true);
 
   app.useStaticAssets(
     join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
