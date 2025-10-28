@@ -40,17 +40,17 @@
           </div>
         </div>
 
-        <div class="flex md:flex-row flex-col gap-3">
+        <div class="flex md:flex-row flex-col gap-3 md:items-start">
           <!-- Date Selection -->
           <div class="flex flex-1">
-            <div class="flex flex-col w-full h-full">
+            <div class="flex flex-col w-full">
               <label class="text-base font-medium">{{
                 step.config?.dateLabel
               }}</label>
               <div class="border rounded-lg mt-2">
                 <Calendar
                   :model-value="calendarDateFromValue(selectedDate)"
-                  class="w-full h-full"
+                  class="w-full"
                   :is-date-disabled="isDateDisabled"
                   @update:model-value="handleDateChange"
                 />
@@ -65,8 +65,8 @@
           </div>
 
           <!-- Time Slot Selection -->
-          <div class="flex min-h-50 flex-1">
-            <div class="w-full flex flex-col h-full">
+          <div class="flex min-h-80 md:min-h-0 flex-1 md:self-stretch">
+            <div class="w-full flex flex-col">
               <label class="text-base font-medium">
                 {{ step.config?.timeSlotsLabel }}
                 <span
@@ -77,12 +77,12 @@
                 </span>
               </label>
               <div
-                class="relative h-full min-h-50 flex border rounded-lg p-4 mt-2"
+                class="relative flex-1 flex flex-col border rounded-lg p-4 mt-2 min-h-0"
               >
                 <!-- Loading State -->
                 <div
                   v-if="isLoadingSlots"
-                  class="flex items-center justify-center h-full w-full"
+                  class="flex items-center justify-center h-full"
                 >
                   <div
                     class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
@@ -92,7 +92,7 @@
                 <!-- Available Slots -->
                 <div
                   v-else-if="availableSlots.length > 0"
-                  class="space-y-2 w-full overflow-y-auto"
+                  class="space-y-2 overflow-y-auto absolute inset-4"
                 >
                   <Button
                     v-for="slot in availableSlots"
