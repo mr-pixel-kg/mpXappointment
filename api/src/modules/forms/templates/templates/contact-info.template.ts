@@ -10,6 +10,12 @@ export const contactInfoTemplate: StepTemplate = {
   defaultConfig: {
     title: 'Contact Information',
     description: 'How can we reach you?',
+    firstNameLabel: 'First Name',
+    lastNameLabel: 'Last Name',
+    emailLabel: 'Email',
+    phoneNumberLabel: 'Phone Number',
+    emailAddressLabel: 'Email Address',
+    contactPreferenceLabel: 'Contact Preference',
     includePhone: true,
     includeNote: false,
     requirePhone: true,
