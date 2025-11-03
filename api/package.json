@@ -109,7 +109,7 @@
     "@swc/core": "^1.13.5",
     "@testcontainers/postgresql": "^11.7.2",
     "@types/bcrypt": "^6.0.0",
-    "@types/express": "^5.0.1",
+    "@types/express": "^5.0.5",
     "@types/figlet": "^1.7.0",
     "@types/jest": "^30.0.0",
     "@types/luxon": "^3.7.1",
