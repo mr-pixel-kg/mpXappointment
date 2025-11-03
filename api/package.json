@@ -106,7 +106,7 @@
     "@lingual/i18n-check": "^0.8.12",
     "@nestjs/cli": "^11.0.10",
     "@swc/cli": "^0.7.8",
-    "@swc/core": "^1.13.5",
+    "@swc/core": "^1.14.0",
     "@testcontainers/postgresql": "^11.7.2",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.1",
