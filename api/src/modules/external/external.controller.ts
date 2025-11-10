@@ -21,6 +21,7 @@ import { Organization } from '@/modules/organizations/entities/organization.enti
 import { ExternalService } from '@/modules/external/external.service';
 import { Auth } from '@/modules/auth/decorators/auth.decorator';
 import { AuthType } from '@/modules/auth/enums/auth-type.enum';
+import { extractClientIp } from '@/common/utils/ip-extraction.util';
 import { TimeSegmentsService } from '@/modules/time-segments/time-segments.service';
 import { Media } from '@/modules/media/entities/media.entity';
 import { FormsService } from '@/modules/forms/services/forms.service';
@@ -227,11 +228,7 @@ export class ExternalController {
     @Body() bookingRequest: BookingRequestDto,
     @Req() request: Request,
   ): Promise<BookingResponseDto> {
-    const clientIp =
-      request.ip ||
-      (request.headers['x-forwarded-for'] as string) ||
-      request.socket.remoteAddress;
-
+    const clientIp = extractClientIp(request);
     const userAgent = request.headers['user-agent'];
 
     return this.bookingService.createBooking(

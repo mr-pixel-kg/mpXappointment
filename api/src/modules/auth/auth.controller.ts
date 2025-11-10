@@ -18,6 +18,7 @@ import { Auth } from './decorators/auth.decorator';
 import { AuthType } from './enums/auth-type.enum';
 import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
 import { User } from '@/modules/users/entities/user.entity';
+import { extractClientIp } from '@/common/utils/ip-extraction.util';
 
 @Auth(AuthType.None)
 @Controller('auth')
@@ -40,7 +41,7 @@ export class AuthController {
   @Post('sign-in')
   async signIn(@Body() signInDto: SignInDto, @Req() request: Request) {
     const loginInfo = {
-      ip: request.ip || request.socket?.remoteAddress,
+      ip: extractClientIp(request),
       userAgent: request.get('user-agent'),
     };
 
@@ -72,7 +73,7 @@ export class AuthController {
     @Body() resetPasswordDto: ResetPasswordDto,
     @Req() request: Request,
   ) {
-    const ipAddress = request.ip || request.socket?.remoteAddress;
+    const ipAddress = extractClientIp(request);
     return await this.authService.resetPassword(resetPasswordDto, ipAddress);
   }
 

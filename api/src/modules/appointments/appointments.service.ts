@@ -423,6 +423,7 @@ export class AppointmentsService {
       if (emailData) {
         const cancellationToken = await this.cancellationTokenRepo.findOne({
           where: { appointment: { id: appointment.id } },
+          select: ['id', 'token', 'createdAt'],
         });
 
         if (cancellationToken) {
@@ -469,6 +470,7 @@ export class AppointmentsService {
       if (emailData) {
         const confirmationToken = await this.confirmationTokenRepo.findOne({
           where: { appointment: { id: appointment.id } },
+          select: ['id', 'token', 'expiresAt', 'createdAt'],
         });
 
         if (confirmationToken) {

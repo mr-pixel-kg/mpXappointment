@@ -34,7 +34,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 
 const route = useRoute();
@@ -59,7 +58,6 @@ const {
   saveForm,
   updateFormName,
   updateFormDescription,
-  toggleFormActive,
   addStep,
   selectStep,
   resetForm,
@@ -366,19 +364,6 @@ onBeforeUnmount(() => {
                   (value: string | number) =>
                     updateFormDescription(String(value))
                 "
-              />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <div>
-                <Label>Active Form</Label>
-                <p class="text-sm text-muted-foreground">
-                  Inactive forms cannot receive submissions
-                </p>
-              </div>
-              <Switch
-                :checked="form?.isActive"
-                @update:checked="toggleFormActive"
               />
             </div>
           </div>
