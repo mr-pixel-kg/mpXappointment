@@ -2,7 +2,7 @@
 FROM node:22-alpine3.20 AS deps
 WORKDIR /usr/src/app
 
-COPY package.json bun.lock ./
+COPY package.json yarn.lock ./
 
 RUN --mount=type=cache,id=yarn,target=/root/.yarn \
     --mount=type=cache,id=yarn-cache,target=/usr/local/share/.cache/yarn \
@@ -25,7 +25,7 @@ RUN yarn build
 FROM node:22-alpine3.20 AS prod-deps
 WORKDIR /usr/src/app
 
-COPY package.json bun.lock ./
+COPY package.json yarn.lock ./
 
 RUN --mount=type=cache,id=yarn-prod,target=/root/.yarn \
     --mount=type=cache,id=yarn-cache-prod,target=/usr/local/share/.cache/yarn \
