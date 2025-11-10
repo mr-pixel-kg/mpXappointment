@@ -17,7 +17,7 @@
             <label class="text-base font-medium">{{
               step.config?.durationLabel
             }}</label>
-            <div class="flex flex-row gap-2 w-full mt-2">
+            <div class="flex overflow-x-scroll flex-row gap-2 w-full mt-2">
               <Button
                 v-for="option in durationOptions"
                 :key="option.value"
