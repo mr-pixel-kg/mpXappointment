@@ -59,7 +59,7 @@
     "@opentelemetry/instrumentation-pino": "^0.54.0",
     "@opentelemetry/resources": "^2.1.0",
     "@opentelemetry/sdk-logs": "^0.207.0",
-    "@opentelemetry/sdk-node": "^0.207.0",
+    "@opentelemetry/sdk-node": "^0.208.0",
     "@opentelemetry/semantic-conventions": "^1.18.1",
     "@types/multer": "^2.0.0",
     "@types/nodemailer": "^7.0.3",
