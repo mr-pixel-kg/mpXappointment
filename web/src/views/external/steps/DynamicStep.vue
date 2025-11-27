@@ -2,7 +2,7 @@
   <div v-if="step" class="space-y-6">
     <header class="text-center">
       <h2 class="text-2xl font-semibold">
-        {{ step.title || "Additional Information" }}
+        {{ step.title || t("external.steps.dynamic.additionalInformation") }}
       </h2>
       <p v-if="step.description" class="text-muted-foreground">
         {{ step.description }}
@@ -79,7 +79,10 @@
               >
                 <SelectTrigger>
                   <SelectValue
-                    :placeholder="field.placeholder || 'Select an option'"
+                    :placeholder="
+                      field.placeholder ||
+                      t('external.steps.dynamic.selectPlaceholder')
+                    "
                   />
                 </SelectTrigger>
                 <SelectContent>
@@ -271,6 +274,9 @@
 
 <script setup lang="ts">
 import { computed, toRef } from "vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

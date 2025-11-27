@@ -4,10 +4,11 @@
       <div v-if="isCalendarDeactivated" class="mb-6">
         <Alert variant="destructive">
           <AlertCircle class="h-4 w-4" />
-          <AlertTitle>Calendar Deactivated</AlertTitle>
+          <AlertTitle>{{
+            t("external.booking.calendarDeactivated")
+          }}</AlertTitle>
           <AlertDescription>
-            This calendar is currently deactivated and not accepting bookings.
-            Please contact the organization for more information.
+            {{ t("external.booking.calendarDeactivatedMessage") }}
           </AlertDescription>
         </Alert>
       </div>
@@ -15,7 +16,7 @@
       <div v-else-if="bookingStore.error" class="mb-6">
         <Alert variant="destructive">
           <AlertCircle class="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
+          <AlertTitle>{{ t("external.common.error") }}</AlertTitle>
           <AlertDescription>{{ bookingStore.error }}</AlertDescription>
         </Alert>
       </div>
@@ -27,7 +28,9 @@
         <div
           class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"
         ></div>
-        <p class="text-muted-foreground">Loading booking form...</p>
+        <p class="text-muted-foreground">
+          {{ t("external.booking.loadingForm") }}
+        </p>
       </div>
 
       <div
@@ -120,11 +123,10 @@
               <div v-else class="text-center py-16">
                 <CheckCircle class="w-16 h-16 text-green-500 mx-auto mb-4" />
                 <h3 class="text-xl font-semibold text-gray-900 mb-2">
-                  Ready to complete your booking!
+                  {{ t("external.booking.readyToComplete") }}
                 </h3>
                 <p class="text-muted-foreground mb-6">
-                  This booking form doesn't require any additional information.
-                  Click the button below to confirm your appointment.
+                  {{ t("external.booking.noAdditionalInfoRequired") }}
                 </p>
               </div>
             </template>
@@ -133,7 +135,7 @@
               class="text-center py-12"
             >
               <p class="text-muted-foreground">
-                No form has been assigned to this calendar.
+                {{ t("external.booking.noFormAssigned") }}
               </p>
             </div>
 
@@ -146,7 +148,7 @@
                   @click="bookingStore.prevStep()"
                 >
                   <ChevronLeft class="w-4 h-4 mr-2" />
-                  Previous
+                  {{ t("external.common.previous") }}
                 </Button>
 
                 <div class="flex space-x-2">
@@ -155,7 +157,7 @@
                     :disabled="bookingStore.isLoading || !currentStepIsValid"
                     @click="bookingStore.nextStep()"
                   >
-                    Next
+                    {{ t("external.common.next") }}
                     <ChevronRight class="w-4 h-4 ml-2" />
                   </Button>
 
@@ -175,11 +177,11 @@
                       <div
                         class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
                       ></div>
-                      Booking...
+                      {{ t("external.booking.booking") }}
                     </div>
                     <div v-else class="flex items-center">
                       <CheckCircle class="w-4 h-4 mr-2" />
-                      Complete Booking
+                      {{ t("external.booking.completeBooking") }}
                     </div>
                   </Button>
                 </div>
@@ -204,11 +206,11 @@
                     <div
                       class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
                     ></div>
-                    Booking...
+                    {{ t("external.booking.booking") }}
                   </div>
                   <div v-else class="flex items-center">
                     <CheckCircle class="w-4 h-4 mr-2" />
-                    Complete Booking
+                    {{ t("external.booking.completeBooking") }}
                   </div>
                 </Button>
               </template>
@@ -226,8 +228,8 @@
               <CheckCircle class="h-5 w-5 text-green-600" />
               {{
                 bookingStore.bookingResult?.confirmationRequired
-                  ? "Booking Submitted!"
-                  : "Booking Confirmed!"
+                  ? t("external.booking.bookingSubmitted")
+                  : t("external.booking.bookingConfirmed")
               }}
             </DialogTitle>
           </DialogHeader>
@@ -236,7 +238,7 @@
             <p class="text-muted-foreground">
               {{
                 bookingStore.successMessage ||
-                "Your appointment has been successfully booked."
+                t("external.booking.defaultSuccessMessage")
               }}
             </p>
 
@@ -245,22 +247,25 @@
               class="bg-muted p-4 rounded-lg space-y-2 text-sm"
             >
               <p>
-                <strong>Date:</strong>
+                <strong>{{ t("external.common.date") }}:</strong>
                 {{ formatDate(getTimeSlotForDisplay()!.start) }}
               </p>
               <p>
-                <strong>Time:</strong>
+                <strong>{{ t("external.common.time") }}:</strong>
                 {{ formatTime(getTimeSlotForDisplay()!.start) }} -
                 {{ formatTime(getTimeSlotForDisplay()!.end) }}
               </p>
               <p v-if="bookingStore.bookingResult?.confirmationRequired">
-                <strong>Status:</strong> Pending confirmation
+                <strong>{{ t("external.common.status") }}:</strong>
+                {{ t("external.booking.pendingConfirmation") }}
               </p>
             </div>
           </div>
 
           <DialogFooter class="mt-4">
-            <Button @click="bookingStore.resetAll()">Book Another</Button>
+            <Button @click="bookingStore.resetAll()">{{
+              t("external.booking.bookAnother")
+            }}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -270,13 +275,17 @@
         <a href="https://www.mpxappointment.app" class="underline"
           >mpXappointment</a
         >
-        was crafted with &hearts; by
+        {{ t("external.footer.craftedWith") }}
         <a href="https://www.mr-pixel.de" class="underline">mr. pixel</a>
-        in Bavaria.
+        {{ t("external.footer.inBavaria") }}
       </p>
       <p class="mt-2 space-x-4">
-        <a href="https://mr-pixel.de/impressum/">Impressum</a>
-        <a href="https://mr-pixel.de/datenschutz/">Datenschutz</a>
+        <a href="https://mr-pixel.de/impressum/">{{
+          t("external.footer.imprint")
+        }}</a>
+        <a href="https://mr-pixel.de/datenschutz/">{{
+          t("external.footer.privacy")
+        }}</a>
       </p>
     </div>
   </div>
@@ -285,6 +294,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, type DefineComponent } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import {
   Check,
   CheckCircle,
@@ -292,6 +302,8 @@ import {
   ChevronRight,
   AlertCircle,
 } from "lucide-vue-next";
+
+const { t } = useI18n();
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";

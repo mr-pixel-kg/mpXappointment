@@ -7,17 +7,18 @@
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <RotateCcw class="h-5 w-5 text-primary" />
-          Continue Previous Booking?
+          {{ t("external.dialogs.continueBooking.title") }}
         </DialogTitle>
         <DialogDescription>
-          We found data from a previous booking session. Would you like to
-          continue where you left off or start fresh?
+          {{ t("external.dialogs.continueBooking.description") }}
         </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4">
         <div class="bg-muted p-4 rounded-lg space-y-2 text-sm">
-          <h4 class="font-medium">Saved Information:</h4>
+          <h4 class="font-medium">
+            {{ t("external.dialogs.continueBooking.savedInfo") }}
+          </h4>
 
           <div v-if="bookingStore.timeSlot" class="flex items-center gap-2">
             <Calendar class="w-4 h-4 text-muted-foreground" />
@@ -32,7 +33,11 @@
           >
             <FileText class="w-4 h-4 text-muted-foreground" />
             <span>
-              Progress saved up to step {{ bookingStore.currentStepIndex + 1 }}
+              {{
+                t("external.dialogs.continueBooking.progressSaved", {
+                  step: bookingStore.currentStepIndex + 1,
+                })
+              }}
             </span>
           </div>
 
@@ -41,13 +46,14 @@
             class="flex items-center gap-2"
           >
             <FileText class="w-4 h-4 text-muted-foreground" />
-            <span>Form data saved</span>
+            <span>{{
+              t("external.dialogs.continueBooking.formDataSaved")
+            }}</span>
           </div>
         </div>
 
         <div class="text-xs text-muted-foreground">
-          This data is stored locally on your device and will be removed if you
-          choose to start fresh.
+          {{ t("external.dialogs.continueBooking.localStorageInfo") }}
         </div>
       </div>
 
@@ -58,11 +64,11 @@
           @click="handleStartFresh"
         >
           <RefreshCw class="w-4 h-4 mr-2" />
-          Start Fresh
+          {{ t("external.dialogs.continueBooking.startFresh") }}
         </Button>
         <Button class="flex-1 sm:flex-none" @click="handleContinue">
           <ArrowRight class="w-4 h-4 mr-2" />
-          Continue
+          {{ t("external.dialogs.continueBooking.continue") }}
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -70,6 +76,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
 import {
   Calendar,
   FileText,
@@ -89,6 +96,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useBookingStore } from "@/stores/booking.store";
 
+const { t } = useI18n();
 const bookingStore = useBookingStore();
 
 const formatDateTime = (isoString: string): string => {

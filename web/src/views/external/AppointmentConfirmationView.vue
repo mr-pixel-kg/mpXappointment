@@ -5,14 +5,16 @@
       <div
         class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"
       ></div>
-      <p class="text-muted-foreground">Loading appointment details...</p>
+      <p class="text-muted-foreground">
+        {{ t("external.confirmation.loadingDetails") }}
+      </p>
     </div>
 
     <!-- Error State -->
     <div v-else-if="error" class="mb-6">
       <Alert variant="destructive">
         <AlertCircle class="h-4 w-4" />
-        <AlertTitle>Error</AlertTitle>
+        <AlertTitle>{{ t("external.common.error") }}</AlertTitle>
         <AlertDescription>{{ error }}</AlertDescription>
       </Alert>
     </div>
@@ -21,7 +23,9 @@
     <div v-else-if="actionResult" class="space-y-6">
       <Alert variant="default" class="border-green-200 bg-green-50">
         <CheckCircle class="h-4 w-4 text-green-600" />
-        <AlertTitle class="text-green-800">Success!</AlertTitle>
+        <AlertTitle class="text-green-800">{{
+          t("external.common.success")
+        }}</AlertTitle>
         <AlertDescription class="text-green-700">
           {{ actionResult.message }}
         </AlertDescription>
@@ -31,7 +35,7 @@
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Calendar class="h-5 w-5" />
-            Appointment Details
+            {{ t("external.confirmation.appointmentDetails") }}
           </CardTitle>
         </CardHeader>
         <CardContent class="space-y-4">
@@ -43,11 +47,15 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Date</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.date") }}
+              </p>
               <p>{{ formatDate(confirmationStatus.appointment.start) }}</p>
             </div>
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Time</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.time") }}
+              </p>
               <p>
                 {{ formatTime(confirmationStatus.appointment.start) }} -
                 {{ formatTime(confirmationStatus.appointment.end) }}
@@ -56,7 +64,9 @@
           </div>
 
           <div v-if="confirmationStatus.appointment.calendar?.name">
-            <p class="text-sm font-medium text-muted-foreground">Calendar</p>
+            <p class="text-sm font-medium text-muted-foreground">
+              {{ t("external.common.calendar") }}
+            </p>
             <p>{{ confirmationStatus.appointment.calendar.name }}</p>
           </div>
         </CardContent>
@@ -69,21 +79,25 @@
         <Calendar class="mx-auto h-12 w-12 text-primary mb-4" />
         <h1 class="text-2xl font-bold tracking-tight mb-2">
           {{
-            action === "confirm" ? "Confirm Appointment" : "Decline Appointment"
+            action === "confirm"
+              ? t("external.confirmation.confirmAppointment")
+              : t("external.confirmation.declineAppointment")
           }}
         </h1>
         <p class="text-muted-foreground">
           {{
             action === "confirm"
-              ? "Please review and confirm your appointment details below."
-              : "Are you sure you want to decline this appointment?"
+              ? t("external.confirmation.confirmMessage")
+              : t("external.confirmation.declineMessage")
           }}
         </p>
       </div>
 
       <Card v-if="confirmationStatus.appointment">
         <CardHeader>
-          <CardTitle>Appointment Details</CardTitle>
+          <CardTitle>{{
+            t("external.confirmation.appointmentDetails")
+          }}</CardTitle>
         </CardHeader>
         <CardContent class="space-y-4">
           <div>
@@ -94,11 +108,15 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Date</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.date") }}
+              </p>
               <p>{{ formatDate(confirmationStatus.appointment.start) }}</p>
             </div>
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Time</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.time") }}
+              </p>
               <p>
                 {{ formatTime(confirmationStatus.appointment.start) }} -
                 {{ formatTime(confirmationStatus.appointment.end) }}
@@ -107,7 +125,9 @@
           </div>
 
           <div v-if="confirmationStatus.appointment.calendar?.name">
-            <p class="text-sm font-medium text-muted-foreground">Calendar</p>
+            <p class="text-sm font-medium text-muted-foreground">
+              {{ t("external.common.calendar") }}
+            </p>
             <p>{{ confirmationStatus.appointment.calendar.name }}</p>
           </div>
         </CardContent>
@@ -124,11 +144,11 @@
             <div
               class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
             ></div>
-            Confirming...
+            {{ t("external.confirmation.confirming") }}
           </div>
           <div v-else class="flex items-center">
             <CheckCircle class="w-4 h-4 mr-2" />
-            Confirm Appointment
+            {{ t("external.confirmation.confirmAppointment") }}
           </div>
         </Button>
 
@@ -143,11 +163,11 @@
             <div
               class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
             ></div>
-            Declining...
+            {{ t("external.confirmation.declining") }}
           </div>
           <div v-else class="flex items-center">
             <X class="w-4 h-4 mr-2" />
-            Decline Appointment
+            {{ t("external.confirmation.declineAppointment") }}
           </div>
         </Button>
 
@@ -161,11 +181,11 @@
             <div
               class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
             ></div>
-            Confirming...
+            {{ t("external.confirmation.confirming") }}
           </div>
           <div v-else class="flex items-center">
             <CheckCircle class="w-4 h-4 mr-2" />
-            Confirm
+            {{ t("external.common.confirm") }}
           </div>
         </Button>
 
@@ -180,11 +200,11 @@
             <div
               class="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"
             ></div>
-            Declining...
+            {{ t("external.confirmation.declining") }}
           </div>
           <div v-else class="flex items-center">
             <X class="w-4 h-4 mr-2" />
-            Decline
+            {{ t("external.confirmation.decline") }}
           </div>
         </Button>
       </div>
@@ -193,10 +213,11 @@
     <!-- Invalid/Expired State -->
     <div v-else class="text-center py-16 space-y-4">
       <AlertCircle class="mx-auto h-12 w-12 text-muted-foreground" />
-      <h2 class="text-xl font-semibold">Invalid or Expired Link</h2>
+      <h2 class="text-xl font-semibold">
+        {{ t("external.confirmation.invalidOrExpiredLink") }}
+      </h2>
       <p class="text-muted-foreground">
-        This confirmation link is no longer valid or has expired. Please contact
-        the appointment organizer if you need assistance.
+        {{ t("external.confirmation.invalidOrExpiredMessage") }}
       </p>
     </div>
   </div>
@@ -205,6 +226,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { AlertCircle, Calendar, CheckCircle, X } from "lucide-vue-next";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -214,6 +236,7 @@ import AppointmentService, {
   type AppointmentConfirmationStatus,
 } from "@/services/appointment.service";
 
+const { t } = useI18n();
 const route = useRoute();
 
 // Reactive state
@@ -246,7 +269,7 @@ const formatTime = (dateString: string): string => {
 
 const loadConfirmationStatus = async () => {
   if (!token.value) {
-    error.value = "Invalid confirmation token.";
+    error.value = t("external.confirmation.invalidToken");
     isLoading.value = false;
     return;
   }
@@ -259,12 +282,12 @@ const loadConfirmationStatus = async () => {
     confirmationStatus.value = status;
 
     if (!status.appointment) {
-      error.value = "This confirmation link is not valid.";
+      error.value = t("external.confirmation.invalidConfirmationLink");
     } else if (status.expired) {
-      error.value = "This confirmation link has expired.";
+      error.value = t("external.confirmation.linkExpired");
     }
   } catch (err: any) {
-    error.value = err.message || "Failed to load confirmation details.";
+    error.value = err.message || t("external.confirmation.loadFailed");
     console.error("Failed to load confirmation status:", err);
   } finally {
     isLoading.value = false;
@@ -282,7 +305,7 @@ const handleConfirm = async () => {
       token.value,
     );
   } catch (err: any) {
-    error.value = err.message || "Failed to confirm appointment.";
+    error.value = err.message || t("external.confirmation.confirmFailed");
     console.error("Failed to confirm appointment:", err);
   } finally {
     isProcessing.value = false;
@@ -300,7 +323,7 @@ const handleDecline = async () => {
       token.value,
     );
   } catch (err: any) {
-    error.value = err.message || "Failed to decline appointment.";
+    error.value = err.message || t("external.confirmation.declineFailed");
     console.error("Failed to decline appointment:", err);
   } finally {
     isProcessing.value = false;
