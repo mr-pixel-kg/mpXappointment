@@ -14,9 +14,7 @@
         <!-- Duration Selection -->
         <div v-if="durationOptions.length > 1">
           <div>
-            <label class="text-base font-medium">{{
-              step.config?.durationLabel
-            }}</label>
+            <label class="text-base font-medium">Duration</label>
             <div class="flex overflow-x-scroll flex-row gap-2 w-full mt-2">
               <Button
                 v-for="option in durationOptions"
