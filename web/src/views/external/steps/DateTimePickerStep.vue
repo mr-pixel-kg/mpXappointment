@@ -375,7 +375,6 @@ watch(
         }
       }
     } else {
-      // Clear time slot and available slots when date/duration becomes invalid
       availableSlots.value = [];
       if (stepData.value.timeSlot) {
         bookingStore.updateField(props.stepIndex, "timeSlot", null);
@@ -385,33 +384,79 @@ watch(
   { deep: true, immediate: true },
 );
 
-const setDefaults = () => {
+const findFirstAvailableDate = async () => {
+  const todayDate = today(getLocalTimeZone());
+  const endDate = todayDate.add({ days: 90 });
+
+  const duration =
+    durationOptions.value.length === 1
+      ? durationOptions.value[0].value
+      : durationOptions.value[0]?.value || 60;
+
+  const from = new Date(
+    todayDate.year,
+    todayDate.month - 1,
+    todayDate.day,
+  ).toISOString();
+  const to = new Date(
+    endDate.year,
+    endDate.month - 1,
+    endDate.day,
+    23,
+    59,
+    59,
+  ).toISOString();
+
+  try {
+    const slots = await ExternalService.getAvailableSlots(
+      organizationSlug.value,
+      calendarSlug.value,
+      { from, to, slotSize: duration },
+    );
+
+    if (slots.length > 0) {
+      const firstSlotDate = new Date(slots[0].start);
+      return {
+        year: firstSlotDate.getFullYear(),
+        month: firstSlotDate.getMonth() + 1,
+        day: firstSlotDate.getDate(),
+      };
+    }
+  } catch (error) {
+    console.error("Failed to find first available date:", error);
+  }
+
+  return {
+    year: todayDate.year,
+    month: todayDate.month,
+    day: todayDate.day,
+  };
+};
+
+const setDefaults = async () => {
   if (durationOptions.value.length > 0 && !selectedDuration.value) {
     updateDuration(durationOptions.value[0].value);
   }
 
   if (!selectedDate.value) {
-    const todayDate = today(getLocalTimeZone());
-    const dateValue = {
-      year: todayDate.year,
-      month: todayDate.month,
-      day: todayDate.day,
-    };
+    isLoadingSlots.value = true;
+    const dateValue = await findFirstAvailableDate();
     updateDate(dateValue);
+    isLoadingSlots.value = false;
   }
 };
 
 watch(
   () => stepData.value,
-  (newStepData) => {
+  async (newStepData) => {
     if (!newStepData || Object.keys(newStepData).length === 0) {
-      setDefaults();
+      await setDefaults();
     }
   },
 );
 
-onMounted(() => {
-  setDefaults();
+onMounted(async () => {
+  await setDefaults();
 });
 
 // Validation computed properties
