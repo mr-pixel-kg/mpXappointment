@@ -1,10 +1,15 @@
 <template>
   <div v-if="step" class="space-y-6">
-    <header class="text-center">
-      <h2 class="text-2xl font-semibold">
+    <header class="text-center space-y-2">
+      <div
+        class="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-2"
+      >
+        <FileText class="w-6 h-6 text-primary" />
+      </div>
+      <h2 class="text-2xl font-bold tracking-tight">
         {{ step.title || t("external.steps.dynamic.additionalInformation") }}
       </h2>
-      <p v-if="step.description" class="text-muted-foreground">
+      <p v-if="step.description" class="text-muted-foreground text-sm">
         {{ step.description }}
       </p>
     </header>
@@ -25,18 +30,30 @@
                   >*</span
                 >
               </label>
-              <Textarea
-                v-if="field.type === 'textarea'"
-                v-model="createFieldBinding(field.name).value"
-                :rows="3"
-                :disabled="getFieldDisabled(field)"
-              />
-              <Input
-                v-else
-                v-model="createFieldBinding(field.name).value"
-                :type="field.type"
-                :disabled="getFieldDisabled(field)"
-              />
+              <div v-if="field.type === 'textarea'" class="relative">
+                <component
+                  :is="getFieldIcon(field.type)"
+                  class="absolute left-3 top-3 w-4 h-4 text-muted-foreground"
+                />
+                <Textarea
+                  v-model="createFieldBinding(field.name).value"
+                  :rows="3"
+                  :disabled="getFieldDisabled(field)"
+                  class="pl-10"
+                />
+              </div>
+              <div v-else class="relative">
+                <component
+                  :is="getFieldIcon(field.type)"
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                />
+                <Input
+                  v-model="createFieldBinding(field.name).value"
+                  :type="field.type"
+                  :disabled="getFieldDisabled(field)"
+                  class="pl-10"
+                />
+              </div>
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
               </p>
@@ -52,12 +69,18 @@
                   >*</span
                 >
               </label>
-              <Input
-                v-model="createFieldBinding(field.name).value"
-                type="number"
-                :placeholder="field.placeholder || ''"
-                :disabled="getFieldDisabled(field)"
-              />
+              <div class="relative">
+                <Hash
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                />
+                <Input
+                  v-model="createFieldBinding(field.name).value"
+                  type="number"
+                  :placeholder="field.placeholder || ''"
+                  :disabled="getFieldDisabled(field)"
+                  class="pl-10"
+                />
+              </div>
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
               </p>
@@ -112,19 +135,22 @@
               </label>
               <RadioGroup
                 v-model="createFieldBinding(field.name).value"
-                class="flex flex-col space-y-2"
+                class="flex flex-col gap-2"
                 :disabled="getFieldDisabled(field)"
               >
                 <div
                   v-for="option in getFieldOptions(field)"
                   :key="getOptionValue(option)"
-                  class="flex items-center space-x-2"
+                  class="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50 transition-colors -mx-2"
                 >
                   <RadioGroupItem
                     :id="`${field.name}-${getOptionValue(option)}`"
                     :value="getOptionValue(option)"
                   />
-                  <Label :for="`${field.name}-${getOptionValue(option)}`">
+                  <Label
+                    :for="`${field.name}-${getOptionValue(option)}`"
+                    class="cursor-pointer flex-1"
+                  >
                     {{ getOptionLabel(option) }}
                   </Label>
                 </div>
@@ -137,13 +163,14 @@
 
           <!-- Checkbox field -->
           <div v-else-if="field.type === 'checkbox'">
-            <div class="flex flex-row items-start space-x-3 space-y-0">
+            <div class="flex items-start gap-3">
               <Checkbox
                 v-model:checked="createFieldBinding(field.name).value"
                 :disabled="getFieldDisabled(field)"
+                class="mt-0.5"
               />
               <div class="space-y-1 leading-none">
-                <label class="text-sm font-medium leading-none">
+                <label class="text-sm font-medium leading-none cursor-pointer">
                   {{ field.label }}
                   <span v-if="getFieldRequired(field)" class="text-destructive"
                     >*</span
@@ -161,7 +188,7 @@
 
           <!-- Switch field -->
           <div v-else-if="field.type === 'switch'">
-            <div class="flex flex-row items-center justify-between space-x-3">
+            <div class="flex items-center justify-between gap-3">
               <div class="space-y-1 leading-none">
                 <label class="text-sm font-medium leading-none">
                   {{ field.label }}
@@ -192,12 +219,18 @@
                   >*</span
                 >
               </label>
-              <Input
-                v-model="createFieldBinding(field.name).value"
-                type="date"
-                :placeholder="field.placeholder || ''"
-                :disabled="getFieldDisabled(field)"
-              />
+              <div class="relative">
+                <Calendar
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                />
+                <Input
+                  v-model="createFieldBinding(field.name).value"
+                  type="date"
+                  :placeholder="field.placeholder || ''"
+                  :disabled="getFieldDisabled(field)"
+                  class="pl-10"
+                />
+              </div>
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
               </p>
@@ -213,12 +246,18 @@
                   >*</span
                 >
               </label>
-              <Input
-                v-model="createFieldBinding(field.name).value"
-                type="datetime-local"
-                :placeholder="field.placeholder || ''"
-                :disabled="getFieldDisabled(field)"
-              />
+              <div class="relative">
+                <CalendarClock
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                />
+                <Input
+                  v-model="createFieldBinding(field.name).value"
+                  type="datetime-local"
+                  :placeholder="field.placeholder || ''"
+                  :disabled="getFieldDisabled(field)"
+                  class="pl-10"
+                />
+              </div>
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
               </p>
@@ -234,12 +273,18 @@
                   >*</span
                 >
               </label>
-              <Input
-                v-model="createFieldBinding(field.name).value"
-                type="time"
-                :placeholder="field.placeholder || ''"
-                :disabled="getFieldDisabled(field)"
-              />
+              <div class="relative">
+                <Clock
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                />
+                <Input
+                  v-model="createFieldBinding(field.name).value"
+                  type="time"
+                  :placeholder="field.placeholder || ''"
+                  :disabled="getFieldDisabled(field)"
+                  class="pl-10"
+                />
+              </div>
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
               </p>
@@ -255,12 +300,18 @@
                   >*</span
                 >
               </label>
-              <Input
-                v-model="createFieldBinding(field.name).value"
-                type="password"
-                :placeholder="field.placeholder || ''"
-                :disabled="getFieldDisabled(field)"
-              />
+              <div class="relative">
+                <Lock
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
+                />
+                <Input
+                  v-model="createFieldBinding(field.name).value"
+                  type="password"
+                  :placeholder="field.placeholder || ''"
+                  :disabled="getFieldDisabled(field)"
+                  class="pl-10"
+                />
+              </div>
               <p v-if="field.description" class="text-sm text-muted-foreground">
                 {{ field.description }}
               </p>
@@ -273,8 +324,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from "vue";
+import { computed, toRef, type Component } from "vue";
 import { useI18n } from "vue-i18n";
+import {
+  FileText,
+  Mail,
+  Phone,
+  Link,
+  Type,
+  Hash,
+  Calendar,
+  Clock,
+  CalendarClock,
+  Lock,
+  AlignLeft,
+} from "lucide-vue-next";
 
 const { t } = useI18n();
 
@@ -325,6 +389,21 @@ const visibleFields = computed(() => {
     isFieldVisible(field, props.stepIndex),
   );
 });
+
+const fieldIconMap: Record<string, Component> = {
+  email: Mail,
+  tel: Phone,
+  url: Link,
+  text: Type,
+  number: Hash,
+  date: Calendar,
+  time: Clock,
+  datetime: CalendarClock,
+  password: Lock,
+  textarea: AlignLeft,
+};
+
+const getFieldIcon = (type: string): Component => fieldIconMap[type] || Type;
 
 const getFieldRequired = (field: FormFieldType): boolean => {
   return isFieldRequired(field, props.stepIndex);
