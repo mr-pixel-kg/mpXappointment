@@ -69,7 +69,7 @@
       "personalInfo": {
         "firstNamePlaceholder": "John",
         "lastNamePlaceholder": "Doe",
-        "emailPlaceholder": "john.doe@example.com",
+        "emailPlaceholder": "john.doe{'@'}example.com",
         "phonePlaceholder": "+1 (555) 123-4567",
         "notesPlaceholder": "Any additional information or special requests...",
         "required": "Required",
