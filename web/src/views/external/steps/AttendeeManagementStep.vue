@@ -7,10 +7,10 @@
         <Users class="w-6 h-6 text-primary" />
       </div>
       <h2 class="text-2xl font-bold tracking-tight">
-        {{ step.title || "Manage Attendees" }}
+        {{ step.title || t("external.steps.attendees.title") }}
       </h2>
       <p class="text-muted-foreground text-sm">
-        {{ step.description || "Add additional attendees to this appointment" }}
+        {{ step.description || t("external.steps.attendees.description") }}
       </p>
     </header>
 
@@ -39,7 +39,7 @@
                 v-if="index === 0"
                 class="inline-flex items-center rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary"
               >
-                Main Contact
+                {{ t("external.steps.attendees.mainContact") }}
               </span>
             </div>
           </div>
@@ -63,32 +63,38 @@
           @click="showAddForm = !showAddForm"
         >
           <Plus class="w-4 h-4 mr-2" />
-          Add Another Attendee
+          {{ t("external.steps.attendees.addAnother") }}
         </Button>
       </div>
 
       <div v-if="showAddForm" class="border rounded-lg p-4 space-y-4">
-        <h3 class="font-medium">Add New Attendee</h3>
+        <h3 class="font-medium">{{ t("external.steps.attendees.addNew") }}</h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-2">
             <label class="text-sm font-medium leading-none">
-              First Name <span class="text-destructive">*</span>
+              {{ t("external.steps.attendees.firstName") }}
+              <span class="text-destructive">*</span>
             </label>
             <Input
               v-model="newAttendee.firstName"
-              placeholder="John"
+              :placeholder="
+                t('external.steps.personalInfo.firstNamePlaceholder')
+              "
               autocomplete="given-name"
             />
           </div>
 
           <div class="space-y-2">
             <label class="text-sm font-medium leading-none">
-              Last Name <span class="text-destructive">*</span>
+              {{ t("external.steps.attendees.lastName") }}
+              <span class="text-destructive">*</span>
             </label>
             <Input
               v-model="newAttendee.lastName"
-              placeholder="Doe"
+              :placeholder="
+                t('external.steps.personalInfo.lastNamePlaceholder')
+              "
               autocomplete="family-name"
             />
           </div>
@@ -96,22 +102,25 @@
 
         <div class="space-y-2">
           <label class="text-sm font-medium leading-none">
-            Email Address <span class="text-destructive">*</span>
+            {{ t("external.steps.attendees.emailAddress") }}
+            <span class="text-destructive">*</span>
           </label>
           <Input
             v-model="newAttendee.email"
             type="email"
-            placeholder="john.doe@example.com"
+            :placeholder="t('external.steps.personalInfo.emailPlaceholder')"
             autocomplete="email"
           />
         </div>
 
         <div class="space-y-2">
-          <label class="text-sm font-medium leading-none">Phone Number</label>
+          <label class="text-sm font-medium leading-none">{{
+            t("external.steps.attendees.phoneNumber")
+          }}</label>
           <Input
             v-model="newAttendee.phone"
             type="tel"
-            placeholder="+1 (555) 123-4567"
+            :placeholder="t('external.steps.personalInfo.phonePlaceholder')"
             autocomplete="tel"
           />
         </div>
@@ -122,10 +131,10 @@
             :disabled="!canAddAttendee"
             @click="addAttendee"
           >
-            Add Attendee
+            {{ t("external.steps.attendees.addAttendee") }}
           </Button>
           <Button variant="outline" type="button" @click="cancelAdd">
-            Cancel
+            {{ t("external.common.cancel") }}
           </Button>
         </div>
       </div>
@@ -135,7 +144,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { Users, User, Plus, Trash2 } from "lucide-vue-next";
+
+const { t } = useI18n();
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

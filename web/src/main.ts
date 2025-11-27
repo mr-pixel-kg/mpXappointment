@@ -6,6 +6,7 @@ import "./style.css";
 import router from "./routers";
 import App from "./App.vue";
 import WidgetApp from "./WidgetApp.vue";
+import i18n from "./i18n";
 
 import { useAuthStore } from "@/stores/auth.store.ts";
 import { useOrganizationStore } from "@/stores/organization.store.ts";
@@ -32,6 +33,7 @@ console.log(
 if (appContext === "widget") {
   const app = createApp(WidgetApp);
   app.use(router);
+  app.use(i18n);
   app.mount("#app");
 } else if (appContext === "external") {
   const app = createApp(App);
@@ -40,6 +42,7 @@ if (appContext === "widget") {
   pinia.use(piniaPluginPersistedstate);
   app.use(pinia);
   app.use(router);
+  app.use(i18n);
   app.mount("#app");
 } else {
   const app = createApp(App);
@@ -48,6 +51,7 @@ if (appContext === "widget") {
   pinia.use(piniaPluginPersistedstate);
   app.use(pinia);
   app.use(router);
+  app.use(i18n);
   app.mount("#app");
 
   router.isReady().then(async () => {

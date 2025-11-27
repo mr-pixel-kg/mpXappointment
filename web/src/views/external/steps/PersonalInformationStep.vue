@@ -29,7 +29,9 @@
               />
               <Input
                 v-model="firstName"
-                placeholder="John"
+                :placeholder="
+                  t('external.steps.personalInfo.firstNamePlaceholder')
+                "
                 class="pl-10"
                 autocomplete="given-name"
               />
@@ -48,7 +50,9 @@
               />
               <Input
                 v-model="lastName"
-                placeholder="Doe"
+                :placeholder="
+                  t('external.steps.personalInfo.lastNamePlaceholder')
+                "
                 class="pl-10"
                 autocomplete="family-name"
               />
@@ -69,7 +73,7 @@
             <Input
               v-model="email"
               type="email"
-              placeholder="john.doe@example.com"
+              :placeholder="t('external.steps.personalInfo.emailPlaceholder')"
               class="pl-10"
               autocomplete="email"
             />
@@ -89,7 +93,7 @@
             <Input
               v-model="phone"
               type="tel"
-              placeholder="+1 (555) 123-4567"
+              :placeholder="t('external.steps.personalInfo.phonePlaceholder')"
               class="pl-10"
               autocomplete="tel"
               :disabled="phoneDisabled"
@@ -105,13 +109,16 @@
           </label>
           <Textarea
             v-model="notes"
-            placeholder="Any additional information or special requests..."
+            :placeholder="t('external.steps.personalInfo.notesPlaceholder')"
             :rows="3"
             :disabled="noteDisabled"
           />
           <p class="text-xs text-muted-foreground">
-            {{ requireNote ? "Required" : "Optional" }}: Share any specific
-            requirements or preferences for your appointment.
+            {{
+              requireNote
+                ? t("external.steps.personalInfo.required")
+                : t("external.steps.personalInfo.optional")
+            }}: {{ t("external.steps.personalInfo.notesHelpText") }}
           </p>
         </div>
       </div>
@@ -121,6 +128,7 @@
 
 <script setup lang="ts">
 import { computed, toRef } from "vue";
+import { useI18n } from "vue-i18n";
 import { User, Mail, Phone } from "lucide-vue-next";
 
 import { Input } from "@/components/ui/input";
@@ -133,6 +141,8 @@ import {
   isValidMinLength,
 } from "@/utils/validation";
 import { useFormConditions } from "@/composables/UseFormConditions.ts";
+
+const { t } = useI18n();
 
 interface Props {
   step: FormStep;
