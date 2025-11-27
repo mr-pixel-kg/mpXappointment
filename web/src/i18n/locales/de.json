@@ -69,7 +69,7 @@
       "personalInfo": {
         "firstNamePlaceholder": "Max",
         "lastNamePlaceholder": "Mustermann",
-        "emailPlaceholder": "max.mustermann@beispiel.de",
+        "emailPlaceholder": "max.mustermann{'@'}beispiel.de",
         "phonePlaceholder": "+49 (123) 456-7890",
         "notesPlaceholder": "Zusätzliche Informationen oder besondere Wünsche...",
         "required": "Erforderlich",
