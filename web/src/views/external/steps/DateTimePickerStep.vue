@@ -48,6 +48,7 @@
               <div class="border rounded-lg mt-2">
                 <Calendar
                   :model-value="calendarDateFromValue(selectedDate)"
+                  locale="de"
                   class="w-full"
                   :is-date-disabled="isDateDisabled"
                   @update:model-value="handleDateChange"
@@ -116,15 +117,15 @@
                 >
                   <Clock class="h-12 w-12 mb-3 opacity-50" />
                   <p v-if="canShowNoSlotsMessage">
-                    No time slots available for the selected date
+                    {{ t("external.steps.dateTime.noSlotsAvailable") }}
                   </p>
                   <p v-else-if="!selectedDate && needsDurationSelection">
-                    Select a date and duration to view available time slots
+                    {{ t("external.steps.dateTime.selectDateAndDuration") }}
                   </p>
                   <p v-else-if="needsDurationSelection">
-                    Select a duration to view available time slots
+                    {{ t("external.steps.dateTime.selectDuration") }}
                   </p>
-                  <p v-else>Select a date to view available time slots</p>
+                  <p v-else>{{ t("external.steps.dateTime.selectDate") }}</p>
                 </div>
               </div>
               <div
@@ -144,7 +145,10 @@
 <script setup lang="ts">
 import { computed, watch, ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { Clock } from "lucide-vue-next";
+
+const { t } = useI18n();
 import {
   today,
   CalendarDate,
@@ -364,12 +368,9 @@ watch(
           if (matchingSlot) {
             bookingStore.updateField(props.stepIndex, "timeSlot", matchingSlot);
           } else {
-            bookingStore.updateField(props.stepIndex, "timeSlot", null);
+            selectTimeSlot(availableSlots.value[0]);
           }
-        } else if (
-          !stepData.value.timeSlot &&
-          availableSlots.value.length > 0
-        ) {
+        } else if (availableSlots.value.length > 0) {
           selectTimeSlot(availableSlots.value[0]);
         }
       }
@@ -384,7 +385,7 @@ watch(
   { deep: true, immediate: true },
 );
 
-onMounted(() => {
+const setDefaults = () => {
   if (durationOptions.value.length > 0 && !selectedDuration.value) {
     updateDuration(durationOptions.value[0].value);
   }
@@ -398,6 +399,19 @@ onMounted(() => {
     };
     updateDate(dateValue);
   }
+};
+
+watch(
+  () => stepData.value,
+  (newStepData) => {
+    if (!newStepData || Object.keys(newStepData).length === 0) {
+      setDefaults();
+    }
+  },
+);
+
+onMounted(() => {
+  setDefaults();
 });
 
 // Validation computed properties

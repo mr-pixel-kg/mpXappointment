@@ -1,0 +1,122 @@
+{
+  "external": {
+    "common": {
+      "loading": "Loading...",
+      "error": "Error",
+      "success": "Success!",
+      "date": "Date",
+      "time": "Time",
+      "calendar": "Calendar",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "previous": "Previous",
+      "next": "Next",
+      "status": "Status"
+    },
+    "booking": {
+      "calendarDeactivated": "Calendar Deactivated",
+      "calendarDeactivatedMessage": "This calendar is currently deactivated and not accepting bookings. Please contact the organization for more information.",
+      "loadingForm": "Loading booking form...",
+      "readyToComplete": "Ready to complete your booking!",
+      "noAdditionalInfoRequired": "This booking form doesn't require any additional information. Click the button below to confirm your appointment.",
+      "noFormAssigned": "No form has been assigned to this calendar.",
+      "booking": "Booking...",
+      "completeBooking": "Complete Booking",
+      "bookingSubmitted": "Booking Submitted!",
+      "bookingConfirmed": "Booking Confirmed!",
+      "defaultSuccessMessage": "Your appointment has been successfully booked.",
+      "pendingConfirmation": "Pending confirmation",
+      "bookAnother": "Book Another"
+    },
+    "cancellation": {
+      "loadingDetails": "Loading appointment details...",
+      "cancelledDetails": "Cancelled Appointment Details",
+      "alreadyCancelled": "Already Cancelled",
+      "alreadyCancelledMessage": "This appointment has already been cancelled.",
+      "cancelAppointment": "Cancel Appointment",
+      "confirmCancelMessage": "Are you sure you want to cancel this appointment?",
+      "appointmentDetails": "Appointment Details",
+      "cancellationReason": "Cancellation Reason (Optional)",
+      "cancellationReasonPlaceholder": "Please provide a reason for cancelling (optional)...",
+      "cancelling": "Cancelling...",
+      "invalidLink": "Invalid Link",
+      "invalidLinkMessage": "This cancellation link is no longer valid. Please contact the appointment organizer if you need assistance.",
+      "invalidAppointmentId": "Invalid appointment ID.",
+      "invalidCancellationLink": "This cancellation link is not valid.",
+      "loadFailed": "Failed to load appointment details.",
+      "cancelFailed": "Failed to cancel appointment."
+    },
+    "confirmation": {
+      "loadingDetails": "Loading appointment details...",
+      "appointmentDetails": "Appointment Details",
+      "confirmAppointment": "Confirm Appointment",
+      "declineAppointment": "Decline Appointment",
+      "confirmMessage": "Please review and confirm your appointment details below.",
+      "declineMessage": "Are you sure you want to decline this appointment?",
+      "confirming": "Confirming...",
+      "declining": "Declining...",
+      "decline": "Decline",
+      "invalidOrExpiredLink": "Invalid or Expired Link",
+      "invalidOrExpiredMessage": "This confirmation link is no longer valid or has expired. Please contact the appointment organizer if you need assistance.",
+      "invalidToken": "Invalid confirmation token.",
+      "invalidConfirmationLink": "This confirmation link is not valid.",
+      "linkExpired": "This confirmation link has expired.",
+      "loadFailed": "Failed to load confirmation details.",
+      "confirmFailed": "Failed to confirm appointment.",
+      "declineFailed": "Failed to decline appointment."
+    },
+    "steps": {
+      "personalInfo": {
+        "firstNamePlaceholder": "John",
+        "lastNamePlaceholder": "Doe",
+        "emailPlaceholder": "john.doe@example.com",
+        "phonePlaceholder": "+1 (555) 123-4567",
+        "notesPlaceholder": "Any additional information or special requests...",
+        "required": "Required",
+        "optional": "Optional",
+        "notesHelpText": "Share any specific requirements or preferences for your appointment."
+      },
+      "dateTime": {
+        "duration": "Duration",
+        "noSlotsAvailable": "No time slots available for the selected date",
+        "selectDateAndDuration": "Select a date and duration to view available time slots",
+        "selectDuration": "Select a duration to view available time slots",
+        "selectDate": "Select a date to view available time slots"
+      },
+      "dynamic": {
+        "additionalInformation": "Additional Information",
+        "selectPlaceholder": "Select an option"
+      },
+      "attendees": {
+        "title": "Manage Attendees",
+        "description": "Add additional attendees to this appointment",
+        "mainContact": "Main Contact",
+        "addAnother": "Add Another Attendee",
+        "addNew": "Add New Attendee",
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "emailAddress": "Email Address",
+        "phoneNumber": "Phone Number",
+        "addAttendee": "Add Attendee"
+      }
+    },
+    "dialogs": {
+      "continueBooking": {
+        "title": "Continue Previous Booking?",
+        "description": "We found data from a previous booking session. Would you like to continue where you left off or start fresh?",
+        "savedInfo": "Saved Information:",
+        "progressSaved": "Progress saved up to step {step}",
+        "formDataSaved": "Form data saved",
+        "localStorageInfo": "This data is stored locally on your device and will be removed if you choose to start fresh.",
+        "startFresh": "Start Fresh",
+        "continue": "Continue"
+      }
+    },
+    "footer": {
+      "craftedWith": "was crafted with love by",
+      "inBavaria": "in Bavaria.",
+      "imprint": "Imprint",
+      "privacy": "Privacy"
+    }
+  }
+}

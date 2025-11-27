@@ -4,13 +4,15 @@
       <div
         class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"
       ></div>
-      <p class="text-muted-foreground">Loading appointment details...</p>
+      <p class="text-muted-foreground">
+        {{ t("external.cancellation.loadingDetails") }}
+      </p>
     </div>
 
     <div v-else-if="error" class="mb-6">
       <Alert variant="destructive">
         <AlertCircle class="h-4 w-4" />
-        <AlertTitle>Error</AlertTitle>
+        <AlertTitle>{{ t("external.common.error") }}</AlertTitle>
         <AlertDescription>{{ error }}</AlertDescription>
       </Alert>
     </div>
@@ -18,7 +20,9 @@
     <div v-else-if="actionResult" class="space-y-6">
       <Alert variant="default" class="border-green-200 bg-green-50">
         <CheckCircle class="h-4 w-4 text-green-600" />
-        <AlertTitle class="text-green-800">Success!</AlertTitle>
+        <AlertTitle class="text-green-800">{{
+          t("external.common.success")
+        }}</AlertTitle>
         <AlertDescription class="text-green-700">
           {{ actionResult.message }}
         </AlertDescription>
@@ -28,7 +32,7 @@
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Calendar class="h-5 w-5" />
-            Cancelled Appointment Details
+            {{ t("external.cancellation.cancelledDetails") }}
           </CardTitle>
         </CardHeader>
         <CardContent class="space-y-4">
@@ -40,11 +44,15 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Date</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.date") }}
+              </p>
               <p>{{ formatDate(cancellationStatus.appointment.start) }}</p>
             </div>
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Time</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.time") }}
+              </p>
               <p>
                 {{ formatTime(cancellationStatus.appointment.start) }} -
                 {{ formatTime(cancellationStatus.appointment.end) }}
@@ -53,7 +61,9 @@
           </div>
 
           <div v-if="cancellationStatus.appointment.calendar?.name">
-            <p class="text-sm font-medium text-muted-foreground">Calendar</p>
+            <p class="text-sm font-medium text-muted-foreground">
+              {{ t("external.common.calendar") }}
+            </p>
             <p>{{ cancellationStatus.appointment.calendar.name }}</p>
           </div>
         </CardContent>
@@ -65,11 +75,13 @@
       class="text-center py-16 space-y-4"
     >
       <AlertCircle class="mx-auto h-12 w-12 text-muted-foreground" />
-      <h2 class="text-xl font-semibold">Already Cancelled</h2>
+      <h2 class="text-xl font-semibold">
+        {{ t("external.cancellation.alreadyCancelled") }}
+      </h2>
       <p class="text-muted-foreground">
         {{
           cancellationStatus.message ||
-          "This appointment has already been cancelled."
+          t("external.cancellation.alreadyCancelledMessage")
         }}
       </p>
     </div>
@@ -78,16 +90,18 @@
       <div class="text-center">
         <Calendar class="mx-auto h-12 w-12 text-destructive mb-4" />
         <h1 class="text-2xl font-bold tracking-tight mb-2">
-          Cancel Appointment
+          {{ t("external.cancellation.cancelAppointment") }}
         </h1>
         <p class="text-muted-foreground">
-          Are you sure you want to cancel this appointment?
+          {{ t("external.cancellation.confirmCancelMessage") }}
         </p>
       </div>
 
       <Card v-if="cancellationStatus.appointment">
         <CardHeader>
-          <CardTitle>Appointment Details</CardTitle>
+          <CardTitle>{{
+            t("external.cancellation.appointmentDetails")
+          }}</CardTitle>
         </CardHeader>
         <CardContent class="space-y-4">
           <div>
@@ -98,11 +112,15 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Date</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.date") }}
+              </p>
               <p>{{ formatDate(cancellationStatus.appointment.start) }}</p>
             </div>
             <div>
-              <p class="text-sm font-medium text-muted-foreground">Time</p>
+              <p class="text-sm font-medium text-muted-foreground">
+                {{ t("external.common.time") }}
+              </p>
               <p>
                 {{ formatTime(cancellationStatus.appointment.start) }} -
                 {{ formatTime(cancellationStatus.appointment.end) }}
@@ -111,7 +129,9 @@
           </div>
 
           <div v-if="cancellationStatus.appointment.calendar?.name">
-            <p class="text-sm font-medium text-muted-foreground">Calendar</p>
+            <p class="text-sm font-medium text-muted-foreground">
+              {{ t("external.common.calendar") }}
+            </p>
             <p>{{ cancellationStatus.appointment.calendar.name }}</p>
           </div>
         </CardContent>
@@ -119,12 +139,16 @@
 
       <Card>
         <CardHeader>
-          <CardTitle>Cancellation Reason (Optional)</CardTitle>
+          <CardTitle>{{
+            t("external.cancellation.cancellationReason")
+          }}</CardTitle>
         </CardHeader>
         <CardContent>
           <Textarea
             v-model="cancellationReason"
-            placeholder="Please provide a reason for cancelling (optional)..."
+            :placeholder="
+              t('external.cancellation.cancellationReasonPlaceholder')
+            "
             class="min-h-[100px]"
             :disabled="isProcessing"
           />
@@ -142,11 +166,11 @@
             <div
               class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"
             ></div>
-            Cancelling...
+            {{ t("external.cancellation.cancelling") }}
           </div>
           <div v-else class="flex items-center">
             <X class="w-4 h-4 mr-2" />
-            Cancel Appointment
+            {{ t("external.cancellation.cancelAppointment") }}
           </div>
         </Button>
       </div>
@@ -154,10 +178,11 @@
 
     <div v-else class="text-center py-16 space-y-4">
       <AlertCircle class="mx-auto h-12 w-12 text-muted-foreground" />
-      <h2 class="text-xl font-semibold">Invalid Link</h2>
+      <h2 class="text-xl font-semibold">
+        {{ t("external.cancellation.invalidLink") }}
+      </h2>
       <p class="text-muted-foreground">
-        This cancellation link is no longer valid. Please contact the
-        appointment organizer if you need assistance.
+        {{ t("external.cancellation.invalidLinkMessage") }}
       </p>
     </div>
   </div>
@@ -166,6 +191,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { AlertCircle, Calendar, CheckCircle, X } from "lucide-vue-next";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -174,6 +200,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import AppointmentService from "@/services/appointment.service";
 
+const { t } = useI18n();
 const route = useRoute();
 
 const isLoading = ref(true);
@@ -219,7 +246,7 @@ const formatTime = (dateString: string): string => {
 
 const loadCancellationStatus = async () => {
   if (!appointmentId.value) {
-    error.value = "Invalid appointment ID.";
+    error.value = t("external.cancellation.invalidAppointmentId");
     isLoading.value = false;
     return;
   }
@@ -235,10 +262,10 @@ const loadCancellationStatus = async () => {
     cancellationStatus.value = status;
 
     if (!status.appointment && !status.alreadyCancelled) {
-      error.value = "This cancellation link is not valid.";
+      error.value = t("external.cancellation.invalidCancellationLink");
     }
   } catch (err: any) {
-    error.value = err.message || "Failed to load appointment details.";
+    error.value = err.message || t("external.cancellation.loadFailed");
     console.error("Failed to load cancellation status:", err);
   } finally {
     isLoading.value = false;
@@ -258,7 +285,7 @@ const handleCancel = async () => {
       cancellationReason.value || undefined,
     );
   } catch (err: any) {
-    error.value = err.message || "Failed to cancel appointment.";
+    error.value = err.message || t("external.cancellation.cancelFailed");
     console.error("Failed to cancel appointment:", err);
   } finally {
     isProcessing.value = false;
