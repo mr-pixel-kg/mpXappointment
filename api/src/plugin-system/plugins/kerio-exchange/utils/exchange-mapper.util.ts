@@ -119,140 +119,31 @@ export class ExchangeMapper {
     const appointmentType = escapeHtml(appointment.appointmentType || '');
     const status = appointment.confirmed ? 'Confirmed' : 'Pending';
 
-    const tableRows: string[] = [];
-
-    tableRows.push(this.buildTableRow('Appointment', title));
-    tableRows.push(this.buildTableRow('Date', formattedDate));
-    tableRows.push(this.buildTableRow('Time', timeRange));
+    const rows: string[] = [];
+    rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray;width:120px">Appointment</td><td style="padding:8px 12px">${title}</td></tr>`);
+    rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Date</td><td style="padding:8px 12px">${formattedDate}</td></tr>`);
+    rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Time</td><td style="padding:8px 12px">${timeRange}</td></tr>`);
     if (location) {
-      tableRows.push(this.buildTableRow('Location', location));
+      rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Location</td><td style="padding:8px 12px">${location}</td></tr>`);
     }
+    if (customerName) {
+      rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Customer</td><td style="padding:8px 12px">${customerName}</td></tr>`);
+    }
+    if (customerEmail) {
+      rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Email</td><td style="padding:8px 12px">${customerEmail}</td></tr>`);
+    }
+    if (phone) {
+      rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Phone</td><td style="padding:8px 12px">${phone}</td></tr>`);
+    }
+    if (appointmentType) {
+      rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Type</td><td style="padding:8px 12px">${appointmentType}</td></tr>`);
+    }
+    if (notes) {
+      rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Notes</td><td style="padding:8px 12px">${notes}</td></tr>`);
+    }
+    rows.push(`<tr><td style="padding:8px 12px;font-weight:bold;color:gray">Status</td><td style="padding:8px 12px">${status}</td></tr>`);
 
-    if (customerName || customerEmail || phone) {
-      tableRows.push(this.buildSectionDivider());
-      if (customerName) {
-        tableRows.push(this.buildTableRow('Customer', customerName));
-      }
-      if (customerEmail) {
-        tableRows.push(this.buildTableRow('Email', customerEmail));
-      }
-      if (phone) {
-        tableRows.push(this.buildTableRow('Phone', phone));
-      }
-    }
-
-    if (appointmentType || notes) {
-      tableRows.push(this.buildSectionDivider());
-      if (appointmentType) {
-        tableRows.push(this.buildTableRow('Type', appointmentType));
-      }
-      if (notes) {
-        tableRows.push(this.buildTableRow('Notes', notes));
-      }
-    }
-
-    tableRows.push(this.buildSectionDivider());
-    tableRows.push(this.buildTableRow('Status', status));
-
-    return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background-color: #f5f5f5;
-      margin: 0;
-      padding: 20px;
-      color: #333;
-    }
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      background: #ffffff;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      overflow: hidden;
-    }
-    .header {
-      background: linear-gradient(135deg, #007BFF 0%, #0056b3 100%);
-      color: white;
-      padding: 20px 24px;
-    }
-    .header h2 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 600;
-    }
-    .content {
-      padding: 0;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    table tr {
-      border-bottom: 1px solid #eee;
-    }
-    table tr:last-child {
-      border-bottom: none;
-    }
-    table tr.divider td {
-      padding: 0;
-      height: 8px;
-      background: #f8f9fa;
-    }
-    table td {
-      padding: 14px 24px;
-      vertical-align: top;
-    }
-    table td.label {
-      width: 120px;
-      font-weight: 600;
-      color: #666;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    table td.value {
-      color: #333;
-      font-size: 15px;
-    }
-    .footer {
-      background: #f8f9fa;
-      padding: 16px 24px;
-      text-align: center;
-      font-size: 12px;
-      color: #888;
-      border-top: 1px solid #eee;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h2>Appointment Details</h2>
-    </div>
-    <div class="content">
-      <table>
-        ${tableRows.join('\n        ')}
-      </table>
-    </div>
-    <div class="footer">
-      Synced via mpXappointment
-    </div>
-  </div>
-</body>
-</html>`;
-  }
-
-  private static buildTableRow(label: string, value: string): string {
-    return `<tr><td class="label">${escapeHtml(label)}</td><td class="value">${value}</td></tr>`;
-  }
-
-  private static buildSectionDivider(): string {
-    return '<tr class="divider"><td colspan="2"></td></tr>';
+    return `<html><body><h2 style="color:navy">Appointment Details</h2><table border="1" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-color:silver">${rows.join('')}</table><p style="color:gray;font-size:small">Synced via mpXappointment</p></body></html>`;
   }
 
   private static mapToFreeBusyStatus(
