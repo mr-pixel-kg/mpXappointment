@@ -58,9 +58,7 @@ export class ExchangeMapper {
   ): void {
     ewsAppointment.Subject = data.subject;
     if (data.body) {
-      const messageBody = new ews.MessageBody(data.body);
-      messageBody.BodyType = BodyType.HTML;
-      ewsAppointment.Body = messageBody;
+      ewsAppointment.Body = new ews.MessageBody(BodyType.HTML, data.body);
     }
     ewsAppointment.Start = ews.DateTime.Parse(data.start.toISOString());
     ewsAppointment.End = ews.DateTime.Parse(data.end.toISOString());
