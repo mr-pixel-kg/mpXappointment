@@ -245,12 +245,12 @@ export class ExchangeAppointmentService {
     const ewsAppointment = new ews.Appointment(service);
     const appointmentData = ExchangeMapper.mapToEwsAppointment(appointment);
 
-    const htmlBody = ExchangeMapper.generateAppointmentBody(appointment);
-    ewsAppointment.Body = new ews.MessageBody(ews.BodyType.HTML, htmlBody);
+    const body = ExchangeMapper.generateAppointmentBody(appointment);
+    ewsAppointment.Body = new ews.MessageBody(body);
 
     ExchangeMapper.applyToEwsAppointment(ewsAppointment, {
       ...appointmentData,
-      body: htmlBody,
+      body,
     });
 
     if (appointment.confirmed === false) {
@@ -393,8 +393,8 @@ export class ExchangeAppointmentService {
       existingAppointment.LegacyFreeBusyStatus = ews.LegacyFreeBusyStatus.Busy;
     }
 
-    const htmlBody = ExchangeMapper.generateAppointmentBody(appointment);
-    existingAppointment.Body = new ews.MessageBody(ews.BodyType.HTML, htmlBody);
+    const body = ExchangeMapper.generateAppointmentBody(appointment);
+    existingAppointment.Body = new ews.MessageBody(body);
 
     await existingAppointment.Update(
       ews.ConflictResolutionMode.AutoResolve,
