@@ -246,9 +246,7 @@ export class ExchangeAppointmentService {
     const appointmentData = ExchangeMapper.mapToEwsAppointment(appointment);
 
     const htmlBody = ExchangeMapper.generateAppointmentBody(appointment);
-    const messageBody = new ews.MessageBody(htmlBody);
-    messageBody.BodyType = ews.BodyType.HTML;
-    ewsAppointment.Body = messageBody;
+    ewsAppointment.Body = new ews.MessageBody(ews.BodyType.HTML, htmlBody);
 
     ExchangeMapper.applyToEwsAppointment(ewsAppointment, {
       ...appointmentData,
@@ -396,9 +394,7 @@ export class ExchangeAppointmentService {
     }
 
     const htmlBody = ExchangeMapper.generateAppointmentBody(appointment);
-    const updateMessageBody = new ews.MessageBody(htmlBody);
-    updateMessageBody.BodyType = ews.BodyType.HTML;
-    existingAppointment.Body = updateMessageBody;
+    existingAppointment.Body = new ews.MessageBody(ews.BodyType.HTML, htmlBody);
 
     await existingAppointment.Update(
       ews.ConflictResolutionMode.AutoResolve,
