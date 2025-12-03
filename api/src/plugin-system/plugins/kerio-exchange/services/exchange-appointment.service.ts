@@ -27,6 +27,12 @@ export class ExchangeAppointmentService {
       location?: string;
       confirmed?: boolean;
       organizationId?: string;
+      attendees?: Array<{ email: string; name: string; type?: string }>;
+      phone?: string;
+      notes?: string;
+      appointmentType?: string;
+      firstName?: string;
+      lastName?: string;
     },
     targetMailbox: string,
     conflictResolution: 'ignore' | 'error',
@@ -56,6 +62,12 @@ export class ExchangeAppointmentService {
       confirmed?: boolean;
       externalId?: string;
       organizationId?: string;
+      attendees?: Array<{ email: string; name: string; type?: string }>;
+      phone?: string;
+      notes?: string;
+      appointmentType?: string;
+      firstName?: string;
+      lastName?: string;
     },
     targetMailbox: string,
     conflictResolution: 'ignore' | 'error',
@@ -194,6 +206,12 @@ export class ExchangeAppointmentService {
       location?: string;
       confirmed?: boolean;
       organizationId?: string;
+      attendees?: Array<{ email: string; name: string; type?: string }>;
+      phone?: string;
+      notes?: string;
+      appointmentType?: string;
+      firstName?: string;
+      lastName?: string;
     },
     targetMailbox: string,
     conflictResolution: 'ignore' | 'error',
@@ -228,7 +246,9 @@ export class ExchangeAppointmentService {
     const appointmentData = ExchangeMapper.mapToEwsAppointment(appointment);
 
     const htmlBody = ExchangeMapper.generateAppointmentBody(appointment);
-    ewsAppointment.Body = new ews.MessageBody(ews.BodyType.HTML, htmlBody);
+    const messageBody = new ews.MessageBody(htmlBody);
+    messageBody.BodyType = ews.BodyType.HTML;
+    ewsAppointment.Body = messageBody;
 
     ExchangeMapper.applyToEwsAppointment(ewsAppointment, {
       ...appointmentData,
@@ -283,6 +303,12 @@ export class ExchangeAppointmentService {
       confirmed?: boolean;
       externalId?: string;
       organizationId?: string;
+      attendees?: Array<{ email: string; name: string; type?: string }>;
+      phone?: string;
+      notes?: string;
+      appointmentType?: string;
+      firstName?: string;
+      lastName?: string;
     },
     targetMailbox: string,
     conflictResolution: 'ignore' | 'error',
@@ -370,7 +396,9 @@ export class ExchangeAppointmentService {
     }
 
     const htmlBody = ExchangeMapper.generateAppointmentBody(appointment);
-    existingAppointment.Body = new ews.MessageBody(ews.BodyType.HTML, htmlBody);
+    const updateMessageBody = new ews.MessageBody(htmlBody);
+    updateMessageBody.BodyType = ews.BodyType.HTML;
+    existingAppointment.Body = updateMessageBody;
 
     await existingAppointment.Update(
       ews.ConflictResolutionMode.AutoResolve,

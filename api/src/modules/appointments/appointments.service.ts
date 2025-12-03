@@ -559,12 +559,26 @@ export class AppointmentsService {
       type: 'required' | 'optional' | 'resource';
     }>;
     location: string;
+    phone?: string;
+    notes?: string;
+    appointmentType?: string;
+    firstName?: string;
+    lastName?: string;
   }> {
     const defaults = {
       title: 'Appointment',
       organizerEmail: '',
-      attendees: [],
+      attendees: [] as Array<{
+        email: string;
+        name: string;
+        type: 'required' | 'optional' | 'resource';
+      }>,
       location: '',
+      phone: undefined as string | undefined,
+      notes: undefined as string | undefined,
+      appointmentType: undefined as string | undefined,
+      firstName: undefined as string | undefined,
+      lastName: undefined as string | undefined,
     };
 
     if (!formSubmissionId) {
@@ -605,6 +619,11 @@ export class AppointmentsService {
         organizerEmail: '',
         attendees,
         location: extractedData.location || '',
+        phone: extractedData.phone || undefined,
+        notes: extractedData.notes || extractedData.message || undefined,
+        appointmentType: extractedData.appointmentType || undefined,
+        firstName: extractedData.firstName || undefined,
+        lastName: extractedData.lastName || undefined,
       };
     } catch (error) {
       this.logger.warn(
@@ -862,6 +881,11 @@ export class AppointmentsService {
         confirmed: appointment.status === AppointmentStatus.CONFIRMED,
         externalId,
         attendees: syncData.attendees,
+        phone: syncData.phone,
+        notes: syncData.notes,
+        appointmentType: syncData.appointmentType,
+        firstName: syncData.firstName,
+        lastName: syncData.lastName,
         ...additionalData,
       });
 
