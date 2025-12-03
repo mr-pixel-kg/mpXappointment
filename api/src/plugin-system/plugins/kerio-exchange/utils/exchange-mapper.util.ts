@@ -1,4 +1,5 @@
 import * as ews from 'ews-javascript-api';
+import { BodyType } from 'ews-javascript-api';
 import { ExchangeAppointmentData } from '../types/exchange.types';
 
 export class ExchangeMapper {
@@ -56,7 +57,7 @@ export class ExchangeMapper {
   ): void {
     ewsAppointment.Subject = data.subject;
     if (data.body) {
-      ewsAppointment.Body = new ews.MessageBody(data.body);
+      ewsAppointment.Body = new ews.MessageBody(BodyType.HTML, data.body);
     }
     ewsAppointment.Start = ews.DateTime.Parse(data.start.toISOString());
     ewsAppointment.End = ews.DateTime.Parse(data.end.toISOString());
@@ -79,10 +80,7 @@ export class ExchangeMapper {
     lastName?: string;
     [key: string]: any;
   }): string {
-    const lines: string[] = [];
-
-    lines.push(`Title: ${appointment.title || 'Untitled'}`);
-
+    const title = appointment.title || 'Untitled';
     const dateFormatter = new Intl.DateTimeFormat('en-US', {
       weekday: 'long',
       year: 'numeric',
@@ -94,45 +92,38 @@ export class ExchangeMapper {
       minute: '2-digit',
       hour12: true,
     });
-
-    lines.push(`Date: ${dateFormatter.format(appointment.startTime)}`);
-    lines.push(
-      `Time: ${timeFormatter.format(appointment.startTime)} - ${timeFormatter.format(appointment.endTime)}`,
-    );
-
-    if (appointment.location) {
-      lines.push(`Location: ${appointment.location}`);
-    }
+    const date = dateFormatter.format(appointment.startTime);
+    const time = `${timeFormatter.format(appointment.startTime)} - ${timeFormatter.format(appointment.endTime)}`;
 
     let customerName = '';
+    let customerEmail = '';
     if (appointment.attendees && appointment.attendees.length > 0) {
       customerName = appointment.attendees[0].name || '';
-      if (appointment.attendees[0].email) {
-        lines.push(`Email: ${appointment.attendees[0].email}`);
-      }
+      customerEmail = appointment.attendees[0].email || '';
     } else if (appointment.firstName || appointment.lastName) {
       customerName =
         `${appointment.firstName || ''} ${appointment.lastName || ''}`.trim();
     }
 
-    if (customerName) {
-      lines.push(`Customer: ${customerName}`);
-    }
-    if (appointment.phone) {
-      lines.push(`Phone: ${appointment.phone}`);
-    }
-    if (appointment.appointmentType) {
-      lines.push(`Type: ${appointment.appointmentType}`);
-    }
-    if (appointment.notes) {
-      lines.push(`Notes: ${appointment.notes}`);
-    }
+    let rows = '';
+    rows += `<tr><td><b>Title:</b></td><td>${title}</td></tr>`;
+    rows += `<tr><td><b>Date:</b></td><td>${date}</td></tr>`;
+    rows += `<tr><td><b>Time:</b></td><td>${time}</td></tr>`;
+    if (appointment.location)
+      rows += `<tr><td><b>Location:</b></td><td>${appointment.location}</td></tr>`;
+    if (customerName)
+      rows += `<tr><td><b>Customer:</b></td><td>${customerName}</td></tr>`;
+    if (customerEmail)
+      rows += `<tr><td><b>Email:</b></td><td>${customerEmail}</td></tr>`;
+    if (appointment.phone)
+      rows += `<tr><td><b>Phone:</b></td><td>${appointment.phone}</td></tr>`;
+    if (appointment.appointmentType)
+      rows += `<tr><td><b>Type:</b></td><td>${appointment.appointmentType}</td></tr>`;
+    rows += `<tr><td><b>Status:</b></td><td>${appointment.confirmed ? 'Confirmed' : 'Pending'}</td></tr>`;
+    if (appointment.notes)
+      rows += `<tr><td><b>Notes:</b></td><td>${appointment.notes}</td></tr>`;
 
-    lines.push(`Status: ${appointment.confirmed ? 'Confirmed' : 'Pending'}`);
-    lines.push('');
-    lines.push('Synced via mpXappointment');
-
-    return lines.join('\r\n');
+    return `<html><body><table>${rows}</table><br>Synced via mpXappointment</body></html>`;
   }
 
   private static mapToFreeBusyStatus(
