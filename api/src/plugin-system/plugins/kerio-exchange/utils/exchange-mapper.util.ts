@@ -132,7 +132,7 @@ export class ExchangeMapper {
     lines.push('');
     lines.push('Synced via mpXappointment');
 
-    return lines.join('\n');
+    return lines.join('\r\n');
   }
 
   private static mapToFreeBusyStatus(
