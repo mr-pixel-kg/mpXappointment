@@ -1,5 +1,4 @@
 import * as ews from 'ews-javascript-api';
-import { BodyType } from 'ews-javascript-api';
 import { ExchangeAppointmentData } from '../types/exchange.types';
 
 export class ExchangeMapper {
@@ -57,7 +56,7 @@ export class ExchangeMapper {
   ): void {
     ewsAppointment.Subject = data.subject;
     if (data.body) {
-      ewsAppointment.Body = new ews.MessageBody(BodyType.HTML, data.body);
+      ewsAppointment.Body = new ews.MessageBody(data.body);
     }
     ewsAppointment.Start = ews.DateTime.Parse(data.start.toISOString());
     ewsAppointment.End = ews.DateTime.Parse(data.end.toISOString());
@@ -105,25 +104,22 @@ export class ExchangeMapper {
         `${appointment.firstName || ''} ${appointment.lastName || ''}`.trim();
     }
 
-    let rows = '';
-    rows += `<tr><td><b>Title:</b></td><td>${title}</td></tr>`;
-    rows += `<tr><td><b>Date:</b></td><td>${date}</td></tr>`;
-    rows += `<tr><td><b>Time:</b></td><td>${time}</td></tr>`;
-    if (appointment.location)
-      rows += `<tr><td><b>Location:</b></td><td>${appointment.location}</td></tr>`;
-    if (customerName)
-      rows += `<tr><td><b>Customer:</b></td><td>${customerName}</td></tr>`;
-    if (customerEmail)
-      rows += `<tr><td><b>Email:</b></td><td>${customerEmail}</td></tr>`;
-    if (appointment.phone)
-      rows += `<tr><td><b>Phone:</b></td><td>${appointment.phone}</td></tr>`;
+    const lines: string[] = [];
+    lines.push(`Title: ${title}`);
+    lines.push(`Date: ${date}`);
+    lines.push(`Time: ${time}`);
+    if (appointment.location) lines.push(`Location: ${appointment.location}`);
+    if (customerName) lines.push(`Customer: ${customerName}`);
+    if (customerEmail) lines.push(`Email: ${customerEmail}`);
+    if (appointment.phone) lines.push(`Phone: ${appointment.phone}`);
     if (appointment.appointmentType)
-      rows += `<tr><td><b>Type:</b></td><td>${appointment.appointmentType}</td></tr>`;
-    rows += `<tr><td><b>Status:</b></td><td>${appointment.confirmed ? 'Confirmed' : 'Pending'}</td></tr>`;
-    if (appointment.notes)
-      rows += `<tr><td><b>Notes:</b></td><td>${appointment.notes}</td></tr>`;
+      lines.push(`Type: ${appointment.appointmentType}`);
+    lines.push(`Status: ${appointment.confirmed ? 'Confirmed' : 'Pending'}`);
+    if (appointment.notes) lines.push(`Notes: ${appointment.notes}`);
+    lines.push('');
+    lines.push('Synced via mpXappointment');
 
-    return `<html><body><table>${rows}</table><br>Synced via mpXappointment</body></html>`;
+    return lines.join('\r\n');
   }
 
   private static mapToFreeBusyStatus(
