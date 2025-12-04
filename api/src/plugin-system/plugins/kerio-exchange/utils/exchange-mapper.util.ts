@@ -72,66 +72,60 @@ export class ExchangeMapper {
     endTime: Date;
     location?: string;
     organizationId?: string;
+    confirmed?: boolean;
+    attendees?: Array<{ email: string; name: string; type?: string }>;
+    phone?: string;
+    notes?: string;
+    appointmentType?: string;
+    firstName?: string;
+    lastName?: string;
     [key: string]: any;
   }): string {
-    const title = escapeHtml(appointment.title || 'Untitled');
-    const start = appointment.startTime.toISOString();
-    const end = appointment.endTime.toISOString();
-    const location = escapeHtml(
-      appointment.location || 'No location specified',
-    );
-    const organizationId = escapeHtml(appointment.organizationId || '');
+    const title = appointment.title || 'Untitled';
+    const dateFormatter = new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const timeFormatter = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+    const date = dateFormatter.format(appointment.startTime);
+    const time = `${timeFormatter.format(appointment.startTime)} - ${timeFormatter.format(appointment.endTime)}`;
 
-    return `
-      <html lang="en">
-      <head>
-        <style>
-          body {
-            font-family: Arial, sans-serif;
-            background-color: #f9f9f9;
-            margin: 0;
-            padding: 20px;
-            color: #333;
-          }
-          .container {
-            max-width: 600px;
-            margin: auto;
-            background: #fff;
-            padding: 24px;
-            border-radius: 8px;
-            box-shadow: 0 0 8px rgba(0, 0, 0, 0.08);
-          }
-          h3 {
-            color: #007BFF;
-            margin-top: 0;
-          }
-          p {
-            margin: 8px 0;
-          }
-          .footer {
-            margin-top: 24px;
-            font-size: 13px;
-            color: #888;
-            border-top: 1px solid #eee;
-            padding-top: 12px;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <h3>Appointment Details</h3>
-          <p><strong>Title:</strong> ${title}</p>
-          <p><strong>Start:</strong> ${start}</p>
-          <p><strong>End:</strong> ${end}</p>
-          <p><strong>Location:</strong> ${location}</p>
-          <div class="footer">
-            <p>Organization ID: ${organizationId}</p>
-            <p>Synced via mpXappointment Kerio Exchange Plugin</p>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+    let customerName = '';
+    let customerEmail = '';
+    if (appointment.attendees && appointment.attendees.length > 0) {
+      customerName = appointment.attendees[0].name || '';
+      customerEmail = appointment.attendees[0].email || '';
+    } else if (appointment.firstName || appointment.lastName) {
+      customerName =
+        `${appointment.firstName || ''} ${appointment.lastName || ''}`.trim();
+    }
+
+    let rows = '';
+    rows += `<tr><td><b>Title</b></td><td>${title}</td></tr>`;
+    rows += `<tr><td><b>Date</b></td><td>${date}</td></tr>`;
+    rows += `<tr><td><b>Time</b></td><td>${time}</td></tr>`;
+    if (appointment.location)
+      rows += `<tr><td><b>Location</b></td><td>${appointment.location}</td></tr>`;
+    if (customerName)
+      rows += `<tr><td><b>Customer</b></td><td>${customerName}</td></tr>`;
+    if (customerEmail)
+      rows += `<tr><td><b>Email</b></td><td>${customerEmail}</td></tr>`;
+    if (appointment.phone)
+      rows += `<tr><td><b>Phone</b></td><td>${appointment.phone}</td></tr>`;
+    if (appointment.appointmentType)
+      rows += `<tr><td><b>Type</b></td><td>${appointment.appointmentType}</td></tr>`;
+    rows += `<tr><td><b>Status</b></td><td>${appointment.confirmed ? 'Confirmed' : 'Pending'}</td></tr>`;
+    if (appointment.notes)
+      rows += `<tr><td><b>Notes</b></td><td>${appointment.notes}</td></tr>`;
+
+    const html = `<html><body><table>${rows}</table><br>Synced via mpXappointment</body></html>`;
+    return escapeHtml(html);
   }
 
   private static mapToFreeBusyStatus(
