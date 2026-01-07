@@ -87,4 +87,4 @@ services:
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.rule=Host(`${WEB_DOMAIN:-localhost}`)"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.entrypoints=web"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.service=${APP_STACK_NAME:-mpx}-web"
-        - "traefik.http.services.${APP_STACK_NAME:-mpx}-web.loadbalancer.server.port=3000"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-web.loadbalancer.server.port=80"
