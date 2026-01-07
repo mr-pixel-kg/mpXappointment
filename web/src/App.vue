@@ -1,3 +1,7 @@
 <template>
-  <div id="app">test</div>
+  <div id="app">v{{ version }}</div>
 </template>
+
+<script setup lang="ts">
+const version = __APP_VERSION__;
+</script>
