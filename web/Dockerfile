@@ -1,67 +1,57 @@
-############################
-# 1) Dependencies (cached)
-############################
-FROM node:24-alpine AS deps
-WORKDIR /app
-# Enable yarn
-RUN corepack enable
-COPY package.json yarn.lock ./
-# Use BuildKit cache for faster rebuilds
-RUN --mount=type=cache,target=/root/.yarn \
-    --mount=type=cache,target=/usr/local/share/.cache/yarn \
-    yarn install --immutable --frozen-lockfile
+# syntax=docker/dockerfile:1
 
-############################
-# 2) Build
-############################
-FROM node:24-alpine AS builder
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-alpine AS deps
+
+RUN corepack enable && corepack prepare pnpm@9 --activate
+
 WORKDIR /app
 
-# Build-time Env (Vite reads import.meta.env.* at build time)
-# If not provided, it can be set dynamically when staring container with ENV variable
-ARG MPXAPPOINTMENT_API_URL="MPXAPPOINTMENT_API_URL"
-ARG VERSION=unknown
-ENV VITE_API_BASE_URL=$MPXAPPOINTMENT_API_URL
-ENV VITE_APP_VERSION=$VERSION
+COPY package.json pnpm-lock.yaml ./
+RUN --mount=type=cache,id=pnpm-web,target=/pnpm/store pnpm install --frozen-lockfile
+
+FROM node:${NODE_VERSION}-alpine AS build
+
+RUN corepack enable && corepack prepare pnpm@9 --activate
+
+WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/package.json ./package.json
-
 COPY . .
 
-RUN yarn build
+ARG WEB_VERSION=dev
+ENV WEB_VERSION=$WEB_VERSION
 
-############################
-# 3) Runtime (only static files)
-############################
-FROM nginx:1.25-alpine AS runner
+RUN pnpm build
 
-# Add curl for healthcheck
-RUN apk add --no-cache curl dos2unix
+FROM node:${NODE_VERSION}-alpine AS production
 
-# Copy app
-RUN rm -rf /usr/share/nginx/html/*
-COPY --from=builder /app/dist /usr/share/nginx/html
+RUN apk add --no-cache tini
 
-# Copy and prepare nginx config and scripts in one layer
-COPY ./docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY ./docker/env.sh /docker-entrypoint.d/env.sh
-RUN dos2unix /docker-entrypoint.d/env.sh && \
-    chmod +x /docker-entrypoint.d/env.sh
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nuxt
 
-# Environment variables (unchanged logic)
-ENV ASSET_DIR=/usr/share/nginx/html
-ENV APP_PREFIX=MPXAPPOINTMENT_
-ENV API_BASE_URL=/api
-ENV MPXAPPOINTMENT_API_URL=$API_BASE_URL
+WORKDIR /app
 
-RUN nginx -t
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3000
+ENV NUXT_HOST=0.0.0.0
+ENV NUXT_PORT=3000
 
-# Expose port
-EXPOSE 80
+COPY --from=build --chown=nuxt:nodejs /app/.output ./
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-    CMD curl -f --max-time 2 --connect-timeout 1 http://localhost/ || exit 1
+USER nuxt
 
-ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 3000
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["sh", "-c", "export NUXT_API_URL=${WEB_API_URL:-http://localhost:3000} && node server/index.mjs"]
+
+LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment"
+LABEL org.opencontainers.image.description="mpXappointment Web Frontend"
+LABEL org.opencontainers.image.licenses="MIT"

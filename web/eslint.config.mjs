@@ -1,71 +1,92 @@
-import pluginVue from "eslint-plugin-vue";
-import prettierConfig from "@vue/eslint-config-prettier";
-import globals from "globals";
-import unusedImports from "eslint-plugin-unused-imports";
-import {
-  defineConfigWithVueTs,
-  vueTsConfigs,
-} from "@vue/eslint-config-typescript";
-import { globalIgnores } from "eslint/config";
-import pluginImport from "eslint-plugin-import";
-import pluginSecurity from "eslint-plugin-security";
-import pluginUnicorn from "eslint-plugin-unicorn";
-import pluginSonar from "eslint-plugin-sonarjs";
-import pluginPrettier from "eslint-plugin-prettier/recommended";
-export default defineConfigWithVueTs([
-  pluginVue.configs["flat/recommended"],
-  vueTsConfigs.recommended,
-  prettierConfig,
-  pluginPrettier,
-  globalIgnores(["node_modules/", "dist/", ".idea/", "src/components/ui"]),
+import eslint from '@eslint/js'
+import pluginVue from 'eslint-plugin-vue'
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
+import tseslint from 'typescript-eslint'
+import globals from 'globals'
+
+export default tseslint.config(
+  {
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/coverage/**',
+      '**/.nuxt/**',
+      '**/.output/**',
+      '**/public/**',
+      '**/*.min.js',
+      '**/auto-imports.d.ts',
+      '**/components.d.ts',
+    ],
+  },
+
+  eslint.configs.recommended,
+
+  ...tseslint.configs.recommended,
+  ...tseslint.configs.stylistic,
+
+  ...pluginVue.configs['flat/recommended'],
 
   {
     plugins: {
-      import: pluginImport,
-      security: pluginSecurity,
-      unicorn: pluginUnicorn,
-      sonarjs: pluginSonar,
-      "unused-imports": unusedImports,
+      'better-tailwindcss': betterTailwindcss,
     },
-    languageOptions: {
-      sourceType: "module",
-      globals: globals.browser,
+    settings: {
+      'better-tailwindcss': {
+        entryPoint: 'src/style.css',
+      },
     },
     rules: {
-      "@typescript-eslint/no-explicit-any": "off",
-      "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
-      ],
-      "prettier/prettier": "warn",
-
-      "vue/multi-word-component-names": "off",
-      "vue/no-mutating-props": "error",
-      "vue/require-default-prop": "off",
-      "vue/block-lang": "off",
-
-      "import/order": "off",
-      "import/no-unresolved": "off",
-      "import/no-extraneous-dependencies": "off",
-
-      "security/detect-object-injection": "off",
-      "security/detect-non-literal-fs-filename": "warn",
-
-      "unicorn/filename-case": [
-        "warn",
-        {
-          cases: {
-            kebabCase: true,
-            pascalCase: true,
-          },
-        },
-      ],
-      "sonarjs/no-duplicate-string": "off",
-      "unicorn/no-abusive-eslint-disable": "error",
-      "unicorn/prefer-query-selector": "warn",
-      "sonarjs/no-identical-functions": "warn",
-      "sonarjs/no-collapsible-if": "warn",
+      'better-tailwindcss/enforce-consistent-class-order': 'warn',
+      'better-tailwindcss/no-duplicate-classes': 'warn',
+      'better-tailwindcss/no-unnecessary-whitespace': 'warn',
+      'better-tailwindcss/no-conflicting-classes': 'warn',
     },
   },
-]);
+
+  {
+    files: ['**/*.{js,mjs,cjs,ts,mts,cts,vue}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        ...globals.es2021,
+      },
+    },
+  },
+
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parserOptions: {
+        parser: tseslint.parser,
+        extraFileExtensions: ['.vue'],
+        ecmaFeatures: {
+          jsx: true,
+        },
+      },
+    },
+  },
+
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
+      ],
+
+      'vue/multi-word-component-names': 'off',
+      'vue/require-default-prop': 'off',
+      'vue/no-v-html': 'off',
+    },
+  },
+)

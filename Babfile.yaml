@@ -1,0 +1,56 @@
+includes:
+  api:
+    babfile: ./api/babfiles/babfile.api.yaml
+  web:
+    babfile: ./web/babfiles/babfile.web.yaml
+
+tasks:
+  check:
+    desc: useful for pre commit checks
+    run:
+      - task: api:check
+      - task: web:check
+
+  lefthook:install:
+    desc: Install lefthook git hooks
+    run:
+      - cmd: npx lefthook install
+
+  lefthook:uninstall:
+    desc: Uninstall lefthook git hooks
+    run:
+      - cmd: npx lefthook uninstall
+
+  docker:infra:up:
+    desc: Start infrastructure only (postgres + minio + mailpit)
+    run:
+      - cmd: docker compose up -d postgres minio mailpit
+
+  docker:up:
+    desc: Start all services
+    run:
+      - cmd: docker compose up -d
+
+  docker:down:
+    desc: Stop all services
+    run:
+      - cmd: docker compose down
+
+  docker:destroy:
+    desc: Stop all services and remove volumes
+    run:
+      - prompt: confirm
+        type: confirm
+        message: "This will remove all data. Continue?"
+        default: false
+      - cmd: docker compose down -v
+
+  docker:logs:
+    desc: Show logs from all services
+    run:
+      - cmd: docker compose logs -f
+
+  docker:status:
+    desc: Show running services
+    run:
+      - cmd: docker compose ps
