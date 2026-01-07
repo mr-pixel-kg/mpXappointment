@@ -20,37 +20,24 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG WEB_VERSION=dev
-ENV WEB_VERSION=$WEB_VERSION
-
 RUN pnpm build
 
-FROM node:${NODE_VERSION}-alpine AS production
+FROM nginx:alpine AS production
 
-RUN apk add --no-cache tini
+RUN apk add --no-cache gettext
 
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nuxt
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
-WORKDIR /app
+EXPOSE 80
 
-ENV NODE_ENV=production
-ENV HOST=0.0.0.0
-ENV PORT=3000
-ENV NUXT_HOST=0.0.0.0
-ENV NUXT_PORT=3000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost/ || exit 1
 
-COPY --from=build --chown=nuxt:nodejs /app/.output ./
-
-USER nuxt
-
-EXPOSE 3000
-
-HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
-
-ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["sh", "-c", "export NUXT_API_URL=${WEB_API_URL:-http://localhost:3000} && node server/index.mjs"]
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]
 
 LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment"
 LABEL org.opencontainers.image.description="mpXappointment Web Frontend"
