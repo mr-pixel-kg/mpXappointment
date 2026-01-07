@@ -20,7 +20,7 @@ RUN pnpm prune --prod
 
 FROM node:${NODE_VERSION}-alpine AS production
 
-RUN apk add --no-cache tini
+RUN apk add --no-cache tini wget
 
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nestjs
