@@ -3,7 +3,7 @@ name: CI
 on:
   push:
   pull_request:
-    branches: [rewrite-v3]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -87,7 +87,7 @@ jobs:
   docker-api:
     name: Docker API
     needs: [test-api, test-web]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/rewrite-v3' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -118,7 +118,7 @@ jobs:
   docker-web:
     name: Docker Web
     needs: [test-api, test-web]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/rewrite-v3' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -151,7 +151,7 @@ jobs:
   deploy:
     name: Deploy
     needs: [docker-api, docker-web]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/rewrite-v3' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Portainer Webhook
