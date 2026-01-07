@@ -7,6 +7,7 @@ import { AppConfig } from './app.config';
 import { AuthConfig } from './auth.config';
 import { DatabaseConfig } from './database.config';
 import { StorageConfig } from './storage.config';
+import { SwaggerConfig } from './swagger.config';
 
 interface ConfigValidationError {
   configName: string;
@@ -89,6 +90,7 @@ function checkAllValidationErrors(): void {
       load: [
         createConfigLoader(AppConfig, 'app'),
         createConfigLoader(AuthConfig, 'auth'),
+        createConfigLoader(SwaggerConfig, 'swagger'),
         createConfigLoader(DatabaseConfig, 'database'),
         createConfigLoader(StorageConfig, 'storage'),
         () => {

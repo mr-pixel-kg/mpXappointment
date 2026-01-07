@@ -3,6 +3,7 @@ import pluginVue from 'eslint-plugin-vue';
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default tseslint.config(
   {
@@ -89,4 +90,6 @@ export default tseslint.config(
       'vue/no-v-html': 'off',
     },
   },
+
+  eslintPluginPrettierRecommended,
 );
