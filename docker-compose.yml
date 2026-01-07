@@ -63,10 +63,8 @@ services:
       - public
       - internal
     depends_on:
-      postgres:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
+      - postgres
+      - minio
     environment:
       API_DATABASE_HOST: postgres
       API_DATABASE_NAME: ${API_DATABASE_NAME:-mpxappointment}
@@ -92,8 +90,7 @@ services:
       - public
       - internal
     depends_on:
-      api:
-        condition: service_healthy
+      - api
     environment:
       WEB_API_URL: ${WEB_API_URL:-http://api:3000}
     deploy:
