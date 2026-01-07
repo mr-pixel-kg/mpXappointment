@@ -1,5 +1,3 @@
 <template>
-  <div id="app">
-    test
-  </div>
+  <div id="app">test</div>
 </template>
