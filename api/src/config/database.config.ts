@@ -1,0 +1,48 @@
+import { Transform } from 'class-transformer';
+import {
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  MinLength,
+} from 'class-validator';
+
+import { toBoolean, toInt } from './transforms';
+
+export class DatabaseConfig {
+  @IsString()
+  @IsNotEmpty()
+  API_DATABASE_HOST: string;
+
+  @IsInt()
+  @Min(0)
+  @Max(65_535)
+  @Transform(({ value }) => toInt(value, 5432))
+  API_DATABASE_PORT = 5432;
+
+  @IsString()
+  @IsNotEmpty()
+  API_DATABASE_NAME: string;
+
+  @IsString()
+  @IsNotEmpty()
+  API_DATABASE_USER: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(8)
+  API_DATABASE_PASSWORD: string;
+
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }) => toBoolean(value, false))
+  API_DATABASE_SYNCHRONIZE = false;
+
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }) => toBoolean(value, false))
+  API_DATABASE_LOGGING = false;
+}

@@ -1,8 +1,8 @@
-import eslint from '@eslint/js'
-import pluginVue from 'eslint-plugin-vue'
-import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
-import tseslint from 'typescript-eslint'
-import globals from 'globals'
+import eslint from '@eslint/js';
+import pluginVue from 'eslint-plugin-vue';
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
+import tseslint from 'typescript-eslint';
+import globals from 'globals';
 
 export default tseslint.config(
   {
@@ -89,4 +89,4 @@ export default tseslint.config(
       'vue/no-v-html': 'off',
     },
   },
-)
+);
