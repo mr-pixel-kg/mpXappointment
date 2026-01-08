@@ -121,7 +121,7 @@ export class MailService {
   async sendVerificationEmail(user: EmailUser, verificationToken: string): Promise<void> {
     const userName = this.getUserName(user);
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
-    const verificationUrl = `${baseUrl}/auth/verify-email?token=${verificationToken}`;
+    const verificationUrl = `${baseUrl}/auth/verify?token=${verificationToken}`;
 
     const { html, text } = await this.renderTemplate(
       createElement(VerificationEmail, {

@@ -29,7 +29,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/auth/verify',
-    name: 'verify-email',
+    name: 'verify',
     component: () => import('@/views/auth/VerifyEmailView.vue'),
   },
   {

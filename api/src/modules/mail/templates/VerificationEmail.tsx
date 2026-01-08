@@ -23,7 +23,7 @@ interface VerificationEmailProps {
 export const VerificationEmail = ({
   appName = 'mpXappointment',
   userName = 'User',
-  verificationUrl = 'http://localhost:5173/verify-email?token=abc123',
+  verificationUrl = 'http://localhost:5173/verify?token=abc123',
   expiresIn = '24 hours',
 }: VerificationEmailProps) => {
   const currentYear = new Date().getFullYear();
