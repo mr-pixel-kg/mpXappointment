@@ -10,7 +10,7 @@ volumes:
 services:
   postgres:
     image: postgres:17-alpine
-    hostname: postgres
+    hostname: mpxappointment-${APP_STACK_NAME:-mpx}-postgres
     restart: unless-stopped
     networks:
       - internal
@@ -29,7 +29,7 @@ services:
 
   minio:
     image: minio/minio:latest
-    hostname: minio
+    hostname: mpxappointment-${APP_STACK_NAME:-mpx}-minio
     restart: unless-stopped
     networks:
       - public
@@ -60,7 +60,7 @@ services:
 
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:${API_IMAGE_TAG:-latest}
-    hostname: api
+    hostname: mpxappointment-${APP_STACK_NAME:-mpx}-api
     restart: unless-stopped
     networks:
       - public
@@ -97,7 +97,7 @@ services:
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:${WEB_IMAGE_TAG:-latest}
-    hostname: web
+    hostname: mpxappointment-${APP_STACK_NAME:-mpx}-web
     restart: unless-stopped
     networks:
       - public
