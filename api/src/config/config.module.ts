@@ -6,6 +6,7 @@ import { validateSync, ValidationError } from 'class-validator';
 import { AppConfig } from './app.config';
 import { AuthConfig } from './auth.config';
 import { DatabaseConfig } from './database.config';
+import { MailConfig } from './mail.config';
 import { StorageConfig } from './storage.config';
 import { SwaggerConfig } from './swagger.config';
 
@@ -93,6 +94,7 @@ function checkAllValidationErrors(): void {
         createConfigLoader(SwaggerConfig, 'swagger'),
         createConfigLoader(DatabaseConfig, 'database'),
         createConfigLoader(StorageConfig, 'storage'),
+        createConfigLoader(MailConfig, 'mail'),
         () => {
           checkAllValidationErrors();
           return {};

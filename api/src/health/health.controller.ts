@@ -6,6 +6,7 @@ import {
   TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
 
+import { MailHealthIndicator } from './indicators/mail.indicator';
 import { StorageHealthIndicator } from './indicators/storage.indicator';
 
 @Controller('health')
@@ -15,6 +16,7 @@ export class HealthController {
     private readonly db: TypeOrmHealthIndicator,
     private readonly disk: DiskHealthIndicator,
     private readonly storageIndicator: StorageHealthIndicator,
+    private readonly mailIndicator: MailHealthIndicator,
   ) {}
 
   @Get()
@@ -23,6 +25,7 @@ export class HealthController {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
       () => this.storageIndicator.isHealthy('storage'),
+      () => this.mailIndicator.isHealthy('mail'),
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
     ]);
   }
@@ -52,5 +55,11 @@ export class HealthController {
   @HealthCheck()
   storage() {
     return this.health.check([() => this.storageIndicator.isHealthy('storage')]);
+  }
+
+  @Get('mail')
+  @HealthCheck()
+  mail() {
+    return this.health.check([() => this.mailIndicator.isHealthy('mail')]);
   }
 }
