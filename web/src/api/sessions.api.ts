@@ -12,4 +12,8 @@ export const sessionsApi = {
   revokeSession: async (sessionId: string): Promise<void> => {
     await apiClient.delete(`/sessions/${sessionId}`);
   },
+
+  revokeAllOtherSessions: async (): Promise<void> => {
+    await apiClient.delete('/sessions/others');
+  },
 };

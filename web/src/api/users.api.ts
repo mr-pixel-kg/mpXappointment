@@ -15,4 +15,8 @@ export const usersApi = {
   changePassword: async (dto: ChangePasswordDto): Promise<void> => {
     await apiClient.patch('/users/me/password', dto);
   },
+
+  deleteMe: async (password: string): Promise<void> => {
+    await apiClient.delete('/users/me', { data: { password } });
+  },
 };

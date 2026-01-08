@@ -38,6 +38,14 @@ export class SessionsController {
     return await this.sessionsService.findUserSessionsPaginated(activeUser.userId, query);
   }
 
+  @Delete('others')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Revoke All Other Sessions' })
+  @ApiResponse({ status: 204, description: 'All other sessions revoked successfully' })
+  async revokeOtherSessions(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
+    await this.sessionsService.invalidateAllExcept(activeUser.userId, activeUser.sessionId);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Revoke Session' })

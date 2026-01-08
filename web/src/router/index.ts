@@ -5,15 +5,54 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean;
     guest?: boolean;
+    breadcrumb?: { label: string };
   }
 }
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'dashboard',
-    component: () => import('@/views/Dashboard.vue'),
+    component: () => import('@/layouts/DashboardLayout.vue'),
     meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'dashboard',
+        component: () => import('@/views/dashboard/DashboardHome.vue'),
+        meta: { breadcrumb: { label: 'Dashboard' } },
+      },
+      {
+        path: 'settings',
+        component: () => import('@/views/dashboard/settings/SettingsLayout.vue'),
+        meta: { breadcrumb: { label: 'Settings' } },
+        children: [
+          {
+            path: '',
+            redirect: '/settings/profile',
+          },
+          {
+            path: 'profile',
+            name: 'settings-profile',
+            component: () => import('@/views/dashboard/settings/ProfileView.vue'),
+          },
+          {
+            path: 'security',
+            name: 'settings-security',
+            component: () => import('@/views/dashboard/settings/SecurityView.vue'),
+          },
+          {
+            path: 'sessions',
+            name: 'settings-sessions',
+            component: () => import('@/views/dashboard/settings/SessionsView.vue'),
+          },
+          {
+            path: 'danger',
+            name: 'settings-danger',
+            component: () => import('@/views/dashboard/settings/DangerView.vue'),
+          },
+        ],
+      },
+    ],
   },
   {
     path: '/auth/login',

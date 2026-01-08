@@ -10,6 +10,7 @@ import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { Repository } from 'typeorm';
 
+import { SessionsService } from '../sessions/sessions.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -26,6 +27,7 @@ export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    private readonly sessionsService: SessionsService,
   ) {}
 
   async create(dto: CreateUserDto): Promise<User> {
@@ -234,5 +236,26 @@ export class UsersService {
   async softDelete(userId: string): Promise<void> {
     await this.userRepository.softDelete(userId);
     this.logger.log(`User soft deleted: ${userId}`);
+  }
+
+  async deleteAccount(userId: string, password: string): Promise<void> {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.id = :id', { id: userId })
+      .getOne();
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Password is incorrect');
+    }
+
+    await this.sessionsService.invalidateAllUserSessions(userId);
+    await this.userRepository.softDelete(userId);
+    this.logger.log(`User account deleted: ${userId}`);
   }
 }
