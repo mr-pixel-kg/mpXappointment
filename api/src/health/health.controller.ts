@@ -14,7 +14,7 @@ export class HealthController {
     private readonly health: HealthCheckService,
     private readonly db: TypeOrmHealthIndicator,
     private readonly disk: DiskHealthIndicator,
-    private readonly storage: StorageHealthIndicator,
+    private readonly storageIndicator: StorageHealthIndicator,
   ) {}
 
   @Get()
@@ -22,7 +22,7 @@ export class HealthController {
   check() {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
-      () => this.storage.isHealthy('storage'),
+      () => this.storageIndicator.isHealthy('storage'),
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
     ]);
   }
@@ -38,7 +38,19 @@ export class HealthController {
   readiness() {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
-      () => this.storage.isHealthy('storage'),
+      () => this.storageIndicator.isHealthy('storage'),
     ]);
+  }
+
+  @Get('database')
+  @HealthCheck()
+  database() {
+    return this.health.check([() => this.db.pingCheck('database', { timeout: 3000 })]);
+  }
+
+  @Get('storage')
+  @HealthCheck()
+  storage() {
+    return this.health.check([() => this.storageIndicator.isHealthy('storage')]);
   }
 }
