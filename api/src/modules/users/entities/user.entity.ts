@@ -37,7 +37,7 @@ export class User {
   @Column({ type: 'varchar', length: 100, nullable: true })
   lastName?: string;
 
-  @Column({ type: 'varchar', length: 20, default: Role.USER })
+  @Column({ type: 'enum', enum: Role, default: Role.USER })
   role: Role;
 
   @Column({ type: 'timestamptz', nullable: true })

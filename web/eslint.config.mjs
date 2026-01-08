@@ -37,7 +37,7 @@ export default tseslint.config(
       },
     },
     rules: {
-      'better-tailwindcss/enforce-consistent-class-order': 'warn',
+      'better-tailwindcss/enforce-consistent-class-order': 'off', // Let Prettier handle class ordering
       'better-tailwindcss/no-duplicate-classes': 'warn',
       'better-tailwindcss/no-unnecessary-whitespace': 'warn',
       'better-tailwindcss/no-conflicting-classes': 'warn',

@@ -1,7 +1,19 @@
-<template>
-  <div id="app">v{{ version }}</div>
-</template>
-
 <script setup lang="ts">
-const version = __APP_VERSION__;
+import { storeToRefs } from 'pinia';
+import { RouterView } from 'vue-router';
+import { useAuthStore } from '@/stores/auth.store';
+import { Toaster } from '@/components/ui/sonner';
+import 'vue-sonner/style.css';
+
+const { isInitialized } = storeToRefs(useAuthStore());
 </script>
+
+<template>
+  <div id="app">
+    <div v-if="!isInitialized" class="flex min-h-screen items-center justify-center">
+      <div class="text-gray-500">Loading...</div>
+    </div>
+    <RouterView v-else />
+    <Toaster rich-colors />
+  </div>
+</template>
