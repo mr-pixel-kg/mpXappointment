@@ -1,6 +1,6 @@
 process.env.DOTENV_CONFIG_QUIET = 'true';
 
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger, LogLevel, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -9,13 +9,23 @@ import { apiReference } from '@scalar/nestjs-api-reference';
 import { useContainer } from 'class-validator';
 
 import { AppModule } from './app.module';
-import type { AppConfig } from './config/app.config';
+import type { AppConfig, LogLevel as AppLogLevel } from './config/app.config';
 import type { SwaggerConfig } from './config/swagger.config';
 
 import * as packageJson from '../package.json';
 
+function getLogLevels(level: AppLogLevel): LogLevel[] {
+  const levels: LogLevel[] = ['error', 'warn', 'log', 'debug', 'verbose'];
+  const index = levels.indexOf(level);
+  return levels.slice(0, index + 1);
+}
+
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const logLevel = (process.env.API_LOG_LEVEL as AppLogLevel) || 'log';
+
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: getLogLevels(logLevel),
+  });
 
   useContainer(app.select(AppModule), { fallbackOnErrors: true });
 
