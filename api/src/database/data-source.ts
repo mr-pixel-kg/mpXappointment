@@ -3,7 +3,9 @@ process.env.DOTENV_CONFIG_QUIET = 'true';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
-dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
+const isCompiled = __filename.endsWith('.js');
+const envPath = isCompiled ? '../../../../.env' : '../../../.env';
+dotenv.config({ path: path.resolve(__dirname, envPath) });
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -45,7 +47,6 @@ function validateDatabaseConfig(): DatabaseConfig {
 
 const databaseConfig = validateDatabaseConfig();
 
-const isCompiled = __filename.endsWith('.js');
 const baseDirection = isCompiled ? 'dist' : 'src';
 const extension = isCompiled ? '.js' : '.ts';
 
