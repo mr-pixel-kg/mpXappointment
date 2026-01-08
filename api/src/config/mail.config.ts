@@ -12,7 +12,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 
-import { MailProviderType } from '../mail/constants/mail.constants';
+import { MailProviderType } from '../modules/mail/constants/mail.constants';
 import { toBoolean, toInt } from './transforms';
 
 const isSmtpProvider = () => process.env.API_MAIL_PROVIDER !== 'resend';
@@ -37,7 +37,6 @@ export class MailConfig {
   @Transform(({ value }) => toBoolean(value, false))
   API_MAIL_VERIFY_CONNECTION = false;
 
-  // SMTP Configuration - required when using SMTP provider
   @ValidateIf(isSmtpProvider)
   @IsString()
   @IsNotEmpty()
@@ -63,7 +62,6 @@ export class MailConfig {
   @IsOptional()
   API_SMTP_PASS?: string;
 
-  // Resend Configuration - required when using Resend provider
   @ValidateIf(isResendProvider)
   @IsString()
   @IsNotEmpty()

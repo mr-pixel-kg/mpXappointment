@@ -1,0 +1,238 @@
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
+import { Repository } from 'typeorm';
+
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { User } from './entities/user.entity';
+
+const PASSWORD_SALT_ROUNDS = 12;
+const VERIFICATION_TOKEN_EXPIRY_HOURS = 24;
+const PASSWORD_RESET_TOKEN_EXPIRY_HOURS = 1;
+
+@Injectable()
+export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) {}
+
+  async create(dto: CreateUserDto): Promise<User> {
+    const existingUser = await this.userRepository.findOne({
+      where: [{ email: dto.email }, { username: dto.username }],
+    });
+
+    if (existingUser) {
+      if (existingUser.email === dto.email) {
+        throw new ConflictException('A user with this email already exists');
+      }
+      throw new ConflictException('A user with this username already exists');
+    }
+
+    const hashedPassword = await bcrypt.hash(dto.password, PASSWORD_SALT_ROUNDS);
+
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const verificationExpiry = new Date();
+    verificationExpiry.setHours(verificationExpiry.getHours() + VERIFICATION_TOKEN_EXPIRY_HOURS);
+
+    const user = this.userRepository.create({
+      ...dto,
+      password: hashedPassword,
+      emailVerificationToken: verificationToken,
+      emailVerificationTokenExpiresAt: verificationExpiry,
+    });
+
+    const savedUser = await this.userRepository.save(user);
+    this.logger.log(`User created: ${savedUser.id}`);
+
+    return savedUser;
+  }
+
+  async findById(id: string): Promise<User> {
+    const user = await this.userRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
+  async findByEmail(email: string, includePassword = false): Promise<User | null> {
+    const query = this.userRepository
+      .createQueryBuilder('user')
+      .where('user.email = :email', { email: email.toLowerCase() });
+
+    if (includePassword) {
+      query.addSelect('user.password');
+    }
+
+    return query.getOne();
+  }
+
+  async findByUsername(username: string): Promise<User | null> {
+    return this.userRepository.findOne({
+      where: { username: username.toLowerCase() },
+    });
+  }
+
+  async validateCredentials(email: string, password: string): Promise<User | null> {
+    const user = await this.findByEmail(email, true);
+    if (!user) {
+      return null;
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return null;
+    }
+
+    return user;
+  }
+
+  async generateVerificationToken(userId: string): Promise<string> {
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiry = new Date();
+    expiry.setHours(expiry.getHours() + VERIFICATION_TOKEN_EXPIRY_HOURS);
+
+    await this.userRepository.update(userId, {
+      emailVerificationToken: token,
+      emailVerificationTokenExpiresAt: expiry,
+    });
+
+    return token;
+  }
+
+  async findByVerificationToken(token: string): Promise<User | null> {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.emailVerificationToken')
+      .where('user.emailVerificationToken = :token', { token })
+      .andWhere('user.emailVerificationTokenExpiresAt > :now', { now: new Date() })
+      .getOne();
+
+    return user;
+  }
+
+  async verifyEmail(token: string): Promise<User> {
+    const user = await this.findByVerificationToken(token);
+    if (!user) {
+      throw new NotFoundException('Invalid or expired verification token');
+    }
+
+    await this.userRepository.update(user.id, {
+      emailVerifiedAt: new Date(),
+      emailVerificationToken: undefined,
+      emailVerificationTokenExpiresAt: undefined,
+    });
+
+    this.logger.log(`Email verified for user: ${user.id}`);
+    return this.findById(user.id);
+  }
+
+  async generatePasswordResetToken(email: string): Promise<string | null> {
+    const user = await this.findByEmail(email);
+    if (!user) {
+      return null;
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiry = new Date();
+    expiry.setHours(expiry.getHours() + PASSWORD_RESET_TOKEN_EXPIRY_HOURS);
+
+    await this.userRepository.update(user.id, {
+      passwordResetToken: token,
+      passwordResetTokenExpiresAt: expiry,
+    });
+
+    return token;
+  }
+
+  async findByPasswordResetToken(token: string): Promise<User | null> {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordResetToken')
+      .where('user.passwordResetToken = :token', { token })
+      .andWhere('user.passwordResetTokenExpiresAt > :now', { now: new Date() })
+      .getOne();
+
+    return user;
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<User> {
+    const user = await this.findByPasswordResetToken(token);
+    if (!user) {
+      throw new NotFoundException('Invalid or expired password reset token');
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, PASSWORD_SALT_ROUNDS);
+
+    await this.userRepository.update(user.id, {
+      password: hashedPassword,
+      passwordResetToken: undefined,
+      passwordResetTokenExpiresAt: undefined,
+    });
+
+    this.logger.log(`Password reset for user: ${user.id}`);
+    return this.findById(user.id);
+  }
+
+  async updateProfile(userId: string, dto: UpdateUserDto): Promise<User> {
+    const user = await this.findById(userId);
+
+    if (dto.email && dto.email !== user.email) {
+      const existingUser = await this.findByEmail(dto.email);
+      if (existingUser) {
+        throw new ConflictException('A user with this email already exists');
+      }
+    }
+
+    if (dto.username && dto.username !== user.username) {
+      const existingUser = await this.findByUsername(dto.username);
+      if (existingUser) {
+        throw new ConflictException('A user with this username already exists');
+      }
+    }
+
+    await this.userRepository.update(userId, dto);
+    this.logger.log(`Profile updated for user: ${userId}`);
+
+    return this.findById(userId);
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto): Promise<void> {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.id = :id', { id: userId })
+      .getOne();
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.currentPassword, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+
+    const hashedPassword = await bcrypt.hash(dto.newPassword, PASSWORD_SALT_ROUNDS);
+    await this.userRepository.update(userId, { password: hashedPassword });
+
+    this.logger.log(`Password changed for user: ${userId}`);
+  }
+
+  async softDelete(userId: string): Promise<void> {
+    await this.userRepository.softDelete(userId);
+    this.logger.log(`User soft deleted: ${userId}`);
+  }
+}

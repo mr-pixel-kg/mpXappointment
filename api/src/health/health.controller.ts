@@ -6,10 +6,12 @@ import {
   TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
 
+import { Public } from '../modules/auth/decorators/public.decorator';
 import { MailHealthIndicator } from './indicators/mail.indicator';
 import { StorageHealthIndicator } from './indicators/storage.indicator';
 
 @Controller('health')
+@Public()
 export class HealthController {
   constructor(
     private readonly health: HealthCheckService,

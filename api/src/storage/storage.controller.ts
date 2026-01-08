@@ -1,9 +1,11 @@
 import { Controller, Get, Header, Param, Res, StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { Public } from '../modules/auth/decorators/public.decorator';
 import { StorageService } from './storage.service';
 
 @Controller('storage')
+@Public()
 export class StorageController {
   constructor(private readonly storageService: StorageService) {}
 

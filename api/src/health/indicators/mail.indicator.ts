@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { HealthIndicatorResult, HealthIndicatorService } from '@nestjs/terminus';
 
-import { MailService } from '../../mail/mail.service';
+import { MailService } from '../../modules/mail/mail.service';
 
 @Injectable()
 export class MailHealthIndicator {

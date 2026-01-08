@@ -32,7 +32,6 @@ export class StorageConfig {
   @IsOptional()
   API_CDN_URL?: string;
 
-  // Local provider config
   @ValidateIf(isLocalProvider)
   @IsString()
   @IsNotEmpty()
@@ -43,7 +42,6 @@ export class StorageConfig {
   @IsOptional()
   API_STORAGE_LOCAL_BASE_URL?: string;
 
-  // MinIO provider config
   @ValidateIf(isMinioProvider)
   @IsString()
   @IsNotEmpty()

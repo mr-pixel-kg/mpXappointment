@@ -1,0 +1,49 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Exclude, Expose } from 'class-transformer';
+
+import { Role } from '../../rbac/enums/role.enum';
+
+@Exclude()
+export class UserResponseDto {
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
+  @Expose()
+  id: string;
+
+  @ApiProperty({ example: 'johndoe' })
+  @Expose()
+  username: string;
+
+  @ApiProperty({ example: 'john@example.com' })
+  @Expose()
+  email: string;
+
+  @ApiPropertyOptional({ example: 'John' })
+  @Expose()
+  firstName?: string;
+
+  @ApiPropertyOptional({ example: 'Doe' })
+  @Expose()
+  lastName?: string;
+
+  @ApiProperty({ example: 'user', enum: Role })
+  @Expose()
+  role: Role;
+
+  @ApiPropertyOptional({ example: '2024-01-15T10:30:00.000Z' })
+  @Expose()
+  emailVerifiedAt?: Date;
+
+  @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
+  @Expose()
+  createdAt: Date;
+
+  @ApiProperty({ example: '2024-01-15T10:30:00.000Z' })
+  @Expose()
+  updatedAt: Date;
+
+  @ApiProperty({ example: true })
+  @Expose()
+  get isEmailVerified(): boolean {
+    return !!this.emailVerifiedAt;
+  }
+}

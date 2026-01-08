@@ -1,0 +1,196 @@
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import * as crypto from 'crypto';
+import ms from 'ms';
+import { paginate, Pagination } from 'nestjs-typeorm-paginate';
+import { LessThan, Not, Repository } from 'typeorm';
+
+import { SortOrder } from '../../common/enums/sort-order.enum';
+import { AuthConfig } from '../../config/auth.config';
+import { SessionQueryDto, SessionSortField } from './dto/session-query.dto';
+import { Session } from './entities/session.entity';
+import { RequestMetadata } from './interfaces/request-metadata.interface';
+
+@Injectable()
+export class SessionsService {
+  private readonly logger = new Logger(SessionsService.name);
+  private readonly authConfig: AuthConfig;
+
+  constructor(
+    @InjectRepository(Session)
+    private readonly sessionRepository: Repository<Session>,
+    private readonly configService: ConfigService,
+  ) {
+    this.authConfig = this.configService.getOrThrow<AuthConfig>('auth');
+  }
+
+  private generateHash(): string {
+    return crypto.randomBytes(32).toString('hex');
+  }
+
+  async create(
+    userId: string,
+    metadata: RequestMetadata,
+  ): Promise<{ session: Session; hash: string }> {
+    const hash = this.generateHash();
+    const expiresIn = ms(this.authConfig.API_JWT_REFRESH_EXPIRES_IN as ms.StringValue);
+    const expiresAt = new Date(Date.now() + expiresIn);
+
+    const session = this.sessionRepository.create({
+      userId,
+      hash,
+      expiresAt,
+      ipAddress: metadata.ipAddress,
+      userAgent: metadata.userAgent,
+      device: metadata.device,
+      browser: metadata.browser,
+      os: metadata.os,
+    });
+
+    const savedSession = await this.sessionRepository.save(session);
+    this.logger.log(`Session created: ${savedSession.id} for user: ${userId}`);
+
+    return { session: savedSession, hash };
+  }
+
+  async findById(sessionId: string): Promise<Session | null> {
+    return this.sessionRepository.findOne({
+      where: { id: sessionId },
+    });
+  }
+
+  async findByIdWithUser(sessionId: string): Promise<Session | null> {
+    return this.sessionRepository.findOne({
+      where: { id: sessionId },
+      relations: ['user'],
+    });
+  }
+
+  async findValidSession(sessionId: string): Promise<Session | null> {
+    return this.sessionRepository.findOne({
+      where: {
+        id: sessionId,
+        isValid: true,
+      },
+    });
+  }
+
+  async validateSessionHash(sessionId: string, hash: string): Promise<boolean> {
+    const session = await this.sessionRepository.findOne({
+      where: {
+        id: sessionId,
+        hash,
+        isValid: true,
+      },
+    });
+
+    if (!session) {
+      return false;
+    }
+
+    if (session.expiresAt < new Date()) {
+      return false;
+    }
+
+    return true;
+  }
+
+  async updateHash(sessionId: string): Promise<string> {
+    const newHash = this.generateHash();
+    const expiresIn = ms(this.authConfig.API_JWT_REFRESH_EXPIRES_IN as ms.StringValue);
+    const expiresAt = new Date(Date.now() + expiresIn);
+
+    await this.sessionRepository.update(sessionId, {
+      hash: newHash,
+      expiresAt,
+    });
+
+    this.logger.log(`Session hash updated: ${sessionId}`);
+    return newHash;
+  }
+
+  async invalidate(sessionId: string): Promise<void> {
+    await this.sessionRepository.update(sessionId, { isValid: false });
+    this.logger.log(`Session invalidated: ${sessionId}`);
+  }
+
+  async revokeSessionForUser(userId: string, sessionId: string): Promise<void> {
+    const session = await this.findById(sessionId);
+    if (!session || session.userId !== userId) {
+      throw new UnauthorizedException('Session not found');
+    }
+    await this.invalidate(sessionId);
+  }
+
+  async invalidateAllUserSessions(userId: string): Promise<void> {
+    await this.sessionRepository.update({ userId, isValid: true }, { isValid: false });
+    this.logger.log(`All sessions invalidated for user: ${userId}`);
+  }
+
+  async invalidateAllExcept(userId: string, sessionId: string): Promise<void> {
+    await this.sessionRepository.update(
+      {
+        userId,
+        isValid: true,
+        id: Not(sessionId),
+      },
+      { isValid: false },
+    );
+    this.logger.log(`All sessions except ${sessionId} invalidated for user: ${userId}`);
+  }
+
+  async findUserSessions(userId: string): Promise<Session[]> {
+    return this.sessionRepository.find({
+      where: {
+        userId,
+        isValid: true,
+      },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findUserSessionsPaginated(
+    userId: string,
+    query: SessionQueryDto,
+  ): Promise<Pagination<Session>> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = SessionSortField.CREATED_AT,
+      order = SortOrder.DESC,
+    } = query;
+
+    const queryBuilder = this.sessionRepository
+      .createQueryBuilder('session')
+      .where('session.userId = :userId', { userId })
+      .andWhere('session.isValid = :isValid', { isValid: true });
+
+    const sortField = this.getSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    return paginate<Session>(queryBuilder, { page, limit });
+  }
+
+  private getSortField(sort: SessionSortField): string {
+    switch (sort) {
+      case SessionSortField.EXPIRES_AT:
+        return 'session.expiresAt';
+      case SessionSortField.CREATED_AT:
+      default:
+        return 'session.createdAt';
+    }
+  }
+
+  async cleanupExpired(): Promise<number> {
+    const result = await this.sessionRepository.delete({
+      expiresAt: LessThan(new Date()),
+    });
+    const count = result.affected ?? 0;
+    if (count > 0) {
+      this.logger.log(`Cleaned up ${count} expired sessions`);
+    }
+    return count;
+  }
+}

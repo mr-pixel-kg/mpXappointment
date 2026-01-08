@@ -1,0 +1,52 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+
+export class CreateUserDto {
+  @ApiProperty({ example: 'johndoe', minLength: 3, maxLength: 50 })
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(3)
+  @MaxLength(50)
+  @Matches(/^[a-zA-Z0-9_-]+$/, {
+    message: 'Username can only contain letters, numbers, underscores, and hyphens',
+  })
+  @Transform(({ value }: { value: string }) => value?.toLowerCase().trim())
+  username: string;
+
+  @ApiProperty({ example: 'john@example.com', format: 'email' })
+  @IsEmail()
+  @IsNotEmpty()
+  @MaxLength(255)
+  @Transform(({ value }: { value: string }) => value?.toLowerCase().trim())
+  email: string;
+
+  @ApiProperty({ example: 'SecurePass123', minLength: 8 })
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(8)
+  @MaxLength(128)
+  password: string;
+
+  @ApiPropertyOptional({ example: 'John' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  @Transform(({ value }: { value: string }) => value?.trim())
+  firstName?: string;
+
+  @ApiPropertyOptional({ example: 'Doe' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  @Transform(({ value }: { value: string }) => value?.trim())
+  lastName?: string;
+}
