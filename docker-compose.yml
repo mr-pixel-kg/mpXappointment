@@ -11,6 +11,7 @@ services:
   postgres:
     image: postgres:17-alpine
     hostname: postgres
+    restart: unless-stopped
     networks:
       - internal
     environment:
@@ -29,6 +30,7 @@ services:
   minio:
     image: minio/minio:latest
     hostname: minio
+    restart: unless-stopped
     networks:
       - public
       - internal
@@ -59,6 +61,7 @@ services:
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:${API_IMAGE_TAG:-latest}
     hostname: api
+    restart: unless-stopped
     networks:
       - public
       - internal
@@ -67,14 +70,23 @@ services:
       - minio
     environment:
       API_DATABASE_HOST: postgres
+      API_DATABASE_PORT: ${API_DATABASE_PORT:-5432}
       API_DATABASE_NAME: ${API_DATABASE_NAME:-mpxappointment}
       API_DATABASE_USER: ${API_DATABASE_USER:-postgres}
       API_DATABASE_PASSWORD: ${API_DATABASE_PASSWORD:-postgres}
+      API_DATABASE_SYNCHRONIZE: ${API_DATABASE_SYNCHRONIZE:-false}
+      API_DATABASE_LOGGING: ${API_DATABASE_LOGGING:-false}
+      API_STORAGE_PROVIDER: ${API_STORAGE_PROVIDER:-minio}
+      API_CDN_URL: ${API_CDN_URL:-}
       API_MINIO_HOST: minio
+      API_MINIO_PORT: ${API_MINIO_PORT:-9000}
       API_MINIO_USER: ${API_MINIO_USER:-minioadmin}
       API_MINIO_PASSWORD: ${API_MINIO_PASSWORD:-minioadmin}
+      API_MINIO_USE_SSL: ${API_MINIO_USE_SSL:-false}
       API_JWT_SECRET: ${API_JWT_SECRET:-change-me}
+      API_JWT_EXPIRES_IN: ${API_JWT_EXPIRES_IN:-1h}
       API_JWT_REFRESH_SECRET: ${API_JWT_REFRESH_SECRET:-change-me}
+      API_JWT_REFRESH_EXPIRES_IN: ${API_JWT_REFRESH_EXPIRES_IN:-7d}
     deploy:
       labels:
         - "traefik.enable=true"
@@ -86,6 +98,7 @@ services:
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:${WEB_IMAGE_TAG:-latest}
     hostname: web
+    restart: unless-stopped
     networks:
       - public
       - internal
