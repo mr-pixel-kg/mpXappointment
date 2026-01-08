@@ -38,19 +38,19 @@ export const VerificationEmail = ({
       >
         <Body className="mx-auto my-auto bg-white px-2 font-sans">
           <Preview>Verify your email address for {appName}</Preview>
-          <Container className="mx-auto my-[40px] max-w-[560px] p-[20px]">
-            <Heading className="mx-0 my-[16px] p-0 text-[24px] font-semibold text-black">
+          <Container className="mx-auto my-10 max-w-140 p-5">
+            <Heading className="mx-0 my-4 p-0 text-[24px] font-semibold text-black">
               Verify Your Email Address
             </Heading>
 
-            <Text className="text-[15px] text-black leading-[24px]">Hi {userName},</Text>
+            <Text className="text-[15px] text-black leading-6">Hi {userName},</Text>
 
-            <Text className="text-[15px] text-black leading-[24px]">
+            <Text className="text-[15px] text-black leading-6">
               Welcome to {appName}! Before you can get started, we need to verify your email
               address.
             </Text>
 
-            <Text className="text-[15px] text-black leading-[24px]">
+            <Text className="text-[15px] text-black leading-6">
               Please click the button below to confirm your account:
             </Text>
 
@@ -61,18 +61,18 @@ export const VerificationEmail = ({
               Verify Email
             </Button>
 
-            <Text className="text-[#666666] text-[14px] leading-[24px] mt-[24px]">
+            <Text className="text-[#666666] text-[14px] leading-6 mt-6">
               This link will expire in {expiresIn}. If you didn't create an account with {appName},
               you can safely ignore this email.
             </Text>
 
-            <Hr className="mx-0 my-[32px] w-full border border-[#e5e5e5] border-solid" />
+            <Hr className="mx-0 my-8 w-full border border-[#e5e5e5] border-solid" />
 
-            <Text className="text-[#666666] text-[12px] leading-[24px] text-center">
+            <Text className="text-[#666666] text-[12px] leading-6 text-center">
               This is an automated message. Please do not reply to this email.
             </Text>
 
-            <Text className="text-[#666666] text-[12px] leading-[24px] text-center">
+            <Text className="text-[#666666] text-[12px] leading-6 text-center">
               {currentYear} {appName}. All rights reserved.
             </Text>
           </Container>
@@ -81,5 +81,3 @@ export const VerificationEmail = ({
     </Html>
   );
 };
-
-export default VerificationEmail;
