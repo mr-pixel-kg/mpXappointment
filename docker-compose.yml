@@ -11,7 +11,6 @@ services:
   postgres:
     image: postgres:17-alpine
     hostname: postgres
-    restart: unless-stopped
     networks:
       - internal
     environment:
@@ -22,15 +21,21 @@ services:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${API_DATABASE_USER:-postgres} -d ${API_DATABASE_NAME:-mpxappointment}"]
-      interval: 3s
-      timeout: 3s
-      start_period: 5s
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
       retries: 3
+    stop_grace_period: 30s
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
 
   minio:
     image: minio/minio:latest
     hostname: minio
-    restart: unless-stopped
     networks:
       - public
       - internal
@@ -42,11 +47,17 @@ services:
       - minio_data:/data
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 3s
-      timeout: 3s
-      start_period: 5s
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
       retries: 3
+    stop_grace_period: 30s
     deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
       labels:
         - "traefik.enable=true"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-console.rule=Host(`${API_MINIO_DOMAIN:-minio.localhost}`)"
@@ -61,13 +72,9 @@ services:
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:${API_IMAGE_TAG:-latest}
     hostname: api
-    restart: unless-stopped
     networks:
       - public
       - internal
-    depends_on:
-      - postgres
-      - minio
     environment:
       API_DATABASE_HOST: postgres
       API_DATABASE_PORT: ${API_DATABASE_PORT:-5432}
@@ -98,7 +105,19 @@ services:
       API_SMTP_USER: ${API_SMTP_USER:-}
       API_SMTP_PASS: ${API_SMTP_PASS:-}
       API_RESEND_API_KEY: ${API_RESEND_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 30s
     deploy:
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
       labels:
         - "traefik.enable=true"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api.rule=Host(`${API_DOMAIN:-api.localhost}`)"
@@ -109,15 +128,24 @@ services:
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:${WEB_IMAGE_TAG:-latest}
     hostname: web
-    restart: unless-stopped
     networks:
       - public
       - internal
-    depends_on:
-      - api
     environment:
       WEB_API_URL: ${WEB_API_URL:-http://api:3000}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    stop_grace_period: 15s
     deploy:
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
       labels:
         - "traefik.enable=true"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.rule=Host(`${WEB_DOMAIN:-localhost}`)"
