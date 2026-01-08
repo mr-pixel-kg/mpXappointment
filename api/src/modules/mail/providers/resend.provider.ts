@@ -18,7 +18,7 @@ export class ResendMailProvider implements MailProvider {
 
   constructor(private readonly config: ResendConfig) {
     this.client = new Resend(this.config.apiKey);
-    this.logger.log('Resend provider initialized');
+    this.logger.debug('Resend provider initialized');
   }
 
   private getFromAddress(options: SendMailOptions): string {
@@ -56,7 +56,7 @@ export class ResendMailProvider implements MailProvider {
   async verify(): Promise<boolean> {
     try {
       await this.client.domains.list();
-      this.logger.log('Resend API key verified successfully');
+      this.logger.debug('Resend API key verified successfully');
       return true;
     } catch (error) {
       this.logger.warn('Resend API key verification failed (this is optional)', error);

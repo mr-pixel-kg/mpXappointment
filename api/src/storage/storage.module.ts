@@ -17,7 +17,7 @@ export function createStorageProvider(configService: ConfigService): IStoragePro
   if (storageConfig.API_STORAGE_PROVIDER === StorageProvider.Local) {
     const basePath = storageConfig.API_STORAGE_LOCAL_PATH || join(process.cwd(), '.storage');
 
-    logger.log(`Initializing local storage provider at ${basePath}`);
+    logger.debug(`Initializing local storage provider at ${basePath}`);
 
     return new LocalStorageProvider({
       basePath,
@@ -25,7 +25,7 @@ export function createStorageProvider(configService: ConfigService): IStoragePro
     });
   }
 
-  logger.log('Initializing MinIO storage provider');
+  logger.debug('Initializing MinIO storage provider');
 
   return new MinioStorageProvider({
     endPoint: storageConfig.API_MINIO_HOST,
@@ -57,7 +57,7 @@ export class StorageModule implements OnModuleInit {
   async onModuleInit() {
     const verified = await this.storageService.verifyConnection();
     if (verified) {
-      this.logger.log('Storage module initialized successfully');
+      this.logger.debug('Storage module initialized successfully');
     } else {
       this.logger.warn('Storage connection verification failed');
     }

@@ -36,7 +36,7 @@ export class SmtpMailProvider implements MailProvider {
       socketTimeout: 60000,
     });
 
-    this.logger.log('SMTP provider initialized');
+    this.logger.debug('SMTP provider initialized');
   }
 
   private getFromAddress(options: SendMailOptions): string {
@@ -62,7 +62,7 @@ export class SmtpMailProvider implements MailProvider {
   async verify(): Promise<boolean> {
     try {
       await this.transporter.verify();
-      this.logger.log('SMTP connection verified successfully');
+      this.logger.debug('SMTP connection verified successfully');
       return true;
     } catch (error) {
       this.logger.error('SMTP connection verification failed', error);

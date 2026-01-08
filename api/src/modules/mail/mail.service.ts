@@ -29,7 +29,7 @@ export class MailService {
   ) {
     this.mailConfig = this.configService.getOrThrow<MailConfig>('mail');
     this.appConfig = this.configService.getOrThrow<AppConfig>('app');
-    this.logger.log('Mail service initialized');
+    this.logger.debug('Mail service initialized');
   }
 
   private getUserName(user: EmailUser): string {

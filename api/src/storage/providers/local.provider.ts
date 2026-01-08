@@ -37,7 +37,7 @@ export class LocalStorageProvider implements StorageProvider {
       mkdirSync(this.basePath, { recursive: true });
     }
 
-    this.logger.log(`Local storage provider initialized at ${this.basePath}`);
+    this.logger.debug(`Local storage provider initialized at ${this.basePath}`);
   }
 
   private getBucketPath(bucket: string): string {
@@ -261,7 +261,7 @@ export class LocalStorageProvider implements StorageProvider {
       if (!existsSync(this.basePath)) {
         mkdirSync(this.basePath, { recursive: true });
       }
-      this.logger.log('Local storage verified successfully');
+      this.logger.debug('Local storage verified successfully');
       return Promise.resolve(true);
     } catch (error) {
       this.logger.error('Local storage verification failed', error);

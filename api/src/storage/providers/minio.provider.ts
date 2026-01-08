@@ -35,7 +35,7 @@ export class MinioStorageProvider implements StorageProvider {
       accessKey: config.accessKey,
       secretKey: config.secretKey,
     });
-    this.logger.log('MinIO storage provider initialized');
+    this.logger.debug('MinIO storage provider initialized');
   }
 
   async bucketExists(bucket: string): Promise<boolean> {
@@ -178,7 +178,7 @@ export class MinioStorageProvider implements StorageProvider {
   async verify(): Promise<boolean> {
     try {
       await this.client.listBuckets();
-      this.logger.log('MinIO connection verified successfully');
+      this.logger.debug('MinIO connection verified successfully');
       return true;
     } catch (error) {
       this.logger.error('MinIO connection verification failed', error);

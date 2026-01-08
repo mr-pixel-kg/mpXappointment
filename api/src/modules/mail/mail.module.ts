@@ -12,7 +12,7 @@ export function createMailProvider(configService: ConfigService): MailProvider {
   const logger = new Logger('MailProviderFactory');
   const mailConfig = configService.getOrThrow<MailConfig>('mail');
 
-  logger.log(`Initializing mail provider: ${mailConfig.API_MAIL_PROVIDER}`);
+  logger.debug(`Initializing mail provider: ${mailConfig.API_MAIL_PROVIDER}`);
 
   switch (mailConfig.API_MAIL_PROVIDER) {
     case MailProviderType.SMTP: {
@@ -80,13 +80,13 @@ export class MailModule implements OnModuleInit {
     const mailConfig = this.configService.get<MailConfig>('mail');
 
     if (!mailConfig?.API_MAIL_VERIFY_CONNECTION) {
-      this.logger.log('Mail connection verification skipped');
+      this.logger.debug('Mail connection verification skipped');
       return;
     }
 
     const verified = await this.mailService.verifyConnection();
     if (verified) {
-      this.logger.log('Mail module initialized successfully');
+      this.logger.debug('Mail module initialized successfully');
     } else {
       this.logger.warn('Mail connection verification failed');
     }

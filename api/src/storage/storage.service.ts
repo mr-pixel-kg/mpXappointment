@@ -20,7 +20,7 @@ export class StorageService {
     @Inject(STORAGE_PROVIDER_TOKEN)
     private readonly storageProvider: StorageProvider,
   ) {
-    this.logger.log('Storage service initialized');
+    this.logger.debug('Storage service initialized');
   }
 
   async ensureBucket(bucket: string, publicRead = false): Promise<void> {

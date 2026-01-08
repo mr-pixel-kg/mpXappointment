@@ -106,7 +106,7 @@ export class SessionsService {
       expiresAt,
     });
 
-    this.logger.log(`Session hash updated: ${sessionId}`);
+    this.logger.debug(`Session hash updated: ${sessionId}`);
     return newHash;
   }
 
