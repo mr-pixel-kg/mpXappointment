@@ -117,4 +117,47 @@ export class RbacService implements OnModuleInit {
     const perms = this.rolePermissions.get(roleKey);
     return perms ? Array.from(perms) : [];
   }
+
+  can(role: string, permission: string): boolean {
+    const granted = this.rolePermissions.get(role);
+    if (!granted) return false;
+
+    const scope = role.split(':')[0];
+    const fullPermission = permission.includes(':')
+      ? `${scope}:${permission}`
+      : `${scope}:${permission}`;
+
+    return granted.has(fullPermission);
+  }
+
+  allowedFields(role: string, basePermission: string): string[] {
+    const granted = this.rolePermissions.get(role);
+    if (!granted) return [];
+
+    const scope = role.split(':')[0];
+    const prefix = `${scope}:${basePermission}:`;
+    const fields: string[] = [];
+
+    for (const perm of granted) {
+      if (perm.startsWith(prefix)) {
+        fields.push(perm.slice(prefix.length));
+      }
+    }
+
+    return fields;
+  }
+
+  filter<T extends object>(role: string, basePermission: string, data: T): Partial<T> {
+    const allowed = new Set(this.allowedFields(role, basePermission));
+    if (allowed.size === 0) return {};
+
+    const result: Partial<T> = {};
+    for (const key of Object.keys(data) as (keyof T)[]) {
+      if (allowed.has(key as string)) {
+        result[key] = data[key];
+      }
+    }
+
+    return result;
+  }
 }
