@@ -1,4 +1,4 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as crypto from 'crypto';
@@ -117,8 +117,11 @@ export class SessionsService {
 
   async revokeSessionForUser(userId: string, sessionId: string): Promise<void> {
     const session = await this.findById(sessionId);
-    if (!session || session.userId !== userId) {
-      throw new UnauthorizedException('Session not found');
+    if (!session) {
+      throw new NotFoundException('Session not found');
+    }
+    if (session.userId !== userId) {
+      throw new ForbiddenException('Not authorized to revoke this session');
     }
     await this.invalidate(sessionId);
   }

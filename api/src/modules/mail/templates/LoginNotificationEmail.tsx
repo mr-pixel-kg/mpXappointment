@@ -55,9 +55,7 @@ export const LoginNotificationEmail = ({
               New Login Detected
             </Heading>
 
-            <Text className="text-[15px] text-black leading-[24px]">
-              Hi {userName},
-            </Text>
+            <Text className="text-[15px] text-black leading-[24px]">Hi {userName},</Text>
 
             <Text className="text-[15px] text-black leading-[24px]">
               We detected a new login to your {appName} account.
@@ -66,9 +64,7 @@ export const LoginNotificationEmail = ({
             <Section className="my-[24px]">
               <Row>
                 <Column>
-                  <Text className="text-[#666666] text-[14px] leading-[20px] m-[8px_0]">
-                    Time
-                  </Text>
+                  <Text className="text-[#666666] text-[14px] leading-[20px] m-[8px_0]">Time</Text>
                 </Column>
                 <Column align="right">
                   <Text className="text-black text-[14px] font-medium leading-[20px] m-[8px_0]">
@@ -131,8 +127,7 @@ export const LoginNotificationEmail = ({
                 If this wasn't you
               </Text>
               <Text className="text-[#666666] text-[14px] leading-[22px] m-0 mt-[8px]">
-                Please change your password immediately and review your account
-                security.
+                Please change your password immediately and review your account security.
               </Text>
             </Section>
 

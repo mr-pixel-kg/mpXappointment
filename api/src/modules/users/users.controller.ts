@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Patch } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Patch } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
@@ -13,6 +13,17 @@ import { UsersService } from './users.service';
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  @Get('me')
+  @ApiOperation({ summary: 'Get current authenticated user' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns the authenticated user',
+    type: User,
+  })
+  async getProfile(@ActiveUser() activeUser: ActiveUserData): Promise<User> {
+    return this.usersService.findById(activeUser.userId);
+  }
 
   @Patch('me')
   @ApiOperation({ summary: 'Update current user profile' })

@@ -237,10 +237,6 @@ export class AuthService {
     return { message: 'Password reset successfully. Please log in with your new password.' };
   }
 
-  async getMe(userId: string): Promise<User> {
-    return this.usersService.findById(userId);
-  }
-
   private async generateTokens(
     user: User,
     session: Session,

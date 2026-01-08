@@ -38,18 +38,14 @@ export const WelcomeEmail = ({
               Welcome to {appName}!
             </Heading>
 
+            <Text className="text-[15px] text-black leading-[24px]">Hi {userName},</Text>
+
             <Text className="text-[15px] text-black leading-[24px]">
-              Hi {userName},
+              Thank you for creating an account with {appName}. We're excited to have you on board!
             </Text>
 
             <Text className="text-[15px] text-black leading-[24px]">
-              Thank you for creating an account with {appName}. We're excited to
-              have you on board!
-            </Text>
-
-            <Text className="text-[15px] text-black leading-[24px]">
-              Your account has been successfully created and you can now start
-              booking appointments.
+              Your account has been successfully created and you can now start booking appointments.
             </Text>
 
             <Text className="text-[15px] text-black leading-[24px]">

@@ -1,9 +1,11 @@
 import { Controller, Get, Header, Param, Res, StreamableFile } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 
 import { Public } from '../modules/auth/decorators/public.decorator';
 import { StorageService } from './storage.service';
 
+@ApiTags('Storage')
 @Controller('storage')
 @Public()
 export class StorageController {

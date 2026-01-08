@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import {
   DiskHealthIndicator,
   HealthCheck,
@@ -10,6 +11,7 @@ import { Public } from '../modules/auth/decorators/public.decorator';
 import { MailHealthIndicator } from './indicators/mail.indicator';
 import { StorageHealthIndicator } from './indicators/storage.indicator';
 
+@ApiTags('Health')
 @Controller('health')
 @Public()
 export class HealthController {

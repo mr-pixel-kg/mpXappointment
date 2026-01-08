@@ -1,7 +1,6 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { User } from '../users/entities/user.entity';
 import { AuthService } from './auth.service';
 import { ActiveUser } from './decorators/active-user.decorator';
 import { Public } from './decorators/public.decorator';
@@ -133,17 +132,5 @@ export class AuthController {
   @ApiResponse({ status: 404, description: 'Invalid or expired token' })
   async resetPassword(@Body() dto: ResetPasswordDto): Promise<MessageResponseDto> {
     return this.authService.resetPassword(dto);
-  }
-
-  @Get('me')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get current authenticated user' })
-  @ApiResponse({
-    status: 200,
-    description: 'Returns the authenticated user',
-    type: User,
-  })
-  async getMe(@ActiveUser() activeUser: ActiveUserData): Promise<User> {
-    return this.authService.getMe(activeUser.userId);
   }
 }

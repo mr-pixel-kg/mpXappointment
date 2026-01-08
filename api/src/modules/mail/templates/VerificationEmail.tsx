@@ -43,13 +43,11 @@ export const VerificationEmail = ({
               Verify Your Email Address
             </Heading>
 
-            <Text className="text-[15px] text-black leading-[24px]">
-              Hi {userName},
-            </Text>
+            <Text className="text-[15px] text-black leading-[24px]">Hi {userName},</Text>
 
             <Text className="text-[15px] text-black leading-[24px]">
-              Welcome to {appName}! Before you can get started, we need to
-              verify your email address.
+              Welcome to {appName}! Before you can get started, we need to verify your email
+              address.
             </Text>
 
             <Text className="text-[15px] text-black leading-[24px]">
@@ -64,8 +62,8 @@ export const VerificationEmail = ({
             </Button>
 
             <Text className="text-[#666666] text-[14px] leading-[24px] mt-[24px]">
-              This link will expire in {expiresIn}. If you didn't create an
-              account with {appName}, you can safely ignore this email.
+              This link will expire in {expiresIn}. If you didn't create an account with {appName},
+              you can safely ignore this email.
             </Text>
 
             <Hr className="mx-0 my-[32px] w-full border border-[#e5e5e5] border-solid" />

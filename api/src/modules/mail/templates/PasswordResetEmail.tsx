@@ -43,13 +43,10 @@ export const PasswordResetEmail = ({
               Reset Your Password
             </Heading>
 
-            <Text className="text-[15px] text-black leading-[24px]">
-              Hi {userName},
-            </Text>
+            <Text className="text-[15px] text-black leading-[24px]">Hi {userName},</Text>
 
             <Text className="text-[15px] text-black leading-[24px]">
-              We received a request to reset the password for your {appName}{' '}
-              account.
+              We received a request to reset the password for your {appName} account.
             </Text>
 
             <Text className="text-[15px] text-black leading-[24px]">
@@ -64,9 +61,8 @@ export const PasswordResetEmail = ({
             </Button>
 
             <Text className="text-[#666666] text-[14px] leading-[24px] mt-[24px]">
-              This link will expire in {expiresIn}. If you didn't request a
-              password reset, you can safely ignore this email. Your password
-              will remain unchanged.
+              This link will expire in {expiresIn}. If you didn't request a password reset, you can
+              safely ignore this email. Your password will remain unchanged.
             </Text>
 
             <Hr className="mx-0 my-[32px] w-full border border-[#e5e5e5] border-solid" />

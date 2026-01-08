@@ -18,12 +18,12 @@ import { Session } from './entities/session.entity';
 import { SessionsService } from './sessions.service';
 
 @ApiTags('Sessions')
+@ApiBearerAuth()
 @Controller('sessions')
 export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
   @Get()
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get all active sessions' })
   @ApiResponse({
     status: 200,
@@ -38,10 +38,10 @@ export class SessionsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Revoke a specific session' })
   @ApiResponse({ status: 204, description: 'Session revoked successfully' })
-  @ApiResponse({ status: 401, description: 'Session not found or unauthorized' })
+  @ApiResponse({ status: 404, description: 'Session not found' })
+  @ApiResponse({ status: 403, description: 'Not authorized to revoke this session' })
   async revokeSession(
     @ActiveUser() activeUser: ActiveUserData,
     @Param('id', ParseUUIDPipe) sessionId: string,
