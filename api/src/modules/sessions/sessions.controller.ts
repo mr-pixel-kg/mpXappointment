@@ -14,6 +14,7 @@ import { Pagination } from 'nestjs-typeorm-paginate';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
 import { SessionQueryDto } from './dto/session-query.dto';
+import { SessionResponseDto } from './dto/session-response.dto';
 import { Session } from './entities/session.entity';
 import { SessionsService } from './sessions.service';
 
@@ -24,10 +25,11 @@ export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get all active sessions' })
+  @ApiOperation({ summary: 'List Sessions' })
   @ApiResponse({
     status: 200,
     description: 'Returns paginated active sessions',
+    type: SessionResponseDto,
   })
   async getSessions(
     @ActiveUser() activeUser: ActiveUserData,
@@ -38,7 +40,7 @@ export class SessionsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Revoke a specific session' })
+  @ApiOperation({ summary: 'Revoke Session' })
   @ApiResponse({ status: 204, description: 'Session revoked successfully' })
   @ApiResponse({ status: 404, description: 'Session not found' })
   @ApiResponse({ status: 403, description: 'Not authorized to revoke this session' })

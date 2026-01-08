@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
-import { User } from '../../users/entities/user.entity';
+import { UserResponseDto } from '../../users/dto/user-response.dto';
 
 export class AuthResponseDto {
   @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
@@ -13,9 +13,9 @@ export class AuthResponseDto {
   @ApiProperty({ example: 3600000, description: 'Token expiry time in milliseconds' })
   expiresIn: number;
 
-  @Type(() => User)
-  @ApiProperty({ type: User })
-  user: User;
+  @Type(() => UserResponseDto)
+  @ApiProperty({ type: UserResponseDto })
+  user: UserResponseDto;
 }
 
 export class MessageResponseDto {

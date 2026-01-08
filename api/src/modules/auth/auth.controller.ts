@@ -23,7 +23,7 @@ export class AuthController {
 
   @Post('register')
   @Public()
-  @ApiOperation({ summary: 'Register a new user' })
+  @ApiOperation({ summary: 'Register' })
   @ApiResponse({
     status: 201,
     description: 'User registered successfully',
@@ -40,7 +40,7 @@ export class AuthController {
   @Post('login')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Login with email and password' })
+  @ApiOperation({ summary: 'Login' })
   @ApiResponse({ status: 200, description: 'Login successful', type: AuthResponseDto })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
   async login(
@@ -55,7 +55,7 @@ export class AuthController {
   @UseGuards(JwtRefreshAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiOperation({ summary: 'Refresh Token' })
   @ApiResponse({ status: 200, description: 'Token refreshed successfully', type: AuthResponseDto })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
   async refresh(@ActiveUser() activeUser: ActiveUserData): Promise<AuthResponseDto> {
@@ -65,7 +65,7 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Logout current session' })
+  @ApiOperation({ summary: 'Logout' })
   @ApiResponse({ status: 204, description: 'Logged out successfully' })
   async logout(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.authService.logout(activeUser.sessionId);
@@ -74,7 +74,7 @@ export class AuthController {
   @Post('logout-all')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Logout all sessions except current' })
+  @ApiOperation({ summary: 'Logout All' })
   @ApiResponse({ status: 204, description: 'All other sessions logged out' })
   async logoutAll(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.authService.logoutAll(activeUser.userId, activeUser.sessionId);
@@ -83,7 +83,7 @@ export class AuthController {
   @Post('verify-email')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Verify email with token' })
+  @ApiOperation({ summary: 'Verify Email' })
   @ApiResponse({
     status: 200,
     description: 'Email verified successfully',
@@ -97,7 +97,7 @@ export class AuthController {
   @Post('resend-verification')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Resend verification email' })
+  @ApiOperation({ summary: 'Resend Verification' })
   @ApiResponse({
     status: 200,
     description: 'Verification email sent if account exists',
@@ -110,7 +110,7 @@ export class AuthController {
   @Post('forgot-password')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Request password reset email' })
+  @ApiOperation({ summary: 'Forgot Password' })
   @ApiResponse({
     status: 200,
     description: 'Password reset email sent if account exists',
@@ -123,7 +123,7 @@ export class AuthController {
   @Post('reset-password')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Reset password with token' })
+  @ApiOperation({ summary: 'Reset Password' })
   @ApiResponse({
     status: 200,
     description: 'Password reset successfully',

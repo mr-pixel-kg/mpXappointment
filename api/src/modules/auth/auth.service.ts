@@ -1,6 +1,7 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { plainToInstance } from 'class-transformer';
 import ms from 'ms';
 
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
@@ -10,6 +11,7 @@ import { MailService } from '../mail/mail.service';
 import { RequestMetadata } from '../sessions/interfaces/request-metadata.interface';
 import { Session } from '../sessions/entities/session.entity';
 import { SessionsService } from '../sessions/sessions.service';
+import { UserResponseDto } from '../users/dto/user-response.dto';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { AuthResponseDto } from './dto/auth-response.dto';
@@ -270,7 +272,7 @@ export class AuthService {
       accessToken,
       refreshToken,
       expiresIn: accessExpiresIn,
-      user,
+      user: plainToInstance(UserResponseDto, user, { excludeExtraneousValues: true }),
     };
   }
 }

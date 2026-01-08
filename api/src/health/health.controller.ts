@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   DiskHealthIndicator,
   HealthCheck,
@@ -25,6 +25,8 @@ export class HealthController {
 
   @Get()
   @HealthCheck()
+  @ApiOperation({ summary: 'Health Check' })
+  @ApiResponse({ status: 200, description: 'Health check result' })
   check() {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
@@ -36,12 +38,16 @@ export class HealthController {
 
   @Get('liveness')
   @HealthCheck()
+  @ApiOperation({ summary: 'Liveness' })
+  @ApiResponse({ status: 200, description: 'Liveness probe result' })
   liveness() {
     return this.health.check([]);
   }
 
   @Get('readiness')
   @HealthCheck()
+  @ApiOperation({ summary: 'Readiness' })
+  @ApiResponse({ status: 200, description: 'Readiness probe result' })
   readiness() {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
@@ -51,18 +57,24 @@ export class HealthController {
 
   @Get('database')
   @HealthCheck()
+  @ApiOperation({ summary: 'Database Health' })
+  @ApiResponse({ status: 200, description: 'Database health check result' })
   database() {
     return this.health.check([() => this.db.pingCheck('database', { timeout: 3000 })]);
   }
 
   @Get('storage')
   @HealthCheck()
+  @ApiOperation({ summary: 'Storage Health' })
+  @ApiResponse({ status: 200, description: 'Storage health check result' })
   storage() {
     return this.health.check([() => this.storageIndicator.isHealthy('storage')]);
   }
 
   @Get('mail')
   @HealthCheck()
+  @ApiOperation({ summary: 'Mail Health' })
+  @ApiResponse({ status: 200, description: 'Mail service health check result' })
   mail() {
     return this.health.check([() => this.mailIndicator.isHealthy('mail')]);
   }
