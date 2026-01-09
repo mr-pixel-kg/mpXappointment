@@ -36,6 +36,8 @@ const displayName = computed(() => {
   return user.value.username;
 });
 
+const currentAvatar = computed(() => user.value?.avatar);
+
 const handleLogout = async () => {
   await authStore.logout();
   await router.push('/auth/login');
@@ -51,7 +53,7 @@ const handleLogout = async () => {
             size="lg"
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
-            <Avatar class="h-8 w-8">
+            <Avatar :key="currentAvatar?.url ?? 'fallback'" class="h-8 w-8">
               <AvatarImage
                 v-if="currentAvatar?.url"
                 :src="currentAvatar.url"
@@ -80,7 +82,13 @@ const handleLogout = async () => {
         >
           <DropdownMenuLabel class="p-0 font-normal">
             <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-              <Avatar class="h-8 w-8">
+              <Avatar :key="currentAvatar?.url ?? 'fallback'" class="h-8 w-8">
+                <AvatarImage
+                  v-if="currentAvatar?.url"
+                  :src="currentAvatar.url"
+                  alt="Avatar"
+                  class="object-cover"
+                />
                 <AvatarFallback>
                   {{ userInitials }}
                 </AvatarFallback>
