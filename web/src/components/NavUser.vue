@@ -112,7 +112,7 @@ const handleLogout = async () => {
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem @click="handleLogout">
+          <DropdownMenuItem variant="destructive" @click="handleLogout">
             <LogOut class="size-4" />
             Log out
           </DropdownMenuItem>
