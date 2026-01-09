@@ -26,6 +26,7 @@ export function useSettings() {
   const profileLoading = ref(false);
   const passwordLoading = ref(false);
   const deleteLoading = ref(false);
+  const avatarLoading = ref(false);
 
   const user = computed(() => authStore.user);
 
@@ -125,22 +126,45 @@ export function useSettings() {
     }
   }
 
+  async function handleAvatarUpload(file: File) {
+    avatarLoading.value = true;
+    try {
+      await usersApi.uploadAvatar(file);
+      await refreshUser();
+      toast.success('Avatar updated successfully');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to upload avatar'));
+    } finally {
+      avatarLoading.value = false;
+    }
+  }
+
+  async function handleAvatarDelete() {
+    avatarLoading.value = true;
+    try {
+      await usersApi.deleteAvatar();
+      await refreshUser();
+      toast.success('Avatar removed successfully');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to remove avatar'));
+    } finally {
+      avatarLoading.value = false;
+    }
+  }
+
   return {
-    // User data
     user,
     sessions,
 
-    // Loading states
     profileLoading,
     passwordLoading,
     deleteLoading,
     sessionsLoading,
+    avatarLoading,
 
-    // Computed values
     userInitials,
     profileCurrentValues,
 
-    // Handlers
     refreshUser,
     fetchSessions,
     handleProfileUpdate,
@@ -148,5 +172,7 @@ export function useSettings() {
     handleAccountDelete,
     handleTerminateSession,
     handleTerminateAllOtherSessions,
+    handleAvatarUpload,
+    handleAvatarDelete,
   };
 }

@@ -36,6 +36,11 @@ const routes: RouteRecordRaw[] = [
             component: () => import('@/views/dashboard/settings/ProfileView.vue'),
           },
           {
+            path: 'avatar',
+            name: 'settings-avatar',
+            component: () => import('@/views/dashboard/settings/AvatarView.vue'),
+          },
+          {
             path: 'security',
             name: 'settings-security',
             component: () => import('@/views/dashboard/settings/SecurityView.vue'),

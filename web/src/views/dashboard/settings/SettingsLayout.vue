@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
-import { User, Lock, AlertTriangle, Monitor } from 'lucide-vue-next';
+import { User, Camera, Lock, AlertTriangle, Monitor } from 'lucide-vue-next';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const route = useRoute();
 
 const tabs = [
   { value: 'profile', label: 'Profile', icon: User },
+  { value: 'avatar', label: 'Avatar', icon: Camera },
   { value: 'security', label: 'Security', icon: Lock },
   { value: 'sessions', label: 'Sessions', icon: Monitor },
   { value: 'danger', label: 'Danger', icon: AlertTriangle },
@@ -27,7 +28,7 @@ const currentTab = computed(() => {
     </div>
 
     <Tabs :model-value="currentTab" class="w-full">
-      <TabsList class="grid w-full grid-cols-4 lg:w-fit">
+      <TabsList class="grid w-full grid-cols-5 lg:w-fit">
         <RouterLink v-for="tab in tabs" :key="tab.value" :to="`/settings/${tab.value}`">
           <TabsTrigger
             :value="tab.value"

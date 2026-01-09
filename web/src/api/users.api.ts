@@ -19,4 +19,20 @@ export const usersApi = {
   deleteMe: async (password: string): Promise<void> => {
     await apiClient.delete('/users/me', { data: { password } });
   },
+
+  uploadAvatar: async (file: File): Promise<User> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post<User>('/users/me/avatar', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  deleteAvatar: async (): Promise<User> => {
+    const response = await apiClient.delete<User>('/users/me/avatar');
+    return response.data;
+  },
 };

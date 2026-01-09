@@ -3,7 +3,7 @@ import { ChevronsUpDown, LogOut, Settings } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +52,12 @@ const handleLogout = async () => {
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <Avatar class="h-8 w-8">
+              <AvatarImage
+                v-if="currentAvatar?.url"
+                :src="currentAvatar.url"
+                alt="Avatar"
+                class="object-cover"
+              />
               <AvatarFallback>
                 {{ userInitials }}
               </AvatarFallback>
