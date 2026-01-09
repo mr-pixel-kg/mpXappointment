@@ -1,0 +1,407 @@
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+
+import { createMockConfigService } from '../../test/mocks/config.mock';
+import {
+  createMockQueryBuilder,
+  createMockRepository,
+  type MockRepository,
+} from '../../test/mocks/repository.mock';
+import {
+  createExpiredSession,
+  createMockSession,
+  resetSessionFactory,
+} from '../../test/factories/session.factory';
+import { paginate } from 'nestjs-typeorm-paginate';
+
+import { Session } from './entities/session.entity';
+import { SessionsService } from './sessions.service';
+
+jest.mock('crypto', () => ({
+  randomBytes: jest.fn().mockReturnValue({
+    toString: jest
+      .fn()
+      .mockReturnValue('mockedhash64chars0123456789abcdef0123456789abcdef0123456789ab'),
+  }),
+}));
+
+jest.mock('nestjs-typeorm-paginate', () => ({
+  paginate: jest.fn().mockResolvedValue({
+    items: [],
+    meta: {
+      itemCount: 0,
+      totalItems: 0,
+      itemsPerPage: 20,
+      totalPages: 0,
+      currentPage: 1,
+    },
+  }),
+}));
+
+describe('SessionsService', () => {
+  let service: SessionsService;
+  let sessionRepository: MockRepository<Session>;
+
+  beforeEach(async () => {
+    resetSessionFactory();
+
+    sessionRepository = createMockRepository<Session>();
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        SessionsService,
+        { provide: getRepositoryToken(Session), useValue: sessionRepository },
+        { provide: ConfigService, useValue: createMockConfigService() },
+      ],
+    }).compile();
+
+    service = module.get<SessionsService>(SessionsService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('create', () => {
+    const metadata = {
+      ipAddress: '192.168.1.1',
+      userAgent: 'Mozilla/5.0',
+      device: 'Desktop',
+      browser: 'Chrome',
+      os: 'Windows',
+    };
+
+    it('should create a new session with hash and expiry', async () => {
+      const mockSession = createMockSession();
+      sessionRepository.create!.mockReturnValue(mockSession);
+      sessionRepository.save!.mockResolvedValue(mockSession);
+
+      const result = await service.create('user-1', metadata);
+
+      expect(result).toHaveProperty('session');
+      expect(result).toHaveProperty('hash');
+      expect(sessionRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-1',
+          ipAddress: '192.168.1.1',
+          userAgent: 'Mozilla/5.0',
+          device: 'Desktop',
+          browser: 'Chrome',
+          os: 'Windows',
+          hash: expect.any(String),
+          expiresAt: expect.any(Date),
+        }),
+      );
+    });
+
+    it('should set expiry based on config', async () => {
+      const mockSession = createMockSession();
+      sessionRepository.create!.mockReturnValue(mockSession);
+      sessionRepository.save!.mockResolvedValue(mockSession);
+
+      const beforeCreate = Date.now();
+      await service.create('user-1', metadata);
+      const afterCreate = Date.now();
+
+      const createCall = (sessionRepository.create as jest.Mock).mock.calls[0][0];
+      const expiresAt = createCall.expiresAt as Date;
+
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+      expect(expiresAt.getTime()).toBeGreaterThanOrEqual(beforeCreate + sevenDays - 1000);
+      expect(expiresAt.getTime()).toBeLessThanOrEqual(afterCreate + sevenDays + 1000);
+    });
+  });
+
+  describe('findById', () => {
+    it('should return session when found', async () => {
+      const mockSession = createMockSession();
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+
+      const result = await service.findById('session-1');
+
+      expect(result).toEqual(mockSession);
+      expect(sessionRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'session-1' },
+      });
+    });
+
+    it('should return null when not found', async () => {
+      sessionRepository.findOne!.mockResolvedValue(null);
+
+      const result = await service.findById('nonexistent');
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('findByIdWithUser', () => {
+    it('should return session with user relation', async () => {
+      const mockSession = createMockSession();
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+
+      const result = await service.findByIdWithUser('session-1');
+
+      expect(result).toEqual(mockSession);
+      expect(sessionRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'session-1' },
+        relations: ['user'],
+      });
+    });
+  });
+
+  describe('findValidSession', () => {
+    it('should return only valid sessions', async () => {
+      const mockSession = createMockSession({ isValid: true });
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+
+      const result = await service.findValidSession('session-1');
+
+      expect(result).toEqual(mockSession);
+      expect(sessionRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 'session-1', isValid: true },
+      });
+    });
+
+    it('should return null for invalidated session', async () => {
+      sessionRepository.findOne!.mockResolvedValue(null);
+
+      const result = await service.findValidSession('invalidated-session');
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('validateSessionHash', () => {
+    it('should return true for valid session with matching hash', async () => {
+      const mockSession = createMockSession({
+        expiresAt: new Date(Date.now() + 3600000),
+      });
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+
+      const result = await service.validateSessionHash('session-1', 'valid-hash');
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when session not found', async () => {
+      sessionRepository.findOne!.mockResolvedValue(null);
+
+      const result = await service.validateSessionHash('invalid-session', 'hash');
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when session is expired', async () => {
+      const expiredSession = createExpiredSession();
+      sessionRepository.findOne!.mockResolvedValue(expiredSession);
+
+      const result = await service.validateSessionHash('session-1', 'hash');
+
+      expect(result).toBe(false);
+    });
+
+    it('should query with hash and isValid conditions', async () => {
+      const mockSession = createMockSession();
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+
+      await service.validateSessionHash('session-1', 'test-hash');
+
+      expect(sessionRepository.findOne).toHaveBeenCalledWith({
+        where: {
+          id: 'session-1',
+          hash: 'test-hash',
+          isValid: true,
+        },
+      });
+    });
+  });
+
+  describe('updateHash', () => {
+    it('should update session with new hash and expiry', async () => {
+      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      const result = await service.updateHash('session-1');
+
+      expect(result).toBe('mockedhash64chars0123456789abcdef0123456789abcdef0123456789ab');
+      expect(sessionRepository.update).toHaveBeenCalledWith('session-1', {
+        hash: expect.any(String),
+        expiresAt: expect.any(Date),
+      });
+    });
+  });
+
+  describe('invalidate', () => {
+    it('should set session isValid to false', async () => {
+      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.invalidate('session-1');
+
+      expect(sessionRepository.update).toHaveBeenCalledWith('session-1', {
+        isValid: false,
+      });
+    });
+  });
+
+  describe('revokeSessionForUser', () => {
+    it('should revoke session belonging to user', async () => {
+      const mockSession = createMockSession({ userId: 'user-1' });
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.revokeSessionForUser('user-1', 'session-1');
+
+      expect(sessionRepository.update).toHaveBeenCalledWith('session-1', {
+        isValid: false,
+      });
+    });
+
+    it('should throw ForbiddenException when session belongs to different user', async () => {
+      const mockSession = createMockSession({ userId: 'other-user' });
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+
+      await expect(service.revokeSessionForUser('user-1', 'session-1')).rejects.toThrow(
+        new ForbiddenException('Not authorized to revoke this session'),
+      );
+    });
+
+    it('should throw NotFoundException when session not found', async () => {
+      sessionRepository.findOne!.mockResolvedValue(null);
+
+      await expect(service.revokeSessionForUser('user-1', 'invalid')).rejects.toThrow(
+        new NotFoundException('Session not found'),
+      );
+    });
+  });
+
+  describe('invalidateAllUserSessions', () => {
+    it('should invalidate all valid sessions for user', async () => {
+      sessionRepository.update!.mockResolvedValue({ affected: 5 } as never);
+
+      await service.invalidateAllUserSessions('user-1');
+
+      expect(sessionRepository.update).toHaveBeenCalledWith(
+        { userId: 'user-1', isValid: true },
+        { isValid: false },
+      );
+    });
+  });
+
+  describe('invalidateAllExcept', () => {
+    it('should invalidate all sessions except specified one', async () => {
+      sessionRepository.update!.mockResolvedValue({ affected: 4 } as never);
+
+      await service.invalidateAllExcept('user-1', 'keep-session');
+
+      expect(sessionRepository.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-1',
+          isValid: true,
+        }),
+        { isValid: false },
+      );
+    });
+  });
+
+  describe('findUserSessions', () => {
+    it('should return all valid sessions for user', async () => {
+      const sessions = [createMockSession(), createMockSession()];
+      sessionRepository.find!.mockResolvedValue(sessions);
+
+      const result = await service.findUserSessions('user-1');
+
+      expect(result).toEqual(sessions);
+      expect(sessionRepository.find).toHaveBeenCalledWith({
+        where: { userId: 'user-1', isValid: true },
+        order: { createdAt: 'DESC' },
+      });
+    });
+  });
+
+  describe('findUserSessionsPaginated', () => {
+    it('should return paginated sessions', async () => {
+      const sessions = [createMockSession()];
+      const mockQueryBuilder = createMockQueryBuilder<Session>();
+      sessionRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (paginate as jest.Mock).mockResolvedValue({
+        items: sessions,
+        meta: {
+          itemCount: 1,
+          totalItems: 1,
+          itemsPerPage: 20,
+          totalPages: 1,
+          currentPage: 1,
+        },
+      });
+
+      const result = await service.findUserSessionsPaginated('user-1', {
+        page: 1,
+        limit: 20,
+      });
+
+      expect(result).toHaveProperty('items');
+      expect(result).toHaveProperty('meta');
+      expect(result.items).toEqual(sessions);
+      expect(mockQueryBuilder.where).toHaveBeenCalledWith('session.userId = :userId', {
+        userId: 'user-1',
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('session.isValid = :isValid', {
+        isValid: true,
+      });
+    });
+
+    it('should apply sorting', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<Session>();
+      sessionRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: {
+          itemCount: 0,
+          totalItems: 0,
+          itemsPerPage: 10,
+          totalPages: 0,
+          currentPage: 1,
+        },
+      });
+
+      await service.findUserSessionsPaginated('user-1', {
+        page: 1,
+        limit: 10,
+        sort: 'expires_at' as never,
+        order: 'asc' as never,
+      });
+
+      expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('session.expiresAt', 'ASC');
+    });
+  });
+
+  describe('cleanupExpired', () => {
+    it('should delete expired sessions and return count', async () => {
+      sessionRepository.delete!.mockResolvedValue({ affected: 5 } as never);
+
+      const result = await service.cleanupExpired();
+
+      expect(result).toBe(5);
+      expect(sessionRepository.delete).toHaveBeenCalledWith({
+        expiresAt: expect.any(Object),
+      });
+    });
+
+    it('should return 0 when no expired sessions', async () => {
+      sessionRepository.delete!.mockResolvedValue({ affected: 0 } as never);
+
+      const result = await service.cleanupExpired();
+
+      expect(result).toBe(0);
+    });
+
+    it('should handle undefined affected count', async () => {
+      sessionRepository.delete!.mockResolvedValue({} as never);
+
+      const result = await service.cleanupExpired();
+
+      expect(result).toBe(0);
+    });
+  });
+});

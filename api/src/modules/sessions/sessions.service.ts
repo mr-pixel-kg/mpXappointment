@@ -89,11 +89,7 @@ export class SessionsService {
       return false;
     }
 
-    if (session.expiresAt < new Date()) {
-      return false;
-    }
-
-    return true;
+    return session.expiresAt >= new Date();
   }
 
   async updateHash(sessionId: string): Promise<string> {
