@@ -107,9 +107,9 @@ importers:
       vite:
         specifier: npm:rolldown-vite@7.3.0
         version: rolldown-vite@7.3.0(@types/node@24.10.4)(jiti@2.6.1)
-      vite-plugin-runtime-env:
-        specifier: ^1.0.0
-        version: 1.0.0(rolldown-vite@7.3.0(@types/node@24.10.4)(jiti@2.6.1))
+      vite-envs:
+        specifier: ^4.6.2
+        version: 4.6.2
       vue-tsc:
         specifier: ^3.1.4
         version: 3.2.2(typescript@5.9.3)
@@ -2363,13 +2363,12 @@ packages:
     peerDependencies:
       vue: ^3.4.26
 
-  vite-plugin-runtime-env@1.0.0:
+  vite-envs@4.6.2:
     resolution:
       {
-        integrity: sha512-0fV4NGeIubM632bQLQ4WijAyfFrrWw2zbar8b/HUGj6hNmKXQ6HUdWAcBPGILInOIgY3qm5hSOhWDJEvhFF64g==,
+        integrity: sha512-g/yUtA4ef/5Ndf0a7Dz237yAmBZRuF0UY+4/lxoiGopjzJEcTGgwAbGOGrJSCEYqlBahhiWafEoTImOkGJHu+g==,
       }
-    peerDependencies:
-      vite: '*'
+    hasBin: true
 
   vscode-uri@3.1.0:
     resolution:
@@ -3732,10 +3731,7 @@ snapshots:
       type-fest: 4.41.0
       vue: 3.5.26(typescript@5.9.3)
 
-  vite-plugin-runtime-env@1.0.0(rolldown-vite@7.3.0(@types/node@24.10.4)(jiti@2.6.1)):
-    dependencies:
-      magic-string: 0.30.21
-      vite: rolldown-vite@7.3.0(@types/node@24.10.4)(jiti@2.6.1)
+  vite-envs@4.6.2: {}
 
   vscode-uri@3.1.0: {}
 

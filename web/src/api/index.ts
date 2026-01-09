@@ -2,8 +2,6 @@ import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestCo
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from '@/utils/storage';
 import { useAuthStore } from '@/stores/auth.store';
 
-console.log('WEB_API_URL:', import.meta.env.WEB_API_URL);
-
 const apiClient: AxiosInstance = axios.create({
   baseURL: import.meta.env.WEB_API_URL,
   timeout: 30000,
