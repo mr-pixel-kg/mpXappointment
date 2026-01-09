@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Exclude, Expose } from 'class-transformer';
+import { Exclude, Expose, Type } from 'class-transformer';
 
+import { MediaResponseDto } from '../../media/dto/media-response.dto';
 import { Role } from '../../rbac/enums/role.enum';
 
 @Exclude()
@@ -28,6 +29,11 @@ export class UserResponseDto {
   @ApiProperty({ example: 'user', enum: Role })
   @Expose()
   role: Role;
+
+  @ApiPropertyOptional({ type: () => MediaResponseDto, nullable: true })
+  @Expose()
+  @Type(() => MediaResponseDto)
+  avatar?: MediaResponseDto | null;
 
   @ApiPropertyOptional({ example: '2024-01-15T10:30:00.000Z' })
   @Expose()

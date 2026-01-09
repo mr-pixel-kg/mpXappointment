@@ -5,12 +5,15 @@ import {
   DeleteDateColumn,
   Entity,
   Index,
+  JoinColumn,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
 import type { AuditLog } from '../../audit/entities/audit-log.entity';
+import { Media } from '../../media/entities/media.entity';
 import { Role } from '../../rbac/enums/role.enum';
 import type { Session } from '../../sessions/entities/session.entity';
 
@@ -39,6 +42,10 @@ export class User {
 
   @Column({ type: 'enum', enum: Role, default: Role.USER })
   role: Role;
+
+  @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'avatar_id' })
+  avatar: Media | null;
 
   @Column({ type: 'timestamptz', nullable: true })
   emailVerifiedAt?: Date;

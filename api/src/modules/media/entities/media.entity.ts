@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Column,
   CreateDateColumn,
@@ -7,6 +8,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+
+import { MediaUrlHolder } from '../media-url.holder';
 
 @Entity('media')
 @Index(['bucket', 'key'], { unique: true })
@@ -43,4 +46,9 @@ export class Media {
 
   @DeleteDateColumn({ type: 'timestamptz' })
   deletedAt?: Date;
+
+  @Expose()
+  get url(): string {
+    return MediaUrlHolder.getUrlFromMedia(this);
+  }
 }

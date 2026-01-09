@@ -23,6 +23,6 @@
     "noImplicitAny": false,
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
-    "types": ["node", "jest", "express", "mime-types", "supertest"]
+    "types": ["node", "jest", "express", "multer", "mime-types", "supertest"]
   }
 }

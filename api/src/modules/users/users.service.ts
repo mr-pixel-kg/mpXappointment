@@ -8,9 +8,14 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import sharp from 'sharp';
 import { Repository } from 'typeorm';
 
+import type { Media } from '../media/entities/media.entity';
+import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { SessionsService } from '../sessions/sessions.service';
+import { StorageService } from '../../storage/storage.service';
+import { AVATAR_BUCKET, AVATAR_OUTPUT_SIZE } from './constants/avatar.constants';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -28,6 +33,8 @@ export class UsersService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly sessionsService: SessionsService,
+    private readonly storageService: StorageService,
+    private readonly mediaService: MediaService,
   ) {}
 
   async create(dto: CreateUserDto): Promise<User> {
@@ -257,5 +264,89 @@ export class UsersService {
     await this.sessionsService.invalidateAllUserSessions(userId);
     await this.userRepository.softDelete(userId);
     this.logger.log(`User account deleted: ${userId}`);
+  }
+
+  async uploadAvatar(userId: string, file: Express.Multer.File): Promise<User> {
+    const user = await this.findById(userId);
+    const oldAvatar = user.avatar;
+
+    const processedImage = await this.processAvatar(file.buffer);
+    const objectKey = `${userId}/${Date.now()}.webp`;
+
+    await this.storageService.ensureBucket(AVATAR_BUCKET, true);
+
+    const uploadResult = await this.storageService.uploadFile(
+      AVATAR_BUCKET,
+      objectKey,
+      processedImage,
+      {
+        contentType: 'image/webp',
+        size: processedImage.length,
+      },
+    );
+
+    const mediaInput: CreateMediaInput = {
+      bucket: AVATAR_BUCKET,
+      key: objectKey,
+      originalName: file.originalname,
+      mimeType: 'image/webp',
+      size: processedImage.length,
+      etag: uploadResult.etag,
+    };
+
+    const newMedia = await this.mediaService.create(mediaInput);
+
+    user.avatar = newMedia;
+    const updatedUser = await this.userRepository.save(user);
+
+    if (oldAvatar) {
+      await this.deleteAvatarMedia(oldAvatar);
+    }
+
+    this.logger.log(`Avatar updated for user ${userId}`);
+    return updatedUser;
+  }
+
+  private async processAvatar(buffer: Buffer): Promise<Buffer> {
+    const image = sharp(buffer);
+    const metadata = await image.metadata();
+
+    const width = metadata.width || AVATAR_OUTPUT_SIZE;
+    const height = metadata.height || AVATAR_OUTPUT_SIZE;
+    const size = Math.min(width, height);
+
+    return image
+      .extract({
+        left: Math.floor((width - size) / 2),
+        top: Math.floor((height - size) / 2),
+        width: size,
+        height: size,
+      })
+      .resize(AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE)
+      .webp({ quality: 85 })
+      .toBuffer();
+  }
+
+  async deleteAvatar(userId: string): Promise<User> {
+    const user = await this.findById(userId);
+
+    if (!user.avatar) {
+      throw new NotFoundException('User does not have an avatar');
+    }
+
+    const avatarToDelete = user.avatar;
+
+    user.avatar = null;
+    const updatedUser = await this.userRepository.save(user);
+
+    await this.deleteAvatarMedia(avatarToDelete);
+
+    this.logger.log(`Avatar deleted for user ${userId}`);
+    return updatedUser;
+  }
+
+  private async deleteAvatarMedia(media: Media): Promise<void> {
+    await this.storageService.delete(media.bucket, media.key);
+    await this.mediaService.hardDelete(media.id);
   }
 }
