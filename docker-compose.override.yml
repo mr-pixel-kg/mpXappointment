@@ -20,7 +20,7 @@ services:
   web:
     build: ./web
     ports:
-      - "8080:3000"
+      - "8080:80"
 
   mailpit:
     image: axllent/mailpit:latest

@@ -1,23 +1,25 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { viteEnvs } from 'vite-envs';
-import * as path from 'node:path';
+import path from 'node:path';
+import { readFileSync } from 'node:fs';
 
 export default defineConfig({
   plugins: [
     vue(),
     tailwindcss(),
     viteEnvs({
-      declarationFile: path.resolve(__dirname, '../'),
-      computedEnv: async ({ resolvedConfig, declaredEnv }) => {
-        const fs = await import('node:fs/promises');
-        const packageJsonPath = path.join(resolvedConfig.root, 'package.json');
-        const packageJson = JSON.parse(await fs.readFile(packageJsonPath, 'utf-8'));
+      declarationFile: '.env.declaration',
+      computedEnv: ({ resolvedConfig }) => {
+        const env = loadEnv(resolvedConfig.mode, path.join(resolvedConfig.root, '..'), 'WEB_');
+
+        const packageJson = JSON.parse(
+          readFileSync(path.join(resolvedConfig.root, 'package.json'), 'utf-8'),
+        );
         return {
           WEB_VERSION: packageJson.version,
-          WEB_BUILD_TIME: new Date().toISOString(),
-          WEB_API_URL: declaredEnv.WEB_API_URL || 'http://localhost:8000',
+          WEB_API_URL: env.WEB_API_URL || '',
         };
       },
     }),

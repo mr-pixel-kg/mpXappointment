@@ -1,0 +1,21 @@
+node_modules
+
+# Build output
+dist
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# Environment files (injected at runtime via vite-envs)
+.env
+.env.declaration
+!.env.declaration
+
+# Docker files
+Dockerfile
+.dockerignore

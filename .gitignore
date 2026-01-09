@@ -76,3 +76,4 @@ pids/
 
 # Node.js diagnostic reports
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+/web/src/vite-env.d.ts

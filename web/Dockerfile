@@ -2,42 +2,41 @@
 
 ARG NODE_VERSION=22
 
-FROM node:${NODE_VERSION}-alpine AS deps
-
-RUN corepack enable && corepack prepare pnpm@9 --activate
+FROM node:${NODE_VERSION}-alpine AS base
 
 WORKDIR /app
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
 COPY package.json pnpm-lock.yaml ./
+
+FROM base AS deps
 RUN --mount=type=cache,id=pnpm-web,target=/pnpm/store pnpm install --frozen-lockfile
 
-FROM node:${NODE_VERSION}-alpine AS build
-
-RUN corepack enable && corepack prepare pnpm@9 --activate
-
-WORKDIR /app
-
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS build
 COPY . .
-
 RUN pnpm build
 
 FROM nginx:alpine AS production
 
-RUN apk add --no-cache gettext wget
+RUN apk add --no-cache tini wget bash
 
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+
+WORKDIR /usr/share/nginx/html
+
+RUN chmod +x vite-envs.sh
 
 EXPOSE 80
 
-HEALTHCHECK --interval=3s --timeout=3s --start-period=3s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost/ || exit 1
 
-ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["sh", "-c", "bash ./vite-envs.sh && nginx -g 'daemon off;'"]
 
 LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment"
 LABEL org.opencontainers.image.description="mpXappointment Web Frontend"

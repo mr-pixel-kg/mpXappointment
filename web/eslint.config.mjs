@@ -17,6 +17,7 @@ export default tseslint.config(
       '**/*.min.js',
       '**/auto-imports.d.ts',
       '**/components.d.ts',
+      '**/vite-env.d.ts',
     ],
   },
 
