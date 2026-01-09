@@ -28,11 +28,18 @@ const { isMobile } = useSidebar();
 const user = computed(() => authStore.user);
 
 const userInitials = computed(() => {
+  if (user.value?.firstName) {
+    return user.value.firstName[0].toUpperCase();
+  }
   return user.value?.username?.[0]?.toUpperCase() ?? 'U';
 });
 
 const displayName = computed(() => {
   if (!user.value) return 'User';
+  const { firstName, lastName } = user.value;
+  if (firstName || lastName) {
+    return [firstName, lastName].filter(Boolean).join(' ');
+  }
   return user.value.username;
 });
 
@@ -69,7 +76,7 @@ const handleLogout = async () => {
                 <span class="truncate font-medium">{{ displayName }}</span>
                 <RoleBadge v-if="user?.role" :role="user.role" />
               </div>
-              <span class="text-muted-foreground truncate text-xs">{{ user?.email }}</span>
+              <span class="text-muted-foreground truncate text-xs">{{ user?.username }}</span>
             </div>
             <ChevronsUpDown class="ml-auto size-4" />
           </SidebarMenuButton>
@@ -98,7 +105,7 @@ const handleLogout = async () => {
                   <span class="truncate font-semibold">{{ displayName }}</span>
                   <RoleBadge v-if="user?.role" :role="user.role" />
                 </div>
-                <span class="text-muted-foreground truncate text-xs">{{ user?.email }}</span>
+                <span class="text-muted-foreground truncate text-xs">{{ user?.username }}</span>
               </div>
             </div>
           </DropdownMenuLabel>
