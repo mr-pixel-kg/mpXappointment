@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { authApi } from '@/api/auth.api';
 import { usersApi } from '@/api/users.api';
+import { setLocale, type SupportedLocale, SUPPORTED_LOCALES } from '@/i18n';
 import {
   getAccessToken,
   setTokens,
@@ -18,6 +19,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!user.value);
 
+  async function syncUserLanguage(userLanguage: string): Promise<void> {
+    if (userLanguage in SUPPORTED_LOCALES) {
+      await setLocale(userLanguage as SupportedLocale);
+    }
+  }
+
   async function initialize(): Promise<void> {
     if (isInitialized.value) return;
 
@@ -32,6 +39,9 @@ export const useAuthStore = defineStore('auth', () => {
 
       isLoading.value = true;
       user.value = await usersApi.getMe();
+      if (user.value?.language) {
+        await syncUserLanguage(user.value.language);
+      }
     } catch {
       clearTokens();
       user.value = null;
@@ -47,6 +57,9 @@ export const useAuthStore = defineStore('auth', () => {
       const response = await authApi.login(dto);
       setTokens(response.accessToken, response.refreshToken);
       user.value = response.user;
+      if (response.user.language) {
+        await syncUserLanguage(response.user.language);
+      }
       return response;
     } finally {
       isLoading.value = false;

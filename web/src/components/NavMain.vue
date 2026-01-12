@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -8,6 +9,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+
+const { t } = useI18n();
 
 defineProps<{
   items: {
@@ -28,7 +31,7 @@ const isActive = (url: string) => {
 
 <template>
   <SidebarGroup>
-    <SidebarGroupLabel>Dashboard</SidebarGroupLabel>
+    <SidebarGroupLabel>{{ t('navigation.dashboard') }}</SidebarGroupLabel>
     <SidebarMenu>
       <SidebarMenuItem v-for="item in items" :key="item.title">
         <SidebarMenuButton

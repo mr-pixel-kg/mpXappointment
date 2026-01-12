@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { LoginForm } from '@/components/auth';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useAuthStore } from '@/stores/auth.store';
 import { getApiErrorMessage } from '@/utils/error';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -21,10 +23,10 @@ async function handleLogin(credentials: { email: string; password: string }) {
   isLoading.value = true;
   try {
     await authStore.login(credentials);
-    toast.success('Welcome back!');
+    toast.success(t('auth.messages.loginSuccess'));
     await router.push(redirectTo.value);
   } catch (error) {
-    toast.error(getApiErrorMessage(error, 'Unable to sign in. Please try again.'));
+    toast.error(getApiErrorMessage(error, t('auth.messages.loginError')));
   } finally {
     isLoading.value = false;
   }

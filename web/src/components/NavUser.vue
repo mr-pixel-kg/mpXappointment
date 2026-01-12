@@ -2,7 +2,10 @@
 import { ChevronsUpDown, LogOut, Settings } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth.store';
+
+const { t } = useI18n();
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -114,14 +117,14 @@ const handleLogout = async () => {
             <DropdownMenuItem as-child>
               <RouterLink to="/settings" class="flex w-full items-center gap-2">
                 <Settings class="size-4" />
-                Settings
+                {{ t('navigation.settings') }}
               </RouterLink>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" @click="handleLogout">
             <LogOut class="size-4" />
-            Log out
+            {{ t('navigation.logout') }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

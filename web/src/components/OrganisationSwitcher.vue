@@ -2,7 +2,8 @@
 import type { Component } from 'vue';
 
 import { ChevronsUpDown, Plus } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +20,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
+const { t } = useI18n();
+
 const props = defineProps<{
   organisations: {
     name: string;
@@ -29,6 +32,15 @@ const props = defineProps<{
 
 const { isMobile } = useSidebar();
 const activeOrganisation = ref(props.organisations[0]);
+
+watch(
+  () => props.organisations,
+  (newOrgs) => {
+    if (newOrgs.length > 0) {
+      activeOrganisation.value = newOrgs[0];
+    }
+  },
+);
 </script>
 
 <template>
@@ -61,7 +73,7 @@ const activeOrganisation = ref(props.organisations[0]);
           :side-offset="24"
         >
           <DropdownMenuLabel class="text-muted-foreground text-xs">
-            Organisations
+            {{ t('organizations.label') }}
           </DropdownMenuLabel>
           <DropdownMenuItem
             v-for="organisation in organisations"
@@ -79,7 +91,7 @@ const activeOrganisation = ref(props.organisations[0]);
             <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
               <Plus class="size-4" />
             </div>
-            <div class="text-muted-foreground font-medium">Add organisation</div>
+            <div class="text-muted-foreground font-medium">{{ t('organizations.add') }}</div>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

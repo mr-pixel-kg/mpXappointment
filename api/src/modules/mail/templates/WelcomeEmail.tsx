@@ -12,17 +12,13 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
+import type { WelcomeEmailTranslations } from '../interfaces/mail.interface';
+
 interface WelcomeEmailProps {
-  appName?: string;
-  userName: string;
+  translations: WelcomeEmailTranslations;
 }
 
-export const WelcomeEmail = ({
-  appName = 'mpXappointment',
-  userName = 'User',
-}: WelcomeEmailProps) => {
-  const currentYear = new Date().getFullYear();
-
+export const WelcomeEmail = ({ translations }: WelcomeEmailProps) => {
   return (
     <Html>
       <Head />
@@ -32,36 +28,32 @@ export const WelcomeEmail = ({
         }}
       >
         <Body className="mx-auto my-auto bg-white px-2 font-sans">
-          <Preview>Welcome to {appName}!</Preview>
+          <Preview>{translations.preview}</Preview>
           <Container className="mx-auto my-10 max-w-140 p-5">
             <Heading className="mx-0 my-4 p-0 text-[24px] font-semibold text-black">
-              Welcome to {appName}!
+              {translations.heading}
             </Heading>
 
-            <Text className="text-[15px] text-black leading-6">Hi {userName},</Text>
+            <Text className="text-[15px] text-black leading-6">{translations.greeting}</Text>
+
+            <Text className="text-[15px] text-black leading-6">{translations.body1}</Text>
+
+            <Text className="text-[15px] text-black leading-6">{translations.body2}</Text>
 
             <Text className="text-[15px] text-black leading-6">
-              Thank you for creating an account with {appName}. We're excited to have you on board!
-            </Text>
-
-            <Text className="text-[15px] text-black leading-6">
-              Your account has been successfully created and you can now start booking appointments.
-            </Text>
-
-            <Text className="text-[15px] text-black leading-6">
-              Best regards,
+              {translations.signature}
               <br />
-              The {appName} Team
+              {translations.team}
             </Text>
 
             <Hr className="mx-0 my-8 w-full border border-[#e5e5e5] border-solid" />
 
             <Text className="text-[#666666] text-[12px] leading-6 text-center">
-              This is an automated message. Please do not reply to this email.
+              {translations.footer.automated}
             </Text>
 
             <Text className="text-[#666666] text-[12px] leading-6 text-center">
-              {currentYear} {appName}. All rights reserved.
+              {translations.footer.copyright}
             </Text>
           </Container>
         </Body>

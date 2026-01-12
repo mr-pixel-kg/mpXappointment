@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
+import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
@@ -9,9 +10,11 @@ import { Input } from '@/components/ui/input';
 import AuthFormHeader from './AuthFormHeader.vue';
 import AuthFormFooter from './AuthFormFooter.vue';
 
+const { t } = useI18n();
+
 const schema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().email(t('validation.email')),
+  password: z.string().min(1, t('validation.required', { field: t('auth.login.password') })),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -40,19 +43,16 @@ const onSubmit = handleSubmit((values) => {
 <template>
   <form method="POST" class="flex flex-col" @submit="onSubmit">
     <FieldGroup class="gap-4">
-      <AuthFormHeader
-        title="Welcome back"
-        description="Enter your credentials to sign in to your account"
-      />
+      <AuthFormHeader :title="t('auth.login.title')" :description="t('auth.login.description')" />
 
       <VeeField v-slot="{ field, errors }" name="email">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="email">Email</FieldLabel>
+          <FieldLabel for="email">{{ t('auth.login.email') }}</FieldLabel>
           <Input
             id="email"
             v-bind="field"
             type="email"
-            placeholder="you@example.com"
+            :placeholder="t('auth.login.emailPlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
@@ -62,7 +62,7 @@ const onSubmit = handleSubmit((values) => {
 
       <VeeField v-slot="{ field, errors }" name="password">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="password">Password</FieldLabel>
+          <FieldLabel for="password">{{ t('auth.login.password') }}</FieldLabel>
           <Input
             id="password"
             v-bind="field"
@@ -76,7 +76,7 @@ const onSubmit = handleSubmit((values) => {
 
       <Button type="submit" class="w-full" :disabled="props.isLoading">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
-        {{ props.isLoading ? 'Signing in...' : 'Sign in' }}
+        {{ props.isLoading ? t('auth.login.submitting') : t('auth.login.submit') }}
       </Button>
 
       <AuthFormFooter mode="login" />

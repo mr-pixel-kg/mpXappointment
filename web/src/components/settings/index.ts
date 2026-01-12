@@ -4,3 +4,4 @@ export { default as DangerZone } from './DangerZone.vue';
 export { default as SessionsManager } from './SessionsManager.vue';
 export { default as AvatarForm } from './AvatarForm.vue';
 export { default as ImageCropDialog } from './ImageCropDialog.vue';
+export { default as LanguageSelector } from './LanguageSelector.vue';

@@ -1,0 +1,282 @@
+{
+  "common": {
+    "loading": "Laden...",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "search": "Suchen",
+    "confirm": "Bestätigen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "previous": "Zurück",
+    "close": "Schließen",
+    "submit": "Absenden",
+    "reset": "Zurücksetzen",
+    "clear": "Löschen",
+    "yes": "Ja",
+    "no": "Nein",
+    "ok": "OK",
+    "error": "Fehler",
+    "success": "Erfolg",
+    "warning": "Warnung",
+    "info": "Info",
+    "noResults": "Keine Ergebnisse gefunden",
+    "required": "Erforderlich",
+    "apply": "Anwenden",
+    "terminate": "Beenden",
+    "terminateAll": "Alle beenden",
+    "openMenu": "Menü öffnen",
+    "rowsPerPage": "Zeilen pro Seite:",
+    "pageOf": "Seite {current} von {total}",
+    "processing": "Verarbeitung..."
+  },
+  "app": {
+    "name": "mpXappointment"
+  },
+  "auth": {
+    "login": {
+      "title": "Willkommen zurück",
+      "description": "Geben Sie Ihre Anmeldedaten ein, um sich anzumelden",
+      "email": "E-Mail",
+      "emailPlaceholder": "sie{'@'}beispiel.de",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung...",
+      "noAccount": "Noch kein Konto?",
+      "signUp": "Registrieren",
+      "forgotPassword": "Passwort vergessen?"
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "description": "Füllen Sie das Formular aus, um Ihr Konto zu erstellen",
+      "firstName": "Vorname",
+      "firstNamePlaceholder": "Max",
+      "lastName": "Nachname",
+      "lastNamePlaceholder": "Mustermann",
+      "username": "Benutzername",
+      "usernamePlaceholder": "maxmustermann",
+      "usernameDescription": "3-50 Zeichen, Buchstaben, Zahlen, Unterstriche und Bindestriche.",
+      "email": "E-Mail",
+      "emailPlaceholder": "sie{'@'}beispiel.de",
+      "emailDescription": "Wir senden eine Bestätigungs-E-Mail an diese Adresse.",
+      "password": "Passwort",
+      "passwordDescription": "Mindestens 8 Zeichen.",
+      "confirmPassword": "Passwort bestätigen",
+      "submit": "Konto erstellen",
+      "submitting": "Konto wird erstellt...",
+      "hasAccount": "Bereits ein Konto?",
+      "signIn": "Anmelden"
+    },
+    "verify": {
+      "title": "E-Mail bestätigen",
+      "description": "Bitte überprüfen Sie Ihre E-Mail für Bestätigungsanweisungen.",
+      "verifying": "E-Mail wird verifiziert...",
+      "verifyingDescription": "Bitte warten Sie, während wir Ihre E-Mail-Adresse verifizieren.",
+      "verified": "E-Mail verifiziert!",
+      "verifiedDescription": "Ihre E-Mail wurde erfolgreich verifiziert.",
+      "failed": "Verifizierung fehlgeschlagen",
+      "invalidLink": "Ungültiger Verifizierungslink",
+      "signInLink": "Bei Ihrem Konto anmelden",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "logout": "Abmelden",
+    "messages": {
+      "loginSuccess": "Willkommen zurück!",
+      "loginError": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "registrationSuccess": "Konto erstellt!",
+      "registrationSuccessDescription": "Überprüfen Sie Ihre E-Mail, um Ihr Konto zu verifizieren.",
+      "registrationError": "Konto konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+      "verifySuccess": "E-Mail verifiziert!",
+      "verifySuccessDescription": "Sie können sich jetzt bei Ihrem Konto anmelden"
+    }
+  },
+  "validation": {
+    "required": "Dieses Feld ist erforderlich",
+    "invalid": "Ungültige Eingabe",
+    "invalidType": "Erwartet {expected}, erhalten {received}",
+    "invalidValue": "Ungültiger Wert",
+    "invalidUnion": "Ungültige Eingabe",
+    "invalidKey": "Ungültiger Schlüssel",
+    "invalidElement": "Ungültiges Element",
+    "unrecognizedKeys": "Unbekannte Schlüssel im Objekt",
+    "notMultipleOf": "Zahl muss ein Vielfaches des angegebenen Wertes sein",
+    "minLength": "Muss mindestens {min} Zeichen haben",
+    "maxLength": "Darf maximal {max} Zeichen haben",
+    "exactLength": "Muss genau {length} Zeichen haben",
+    "minItems": "Muss mindestens {min} Elemente haben",
+    "maxItems": "Darf maximal {max} Elemente haben",
+    "minValue": "Muss mindestens {min} sein",
+    "maxValue": "Darf maximal {max} sein",
+    "minDate": "Datum muss nach dem Minimum liegen",
+    "maxDate": "Datum muss vor dem Maximum liegen",
+    "maxFileSize": "Dateigröße darf maximal {max} Bytes betragen",
+    "passwordMatch": "Passwörter stimmen nicht überein",
+    "usernameFormat": "Darf nur Buchstaben, Zahlen, Unterstriche und Bindestriche enthalten",
+    "invalidCredentials": "Ungültige E-Mail oder Passwort",
+    "format": {
+      "email": "Ungültige E-Mail-Adresse",
+      "url": "Ungültige URL",
+      "uuid": "Ungültige UUID",
+      "regex": "Ungültiges Format",
+      "datetime": "Ungültiges Datum/Uhrzeit",
+      "date": "Ungültiges Datum",
+      "time": "Ungültige Uhrzeit",
+      "ipv4": "Ungültige IPv4-Adresse",
+      "ipv6": "Ungültige IPv6-Adresse"
+    }
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "settings": "Einstellungen",
+    "profile": "Profil",
+    "avatar": "Avatar",
+    "security": "Sicherheit",
+    "sessions": "Sitzungen",
+    "dangerZone": "Gefahrenzone",
+    "logout": "Abmelden"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Willkommen zurück, {name}",
+    "statsCard1": "Statistikkarte 1",
+    "statsCard2": "Statistikkarte 2",
+    "statsCard3": "Statistikkarte 3",
+    "mainContent": "Hauptinhaltsbereich"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "description": "Verwalten Sie Ihre Kontoeinstellungen und Präferenzen.",
+    "profile": {
+      "title": "Profilinformationen",
+      "description": "Aktualisieren Sie Ihre Profilinformationen und E-Mail-Adresse.",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "username": "Benutzername",
+      "usernameDescription": "3-50 Zeichen, Buchstaben, Zahlen, Unterstriche und Bindestriche.",
+      "email": "E-Mail",
+      "saving": "Speichern...",
+      "saveChanges": "Änderungen speichern"
+    },
+    "avatar": {
+      "title": "Avatar",
+      "description": "Laden Sie einen neuen Avatar hoch oder entfernen Sie den aktuellen.",
+      "upload": "Neuen Avatar hochladen",
+      "uploading": "Hochladen...",
+      "remove": "Entfernen",
+      "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten.",
+      "fileTooLarge": "Dateigröße muss unter 5MB sein",
+      "invalidType": "Datei muss PNG, JPEG oder WebP sein",
+      "cropTitle": "Bild zuschneiden",
+      "cropDescriptionMobile": "Zum Zoomen zusammenziehen, Bild ziehen zum Neupositionieren",
+      "cropDescriptionDesktop": "Ziehen zum Neupositionieren, scrollen zum Zoomen"
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "description": "Stellen Sie sicher, dass Ihr Konto ein sicheres Passwort verwendet.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "newDescription": "Mindestens 8 Zeichen.",
+      "confirm": "Neues Passwort bestätigen",
+      "updating": "Aktualisieren...",
+      "update": "Passwort aktualisieren"
+    },
+    "sessions": {
+      "title": "Aktive Sitzungen",
+      "description": "Verwalten Sie Ihre aktiven Sitzungen auf allen Geräten. Sie können Sitzungen beenden, die Sie nicht erkennen.",
+      "device": "Gerät",
+      "ipAddress": "IP-Adresse",
+      "lastActive": "Zuletzt aktiv",
+      "current": "Aktuell",
+      "terminateSession": "Sitzung beenden",
+      "terminateAll": "Alle anderen Sitzungen beenden",
+      "searchPlaceholder": "Nach Gerät oder Standort suchen...",
+      "empty": "Keine Sitzungen gefunden.",
+      "viewDetails": "Details anzeigen",
+      "detailsTitle": "Sitzungsdetails",
+      "detailsDescription": "Detaillierte Informationen zu dieser Sitzung.",
+      "deviceType": "Gerätetyp",
+      "browser": "Browser",
+      "os": "Betriebssystem",
+      "created": "Erstellt",
+      "currentSession": "Dies ist Ihre aktuelle Sitzung",
+      "terminateConfirmTitle": "Sitzung beenden?",
+      "terminateConfirmDescription": "Dadurch wird das Gerät sofort von Ihrem Konto abgemeldet. Die Sitzung von {browser} auf {os} wird beendet.",
+      "terminateAllConfirmTitle": "Alle anderen Sitzungen beenden?",
+      "terminateAllConfirmDescription": "Dadurch werden alle anderen Geräte sofort von Ihrem Konto abgemeldet. {count} Sitzung(en) werden beendet. Ihre aktuelle Sitzung bleibt aktiv."
+    },
+    "danger": {
+      "title": "Gefahrenzone",
+      "description": "Irreversible und destruktive Aktionen.",
+      "deleteAccount": "Konto löschen",
+      "deleteAccountWarning": "Sobald Sie Ihr Konto löschen, gibt es kein Zurück. Diese Aktion ist dauerhaft und entfernt alle Ihre Daten, einschließlich Ihres Profils, Ihrer Beiträge und Einstellungen.",
+      "confirmTitle": "Sind Sie absolut sicher?",
+      "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto und alle Ihre Daten werden dauerhaft von unseren Servern gelöscht.",
+      "passwordLabel": "Geben Sie Ihr Passwort zur Bestätigung ein",
+      "passwordPlaceholder": "Ihr Passwort",
+      "deleting": "Wird gelöscht...",
+      "deleteButton": "Konto löschen"
+    },
+    "language": {
+      "title": "Sprache",
+      "description": "Wählen Sie Ihre bevorzugte Sprache für die Anwendung.",
+      "label": "Anzeigesprache",
+      "options": {
+        "en": "Englisch",
+        "de": "Deutsch"
+      },
+      "success": "Sprache erfolgreich aktualisiert"
+    },
+    "messages": {
+      "profileUpdated": "Profil erfolgreich aktualisiert",
+      "profileUpdateError": "Profil konnte nicht aktualisiert werden",
+      "passwordChanged": "Passwort erfolgreich geändert",
+      "passwordChangeError": "Passwort konnte nicht geändert werden",
+      "accountDeleted": "Konto erfolgreich gelöscht",
+      "accountDeleteError": "Konto konnte nicht gelöscht werden",
+      "sessionTerminated": "Sitzung erfolgreich beendet",
+      "sessionTerminateError": "Sitzung konnte nicht beendet werden",
+      "allSessionsTerminated": "Alle anderen Sitzungen beendet",
+      "allSessionsTerminateError": "Sitzungen konnten nicht beendet werden",
+      "avatarUpdated": "Avatar erfolgreich aktualisiert",
+      "avatarUpdateError": "Avatar konnte nicht hochgeladen werden",
+      "avatarRemoved": "Avatar erfolgreich entfernt",
+      "avatarRemoveError": "Avatar konnte nicht entfernt werden",
+      "sessionsLoadError": "Sitzungen konnten nicht geladen werden"
+    }
+  },
+  "organizations": {
+    "label": "Organisationen",
+    "add": "Organisation hinzufügen",
+    "plan": {
+      "enterprise": "Enterprise"
+    }
+  },
+  "roles": {
+    "admin": "Admin",
+    "user": "Benutzer"
+  },
+  "errors": {
+    "generic": "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.",
+    "network": "Netzwerkfehler. Bitte überprüfen Sie Ihre Verbindung.",
+    "unauthorized": "Sie sind nicht berechtigt, diese Aktion auszuführen.",
+    "notFound": "Die angeforderte Ressource wurde nicht gefunden.",
+    "serverError": "Serverfehler. Bitte versuchen Sie es später erneut.",
+    "notFoundPage": {
+      "code": "404",
+      "title": "Seite nicht gefunden",
+      "backHome": "Zurück zur Startseite"
+    }
+  },
+  "time": {
+    "justNow": "Gerade eben",
+    "minuteAgo": "vor {count} Minute",
+    "minutesAgo": "vor {count} Minuten",
+    "hourAgo": "vor {count} Stunde",
+    "hoursAgo": "vor {count} Stunden",
+    "dayAgo": "vor {count} Tag",
+    "daysAgo": "vor {count} Tagen",
+    "weekAgo": "vor {count} Woche",
+    "weeksAgo": "vor {count} Wochen"
+  }
+}

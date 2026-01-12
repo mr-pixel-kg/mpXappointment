@@ -14,6 +14,7 @@ export interface User {
   firstName?: string;
   lastName?: string;
   role: Role;
+  language: string;
   avatar?: MediaResponse | null;
   emailVerifiedAt?: string | null;
   createdAt: string;
@@ -25,6 +26,7 @@ export interface UpdateUserDto {
   email?: string;
   firstName?: string;
   lastName?: string;
+  language?: string;
 }
 
 export interface ChangePasswordDto {

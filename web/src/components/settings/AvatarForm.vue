@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Loader2, Upload, Trash2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import ImageCropDialog from './ImageCropDialog.vue';
 import type { MediaResponse } from '@/types';
+
+const { t } = useI18n();
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const VALID_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -32,13 +35,13 @@ function handleFileSelect(event: Event) {
   if (!file) return;
 
   if (file.size > MAX_FILE_SIZE) {
-    toast.error('File size must be less than 5MB');
+    toast.error(t('settings.avatar.fileTooLarge'));
     target.value = '';
     return;
   }
 
   if (!VALID_TYPES.includes(file.type)) {
-    toast.error('File must be PNG, JPEG, or WebP');
+    toast.error(t('settings.avatar.invalidType'));
     target.value = '';
     return;
   }
@@ -89,7 +92,7 @@ function handleDelete() {
         <Button type="button" variant="outline" :disabled="isLoading" @click="triggerFileInput">
           <Loader2 v-if="isLoading" class="animate-spin" />
           <Upload v-else class="h-4 w-4" />
-          {{ isLoading ? 'Uploading...' : 'Upload new avatar' }}
+          {{ isLoading ? t('settings.avatar.uploading') : t('settings.avatar.upload') }}
         </Button>
 
         <Button
@@ -100,12 +103,12 @@ function handleDelete() {
           @click="handleDelete"
         >
           <Trash2 class="h-4 w-4" />
-          Remove
+          {{ t('settings.avatar.remove') }}
         </Button>
       </div>
 
       <p class="text-muted-foreground text-sm">
-        PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512.
+        {{ t('settings.avatar.hint') }}
       </p>
     </div>
 

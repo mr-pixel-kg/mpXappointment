@@ -1,7 +1,9 @@
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
+import { I18nService } from 'nestjs-i18n';
 
 import { createMockConfigService } from '../../test/mocks/config.mock';
+import { createMockI18nService } from '../../test/mocks/i18n.mock';
 import { createMockMailProvider } from '../../test/mocks/mail-provider.mock';
 import { createMockUser, resetUserFactory } from '../../test/factories/user.factory';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
@@ -21,6 +23,7 @@ describe('MailService', () => {
   let service: MailService;
   let mockMailProvider: ReturnType<typeof createMockMailProvider>;
   let mockAuditService: jest.Mocked<AuditService>;
+  let mockI18nService: jest.Mocked<I18nService>;
 
   beforeEach(async () => {
     resetUserFactory();
@@ -29,6 +32,7 @@ describe('MailService', () => {
     mockAuditService = {
       log: jest.fn(),
     } as unknown as jest.Mocked<AuditService>;
+    mockI18nService = createMockI18nService();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -36,6 +40,7 @@ describe('MailService', () => {
         { provide: MAIL_PROVIDER_TOKEN, useValue: mockMailProvider },
         { provide: ConfigService, useValue: createMockConfigService() },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: I18nService, useValue: mockI18nService },
       ],
     }).compile();
 

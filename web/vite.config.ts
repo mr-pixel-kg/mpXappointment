@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
 import { viteEnvs } from 'vite-envs';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -9,6 +10,11 @@ export default defineConfig({
   plugins: [
     vue(),
     tailwindcss(),
+    VueI18nPlugin({
+      include: [path.resolve(__dirname, './src/i18n/locales/**')],
+      strictMessage: false,
+      escapeHtml: false,
+    }),
     viteEnvs({
       declarationFile: '.env.declaration',
       computedEnv: ({ resolvedConfig }) => {

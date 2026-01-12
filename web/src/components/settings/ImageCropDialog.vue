@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Cropper } from 'vue-advanced-cropper';
 import 'vue-advanced-cropper/dist/style.css';
 import { ZoomIn, ZoomOut, Loader2 } from 'lucide-vue-next';
@@ -14,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
+const { t } = useI18n();
 const isMobile = useMediaQuery('(max-width: 640px)');
 
 const props = defineProps<{
@@ -90,12 +92,12 @@ function close() {
   <Dialog :open="open" @update:open="close">
     <DialogContent class="max-w-md">
       <DialogHeader>
-        <DialogTitle>Crop Image</DialogTitle>
+        <DialogTitle>{{ t('settings.avatar.cropTitle') }}</DialogTitle>
         <DialogDescription>
           {{
             isMobile
-              ? 'Pinch to zoom, drag image to reposition'
-              : 'Drag to reposition, scroll to zoom'
+              ? t('settings.avatar.cropDescriptionMobile')
+              : t('settings.avatar.cropDescriptionDesktop')
           }}
         </DialogDescription>
       </DialogHeader>
@@ -128,10 +130,12 @@ function close() {
       </div>
 
       <DialogFooter>
-        <Button variant="outline" :disabled="isProcessing" @click="close">Cancel</Button>
+        <Button variant="outline" :disabled="isProcessing" @click="close">{{
+          t('common.cancel')
+        }}</Button>
         <Button :disabled="isProcessing" @click="applyCrop">
           <Loader2 v-if="isProcessing" class="animate-spin" />
-          {{ isProcessing ? 'Processing...' : 'Apply' }}
+          {{ isProcessing ? t('common.processing') : t('common.apply') }}
         </Button>
       </DialogFooter>
     </DialogContent>

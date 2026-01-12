@@ -48,6 +48,7 @@
     "minio": "^8.0.6",
     "ms": "^2.1.3",
     "nestjs-cls": "^6.2.0",
+    "nestjs-i18n": "^10.6.0",
     "nestjs-typeorm-paginate": "^4.1.0",
     "nodemailer": "^7.0.12",
     "passport": "^0.7.0",

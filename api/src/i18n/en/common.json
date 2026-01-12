@@ -1,0 +1,22 @@
+{
+  "validation": {
+    "required": "{field} is required",
+    "invalid": "{field} is invalid",
+    "minLength": "{field} must be at least {min} characters",
+    "maxLength": "{field} must be at most {max} characters",
+    "email": "Please provide a valid email address",
+    "password": "Password must be at least 8 characters and contain at least one uppercase letter, one lowercase letter, and one number"
+  },
+  "errors": {
+    "notFound": "{resource} not found",
+    "unauthorized": "You are not authorized to perform this action",
+    "forbidden": "Access forbidden",
+    "conflict": "{resource} already exists",
+    "internal": "An internal error occurred. Please try again later."
+  },
+  "success": {
+    "created": "{resource} created successfully",
+    "updated": "{resource} updated successfully",
+    "deleted": "{resource} deleted successfully"
+  }
+}

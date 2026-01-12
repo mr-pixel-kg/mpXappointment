@@ -43,6 +43,9 @@ export class User {
   @Column({ type: 'enum', enum: Role, default: Role.USER })
   role: Role;
 
+  @Column({ type: 'varchar', length: 10, default: 'en' })
+  language: string;
+
   @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'avatar_id' })
   avatar: Media | null;

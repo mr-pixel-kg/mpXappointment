@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import AppSidebar from '@/components/AppSidebar.vue';
 import {
   Breadcrumb,
@@ -14,6 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 
 const route = useRoute();
+const { t } = useI18n();
 
 interface BreadcrumbItemType {
   label: string;
@@ -24,16 +26,16 @@ const breadcrumbs = computed(() => {
   const crumbs: BreadcrumbItemType[] = [];
 
   route.matched.forEach((matchedRoute) => {
-    const meta = matchedRoute.meta.breadcrumb as { label: string } | undefined;
+    const meta = matchedRoute.meta.breadcrumb as { labelKey: string } | undefined;
 
-    if (!meta?.label) return;
+    if (!meta?.labelKey) return;
 
     let path = matchedRoute.path;
     Object.entries(route.params).forEach(([key, value]) => {
       path = path.replace(`:${key}`, value as string);
     });
 
-    crumbs.push({ label: meta.label, path });
+    crumbs.push({ label: t(meta.labelKey), path });
   });
 
   return crumbs;

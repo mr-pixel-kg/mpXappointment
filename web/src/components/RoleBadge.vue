@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Badge } from '@/components/ui/badge';
 import type { Role } from '@/types';
+
+const { t } = useI18n();
 
 type Size = 'sm' | 'default';
 
@@ -20,9 +23,9 @@ const sizeClasses: Record<Size, string> = {
   default: '',
 };
 
-const roleConfig: Record<Role, { label: string; class: string }> = {
-  admin: { label: 'Admin', class: 'bg-red-500/10 text-red-600 border-red-500/50' },
-  user: { label: 'User', class: 'bg-gray-500/10 text-gray-600 border-gray-500/50' },
+const roleConfig: Record<Role, { labelKey: string; class: string }> = {
+  admin: { labelKey: 'roles.admin', class: 'bg-red-500/10 text-red-600 border-red-500/50' },
+  user: { labelKey: 'roles.user', class: 'bg-gray-500/10 text-gray-600 border-gray-500/50' },
 };
 
 const config = computed(() => roleConfig[props.role] ?? roleConfig.user);
@@ -31,6 +34,6 @@ const classes = computed(() => [config.value.class, sizeClasses[props.size]]);
 
 <template>
   <Badge variant="outline" :class="classes">
-    {{ config.label }}
+    {{ t(config.labelKey) }}
   </Badge>
 </template>

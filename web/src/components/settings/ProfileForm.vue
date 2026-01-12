@@ -1,27 +1,33 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
+import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
+const { t } = useI18n();
+
 const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((val) => (val === '' || val === undefined ? undefined : val), schema.optional());
 
-const schema = z.object({
-  email: optionalField(z.string().email('Invalid email address')),
-  username: optionalField(
-    z
-      .string()
-      .min(3, 'Username must be at least 3 characters')
-      .max(50, 'Username must be at most 50 characters')
-      .regex(/^[a-zA-Z0-9_-]+$/, 'Only letters, numbers, underscores, and hyphens'),
-  ),
-  firstName: optionalField(z.string()),
-  lastName: optionalField(z.string()),
-});
+const schema = computed(() =>
+  z.object({
+    email: optionalField(z.string().email()),
+    username: optionalField(
+      z
+        .string()
+        .min(3)
+        .max(50)
+        .regex(/^[a-zA-Z0-9_-]+$/, t('validation.usernameFormat')),
+    ),
+    firstName: optionalField(z.string()),
+    lastName: optionalField(z.string()),
+  }),
+);
 
 interface FormData {
   email?: string;
@@ -44,8 +50,10 @@ const emit = defineEmits<{
   submit: [data: FormData];
 }>();
 
+const validationSchema = computed(() => toTypedSchema(schema.value));
+
 const { handleSubmit, resetForm, meta } = useForm({
-  validationSchema: toTypedSchema(schema),
+  validationSchema,
   initialValues: {
     email: undefined,
     username: undefined,
@@ -72,7 +80,7 @@ defineExpose({ reset: resetForm });
       <div class="grid grid-cols-2 gap-4">
         <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="firstName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="firstName">First Name</FieldLabel>
+            <FieldLabel for="firstName">{{ t('settings.profile.firstName') }}</FieldLabel>
             <Input
               id="firstName"
               type="text"
@@ -89,7 +97,7 @@ defineExpose({ reset: resetForm });
 
         <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="lastName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="lastName">Last Name</FieldLabel>
+            <FieldLabel for="lastName">{{ t('settings.profile.lastName') }}</FieldLabel>
             <Input
               id="lastName"
               type="text"
@@ -107,7 +115,7 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="username">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="username">Username</FieldLabel>
+          <FieldLabel for="username">{{ t('settings.profile.username') }}</FieldLabel>
           <Input
             id="username"
             type="text"
@@ -119,7 +127,7 @@ defineExpose({ reset: resetForm });
             @blur="handleBlur"
           />
           <FieldDescription>
-            3-50 characters, letters, numbers, underscores, and dashes.
+            {{ t('settings.profile.usernameDescription') }}
           </FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
@@ -127,7 +135,7 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="email">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="email">Email</FieldLabel>
+          <FieldLabel for="email">{{ t('settings.profile.email') }}</FieldLabel>
           <Input
             id="email"
             type="email"
@@ -144,7 +152,7 @@ defineExpose({ reset: resetForm });
 
       <Button type="submit" class="w-fit" :disabled="!meta.dirty || props.isLoading">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
-        {{ props.isLoading ? 'Saving...' : 'Save Changes' }}
+        {{ props.isLoading ? t('settings.profile.saving') : t('settings.profile.saveChanges') }}
       </Button>
     </FieldGroup>
   </form>

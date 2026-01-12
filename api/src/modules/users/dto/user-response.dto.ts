@@ -30,6 +30,10 @@ export class UserResponseDto {
   @Expose()
   role: Role;
 
+  @ApiProperty({ example: 'en', enum: ['en', 'de'] })
+  @Expose()
+  language: string;
+
   @ApiPropertyOptional({ type: () => MediaResponseDto, nullable: true })
   @Expose()
   @Type(() => MediaResponseDto)

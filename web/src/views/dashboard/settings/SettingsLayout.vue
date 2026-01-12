@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { User, Camera, Lock, AlertTriangle, Monitor } from 'lucide-vue-next';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+const { t } = useI18n();
 const route = useRoute();
 
 const tabs = [
-  { value: 'profile', label: 'Profile', icon: User },
-  { value: 'avatar', label: 'Avatar', icon: Camera },
-  { value: 'security', label: 'Security', icon: Lock },
-  { value: 'sessions', label: 'Sessions', icon: Monitor },
-  { value: 'danger', label: 'Danger', icon: AlertTriangle },
+  { value: 'profile', labelKey: 'navigation.profile', icon: User },
+  { value: 'avatar', labelKey: 'navigation.avatar', icon: Camera },
+  { value: 'security', labelKey: 'navigation.security', icon: Lock },
+  { value: 'sessions', labelKey: 'navigation.sessions', icon: Monitor },
+  { value: 'danger', labelKey: 'navigation.dangerZone', icon: AlertTriangle },
 ];
 
 const currentTab = computed(() => {
@@ -23,8 +25,8 @@ const currentTab = computed(() => {
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-3xl font-bold tracking-tight">Settings</h1>
-      <p class="text-muted-foreground">Manage your account settings and preferences.</p>
+      <h1 class="text-3xl font-bold tracking-tight">{{ t('settings.title') }}</h1>
+      <p class="text-muted-foreground">{{ t('settings.description') }}</p>
     </div>
 
     <Tabs :model-value="currentTab" class="w-full">
@@ -39,7 +41,7 @@ const currentTab = computed(() => {
             ]"
           >
             <component :is="tab.icon" class="h-4 w-4" />
-            <span class="hidden sm:inline">{{ tab.label }}</span>
+            <span class="hidden sm:inline">{{ t(tab.labelKey) }}</span>
           </TabsTrigger>
         </RouterLink>
       </TabsList>

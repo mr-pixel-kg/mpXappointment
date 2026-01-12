@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   FlexRender,
@@ -11,6 +12,8 @@ import {
 import { Monitor, Smartphone, Tablet, MoreHorizontal, Eye, LogOut } from 'lucide-vue-next';
 import type { Session } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
+
+const { t } = useI18n();
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -167,7 +170,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <Input
         :model-value="globalFilter"
-        placeholder="Search by device or location..."
+        :placeholder="t('settings.sessions.searchPlaceholder')"
         class="max-w-sm"
         @update:model-value="(value) => (globalFilter = String(value))"
       />
@@ -178,7 +181,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
         @click="handleTerminateAllClick"
       >
         <LogOut class="mr-2 h-4 w-4" />
-        Terminate All Other Sessions
+        {{ t('settings.sessions.terminateAll') }}
       </Button>
     </div>
 
@@ -225,7 +228,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
                         variant="secondary"
                         class="border-green-500/50 bg-green-500/10 text-green-600"
                       >
-                        Current
+                        {{ t('settings.sessions.current') }}
                       </Badge>
                     </div>
                     <span class="text-muted-foreground text-sm">
@@ -249,13 +252,13 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
                   <DropdownMenuTrigger as-child>
                     <Button variant="ghost" size="icon" class="h-8 w-8">
                       <MoreHorizontal class="h-4 w-4" />
-                      <span class="sr-only">Open menu</span>
+                      <span class="sr-only">{{ t('common.openMenu') }}</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem @click="handleViewDetails(row.original)">
                       <Eye class="mr-2 h-4 w-4" />
-                      View details
+                      {{ t('settings.sessions.viewDetails') }}
                     </DropdownMenuItem>
                     <template v-if="!row.original.isCurrent">
                       <DropdownMenuSeparator />
@@ -264,7 +267,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
                         @click="handleTerminateClick(row.original)"
                       >
                         <LogOut class="mr-2 h-4 w-4" />
-                        Terminate session
+                        {{ t('settings.sessions.terminateSession') }}
                       </DropdownMenuItem>
                     </template>
                   </DropdownMenuContent>
@@ -274,7 +277,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
           </template>
           <TableRow v-else>
             <TableCell :colspan="4" class="text-muted-foreground h-24 text-center">
-              No sessions found.
+              {{ t('settings.sessions.empty') }}
             </TableCell>
           </TableRow>
         </TableBody>
@@ -283,7 +286,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
 
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
-        <span>Rows per page:</span>
+        <span>{{ t('common.rowsPerPage') }}</span>
         <Select
           :model-value="String(table.getState().pagination.pageSize)"
           @update:model-value="(value) => table.setPageSize(Number(value))"
@@ -300,8 +303,12 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
       </div>
       <div class="flex items-center gap-2">
         <span class="text-muted-foreground text-sm">
-          Page {{ table.getState().pagination.pageIndex + 1 }} of
-          {{ table.getPageCount() }}
+          {{
+            t('common.pageOf', {
+              current: table.getState().pagination.pageIndex + 1,
+              total: table.getPageCount(),
+            })
+          }}
         </span>
         <div class="flex gap-1">
           <Button
@@ -310,7 +317,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             :disabled="!table.getCanPreviousPage()"
             @click="table.previousPage()"
           >
-            Previous
+            {{ t('common.previous') }}
           </Button>
           <Button
             variant="outline"
@@ -318,7 +325,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             :disabled="!table.getCanNextPage()"
             @click="table.nextPage()"
           >
-            Next
+            {{ t('common.next') }}
           </Button>
         </div>
       </div>
@@ -327,39 +334,39 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
     <Dialog v-model:open="showDetailsDialog">
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Session Details</DialogTitle>
-          <DialogDescription> Detailed information about this session. </DialogDescription>
+          <DialogTitle>{{ t('settings.sessions.detailsTitle') }}</DialogTitle>
+          <DialogDescription>{{ t('settings.sessions.detailsDescription') }}</DialogDescription>
         </DialogHeader>
         <div v-if="selectedSession" class="space-y-4">
           <div class="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span class="text-muted-foreground">Device Type</span>
+              <span class="text-muted-foreground">{{ t('settings.sessions.deviceType') }}</span>
               <p class="font-medium">{{ selectedSession.deviceType }}</p>
             </div>
             <div>
-              <span class="text-muted-foreground">Browser</span>
+              <span class="text-muted-foreground">{{ t('settings.sessions.browser') }}</span>
               <p class="font-medium">
                 {{ selectedSession.browser ?? 'Unknown' }}
                 {{ selectedSession.browserVersion ?? '' }}
               </p>
             </div>
             <div>
-              <span class="text-muted-foreground">Operating System</span>
+              <span class="text-muted-foreground">{{ t('settings.sessions.os') }}</span>
               <p class="font-medium">
                 {{ selectedSession.os ?? 'Unknown' }}
                 {{ selectedSession.osVersion ?? '' }}
               </p>
             </div>
             <div>
-              <span class="text-muted-foreground">IP Address</span>
+              <span class="text-muted-foreground">{{ t('settings.sessions.ipAddress') }}</span>
               <p class="font-mono font-medium">{{ selectedSession.ipAddress ?? 'Unknown' }}</p>
             </div>
             <div>
-              <span class="text-muted-foreground">Created</span>
+              <span class="text-muted-foreground">{{ t('settings.sessions.created') }}</span>
               <p class="font-medium">{{ formatRelativeTime(selectedSession.createdAt) }}</p>
             </div>
             <div>
-              <span class="text-muted-foreground">Last Active</span>
+              <span class="text-muted-foreground">{{ t('settings.sessions.lastActive') }}</span>
               <p class="font-medium">{{ formatRelativeTime(selectedSession.updatedAt) }}</p>
             </div>
           </div>
@@ -368,7 +375,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             variant="secondary"
             class="border-green-500/50 bg-green-500/10 text-green-600"
           >
-            This is your current session
+            {{ t('settings.sessions.currentSession') }}
           </Badge>
         </div>
       </DialogContent>
@@ -377,19 +384,23 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
     <AlertDialog v-model:open="showTerminateDialog">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Terminate Session?</AlertDialogTitle>
+          <AlertDialogTitle>{{ t('settings.sessions.terminateConfirmTitle') }}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will immediately log out the device from your account. The session from
-            {{ sessionToTerminate?.browser }} on {{ sessionToTerminate?.os }} will be terminated.
+            {{
+              t('settings.sessions.terminateConfirmDescription', {
+                browser: sessionToTerminate?.browser,
+                os: sessionToTerminate?.os,
+              })
+            }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
             class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             @click="confirmTerminate"
           >
-            Terminate
+            {{ t('common.terminate') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -398,20 +409,20 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
     <AlertDialog v-model:open="showTerminateAllDialog">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Terminate All Other Sessions?</AlertDialogTitle>
+          <AlertDialogTitle>{{ t('settings.sessions.terminateAllConfirmTitle') }}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will immediately log out all other devices from your account.
-            {{ otherSessionsCount }} session{{ otherSessionsCount > 1 ? 's' : '' }} will be
-            terminated. Your current session will remain active.
+            {{
+              t('settings.sessions.terminateAllConfirmDescription', { count: otherSessionsCount })
+            }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
             class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             @click="confirmTerminateAll"
           >
-            Terminate All
+            {{ t('common.terminateAll') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

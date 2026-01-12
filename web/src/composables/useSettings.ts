@@ -1,10 +1,12 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { useAuthStore } from '@/stores/auth.store';
 import { usersApi } from '@/api/users.api';
 import { sessionsApi } from '@/api/sessions.api';
 import { getApiErrorMessage } from '@/utils/error';
+import { setLocale, type SupportedLocale } from '@/i18n';
 import type { Session, UpdateUserDto, ChangePasswordDto } from '@/types';
 
 export function useSettings() {
@@ -18,6 +20,9 @@ export function useSettings() {
   const passwordLoading = ref(false);
   const deleteLoading = ref(false);
   const avatarLoading = ref(false);
+  const languageLoading = ref(false);
+
+  const { t } = useI18n();
 
   const user = computed(() => authStore.user);
 
@@ -38,7 +43,7 @@ export function useSettings() {
       const response = await sessionsApi.getSessions();
       sessions.value = response.items;
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to load sessions'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.sessionsLoadError')));
     } finally {
       sessionsLoading.value = false;
     }
@@ -58,9 +63,9 @@ export function useSettings() {
     try {
       await usersApi.updateMe(data);
       await refreshUser();
-      toast.success('Profile updated successfully');
+      toast.success(t('settings.messages.profileUpdated'));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to update profile'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.profileUpdateError')));
     } finally {
       profileLoading.value = false;
     }
@@ -70,9 +75,9 @@ export function useSettings() {
     passwordLoading.value = true;
     try {
       await usersApi.changePassword(data);
-      toast.success('Password changed successfully');
+      toast.success(t('settings.messages.passwordChanged'));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to change password'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.passwordChangeError')));
     } finally {
       passwordLoading.value = false;
     }
@@ -82,11 +87,11 @@ export function useSettings() {
     deleteLoading.value = true;
     try {
       await usersApi.deleteMe(password);
-      toast.success('Account deleted successfully');
+      toast.success(t('settings.messages.accountDeleted'));
       authStore.clearAuthState();
       await router.push('/auth/login');
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to delete account'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.accountDeleteError')));
       deleteLoading.value = false;
     }
   }
@@ -96,9 +101,9 @@ export function useSettings() {
     try {
       await sessionsApi.revokeSession(sessionId);
       await fetchSessions();
-      toast.success('Session terminated successfully');
+      toast.success(t('settings.messages.sessionTerminated'));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to terminate session'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.sessionTerminateError')));
     } finally {
       sessionsLoading.value = false;
     }
@@ -109,9 +114,9 @@ export function useSettings() {
     try {
       await sessionsApi.revokeAllOtherSessions();
       await fetchSessions();
-      toast.success('All other sessions terminated');
+      toast.success(t('settings.messages.allSessionsTerminated'));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to terminate sessions'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.allSessionsTerminateError')));
     } finally {
       sessionsLoading.value = false;
     }
@@ -122,9 +127,9 @@ export function useSettings() {
     try {
       await usersApi.uploadAvatar(file);
       await refreshUser();
-      toast.success('Avatar updated successfully');
+      toast.success(t('settings.messages.avatarUpdated'));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to upload avatar'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.avatarUpdateError')));
     } finally {
       avatarLoading.value = false;
     }
@@ -135,11 +140,25 @@ export function useSettings() {
     try {
       await usersApi.deleteAvatar();
       await refreshUser();
-      toast.success('Avatar removed successfully');
+      toast.success(t('settings.messages.avatarRemoved'));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to remove avatar'));
+      toast.error(getApiErrorMessage(error, t('settings.messages.avatarRemoveError')));
     } finally {
       avatarLoading.value = false;
+    }
+  }
+
+  async function handleLanguageChange(language: SupportedLocale) {
+    languageLoading.value = true;
+    try {
+      await usersApi.updateMe({ language });
+      await setLocale(language);
+      await refreshUser();
+      toast.success(t('settings.language.success'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Failed to update language'));
+    } finally {
+      languageLoading.value = false;
     }
   }
 
@@ -152,6 +171,7 @@ export function useSettings() {
     deleteLoading,
     sessionsLoading,
     avatarLoading,
+    languageLoading,
 
     userInitials,
     profileCurrentValues,
@@ -165,5 +185,6 @@ export function useSettings() {
     handleTerminateAllOtherSessions,
     handleAvatarUpload,
     handleAvatarDelete,
+    handleLanguageChange,
   };
 }

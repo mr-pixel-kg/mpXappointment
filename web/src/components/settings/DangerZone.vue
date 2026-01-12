@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { AlertTriangle, Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +15,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   isLoading?: boolean;
@@ -33,7 +36,7 @@ function handleSubmit(e: Event) {
   hasAttemptedSubmit.value = true;
 
   if (!password.value.trim()) {
-    error.value = 'Password is required';
+    error.value = t('validation.required', { field: t('auth.login.password') });
     return;
   }
 
@@ -61,35 +64,33 @@ const canSubmit = computed(() => password.value.trim().length > 0);
     >
       <AlertTriangle class="text-destructive mt-0.5 h-5 w-5 shrink-0" />
       <div class="space-y-1">
-        <h4 class="text-destructive font-medium">Delete Account</h4>
+        <h4 class="text-destructive font-medium">{{ t('settings.danger.deleteAccount') }}</h4>
         <p class="text-muted-foreground text-sm">
-          Once you delete your account, there is no going back. This action is permanent and will
-          remove all your data, including your profile, contributions, and settings.
+          {{ t('settings.danger.deleteAccountWarning') }}
         </p>
       </div>
     </div>
 
     <AlertDialog v-model:open="dialogOpen">
       <AlertDialogTrigger as-child>
-        <Button variant="destructive"> Delete Account </Button>
+        <Button variant="destructive">{{ t('settings.danger.deleteAccount') }}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <form @submit="handleSubmit">
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>{{ t('settings.danger.confirmTitle') }}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your account and remove all
-              your data from our servers.
+              {{ t('settings.danger.confirmDescription') }}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <div class="space-y-2 py-4">
-            <Label for="delete-password">Enter your password to confirm</Label>
+            <Label for="delete-password">{{ t('settings.danger.passwordLabel') }}</Label>
             <Input
               id="delete-password"
               v-model="password"
               type="password"
-              placeholder="Your password"
+              :placeholder="t('settings.danger.passwordPlaceholder')"
               :disabled="props.isLoading"
               :class="{ 'border-destructive': hasAttemptedSubmit && error }"
             />
@@ -99,10 +100,14 @@ const canSubmit = computed(() => password.value.trim().length > 0);
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel :disabled="props.isLoading">Cancel</AlertDialogCancel>
+            <AlertDialogCancel :disabled="props.isLoading">{{
+              t('common.cancel')
+            }}</AlertDialogCancel>
             <Button type="submit" variant="destructive" :disabled="!canSubmit || props.isLoading">
               <Loader2 v-if="props.isLoading" class="animate-spin" />
-              {{ props.isLoading ? 'Deleting...' : 'Delete Account' }}
+              {{
+                props.isLoading ? t('settings.danger.deleting') : t('settings.danger.deleteButton')
+              }}
             </Button>
           </AlertDialogFooter>
         </form>

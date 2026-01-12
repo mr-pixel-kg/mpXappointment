@@ -5,7 +5,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean;
     guest?: boolean;
-    breadcrumb?: { label: string };
+    breadcrumb?: { labelKey: string };
   }
 }
 
@@ -19,12 +19,12 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'dashboard',
         component: () => import('@/views/dashboard/DashboardHome.vue'),
-        meta: { breadcrumb: { label: 'Dashboard' } },
+        meta: { breadcrumb: { labelKey: 'navigation.dashboard' } },
       },
       {
         path: 'settings',
         component: () => import('@/views/dashboard/settings/SettingsLayout.vue'),
-        meta: { breadcrumb: { label: 'Settings' } },
+        meta: { breadcrumb: { labelKey: 'navigation.settings' } },
         children: [
           {
             path: '',
@@ -34,31 +34,31 @@ const routes: RouteRecordRaw[] = [
             path: 'profile',
             name: 'settings-profile',
             component: () => import('@/views/dashboard/settings/ProfileView.vue'),
-            meta: { breadcrumb: { label: 'Profile' } },
+            meta: { breadcrumb: { labelKey: 'navigation.profile' } },
           },
           {
             path: 'avatar',
             name: 'settings-avatar',
             component: () => import('@/views/dashboard/settings/AvatarView.vue'),
-            meta: { breadcrumb: { label: 'Avatar' } },
+            meta: { breadcrumb: { labelKey: 'navigation.avatar' } },
           },
           {
             path: 'security',
             name: 'settings-security',
             component: () => import('@/views/dashboard/settings/SecurityView.vue'),
-            meta: { breadcrumb: { label: 'Security' } },
+            meta: { breadcrumb: { labelKey: 'navigation.security' } },
           },
           {
             path: 'sessions',
             name: 'settings-sessions',
             component: () => import('@/views/dashboard/settings/SessionsView.vue'),
-            meta: { breadcrumb: { label: 'Sessions' } },
+            meta: { breadcrumb: { labelKey: 'navigation.sessions' } },
           },
           {
             path: 'danger',
             name: 'settings-danger',
             component: () => import('@/views/dashboard/settings/DangerView.vue'),
-            meta: { breadcrumb: { label: 'Danger Zone' } },
+            meta: { breadcrumb: { labelKey: 'navigation.dangerZone' } },
           },
         ],
       },

@@ -15,9 +15,10 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
+import type { LoginNotificationEmailTranslations } from '../interfaces/mail.interface';
+
 interface LoginNotificationEmailProps {
-  appName?: string;
-  userName: string;
+  translations: LoginNotificationEmailTranslations;
   loginDetails: {
     time: string;
     device: string;
@@ -28,18 +29,9 @@ interface LoginNotificationEmailProps {
 }
 
 export const LoginNotificationEmail = ({
-  appName = 'mpXappointment',
-  userName = 'User',
-  loginDetails = {
-    time: 'January 8, 2026 at 3:45 PM',
-    device: 'macOS - Desktop',
-    browser: 'Chrome 131',
-    location: 'Unknown',
-    ipAddress: '192.168.1.1',
-  },
+  translations,
+  loginDetails,
 }: LoginNotificationEmailProps) => {
-  const currentYear = new Date().getFullYear();
-
   return (
     <Html>
       <Head />
@@ -49,22 +41,22 @@ export const LoginNotificationEmail = ({
         }}
       >
         <Body className="mx-auto my-auto bg-white px-2 font-sans">
-          <Preview>New Login to Your {appName} Account</Preview>
+          <Preview>{translations.preview}</Preview>
           <Container className="mx-auto my-10 max-w-140 p-5">
             <Heading className="mx-0 my-4 p-0 text-[24px] font-semibold text-black">
-              New Login Detected
+              {translations.heading}
             </Heading>
 
-            <Text className="text-[15px] text-black leading-6">Hi {userName},</Text>
+            <Text className="text-[15px] text-black leading-6">{translations.greeting}</Text>
 
-            <Text className="text-[15px] text-black leading-6">
-              We detected a new login to your {appName} account.
-            </Text>
+            <Text className="text-[15px] text-black leading-6">{translations.body}</Text>
 
             <Section className="my-6">
               <Row>
                 <Column>
-                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">Time</Text>
+                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">
+                    {translations.labels.time}
+                  </Text>
                 </Column>
                 <Column align="right">
                   <Text className="text-black text-[14px] font-medium leading-5 m-[8px_0]">
@@ -74,7 +66,9 @@ export const LoginNotificationEmail = ({
               </Row>
               <Row>
                 <Column>
-                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">Device</Text>
+                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">
+                    {translations.labels.device}
+                  </Text>
                 </Column>
                 <Column align="right">
                   <Text className="text-black text-[14px] font-medium leading-5 m-[8px_0]">
@@ -84,7 +78,9 @@ export const LoginNotificationEmail = ({
               </Row>
               <Row>
                 <Column>
-                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">Browser</Text>
+                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">
+                    {translations.labels.browser}
+                  </Text>
                 </Column>
                 <Column align="right">
                   <Text className="text-black text-[14px] font-medium leading-5 m-[8px_0]">
@@ -94,7 +90,9 @@ export const LoginNotificationEmail = ({
               </Row>
               <Row>
                 <Column>
-                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">Location</Text>
+                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">
+                    {translations.labels.location}
+                  </Text>
                 </Column>
                 <Column align="right">
                   <Text className="text-black text-[14px] font-medium leading-5 m-[8px_0]">
@@ -104,7 +102,9 @@ export const LoginNotificationEmail = ({
               </Row>
               <Row>
                 <Column>
-                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">IP Address</Text>
+                  <Text className="text-[#666666] text-[14px] leading-5 m-[8px_0]">
+                    {translations.labels.ip}
+                  </Text>
                 </Column>
                 <Column align="right">
                   <Text className="text-black text-[14px] font-medium leading-5 m-[8px_0]">
@@ -116,27 +116,18 @@ export const LoginNotificationEmail = ({
 
             <Section className="rounded bg-[#fef2f2] border border-[#fecaca] border-solid p-4 my-6">
               <Text className="text-[#dc2626] text-[14px] leading-5.5 m-0 font-medium">
-                If this wasn't you
-              </Text>
-              <Text className="text-[#666666] text-[14px] leading-5.5 m-0 mt-2">
-                Please change your password immediately and review your account security.
+                {translations.notYou}
               </Text>
             </Section>
-
-            <Text className="text-[15px] text-black leading-6">
-              Best regards,
-              <br />
-              The {appName} Team
-            </Text>
 
             <Hr className="mx-0 my-8 w-full border border-[#e5e5e5] border-solid" />
 
             <Text className="text-[#666666] text-[12px] leading-6 text-center">
-              This is an automated message. Please do not reply to this email.
+              {translations.footer.automated}
             </Text>
 
             <Text className="text-[#666666] text-[12px] leading-6 text-center">
-              {currentYear} {appName}. All rights reserved.
+              {translations.footer.copyright}
             </Text>
           </Container>
         </Body>

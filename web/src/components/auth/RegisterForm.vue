@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
+import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
@@ -9,24 +10,25 @@ import { Input } from '@/components/ui/input';
 import AuthFormHeader from './AuthFormHeader.vue';
 import AuthFormFooter from './AuthFormFooter.vue';
 
+const { t } = useI18n();
+
 const schema = z
   .object({
-    firstName: z.string().min(1, 'First name is required'),
-    lastName: z.string().min(1, 'Last name is required'),
+    firstName: z.string().min(1, t('validation.required', { field: t('auth.register.firstName') })),
+    lastName: z.string().min(1, t('validation.required', { field: t('auth.register.lastName') })),
     username: z
       .string()
-      .min(3, 'Username must be at least 3 characters')
-      .max(50, 'Username must be at most 50 characters')
-      .regex(
-        /^[a-zA-Z0-9_-]+$/,
-        'Username can only contain letters, numbers, underscores, and hyphens',
-      ),
-    email: z.string().email('Invalid email address'),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+      .min(3, t('validation.minLength', { field: t('auth.register.username'), min: 3 }))
+      .max(50, t('validation.maxLength', { field: t('auth.register.username'), max: 50 }))
+      .regex(/^[a-zA-Z0-9_-]+$/, t('validation.usernameFormat')),
+    email: z.string().email(t('validation.email')),
+    password: z
+      .string()
+      .min(8, t('validation.minLength', { field: t('auth.register.password'), min: 8 })),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
+    message: t('validation.passwordMatch'),
     path: ['confirmPassword'],
   });
 
@@ -61,19 +63,19 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
   <form method="POST" class="flex flex-col" @submit="onSubmit">
     <FieldGroup class="gap-4">
       <AuthFormHeader
-        title="Create your account"
-        description="Fill in the form below to create your account"
+        :title="t('auth.register.title')"
+        :description="t('auth.register.description')"
       />
 
       <div class="grid grid-cols-2 gap-4">
         <VeeField v-slot="{ field, errors }" name="firstName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="firstName">First Name</FieldLabel>
+            <FieldLabel for="firstName">{{ t('auth.register.firstName') }}</FieldLabel>
             <Input
               id="firstName"
               v-bind="field"
               type="text"
-              placeholder="John"
+              :placeholder="t('auth.register.firstNamePlaceholder')"
               :disabled="props.isLoading"
               :aria-invalid="!!errors.length"
             />
@@ -83,12 +85,12 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
         <VeeField v-slot="{ field, errors }" name="lastName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="lastName">Last Name</FieldLabel>
+            <FieldLabel for="lastName">{{ t('auth.register.lastName') }}</FieldLabel>
             <Input
               id="lastName"
               v-bind="field"
               type="text"
-              placeholder="Doe"
+              :placeholder="t('auth.register.lastNamePlaceholder')"
               :disabled="props.isLoading"
               :aria-invalid="!!errors.length"
             />
@@ -99,41 +101,39 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
       <VeeField v-slot="{ field, errors }" name="username">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="username">Username</FieldLabel>
+          <FieldLabel for="username">{{ t('auth.register.username') }}</FieldLabel>
           <Input
             id="username"
             v-bind="field"
             type="text"
-            placeholder="johndoe"
+            :placeholder="t('auth.register.usernamePlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldDescription
-            >3-50 characters, letters, numbers, underscores, and dashes.</FieldDescription
-          >
+          <FieldDescription>{{ t('auth.register.usernameDescription') }}</FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
 
       <VeeField v-slot="{ field, errors }" name="email">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="email">Email</FieldLabel>
+          <FieldLabel for="email">{{ t('auth.register.email') }}</FieldLabel>
           <Input
             id="email"
             v-bind="field"
             type="email"
-            placeholder="you@example.com"
+            :placeholder="t('auth.register.emailPlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldDescription>We'll send a verification email to this address.</FieldDescription>
+          <FieldDescription>{{ t('auth.register.emailDescription') }}</FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
 
       <VeeField v-slot="{ field, errors }" name="password">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="password">Password</FieldLabel>
+          <FieldLabel for="password">{{ t('auth.register.password') }}</FieldLabel>
           <Input
             id="password"
             v-bind="field"
@@ -141,14 +141,14 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldDescription>Must be at least 8 characters.</FieldDescription>
+          <FieldDescription>{{ t('auth.register.passwordDescription') }}</FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
 
       <VeeField v-slot="{ field, errors }" name="confirmPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="confirmPassword">Confirm Password</FieldLabel>
+          <FieldLabel for="confirmPassword">{{ t('auth.register.confirmPassword') }}</FieldLabel>
           <Input
             id="confirmPassword"
             v-bind="field"
@@ -162,7 +162,7 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
       <Button type="submit" class="w-full" :disabled="props.isLoading">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
-        {{ props.isLoading ? 'Creating account...' : 'Create Account' }}
+        {{ props.isLoading ? t('auth.register.submitting') : t('auth.register.submit') }}
       </Button>
 
       <AuthFormFooter mode="register" />

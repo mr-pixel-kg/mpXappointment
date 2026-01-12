@@ -2,22 +2,27 @@
 import { computed } from 'vue';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
+import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
-const schema = z
-  .object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z.string().min(8, 'Password must be at least 8 characters'),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+const { t } = useI18n();
+
+const schema = computed(() =>
+  z
+    .object({
+      currentPassword: z.string().min(1),
+      newPassword: z.string().min(8),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: t('validation.passwordMatch'),
+      path: ['confirmPassword'],
+    }),
+);
 
 interface FormData {
   currentPassword: string;
@@ -32,8 +37,10 @@ const emit = defineEmits<{
   submit: [data: FormData];
 }>();
 
+const validationSchema = computed(() => toTypedSchema(schema.value));
+
 const { handleSubmit, resetForm, meta, values } = useForm({
-  validationSchema: toTypedSchema(schema),
+  validationSchema,
   initialValues: {
     currentPassword: '',
     newPassword: '',
@@ -41,8 +48,11 @@ const { handleSubmit, resetForm, meta, values } = useForm({
   },
 });
 
-const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
-  emit('submit', data);
+const onSubmit = handleSubmit((formValues) => {
+  emit('submit', {
+    currentPassword: formValues.currentPassword,
+    newPassword: formValues.newPassword,
+  });
 });
 
 const canSubmit = computed(
@@ -62,7 +72,7 @@ defineExpose({ reset: resetForm });
     <FieldGroup class="gap-4">
       <VeeField v-slot="{ field, errors }" name="currentPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="currentPassword">Current Password</FieldLabel>
+          <FieldLabel for="currentPassword">{{ t('settings.password.current') }}</FieldLabel>
           <Input
             id="currentPassword"
             v-bind="field"
@@ -76,7 +86,7 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ field, errors }" name="newPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="newPassword">New Password</FieldLabel>
+          <FieldLabel for="newPassword">{{ t('settings.password.new') }}</FieldLabel>
           <Input
             id="newPassword"
             v-bind="field"
@@ -84,14 +94,13 @@ defineExpose({ reset: resetForm });
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldDescription>Must be at least 8 characters.</FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
 
       <VeeField v-slot="{ field, errors }" name="confirmPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="confirmPassword">Confirm New Password</FieldLabel>
+          <FieldLabel for="confirmPassword">{{ t('settings.password.confirm') }}</FieldLabel>
           <Input
             id="confirmPassword"
             v-bind="field"
@@ -105,7 +114,7 @@ defineExpose({ reset: resetForm });
 
       <Button type="submit" class="w-fit" :disabled="!canSubmit">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
-        {{ props.isLoading ? 'Updating...' : 'Update Password' }}
+        {{ props.isLoading ? t('settings.password.updating') : t('settings.password.update') }}
       </Button>
     </FieldGroup>
   </form>

@@ -1,16 +1,18 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AvatarForm } from '@/components/settings';
 import { useSettings } from '@/composables/useSettings';
 
+const { t } = useI18n();
 const { user, userInitials, avatarLoading, handleAvatarUpload, handleAvatarDelete } = useSettings();
 </script>
 
 <template>
   <Card>
     <CardHeader>
-      <CardTitle>Avatar</CardTitle>
-      <CardDescription> Upload a new avatar or remove your current one. </CardDescription>
+      <CardTitle>{{ t('settings.avatar.title') }}</CardTitle>
+      <CardDescription>{{ t('settings.avatar.description') }}</CardDescription>
     </CardHeader>
     <CardContent>
       <AvatarForm

@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -49,4 +50,10 @@ export class CreateUserDto {
   @MaxLength(100)
   @Transform(({ value }: { value: string }) => value?.trim())
   lastName?: string;
+
+  @ApiPropertyOptional({ example: 'en', enum: ['en', 'de'], default: 'en' })
+  @IsString()
+  @IsOptional()
+  @IsIn(['en', 'de'], { message: 'Language must be either en or de' })
+  language?: string;
 }

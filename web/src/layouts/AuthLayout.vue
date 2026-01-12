@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -7,7 +10,7 @@ import { RouterLink } from 'vue-router';
     <div class="flex flex-col gap-4 p-6 md:p-10">
       <div class="flex justify-center md:justify-start">
         <RouterLink to="/" class="flex items-center gap-2 text-lg font-semibold md:text-2xl">
-          mpXappointment
+          {{ t('app.name') }}
         </RouterLink>
       </div>
       <div class="flex flex-1 items-center justify-center">

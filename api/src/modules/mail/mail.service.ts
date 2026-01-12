@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { render } from '@react-email/render';
+import { I18nService } from 'nestjs-i18n';
 import type { ReactElement } from 'react';
 import { createElement } from 'react';
 
@@ -9,7 +10,16 @@ import { AuditService } from '../audit/audit.service';
 import { AppConfig } from '../../config/app.config';
 import { MailConfig } from '../../config/mail.config';
 import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';
-import { EmailUser, LoginMetadata, SendEmailOptions } from './interfaces/mail.interface';
+import type {
+  EmailUser,
+  LoginMetadata,
+  LoginNotificationEmailTranslations,
+  OrganizationInvitationEmailTranslations,
+  PasswordResetEmailTranslations,
+  SendEmailOptions,
+  VerificationEmailTranslations,
+  WelcomeEmailTranslations,
+} from './interfaces/mail.interface';
 import type { MailProvider } from './providers/mail-provider.interface';
 import { LoginNotificationEmail } from './templates/LoginNotificationEmail';
 import { OrganizationInvitationEmail } from './templates/OrganizationInvitationEmail';
@@ -27,6 +37,7 @@ export class MailService {
     @Inject(MAIL_PROVIDER_TOKEN) private readonly mailProvider: MailProvider,
     private readonly configService: ConfigService,
     private readonly auditService: AuditService,
+    private readonly i18n: I18nService,
   ) {
     this.mailConfig = this.configService.getOrThrow<MailConfig>('mail');
     this.appConfig = this.configService.getOrThrow<AppConfig>('app');
@@ -41,6 +52,14 @@ export class MailService {
       return user.firstName;
     }
     return user.email.split('@')[0];
+  }
+
+  private getLanguage(user: EmailUser): string {
+    return user.language || 'en';
+  }
+
+  private translate(key: string, lang: string, args?: Record<string, unknown>): string {
+    return this.i18n.t(key, { lang, args });
   }
 
   async sendEmail(options: SendEmailOptions): Promise<void> {
@@ -102,118 +121,202 @@ export class MailService {
   }
 
   async sendWelcomeEmail(user: EmailUser): Promise<void> {
+    const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
 
-    const { html, text } = await this.renderTemplate(
-      createElement(WelcomeEmail, {
-        appName: this.mailConfig.API_MAIL_FROM_NAME,
-        userName,
-      }),
-    );
+    const translations: WelcomeEmailTranslations = {
+      preview: this.translate('mail.welcome.preview', lang, { appName }),
+      heading: this.translate('mail.welcome.heading', lang, { appName }),
+      greeting: this.translate('mail.welcome.greeting', lang, { userName }),
+      body1: this.translate('mail.welcome.body1', lang, { appName }),
+      body2: this.translate('mail.welcome.body2', lang),
+      signature: this.translate('mail.welcome.signature', lang),
+      team: this.translate('mail.welcome.team', lang, { appName }),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.welcome.subject', lang, { appName });
+
+    const { html, text } = await this.renderTemplate(createElement(WelcomeEmail, { translations }));
 
     await this.sendEmail({
       to: user.email,
-      subject: `Welcome to ${this.mailConfig.API_MAIL_FROM_NAME}!`,
+      subject,
       html,
       text,
     });
   }
 
   async sendVerificationEmail(user: EmailUser, verificationToken: string): Promise<void> {
+    const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
     const verificationUrl = `${baseUrl}/auth/verify?token=${verificationToken}`;
+    const expiresIn = lang === 'de' ? '24 Stunden' : '24 hours';
+
+    const translations: VerificationEmailTranslations = {
+      preview: this.translate('mail.verification.preview', lang),
+      heading: this.translate('mail.verification.heading', lang),
+      greeting: this.translate('mail.verification.greeting', lang, { userName }),
+      body: this.translate('mail.verification.body', lang, { appName }),
+      button: this.translate('mail.verification.button', lang),
+      expires: this.translate('mail.verification.expires', lang, { expiresIn }),
+      alternativeText: this.translate('mail.verification.alternativeText', lang),
+      ignore: this.translate('mail.verification.ignore', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.verification.subject', lang, { appName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(VerificationEmail, {
-        appName: this.mailConfig.API_MAIL_FROM_NAME,
-        userName,
-        verificationUrl,
-        expiresIn: '24 hours',
-      }),
+      createElement(VerificationEmail, { translations, verificationUrl }),
     );
 
     await this.sendEmail({
       to: user.email,
-      subject: `Verify your email for ${this.mailConfig.API_MAIL_FROM_NAME}`,
+      subject,
       html,
       text,
     });
   }
 
   async sendPasswordResetEmail(user: EmailUser, resetToken: string): Promise<void> {
+    const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
     const resetUrl = `${baseUrl}/auth/reset-password?token=${resetToken}`;
+    const expiresIn = lang === 'de' ? '1 Stunde' : '1 hour';
+
+    const translations: PasswordResetEmailTranslations = {
+      preview: this.translate('mail.passwordReset.preview', lang, { appName }),
+      heading: this.translate('mail.passwordReset.heading', lang),
+      greeting: this.translate('mail.passwordReset.greeting', lang, { userName }),
+      body: this.translate('mail.passwordReset.body', lang, { appName }),
+      button: this.translate('mail.passwordReset.button', lang),
+      expires: this.translate('mail.passwordReset.expires', lang, { expiresIn }),
+      alternativeText: this.translate('mail.passwordReset.alternativeText', lang),
+      ignore: this.translate('mail.passwordReset.ignore', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.passwordReset.subject', lang, { appName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(PasswordResetEmail, {
-        appName: this.mailConfig.API_MAIL_FROM_NAME,
-        userName,
-        resetUrl,
-        expiresIn: '1 hour',
-      }),
+      createElement(PasswordResetEmail, { translations, resetUrl }),
     );
 
     await this.sendEmail({
       to: user.email,
-      subject: `Reset your password for ${this.mailConfig.API_MAIL_FROM_NAME}`,
+      subject,
       html,
       text,
     });
   }
 
   async sendLoginNotificationEmail(user: EmailUser, metadata: LoginMetadata): Promise<void> {
+    const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
-    const formattedTime = metadata.timestamp.toLocaleString('en-US', {
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+
+    const formattedTime = metadata.timestamp.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', {
       dateStyle: 'long',
       timeStyle: 'short',
     });
 
+    const translations: LoginNotificationEmailTranslations = {
+      preview: this.translate('mail.loginNotification.preview', lang, { appName }),
+      heading: this.translate('mail.loginNotification.heading', lang),
+      greeting: this.translate('mail.loginNotification.greeting', lang, { userName }),
+      body: this.translate('mail.loginNotification.body', lang, { appName }),
+      labels: {
+        time: this.translate('mail.loginNotification.time', lang),
+        device: this.translate('mail.loginNotification.device', lang),
+        browser: this.translate('mail.loginNotification.browser', lang),
+        location: this.translate('mail.loginNotification.location', lang),
+        ip: this.translate('mail.loginNotification.ip', lang),
+      },
+      notYou: this.translate('mail.loginNotification.notYou', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.loginNotification.subject', lang, { appName });
+
+    const loginDetails = {
+      time: formattedTime,
+      device: metadata.device,
+      browser: metadata.browser,
+      location: metadata.location,
+      ipAddress: metadata.ipAddress,
+    };
+
     const { html, text } = await this.renderTemplate(
-      createElement(LoginNotificationEmail, {
-        appName: this.mailConfig.API_MAIL_FROM_NAME,
-        userName,
-        loginDetails: {
-          time: formattedTime,
-          device: metadata.device,
-          browser: metadata.browser,
-          location: metadata.location,
-          ipAddress: metadata.ipAddress,
-        },
-      }),
+      createElement(LoginNotificationEmail, { translations, loginDetails }),
     );
 
     await this.sendEmail({
       to: user.email,
-      subject: `New Login to Your ${this.mailConfig.API_MAIL_FROM_NAME} Account`,
+      subject,
       html,
       text,
     });
   }
 
   async sendOrganizationInvitationEmail(
-    user: { email: string },
+    user: { email: string; language?: string },
     organizationName: string,
     token: string,
   ): Promise<void> {
+    const lang = user.language || 'en';
+    const userName = user.email.split('@')[0];
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
     const invitationUrl = `${baseUrl}/invitations/accept?token=${token}`;
-    const userName = user.email.split('@')[0];
+    const expiresIn = lang === 'de' ? '7 Tage' : '7 days';
+
+    const translations: OrganizationInvitationEmailTranslations = {
+      preview: this.translate('mail.invitation.preview', lang, { organizationName, appName }),
+      heading: this.translate('mail.invitation.heading', lang),
+      greeting: this.translate('mail.invitation.greeting', lang, { userName }),
+      body: this.translate('mail.invitation.body', lang, { organizationName, appName }),
+      button: this.translate('mail.invitation.button', lang),
+      expires: this.translate('mail.invitation.expires', lang, { expiresIn }),
+      alternativeText: this.translate('mail.invitation.alternativeText', lang),
+      ignore: this.translate('mail.invitation.ignore', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.invitation.subject', lang, { organizationName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(OrganizationInvitationEmail, {
-        appName: this.mailConfig.API_MAIL_FROM_NAME,
-        userName,
-        organizationName,
-        invitationUrl,
-        expiresIn: '7 days',
-      }),
+      createElement(OrganizationInvitationEmail, { translations, invitationUrl }),
     );
 
     await this.sendEmail({
       to: user.email,
-      subject: `You've been invited to join ${organizationName}`,
+      subject,
       html,
       text,
     });

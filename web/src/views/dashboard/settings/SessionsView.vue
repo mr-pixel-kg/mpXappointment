@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SessionsManager } from '@/components/settings';
 import { useSettings } from '@/composables/useSettings';
 
+const { t } = useI18n();
 const {
   sessions,
   sessionsLoading,
@@ -20,11 +22,8 @@ onMounted(() => {
 <template>
   <Card>
     <CardHeader>
-      <CardTitle>Active Sessions</CardTitle>
-      <CardDescription>
-        Manage your active sessions across all devices. You can terminate sessions you don't
-        recognize.
-      </CardDescription>
+      <CardTitle>{{ t('settings.sessions.title') }}</CardTitle>
+      <CardDescription>{{ t('settings.sessions.description') }}</CardDescription>
     </CardHeader>
     <CardContent>
       <SessionsManager

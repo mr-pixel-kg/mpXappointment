@@ -1,0 +1,62 @@
+{
+  "welcome": {
+    "subject": "Willkommen bei {appName}!",
+    "preview": "Willkommen bei {appName}!",
+    "heading": "Willkommen bei {appName}!",
+    "greeting": "Hallo {userName},",
+    "body1": "Vielen Dank, dass du ein Konto bei {appName} erstellt hast. Wir freuen uns, dich an Bord zu haben!",
+    "body2": "Dein Konto wurde erfolgreich erstellt und du kannst jetzt Termine buchen.",
+    "signature": "Mit freundlichen Grüßen,",
+    "team": "Das {appName} Team"
+  },
+  "verification": {
+    "subject": "Bestätige deine E-Mail-Adresse für {appName}",
+    "preview": "Bestätige deine E-Mail-Adresse, um deine Registrierung abzuschließen",
+    "heading": "E-Mail-Adresse bestätigen",
+    "greeting": "Hallo {userName},",
+    "body": "Vielen Dank für deine Anmeldung bei {appName}. Bitte klicke auf den Button unten, um deine E-Mail-Adresse zu bestätigen.",
+    "button": "E-Mail bestätigen",
+    "expires": "Dieser Link ist {expiresIn} gültig.",
+    "alternativeText": "Falls der Button nicht funktioniert, kopiere diese URL in deinen Browser:",
+    "ignore": "Falls du kein Konto erstellt hast, kannst du diese E-Mail ignorieren."
+  },
+  "passwordReset": {
+    "subject": "Passwort zurücksetzen für {appName}",
+    "preview": "Setze dein Passwort für {appName} zurück",
+    "heading": "Passwort zurücksetzen",
+    "greeting": "Hallo {userName},",
+    "body": "Wir haben eine Anfrage erhalten, das Passwort für dein {appName}-Konto zurückzusetzen. Klicke auf den Button unten, um ein neues Passwort zu wählen.",
+    "button": "Passwort zurücksetzen",
+    "expires": "Dieser Link ist {expiresIn} gültig.",
+    "alternativeText": "Falls der Button nicht funktioniert, kopiere diese URL in deinen Browser:",
+    "ignore": "Falls du keine Passwort-Zurücksetzung angefordert hast, kannst du diese E-Mail ignorieren. Dein Passwort bleibt unverändert."
+  },
+  "loginNotification": {
+    "subject": "Neue Anmeldung bei deinem {appName}-Konto",
+    "preview": "Wir haben eine neue Anmeldung bei deinem {appName}-Konto festgestellt",
+    "heading": "Neue Anmeldung erkannt",
+    "greeting": "Hallo {userName},",
+    "body": "Wir haben eine neue Anmeldung bei deinem {appName}-Konto festgestellt. Hier sind die Details:",
+    "time": "Zeit",
+    "device": "Gerät",
+    "browser": "Browser",
+    "location": "Standort",
+    "ip": "IP-Adresse",
+    "notYou": "Falls das nicht du warst, sichere bitte sofort dein Konto, indem du dein Passwort änderst."
+  },
+  "invitation": {
+    "subject": "Du wurdest eingeladen, {organizationName} beizutreten",
+    "preview": "Du wurdest eingeladen, {organizationName} auf {appName} beizutreten",
+    "heading": "Du bist eingeladen!",
+    "greeting": "Hallo {userName},",
+    "body": "Du wurdest eingeladen, {organizationName} auf {appName} beizutreten.",
+    "button": "Einladung annehmen",
+    "expires": "Diese Einladung ist {expiresIn} gültig.",
+    "alternativeText": "Falls der Button nicht funktioniert, kopiere diese URL in deinen Browser:",
+    "ignore": "Falls du nicht beitreten möchtest, kannst du diese E-Mail ignorieren."
+  },
+  "footer": {
+    "automated": "Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese E-Mail.",
+    "copyright": "{year} {appName}. Alle Rechte vorbehalten."
+  }
+}

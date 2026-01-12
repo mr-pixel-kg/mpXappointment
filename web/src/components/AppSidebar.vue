@@ -1,33 +1,36 @@
 <script setup lang="ts">
 import type { SidebarProps } from '@/components/ui/sidebar';
-import { markRaw } from 'vue';
+import { computed, markRaw } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Building2, Home } from 'lucide-vue-next';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import OrganisationSwitcher from '@/components/OrganisationSwitcher.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
 
+const { t } = useI18n();
+
 const props = withDefaults(defineProps<SidebarProps>(), {
   variant: 'inset',
   collapsible: 'icon',
 });
 
-const organisations = [
+const organisations = computed(() => [
   {
     name: 'mpXappointment',
     logo: markRaw(Building2),
-    plan: 'Enterprise',
+    plan: t('organizations.plan.enterprise'),
   },
-];
+]);
 
-const navMain = [
+const navMain = computed(() => [
   {
-    title: 'Dashboard',
+    title: t('navigation.dashboard'),
     url: '/',
     icon: Home,
     isActive: true,
   },
-];
+]);
 </script>
 
 <template>

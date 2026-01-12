@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { RegisterForm } from '@/components/auth';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -15,6 +16,7 @@ interface RegisterData {
   lastName: string;
 }
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -24,15 +26,15 @@ async function handleRegister(data: RegisterData) {
   isLoading.value = true;
   try {
     await authStore.register(data);
-    toast.success('Account created!', {
-      description: 'Check your email to verify your account.',
+    toast.success(t('auth.messages.registrationSuccess'), {
+      description: t('auth.messages.registrationSuccessDescription'),
     });
     await router.push({
       path: '/auth/login',
       query: route.query.redirect ? { redirect: route.query.redirect as string } : undefined,
     });
   } catch (error) {
-    toast.error(getApiErrorMessage(error, 'Unable to create account. Please try again.'));
+    toast.error(getApiErrorMessage(error, t('auth.messages.registrationError')));
   } finally {
     isLoading.value = false;
   }

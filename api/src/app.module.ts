@@ -1,5 +1,7 @@
 import { ClassSerializerInterceptor, Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR, DiscoveryModule } from '@nestjs/core';
+import { AcceptLanguageResolver, HeaderResolver, I18nModule, QueryResolver } from 'nestjs-i18n';
+import * as path from 'path';
 
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
@@ -23,6 +25,19 @@ import { UsersModule } from './modules/users/users.module';
     DiscoveryModule,
     ConfigModule,
     DatabaseModule,
+    I18nModule.forRoot({
+      fallbackLanguage: 'en',
+      loaderOptions: {
+        path: path.join(__dirname, '../i18n/'),
+        watch: true,
+      },
+      resolvers: [
+        new HeaderResolver(['x-lang', 'x-language']),
+        AcceptLanguageResolver,
+        new QueryResolver(['lang']),
+      ],
+      typesOutputPath: path.join(__dirname, '../../src/generated/i18n.generated.ts'),
+    }),
     AuditModule,
     StorageModule,
     MediaModule,
