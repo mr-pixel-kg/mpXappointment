@@ -250,6 +250,29 @@
     "add": "Organisation hinzufügen",
     "plan": {
       "enterprise": "Enterprise"
+    },
+    "create": {
+      "title": "Organisation erstellen",
+      "description": "Erstellen Sie eine neue Organisation, um mit Ihrem Team zusammenzuarbeiten.",
+      "nameLabel": "Organisationsname",
+      "namePlaceholder": "Meine Organisation",
+      "nameDescription": "Dies ist der Anzeigename Ihrer Organisation.",
+      "slugLabel": "URL-Slug",
+      "slugPlaceholder": "meine-organisation",
+      "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+      "submit": "Organisation erstellen",
+      "creating": "Wird erstellt..."
+    },
+    "validation": {
+      "nameMinLength": "Name muss mindestens 2 Zeichen haben",
+      "nameMaxLength": "Name darf maximal 100 Zeichen haben",
+      "slugMinLength": "Slug muss mindestens 2 Zeichen haben",
+      "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
+      "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt"
+    },
+    "messages": {
+      "createSuccess": "Organisation erfolgreich erstellt",
+      "createError": "Organisation konnte nicht erstellt werden"
     }
   },
   "roles": {

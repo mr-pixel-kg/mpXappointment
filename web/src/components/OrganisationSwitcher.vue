@@ -19,28 +19,64 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { CreateOrganizationDialog } from '@/components/organizations';
+import { useOrganizations } from '@/composables/useOrganizations';
+import type { CreateOrganizationDto, OrganizationResponseDto } from '@/types';
 
 const { t } = useI18n();
 
 const props = defineProps<{
   organisations: {
+    id?: string;
     name: string;
     logo: Component;
     plan: string;
   }[];
 }>();
 
+const emit = defineEmits<{
+  organizationCreated: [organization: OrganizationResponseDto];
+}>();
+
 const { isMobile } = useSidebar();
 const activeOrganisation = ref(props.organisations[0]);
+
+const dialogOpen = ref(false);
+const { createLoading, handleCreateOrganization } = useOrganizations();
+
+const pendingSwitchOrgId = ref<string | null>(null);
 
 watch(
   () => props.organisations,
   (newOrgs) => {
     if (newOrgs.length > 0) {
-      activeOrganisation.value = newOrgs[0];
+      if (pendingSwitchOrgId.value) {
+        const newOrg = newOrgs.find((org) => org.id === pendingSwitchOrgId.value);
+        if (newOrg) {
+          activeOrganisation.value = newOrg;
+          pendingSwitchOrgId.value = null;
+          return;
+        }
+      }
+      if (!activeOrganisation.value) {
+        activeOrganisation.value = newOrgs[0];
+      }
     }
   },
 );
+
+function openCreateDialog() {
+  dialogOpen.value = true;
+}
+
+async function onCreateOrganization(data: CreateOrganizationDto) {
+  const result = await handleCreateOrganization(data);
+  if (result) {
+    dialogOpen.value = false;
+    pendingSwitchOrgId.value = result.id;
+    emit('organizationCreated', result);
+  }
+}
 </script>
 
 <template>
@@ -87,7 +123,7 @@ watch(
             {{ organisation.name }}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem class="gap-2 p-2">
+          <DropdownMenuItem class="gap-2 p-2" @click="openCreateDialog">
             <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
               <Plus class="size-4" />
             </div>
@@ -97,4 +133,10 @@ watch(
       </DropdownMenu>
     </SidebarMenuItem>
   </SidebarMenu>
+
+  <CreateOrganizationDialog
+    v-model:open="dialogOpen"
+    :is-loading="createLoading"
+    @submit="onCreateOrganization"
+  />
 </template>

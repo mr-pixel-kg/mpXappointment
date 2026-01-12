@@ -250,6 +250,29 @@
     "add": "Add organisation",
     "plan": {
       "enterprise": "Enterprise"
+    },
+    "create": {
+      "title": "Create Organisation",
+      "description": "Create a new organisation to collaborate with your team.",
+      "nameLabel": "Organisation Name",
+      "namePlaceholder": "My Organisation",
+      "nameDescription": "This is your organisation's display name.",
+      "slugLabel": "URL Slug",
+      "slugPlaceholder": "my-organisation",
+      "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
+      "submit": "Create Organisation",
+      "creating": "Creating..."
+    },
+    "validation": {
+      "nameMinLength": "Name must be at least 2 characters",
+      "nameMaxLength": "Name must be at most 100 characters",
+      "slugMinLength": "Slug must be at least 2 characters",
+      "slugMaxLength": "Slug must be at most 100 characters",
+      "slugFormat": "Only lowercase letters, numbers, and hyphens allowed"
+    },
+    "messages": {
+      "createSuccess": "Organisation created successfully",
+      "createError": "Failed to create organisation"
     }
   },
   "roles": {
