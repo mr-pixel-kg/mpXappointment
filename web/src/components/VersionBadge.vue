@@ -9,25 +9,7 @@ const versionDisplay = computed(() => {
 </script>
 
 <template>
-  <span class="version-badge">
+  <span class="text-md text-gray-500">
     {{ versionDisplay }}
   </span>
 </template>
-
-<style scoped>
-.version-badge {
-  position: fixed;
-  bottom: 1rem;
-  right: 1rem;
-  font-size: 1rem;
-  color: oklch(0.6 0 0);
-  opacity: 0.4;
-  transition: opacity 0.2s ease;
-  z-index: 50;
-  user-select: none;
-}
-
-.version-badge:hover {
-  opacity: 1;
-}
-</style>

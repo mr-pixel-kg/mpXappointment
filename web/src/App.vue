@@ -10,12 +10,15 @@ const { isInitialized } = storeToRefs(useAuthStore());
 </script>
 
 <template>
-  <div id="app">
-    <VersionBadge />
+  <div id="app" class="relative min-h-screen">
     <div v-if="!isInitialized" class="flex min-h-screen items-center justify-center">
       <div class="text-gray-500">Loading...</div>
     </div>
+
     <RouterView v-else />
+
     <Toaster rich-colors />
+
+    <VersionBadge class="absolute right-4 bottom-4 z-50" />
   </div>
 </template>
