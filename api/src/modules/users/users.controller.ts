@@ -31,7 +31,7 @@ import { AvatarValidationPipe } from './pipes/avatar-validation.pipe';
 import { UsersService } from './users.service';
 
 @ApiTags('Users')
-@ApiBearerAuth()
+@ApiBearerAuth('access_token')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

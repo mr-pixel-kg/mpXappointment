@@ -28,6 +28,24 @@ export const EventTypes = {
     REFRESHED: 'session.refreshed',
     INVALIDATED: 'session.invalidated',
   },
+  ORGANIZATION: {
+    CREATED: 'organization.created',
+    UPDATED: 'organization.updated',
+    DELETED: 'organization.deleted',
+    OWNERSHIP_TRANSFERRED: 'organization.ownership_transferred',
+  },
+  MEMBERSHIP: {
+    CREATED: 'membership.created',
+    UPDATED: 'membership.updated',
+    REMOVED: 'membership.removed',
+    LEFT: 'membership.left',
+  },
+  INVITATION: {
+    CREATED: 'invitation.created',
+    ACCEPTED: 'invitation.accepted',
+    REVOKED: 'invitation.revoked',
+    EXPIRED: 'invitation.expired',
+  },
 } as const;
 
 export const AUDIT_METADATA_KEY = 'audit';

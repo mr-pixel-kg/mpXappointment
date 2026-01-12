@@ -2,10 +2,10 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
-import type { AxiosError } from 'axios';
 import { RegisterForm } from '@/components/auth';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useAuthStore } from '@/stores/auth.store';
+import { getApiErrorMessage } from '@/utils/error';
 
 interface RegisterData {
   email: string;
@@ -32,10 +32,7 @@ async function handleRegister(data: RegisterData) {
       query: route.query.redirect ? { redirect: route.query.redirect as string } : undefined,
     });
   } catch (error) {
-    const message =
-      (error as AxiosError<{ message?: string }>).response?.data?.message ||
-      'Unable to create account. Please try again.';
-    toast.error(message);
+    toast.error(getApiErrorMessage(error, 'Unable to create account. Please try again.'));
   } finally {
     isLoading.value = false;
   }

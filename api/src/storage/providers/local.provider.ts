@@ -17,6 +17,7 @@ import type {
   UploadOptions,
   UploadResult,
 } from '../interfaces/storage.interface';
+import { handleStorageError, isNotFoundError } from '../storage.exceptions';
 import type { StorageProvider } from './storage-provider.interface';
 
 export interface LocalProviderConfig {
@@ -53,17 +54,28 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   bucketExists(bucket: string): Promise<boolean> {
-    const bucketPath = this.getBucketPath(bucket);
-    return Promise.resolve(existsSync(bucketPath) && statSync(bucketPath).isDirectory());
+    try {
+      const bucketPath = this.getBucketPath(bucket);
+      return Promise.resolve(existsSync(bucketPath) && statSync(bucketPath).isDirectory());
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        return Promise.resolve(false);
+      }
+      handleStorageError(error, `Bucket '${bucket}'`);
+    }
   }
 
   createBucket(bucket: string, _region?: string, _publicRead?: boolean): Promise<void> {
-    const bucketPath = this.getBucketPath(bucket);
-    if (!existsSync(bucketPath)) {
-      mkdirSync(bucketPath, { recursive: true });
-      this.logger.log(`Bucket created: ${bucket}`);
+    try {
+      const bucketPath = this.getBucketPath(bucket);
+      if (!existsSync(bucketPath)) {
+        mkdirSync(bucketPath, { recursive: true });
+        this.logger.log(`Bucket created: ${bucket}`);
+      }
+      return Promise.resolve();
+    } catch (error) {
+      handleStorageError(error, `Bucket '${bucket}'`);
     }
-    return Promise.resolve();
   }
 
   setBucketPolicy(_bucket: string, _policy: string): Promise<void> {
@@ -71,30 +83,38 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   deleteBucket(bucket: string): Promise<void> {
-    const bucketPath = this.getBucketPath(bucket);
-    if (existsSync(bucketPath)) {
-      rmSync(bucketPath, { recursive: true });
-      this.logger.log(`Bucket deleted: ${bucket}`);
+    try {
+      const bucketPath = this.getBucketPath(bucket);
+      if (existsSync(bucketPath)) {
+        rmSync(bucketPath, { recursive: true });
+        this.logger.log(`Bucket deleted: ${bucket}`);
+      }
+      return Promise.resolve();
+    } catch (error) {
+      handleStorageError(error, `Bucket '${bucket}'`);
     }
-    return Promise.resolve();
   }
 
   listBuckets(): Promise<BucketInfo[]> {
-    const entries = readdirSync(this.basePath, { withFileTypes: true });
-    const buckets: BucketInfo[] = [];
+    try {
+      const entries = readdirSync(this.basePath, { withFileTypes: true });
+      const buckets: BucketInfo[] = [];
 
-    for (const entry of entries) {
-      if (entry.isDirectory()) {
-        const bucketPath = join(this.basePath, entry.name);
-        const stats = statSync(bucketPath);
-        buckets.push({
-          name: entry.name,
-          creationDate: stats.birthtime,
-        });
+      for (const entry of entries) {
+        if (entry.isDirectory()) {
+          const bucketPath = join(this.basePath, entry.name);
+          const stats = statSync(bucketPath);
+          buckets.push({
+            name: entry.name,
+            creationDate: stats.birthtime,
+          });
+        }
       }
-    }
 
-    return Promise.resolve(buckets);
+      return Promise.resolve(buckets);
+    } catch (error) {
+      handleStorageError(error, 'List buckets');
+    }
   }
 
   async upload(options: UploadOptions): Promise<UploadResult> {
@@ -102,46 +122,58 @@ export class LocalStorageProvider implements StorageProvider {
     const objectPath = this.getObjectPath(bucket, objectName);
     const objectDir = join(objectPath, '..');
 
-    if (!existsSync(objectDir)) {
-      mkdirSync(objectDir, { recursive: true });
-    }
-
-    let buffer: Buffer;
-    if (Buffer.isBuffer(data)) {
-      buffer = data;
-    } else {
-      const chunks: Buffer[] = [];
-      for await (const chunk of data) {
-        chunks.push(Buffer.from(chunk as Uint8Array));
+    try {
+      if (!existsSync(objectDir)) {
+        mkdirSync(objectDir, { recursive: true });
       }
-      buffer = Buffer.concat(chunks);
+
+      let buffer: Buffer;
+      if (Buffer.isBuffer(data)) {
+        buffer = data;
+      } else {
+        const chunks: Buffer[] = [];
+        for await (const chunk of data) {
+          chunks.push(Buffer.from(chunk as Uint8Array));
+        }
+        buffer = Buffer.concat(chunks);
+      }
+
+      await writeFile(objectPath, buffer);
+
+      const etag = this.computeEtag(buffer);
+      const metadataPath = `${objectPath}.meta.json`;
+      const metadata = {
+        contentType: contentType || lookup(objectName) || 'application/octet-stream',
+        size: buffer.length,
+        etag,
+        uploadedAt: new Date().toISOString(),
+      };
+      await writeFile(metadataPath, JSON.stringify(metadata));
+
+      this.logger.log(`File uploaded: ${bucket}/${objectName}`);
+
+      return {
+        bucket,
+        objectName,
+        etag,
+      };
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
     }
-
-    await writeFile(objectPath, buffer);
-
-    const etag = this.computeEtag(buffer);
-    const metadataPath = `${objectPath}.meta.json`;
-    const metadata = {
-      contentType: contentType || lookup(objectName) || 'application/octet-stream',
-      size: buffer.length,
-      etag,
-      uploadedAt: new Date().toISOString(),
-    };
-    await writeFile(metadataPath, JSON.stringify(metadata));
-
-    this.logger.log(`File uploaded: ${bucket}/${objectName}`);
-
-    return {
-      bucket,
-      objectName,
-      etag,
-    };
   }
 
   download(options: DownloadOptions): Promise<Readable> {
     const { bucket, objectName } = options;
     const objectPath = this.getObjectPath(bucket, objectName);
-    return Promise.resolve(createReadStream(objectPath));
+
+    try {
+      if (!existsSync(objectPath)) {
+        handleStorageError({ code: 'ENOENT' }, `File '${bucket}/${objectName}'`);
+      }
+      return Promise.resolve(createReadStream(objectPath));
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async delete(options: DeleteOptions): Promise<void> {
@@ -149,47 +181,66 @@ export class LocalStorageProvider implements StorageProvider {
     const objectPath = this.getObjectPath(bucket, objectName);
     const metadataPath = `${objectPath}.meta.json`;
 
-    if (existsSync(objectPath)) {
-      await rm(objectPath);
-    }
-    if (existsSync(metadataPath)) {
-      await rm(metadataPath);
-    }
+    try {
+      if (existsSync(objectPath)) {
+        await rm(objectPath);
+      }
+      if (existsSync(metadataPath)) {
+        await rm(metadataPath);
+      }
 
-    this.logger.log(`File deleted: ${bucket}/${objectName}`);
+      this.logger.log(`File deleted: ${bucket}/${objectName}`);
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   exists(bucket: string, objectName: string): Promise<boolean> {
-    const objectPath = this.getObjectPath(bucket, objectName);
-    return Promise.resolve(existsSync(objectPath));
+    try {
+      const objectPath = this.getObjectPath(bucket, objectName);
+      return Promise.resolve(existsSync(objectPath));
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        return Promise.resolve(false);
+      }
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async getMetadata(bucket: string, objectName: string): Promise<FileMetadata> {
     const objectPath = this.getObjectPath(bucket, objectName);
     const metadataPath = `${objectPath}.meta.json`;
 
-    const stats = await stat(objectPath);
-    let contentType = 'application/octet-stream';
-    let etag = `"${stats.mtime.getTime()}"`;
+    try {
+      const stats = await stat(objectPath);
+      let contentType = 'application/octet-stream';
+      let etag = `"${stats.mtime.getTime()}"`;
 
-    if (existsSync(metadataPath)) {
-      const metaContent = await readFile(metadataPath, 'utf-8');
-      const meta = JSON.parse(metaContent) as {
-        contentType?: string;
-        etag?: string;
+      if (existsSync(metadataPath)) {
+        try {
+          const metaContent = await readFile(metadataPath, 'utf-8');
+          const meta = JSON.parse(metaContent) as {
+            contentType?: string;
+            etag?: string;
+          };
+          contentType = meta.contentType || contentType;
+          etag = meta.etag || etag;
+        } catch {
+          this.logger.warn(`Corrupted metadata file: ${metadataPath}`);
+        }
+      }
+
+      return {
+        bucket,
+        objectName,
+        size: stats.size,
+        contentType,
+        etag,
+        lastModified: stats.mtime,
       };
-      contentType = meta.contentType || contentType;
-      etag = meta.etag || etag;
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
     }
-
-    return {
-      bucket,
-      objectName,
-      size: stats.size,
-      contentType,
-      etag,
-      lastModified: stats.mtime,
-    };
   }
 
   async listObjects(options: ListObjectsOptions): Promise<ObjectInfo[]> {
@@ -201,49 +252,53 @@ export class LocalStorageProvider implements StorageProvider {
       return objects;
     }
 
-    const listDir = async (dir: string, currentPrefix: string) => {
-      const entries = await readdir(dir, { withFileTypes: true });
+    try {
+      const listDir = async (dir: string, currentPrefix: string) => {
+        const entries = await readdir(dir, { withFileTypes: true });
 
-      for (const entry of entries) {
-        if (entry.name.endsWith('.meta.json')) continue;
+        for (const entry of entries) {
+          if (entry.name.endsWith('.meta.json')) continue;
 
-        const fullPath = join(dir, entry.name);
-        const relativePath = currentPrefix ? `${currentPrefix}/${entry.name}` : entry.name;
+          const fullPath = join(dir, entry.name);
+          const relativePath = currentPrefix ? `${currentPrefix}/${entry.name}` : entry.name;
 
-        if (!relativePath.startsWith(prefix)) continue;
+          if (!relativePath.startsWith(prefix)) continue;
 
-        if (entry.isDirectory()) {
-          if (recursive) {
-            await listDir(fullPath, relativePath);
+          if (entry.isDirectory()) {
+            if (recursive) {
+              await listDir(fullPath, relativePath);
+            } else {
+              objects.push({
+                name: '',
+                prefix: `${relativePath}/`,
+              });
+            }
           } else {
+            const stats = await stat(fullPath);
+            let etag = `"${stats.mtime.getTime()}"`;
+
+            const metaPath = `${fullPath}.meta.json`;
+            if (existsSync(metaPath)) {
+              const metaContent = await readFile(metaPath, 'utf-8');
+              const meta = JSON.parse(metaContent) as { etag?: string };
+              etag = meta.etag || etag;
+            }
+
             objects.push({
-              name: '',
-              prefix: `${relativePath}/`,
+              name: relativePath,
+              size: stats.size,
+              etag,
+              lastModified: stats.mtime,
             });
           }
-        } else {
-          const stats = await stat(fullPath);
-          let etag = `"${stats.mtime.getTime()}"`;
-
-          const metaPath = `${fullPath}.meta.json`;
-          if (existsSync(metaPath)) {
-            const metaContent = await readFile(metaPath, 'utf-8');
-            const meta = JSON.parse(metaContent) as { etag?: string };
-            etag = meta.etag || etag;
-          }
-
-          objects.push({
-            name: relativePath,
-            size: stats.size,
-            etag,
-            lastModified: stats.mtime,
-          });
         }
-      }
-    };
+      };
 
-    await listDir(bucketPath, '');
-    return objects;
+      await listDir(bucketPath, '');
+      return objects;
+    } catch (error) {
+      handleStorageError(error, `Bucket '${bucket}'`);
+    }
   }
 
   getPresignedUrl(options: PresignedUrlOptions): Promise<string> {

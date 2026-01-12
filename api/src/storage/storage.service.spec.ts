@@ -145,7 +145,6 @@ describe('StorageService', () => {
 
   describe('download', () => {
     it('should download file when it exists', async () => {
-      mockStorageProvider.exists.mockResolvedValue(true);
       const mockStream = { pipe: jest.fn() };
       mockStorageProvider.download.mockResolvedValue(mockStream as never);
 
@@ -158,20 +157,14 @@ describe('StorageService', () => {
       });
     });
 
-    it('should throw NotFoundException when file does not exist', async () => {
-      mockStorageProvider.exists.mockResolvedValue(false);
+    it('should throw NotFoundException when provider throws for missing file', async () => {
+      mockStorageProvider.download.mockRejectedValue(
+        new NotFoundException("File 'test-bucket/nonexistent': Not found"),
+      );
 
       await expect(service.download('test-bucket', 'nonexistent')).rejects.toThrow(
-        new NotFoundException('File not found: test-bucket/nonexistent'),
+        NotFoundException,
       );
-    });
-
-    it('should check file existence before downloading', async () => {
-      mockStorageProvider.exists.mockResolvedValue(true);
-
-      await service.download('bucket', 'key');
-
-      expect(mockStorageProvider.exists).toHaveBeenCalledWith('bucket', 'key');
     });
   });
 
@@ -205,7 +198,7 @@ describe('StorageService', () => {
   });
 
   describe('getMetadata', () => {
-    it('should return file metadata', async () => {
+    it('should return file metadata when file exists', async () => {
       const metadata = {
         bucket: 'bucket',
         objectName: 'file.json',
@@ -220,6 +213,14 @@ describe('StorageService', () => {
 
       expect(result).toEqual(metadata);
       expect(mockStorageProvider.getMetadata).toHaveBeenCalledWith('bucket', 'file.json');
+    });
+
+    it('should throw NotFoundException when provider throws for missing file', async () => {
+      mockStorageProvider.getMetadata.mockRejectedValue(
+        new NotFoundException("File 'bucket/nonexistent': Not found"),
+      );
+
+      await expect(service.getMetadata('bucket', 'nonexistent')).rejects.toThrow(NotFoundException);
     });
   });
 

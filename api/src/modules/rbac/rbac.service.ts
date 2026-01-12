@@ -1,14 +1,14 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { rbacConfig } from './rbac.config';
 import { Permission, RoleKey } from './rbac.types';
 
 @Injectable()
-export class RbacService implements OnModuleInit {
+export class RbacService {
   private rolePermissions = new Map<string, Set<string>>();
   private scopePermissions = new Map<string, Set<string>>();
 
-  onModuleInit() {
+  constructor() {
     this.initialize();
   }
 
@@ -159,5 +159,43 @@ export class RbacService implements OnModuleInit {
     }
 
     return result;
+  }
+
+  getRolesWithPermission(permission: Permission): RoleKey[] {
+    const permissionStr = permission as string;
+    const roles: RoleKey[] = [];
+
+    for (const [roleKey, permissions] of this.rolePermissions) {
+      if (permissions.has(permissionStr)) {
+        roles.push(roleKey as RoleKey);
+      }
+    }
+
+    return roles;
+  }
+
+  getRolePermissionInfo(permission: Permission): {
+    scope: string;
+    resource: string;
+    action: string;
+    roles: { key: string; label: string }[];
+  } {
+    const permStr = permission as string;
+    const [scope, rest] = permStr.split(':');
+    const [resource, action] = rest.split('.');
+
+    const roles = this.getRolesWithPermission(permission).map((roleKey) => {
+      const [, roleName] = roleKey.split(':');
+      return {
+        key: roleKey,
+        label: this.formatRoleLabel(scope, roleName),
+      };
+    });
+
+    return { scope, resource, action, roles };
+  }
+
+  private formatRoleLabel(scope: string, role: string): string {
+    return `${scope}:${role}`;
   }
 }

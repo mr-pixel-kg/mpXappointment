@@ -1,0 +1,95 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+
+import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
+import { ActiveUser } from '../auth/decorators/active-user.decorator';
+import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
+import { MemberResponseDto } from '../memberships/dto/member-response.dto';
+import { Organization } from '../organizations/entities/organization.entity';
+import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { CreateInvitationDto } from './dto/create-invitation.dto';
+import { InvitationResponseDto } from './dto/invitation-response.dto';
+import { InvitationsService } from './invitations.service';
+
+@ApiTags('Invitations')
+@ApiBearerAuth('access_token')
+@Controller()
+export class InvitationsController {
+  constructor(private readonly invitationsService: InvitationsService) {}
+
+  @Post('organizations/:id/invitations')
+  @RequirePermissions(['organization:invitations.manage'])
+  @ApiOperation({ summary: 'Create Invitation' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiBody({ type: CreateInvitationDto })
+  @ApiResponse({ status: 201, description: 'Invitation created', type: InvitationResponseDto })
+  @ApiResponse({ status: 409, description: 'User already member or invitation pending' })
+  async create(
+    @ActiveUser() activeUser: ActiveUserData,
+    @ActiveOrganization('organization') organization: Organization,
+    @Body() dto: CreateInvitationDto,
+  ): Promise<InvitationResponseDto> {
+    return this.invitationsService.create(organization.id, activeUser.userId, organization, dto);
+  }
+
+  @Get('organizations/:id/invitations')
+  @RequirePermissions(['organization:invitations.manage'])
+  @ApiOperation({ summary: 'List Pending Invitations' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of pending invitations',
+    type: [InvitationResponseDto],
+  })
+  async findAll(
+    @ActiveOrganization('organization') organization: Organization,
+  ): Promise<InvitationResponseDto[]> {
+    return this.invitationsService.findPendingByOrg(organization.id);
+  }
+
+  @Delete('organizations/:id/invitations/:invitationId')
+  @RequirePermissions(['organization:invitations.manage'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Revoke Invitation' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'invitationId', description: 'Invitation ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Invitation revoked' })
+  @ApiResponse({ status: 404, description: 'Invitation not found' })
+  async revoke(
+    @ActiveOrganization('organization') organization: Organization,
+    @Param('invitationId', ParseUUIDPipe) invitationId: string,
+  ): Promise<void> {
+    await this.invitationsService.revoke(invitationId, organization.id);
+  }
+
+  @Post('invitations/:token/accept')
+  @ApiOperation({ summary: 'Accept Invitation' })
+  @ApiParam({ name: 'token', description: 'Invitation token' })
+  @ApiResponse({ status: 200, description: 'Invitation accepted', type: MemberResponseDto })
+  @ApiResponse({ status: 400, description: 'Invitation expired' })
+  @ApiResponse({ status: 403, description: 'Email mismatch' })
+  @ApiResponse({ status: 404, description: 'Invalid invitation' })
+  async accept(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('token') token: string,
+  ): Promise<MemberResponseDto> {
+    return this.invitationsService.accept(token, activeUser.userId);
+  }
+}

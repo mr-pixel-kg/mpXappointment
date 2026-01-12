@@ -9,17 +9,15 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Pagination } from 'nestjs-typeorm-paginate';
 
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
+import { PaginatedSessionResponseDto } from './dto/paginated-session-response.dto';
 import { SessionQueryDto } from './dto/session-query.dto';
-import { SessionResponseDto } from './dto/session-response.dto';
-import { Session } from './entities/session.entity';
 import { SessionsService } from './sessions.service';
 
 @ApiTags('Sessions')
-@ApiBearerAuth()
+@ApiBearerAuth('access_token')
 @Controller('sessions')
 export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
@@ -29,12 +27,12 @@ export class SessionsController {
   @ApiResponse({
     status: 200,
     description: 'Returns paginated active sessions',
-    type: SessionResponseDto,
+    type: PaginatedSessionResponseDto,
   })
   async getSessions(
     @ActiveUser() activeUser: ActiveUserData,
     @Query() query: SessionQueryDto,
-  ): Promise<Pagination<Session>> {
+  ): Promise<PaginatedSessionResponseDto> {
     return await this.sessionsService.findUserSessionsPaginated(activeUser.userId, query);
   }
 

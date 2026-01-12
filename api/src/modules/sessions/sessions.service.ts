@@ -23,6 +23,7 @@ export class SessionsService {
     private readonly configService: ConfigService,
   ) {
     this.authConfig = this.configService.getOrThrow<AuthConfig>('auth');
+    this.logger.debug('SessionsService initialized');
   }
 
   private generateHash(): string {

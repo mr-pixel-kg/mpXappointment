@@ -1,0 +1,97 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+
+import { Organization } from '../organizations/entities/organization.entity';
+import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
+import { MemberResponseDto } from './dto/member-response.dto';
+import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
+import { Membership } from './entities/membership.entity';
+import { MembershipsService } from './memberships.service';
+
+@ApiTags('Memberships')
+@ApiBearerAuth('access_token')
+@Controller('organizations/:id/members')
+export class MembershipsController {
+  constructor(private readonly membershipsService: MembershipsService) {}
+
+  @Get()
+  @RequirePermissions(['organization:members.read'])
+  @ApiOperation({ summary: 'List Organization Members' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of organization members',
+    type: [MemberResponseDto],
+  })
+  async findAll(
+    @ActiveOrganization('organization') organization: Organization,
+  ): Promise<MemberResponseDto[]> {
+    return this.membershipsService.findByOrganization(organization.id);
+  }
+
+  @Delete('me')
+  @RequirePermissions(['organization:members.read'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Leave Organization' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Left organization' })
+  @ApiResponse({ status: 403, description: 'Owner cannot leave' })
+  async leave(@ActiveOrganization('membership') membership: Membership): Promise<void> {
+    await this.membershipsService.leave(membership);
+  }
+
+  @Patch(':memberId')
+  @RequirePermissions(['organization:members.manage'])
+  @ApiOperation({ summary: 'Update Member Role' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Member user ID', format: 'uuid' })
+  @ApiBody({ type: UpdateMemberRoleDto })
+  @ApiResponse({ status: 200, description: 'Member role updated', type: MemberResponseDto })
+  @ApiResponse({ status: 400, description: 'Cannot change your own role' })
+  @ApiResponse({ status: 403, description: 'Cannot change owner role' })
+  @ApiResponse({ status: 404, description: 'Member not found' })
+  async updateRole(
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('membership') actorMembership: Membership,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Body() dto: UpdateMemberRoleDto,
+  ): Promise<MemberResponseDto> {
+    return this.membershipsService.updateRole(organization.id, memberId, dto.role, actorMembership);
+  }
+
+  @Delete(':memberId')
+  @RequirePermissions(['organization:members.manage'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove Member' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Member user ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Member removed' })
+  @ApiResponse({ status: 400, description: 'Cannot remove yourself' })
+  @ApiResponse({ status: 403, description: 'Cannot remove owner' })
+  @ApiResponse({ status: 404, description: 'Member not found' })
+  async remove(
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('membership') actorMembership: Membership,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+  ): Promise<void> {
+    await this.membershipsService.removeByUserAndOrg(organization.id, memberId, actorMembership);
+  }
+}

@@ -1,0 +1,226 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { Membership } from './entities/membership.entity';
+import { OrganizationRole } from '../../common/enums/organization-role.enum';
+
+@Injectable()
+export class MembershipsService {
+  private readonly logger = new Logger(MembershipsService.name);
+
+  constructor(
+    @InjectRepository(Membership)
+    private readonly membershipRepository: Repository<Membership>,
+  ) {}
+
+  async findByUserAndOrg(userId: string, organizationId: string): Promise<Membership | null> {
+    return this.membershipRepository.findOne({
+      where: { userId, organizationId },
+    });
+  }
+
+  async findByUser(userId: string): Promise<Membership[]> {
+    return this.membershipRepository.find({
+      where: { userId },
+      relations: ['organization'],
+    });
+  }
+
+  async findByOrganization(organizationId: string): Promise<Membership[]> {
+    return this.membershipRepository.find({
+      where: { organizationId },
+      relations: ['user'],
+      order: {
+        role: 'ASC',
+        createdAt: 'ASC',
+      },
+    });
+  }
+
+  async findById(membershipId: string): Promise<Membership> {
+    const membership = await this.membershipRepository.findOne({
+      where: { id: membershipId },
+      relations: ['user'],
+    });
+
+    if (!membership) {
+      throw new NotFoundException('Membership not found');
+    }
+
+    return membership;
+  }
+
+  async updateRole(
+    organizationId: string,
+    targetUserId: string,
+    newRole: OrganizationRole,
+    actorMembership: Membership,
+  ): Promise<Membership> {
+    const targetMembership = await this.membershipRepository.findOne({
+      where: { organizationId, userId: targetUserId },
+      relations: ['user'],
+    });
+
+    if (!targetMembership) {
+      throw new NotFoundException('Member not found in this organization');
+    }
+
+    if (targetMembership.role === OrganizationRole.OWNER) {
+      throw new ForbiddenException('Cannot change the role of the organization owner');
+    }
+
+    if (newRole === OrganizationRole.OWNER) {
+      throw new BadRequestException(
+        'Cannot promote to owner. Use the transfer ownership endpoint.',
+      );
+    }
+
+    if (targetMembership.userId === actorMembership.userId) {
+      throw new BadRequestException('Cannot change your own role');
+    }
+
+    targetMembership.role = newRole;
+    const updatedMembership = await this.membershipRepository.save(targetMembership);
+
+    this.logger.log(`Member role updated: ${targetUserId} to ${newRole} in org: ${organizationId}`);
+
+    return updatedMembership;
+  }
+
+  async removeByUserAndOrg(
+    organizationId: string,
+    targetUserId: string,
+    actorMembership: Membership,
+  ): Promise<void> {
+    const targetMembership = await this.membershipRepository.findOne({
+      where: { organizationId, userId: targetUserId },
+    });
+
+    if (!targetMembership) {
+      throw new NotFoundException('Member not found in this organization');
+    }
+
+    if (targetMembership.role === OrganizationRole.OWNER) {
+      throw new ForbiddenException('Cannot remove the organization owner');
+    }
+
+    if (targetMembership.userId === actorMembership.userId) {
+      throw new BadRequestException('Cannot remove yourself. Use the leave endpoint.');
+    }
+
+    await this.membershipRepository.delete(targetMembership.id);
+
+    this.logger.log(`Member removed: ${targetUserId} from org: ${organizationId}`);
+  }
+
+  async leave(membership: Membership): Promise<void> {
+    if (membership.role === OrganizationRole.OWNER) {
+      throw new ForbiddenException(
+        'Owner cannot leave the organization. Transfer ownership first.',
+      );
+    }
+
+    await this.membershipRepository.delete(membership.id);
+
+    this.logger.log(`Member left: ${membership.userId} from org: ${membership.organizationId}`);
+  }
+
+  async transferOwnership(
+    organizationId: string,
+    fromUserId: string,
+    toUserId: string,
+  ): Promise<void> {
+    const currentOwner = await this.membershipRepository.findOne({
+      where: { organizationId, userId: fromUserId },
+    });
+
+    if (!currentOwner || currentOwner.role !== OrganizationRole.OWNER) {
+      throw new ForbiddenException('Only the owner can transfer ownership');
+    }
+
+    const newOwner = await this.membershipRepository.findOne({
+      where: { organizationId, userId: toUserId },
+    });
+
+    if (!newOwner) {
+      throw new NotFoundException('Target user is not a member of this organization');
+    }
+
+    if (fromUserId === toUserId) {
+      throw new BadRequestException('Cannot transfer ownership to yourself');
+    }
+
+    const queryRunner = this.membershipRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.update(
+        Membership,
+        { organizationId, userId: fromUserId },
+        { role: OrganizationRole.ADMIN },
+      );
+
+      await queryRunner.manager.update(
+        Membership,
+        { organizationId, userId: toUserId },
+        { role: OrganizationRole.OWNER },
+      );
+
+      await queryRunner.commitTransaction();
+
+      this.logger.log(
+        `Ownership transferred: ${fromUserId} -> ${toUserId} in org: ${organizationId}`,
+      );
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async findByOrganizationAndEmail(
+    organizationId: string,
+    email: string,
+  ): Promise<Membership | null> {
+    return this.membershipRepository
+      .createQueryBuilder('membership')
+      .innerJoin('membership.user', 'user')
+      .where('membership.organizationId = :organizationId', { organizationId })
+      .andWhere('LOWER(user.email) = LOWER(:email)', { email })
+      .getOne();
+  }
+
+  async existsForUserInOrg(userId: string, organizationId: string): Promise<boolean> {
+    const count = await this.membershipRepository.count({
+      where: { userId, organizationId },
+    });
+    return count > 0;
+  }
+
+  async create(
+    organizationId: string,
+    userId: string,
+    role: OrganizationRole,
+  ): Promise<Membership> {
+    const membership = this.membershipRepository.create({
+      organizationId,
+      userId,
+      role,
+    });
+
+    const savedMembership = await this.membershipRepository.save(membership);
+
+    this.logger.log(`Membership created: ${userId} as ${role} in org: ${organizationId}`);
+
+    return savedMembership;
+  }
+}

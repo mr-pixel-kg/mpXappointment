@@ -13,6 +13,7 @@ import type {
   UploadOptions,
   UploadResult,
 } from '../interfaces/storage.interface';
+import { handleStorageError, isNotFoundError } from '../storage.exceptions';
 import type { StorageProvider } from './storage-provider.interface';
 
 export interface MinioProviderConfig {
@@ -39,108 +40,142 @@ export class MinioStorageProvider implements StorageProvider {
   }
 
   async bucketExists(bucket: string): Promise<boolean> {
-    return this.client.bucketExists(bucket);
+    try {
+      return await this.client.bucketExists(bucket);
+    } catch (error) {
+      handleStorageError(error, `Bucket '${bucket}'`);
+    }
   }
 
   async createBucket(bucket: string, region = 'us-east-1', publicRead = false): Promise<void> {
-    const exists = await this.bucketExists(bucket);
-    if (!exists) {
-      await this.client.makeBucket(bucket, region);
-      this.logger.log(`Bucket created: ${bucket}`);
-    }
+    try {
+      const exists = await this.bucketExists(bucket);
+      if (!exists) {
+        await this.client.makeBucket(bucket, region);
+        this.logger.log(`Bucket created: ${bucket}`);
+      }
 
-    if (publicRead) {
-      const policy = {
-        Version: '2012-10-17',
-        Statement: [
-          {
-            Effect: 'Allow',
-            Principal: { AWS: ['*'] },
-            Action: ['s3:GetObject'],
-            Resource: [`arn:aws:s3:::${bucket}/*`],
-          },
-        ],
-      };
-      await this.setBucketPolicy(bucket, JSON.stringify(policy));
+      if (publicRead) {
+        const policy = {
+          Version: '2012-10-17',
+          Statement: [
+            {
+              Effect: 'Allow',
+              Principal: { AWS: ['*'] },
+              Action: ['s3:GetObject'],
+              Resource: [`arn:aws:s3:::${bucket}/*`],
+            },
+          ],
+        };
+        await this.setBucketPolicy(bucket, JSON.stringify(policy));
+      }
+    } catch (error) {
+      handleStorageError(error, `Bucket '${bucket}'`);
     }
   }
 
   async setBucketPolicy(bucket: string, policy: string): Promise<void> {
-    await this.client.setBucketPolicy(bucket, policy);
-    this.logger.log(`Bucket policy set: ${bucket}`);
+    try {
+      await this.client.setBucketPolicy(bucket, policy);
+      this.logger.log(`Bucket policy set: ${bucket}`);
+    } catch (error) {
+      handleStorageError(error, `Bucket '${bucket}'`);
+    }
   }
 
   async deleteBucket(bucket: string): Promise<void> {
-    await this.client.removeBucket(bucket);
-    this.logger.log(`Bucket deleted: ${bucket}`);
+    try {
+      await this.client.removeBucket(bucket);
+      this.logger.log(`Bucket deleted: ${bucket}`);
+    } catch (error) {
+      handleStorageError(error, `Bucket '${bucket}'`);
+    }
   }
 
   async listBuckets(): Promise<BucketInfo[]> {
-    const buckets = await this.client.listBuckets();
-    return buckets.map((b) => ({
-      name: b.name,
-      creationDate: b.creationDate,
-    }));
+    try {
+      const buckets = await this.client.listBuckets();
+      return buckets.map((b) => ({
+        name: b.name,
+        creationDate: b.creationDate,
+      }));
+    } catch (error) {
+      handleStorageError(error, 'List buckets');
+    }
   }
 
   async upload(options: UploadOptions): Promise<UploadResult> {
     const { bucket, objectName, data, size, contentType, metadata } = options;
 
-    const metaData: Record<string, string> = {
-      'Content-Type': contentType || 'application/octet-stream',
-      ...metadata,
-    };
+    try {
+      const metaData: Record<string, string> = {
+        'Content-Type': contentType || 'application/octet-stream',
+        ...metadata,
+      };
 
-    const result = await this.client.putObject(bucket, objectName, data, size, metaData);
+      const result = await this.client.putObject(bucket, objectName, data, size, metaData);
 
-    this.logger.log(`File uploaded: ${bucket}/${objectName}`);
+      this.logger.log(`File uploaded: ${bucket}/${objectName}`);
 
-    return {
-      bucket,
-      objectName,
-      etag: result.etag,
-      versionId: result.versionId ?? undefined,
-    };
+      return {
+        bucket,
+        objectName,
+        etag: result.etag,
+        versionId: result.versionId ?? undefined,
+      };
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async download(options: DownloadOptions): Promise<Readable> {
     const { bucket, objectName } = options;
-    return this.client.getObject(bucket, objectName);
+    try {
+      return await this.client.getObject(bucket, objectName);
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async delete(options: DeleteOptions): Promise<void> {
     const { bucket, objectName } = options;
-    await this.client.removeObject(bucket, objectName);
-    this.logger.log(`File deleted: ${bucket}/${objectName}`);
+    try {
+      await this.client.removeObject(bucket, objectName);
+      this.logger.log(`File deleted: ${bucket}/${objectName}`);
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async exists(bucket: string, objectName: string): Promise<boolean> {
     try {
       await this.client.statObject(bucket, objectName);
       return true;
-    } catch (error: unknown) {
-      if (error && typeof error === 'object' && 'code' in error) {
-        const err = error as { code: string };
-        if (err.code === 'NotFound') {
-          return false;
-        }
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        return false;
       }
-      throw error;
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
     }
   }
 
   async getMetadata(bucket: string, objectName: string): Promise<FileMetadata> {
-    const stat = await this.client.statObject(bucket, objectName);
-    const metaData = stat.metaData as Record<string, string> | undefined;
-    return {
-      bucket,
-      objectName,
-      size: stat.size,
-      contentType: metaData?.['content-type'] ?? 'application/octet-stream',
-      etag: stat.etag,
-      lastModified: stat.lastModified,
-      metadata: metaData,
-    };
+    try {
+      const stat = await this.client.statObject(bucket, objectName);
+      const metaData = stat.metaData as Record<string, string> | undefined;
+
+      return {
+        bucket,
+        objectName,
+        size: stat.size,
+        contentType: metaData?.['content-type'] ?? 'application/octet-stream',
+        etag: stat.etag,
+        lastModified: stat.lastModified,
+        metadata: metaData,
+      };
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async listObjects(options: ListObjectsOptions): Promise<ObjectInfo[]> {
@@ -161,18 +196,32 @@ export class MinioStorageProvider implements StorageProvider {
       });
 
       stream.on('end', () => resolve(objects));
-      stream.on('error', reject);
+      stream.on('error', (error) => {
+        try {
+          handleStorageError(error, `Bucket '${bucket}'`);
+        } catch (httpError) {
+          reject(httpError instanceof Error ? httpError : new Error(String(httpError)));
+        }
+      });
     });
   }
 
   async getPresignedUrl(options: PresignedUrlOptions): Promise<string> {
     const { bucket, objectName, expirySeconds = 3600 } = options;
-    return this.client.presignedGetObject(bucket, objectName, expirySeconds);
+    try {
+      return await this.client.presignedGetObject(bucket, objectName, expirySeconds);
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async getPresignedPutUrl(options: PresignedUrlOptions): Promise<string> {
     const { bucket, objectName, expirySeconds = 3600 } = options;
-    return this.client.presignedPutObject(bucket, objectName, expirySeconds);
+    try {
+      return await this.client.presignedPutObject(bucket, objectName, expirySeconds);
+    } catch (error) {
+      handleStorageError(error, `File '${bucket}/${objectName}'`);
+    }
   }
 
   async verify(): Promise<boolean> {

@@ -4,11 +4,14 @@ import { Logger, LogLevel, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import { useContainer } from 'class-validator';
+import type { Request, Response } from 'express';
+import { dump as yamlDump } from 'js-yaml';
 
 import { AppModule } from './app.module';
+import { createRbacSwaggerDocument } from './common/swagger';
 import type { AppConfig, LogLevel as AppLogLevel } from './config/app.config';
 import type { SwaggerConfig } from './config/swagger.config';
 
@@ -75,7 +78,20 @@ async function bootstrap() {
       .setContact('Sebastian Stepper', '', 'sebastian-stepper@gmx.de')
       .build();
 
-    const document = SwaggerModule.createDocument(app, config);
+    const document = createRbacSwaggerDocument(app, config, {
+      rbacOptions: {
+        includeInDescription: true,
+      },
+    });
+
+    app.use(`/${swaggerConfig.API_SWAGGER_PATH}.json`, (_req: Request, res: Response) => {
+      res.json(document);
+    });
+
+    app.use(`/${swaggerConfig.API_SWAGGER_PATH}.yaml`, (_req: Request, res: Response) => {
+      res.setHeader('Content-Type', 'text/yaml');
+      res.send(yamlDump(document));
+    });
 
     app.use(
       `/${swaggerConfig.API_SWAGGER_PATH}`,

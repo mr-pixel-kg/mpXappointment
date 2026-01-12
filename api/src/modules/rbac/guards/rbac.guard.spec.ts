@@ -2,21 +2,23 @@ import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import {
-  createAdminUser,
-  createMockUser,
-  resetUserFactory,
-} from '../../../test/factories/user.factory';
+import { createAdminUser, createMockUser, resetUserFactory } from '../../../test/factories';
 import { UsersService } from '../../users/users.service';
 import { Role } from '../enums/role.enum';
 import { RbacGuard } from './rbac.guard';
 import { RbacService } from '../rbac.service';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Organization } from '../../organizations/entities/organization.entity';
+import { createMockRepository, type MockRepository } from '../../../test/mocks';
+import { Membership } from '../../memberships/entities/membership.entity';
 
 describe('RbacGuard', () => {
   let guard: RbacGuard;
   let mockReflector: jest.Mocked<Reflector>;
   let mockRbacService: jest.Mocked<RbacService>;
   let mockUsersService: jest.Mocked<UsersService>;
+  let organizationsRepository: MockRepository<Organization>;
+  let membershipsRepository: MockRepository<Membership>;
 
   beforeEach(async () => {
     resetUserFactory();
@@ -33,12 +35,17 @@ describe('RbacGuard', () => {
       findById: jest.fn(),
     } as unknown as jest.Mocked<UsersService>;
 
+    organizationsRepository = createMockRepository<Organization>();
+    membershipsRepository = createMockRepository<Membership>();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         RbacGuard,
         { provide: Reflector, useValue: mockReflector },
         { provide: RbacService, useValue: mockRbacService },
         { provide: UsersService, useValue: mockUsersService },
+        { provide: getRepositoryToken(Organization), useValue: organizationsRepository },
+        { provide: getRepositoryToken(Membership), useValue: membershipsRepository },
       ],
     }).compile();
 

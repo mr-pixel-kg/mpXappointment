@@ -12,7 +12,7 @@ import {
 import { MediaUrlHolder } from '../media-url.holder';
 
 @Entity('media')
-@Index(['bucket', 'key'], { unique: true })
+@Index(['bucket', 'key'], { unique: true, where: '"deletedAt" IS NULL' })
 @Index(['bucket'])
 @Index(['mimeType'])
 @Index(['createdAt'])

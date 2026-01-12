@@ -1,11 +1,20 @@
 import { Transform } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, IsUrl, Max, Min } from 'class-validator';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, IsUrl, Max, Min } from 'class-validator';
 
 import { toInt } from './transforms';
+
+export enum ApiEnvironment {
+  Development = 'development',
+  Production = 'production',
+}
 
 export type LogLevel = 'error' | 'warn' | 'log' | 'debug' | 'verbose';
 
 export class AppConfig {
+  @IsEnum(ApiEnvironment)
+  @IsOptional()
+  API_ENVIRONMENT: ApiEnvironment = ApiEnvironment.Development;
+
   @IsInt()
   @Min(1)
   @Max(65_535)

@@ -18,16 +18,16 @@ import { Role } from '../../rbac/enums/role.enum';
 import type { Session } from '../../sessions/entities/session.entity';
 
 @Entity('users')
-@Index(['email'], { unique: true })
-@Index(['username'], { unique: true })
+@Index(['email'], { unique: true, where: '"deletedAt" IS NULL' })
+@Index(['username'], { unique: true, where: '"deletedAt" IS NULL' })
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', length: 50, unique: true })
+  @Column({ type: 'varchar', length: 50 })
   username: string;
 
-  @Column({ type: 'varchar', length: 255, unique: true })
+  @Column({ type: 'varchar', length: 255 })
   email: string;
 
   @Exclude()

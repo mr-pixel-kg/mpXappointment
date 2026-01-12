@@ -52,7 +52,7 @@ export class AuthService {
     const verificationToken = await this.usersService.generateVerificationToken(user.id);
 
     this.mailService.sendVerificationEmail(user, verificationToken).catch((error: Error) => {
-      this.logger.error(`Failed to send verification email: ${error.message}`);
+      this.logger.error(`Failed to send verification email: ${error.message}`, error.stack);
     });
 
     this.auditService.log({
@@ -114,7 +114,7 @@ export class AuthService {
         ipAddress: metadata.ipAddress ?? 'Unknown',
       })
       .catch((error: Error) => {
-        this.logger.error(`Failed to send login notification email: ${error.message}`);
+        this.logger.error(`Failed to send login notification email: ${error.message}`, error.stack);
       });
 
     return response;
@@ -177,7 +177,7 @@ export class AuthService {
     });
 
     this.mailService.sendWelcomeEmail(user).catch((error: Error) => {
-      this.logger.error(`Failed to send welcome email: ${error.message}`);
+      this.logger.error(`Failed to send welcome email: ${error.message}`, error.stack);
     });
 
     return { message: 'Email verified successfully. You can now log in.' };
@@ -199,7 +199,7 @@ export class AuthService {
     const token = await this.usersService.generateVerificationToken(user.id);
 
     this.mailService.sendVerificationEmail(user, token).catch((error: Error) => {
-      this.logger.error(`Failed to send verification email: ${error.message}`);
+      this.logger.error(`Failed to send verification email: ${error.message}`, error.stack);
     });
 
     return { message: 'If an account exists with this email, a verification email has been sent.' };
@@ -212,7 +212,7 @@ export class AuthService {
       const user = await this.usersService.findByEmail(dto.email);
       if (user) {
         this.mailService.sendPasswordResetEmail(user, token).catch((error: Error) => {
-          this.logger.error(`Failed to send password reset email: ${error.message}`);
+          this.logger.error(`Failed to send password reset email: ${error.message}`, error.stack);
         });
       }
     }

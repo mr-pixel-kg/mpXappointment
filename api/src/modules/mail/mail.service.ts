@@ -12,6 +12,7 @@ import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';
 import { EmailUser, LoginMetadata, SendEmailOptions } from './interfaces/mail.interface';
 import type { MailProvider } from './providers/mail-provider.interface';
 import { LoginNotificationEmail } from './templates/LoginNotificationEmail';
+import { OrganizationInvitationEmail } from './templates/OrganizationInvitationEmail';
 import { PasswordResetEmail } from './templates/PasswordResetEmail';
 import { VerificationEmail } from './templates/VerificationEmail';
 import { WelcomeEmail } from './templates/WelcomeEmail';
@@ -186,6 +187,33 @@ export class MailService {
     await this.sendEmail({
       to: user.email,
       subject: `New Login to Your ${this.mailConfig.API_MAIL_FROM_NAME} Account`,
+      html,
+      text,
+    });
+  }
+
+  async sendOrganizationInvitationEmail(
+    user: { email: string },
+    organizationName: string,
+    token: string,
+  ): Promise<void> {
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const invitationUrl = `${baseUrl}/invitations/accept?token=${token}`;
+    const userName = user.email.split('@')[0];
+
+    const { html, text } = await this.renderTemplate(
+      createElement(OrganizationInvitationEmail, {
+        appName: this.mailConfig.API_MAIL_FROM_NAME,
+        userName,
+        organizationName,
+        invitationUrl,
+        expiresIn: '7 days',
+      }),
+    );
+
+    await this.sendEmail({
+      to: user.email,
+      subject: `You've been invited to join ${organizationName}`,
       html,
       text,
     });

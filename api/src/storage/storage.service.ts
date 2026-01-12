@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Readable } from 'stream';
 
 import { STORAGE_PROVIDER_TOKEN } from './constants/storage.constants';
@@ -68,10 +68,6 @@ export class StorageService {
   }
 
   async download(bucket: string, objectName: string): Promise<Readable> {
-    const exists = await this.storageProvider.exists(bucket, objectName);
-    if (!exists) {
-      throw new NotFoundException(`File not found: ${bucket}/${objectName}`);
-    }
     return this.storageProvider.download({ bucket, objectName });
   }
 

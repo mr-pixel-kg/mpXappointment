@@ -54,7 +54,7 @@ export class AuthController {
   @Public()
   @UseGuards(JwtRefreshAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiBearerAuth()
+  @ApiBearerAuth('refresh_token')
   @ApiOperation({ summary: 'Refresh Token' })
   @ApiResponse({ status: 200, description: 'Token refreshed successfully', type: AuthResponseDto })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
@@ -64,7 +64,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBearerAuth()
+  @ApiBearerAuth('access_token')
   @ApiOperation({ summary: 'Logout' })
   @ApiResponse({ status: 204, description: 'Logged out successfully' })
   async logout(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
@@ -73,7 +73,7 @@ export class AuthController {
 
   @Post('logout-all')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBearerAuth()
+  @ApiBearerAuth('access_token')
   @ApiOperation({ summary: 'Logout All' })
   @ApiResponse({ status: 204, description: 'All other sessions logged out' })
   async logoutAll(@ActiveUser() activeUser: ActiveUserData): Promise<void> {

@@ -6,7 +6,6 @@ describe('RbacService', () => {
 
   beforeEach(() => {
     service = new RbacService();
-    service.onModuleInit();
   });
 
   describe('initialization', () => {

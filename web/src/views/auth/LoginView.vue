@@ -2,10 +2,10 @@
 import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
-import type { AxiosError } from 'axios';
 import { LoginForm } from '@/components/auth';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useAuthStore } from '@/stores/auth.store';
+import { getApiErrorMessage } from '@/utils/error';
 
 const route = useRoute();
 const router = useRouter();
@@ -24,10 +24,7 @@ async function handleLogin(credentials: { email: string; password: string }) {
     toast.success('Welcome back!');
     await router.push(redirectTo.value);
   } catch (error) {
-    const message =
-      (error as AxiosError<{ message?: string }>).response?.data?.message ||
-      'Unable to sign in. Please try again.';
-    toast.error(message);
+    toast.error(getApiErrorMessage(error, 'Unable to sign in. Please try again.'));
   } finally {
     isLoading.value = false;
   }
