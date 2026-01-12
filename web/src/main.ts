@@ -6,8 +6,6 @@ import { setupStorageListener } from '@/utils/storage';
 import App from '@/App.vue';
 import '@/style.css';
 
-console.log('[DEV] Environment:', import.meta.env);
-
 async function bootstrap(): Promise<void> {
   const app = createApp(App);
 

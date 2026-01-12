@@ -4,12 +4,14 @@ import { RouterView } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { Toaster } from '@/components/ui/sonner';
 import 'vue-sonner/style.css';
+import VersionBadge from '@/components/VersionBadge.vue';
 
 const { isInitialized } = storeToRefs(useAuthStore());
 </script>
 
 <template>
   <div id="app">
+    <VersionBadge />
     <div v-if="!isInitialized" class="flex min-h-screen items-center justify-center">
       <div class="text-gray-500">Loading...</div>
     </div>
