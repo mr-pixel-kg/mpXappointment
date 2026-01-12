@@ -9,7 +9,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
@@ -65,7 +64,7 @@ const activeOrganisation = ref(props.organisations[0]);
             Organisations
           </DropdownMenuLabel>
           <DropdownMenuItem
-            v-for="(organisation, index) in organisations"
+            v-for="organisation in organisations"
             :key="organisation.name"
             class="gap-2 p-2"
             @click="activeOrganisation = organisation"
@@ -74,7 +73,6 @@ const activeOrganisation = ref(props.organisations[0]);
               <component :is="organisation.logo" class="size-3.5 shrink-0" />
             </div>
             {{ organisation.name }}
-            <DropdownMenuShortcut>⌘{{ index + 1 }}</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem class="gap-2 p-2">
