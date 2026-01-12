@@ -29,7 +29,7 @@ const user = computed(() => authStore.user);
 
 const userInitials = computed(() => {
   if (user.value?.firstName) {
-    return user.value.firstName[0].toUpperCase();
+    return user.value.firstName?.[0]?.toUpperCase();
   }
   return user.value?.username?.[0]?.toUpperCase() ?? 'U';
 });
