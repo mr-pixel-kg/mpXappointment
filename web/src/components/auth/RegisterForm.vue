@@ -21,7 +21,7 @@ const schema = z
       .min(3, t('validation.minLength', { field: t('auth.register.username'), min: 3 }))
       .max(50, t('validation.maxLength', { field: t('auth.register.username'), max: 50 }))
       .regex(/^[a-zA-Z0-9_-]+$/, t('validation.usernameFormat')),
-    email: z.string().email(t('validation.email')),
+    email: z.email(t('validation.format.email')),
     password: z
       .string()
       .min(8, t('validation.minLength', { field: t('auth.register.password'), min: 8 })),

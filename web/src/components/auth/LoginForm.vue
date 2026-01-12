@@ -13,7 +13,7 @@ import AuthFormFooter from './AuthFormFooter.vue';
 const { t } = useI18n();
 
 const schema = z.object({
-  email: z.string().email(t('validation.email')),
+  email: z.email(t('validation.format.email')),
   password: z.string().min(1, t('validation.required', { field: t('auth.login.password') })),
 });
 
