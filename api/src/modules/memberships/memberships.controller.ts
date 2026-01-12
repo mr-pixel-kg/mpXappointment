@@ -48,7 +48,6 @@ export class MembershipsController {
   }
 
   @Delete('me')
-  @RequirePermissions(['organization:members.read'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Leave Organization' })
   @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })

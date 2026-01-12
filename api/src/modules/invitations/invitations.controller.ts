@@ -50,7 +50,7 @@ export class InvitationsController {
   }
 
   @Get('organizations/:id/invitations')
-  @RequirePermissions(['organization:invitations.manage'])
+  @RequirePermissions(['organization:invitations.read'])
   @ApiOperation({ summary: 'List Pending Invitations' })
   @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({

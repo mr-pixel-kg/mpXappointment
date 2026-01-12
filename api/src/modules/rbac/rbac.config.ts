@@ -1,9 +1,7 @@
 export const rbacConfig = {
   scopes: {
     global: {
-      permissions: {
-        platform: ['manage'],
-      },
+      permissions: {},
       roles: {
         admin: ['*'],
         user: [],
@@ -13,12 +11,12 @@ export const rbacConfig = {
       permissions: {
         org: ['read', 'update', 'delete'],
         members: ['read', 'manage'],
-        invitations: ['manage'],
+        invitations: ['read', 'manage'],
       },
       roles: {
         owner: ['*'],
         admin: ['org.read', 'org.update', 'members.*', 'invitations.*'],
-        member: ['org.read', 'members.read'],
+        member: ['org.read', 'members.read', 'invitations.read'],
       },
     },
   },
