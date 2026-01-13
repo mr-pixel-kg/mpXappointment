@@ -33,7 +33,11 @@ export class SessionsController {
     @ActiveUser() activeUser: ActiveUserData,
     @Query() query: SessionQueryDto,
   ): Promise<PaginatedSessionResponseDto> {
-    return await this.sessionsService.findUserSessionsPaginated(activeUser.userId, query);
+    return await this.sessionsService.findUserSessionsPaginated(
+      activeUser.userId,
+      activeUser.sessionId,
+      query,
+    );
   }
 
   @Delete('others')

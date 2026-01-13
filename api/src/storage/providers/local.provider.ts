@@ -70,7 +70,7 @@ export class LocalStorageProvider implements StorageProvider {
       const bucketPath = this.getBucketPath(bucket);
       if (!existsSync(bucketPath)) {
         mkdirSync(bucketPath, { recursive: true });
-        this.logger.log(`Bucket created: ${bucket}`);
+        this.logger.debug(`Bucket created: ${bucket}`);
       }
       return Promise.resolve();
     } catch (error) {
@@ -87,7 +87,7 @@ export class LocalStorageProvider implements StorageProvider {
       const bucketPath = this.getBucketPath(bucket);
       if (existsSync(bucketPath)) {
         rmSync(bucketPath, { recursive: true });
-        this.logger.log(`Bucket deleted: ${bucket}`);
+        this.logger.debug(`Bucket deleted: ${bucket}`);
       }
       return Promise.resolve();
     } catch (error) {
@@ -150,7 +150,7 @@ export class LocalStorageProvider implements StorageProvider {
       };
       await writeFile(metadataPath, JSON.stringify(metadata));
 
-      this.logger.log(`File uploaded: ${bucket}/${objectName}`);
+      this.logger.debug(`File uploaded: ${bucket}/${objectName}`);
 
       return {
         bucket,
@@ -189,7 +189,7 @@ export class LocalStorageProvider implements StorageProvider {
         await rm(metadataPath);
       }
 
-      this.logger.log(`File deleted: ${bucket}/${objectName}`);
+      this.logger.debug(`File deleted: ${bucket}/${objectName}`);
     } catch (error) {
       handleStorageError(error, `File '${bucket}/${objectName}'`);
     }

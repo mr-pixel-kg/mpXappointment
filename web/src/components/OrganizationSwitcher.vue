@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
@@ -20,9 +20,8 @@ import {
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CreateOrganizationDialog } from '@/components/organizations';
-import { useOrganizations } from '@/composables/useOrganizations';
 import { useOrganizationStore } from '@/stores/organization.store';
-import type { CreateOrganizationDto } from '@/types';
+import type { OrganizationResponseDto, MemberResponseDto } from '@/types';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -32,15 +31,15 @@ const { organizations, currentOrganization } = storeToRefs(organizationStore);
 
 const { isMobile } = useSidebar();
 const dialogOpen = ref(false);
-const { createLoading, handleCreateOrganization } = useOrganizations();
 
 onMounted(async () => {
   if (!organizationStore.isInitialized) {
     await organizationStore.initialize();
   }
 
-  if (organizations.value.length > 0 && !currentOrganization.value) {
-    await organizationStore.setCurrentById(organizations.value[0].id);
+  const firstOrg = organizations.value[0];
+  if (firstOrg && !currentOrganization.value) {
+    await organizationStore.setCurrentById(firstOrg.id);
   }
 });
 
@@ -72,17 +71,18 @@ function openCreateDialog() {
   dialogOpen.value = true;
 }
 
-async function onCreateOrganization(data: CreateOrganizationDto) {
-  const result = await handleCreateOrganization(data);
-  if (result) {
-    dialogOpen.value = false;
-    await organizationStore.refreshOrganizations();
-    await organizationStore.setCurrentById(result.id);
-    router.push({
-      name: 'organization-settings-general',
-      params: { orgSlug: result.slug },
-    });
-  }
+async function onOrganizationCreated(organization: OrganizationResponseDto) {
+  await organizationStore.refreshOrganizations();
+  await organizationStore.setCurrentById(organization.id);
+  await router.push({
+    name: 'organization-settings-general',
+    params: { orgSlug: organization.slug },
+  });
+}
+
+async function onOrganizationJoined(membership: MemberResponseDto) {
+  await organizationStore.refreshOrganizations();
+  await organizationStore.setCurrentById(membership.organizationId);
 }
 </script>
 
@@ -158,7 +158,7 @@ async function onCreateOrganization(data: CreateOrganizationDto) {
 
   <CreateOrganizationDialog
     v-model:open="dialogOpen"
-    :is-loading="createLoading"
-    @submit="onCreateOrganization"
+    @created="onOrganizationCreated"
+    @joined="onOrganizationJoined"
   />
 </template>

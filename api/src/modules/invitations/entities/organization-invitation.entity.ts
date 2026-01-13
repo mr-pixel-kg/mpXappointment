@@ -18,6 +18,7 @@ import { InvitationStatus } from '../enums/invitation-status.enum';
 
 @Entity('organization_invitations')
 @Index(['token'], { unique: true, where: '"deletedAt" IS NULL' })
+@Index(['code'], { unique: true, where: '"deletedAt" IS NULL' })
 @Index(['organizationId', 'email'])
 @Index(['email', 'status'])
 export class OrganizationInvitation {
@@ -40,6 +41,10 @@ export class OrganizationInvitation {
   @Exclude()
   @Column({ type: 'varchar', length: 64 })
   token: string;
+
+  @Exclude()
+  @Column({ type: 'varchar', length: 16 })
+  code: string;
 
   @Column({ type: 'enum', enum: InvitationStatus, default: InvitationStatus.PENDING })
   status: InvitationStatus;

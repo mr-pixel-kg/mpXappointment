@@ -63,7 +63,7 @@ export class OrganizationsService {
 
       await queryRunner.commitTransaction();
 
-      this.logger.log(`Organization created: ${savedOrganization.id} by user: ${userId}`);
+      this.logger.debug(`Organization created: ${savedOrganization.id} by user: ${userId}`);
 
       return savedOrganization;
     } catch (error) {
@@ -129,7 +129,7 @@ export class OrganizationsService {
     }
 
     await this.organizationRepository.update(organizationId, dto);
-    this.logger.log(`Organization updated: ${organizationId}`);
+    this.logger.debug(`Organization updated: ${organizationId}`);
 
     return this.findById(organizationId);
   }
@@ -146,7 +146,7 @@ export class OrganizationsService {
 
       await queryRunner.commitTransaction();
 
-      this.logger.log(
+      this.logger.debug(
         `Organization soft deleted with cascaded memberships and invitations: ${organizationId}`,
       );
     } catch (error) {
@@ -194,7 +194,7 @@ export class OrganizationsService {
       await this.deleteLogoMedia(oldLogo);
     }
 
-    this.logger.log(`Logo updated for organization: ${organizationId}`);
+    this.logger.debug(`Logo updated for organization: ${organizationId}`);
     return updatedOrganization;
   }
 
@@ -212,7 +212,7 @@ export class OrganizationsService {
 
     await this.deleteLogoMedia(logoToDelete);
 
-    this.logger.log(`Logo deleted for organization: ${organizationId}`);
+    this.logger.debug(`Logo deleted for organization: ${organizationId}`);
     return updatedOrganization;
   }
 

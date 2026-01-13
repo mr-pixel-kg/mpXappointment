@@ -52,7 +52,7 @@ export class MinioStorageProvider implements StorageProvider {
       const exists = await this.bucketExists(bucket);
       if (!exists) {
         await this.client.makeBucket(bucket, region);
-        this.logger.log(`Bucket created: ${bucket}`);
+        this.logger.debug(`Bucket created: ${bucket}`);
       }
 
       if (publicRead) {
@@ -77,7 +77,7 @@ export class MinioStorageProvider implements StorageProvider {
   async setBucketPolicy(bucket: string, policy: string): Promise<void> {
     try {
       await this.client.setBucketPolicy(bucket, policy);
-      this.logger.log(`Bucket policy set: ${bucket}`);
+      this.logger.debug(`Bucket policy set: ${bucket}`);
     } catch (error) {
       handleStorageError(error, `Bucket '${bucket}'`);
     }
@@ -86,7 +86,7 @@ export class MinioStorageProvider implements StorageProvider {
   async deleteBucket(bucket: string): Promise<void> {
     try {
       await this.client.removeBucket(bucket);
-      this.logger.log(`Bucket deleted: ${bucket}`);
+      this.logger.debug(`Bucket deleted: ${bucket}`);
     } catch (error) {
       handleStorageError(error, `Bucket '${bucket}'`);
     }
@@ -115,7 +115,7 @@ export class MinioStorageProvider implements StorageProvider {
 
       const result = await this.client.putObject(bucket, objectName, data, size, metaData);
 
-      this.logger.log(`File uploaded: ${bucket}/${objectName}`);
+      this.logger.debug(`File uploaded: ${bucket}/${objectName}`);
 
       return {
         bucket,
@@ -141,7 +141,7 @@ export class MinioStorageProvider implements StorageProvider {
     const { bucket, objectName } = options;
     try {
       await this.client.removeObject(bucket, objectName);
-      this.logger.log(`File deleted: ${bucket}/${objectName}`);
+      this.logger.debug(`File deleted: ${bucket}/${objectName}`);
     } catch (error) {
       handleStorageError(error, `File '${bucket}/${objectName}'`);
     }

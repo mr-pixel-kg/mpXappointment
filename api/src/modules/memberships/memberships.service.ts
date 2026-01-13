@@ -66,12 +66,12 @@ export class MembershipsService {
 
   async updateRole(
     organizationId: string,
-    targetUserId: string,
+    membershipId: string,
     newRole: OrganizationRole,
     actorMembership: Membership,
   ): Promise<Membership> {
     const targetMembership = await this.membershipRepository.findOne({
-      where: { organizationId, userId: targetUserId },
+      where: { id: membershipId, organizationId },
       relations: ['user'],
     });
 
@@ -96,18 +96,20 @@ export class MembershipsService {
     targetMembership.role = newRole;
     const updatedMembership = await this.membershipRepository.save(targetMembership);
 
-    this.logger.log(`Member role updated: ${targetUserId} to ${newRole} in org: ${organizationId}`);
+    this.logger.debug(
+      `Member role updated: ${targetMembership.userId} to ${newRole} in org: ${organizationId}`,
+    );
 
     return updatedMembership;
   }
 
-  async removeByUserAndOrg(
+  async removeById(
     organizationId: string,
-    targetUserId: string,
+    membershipId: string,
     actorMembership: Membership,
   ): Promise<void> {
     const targetMembership = await this.membershipRepository.findOne({
-      where: { organizationId, userId: targetUserId },
+      where: { id: membershipId, organizationId },
     });
 
     if (!targetMembership) {
@@ -124,7 +126,7 @@ export class MembershipsService {
 
     await this.membershipRepository.softDelete(targetMembership.id);
 
-    this.logger.log(`Member removed: ${targetUserId} from org: ${organizationId}`);
+    this.logger.debug(`Member removed: ${targetMembership.userId} from org: ${organizationId}`);
   }
 
   async leave(membership: Membership): Promise<void> {
@@ -136,7 +138,7 @@ export class MembershipsService {
 
     await this.membershipRepository.softDelete(membership.id);
 
-    this.logger.log(`Member left: ${membership.userId} from org: ${membership.organizationId}`);
+    this.logger.debug(`Member left: ${membership.userId} from org: ${membership.organizationId}`);
   }
 
   async transferOwnership(
@@ -183,7 +185,7 @@ export class MembershipsService {
 
       await queryRunner.commitTransaction();
 
-      this.logger.log(
+      this.logger.debug(
         `Ownership transferred: ${fromUserId} -> ${toUserId} in org: ${organizationId}`,
       );
     } catch (error) {
@@ -226,7 +228,7 @@ export class MembershipsService {
 
     const savedMembership = await this.membershipRepository.save(membership);
 
-    this.logger.log(`Membership created: ${userId} as ${role} in org: ${organizationId}`);
+    this.logger.debug(`Membership created: ${userId} as ${role} in org: ${organizationId}`);
 
     return savedMembership;
   }

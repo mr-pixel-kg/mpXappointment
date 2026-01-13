@@ -260,6 +260,14 @@
     "plan": {
       "enterprise": "Enterprise"
     },
+    "dialog": {
+      "title": "Organization",
+      "description": "Create a new organization or join an existing one with an invite code."
+    },
+    "tabs": {
+      "create": "Create",
+      "join": "Join"
+    },
     "create": {
       "title": "Create Organization",
       "description": "Create a new organization to collaborate with your team.",
@@ -272,16 +280,31 @@
       "submit": "Create Organization",
       "creating": "Creating..."
     },
+    "join": {
+      "title": "Join Organization",
+      "description": "Enter an invite code to join an existing organization.",
+      "inviteCodeLabel": "Invite Code",
+      "inviteCodePlaceholder": "ABC123-XYZ789",
+      "inviteCodeDescription": "Enter the invite code you received from your organization.",
+      "submit": "Join Organization",
+      "joining": "Joining..."
+    },
     "validation": {
       "nameMinLength": "Name must be at least 2 characters",
       "nameMaxLength": "Name must be at most 100 characters",
       "slugMinLength": "Slug must be at least 2 characters",
       "slugMaxLength": "Slug must be at most 100 characters",
-      "slugFormat": "Only lowercase letters, numbers, and hyphens allowed"
+      "slugFormat": "Only lowercase letters, numbers, and hyphens allowed",
+      "inviteCodeMinLength": "Invite code must be at least 6 characters",
+      "inviteCodeMaxLength": "Invite code must be at most 50 characters",
+      "inviteCodeFormat": "Invite code can only contain uppercase letters, numbers, and hyphens"
     },
     "messages": {
       "createSuccess": "Organization created successfully",
-      "createError": "Failed to create organization"
+      "createError": "Failed to create organization",
+      "joinSuccess": "Successfully joined organization",
+      "joinError": "Failed to join organization",
+      "invalidInviteCode": "Invalid or expired invite code"
     },
     "settings": {
       "title": "Settings",

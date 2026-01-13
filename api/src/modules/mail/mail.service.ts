@@ -69,7 +69,7 @@ export class MailService {
 
     try {
       await this.mailProvider.sendEmail(options);
-      this.logger.log(`Email sent successfully to ${recipients}`);
+      this.logger.debug(`Email sent successfully to ${recipients}`);
 
       this.auditService.log({
         actorType: ActorType.SYSTEM,
@@ -284,6 +284,7 @@ export class MailService {
     user: { email: string; language?: string },
     organizationName: string,
     token: string,
+    inviteCode: string,
   ): Promise<void> {
     const lang = user.language || 'en';
     const userName = user.email.split('@')[0];
@@ -302,6 +303,8 @@ export class MailService {
       expires: this.translate('mail.invitation.expires', lang, { expiresIn }),
       alternativeText: this.translate('mail.invitation.alternativeText', lang),
       ignore: this.translate('mail.invitation.ignore', lang),
+      codeLabel: this.translate('mail.invitation.codeLabel', lang),
+      codeInstruction: this.translate('mail.invitation.codeInstruction', lang),
       footer: {
         automated: this.translate('mail.footer.automated', lang),
         copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
@@ -311,7 +314,7 @@ export class MailService {
     const subject = this.translate('mail.invitation.subject', lang, { organizationName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(OrganizationInvitationEmail, { translations, invitationUrl }),
+      createElement(OrganizationInvitationEmail, { translations, invitationUrl, inviteCode }),
     );
 
     await this.sendEmail({

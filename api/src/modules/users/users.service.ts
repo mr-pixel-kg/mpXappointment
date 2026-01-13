@@ -63,7 +63,7 @@ export class UsersService {
     });
 
     const savedUser = await this.userRepository.save(user);
-    this.logger.log(`User created: ${savedUser.id}`);
+    this.logger.debug(`User created: ${savedUser.id}`);
 
     return savedUser;
   }
@@ -144,7 +144,7 @@ export class UsersService {
       emailVerificationTokenExpiresAt: undefined,
     });
 
-    this.logger.log(`Email verified for user: ${user.id}`);
+    this.logger.debug(`Email verified for user: ${user.id}`);
     return this.findById(user.id);
   }
 
@@ -191,7 +191,7 @@ export class UsersService {
       passwordResetTokenExpiresAt: undefined,
     });
 
-    this.logger.log(`Password reset for user: ${user.id}`);
+    this.logger.debug(`Password reset for user: ${user.id}`);
     return this.findById(user.id);
   }
 
@@ -213,7 +213,7 @@ export class UsersService {
     }
 
     await this.userRepository.update(userId, dto);
-    this.logger.log(`Profile updated for user: ${userId}`);
+    this.logger.debug(`Profile updated for user: ${userId}`);
 
     return this.findById(userId);
   }
@@ -237,12 +237,12 @@ export class UsersService {
     const hashedPassword = await bcrypt.hash(dto.newPassword, PASSWORD_SALT_ROUNDS);
     await this.userRepository.update(userId, { password: hashedPassword });
 
-    this.logger.log(`Password changed for user: ${userId}`);
+    this.logger.debug(`Password changed for user: ${userId}`);
   }
 
   async softDelete(userId: string): Promise<void> {
     await this.userRepository.softDelete(userId);
-    this.logger.log(`User soft deleted: ${userId}`);
+    this.logger.debug(`User soft deleted: ${userId}`);
   }
 
   async deleteAccount(userId: string, password: string): Promise<void> {
@@ -263,7 +263,7 @@ export class UsersService {
 
     await this.sessionsService.invalidateAllUserSessions(userId);
     await this.userRepository.softDelete(userId);
-    this.logger.log(`User account deleted: ${userId}`);
+    this.logger.debug(`User account deleted: ${userId}`);
   }
 
   async uploadAvatar(userId: string, file: Express.Multer.File): Promise<User> {
@@ -303,7 +303,7 @@ export class UsersService {
       await this.deleteAvatarMedia(oldAvatar);
     }
 
-    this.logger.log(`Avatar updated for user ${userId}`);
+    this.logger.debug(`Avatar updated for user ${userId}`);
     return updatedUser;
   }
 
@@ -341,7 +341,7 @@ export class UsersService {
 
     await this.deleteAvatarMedia(avatarToDelete);
 
-    this.logger.log(`Avatar deleted for user ${userId}`);
+    this.logger.debug(`Avatar deleted for user ${userId}`);
     return updatedUser;
   }
 

@@ -1,38 +1,45 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { toTypedSchema } from '@vee-validate/zod';
-import { useForm, Field as VeeField } from 'vee-validate';
+import { Form as VeeForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-vue-next';
+import { Loader2, Building2, UserPlus } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import type { CreateOrganizationDto } from '@/types';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useOrganizations } from '@/composables/useOrganizations';
+import type { OrganizationResponseDto, MemberResponseDto } from '@/types';
 
 const { t } = useI18n();
 
 const props = defineProps<{
   open: boolean;
-  isLoading?: boolean;
 }>();
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  submit: [data: CreateOrganizationDto];
+  created: [organization: OrganizationResponseDto];
+  joined: [membership: MemberResponseDto];
 }>();
 
-const slugTouched = ref(false);
+const { createLoading, joinLoading, handleCreateOrganization, handleJoinOrganization } =
+  useOrganizations();
 
-const schema = computed(() =>
+const isLoading = computed(() => createLoading.value || joinLoading.value);
+const activeTab = ref<'create' | 'join'>('create');
+const slugTouched = ref(false);
+const formKey = ref(0);
+
+const createSchema = computed(() =>
   z.object({
     name: z
       .string()
@@ -46,15 +53,21 @@ const schema = computed(() =>
   }),
 );
 
-const validationSchema = computed(() => toTypedSchema(schema.value));
+const joinSchema = computed(() =>
+  z.object({
+    code: z
+      .string()
+      .min(7, t('organizations.validation.inviteCodeMinLength'))
+      .max(9, t('organizations.validation.inviteCodeMaxLength'))
+      .regex(/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/, t('organizations.validation.inviteCodeFormat')),
+  }),
+);
 
-const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
-  validationSchema,
-  initialValues: {
-    name: '',
-    slug: '',
-  },
-});
+const createValidationSchema = computed(() => toTypedSchema(createSchema.value));
+const joinValidationSchema = computed(() => toTypedSchema(joinSchema.value));
+
+const createInitialValues = { name: '', slug: '' };
+const joinInitialValues = { code: '' };
 
 function generateSlug(name: string): string {
   return name
@@ -66,112 +79,201 @@ function generateSlug(name: string): string {
     .replace(/^-|-$/g, '');
 }
 
-watch(
-  () => values.name,
-  (newName) => {
-    if (!slugTouched.value && newName) {
-      setFieldValue('slug', generateSlug(newName));
-    }
-  },
-);
-
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen) {
-      resetForm();
-      slugTouched.value = false;
-    }
-  },
-);
-
-function handleSlugInput(value: string, handleChange: (val: string) => void) {
+function handleSlugInput(value: string | number, handleChange: (val: string) => void) {
   slugTouched.value = true;
-  const sanitized = value.toLowerCase().replace(/[^a-z0-9-]/g, '');
-  handleChange(sanitized);
+  handleChange(
+    String(value)
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, ''),
+  );
 }
 
-const onSubmit = handleSubmit((formValues) => {
-  emit('submit', {
-    name: formValues.name,
-    slug: formValues.slug,
-  });
-});
+function handleNameChange(
+  value: string | number,
+  handleChange: (val: string) => void,
+  setFieldValue: (field: string, value: string) => void,
+) {
+  const strValue = String(value);
+  handleChange(strValue);
+  if (!slugTouched.value) {
+    setFieldValue('slug', strValue ? generateSlug(strValue) : '');
+  }
+}
+
+function handleInviteCodeInput(value: string | number, handleChange: (val: string) => void) {
+  let code = String(value)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+  if (code.length > 4) {
+    code = `${code.slice(0, 4)}-${code.slice(4, 8)}`;
+  }
+  handleChange(code);
+}
+
+async function onCreateSubmit(values: { name?: string; slug?: string }) {
+  const result = await handleCreateOrganization({ name: values.name!, slug: values.slug! });
+  if (result) {
+    emit('update:open', false);
+    emit('created', result);
+  }
+}
+
+async function onJoinSubmit(values: { code?: string }) {
+  const result = await handleJoinOrganization({ code: values.code! });
+  if (result) {
+    emit('update:open', false);
+    emit('joined', result);
+  }
+}
 
 function close() {
   emit('update:open', false);
 }
 
-const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (!isOpen) {
+      slugTouched.value = false;
+      activeTab.value = 'create';
+      formKey.value++;
+    }
+  },
+);
 </script>
 
 <template>
   <Dialog :open="open" @update:open="close">
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>{{ t('organizations.create.title') }}</DialogTitle>
-        <DialogDescription>
-          {{ t('organizations.create.description') }}
-        </DialogDescription>
+        <DialogTitle>{{ t('organizations.dialog.title') }}</DialogTitle>
+        <DialogDescription>{{ t('organizations.dialog.description') }}</DialogDescription>
       </DialogHeader>
 
-      <form @submit="onSubmit">
-        <FieldGroup class="gap-4 py-4">
-          <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
-            <Field :data-invalid="!!errors.length">
-              <FieldLabel for="org-name">{{ t('organizations.create.nameLabel') }}</FieldLabel>
-              <Input
-                id="org-name"
-                type="text"
-                :model-value="value ?? ''"
-                :placeholder="t('organizations.create.namePlaceholder')"
-                :disabled="props.isLoading"
-                :aria-invalid="!!errors.length"
-                @update:model-value="handleChange"
-                @blur="handleBlur"
-              />
-              <FieldDescription>
-                {{ t('organizations.create.nameDescription') }}
-              </FieldDescription>
-              <FieldError v-if="errors.length" :errors="errors" />
-            </Field>
-          </VeeField>
+      <Tabs v-model="activeTab" class="w-full">
+        <TabsList class="grid w-full grid-cols-2">
+          <TabsTrigger value="create" class="gap-2">
+            <Building2 class="h-4 w-4" />
+            {{ t('organizations.tabs.create') }}
+          </TabsTrigger>
+          <TabsTrigger value="join" class="gap-2">
+            <UserPlus class="h-4 w-4" />
+            {{ t('organizations.tabs.join') }}
+          </TabsTrigger>
+        </TabsList>
 
-          <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
-            <Field :data-invalid="!!errors.length">
-              <FieldLabel for="org-slug">{{ t('organizations.create.slugLabel') }}</FieldLabel>
-              <Input
-                id="org-slug"
-                type="text"
-                :model-value="value ?? ''"
-                :placeholder="t('organizations.create.slugPlaceholder')"
-                :disabled="props.isLoading"
-                :aria-invalid="!!errors.length"
-                @update:model-value="(val) => handleSlugInput(val, handleChange)"
-                @blur="handleBlur"
-              />
-              <FieldDescription>
-                {{ t('organizations.create.slugDescription') }}
-              </FieldDescription>
-              <FieldError v-if="errors.length" :errors="errors" />
-            </Field>
-          </VeeField>
-        </FieldGroup>
+        <TabsContent value="create" class="mt-4">
+          <VeeForm
+            :key="`create-${formKey}`"
+            v-slot="{ meta, setFieldValue }"
+            :validation-schema="createValidationSchema"
+            :initial-values="createInitialValues"
+            @submit="onCreateSubmit"
+          >
+            <FieldGroup class="gap-4 py-4">
+              <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
+                <Field :data-invalid="!!errors.length">
+                  <FieldLabel for="org-name">{{ t('organizations.create.nameLabel') }}</FieldLabel>
+                  <Input
+                    id="org-name"
+                    type="text"
+                    :model-value="value ?? ''"
+                    :placeholder="t('organizations.create.namePlaceholder')"
+                    :disabled="isLoading"
+                    :aria-invalid="!!errors.length"
+                    @update:model-value="
+                      (val) => handleNameChange(val, handleChange, setFieldValue)
+                    "
+                    @blur="handleBlur"
+                  />
+                  <FieldDescription>{{
+                    t('organizations.create.nameDescription')
+                  }}</FieldDescription>
+                  <FieldError v-if="errors.length" :errors="errors" />
+                </Field>
+              </VeeField>
 
-        <DialogFooter>
-          <Button type="button" variant="outline" :disabled="props.isLoading" @click="close">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" :disabled="!canSubmit || props.isLoading">
-            <Loader2 v-if="props.isLoading" class="animate-spin" />
-            {{
-              props.isLoading
-                ? t('organizations.create.creating')
-                : t('organizations.create.submit')
-            }}
-          </Button>
-        </DialogFooter>
-      </form>
+              <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
+                <Field :data-invalid="!!errors.length">
+                  <FieldLabel for="org-slug">{{ t('organizations.create.slugLabel') }}</FieldLabel>
+                  <Input
+                    id="org-slug"
+                    type="text"
+                    :model-value="value ?? ''"
+                    :placeholder="t('organizations.create.slugPlaceholder')"
+                    :disabled="isLoading"
+                    :aria-invalid="!!errors.length"
+                    @update:model-value="(val) => handleSlugInput(val, handleChange)"
+                    @blur="handleBlur"
+                  />
+                  <FieldDescription>{{
+                    t('organizations.create.slugDescription')
+                  }}</FieldDescription>
+                  <FieldError v-if="errors.length" :errors="errors" />
+                </Field>
+              </VeeField>
+            </FieldGroup>
+
+            <div class="flex justify-end gap-3 pt-4">
+              <Button type="button" variant="outline" :disabled="isLoading" @click="close">
+                {{ t('common.cancel') }}
+              </Button>
+              <Button type="submit" :disabled="!meta.dirty || isLoading">
+                <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+                {{
+                  isLoading ? t('organizations.create.creating') : t('organizations.create.submit')
+                }}
+              </Button>
+            </div>
+          </VeeForm>
+        </TabsContent>
+
+        <TabsContent value="join" class="mt-4">
+          <VeeForm
+            :key="`join-${formKey}`"
+            v-slot="{ meta }"
+            :validation-schema="joinValidationSchema"
+            :initial-values="joinInitialValues"
+            @submit="onJoinSubmit"
+          >
+            <FieldGroup class="gap-4 py-4">
+              <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="code">
+                <Field :data-invalid="!!errors.length">
+                  <FieldLabel for="invite-code">{{
+                    t('organizations.join.inviteCodeLabel')
+                  }}</FieldLabel>
+                  <Input
+                    id="invite-code"
+                    type="text"
+                    :model-value="value ?? ''"
+                    :placeholder="t('organizations.join.inviteCodePlaceholder')"
+                    :disabled="isLoading"
+                    :aria-invalid="!!errors.length"
+                    class="text-center font-mono text-lg tracking-wider uppercase"
+                    maxlength="9"
+                    @update:model-value="(val) => handleInviteCodeInput(val, handleChange)"
+                    @blur="handleBlur"
+                  />
+                  <FieldDescription>{{
+                    t('organizations.join.inviteCodeDescription')
+                  }}</FieldDescription>
+                  <FieldError v-if="errors.length" :errors="errors" />
+                </Field>
+              </VeeField>
+            </FieldGroup>
+
+            <div class="flex justify-end gap-3 pt-4">
+              <Button type="button" variant="outline" :disabled="isLoading" @click="close">
+                {{ t('common.cancel') }}
+              </Button>
+              <Button type="submit" :disabled="!meta.dirty || isLoading">
+                <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+                {{ isLoading ? t('organizations.join.joining') : t('organizations.join.submit') }}
+              </Button>
+            </div>
+          </VeeForm>
+        </TabsContent>
+      </Tabs>
     </DialogContent>
   </Dialog>
 </template>

@@ -3,6 +3,7 @@ import type {
   InvitationResponseDto,
   InvitationQueryDto,
   CreateInvitationDto,
+  AcceptByCodeDto,
   MemberResponseDto,
   PaginatedResponse,
 } from '@/types';
@@ -36,6 +37,14 @@ export const invitationApi = {
 
   accept: async (token: string): Promise<MemberResponseDto> => {
     const { data } = await apiClient.post<MemberResponseDto>(`/invitations/${token}/accept`);
+    return data;
+  },
+
+  acceptByCode: async (payload: AcceptByCodeDto): Promise<MemberResponseDto> => {
+    const { data } = await apiClient.post<MemberResponseDto>(
+      '/invitations/accept-by-code',
+      payload,
+    );
     return data;
   },
 };

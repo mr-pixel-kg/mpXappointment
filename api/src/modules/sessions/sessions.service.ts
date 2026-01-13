@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as crypto from 'crypto';
 import ms from 'ms';
-import { paginate, Pagination } from 'nestjs-typeorm-paginate';
+import { IPaginationMeta, paginate } from 'nestjs-typeorm-paginate';
 import { LessThan, Not, Repository } from 'typeorm';
 
 import { SortOrder } from '../../common/enums/sort-order.enum';
@@ -11,6 +11,15 @@ import { AuthConfig } from '../../config/auth.config';
 import { SessionQueryDto, SessionSortField } from './dto/session-query.dto';
 import { Session } from './entities/session.entity';
 import { RequestMetadata } from './interfaces/request-metadata.interface';
+
+export interface SessionWithCurrent extends Session {
+  isCurrent: boolean;
+}
+
+export interface PaginatedSessionsResult {
+  items: SessionWithCurrent[];
+  meta: IPaginationMeta;
+}
 
 @Injectable()
 export class SessionsService {
@@ -50,7 +59,7 @@ export class SessionsService {
     });
 
     const savedSession = await this.sessionRepository.save(session);
-    this.logger.log(`Session created: ${savedSession.id} for user: ${userId}`);
+    this.logger.debug(`Session created: ${savedSession.id} for user: ${userId}`);
 
     return { session: savedSession, hash };
   }
@@ -109,7 +118,7 @@ export class SessionsService {
 
   async invalidate(sessionId: string): Promise<void> {
     await this.sessionRepository.update(sessionId, { isValid: false });
-    this.logger.log(`Session invalidated: ${sessionId}`);
+    this.logger.debug(`Session invalidated: ${sessionId}`);
   }
 
   async revokeSessionForUser(userId: string, sessionId: string): Promise<void> {
@@ -125,7 +134,7 @@ export class SessionsService {
 
   async invalidateAllUserSessions(userId: string): Promise<void> {
     await this.sessionRepository.update({ userId, isValid: true }, { isValid: false });
-    this.logger.log(`All sessions invalidated for user: ${userId}`);
+    this.logger.debug(`All sessions invalidated for user: ${userId}`);
   }
 
   async invalidateAllExcept(userId: string, sessionId: string): Promise<void> {
@@ -137,7 +146,7 @@ export class SessionsService {
       },
       { isValid: false },
     );
-    this.logger.log(`All sessions except ${sessionId} invalidated for user: ${userId}`);
+    this.logger.debug(`All sessions except ${sessionId} invalidated for user: ${userId}`);
   }
 
   async findUserSessions(userId: string): Promise<Session[]> {
@@ -152,8 +161,9 @@ export class SessionsService {
 
   async findUserSessionsPaginated(
     userId: string,
+    currentSessionId: string,
     query: SessionQueryDto,
-  ): Promise<Pagination<Session>> {
+  ): Promise<PaginatedSessionsResult> {
     const {
       page = 1,
       limit = 20,
@@ -170,7 +180,15 @@ export class SessionsService {
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
     queryBuilder.orderBy(sortField, sortOrder);
 
-    return paginate<Session>(queryBuilder, { page, limit });
+    const result = await paginate<Session>(queryBuilder, { page, limit });
+
+    return {
+      items: result.items.map((session) => ({
+        ...session,
+        isCurrent: session.id === currentSessionId,
+      })),
+      meta: result.meta,
+    };
   }
 
   private getSortField(sort: SessionSortField): string {
@@ -189,7 +207,7 @@ export class SessionsService {
     });
     const count = result.affected ?? 0;
     if (count > 0) {
-      this.logger.log(`Cleaned up ${count} expired sessions`);
+      this.logger.debug(`Cleaned up ${count} expired sessions`);
     }
     return count;
   }

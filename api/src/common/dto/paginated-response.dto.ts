@@ -16,17 +16,3 @@ export class PaginationMetaDto {
   @ApiProperty({ example: 1, description: 'Current page number' })
   currentPage: number;
 }
-
-export class PaginationLinksDto {
-  @ApiPropertyOptional({ example: '/sessions?page=1&limit=20' })
-  first?: string;
-
-  @ApiPropertyOptional({ example: '/sessions?page=1&limit=20' })
-  previous?: string;
-
-  @ApiPropertyOptional({ example: '/sessions?page=3&limit=20' })
-  next?: string;
-
-  @ApiPropertyOptional({ example: '/sessions?page=5&limit=20' })
-  last?: string;
-}

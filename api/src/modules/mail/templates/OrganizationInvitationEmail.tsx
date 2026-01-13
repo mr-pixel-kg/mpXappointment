@@ -9,6 +9,7 @@ import {
   Link,
   pixelBasedPreset,
   Preview,
+  Section,
   Tailwind,
   Text,
 } from '@react-email/components';
@@ -19,11 +20,13 @@ import type { OrganizationInvitationEmailTranslations } from '../interfaces/mail
 interface OrganizationInvitationEmailProps {
   translations: OrganizationInvitationEmailTranslations;
   invitationUrl: string;
+  inviteCode: string;
 }
 
 export const OrganizationInvitationEmail = ({
   translations,
   invitationUrl,
+  inviteCode,
 }: OrganizationInvitationEmailProps) => {
   return (
     <Html>
@@ -50,6 +53,16 @@ export const OrganizationInvitationEmail = ({
             >
               {translations.button}
             </Button>
+
+            <Section className="mx-auto my-6 rounded-lg bg-[#f5f5f5] p-6 text-center">
+              <Text className="text-[#666666] text-[13px] m-0 mb-2">{translations.codeLabel}</Text>
+              <Text className="text-[28px] font-mono font-bold tracking-widest text-black m-0 py-2">
+                {inviteCode}
+              </Text>
+              <Text className="text-[#666666] text-[11px] m-0 mt-2">
+                {translations.codeInstruction}
+              </Text>
+            </Section>
 
             <Text className="text-[#666666] text-[14px] leading-6 mt-6">
               {translations.expires}

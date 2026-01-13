@@ -25,6 +25,7 @@ import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
 import { MemberResponseDto } from '../memberships/dto/member-response.dto';
 import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { AcceptByCodeDto } from './dto/accept-by-code.dto';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
 import { InvitationQueryDto } from './dto/invitation-query.dto';
 import { InvitationResponseDto } from './dto/invitation-response.dto';
@@ -95,5 +96,19 @@ export class InvitationsController {
     @Param('token') token: string,
   ): Promise<MemberResponseDto> {
     return this.invitationsService.accept(token, activeUser.userId);
+  }
+
+  @Post('invitations/accept-by-code')
+  @ApiOperation({ summary: 'Accept Invitation by Code' })
+  @ApiBody({ type: AcceptByCodeDto })
+  @ApiResponse({ status: 200, description: 'Invitation accepted', type: MemberResponseDto })
+  @ApiResponse({ status: 400, description: 'Invitation expired' })
+  @ApiResponse({ status: 403, description: 'Email mismatch' })
+  @ApiResponse({ status: 404, description: 'Invalid invitation code' })
+  async acceptByCode(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: AcceptByCodeDto,
+  ): Promise<MemberResponseDto> {
+    return this.invitationsService.acceptByCode(dto.code, activeUser.userId);
   }
 }

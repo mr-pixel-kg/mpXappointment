@@ -53,7 +53,9 @@
     "button": "Accept Invitation",
     "expires": "This invitation expires in {expiresIn}.",
     "alternativeText": "If the button above doesn't work, copy and paste this URL into your browser:",
-    "ignore": "If you don't want to join, you can safely ignore this email."
+    "ignore": "If you don't want to join, you can safely ignore this email.",
+    "codeLabel": "Or use this invite code:",
+    "codeInstruction": "Enter this code in the app to join the organization"
   },
   "footer": {
     "automated": "This is an automated message. Please do not reply to this email.",

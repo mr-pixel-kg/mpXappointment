@@ -90,5 +90,7 @@ export interface OrganizationInvitationEmailTranslations {
   expires: string;
   alternativeText: string;
   ignore: string;
+  codeLabel: string;
+  codeInstruction: string;
   footer: FooterTranslations;
 }

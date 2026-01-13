@@ -27,6 +27,10 @@ export class SessionResponseDto {
   @Expose()
   os?: string;
 
+  @ApiProperty({ example: true, description: 'Whether this is the current session' })
+  @Expose()
+  isCurrent: boolean;
+
   @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
   @Expose()
   createdAt: Date;

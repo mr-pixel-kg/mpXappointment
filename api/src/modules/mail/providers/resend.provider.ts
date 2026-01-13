@@ -50,7 +50,7 @@ export class ResendMailProvider implements MailProvider {
       throw new Error(error.message);
     }
 
-    this.logger.log(`Email sent successfully via Resend: ${data?.id ?? 'unknown'}`);
+    this.logger.debug(`Email sent successfully via Resend: ${data?.id ?? 'unknown'}`);
   }
 
   async verify(): Promise<boolean> {

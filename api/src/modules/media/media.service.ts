@@ -52,7 +52,7 @@ export class MediaService {
     });
 
     const savedMedia = await this.mediaRepository.save(media);
-    this.logger.log(`Media created: ${savedMedia.id} at ${input.bucket}/${input.key}`);
+    this.logger.debug(`Media created: ${savedMedia.id} at ${input.bucket}/${input.key}`);
 
     return savedMedia;
   }
@@ -90,7 +90,7 @@ export class MediaService {
     });
 
     const savedMedia = await this.mediaRepository.save(media);
-    this.logger.log(
+    this.logger.debug(
       `Media uploaded and created: ${savedMedia.id} at ${options.bucket}/${options.key}`,
     );
 
@@ -131,7 +131,7 @@ export class MediaService {
     await this.storageService.delete(media.bucket, media.key);
     await this.mediaRepository.softDelete(id);
 
-    this.logger.log(`Media soft deleted: ${id}`);
+    this.logger.debug(`Media soft deleted: ${id}`);
   }
 
   async hardDelete(id: string): Promise<void> {
@@ -140,7 +140,7 @@ export class MediaService {
     await this.storageService.delete(media.bucket, media.key);
     await this.mediaRepository.delete(id);
 
-    this.logger.log(`Media hard deleted: ${id}`);
+    this.logger.debug(`Media hard deleted: ${id}`);
   }
 
   getUrl(media: Media): string {

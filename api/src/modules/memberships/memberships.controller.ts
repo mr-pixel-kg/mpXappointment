@@ -65,7 +65,7 @@ export class MembershipsController {
   @RequirePermissions(['organization:members.manage'])
   @ApiOperation({ summary: 'Update Member Role' })
   @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
-  @ApiParam({ name: 'memberId', description: 'Member user ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Membership ID', format: 'uuid' })
   @ApiBody({ type: UpdateMemberRoleDto })
   @ApiResponse({ status: 200, description: 'Member role updated', type: MemberResponseDto })
   @ApiResponse({ status: 400, description: 'Cannot change your own role' })
@@ -85,7 +85,7 @@ export class MembershipsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove Member' })
   @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
-  @ApiParam({ name: 'memberId', description: 'Member user ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Membership ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Member removed' })
   @ApiResponse({ status: 400, description: 'Cannot remove yourself' })
   @ApiResponse({ status: 403, description: 'Cannot remove owner' })
@@ -95,6 +95,6 @@ export class MembershipsController {
     @ActiveOrganization('membership') actorMembership: Membership,
     @Param('memberId', ParseUUIDPipe) memberId: string,
   ): Promise<void> {
-    await this.membershipsService.removeByUserAndOrg(organization.id, memberId, actorMembership);
+    await this.membershipsService.removeById(organization.id, memberId, actorMembership);
   }
 }

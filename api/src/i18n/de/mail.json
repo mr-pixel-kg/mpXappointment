@@ -53,7 +53,9 @@
     "button": "Einladung annehmen",
     "expires": "Diese Einladung ist {expiresIn} gültig.",
     "alternativeText": "Falls der Button nicht funktioniert, kopiere diese URL in deinen Browser:",
-    "ignore": "Falls du nicht beitreten möchtest, kannst du diese E-Mail ignorieren."
+    "ignore": "Falls du nicht beitreten möchtest, kannst du diese E-Mail ignorieren.",
+    "codeLabel": "Oder verwende diesen Einladungscode:",
+    "codeInstruction": "Gib diesen Code in der App ein, um der Organisation beizutreten"
   },
   "footer": {
     "automated": "Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese E-Mail.",

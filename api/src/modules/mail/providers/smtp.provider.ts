@@ -56,7 +56,7 @@ export class SmtpMailProvider implements MailProvider {
       replyTo: options.replyTo,
     });
 
-    this.logger.log(`Email sent successfully: ${info.messageId}`);
+    this.logger.debug(`Email sent successfully: ${info.messageId}`);
   }
 
   async verify(): Promise<boolean> {

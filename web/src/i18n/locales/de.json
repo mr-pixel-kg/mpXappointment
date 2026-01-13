@@ -260,6 +260,14 @@
     "plan": {
       "enterprise": "Enterprise"
     },
+    "dialog": {
+      "title": "Organisation",
+      "description": "Erstellen Sie eine neue Organisation oder treten Sie einer bestehenden mit einem Einladungscode bei."
+    },
+    "tabs": {
+      "create": "Erstellen",
+      "join": "Beitreten"
+    },
     "create": {
       "title": "Organisation erstellen",
       "description": "Erstellen Sie eine neue Organisation, um mit Ihrem Team zusammenzuarbeiten.",
@@ -272,16 +280,31 @@
       "submit": "Organisation erstellen",
       "creating": "Wird erstellt..."
     },
+    "join": {
+      "title": "Organisation beitreten",
+      "description": "Geben Sie einen Einladungscode ein, um einer bestehenden Organisation beizutreten.",
+      "inviteCodeLabel": "Einladungscode",
+      "inviteCodePlaceholder": "ABC123-XYZ789",
+      "inviteCodeDescription": "Geben Sie den Einladungscode ein, den Sie von Ihrer Organisation erhalten haben.",
+      "submit": "Organisation beitreten",
+      "joining": "Wird beigetreten..."
+    },
     "validation": {
       "nameMinLength": "Name muss mindestens 2 Zeichen haben",
       "nameMaxLength": "Name darf maximal 100 Zeichen haben",
       "slugMinLength": "Slug muss mindestens 2 Zeichen haben",
       "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
-      "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt"
+      "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt",
+      "inviteCodeMinLength": "Einladungscode muss mindestens 6 Zeichen haben",
+      "inviteCodeMaxLength": "Einladungscode darf maximal 50 Zeichen haben",
+      "inviteCodeFormat": "Einladungscode darf nur Großbuchstaben, Zahlen und Bindestriche enthalten"
     },
     "messages": {
       "createSuccess": "Organisation erfolgreich erstellt",
-      "createError": "Organisation konnte nicht erstellt werden"
+      "createError": "Organisation konnte nicht erstellt werden",
+      "joinSuccess": "Organisation erfolgreich beigetreten",
+      "joinError": "Organisation konnte nicht beigetreten werden",
+      "invalidInviteCode": "Ungültiger oder abgelaufener Einladungscode"
     },
     "settings": {
       "title": "Einstellungen",

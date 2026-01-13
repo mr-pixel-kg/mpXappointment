@@ -20,7 +20,13 @@ import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
 import { Organization } from '../organizations/entities/organization.entity';
 import { UsersService } from '../users/users.service';
-import { INVITATION_EXPIRY_DAYS } from './constants/invitation.constants';
+import {
+  INVITATION_EXPIRY_DAYS,
+  INVITE_CODE_ALPHABET,
+  INVITE_CODE_LENGTH,
+  INVITE_CODE_SEGMENT_LENGTH,
+  INVITE_CODE_SEPARATOR,
+} from './constants/invitation.constants';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
 import { InvitationQueryDto, InvitationSortField } from './dto/invitation-query.dto';
 import { OrganizationInvitation } from './entities/organization-invitation.entity';
@@ -67,6 +73,7 @@ export class InvitationsService {
     }
 
     const token = crypto.randomBytes(32).toString('hex');
+    const code = await this.generateUniqueInviteCode();
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + INVITATION_EXPIRY_DAYS);
 
@@ -75,6 +82,7 @@ export class InvitationsService {
       email: dto.email.toLowerCase(),
       role: dto.role || OrganizationRole.MEMBER,
       token,
+      code,
       expiresAt,
       invitedById: inviterId,
     });
@@ -82,12 +90,12 @@ export class InvitationsService {
     const savedInvitation = await this.invitationRepository.save(invitation);
 
     this.mailService
-      .sendOrganizationInvitationEmail({ email: dto.email }, organization.name, token)
+      .sendOrganizationInvitationEmail({ email: dto.email }, organization.name, token, code)
       .catch((error: Error) => {
         this.logger.error(`Failed to send invitation email: ${error.message}`, error.stack);
       });
 
-    this.logger.log(
+    this.logger.debug(
       `Invitation created: ${savedInvitation.id} for ${dto.email} to org: ${organizationId}`,
     );
 
@@ -121,6 +129,14 @@ export class InvitationsService {
   async findByToken(token: string): Promise<OrganizationInvitation | null> {
     return this.invitationRepository.findOne({
       where: { token, status: InvitationStatus.PENDING },
+      relations: ['organization'],
+    });
+  }
+
+  async findByCode(code: string): Promise<OrganizationInvitation | null> {
+    const normalizedCode = this.normalizeInviteCode(code);
+    return this.invitationRepository.findOne({
+      where: { code: normalizedCode, status: InvitationStatus.PENDING },
       relations: ['organization'],
     });
   }
@@ -172,7 +188,7 @@ export class InvitationsService {
 
       await queryRunner.commitTransaction();
 
-      this.logger.log(
+      this.logger.debug(
         `Invitation accepted: ${invitation.id} by user: ${userId} for org: ${invitation.organizationId}`,
       );
 
@@ -187,6 +203,16 @@ export class InvitationsService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  async acceptByCode(code: string, userId: string): Promise<Membership> {
+    const invitation = await this.findByCode(code);
+
+    if (!invitation) {
+      throw new NotFoundException('Invalid or expired invitation code');
+    }
+
+    return this.accept(invitation.token, userId);
   }
 
   async revoke(invitationId: string, organizationId: string): Promise<void> {
@@ -206,7 +232,7 @@ export class InvitationsService {
       status: InvitationStatus.REVOKED,
     });
 
-    this.logger.log(`Invitation revoked: ${invitationId}`);
+    this.logger.debug(`Invitation revoked: ${invitationId}`);
   }
 
   async findPendingByOrgPaginated(
@@ -243,5 +269,44 @@ export class InvitationsService {
       default:
         return 'invitation.createdAt';
     }
+  }
+
+  private generateInviteCode(): string {
+    const bytes = crypto.randomBytes(INVITE_CODE_LENGTH);
+    let code = '';
+
+    for (let i = 0; i < INVITE_CODE_LENGTH; i++) {
+      code += INVITE_CODE_ALPHABET[bytes[i] % INVITE_CODE_ALPHABET.length];
+      if (i === INVITE_CODE_SEGMENT_LENGTH - 1) {
+        code += INVITE_CODE_SEPARATOR;
+      }
+    }
+
+    return code;
+  }
+
+  private async generateUniqueInviteCode(maxRetries = 5): Promise<string> {
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      const code = this.generateInviteCode();
+      const existing = await this.invitationRepository.findOne({
+        where: { code, status: InvitationStatus.PENDING },
+      });
+
+      if (!existing) {
+        return code;
+      }
+
+      this.logger.warn(`Invite code collision on attempt ${attempt + 1}: ${code}`);
+    }
+
+    throw new Error('Failed to generate unique invite code after maximum retries');
+  }
+
+  private normalizeInviteCode(code: string): string {
+    const cleaned = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (cleaned.length === INVITE_CODE_LENGTH) {
+      return `${cleaned.slice(0, INVITE_CODE_SEGMENT_LENGTH)}${INVITE_CODE_SEPARATOR}${cleaned.slice(INVITE_CODE_SEGMENT_LENGTH)}`;
+    }
+    return code.toUpperCase();
   }
 }

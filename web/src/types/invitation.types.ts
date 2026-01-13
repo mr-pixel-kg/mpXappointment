@@ -54,3 +54,7 @@ export interface InvitationQueryDto extends PaginationQueryDto {
   sort?: InvitationSortField;
   order?: SortOrder;
 }
+
+export interface AcceptByCodeDto {
+  code: string;
+}

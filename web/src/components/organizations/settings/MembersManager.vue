@@ -301,7 +301,7 @@ function confirmRemove() {
           :model-value="String(table.getState().pagination.pageSize)"
           @update:model-value="(value) => table.setPageSize(Number(value))"
         >
-          <SelectTrigger class="h-8 w-[70px]">
+          <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -357,10 +357,7 @@ function confirmRemove() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            @click="confirmRemove"
-          >
+          <AlertDialogAction class="bg-destructive hover:bg-destructive/90" @click="confirmRemove">
             {{ t('organizations.settings.membersManager.removeMember') }}
           </AlertDialogAction>
         </AlertDialogFooter>

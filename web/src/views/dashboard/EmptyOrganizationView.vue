@@ -12,29 +12,28 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { CreateOrganizationDialog } from '@/components/organizations';
-import { useOrganizations } from '@/composables/useOrganizations';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useRouter } from 'vue-router';
-import type { CreateOrganizationDto } from '@/types';
+import type { OrganizationResponseDto, MemberResponseDto } from '@/types';
 
 const { t } = useI18n();
 const router = useRouter();
 const organizationStore = useOrganizationStore();
 
 const dialogOpen = ref(false);
-const { createLoading, handleCreateOrganization } = useOrganizations();
 
-async function onCreateOrganization(data: CreateOrganizationDto) {
-  const result = await handleCreateOrganization(data);
-  if (result) {
-    dialogOpen.value = false;
-    await organizationStore.refreshOrganizations();
-    await organizationStore.setCurrentById(result.id);
-    router.push({
-      name: 'organization-settings-general',
-      params: { orgSlug: result.slug },
-    });
-  }
+async function onOrganizationCreated(organization: OrganizationResponseDto) {
+  await organizationStore.refreshOrganizations();
+  await organizationStore.setCurrentById(organization.id);
+  router.push({
+    name: 'organization-settings-general',
+    params: { orgSlug: organization.slug },
+  });
+}
+
+async function onOrganizationJoined(membership: MemberResponseDto) {
+  await organizationStore.refreshOrganizations();
+  await organizationStore.setCurrentById(membership.organizationId);
 }
 </script>
 
@@ -62,8 +61,8 @@ async function onCreateOrganization(data: CreateOrganizationDto) {
 
     <CreateOrganizationDialog
       v-model:open="dialogOpen"
-      :loading="createLoading"
-      @submit="onCreateOrganization"
+      @created="onOrganizationCreated"
+      @joined="onOrganizationJoined"
     />
   </div>
 </template>

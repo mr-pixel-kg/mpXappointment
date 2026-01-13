@@ -320,8 +320,9 @@ describe('SessionsService', () => {
   });
 
   describe('findUserSessionsPaginated', () => {
-    it('should return paginated sessions', async () => {
-      const sessions = [createMockSession()];
+    it('should return paginated sessions with isCurrent flag', async () => {
+      const session = createMockSession();
+      const sessions = [session];
       const mockQueryBuilder = createMockQueryBuilder<Session>();
       sessionRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
       (paginate as jest.Mock).mockResolvedValue({
@@ -335,20 +336,44 @@ describe('SessionsService', () => {
         },
       });
 
-      const result = await service.findUserSessionsPaginated('user-1', {
+      const result = await service.findUserSessionsPaginated('user-1', session.id, {
         page: 1,
         limit: 20,
       });
 
       expect(result).toHaveProperty('items');
       expect(result).toHaveProperty('meta');
-      expect(result.items).toEqual(sessions);
+      expect(result.items[0]).toHaveProperty('isCurrent', true);
       expect(mockQueryBuilder.where).toHaveBeenCalledWith('session.userId = :userId', {
         userId: 'user-1',
       });
       expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('session.isValid = :isValid', {
         isValid: true,
       });
+    });
+
+    it('should mark non-current sessions as isCurrent false', async () => {
+      const session = createMockSession();
+      const sessions = [session];
+      const mockQueryBuilder = createMockQueryBuilder<Session>();
+      sessionRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (paginate as jest.Mock).mockResolvedValue({
+        items: sessions,
+        meta: {
+          itemCount: 1,
+          totalItems: 1,
+          itemsPerPage: 20,
+          totalPages: 1,
+          currentPage: 1,
+        },
+      });
+
+      const result = await service.findUserSessionsPaginated('user-1', 'different-session-id', {
+        page: 1,
+        limit: 20,
+      });
+
+      expect(result.items[0]).toHaveProperty('isCurrent', false);
     });
 
     it('should apply sorting', async () => {
@@ -365,7 +390,7 @@ describe('SessionsService', () => {
         },
       });
 
-      await service.findUserSessionsPaginated('user-1', {
+      await service.findUserSessionsPaginated('user-1', 'current-session-id', {
         page: 1,
         limit: 10,
         sort: 'expires_at' as never,
