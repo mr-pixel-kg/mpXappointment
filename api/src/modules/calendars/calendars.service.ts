@@ -1,0 +1,299 @@
+import {
+  ForbiddenException,
+  forwardRef,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { paginate } from 'nestjs-typeorm-paginate';
+import { Repository } from 'typeorm';
+
+import { CalendarRole } from '../../common/enums/calendar-role.enum';
+import { CalendarVisibility } from '../../common/enums/calendar-visibility.enum';
+import { SortOrder } from '../../common/enums/sort-order.enum';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { MembershipsService } from '../memberships/memberships.service';
+import { Calendar } from './entities/calendar.entity';
+import { CalendarMember } from './entities/calendar-member.entity';
+import { CalendarQueryDto, CalendarSortField } from './dto/calendar-query.dto';
+import { CalendarResponseDto } from './dto/calendar-response.dto';
+import { CreateCalendarDto } from './dto/create-calendar.dto';
+import { PaginatedCalendarResponseDto } from './dto/paginated-calendar-response.dto';
+import { UpdateCalendarDto } from './dto/update-calendar.dto';
+
+@Injectable()
+export class CalendarsService {
+  private readonly logger = new Logger(CalendarsService.name);
+
+  constructor(
+    @InjectRepository(Calendar)
+    private readonly calendarRepository: Repository<Calendar>,
+    @InjectRepository(CalendarMember)
+    private readonly calendarMemberRepository: Repository<CalendarMember>,
+    @Inject(forwardRef(() => MembershipsService))
+    private readonly membershipsService: MembershipsService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  toCalendarResponse(calendar: Calendar, role: CalendarRole | null): CalendarResponseDto {
+    return {
+      id: calendar.id,
+      name: calendar.name,
+      description: calendar.description,
+      color: calendar.color,
+      visibility: calendar.visibility,
+      organizationId: calendar.organization?.id ?? '',
+      role,
+      createdAt: calendar.createdAt,
+      updatedAt: calendar.updatedAt,
+    };
+  }
+
+  async create(
+    organizationId: string,
+    userId: string,
+    dto: CreateCalendarDto,
+  ): Promise<CalendarResponseDto> {
+    const queryRunner = this.calendarRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const calendar = queryRunner.manager.create(Calendar, {
+        name: dto.name,
+        description: dto.description || null,
+        color: dto.color || null,
+        visibility: dto.visibility || CalendarVisibility.PRIVATE,
+        organization: { id: organizationId },
+      });
+      const savedCalendar = await queryRunner.manager.save(calendar);
+
+      const calendarMember = queryRunner.manager.create(CalendarMember, {
+        calendar: { id: savedCalendar.id },
+        user: { id: userId },
+        role: CalendarRole.OWNER,
+      });
+      await queryRunner.manager.save(calendarMember);
+
+      await queryRunner.commitTransaction();
+
+      this.logger.debug(`Calendar created: ${savedCalendar.id} in org: ${organizationId}`);
+
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.CALENDAR.CREATED,
+        resourceType: 'calendar',
+        resourceId: savedCalendar.id,
+        resourceName: savedCalendar.name,
+        status: AuditStatus.SUCCESS,
+        metadata: {
+          organizationId,
+          visibility: savedCalendar.visibility,
+        },
+      });
+
+      return {
+        id: savedCalendar.id,
+        name: savedCalendar.name,
+        description: savedCalendar.description,
+        color: savedCalendar.color,
+        visibility: savedCalendar.visibility,
+        organizationId,
+        role: CalendarRole.OWNER,
+        createdAt: savedCalendar.createdAt,
+        updatedAt: savedCalendar.updatedAt,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async findById(calendarId: string): Promise<Calendar> {
+    const calendar = await this.calendarRepository.findOne({
+      where: { id: calendarId },
+      relations: ['organization'],
+    });
+
+    if (!calendar) {
+      throw new NotFoundException('Calendar not found');
+    }
+
+    return calendar;
+  }
+
+  async findByOrganizationPaginated(
+    organizationId: string,
+    userId: string,
+    query: CalendarQueryDto,
+  ): Promise<PaginatedCalendarResponseDto> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = CalendarSortField.NAME,
+      order = SortOrder.ASC,
+      search,
+      visibility,
+    } = query;
+
+    const memberCalendarsSubquery = this.calendarMemberRepository
+      .createQueryBuilder('cm')
+      .select('cm.calendarId')
+      .where('cm.userId = :userId');
+
+    const queryBuilder = this.calendarRepository
+      .createQueryBuilder('calendar')
+      .where('calendar.organizationId = :organizationId', { organizationId })
+      .andWhere(
+        `(calendar.id IN (${memberCalendarsSubquery.getQuery()}) OR calendar.visibility = :orgVisibility)`,
+        { userId, orgVisibility: CalendarVisibility.ORGANIZATION },
+      )
+      .setParameter('userId', userId);
+
+    if (visibility) {
+      queryBuilder.andWhere('calendar.visibility = :visibility', { visibility });
+    }
+
+    if (search?.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere('LOWER(calendar.name) LIKE :search', { search: searchTerm });
+    }
+
+    const sortField = this.getSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    const result = await paginate<Calendar>(queryBuilder, { page, limit });
+
+    const calendarIds = result.items.map((c) => c.id);
+
+    const membershipsWithCalendarId = calendarIds.length
+      ? await this.calendarMemberRepository
+          .createQueryBuilder('member')
+          .select(['member.id', 'member.role', 'member.calendarId'])
+          .where('member.userId = :userId', { userId })
+          .andWhere('member.calendarId IN (:...calendarIds)', { calendarIds })
+          .getRawMany<{ member_calendarId: string; member_role: CalendarRole }>()
+      : [];
+
+    const roleMap = new Map(
+      membershipsWithCalendarId.map((m) => [m.member_calendarId, m.member_role]),
+    );
+
+    const items: CalendarResponseDto[] = result.items.map((calendar) => ({
+      id: calendar.id,
+      name: calendar.name,
+      description: calendar.description,
+      color: calendar.color,
+      visibility: calendar.visibility,
+      organizationId,
+      role: (roleMap.get(calendar.id) as CalendarRole) || null,
+      createdAt: calendar.createdAt,
+      updatedAt: calendar.updatedAt,
+    }));
+
+    return {
+      items,
+      meta: {
+        itemCount: result.meta.itemCount,
+        totalItems: result.meta.totalItems,
+        itemsPerPage: result.meta.itemsPerPage,
+        totalPages: result.meta.totalPages,
+        currentPage: result.meta.currentPage,
+      },
+    };
+  }
+
+  async update(
+    calendar: Calendar,
+    calendarMember: CalendarMember | null,
+    userId: string,
+    dto: UpdateCalendarDto,
+  ): Promise<CalendarResponseDto> {
+    const changes: Record<string, { old: unknown; new: unknown }> = {};
+
+    if (dto.name && dto.name !== calendar.name) {
+      changes.name = { old: calendar.name, new: dto.name };
+    }
+    if (dto.description !== undefined && dto.description !== calendar.description) {
+      changes.description = { old: calendar.description, new: dto.description };
+    }
+    if (dto.color !== undefined && dto.color !== calendar.color) {
+      changes.color = { old: calendar.color, new: dto.color };
+    }
+    if (dto.visibility && dto.visibility !== calendar.visibility) {
+      if (calendarMember?.role !== CalendarRole.OWNER) {
+        throw new ForbiddenException('Only the calendar owner can change visibility');
+      }
+      changes.visibility = { old: calendar.visibility, new: dto.visibility };
+    }
+
+    await this.calendarRepository.update(calendar.id, dto);
+    this.logger.debug(`Calendar updated: ${calendar.id}`);
+
+    if (Object.keys(changes).length > 0) {
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.CALENDAR.UPDATED,
+        resourceType: 'calendar',
+        resourceId: calendar.id,
+        resourceName: calendar.name,
+        status: AuditStatus.SUCCESS,
+        changes,
+      });
+    }
+
+    const updatedCalendar = await this.findById(calendar.id);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
+  }
+
+  async delete(calendar: Calendar, userId: string): Promise<void> {
+    const queryRunner = this.calendarRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.softDelete(CalendarMember, { calendar: { id: calendar.id } });
+      await queryRunner.manager.softDelete(Calendar, calendar.id);
+
+      await queryRunner.commitTransaction();
+
+      this.logger.debug(`Calendar deleted: ${calendar.id}`);
+
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.CALENDAR.DELETED,
+        resourceType: 'calendar',
+        resourceId: calendar.id,
+        resourceName: calendar.name,
+        status: AuditStatus.SUCCESS,
+        metadata: { organizationId: calendar.organization?.id },
+      });
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  private getSortField(sort: CalendarSortField): string {
+    switch (sort) {
+      case CalendarSortField.CREATED_AT:
+        return 'calendar.createdAt';
+      case CalendarSortField.UPDATED_AT:
+        return 'calendar.updatedAt';
+      case CalendarSortField.NAME:
+      default:
+        return 'calendar.name';
+    }
+  }
+}

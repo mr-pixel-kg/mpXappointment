@@ -1,0 +1,89 @@
+import type { PaginationQueryDto, SortOrder } from './api.types';
+import type { User } from './user.types';
+
+export const CalendarRole = {
+  OWNER: 'owner',
+  EDITOR: 'editor',
+  VIEWER: 'viewer',
+} as const;
+
+export type CalendarRole = (typeof CalendarRole)[keyof typeof CalendarRole];
+
+export const CalendarVisibility = {
+  PRIVATE: 'private',
+  ORGANIZATION: 'organization',
+} as const;
+
+export type CalendarVisibility = (typeof CalendarVisibility)[keyof typeof CalendarVisibility];
+
+export interface CalendarResponseDto {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string | null;
+  visibility: CalendarVisibility;
+  organizationId: string;
+  role: CalendarRole | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCalendarDto {
+  name: string;
+  description?: string;
+  color?: string;
+  visibility?: CalendarVisibility;
+}
+
+export interface UpdateCalendarDto {
+  name?: string;
+  description?: string;
+  color?: string;
+  visibility?: CalendarVisibility;
+}
+
+export const CalendarSortField = {
+  NAME: 'name',
+  CREATED_AT: 'created_at',
+  UPDATED_AT: 'updated_at',
+} as const;
+
+export type CalendarSortField = (typeof CalendarSortField)[keyof typeof CalendarSortField];
+
+export interface CalendarQueryDto extends PaginationQueryDto {
+  sort?: CalendarSortField;
+  order?: SortOrder;
+  visibility?: CalendarVisibility;
+}
+
+export interface CalendarMemberResponseDto {
+  id: string;
+  calendarId: string;
+  user: User;
+  role: CalendarRole;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AddCalendarMemberDto {
+  userId: string;
+  role?: CalendarRole;
+}
+
+export interface UpdateCalendarMemberDto {
+  role: CalendarRole;
+}
+
+export const CalendarMemberSortField = {
+  ROLE: 'role',
+  NAME: 'name',
+  CREATED_AT: 'created_at',
+} as const;
+
+export type CalendarMemberSortField =
+  (typeof CalendarMemberSortField)[keyof typeof CalendarMemberSortField];
+
+export interface CalendarMemberQueryDto extends PaginationQueryDto {
+  sort?: CalendarMemberSortField;
+  order?: SortOrder;
+}

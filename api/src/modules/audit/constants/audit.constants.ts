@@ -47,6 +47,14 @@ export const EventTypes = {
     REVOKED: 'invitation.revoked',
     EXPIRED: 'invitation.expired',
   },
+  CALENDAR: {
+    CREATED: 'calendar.created',
+    UPDATED: 'calendar.updated',
+    DELETED: 'calendar.deleted',
+    MEMBER_ADDED: 'calendar.member_added',
+    MEMBER_UPDATED: 'calendar.member_updated',
+    MEMBER_REMOVED: 'calendar.member_removed',
+  },
 } as const;
 
 export const AUDIT_METADATA_KEY = 'audit';

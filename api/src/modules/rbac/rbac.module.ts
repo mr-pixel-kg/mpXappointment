@@ -2,6 +2,8 @@ import { forwardRef, Global, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { Calendar } from '../calendars/entities/calendar.entity';
+import { CalendarMember } from '../calendars/entities/calendar-member.entity';
 import { Membership } from '../memberships/entities/membership.entity';
 import { Organization } from '../organizations/entities/organization.entity';
 import { UsersModule } from '../users/users.module';
@@ -10,7 +12,10 @@ import { RbacService } from './rbac.service';
 
 @Global()
 @Module({
-  imports: [forwardRef(() => UsersModule), TypeOrmModule.forFeature([Organization, Membership])],
+  imports: [
+    forwardRef(() => UsersModule),
+    TypeOrmModule.forFeature([Organization, Membership, Calendar, CalendarMember]),
+  ],
   providers: [
     RbacService,
     {

@@ -10,7 +10,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Request } from 'express';
 import { Repository } from 'typeorm';
 
+import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
 import { ActiveUserData } from '../../auth/interfaces/active-user.interface';
+import { Calendar } from '../../calendars/entities/calendar.entity';
+import { CalendarMember } from '../../calendars/entities/calendar-member.entity';
 import { Membership } from '../../memberships/entities/membership.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { UsersService } from '../../users/users.service';
@@ -24,6 +27,8 @@ interface AuthenticatedRequest extends Request {
   roles?: RoleKey[];
   organization?: Organization;
   membership?: Membership;
+  calendar?: Calendar;
+  calendarMember?: CalendarMember | null;
 }
 
 @Injectable()
@@ -36,6 +41,10 @@ export class RbacGuard implements CanActivate {
     private readonly organizationRepository: Repository<Organization>,
     @InjectRepository(Membership)
     private readonly membershipRepository: Repository<Membership>,
+    @InjectRepository(Calendar)
+    private readonly calendarRepository: Repository<Calendar>,
+    @InjectRepository(CalendarMember)
+    private readonly calendarMemberRepository: Repository<CalendarMember>,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -57,9 +66,47 @@ export class RbacGuard implements CanActivate {
 
     const roles: RoleKey[] = [];
 
+    const hasCalendarPermission = permissions.some((p) => (p as string).startsWith('calendar:'));
     const hasOrgPermission = permissions.some((p) => (p as string).startsWith('organization:'));
 
-    if (hasOrgPermission) {
+    if (hasCalendarPermission) {
+      const calendarId = request.params.calendarId;
+      if (!calendarId) {
+        throw new ForbiddenException('Calendar context required');
+      }
+
+      const calendar = await this.calendarRepository.findOne({
+        where: { id: calendarId },
+        relations: ['organization'],
+      });
+      if (!calendar) {
+        throw new NotFoundException('Calendar not found');
+      }
+
+      const calendarMember = await this.calendarMemberRepository
+        .createQueryBuilder('member')
+        .where('member.calendarId = :calendarId', { calendarId })
+        .andWhere('member.userId = :userId', { userId: activeUser.userId })
+        .getOne();
+
+      request.calendar = calendar;
+      request.calendarMember = calendarMember;
+
+      if (calendarMember) {
+        roles.push(`calendar:${calendarMember.role}` as RoleKey);
+      } else if (calendar.visibility === CalendarVisibility.ORGANIZATION) {
+        const membership = await this.membershipRepository.findOne({
+          where: { userId: activeUser.userId, organizationId: calendar.organization.id },
+        });
+        if (membership) {
+          roles.push('calendar:viewer' as RoleKey);
+        } else {
+          throw new ForbiddenException('You do not have access to this calendar');
+        }
+      } else {
+        throw new ForbiddenException('You do not have access to this calendar');
+      }
+    } else if (hasOrgPermission) {
       const orgId = request.params.id;
       if (!orgId) {
         throw new ForbiddenException('Organization context required');
