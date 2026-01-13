@@ -10,6 +10,8 @@ import { paginate, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
 import { SortOrder } from '../../common/enums/sort-order.enum';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { Membership } from './entities/membership.entity';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { MembershipQueryDto, MembershipSortField } from './dto/membership-query.dto';
@@ -25,6 +27,7 @@ export class MembershipsService {
   constructor(
     @InjectRepository(Membership)
     private readonly membershipRepository: Repository<Membership>,
+    private readonly auditService: AuditService,
   ) {}
 
   async findByUserAndOrg(userId: string, organizationId: string): Promise<Membership | null> {
@@ -93,12 +96,27 @@ export class MembershipsService {
       throw new BadRequestException('Cannot change your own role');
     }
 
+    const oldRole = targetMembership.role;
     targetMembership.role = newRole;
     const updatedMembership = await this.membershipRepository.save(targetMembership);
 
     this.logger.debug(
       `Member role updated: ${targetMembership.userId} to ${newRole} in org: ${organizationId}`,
     );
+
+    this.auditService.log({
+      actorId: actorMembership.userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.UPDATED,
+      resourceType: 'membership',
+      resourceId: membershipId,
+      status: AuditStatus.SUCCESS,
+      changes: { role: { old: oldRole, new: newRole } },
+      metadata: {
+        organizationId,
+        targetUserId: targetMembership.userId,
+      },
+    });
 
     return updatedMembership;
   }
@@ -127,6 +145,20 @@ export class MembershipsService {
     await this.membershipRepository.softDelete(targetMembership.id);
 
     this.logger.debug(`Member removed: ${targetMembership.userId} from org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: actorMembership.userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.REMOVED,
+      resourceType: 'membership',
+      resourceId: membershipId,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        removedUserId: targetMembership.userId,
+        removedRole: targetMembership.role,
+      },
+    });
   }
 
   async leave(membership: Membership): Promise<void> {
@@ -139,6 +171,19 @@ export class MembershipsService {
     await this.membershipRepository.softDelete(membership.id);
 
     this.logger.debug(`Member left: ${membership.userId} from org: ${membership.organizationId}`);
+
+    this.auditService.log({
+      actorId: membership.userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.LEFT,
+      resourceType: 'membership',
+      resourceId: membership.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId: membership.organizationId,
+        role: membership.role,
+      },
+    });
   }
 
   async transferOwnership(
@@ -188,6 +233,19 @@ export class MembershipsService {
       this.logger.debug(
         `Ownership transferred: ${fromUserId} -> ${toUserId} in org: ${organizationId}`,
       );
+
+      this.auditService.log({
+        actorId: fromUserId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.ORGANIZATION.OWNERSHIP_TRANSFERRED,
+        resourceType: 'organization',
+        resourceId: organizationId,
+        status: AuditStatus.SUCCESS,
+        metadata: {
+          previousOwnerId: fromUserId,
+          newOwnerId: toUserId,
+        },
+      });
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
@@ -229,6 +287,19 @@ export class MembershipsService {
     const savedMembership = await this.membershipRepository.save(membership);
 
     this.logger.debug(`Membership created: ${userId} as ${role} in org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.CREATED,
+      resourceType: 'membership',
+      resourceId: savedMembership.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        role,
+      },
+    });
 
     return savedMembership;
   }

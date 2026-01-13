@@ -15,6 +15,7 @@ import {
   resetUserFactory,
 } from '../../test/factories/user.factory';
 import { createMockMedia } from '../../test/factories/media.factory';
+import { AuditService } from '../audit/audit.service';
 import { SessionsService } from '../sessions/sessions.service';
 import { StorageService } from '../../storage/storage.service';
 import { MediaService } from '../media/media.service';
@@ -51,6 +52,7 @@ describe('UsersService', () => {
   let mockSessionsService: jest.Mocked<SessionsService>;
   let mockStorageService: jest.Mocked<StorageService>;
   let mockMediaService: jest.Mocked<MediaService>;
+  let mockAuditService: jest.Mocked<AuditService>;
 
   beforeEach(async () => {
     resetUserFactory();
@@ -68,6 +70,10 @@ describe('UsersService', () => {
       create: jest.fn(),
       hardDelete: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<MediaService>;
+    mockAuditService = {
+      log: jest.fn(),
+      logSync: jest.fn(),
+    } as unknown as jest.Mocked<AuditService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -76,6 +82,7 @@ describe('UsersService', () => {
         { provide: SessionsService, useValue: mockSessionsService },
         { provide: StorageService, useValue: mockStorageService },
         { provide: MediaService, useValue: mockMediaService },
+        { provide: AuditService, useValue: mockAuditService },
       ],
     }).compile();
 

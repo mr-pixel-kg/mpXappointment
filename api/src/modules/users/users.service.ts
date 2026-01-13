@@ -11,6 +11,8 @@ import * as crypto from 'crypto';
 import sharp from 'sharp';
 import { Repository } from 'typeorm';
 
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { SessionsService } from '../sessions/sessions.service';
@@ -35,6 +37,7 @@ export class UsersService {
     private readonly sessionsService: SessionsService,
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
+    private readonly auditService: AuditService,
   ) {}
 
   async create(dto: CreateUserDto): Promise<User> {
@@ -212,8 +215,34 @@ export class UsersService {
       }
     }
 
+    const changes: Record<string, { old: unknown; new: unknown }> = {};
+    if (dto.email && dto.email !== user.email) {
+      changes.email = { old: user.email, new: dto.email };
+    }
+    if (dto.username && dto.username !== user.username) {
+      changes.username = { old: user.username, new: dto.username };
+    }
+    if (dto.firstName && dto.firstName !== user.firstName) {
+      changes.firstName = { old: user.firstName, new: dto.firstName };
+    }
+    if (dto.lastName && dto.lastName !== user.lastName) {
+      changes.lastName = { old: user.lastName, new: dto.lastName };
+    }
+
     await this.userRepository.update(userId, dto);
     this.logger.debug(`Profile updated for user: ${userId}`);
+
+    if (Object.keys(changes).length > 0) {
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.USER.PROFILE_UPDATED,
+        resourceType: 'user',
+        resourceId: userId,
+        status: AuditStatus.SUCCESS,
+        changes,
+      });
+    }
 
     return this.findById(userId);
   }
@@ -238,6 +267,15 @@ export class UsersService {
     await this.userRepository.update(userId, { password: hashedPassword });
 
     this.logger.debug(`Password changed for user: ${userId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.PASSWORD_CHANGED,
+      resourceType: 'user',
+      resourceId: userId,
+      status: AuditStatus.SUCCESS,
+    });
   }
 
   async softDelete(userId: string): Promise<void> {
@@ -264,6 +302,15 @@ export class UsersService {
     await this.sessionsService.invalidateAllUserSessions(userId);
     await this.userRepository.softDelete(userId);
     this.logger.debug(`User account deleted: ${userId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.DELETED,
+      resourceType: 'user',
+      resourceId: userId,
+      status: AuditStatus.SUCCESS,
+    });
   }
 
   async uploadAvatar(userId: string, file: Express.Multer.File): Promise<User> {

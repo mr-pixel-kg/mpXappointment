@@ -13,6 +13,8 @@ import sharp from 'sharp';
 import { Repository } from 'typeorm';
 
 import { StorageService } from '../../storage/storage.service';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
@@ -38,6 +40,7 @@ export class OrganizationsService {
     private readonly membershipsService: MembershipsService,
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
+    private readonly auditService: AuditService,
   ) {}
 
   async create(userId: string, dto: CreateOrganizationDto): Promise<Organization> {
@@ -64,6 +67,17 @@ export class OrganizationsService {
       await queryRunner.commitTransaction();
 
       this.logger.debug(`Organization created: ${savedOrganization.id} by user: ${userId}`);
+
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.ORGANIZATION.CREATED,
+        resourceType: 'organization',
+        resourceId: savedOrganization.id,
+        resourceName: savedOrganization.name,
+        status: AuditStatus.SUCCESS,
+        metadata: { slug: savedOrganization.slug },
+      });
 
       return savedOrganization;
     } catch (error) {
@@ -128,13 +142,34 @@ export class OrganizationsService {
       }
     }
 
+    const changes: Record<string, { old: unknown; new: unknown }> = {};
+    if (dto.name && dto.name !== organization.name) {
+      changes.name = { old: organization.name, new: dto.name };
+    }
+    if (dto.slug && dto.slug !== organization.slug) {
+      changes.slug = { old: organization.slug, new: dto.slug };
+    }
+
     await this.organizationRepository.update(organizationId, dto);
     this.logger.debug(`Organization updated: ${organizationId}`);
+
+    if (Object.keys(changes).length > 0) {
+      this.auditService.log({
+        actorType: ActorType.USER,
+        eventType: EventTypes.ORGANIZATION.UPDATED,
+        resourceType: 'organization',
+        resourceId: organizationId,
+        resourceName: organization.name,
+        status: AuditStatus.SUCCESS,
+        changes,
+      });
+    }
 
     return this.findById(organizationId);
   }
 
   async delete(organizationId: string): Promise<void> {
+    const organization = await this.findById(organizationId);
     const queryRunner = this.organizationRepository.manager.connection.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -149,6 +184,15 @@ export class OrganizationsService {
       this.logger.debug(
         `Organization soft deleted with cascaded memberships and invitations: ${organizationId}`,
       );
+
+      this.auditService.log({
+        actorType: ActorType.USER,
+        eventType: EventTypes.ORGANIZATION.DELETED,
+        resourceType: 'organization',
+        resourceId: organizationId,
+        resourceName: organization.name,
+        status: AuditStatus.SUCCESS,
+      });
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;

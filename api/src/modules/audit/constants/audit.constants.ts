@@ -22,6 +22,7 @@ export const EventTypes = {
     PASSWORD_CHANGED: 'user.password_changed',
     EMAIL_VERIFIED: 'user.email_verified',
     PROFILE_UPDATED: 'user.profile_updated',
+    DELETED: 'user.deleted',
   },
   SESSION: {
     CREATED: 'session.created',

@@ -14,6 +14,8 @@ import { paginate, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
 import { SortOrder } from '../../common/enums/sort-order.enum';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { MailService } from '../mail/mail.service';
 import { Membership } from '../memberships/entities/membership.entity';
@@ -43,6 +45,7 @@ export class InvitationsService {
     private readonly membershipsService: MembershipsService,
     private readonly mailService: MailService,
     private readonly usersService: UsersService,
+    private readonly auditService: AuditService,
   ) {}
 
   async create(
@@ -98,6 +101,21 @@ export class InvitationsService {
     this.logger.debug(
       `Invitation created: ${savedInvitation.id} for ${dto.email} to org: ${organizationId}`,
     );
+
+    this.auditService.log({
+      actorId: inviterId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.INVITATION.CREATED,
+      resourceType: 'invitation',
+      resourceId: savedInvitation.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        organizationName: organization.name,
+        invitedEmail: dto.email,
+        role: dto.role || OrganizationRole.MEMBER,
+      },
+    });
 
     return this.findById(savedInvitation.id);
   }
@@ -192,6 +210,19 @@ export class InvitationsService {
         `Invitation accepted: ${invitation.id} by user: ${userId} for org: ${invitation.organizationId}`,
       );
 
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.INVITATION.ACCEPTED,
+        resourceType: 'invitation',
+        resourceId: invitation.id,
+        status: AuditStatus.SUCCESS,
+        metadata: {
+          organizationId: invitation.organizationId,
+          role: invitation.role,
+        },
+      });
+
       return this.membershipsService.findById(membership.id);
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -233,6 +264,18 @@ export class InvitationsService {
     });
 
     this.logger.debug(`Invitation revoked: ${invitationId}`);
+
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.INVITATION.REVOKED,
+      resourceType: 'invitation',
+      resourceId: invitationId,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        invitedEmail: invitation.email,
+      },
+    });
   }
 
   async findPendingByOrgPaginated(
