@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
-import {
-  FlexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getFilteredRowModel,
-  useVueTable,
-} from '@tanstack/vue-table';
+import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
 import { MoreHorizontal, UserMinus } from 'lucide-vue-next';
-import type { MemberResponseDto, OrganizationRole } from '@/types';
+import type { MemberResponseDto, OrganizationRole, PaginationMeta } from '@/types';
 
 const { t } = useI18n();
 
@@ -54,20 +48,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ref } from 'vue';
 
 const props = defineProps<{
   members: MemberResponseDto[];
+  meta: PaginationMeta | null;
   currentUserId: string | null;
   currentUserRole: OrganizationRole | null;
   isLoading?: boolean;
+  searchValue: string;
 }>();
 
 const emit = defineEmits<{
   updateRole: [memberId: string, role: OrganizationRole];
   removeMember: [memberId: string];
+  'update:searchValue': [value: string];
+  pageChange: [page: number];
+  pageSizeChange: [size: number];
 }>();
 
-const globalFilter = ref('');
 const showRemoveDialog = ref(false);
 const memberToRemove = ref<MemberResponseDto | null>(null);
 
@@ -84,32 +83,46 @@ const roleBadgeVariants: Record<OrganizationRole, string> = {
 };
 
 function getUserInitials(user: MemberResponseDto['user']): string {
-  return user.username?.[0]?.toUpperCase() ?? 'U';
+  if (user.firstName) {
+    return user.firstName[0].toUpperCase() + (user.lastName ? user.lastName[0].toUpperCase() : '');
+  }
+  return user.username ? user.username[0].toUpperCase() : 'U';
+}
+
+function getFullName(user: MemberResponseDto['user']): string {
+  if (user.firstName || user.lastName) {
+    return [user.firstName, user.lastName].filter(Boolean).join(' ');
+  }
+  return user.username;
 }
 
 function canManageRole(member: MemberResponseDto): boolean {
   if (props.currentUserRole !== 'owner') return false;
-  if (member.userId === props.currentUserId) return false;
-  if (member.role === 'owner') return false;
-  return true;
+  if (member.user.id === props.currentUserId) return false;
+  return member.role !== 'owner';
 }
 
 function canRemoveMember(member: MemberResponseDto): boolean {
   if (props.currentUserRole !== 'owner' && props.currentUserRole !== 'admin') return false;
-  if (member.userId === props.currentUserId) return false;
+  if (member.user.id === props.currentUserId) return false;
   if (member.role === 'owner') return false;
-  if (props.currentUserRole === 'admin' && member.role === 'admin') return false;
-  return true;
+  return !(props.currentUserRole === 'admin' && member.role === 'admin');
 }
 
 const columns: ColumnDef<MemberResponseDto>[] = [
   {
-    accessorKey: 'user',
+    id: 'name',
+    accessorFn: (row) => getFullName(row.user),
     header: () => t('organizations.settings.membersManager.name'),
   },
   {
-    accessorFn: (row) => row.user.email,
+    id: 'username',
+    accessorFn: (row) => row.user.username,
+    header: () => t('organizations.settings.membersManager.username'),
+  },
+  {
     id: 'email',
+    accessorFn: (row) => row.user.email,
     header: () => t('organizations.settings.membersManager.email'),
   },
   {
@@ -128,30 +141,31 @@ const table = useVueTable({
   },
   columns,
   getCoreRowModel: getCoreRowModel(),
-  getPaginationRowModel: getPaginationRowModel(),
-  getFilteredRowModel: getFilteredRowModel(),
-  state: {
-    get globalFilter() {
-      return globalFilter.value;
-    },
-  },
-  onGlobalFilterChange: (value) => {
-    globalFilter.value = String(value);
-  },
-  globalFilterFn: (row, _columnId, filterValue) => {
-    const member = row.original;
-    const searchValue = String(filterValue).toLowerCase();
-    return (
-      member.user.username.toLowerCase().includes(searchValue) ||
-      member.user.email.toLowerCase().includes(searchValue)
-    );
-  },
-  initialState: {
-    pagination: {
-      pageSize: 10,
-    },
-  },
+  manualPagination: true,
+  pageCount: props.meta?.totalPages ?? 0,
 });
+
+const currentPage = computed(() => props.meta?.currentPage ?? 1);
+const totalPages = computed(() => props.meta?.totalPages ?? 1);
+const pageSize = computed(() => props.meta?.itemsPerPage ?? 10);
+const canPreviousPage = computed(() => currentPage.value > 1);
+const canNextPage = computed(() => currentPage.value < totalPages.value);
+
+function handlePreviousPage() {
+  if (canPreviousPage.value) {
+    emit('pageChange', currentPage.value - 1);
+  }
+}
+
+function handleNextPage() {
+  if (canNextPage.value) {
+    emit('pageChange', currentPage.value + 1);
+  }
+}
+
+function handlePageSizeChange(size: string) {
+  emit('pageSizeChange', Number(size));
+}
 
 function handleRoleChange(member: MemberResponseDto, role: OrganizationRole) {
   emit('updateRole', member.id, role);
@@ -174,10 +188,10 @@ function confirmRemove() {
 <template>
   <div class="space-y-4">
     <Input
-      :model-value="globalFilter"
+      :model-value="props.searchValue"
       :placeholder="t('organizations.settings.membersManager.searchPlaceholder')"
       class="max-w-sm"
-      @update:model-value="(value) => (globalFilter = String(value))"
+      @update:model-value="(value) => emit('update:searchValue', String(value))"
     />
 
     <div v-if="props.isLoading" class="space-y-3">
@@ -204,7 +218,7 @@ function confirmRemove() {
             <TableRow
               v-for="row in table.getRowModel().rows"
               :key="row.id"
-              :class="{ 'bg-muted/50': row.original.userId === props.currentUserId }"
+              :class="{ 'bg-muted/50': row.original.user.id === props.currentUserId }"
             >
               <TableCell>
                 <div class="flex items-center gap-3">
@@ -218,9 +232,9 @@ function confirmRemove() {
                   </Avatar>
                   <div>
                     <div class="flex items-center gap-2">
-                      <span class="font-medium">{{ row.original.user.username }}</span>
+                      <span class="font-medium">{{ getFullName(row.original.user) }}</span>
                       <Badge
-                        v-if="row.original.userId === props.currentUserId"
+                        v-if="row.original.user.id === props.currentUserId"
                         variant="secondary"
                         class="border-green-500/50 bg-green-500/10 text-green-600"
                       >
@@ -229,6 +243,10 @@ function confirmRemove() {
                     </div>
                   </div>
                 </div>
+              </TableCell>
+
+              <TableCell class="text-muted-foreground">
+                {{ row.original.user.username }}
               </TableCell>
 
               <TableCell class="text-muted-foreground">
@@ -286,7 +304,7 @@ function confirmRemove() {
             </TableRow>
           </template>
           <TableRow v-else>
-            <TableCell :colspan="4" class="text-muted-foreground h-24 text-center">
+            <TableCell :colspan="5" class="text-muted-foreground h-24 text-center">
               {{ t('organizations.settings.membersManager.empty') }}
             </TableCell>
           </TableRow>
@@ -297,10 +315,7 @@ function confirmRemove() {
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.rowsPerPage') }}</span>
-        <Select
-          :model-value="String(table.getState().pagination.pageSize)"
-          @update:model-value="(value) => table.setPageSize(Number(value))"
-        >
+        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
@@ -315,8 +330,8 @@ function confirmRemove() {
         <span class="text-muted-foreground text-sm">
           {{
             t('common.pageOf', {
-              current: table.getState().pagination.pageIndex + 1,
-              total: Math.max(table.getPageCount(), 1),
+              current: currentPage,
+              total: Math.max(totalPages, 1),
             })
           }}
         </span>
@@ -324,16 +339,16 @@ function confirmRemove() {
           <Button
             variant="outline"
             size="sm"
-            :disabled="!table.getCanPreviousPage()"
-            @click="table.previousPage()"
+            :disabled="!canPreviousPage || props.isLoading"
+            @click="handlePreviousPage"
           >
             {{ t('common.previous') }}
           </Button>
           <Button
             variant="outline"
             size="sm"
-            :disabled="!table.getCanNextPage()"
-            @click="table.nextPage()"
+            :disabled="!canNextPage || props.isLoading"
+            @click="handleNextPage"
           >
             {{ t('common.next') }}
           </Button>

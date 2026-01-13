@@ -9,8 +9,12 @@ import type { CreateInvitationDto } from '@/types';
 const { t } = useI18n();
 const {
   invitations,
+  invitationsMeta,
+  invitationsSearchInput,
   invitationsLoading,
   fetchInvitations,
+  setInvitationsPage,
+  setInvitationsPageSize,
   handleCreateInvitation,
   handleRevokeInvitation,
 } = useOrganizationSettings();
@@ -40,7 +44,12 @@ async function onCreateInvitation(data: CreateInvitationDto) {
     <CardContent>
       <InvitationsManager
         :invitations="invitations"
+        :meta="invitationsMeta"
         :is-loading="invitationsLoading"
+        :search-value="invitationsSearchInput"
+        @update:search-value="(v) => (invitationsSearchInput = v)"
+        @page-change="setInvitationsPage"
+        @page-size-change="setInvitationsPageSize"
         @invite="showInviteDialog = true"
         @revoke="handleRevokeInvitation"
       />

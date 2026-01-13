@@ -337,6 +337,7 @@
         "empty": "No members found.",
         "you": "You",
         "name": "Name",
+        "username": "Username",
         "email": "Email",
         "role": "Role",
         "actions": "Actions",

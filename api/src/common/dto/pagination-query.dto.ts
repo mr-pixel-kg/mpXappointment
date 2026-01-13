@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class PaginationQueryDto {
   @ApiPropertyOptional({
@@ -28,4 +28,14 @@ export class PaginationQueryDto {
   @Max(100)
   @IsOptional()
   limit?: number = 20;
+
+  @ApiPropertyOptional({
+    description: 'Search query string',
+    example: 'john',
+    maxLength: 100,
+  })
+  @IsString()
+  @MaxLength(100)
+  @IsOptional()
+  search?: string;
 }

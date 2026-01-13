@@ -1,36 +1,8 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
 
-import { MediaResponseDto } from '../../media/dto/media-response.dto';
+import { UserResponseDto } from '../../users/dto/user-response.dto';
 import { OrganizationRole } from '../../../common/enums/organization-role.enum';
-
-@Exclude()
-class MemberUserDto {
-  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
-  @Expose()
-  id: string;
-
-  @ApiProperty({ example: 'johndoe' })
-  @Expose()
-  username: string;
-
-  @ApiProperty({ example: 'john@example.com' })
-  @Expose()
-  email: string;
-
-  @ApiPropertyOptional({ example: 'John' })
-  @Expose()
-  firstName?: string;
-
-  @ApiPropertyOptional({ example: 'Doe' })
-  @Expose()
-  lastName?: string;
-
-  @ApiPropertyOptional({ type: () => MediaResponseDto, nullable: true })
-  @Expose()
-  @Type(() => MediaResponseDto)
-  avatar?: MediaResponseDto | null;
-}
 
 @Exclude()
 export class MemberResponseDto {
@@ -38,10 +10,14 @@ export class MemberResponseDto {
   @Expose()
   id: string;
 
-  @ApiProperty({ type: () => MemberUserDto })
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
   @Expose()
-  @Type(() => MemberUserDto)
-  user: MemberUserDto;
+  organizationId: string;
+
+  @ApiProperty({ type: () => UserResponseDto })
+  @Expose()
+  @Type(() => UserResponseDto)
+  user: UserResponseDto;
 
   @ApiProperty({ example: 'member', enum: OrganizationRole })
   @Expose()

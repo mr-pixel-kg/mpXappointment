@@ -2,15 +2,9 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
-import {
-  FlexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getFilteredRowModel,
-  useVueTable,
-} from '@tanstack/vue-table';
+import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
 import { Monitor, Smartphone, Tablet, MoreHorizontal, Eye, LogOut } from 'lucide-vue-next';
-import type { Session } from '@/types';
+import type { Session, PaginationMeta } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
 const { t } = useI18n();
@@ -61,15 +55,19 @@ import {
 
 const props = defineProps<{
   sessions: Session[];
+  meta: PaginationMeta | null;
   isLoading?: boolean;
+  searchValue: string;
 }>();
 
 const emit = defineEmits<{
   terminateSession: [sessionId: string];
   terminateAllOtherSessions: [];
+  'update:searchValue': [value: string];
+  pageChange: [page: number];
+  pageSizeChange: [size: number];
 }>();
 
-const globalFilter = ref('');
 const selectedSession = ref<Session | null>(null);
 const showDetailsDialog = ref(false);
 const showTerminateDialog = ref(false);
@@ -108,32 +106,31 @@ const table = useVueTable({
   },
   columns,
   getCoreRowModel: getCoreRowModel(),
-  getPaginationRowModel: getPaginationRowModel(),
-  getFilteredRowModel: getFilteredRowModel(),
-  state: {
-    get globalFilter() {
-      return globalFilter.value;
-    },
-  },
-  onGlobalFilterChange: (value) => {
-    globalFilter.value = String(value);
-  },
-  globalFilterFn: (row, _columnId, filterValue) => {
-    const session = row.original;
-    const searchValue = String(filterValue).toLowerCase();
-    return (
-      (session.browser?.toLowerCase().includes(searchValue) ?? false) ||
-      (session.os?.toLowerCase().includes(searchValue) ?? false) ||
-      (session.ipAddress?.includes(searchValue) ?? false) ||
-      session.deviceType.toLowerCase().includes(searchValue)
-    );
-  },
-  initialState: {
-    pagination: {
-      pageSize: 5,
-    },
-  },
+  manualPagination: true,
+  pageCount: props.meta?.totalPages ?? 0,
 });
+
+const currentPage = computed(() => props.meta?.currentPage ?? 1);
+const totalPages = computed(() => props.meta?.totalPages ?? 1);
+const pageSize = computed(() => props.meta?.itemsPerPage ?? 5);
+const canPreviousPage = computed(() => currentPage.value > 1);
+const canNextPage = computed(() => currentPage.value < totalPages.value);
+
+function handlePreviousPage() {
+  if (canPreviousPage.value) {
+    emit('pageChange', currentPage.value - 1);
+  }
+}
+
+function handleNextPage() {
+  if (canNextPage.value) {
+    emit('pageChange', currentPage.value + 1);
+  }
+}
+
+function handlePageSizeChange(size: string) {
+  emit('pageSizeChange', Number(size));
+}
 
 function handleViewDetails(session: Session) {
   selectedSession.value = session;
@@ -169,10 +166,10 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
   <div class="space-y-4">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <Input
-        :model-value="globalFilter"
+        :model-value="props.searchValue"
         :placeholder="t('settings.sessions.searchPlaceholder')"
         class="max-w-sm"
-        @update:model-value="(value) => (globalFilter = String(value))"
+        @update:model-value="(value) => emit('update:searchValue', String(value))"
       />
       <Button
         v-if="otherSessionsCount > 0"
@@ -287,10 +284,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.rowsPerPage') }}</span>
-        <Select
-          :model-value="String(table.getState().pagination.pageSize)"
-          @update:model-value="(value) => table.setPageSize(Number(value))"
-        >
+        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
           <SelectTrigger class="h-8 w-[70px]">
             <SelectValue />
           </SelectTrigger>
@@ -305,8 +299,8 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
         <span class="text-muted-foreground text-sm">
           {{
             t('common.pageOf', {
-              current: table.getState().pagination.pageIndex + 1,
-              total: table.getPageCount(),
+              current: currentPage,
+              total: Math.max(totalPages, 1),
             })
           }}
         </span>
@@ -314,16 +308,16 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
           <Button
             variant="outline"
             size="sm"
-            :disabled="!table.getCanPreviousPage()"
-            @click="table.previousPage()"
+            :disabled="!canPreviousPage || props.isLoading"
+            @click="handlePreviousPage"
           >
             {{ t('common.previous') }}
           </Button>
           <Button
             variant="outline"
             size="sm"
-            :disabled="!table.getCanNextPage()"
-            @click="table.nextPage()"
+            :disabled="!canNextPage || props.isLoading"
+            @click="handleNextPage"
           >
             {{ t('common.next') }}
           </Button>
@@ -419,7 +413,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            class="bg-destructive hover:bg-destructive/90"
             @click="confirmTerminateAll"
           >
             {{ t('common.terminateAll') }}

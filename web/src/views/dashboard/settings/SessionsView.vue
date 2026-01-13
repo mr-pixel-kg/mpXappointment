@@ -8,8 +8,12 @@ import { useSettings } from '@/composables/useSettings';
 const { t } = useI18n();
 const {
   sessions,
+  sessionsMeta,
+  sessionsSearchInput,
   sessionsLoading,
   fetchSessions,
+  setSessionsPage,
+  setSessionsPageSize,
   handleTerminateSession,
   handleTerminateAllOtherSessions,
 } = useSettings();
@@ -28,7 +32,12 @@ onMounted(() => {
     <CardContent>
       <SessionsManager
         :sessions="sessions ?? []"
+        :meta="sessionsMeta"
         :is-loading="sessionsLoading"
+        :search-value="sessionsSearchInput"
+        @update:search-value="(v) => (sessionsSearchInput = v)"
+        @page-change="setSessionsPage"
+        @page-size-change="setSessionsPageSize"
         @terminate-session="handleTerminateSession"
         @terminate-all-other-sessions="handleTerminateAllOtherSessions"
       />

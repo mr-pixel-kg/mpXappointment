@@ -21,6 +21,7 @@ export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder];
 export interface PaginationQueryDto {
   page?: number;
   limit?: number;
+  search?: string;
 }
 
 export interface ApiError {

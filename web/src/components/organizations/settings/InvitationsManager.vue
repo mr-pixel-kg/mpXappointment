@@ -2,15 +2,9 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
-import {
-  FlexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getFilteredRowModel,
-  useVueTable,
-} from '@tanstack/vue-table';
+import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
 import { MoreHorizontal, XCircle, UserPlus } from 'lucide-vue-next';
-import type { InvitationResponseDto, OrganizationRole } from '@/types';
+import type { InvitationResponseDto, OrganizationRole, PaginationMeta } from '@/types';
 import { InvitationStatus } from '@/types';
 
 const { t } = useI18n();
@@ -53,15 +47,19 @@ import {
 
 const props = defineProps<{
   invitations: InvitationResponseDto[];
+  meta: PaginationMeta | null;
   isLoading?: boolean;
+  searchValue: string;
 }>();
 
 const emit = defineEmits<{
   invite: [];
   revoke: [invitationId: string];
+  'update:searchValue': [value: string];
+  pageChange: [page: number];
+  pageSizeChange: [size: number];
 }>();
 
-const globalFilter = ref('');
 const showRevokeDialog = ref(false);
 const invitationToRevoke = ref<InvitationResponseDto | null>(null);
 
@@ -128,27 +126,31 @@ const table = useVueTable({
   },
   columns,
   getCoreRowModel: getCoreRowModel(),
-  getPaginationRowModel: getPaginationRowModel(),
-  getFilteredRowModel: getFilteredRowModel(),
-  state: {
-    get globalFilter() {
-      return globalFilter.value;
-    },
-  },
-  onGlobalFilterChange: (value) => {
-    globalFilter.value = String(value);
-  },
-  globalFilterFn: (row, _columnId, filterValue) => {
-    const invitation = row.original;
-    const searchValue = String(filterValue).toLowerCase();
-    return invitation.email.toLowerCase().includes(searchValue);
-  },
-  initialState: {
-    pagination: {
-      pageSize: 10,
-    },
-  },
+  manualPagination: true,
+  pageCount: props.meta?.totalPages ?? 0,
 });
+
+const currentPage = computed(() => props.meta?.currentPage ?? 1);
+const totalPages = computed(() => props.meta?.totalPages ?? 1);
+const pageSize = computed(() => props.meta?.itemsPerPage ?? 10);
+const canPreviousPage = computed(() => currentPage.value > 1);
+const canNextPage = computed(() => currentPage.value < totalPages.value);
+
+function handlePreviousPage() {
+  if (canPreviousPage.value) {
+    emit('pageChange', currentPage.value - 1);
+  }
+}
+
+function handleNextPage() {
+  if (canNextPage.value) {
+    emit('pageChange', currentPage.value + 1);
+  }
+}
+
+function handlePageSizeChange(size: string) {
+  emit('pageSizeChange', Number(size));
+}
 
 function canRevoke(invitation: InvitationResponseDto): boolean {
   return invitation.status === InvitationStatus.PENDING;
@@ -167,19 +169,17 @@ function confirmRevoke() {
   invitationToRevoke.value = null;
 }
 
-const pendingCount = computed(
-  () => props.invitations.filter((i) => i.status === InvitationStatus.PENDING).length,
-);
+const totalItems = computed(() => props.meta?.totalItems ?? 0);
 </script>
 
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between gap-4">
       <Input
-        :model-value="globalFilter"
+        :model-value="props.searchValue"
         :placeholder="t('organizations.settings.invitationsManager.searchPlaceholder')"
         class="max-w-sm"
-        @update:model-value="(value) => (globalFilter = String(value))"
+        @update:model-value="(value) => emit('update:searchValue', String(value))"
       />
       <Button @click="emit('invite')">
         <UserPlus class="h-4 w-4" />
@@ -262,10 +262,7 @@ const pendingCount = computed(
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.rowsPerPage') }}</span>
-        <Select
-          :model-value="String(table.getState().pagination.pageSize)"
-          @update:model-value="(value) => table.setPageSize(Number(value))"
-        >
+        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
           <SelectTrigger class="h-8 w-[70px]">
             <SelectValue />
           </SelectTrigger>
@@ -277,15 +274,15 @@ const pendingCount = computed(
         </Select>
       </div>
       <div class="flex items-center gap-4">
-        <span v-if="pendingCount > 0" class="text-muted-foreground text-sm">
-          {{ t('organizations.settings.invitationsManager.pendingCount', { count: pendingCount }) }}
+        <span v-if="totalItems > 0" class="text-muted-foreground text-sm">
+          {{ t('organizations.settings.invitationsManager.pendingCount', { count: totalItems }) }}
         </span>
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">
             {{
               t('common.pageOf', {
-                current: table.getState().pagination.pageIndex + 1,
-                total: Math.max(table.getPageCount(), 1),
+                current: currentPage,
+                total: Math.max(totalPages, 1),
               })
             }}
           </span>
@@ -293,16 +290,16 @@ const pendingCount = computed(
             <Button
               variant="outline"
               size="sm"
-              :disabled="!table.getCanPreviousPage()"
-              @click="table.previousPage()"
+              :disabled="!canPreviousPage || props.isLoading"
+              @click="handlePreviousPage"
             >
               {{ t('common.previous') }}
             </Button>
             <Button
               variant="outline"
               size="sm"
-              :disabled="!table.getCanNextPage()"
-              @click="table.nextPage()"
+              :disabled="!canNextPage || props.isLoading"
+              @click="handleNextPage"
             >
               {{ t('common.next') }}
             </Button>

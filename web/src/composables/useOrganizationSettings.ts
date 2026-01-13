@@ -1,8 +1,9 @@
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { storeToRefs } from 'pinia';
+import { useDebounceFn } from '@vueuse/core';
 import { organizationsApi } from '@/api/organizations.api';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useAuthStore } from '@/stores/auth.store';
@@ -13,6 +14,9 @@ import type {
   InvitationResponseDto,
   CreateInvitationDto,
   OrganizationRole,
+  PaginationMeta,
+  MembershipQueryDto,
+  InvitationQueryDto,
 } from '@/types';
 
 export function useOrganizationSettings() {
@@ -26,7 +30,22 @@ export function useOrganizationSettings() {
     storeToRefs(organizationStore);
 
   const members = ref<MemberResponseDto[]>([]);
+  const membersMeta = ref<PaginationMeta | null>(null);
+  const membersQuery = ref<MembershipQueryDto>({
+    page: 1,
+    limit: 10,
+    search: '',
+  });
+  const membersSearchInput = ref('');
+
   const invitations = ref<InvitationResponseDto[]>([]);
+  const invitationsMeta = ref<PaginationMeta | null>(null);
+  const invitationsQuery = ref<InvitationQueryDto>({
+    page: 1,
+    limit: 10,
+    search: '',
+  });
+  const invitationsSearchInput = ref('');
 
   const updateLoading = ref(false);
   const logoLoading = ref(false);
@@ -44,6 +63,52 @@ export function useOrganizationSettings() {
     name: currentOrganization.value?.name ?? '',
     slug: currentOrganization.value?.slug ?? '',
   }));
+
+  const debouncedMembersSearch = useDebounceFn((value: string) => {
+    membersQuery.value = {
+      ...membersQuery.value,
+      search: value,
+      page: 1,
+    };
+    void fetchMembers();
+  }, 300);
+
+  const debouncedInvitationsSearch = useDebounceFn((value: string) => {
+    invitationsQuery.value = {
+      ...invitationsQuery.value,
+      search: value,
+      page: 1,
+    };
+    void fetchInvitations();
+  }, 300);
+
+  watch(membersSearchInput, (value) => {
+    debouncedMembersSearch(value);
+  });
+
+  watch(invitationsSearchInput, (value) => {
+    debouncedInvitationsSearch(value);
+  });
+
+  function setMembersPage(page: number) {
+    membersQuery.value = { ...membersQuery.value, page };
+    void fetchMembers();
+  }
+
+  function setMembersPageSize(limit: number) {
+    membersQuery.value = { ...membersQuery.value, limit, page: 1 };
+    void fetchMembers();
+  }
+
+  function setInvitationsPage(page: number) {
+    invitationsQuery.value = { ...invitationsQuery.value, page };
+    void fetchInvitations();
+  }
+
+  function setInvitationsPageSize(limit: number) {
+    invitationsQuery.value = { ...invitationsQuery.value, limit, page: 1 };
+    void fetchInvitations();
+  }
 
   async function handleGeneralUpdate(data: UpdateOrganizationDto) {
     if (!currentOrganizationId.value) return;
@@ -100,10 +165,12 @@ export function useOrganizationSettings() {
 
     membersLoading.value = true;
     try {
-      const response = await organizationsApi.listMembers(currentOrganizationId.value, {
-        limit: 100,
-      });
+      const response = await organizationsApi.listMembers(
+        currentOrganizationId.value,
+        membersQuery.value,
+      );
       members.value = response.items;
+      membersMeta.value = response.meta;
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('organizations.settings.messages.membersLoadError')));
     } finally {
@@ -117,7 +184,7 @@ export function useOrganizationSettings() {
     membersLoading.value = true;
     try {
       await organizationsApi.updateMemberRole(currentOrganizationId.value, memberId, { role });
-      await fetchMembers();
+      await void fetchMembers();
       toast.success(t('organizations.settings.messages.roleUpdated'));
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('organizations.settings.messages.roleUpdateError')));
@@ -132,7 +199,7 @@ export function useOrganizationSettings() {
     membersLoading.value = true;
     try {
       await organizationsApi.removeMember(currentOrganizationId.value, memberId);
-      await fetchMembers();
+      await void fetchMembers();
       toast.success(t('organizations.settings.messages.memberRemoved'));
     } catch (error) {
       toast.error(
@@ -148,10 +215,12 @@ export function useOrganizationSettings() {
 
     invitationsLoading.value = true;
     try {
-      const response = await organizationsApi.listInvitations(currentOrganizationId.value, {
-        limit: 100,
-      });
+      const response = await organizationsApi.listInvitations(
+        currentOrganizationId.value,
+        invitationsQuery.value,
+      );
       invitations.value = response.items;
+      invitationsMeta.value = response.meta;
     } catch (error) {
       toast.error(
         getApiErrorMessage(error, t('organizations.settings.messages.invitationsLoadError')),
@@ -167,7 +236,7 @@ export function useOrganizationSettings() {
     invitationsLoading.value = true;
     try {
       await organizationsApi.createInvitation(currentOrganizationId.value, data);
-      await fetchInvitations();
+      await void fetchInvitations();
       toast.success(t('organizations.settings.messages.invitationCreated'));
       return true;
     } catch (error) {
@@ -186,7 +255,7 @@ export function useOrganizationSettings() {
     invitationsLoading.value = true;
     try {
       await organizationsApi.revokeInvitation(currentOrganizationId.value, invitationId);
-      await fetchInvitations();
+      await void fetchInvitations();
       toast.success(t('organizations.settings.messages.invitationRevoked'));
     } catch (error) {
       toast.error(
@@ -223,7 +292,14 @@ export function useOrganizationSettings() {
     isAdmin,
 
     members,
+    membersMeta,
+    membersQuery,
+    membersSearchInput,
+
     invitations,
+    invitationsMeta,
+    invitationsQuery,
+    invitationsSearchInput,
 
     updateLoading,
     logoLoading,
@@ -238,9 +314,13 @@ export function useOrganizationSettings() {
     handleLogoUpload,
     handleLogoDelete,
     fetchMembers,
+    setMembersPage,
+    setMembersPageSize,
     handleUpdateMemberRole,
     handleRemoveMember,
     fetchInvitations,
+    setInvitationsPage,
+    setInvitationsPageSize,
     handleCreateInvitation,
     handleRevokeInvitation,
     handleDeleteOrganization,

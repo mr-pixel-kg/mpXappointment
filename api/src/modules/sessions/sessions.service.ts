@@ -169,12 +169,21 @@ export class SessionsService {
       limit = 20,
       sort = SessionSortField.CREATED_AT,
       order = SortOrder.DESC,
+      search,
     } = query;
 
     const queryBuilder = this.sessionRepository
       .createQueryBuilder('session')
       .where('session.userId = :userId', { userId })
       .andWhere('session.isValid = :isValid', { isValid: true });
+
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere(
+        '(LOWER(session.browser) LIKE :search OR LOWER(session.os) LIKE :search OR session.ipAddress LIKE :search OR LOWER(session.device) LIKE :search)',
+        { search: searchTerm },
+      );
+    }
 
     const sortField = this.getSortField(sort);
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';

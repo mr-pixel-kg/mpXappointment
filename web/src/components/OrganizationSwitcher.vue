@@ -136,7 +136,7 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
             :class="{ 'bg-accent': currentOrganization?.id === org.id }"
             @click="selectOrganization(org.id)"
           >
-            <Avatar class="size-6 rounded-sm border">
+            <Avatar :key="org.logo?.url ?? 'fallback'" class="size-6 rounded-sm border">
               <AvatarImage v-if="org.logo?.url" :src="org.logo.url" :alt="org.name" />
               <AvatarFallback class="rounded-sm text-xs">
                 {{ getOrgInitials(org.name) }}

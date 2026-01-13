@@ -271,12 +271,27 @@ export class MembershipsService {
     organizationId: string,
     query: MembershipQueryDto,
   ): Promise<Pagination<Membership>> {
-    const { page = 1, limit = 20, sort = MembershipSortField.ROLE, order = SortOrder.ASC } = query;
+    const {
+      page = 1,
+      limit = 20,
+      sort = MembershipSortField.ROLE,
+      order = SortOrder.ASC,
+      search,
+    } = query;
 
     const queryBuilder = this.membershipRepository
       .createQueryBuilder('membership')
       .leftJoinAndSelect('membership.user', 'user')
+      .leftJoinAndSelect('user.avatar', 'avatar')
       .where('membership.organizationId = :organizationId', { organizationId });
+
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere(
+        '(LOWER(user.username) LIKE :search OR LOWER(user.email) LIKE :search)',
+        { search: searchTerm },
+      );
+    }
 
     const sortField = this.getMembershipSortField(sort);
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';

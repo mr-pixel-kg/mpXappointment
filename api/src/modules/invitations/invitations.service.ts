@@ -244,6 +244,7 @@ export class InvitationsService {
       limit = 20,
       sort = InvitationSortField.CREATED_AT,
       order = SortOrder.DESC,
+      search,
     } = query;
 
     const queryBuilder = this.invitationRepository
@@ -251,6 +252,11 @@ export class InvitationsService {
       .leftJoinAndSelect('invitation.invitedBy', 'invitedBy')
       .where('invitation.organizationId = :organizationId', { organizationId })
       .andWhere('invitation.status = :status', { status: InvitationStatus.PENDING });
+
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere('LOWER(invitation.email) LIKE :search', { search: searchTerm });
+    }
 
     const sortField = this.getSortField(sort);
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';

@@ -1,19 +1,33 @@
-import { ref, computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
+import { useDebounceFn } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth.store';
 import { usersApi } from '@/api/users.api';
 import { sessionsApi } from '@/api/sessions.api';
 import { getApiErrorMessage } from '@/utils/error';
 import { setLocale, type SupportedLocale } from '@/i18n';
-import type { Session, UpdateUserDto, ChangePasswordDto } from '@/types';
+import type {
+  ChangePasswordDto,
+  PaginationMeta,
+  Session,
+  SessionQueryDto,
+  UpdateUserDto,
+} from '@/types';
 
 export function useSettings() {
   const router = useRouter();
   const authStore = useAuthStore();
 
   const sessions = ref<Session[]>([]);
+  const sessionsMeta = ref<PaginationMeta | null>(null);
+  const sessionsQuery = ref<SessionQueryDto>({
+    page: 1,
+    limit: 5,
+    search: '',
+  });
+  const sessionsSearchInput = ref('');
   const sessionsLoading = ref(false);
 
   const profileLoading = ref(false);
@@ -37,11 +51,35 @@ export function useSettings() {
     lastName: authStore.user?.lastName ?? '',
   }));
 
+  const debouncedSessionsSearch = useDebounceFn((value: string) => {
+    sessionsQuery.value = {
+      ...sessionsQuery.value,
+      search: value,
+      page: 1,
+    };
+    void fetchSessions();
+  }, 300);
+
+  watch(sessionsSearchInput, (value) => {
+    debouncedSessionsSearch(value);
+  });
+
+  function setSessionsPage(page: number) {
+    sessionsQuery.value = { ...sessionsQuery.value, page };
+    void fetchSessions();
+  }
+
+  function setSessionsPageSize(limit: number) {
+    sessionsQuery.value = { ...sessionsQuery.value, limit, page: 1 };
+    void fetchSessions();
+  }
+
   async function fetchSessions() {
     sessionsLoading.value = true;
     try {
-      const response = await sessionsApi.getSessions();
+      const response = await sessionsApi.getSessions(sessionsQuery.value);
       sessions.value = response.items;
+      sessionsMeta.value = response.meta;
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('settings.messages.sessionsLoadError')));
     } finally {
@@ -51,8 +89,7 @@ export function useSettings() {
 
   async function refreshUser() {
     try {
-      const updatedUser = await usersApi.getMe();
-      authStore.user = updatedUser;
+      authStore.user = await usersApi.getMe();
     } catch (error) {
       console.error('Failed to refresh user:', error);
     }
@@ -165,6 +202,9 @@ export function useSettings() {
   return {
     user,
     sessions,
+    sessionsMeta,
+    sessionsQuery,
+    sessionsSearchInput,
 
     profileLoading,
     passwordLoading,
@@ -178,6 +218,8 @@ export function useSettings() {
 
     refreshUser,
     fetchSessions,
+    setSessionsPage,
+    setSessionsPageSize,
     handleProfileUpdate,
     handlePasswordChange,
     handleAccountDelete,
