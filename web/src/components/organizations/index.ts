@@ -1,2 +1,2 @@
-export { default as CreateOrganizationDialog } from './CreateOrganizationDialog.vue';
+export { default as AddOrganizationDialog } from './AddOrganizationDialog.vue';
 export * from './settings';

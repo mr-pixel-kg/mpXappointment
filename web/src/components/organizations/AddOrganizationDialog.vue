@@ -21,9 +21,15 @@ import type { OrganizationResponseDto, MemberResponseDto } from '@/types';
 
 const { t } = useI18n();
 
-const props = defineProps<{
-  open: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    defaultTab?: 'create' | 'join';
+  }>(),
+  {
+    defaultTab: 'create',
+  },
+);
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
@@ -133,9 +139,10 @@ function close() {
 watch(
   () => props.open,
   (isOpen) => {
-    if (!isOpen) {
+    if (isOpen) {
+      activeTab.value = props.defaultTab;
+    } else {
       slugTouched.value = false;
-      activeTab.value = 'create';
       formKey.value++;
     }
   },

@@ -19,7 +19,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CreateOrganizationDialog } from '@/components/organizations';
+import { AddOrganizationDialog } from '@/components/organizations';
 import { useOrganizationStore } from '@/stores/organization.store';
 import type { OrganizationResponseDto, MemberResponseDto } from '@/types';
 
@@ -156,7 +156,7 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
     </SidebarMenuItem>
   </SidebarMenu>
 
-  <CreateOrganizationDialog
+  <AddOrganizationDialog
     v-model:open="dialogOpen"
     @created="onOrganizationCreated"
     @joined="onOrganizationJoined"

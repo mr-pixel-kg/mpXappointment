@@ -11,7 +11,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { CreateOrganizationDialog } from '@/components/organizations';
+import { AddOrganizationDialog } from '@/components/organizations';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useRouter } from 'vue-router';
 import type { OrganizationResponseDto, MemberResponseDto } from '@/types';
@@ -21,11 +21,22 @@ const router = useRouter();
 const organizationStore = useOrganizationStore();
 
 const dialogOpen = ref(false);
+const selectedTab = ref<'create' | 'join'>('create');
+
+function openCreateDialog() {
+  selectedTab.value = 'create';
+  dialogOpen.value = true;
+}
+
+function openJoinDialog() {
+  selectedTab.value = 'join';
+  dialogOpen.value = true;
+}
 
 async function onOrganizationCreated(organization: OrganizationResponseDto) {
   await organizationStore.refreshOrganizations();
   await organizationStore.setCurrentById(organization.id);
-  router.push({
+  await router.push({
     name: 'organization-settings-general',
     params: { orgSlug: organization.slug },
   });
@@ -51,16 +62,17 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
       </EmptyHeader>
       <EmptyContent>
         <div class="flex justify-center gap-2">
-          <Button disabled>{{ t('organizations.empty.join') }}</Button>
-          <Button variant="outline" @click="dialogOpen = true">
+          <Button @click="openJoinDialog">{{ t('organizations.empty.join') }}</Button>
+          <Button variant="outline" @click="openCreateDialog">
             {{ t('organizations.empty.create') }}
           </Button>
         </div>
       </EmptyContent>
     </Empty>
 
-    <CreateOrganizationDialog
+    <AddOrganizationDialog
       v-model:open="dialogOpen"
+      :default-tab="selectedTab"
       @created="onOrganizationCreated"
       @joined="onOrganizationJoined"
     />
