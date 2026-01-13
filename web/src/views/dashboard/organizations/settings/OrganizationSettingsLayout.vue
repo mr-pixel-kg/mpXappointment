@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { Settings, Camera, Users, Mail, AlertTriangle } from 'lucide-vue-next';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/ui/page-header';
 import { useOrganizationStore } from '@/stores/organization.store';
 
 const { t } = useI18n();
@@ -37,12 +38,10 @@ const gridColsClass = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">
-        {{ currentOrganization?.name ?? t('organizations.settings.title') }}
-      </h1>
-      <p class="text-muted-foreground">{{ t('organizations.settings.description') }}</p>
-    </div>
+    <PageHeader
+      :title="currentOrganization?.name ?? t('organizations.settings.title')"
+      :description="t('organizations.settings.description')"
+    />
 
     <Tabs :model-value="currentTab" class="w-full">
       <TabsList :class="['grid w-full lg:w-fit', gridColsClass]">

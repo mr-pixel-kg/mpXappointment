@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Plus } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { CalendarGrid, CreateCalendarDialog } from '@/components/calendars';
 import { useCalendars } from '@/composables/useCalendars';
 import type { CreateCalendarDto } from '@/types';
@@ -39,16 +40,14 @@ async function handleCreate(data: CreateCalendarDto) {
 
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold tracking-tight">{{ t('calendars.title') }}</h1>
-        <p class="text-muted-foreground mt-1">{{ t('calendars.description') }}</p>
-      </div>
-      <Button @click="showCreateDialog = true">
-        <Plus class="mr-2 h-4 w-4" />
-        {{ t('calendars.createButton') }}
-      </Button>
-    </div>
+    <PageHeader :title="t('calendars.title')" :description="t('calendars.description')">
+      <template #actions>
+        <Button @click="showCreateDialog = true">
+          <Plus class="mr-2 h-4 w-4" />
+          {{ t('calendars.createButton') }}
+        </Button>
+      </template>
+    </PageHeader>
 
     <CalendarGrid
       :calendars="calendars"

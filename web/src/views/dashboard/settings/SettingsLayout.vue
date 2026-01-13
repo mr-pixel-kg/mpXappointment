@@ -4,6 +4,7 @@ import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { User, Camera, Lock, AlertTriangle, Monitor } from 'lucide-vue-next';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/ui/page-header';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -24,10 +25,7 @@ const currentTab = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">{{ t('settings.title') }}</h1>
-      <p class="text-muted-foreground">{{ t('settings.description') }}</p>
-    </div>
+    <PageHeader :title="t('settings.title')" :description="t('settings.description')" />
 
     <Tabs :model-value="currentTab" class="w-full">
       <TabsList class="grid w-full grid-cols-5 lg:w-fit">

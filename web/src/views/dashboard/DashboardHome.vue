@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth.store';
+import { PageHeader } from '@/components/ui/page-header';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -8,12 +9,10 @@ const authStore = useAuthStore();
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">{{ t('dashboard.title') }}</h1>
-      <p class="text-muted-foreground">
-        {{ t('dashboard.welcome', { name: authStore.user?.firstName ?? '' }) }}
-      </p>
-    </div>
+    <PageHeader
+      :title="t('dashboard.title')"
+      :description="t('dashboard.welcome', { name: authStore.user?.firstName ?? '' })"
+    />
 
     <div class="grid auto-rows-min gap-4 md:grid-cols-3">
       <div class="bg-muted/50 flex aspect-video items-center justify-center rounded-xl">
