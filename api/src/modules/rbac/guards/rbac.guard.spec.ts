@@ -11,6 +11,8 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { createMockRepository, type MockRepository } from '../../../test/mocks';
 import { Membership } from '../../memberships/entities/membership.entity';
+import { CalendarMember } from '../../calendars/entities/calendar-member.entity';
+import { Calendar } from '../../calendars/entities/calendar.entity';
 
 describe('RbacGuard', () => {
   let guard: RbacGuard;
@@ -19,6 +21,8 @@ describe('RbacGuard', () => {
   let mockUsersService: jest.Mocked<UsersService>;
   let organizationsRepository: MockRepository<Organization>;
   let membershipsRepository: MockRepository<Membership>;
+  let calendarMemberRepository: MockRepository<CalendarMember>;
+  let calendarRepository: MockRepository<Calendar>;
 
   beforeEach(async () => {
     resetUserFactory();
@@ -37,6 +41,8 @@ describe('RbacGuard', () => {
 
     organizationsRepository = createMockRepository<Organization>();
     membershipsRepository = createMockRepository<Membership>();
+    calendarMemberRepository = createMockRepository<CalendarMember>();
+    calendarRepository = createMockRepository<Calendar>();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -46,6 +52,8 @@ describe('RbacGuard', () => {
         { provide: UsersService, useValue: mockUsersService },
         { provide: getRepositoryToken(Organization), useValue: organizationsRepository },
         { provide: getRepositoryToken(Membership), useValue: membershipsRepository },
+        { provide: getRepositoryToken(Calendar), useValue: calendarRepository },
+        { provide: getRepositoryToken(CalendarMember), useValue: calendarMemberRepository },
       ],
     }).compile();
 
