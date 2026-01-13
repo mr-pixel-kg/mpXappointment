@@ -74,15 +74,17 @@ function generateSlug(name: string): string {
 watch(
   () => values.name,
   (newName) => {
-    if (!slugTouched.value && newName) {
+    if (!slugTouched.value && newName && typeof newName === 'string') {
       setFieldValue('slug', generateSlug(newName));
     }
   },
 );
 
-function handleSlugInput(value: string, handleChange: (val: string | undefined) => void) {
+function handleSlugInput(value: string | number, handleChange: (val: string | undefined) => void) {
   slugTouched.value = true;
-  const sanitized = value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const sanitized = String(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '');
   handleChange(sanitized || undefined);
 }
 

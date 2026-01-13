@@ -50,7 +50,7 @@ const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
   validationSchema,
   initialValues: {
     email: '',
-    role: 'member' as OrganizationRole,
+    role: 'member' as Exclude<OrganizationRole, 'owner'>,
   },
 });
 
@@ -116,7 +116,9 @@ const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
               <Select
                 :model-value="values.role"
                 :disabled="props.isLoading"
-                @update:model-value="(val) => setFieldValue('role', val as OrganizationRole)"
+                @update:model-value="
+                  (val) => setFieldValue('role', val as Exclude<OrganizationRole, 'owner'>)
+                "
               >
                 <SelectTrigger id="invite-role">
                   <SelectValue />

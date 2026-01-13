@@ -94,8 +94,8 @@ export const useOrganizationStore = defineStore('organization', () => {
     const currentRoute = router.currentRoute.value;
     const currentRouteOrgSlug = currentRoute.params.orgSlug as string | undefined;
     if (currentRouteOrgSlug && currentRouteOrgSlug !== org.slug) {
-      router.replace({
-        ...currentRoute,
+      void router.replace({
+        name: currentRoute.name ?? undefined,
         params: {
           ...currentRoute.params,
           orgSlug: org.slug,
@@ -122,19 +122,20 @@ export const useOrganizationStore = defineStore('organization', () => {
 
       const index = organizations.value.findIndex((o) => o.id === currentOrganization.value?.id);
       if (index !== -1) {
+        const existing = organizations.value[index];
         organizations.value[index] = {
-          ...organizations.value[index],
-          name: data.name ?? organizations.value[index].name,
-          slug: data.slug ?? organizations.value[index].slug,
-          logo: data.logo !== undefined ? data.logo : organizations.value[index].logo,
+          ...existing,
+          name: data.name ?? existing.name,
+          slug: data.slug ?? existing.slug,
+          logo: data.logo !== undefined ? data.logo : existing.logo,
         };
       }
 
       if (data.slug && data.slug !== oldSlug) {
         const currentRoute = router.currentRoute.value;
         if (currentRoute.params.orgSlug) {
-          router.replace({
-            ...currentRoute,
+          void router.replace({
+            name: currentRoute.name ?? undefined,
             params: {
               ...currentRoute.params,
               orgSlug: data.slug,
