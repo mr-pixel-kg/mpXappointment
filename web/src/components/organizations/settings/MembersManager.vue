@@ -83,10 +83,10 @@ const roleBadgeVariants: Record<OrganizationRole, string> = {
 };
 
 function getUserInitials(user: MemberResponseDto['user']): string {
-  if (user.firstName) {
-    return user.firstName[0].toUpperCase() + (user.lastName ? user.lastName[0].toUpperCase() : '');
+  if (user.firstName?.[0]) {
+    return user.firstName[0].toUpperCase() + (user.lastName?.[0]?.toUpperCase() ?? '');
   }
-  return user.username ? user.username[0].toUpperCase() : 'U';
+  return user.username?.[0]?.toUpperCase() ?? 'U';
 }
 
 function getFullName(user: MemberResponseDto['user']): string {
@@ -163,8 +163,12 @@ function handleNextPage() {
   }
 }
 
-function handlePageSizeChange(size: string) {
-  emit('pageSizeChange', Number(size));
+function handlePageSizeChange(
+  value: string | number | bigint | boolean | Record<string, unknown> | null,
+) {
+  if (value != null) {
+    emit('pageSizeChange', Number(value));
+  }
 }
 
 function handleRoleChange(member: MemberResponseDto, role: OrganizationRole) {

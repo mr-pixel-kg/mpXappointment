@@ -148,8 +148,12 @@ function handleNextPage() {
   }
 }
 
-function handlePageSizeChange(size: string) {
-  emit('pageSizeChange', Number(size));
+function handlePageSizeChange(
+  value: string | number | bigint | boolean | Record<string, unknown> | null,
+) {
+  if (value != null) {
+    emit('pageSizeChange', Number(value));
+  }
 }
 
 function canRevoke(invitation: InvitationResponseDto): boolean {
@@ -263,7 +267,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.rowsPerPage') }}</span>
         <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
-          <SelectTrigger class="h-8 w-[70px]">
+          <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
