@@ -120,15 +120,11 @@ export const useOrganizationStore = defineStore('organization', () => {
       const oldSlug = currentOrganization.value.slug;
       currentOrganization.value = { ...currentOrganization.value, ...data };
 
-      const index = organizations.value.findIndex((o) => o.id === currentOrganization.value?.id);
-      if (index !== -1) {
-        const existing = organizations.value[index];
-        organizations.value[index] = {
-          ...existing,
-          name: data.name ?? existing.name,
-          slug: data.slug ?? existing.slug,
-          logo: data.logo !== undefined ? data.logo : existing.logo,
-        };
+      const existing = organizations.value.find((o) => o.id === currentOrganization.value?.id);
+      if (existing) {
+        existing.name = data.name ?? existing.name;
+        existing.slug = data.slug ?? existing.slug;
+        existing.logo = data.logo !== undefined ? data.logo : existing.logo;
       }
 
       if (data.slug && data.slug !== oldSlug) {
