@@ -1,3 +1,4 @@
+import type { PaginationQueryDto, SortOrder } from './api.types';
 import type { OrganizationRole } from './organization.types';
 
 export const InvitationStatus = {
@@ -39,4 +40,17 @@ export interface InvitationResponseDto {
 export interface CreateInvitationDto {
   email: string;
   role?: OrganizationRole;
+}
+
+export const InvitationSortField = {
+  EMAIL: 'email',
+  CREATED_AT: 'created_at',
+  EXPIRES_AT: 'expires_at',
+} as const;
+
+export type InvitationSortField = (typeof InvitationSortField)[keyof typeof InvitationSortField];
+
+export interface InvitationQueryDto extends PaginationQueryDto {
+  sort?: InvitationSortField;
+  order?: SortOrder;
 }

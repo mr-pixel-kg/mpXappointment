@@ -1,3 +1,5 @@
+import type { PaginationQueryDto, SortOrder } from './api.types';
+
 export type DeviceType = 'Mobile' | 'Tablet' | 'Desktop' | 'Unknown';
 
 export interface Session {
@@ -23,16 +25,7 @@ export const SessionSortField = {
 
 export type SessionSortField = (typeof SessionSortField)[keyof typeof SessionSortField];
 
-export const SortOrder = {
-  ASC: 'asc',
-  DESC: 'desc',
-} as const;
-
-export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder];
-
-export interface SessionQueryDto {
-  page?: number;
-  limit?: number;
+export interface SessionQueryDto extends PaginationQueryDto {
   sort?: SessionSortField;
   order?: SortOrder;
 }

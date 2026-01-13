@@ -1,10 +1,19 @@
 import { apiClient } from './index';
-import type { MemberResponseDto, UpdateMemberRoleDto } from '@/types';
+import type {
+  MemberResponseDto,
+  MembershipQueryDto,
+  PaginatedResponse,
+  UpdateMemberRoleDto,
+} from '@/types';
 
 export const membershipApi = {
-  list: async (organizationId: string): Promise<MemberResponseDto[]> => {
-    const { data } = await apiClient.get<MemberResponseDto[]>(
+  list: async (
+    organizationId: string,
+    query?: MembershipQueryDto,
+  ): Promise<PaginatedResponse<MemberResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<MemberResponseDto>>(
       `/organizations/${organizationId}/members`,
+      { params: query },
     );
     return data;
   },

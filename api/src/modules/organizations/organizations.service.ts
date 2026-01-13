@@ -8,6 +8,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Pagination } from 'nestjs-typeorm-paginate';
 import sharp from 'sharp';
 import { Repository } from 'typeorm';
 
@@ -16,8 +17,10 @@ import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
+import { OrganizationInvitation } from '../invitations/entities/organization-invitation.entity';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { OrganizationQueryDto } from './dto/organization-query.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 
@@ -94,6 +97,24 @@ export class OrganizationsService {
     }));
   }
 
+  async findUserOrganizationsPaginated(
+    userId: string,
+    query: OrganizationQueryDto,
+  ): Promise<Pagination<Organization & { role: OrganizationRole }>> {
+    const paginatedMemberships = await this.membershipsService.findByUserPaginated(userId, query);
+
+    const items = paginatedMemberships.items.map((membership) => ({
+      ...membership.organization,
+      role: membership.role,
+    }));
+
+    return {
+      items,
+      meta: paginatedMemberships.meta,
+      links: paginatedMemberships.links,
+    };
+  }
+
   async update(organizationId: string, dto: UpdateOrganizationDto): Promise<Organization> {
     const organization = await this.findById(organizationId);
 
@@ -114,8 +135,26 @@ export class OrganizationsService {
   }
 
   async delete(organizationId: string): Promise<void> {
-    await this.organizationRepository.softDelete(organizationId);
-    this.logger.log(`Organization soft deleted: ${organizationId}`);
+    const queryRunner = this.organizationRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.softDelete(Membership, { organizationId });
+      await queryRunner.manager.softDelete(OrganizationInvitation, { organizationId });
+      await queryRunner.manager.softDelete(Organization, organizationId);
+
+      await queryRunner.commitTransaction();
+
+      this.logger.log(
+        `Organization soft deleted with cascaded memberships and invitations: ${organizationId}`,
+      );
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async uploadLogo(organizationId: string, file: Express.Multer.File): Promise<Organization> {

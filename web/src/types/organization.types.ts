@@ -1,4 +1,5 @@
 import type { MediaResponse } from '@/types/media.types.ts';
+import type { PaginationQueryDto, SortOrder } from './api.types';
 
 export const OrganizationRole = {
   OWNER: 'owner',
@@ -40,4 +41,17 @@ export interface UpdateOrganizationDto {
   name?: string;
   slug?: string;
   ownerId?: string;
+}
+
+export const OrganizationSortField = {
+  NAME: 'name',
+  CREATED_AT: 'created_at',
+} as const;
+
+export type OrganizationSortField =
+  (typeof OrganizationSortField)[keyof typeof OrganizationSortField];
+
+export interface OrganizationQueryDto extends PaginationQueryDto {
+  sort?: OrganizationSortField;
+  order?: SortOrder;
 }

@@ -2,6 +2,7 @@ import { Exclude } from 'class-transformer';
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -16,7 +17,7 @@ import { User } from '../../users/entities/user.entity';
 import { InvitationStatus } from '../enums/invitation-status.enum';
 
 @Entity('organization_invitations')
-@Index(['token'], { unique: true })
+@Index(['token'], { unique: true, where: '"deletedAt" IS NULL' })
 @Index(['organizationId', 'email'])
 @Index(['email', 'status'])
 export class OrganizationInvitation {
@@ -68,4 +69,7 @@ export class OrganizationInvitation {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
+
+  @DeleteDateColumn({ type: 'timestamptz' })
+  deletedAt?: Date;
 }

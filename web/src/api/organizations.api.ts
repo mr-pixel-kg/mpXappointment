@@ -3,11 +3,15 @@ import type {
   CreateOrganizationDto,
   UpdateOrganizationDto,
   OrganizationResponseDto,
+  OrganizationQueryDto,
   MemberOrganizationResponseDto,
   MemberResponseDto,
+  MembershipQueryDto,
   UpdateMemberRoleDto,
   CreateInvitationDto,
   InvitationResponseDto,
+  InvitationQueryDto,
+  PaginatedResponse,
 } from '@/types';
 
 export const organizationsApi = {
@@ -16,8 +20,13 @@ export const organizationsApi = {
     return data;
   },
 
-  findAll: async (): Promise<MemberOrganizationResponseDto[]> => {
-    const { data } = await apiClient.get<MemberOrganizationResponseDto[]>('/organizations');
+  findAll: async (
+    query?: OrganizationQueryDto,
+  ): Promise<PaginatedResponse<MemberOrganizationResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<MemberOrganizationResponseDto>>(
+      '/organizations',
+      { params: query },
+    );
     return data;
   },
 
@@ -60,8 +69,14 @@ export const organizationsApi = {
     return data;
   },
 
-  listMembers: async (id: string): Promise<MemberResponseDto[]> => {
-    const { data } = await apiClient.get<MemberResponseDto[]>(`/organizations/${id}/members`);
+  listMembers: async (
+    id: string,
+    query?: MembershipQueryDto,
+  ): Promise<PaginatedResponse<MemberResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<MemberResponseDto>>(
+      `/organizations/${id}/members`,
+      { params: query },
+    );
     return data;
   },
 
@@ -96,9 +111,13 @@ export const organizationsApi = {
     return data;
   },
 
-  listInvitations: async (id: string): Promise<InvitationResponseDto[]> => {
-    const { data } = await apiClient.get<InvitationResponseDto[]>(
+  listInvitations: async (
+    id: string,
+    query?: InvitationQueryDto,
+  ): Promise<PaginatedResponse<InvitationResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<InvitationResponseDto>>(
       `/organizations/${id}/invitations`,
+      { params: query },
     );
     return data;
   },

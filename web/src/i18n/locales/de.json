@@ -127,6 +127,7 @@
     }
   },
   "navigation": {
+    "organization": "Organisation",
     "dashboard": "Dashboard",
     "settings": "Einstellungen",
     "profile": "Profil",
@@ -248,6 +249,14 @@
   "organizations": {
     "label": "Organisationen",
     "add": "Organisation hinzufügen",
+    "noOrganization": "Keine Organisation",
+    "createFirst": "Erstellen Sie Ihre erste Organisation",
+    "empty": {
+      "title": "Keine Organisation gefunden",
+      "description": "Sie sind noch keiner Organisation beigetreten. Treten Sie einer bestehenden Organisation bei oder erstellen Sie eine neue.",
+      "join": "Organisation beitreten",
+      "create": "Organisation erstellen"
+    },
     "plan": {
       "enterprise": "Enterprise"
     },
@@ -273,6 +282,116 @@
     "messages": {
       "createSuccess": "Organisation erfolgreich erstellt",
       "createError": "Organisation konnte nicht erstellt werden"
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "description": "Verwalten Sie Ihre Organisationseinstellungen und Teammitglieder.",
+      "general": "Allgemein",
+      "logo": "Logo",
+      "members": "Mitglieder",
+      "invitations": "Einladungen",
+      "generalForm": {
+        "title": "Allgemeine Informationen",
+        "description": "Aktualisieren Sie den Namen und URL-Slug Ihrer Organisation.",
+        "name": "Organisationsname",
+        "slug": "URL-Slug",
+        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "saving": "Speichern...",
+        "saveChanges": "Änderungen speichern"
+      },
+      "logoForm": {
+        "title": "Organisationslogo",
+        "description": "Laden Sie ein Logo für Ihre Organisation hoch.",
+        "upload": "Neues Logo hochladen",
+        "uploading": "Hochladen...",
+        "remove": "Entfernen",
+        "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten."
+      },
+      "membersManager": {
+        "title": "Teammitglieder",
+        "description": "Verwalten Sie Mitglieder und ihre Rollen innerhalb Ihrer Organisation.",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "empty": "Keine Mitglieder gefunden.",
+        "you": "Sie",
+        "name": "Name",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "actions": "Aktionen",
+        "changeRole": "Rolle ändern",
+        "removeMember": "Mitglied entfernen",
+        "removeConfirmTitle": "Mitglied entfernen?",
+        "removeConfirmDescription": "Möchten Sie {name} wirklich aus dieser Organisation entfernen? Der Zugang wird sofort entzogen."
+      },
+      "invitationsManager": {
+        "title": "Ausstehende Einladungen",
+        "description": "Verwalten Sie Teameinladungen. Einladungen laufen nach 7 Tagen ab.",
+        "invite": "Mitglied einladen",
+        "searchPlaceholder": "Nach E-Mail suchen...",
+        "empty": "Keine ausstehenden Einladungen.",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "status": "Status",
+        "expiresAt": "Läuft ab",
+        "invitedBy": "Eingeladen von",
+        "actions": "Aktionen",
+        "statusPending": "Ausstehend",
+        "statusAccepted": "Angenommen",
+        "statusExpired": "Abgelaufen",
+        "statusRevoked": "Widerrufen",
+        "revoke": "Widerrufen",
+        "revokeConfirmTitle": "Einladung widerrufen?",
+        "revokeConfirmDescription": "Möchten Sie die Einladung an {email} wirklich widerrufen?",
+        "pendingCount": "{count} ausstehend"
+      },
+      "inviteDialog": {
+        "title": "Teammitglied einladen",
+        "description": "Senden Sie eine Einladungs-E-Mail, um ein neues Mitglied zu Ihrer Organisation hinzuzufügen.",
+        "emailLabel": "E-Mail-Adresse",
+        "emailPlaceholder": "kollege{'@'}beispiel.de",
+        "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+        "roleLabel": "Rolle",
+        "roleDescription": "Die Rolle bestimmt, welche Berechtigungen das Mitglied haben wird.",
+        "send": "Einladung senden",
+        "sending": "Wird gesendet..."
+      },
+      "dangerZone": {
+        "title": "Gefahrenzone",
+        "description": "Irreversible und destruktive Aktionen.",
+        "delete": "Organisation löschen",
+        "warning": "Sobald Sie diese Organisation löschen, gibt es kein Zurück. Alle Daten, einschließlich Mitglieder und Einstellungen, werden dauerhaft entfernt.",
+        "confirmTitle": "Sind Sie absolut sicher?",
+        "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Dies wird die Organisation \"{name}\" und alle zugehörigen Daten dauerhaft löschen.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "deleting": "Wird gelöscht...",
+        "deleteButton": "Organisation löschen",
+        "nameMismatch": "Organisationsname stimmt nicht überein"
+      },
+      "roles": {
+        "owner": "Eigentümer",
+        "admin": "Admin",
+        "member": "Mitglied"
+      },
+      "messages": {
+        "loadError": "Organisation konnte nicht geladen werden",
+        "updated": "Organisation erfolgreich aktualisiert",
+        "updateError": "Organisation konnte nicht aktualisiert werden",
+        "logoUpdated": "Logo erfolgreich aktualisiert",
+        "logoUpdateError": "Logo konnte nicht hochgeladen werden",
+        "logoRemoved": "Logo erfolgreich entfernt",
+        "logoRemoveError": "Logo konnte nicht entfernt werden",
+        "membersLoadError": "Mitglieder konnten nicht geladen werden",
+        "roleUpdated": "Mitgliederrolle aktualisiert",
+        "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+        "memberRemoved": "Mitglied erfolgreich entfernt",
+        "memberRemoveError": "Mitglied konnte nicht entfernt werden",
+        "invitationsLoadError": "Einladungen konnten nicht geladen werden",
+        "invitationCreated": "Einladung erfolgreich gesendet",
+        "invitationCreateError": "Einladung konnte nicht gesendet werden",
+        "invitationRevoked": "Einladung widerrufen",
+        "invitationRevokeError": "Einladung konnte nicht widerrufen werden",
+        "deleted": "Organisation erfolgreich gelöscht",
+        "deleteError": "Organisation konnte nicht gelöscht werden"
+      }
     }
   },
   "roles": {

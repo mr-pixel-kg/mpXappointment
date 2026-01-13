@@ -12,24 +12,22 @@ declare module 'vue-router' {
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
+    name: 'home',
     component: () => import('@/layouts/DashboardLayout.vue'),
     meta: { requiresAuth: true },
     children: [
       {
         path: '',
-        name: 'dashboard',
-        component: () => import('@/views/dashboard/DashboardHome.vue'),
-        meta: { breadcrumb: { labelKey: 'navigation.dashboard' } },
+        name: 'dashboard-empty',
+        component: () => import('@/views/dashboard/EmptyOrganizationView.vue'),
       },
       {
         path: 'settings',
+        name: 'settings',
+        redirect: { name: 'settings-profile' },
         component: () => import('@/views/dashboard/settings/SettingsLayout.vue'),
         meta: { breadcrumb: { labelKey: 'navigation.settings' } },
         children: [
-          {
-            path: '',
-            redirect: '/settings/profile',
-          },
           {
             path: 'profile',
             name: 'settings-profile',
@@ -59,6 +57,65 @@ const routes: RouteRecordRaw[] = [
             name: 'settings-danger',
             component: () => import('@/views/dashboard/settings/DangerView.vue'),
             meta: { breadcrumb: { labelKey: 'navigation.dangerZone' } },
+          },
+        ],
+      },
+      {
+        path: 'organizations',
+        redirect: '/',
+      },
+      {
+        path: 'organizations/:orgSlug',
+        children: [
+          {
+            path: '',
+            name: 'organization-dashboard',
+            component: () => import('@/views/dashboard/DashboardHome.vue'),
+            meta: { breadcrumb: { labelKey: 'navigation.dashboard' } },
+          },
+          {
+            path: 'settings',
+            name: 'organization-settings',
+            redirect: (to) => ({
+              name: 'organization-settings-general',
+              params: { orgSlug: to.params.orgSlug },
+            }),
+            component: () =>
+              import('@/views/dashboard/organizations/settings/OrganizationSettingsLayout.vue'),
+            meta: { breadcrumb: { labelKey: 'organizations.settings.title' } },
+            children: [
+              {
+                path: 'general',
+                name: 'organization-settings-general',
+                component: () => import('@/views/dashboard/organizations/settings/GeneralView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.general' } },
+              },
+              {
+                path: 'logo',
+                name: 'organization-settings-logo',
+                component: () => import('@/views/dashboard/organizations/settings/LogoView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.logo' } },
+              },
+              {
+                path: 'members',
+                name: 'organization-settings-members',
+                component: () => import('@/views/dashboard/organizations/settings/MembersView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.members' } },
+              },
+              {
+                path: 'invitations',
+                name: 'organization-settings-invitations',
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/InvitationsView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.invitations' } },
+              },
+              {
+                path: 'danger',
+                name: 'organization-settings-danger',
+                component: () => import('@/views/dashboard/organizations/settings/DangerView.vue'),
+                meta: { breadcrumb: { labelKey: 'navigation.dangerZone' } },
+              },
+            ],
           },
         ],
       },

@@ -1,5 +1,6 @@
 import type { Router } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
+import { useOrganizationStore } from '@/stores/organization.store';
 
 export function setupGuards(router: Router): void {
   router.beforeEach(async (to) => {
@@ -10,11 +11,37 @@ export function setupGuards(router: Router): void {
     }
 
     if (to.meta.guest && authStore.isAuthenticated) {
-      return { name: 'dashboard' };
+      return { name: 'home' };
     }
 
     if (to.meta.requiresAuth && !authStore.isAuthenticated) {
       return { name: 'login' };
+    }
+
+    if (to.meta.requiresAuth && authStore.isAuthenticated) {
+      const organizationStore = useOrganizationStore();
+
+      if (!organizationStore.isInitialized) {
+        await organizationStore.initialize();
+      }
+
+      const hasOrganizations = organizationStore.organizations.length > 0;
+      const firstOrgSlug = hasOrganizations ? organizationStore.organizations[0]?.slug : null;
+
+      if ((to.name === 'home' || to.name === 'dashboard-empty') && hasOrganizations) {
+        return { name: 'organization-dashboard', params: { orgSlug: firstOrgSlug } };
+      }
+
+      if (!hasOrganizations && to.params.orgSlug) {
+        return { name: 'dashboard-empty' };
+      }
+
+      if (to.params.orgSlug) {
+        const success = await organizationStore.setCurrentBySlug(to.params.orgSlug as string);
+        if (!success) {
+          return { name: 'not-found' };
+        }
+      }
     }
   });
 }

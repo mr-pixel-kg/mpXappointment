@@ -6,10 +6,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { paginate, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
+import { SortOrder } from '../../common/enums/sort-order.enum';
 import { Membership } from './entities/membership.entity';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
+import { MembershipQueryDto, MembershipSortField } from './dto/membership-query.dto';
+import {
+  OrganizationQueryDto,
+  OrganizationSortField,
+} from '../organizations/dto/organization-query.dto';
 
 @Injectable()
 export class MembershipsService {
@@ -115,7 +122,7 @@ export class MembershipsService {
       throw new BadRequestException('Cannot remove yourself. Use the leave endpoint.');
     }
 
-    await this.membershipRepository.delete(targetMembership.id);
+    await this.membershipRepository.softDelete(targetMembership.id);
 
     this.logger.log(`Member removed: ${targetUserId} from org: ${organizationId}`);
   }
@@ -127,7 +134,7 @@ export class MembershipsService {
       );
     }
 
-    await this.membershipRepository.delete(membership.id);
+    await this.membershipRepository.softDelete(membership.id);
 
     this.logger.log(`Member left: ${membership.userId} from org: ${membership.organizationId}`);
   }
@@ -222,5 +229,69 @@ export class MembershipsService {
     this.logger.log(`Membership created: ${userId} as ${role} in org: ${organizationId}`);
 
     return savedMembership;
+  }
+
+  async findByUserPaginated(
+    userId: string,
+    query: OrganizationQueryDto,
+  ): Promise<Pagination<Membership>> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = OrganizationSortField.NAME,
+      order = SortOrder.ASC,
+    } = query;
+
+    const queryBuilder = this.membershipRepository
+      .createQueryBuilder('membership')
+      .leftJoinAndSelect('membership.organization', 'organization')
+      .leftJoinAndSelect('organization.logo', 'logo')
+      .where('membership.userId = :userId', { userId });
+
+    const sortField = this.getOrganizationSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    return paginate<Membership>(queryBuilder, { page, limit });
+  }
+
+  private getOrganizationSortField(sort: OrganizationSortField): string {
+    switch (sort) {
+      case OrganizationSortField.CREATED_AT:
+        return 'organization.createdAt';
+      case OrganizationSortField.NAME:
+      default:
+        return 'organization.name';
+    }
+  }
+
+  async findByOrganizationPaginated(
+    organizationId: string,
+    query: MembershipQueryDto,
+  ): Promise<Pagination<Membership>> {
+    const { page = 1, limit = 20, sort = MembershipSortField.ROLE, order = SortOrder.ASC } = query;
+
+    const queryBuilder = this.membershipRepository
+      .createQueryBuilder('membership')
+      .leftJoinAndSelect('membership.user', 'user')
+      .where('membership.organizationId = :organizationId', { organizationId });
+
+    const sortField = this.getMembershipSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    return paginate<Membership>(queryBuilder, { page, limit });
+  }
+
+  private getMembershipSortField(sort: MembershipSortField): string {
+    switch (sort) {
+      case MembershipSortField.CREATED_AT:
+        return 'membership.createdAt';
+      case MembershipSortField.NAME:
+        return 'user.name';
+      case MembershipSortField.ROLE:
+      default:
+        return 'membership.role';
+    }
   }
 }

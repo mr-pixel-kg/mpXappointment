@@ -8,6 +8,7 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -22,6 +23,8 @@ import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { MemberResponseDto } from './dto/member-response.dto';
+import { MembershipQueryDto } from './dto/membership-query.dto';
+import { PaginatedMemberResponseDto } from './dto/paginated-member-response.dto';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 import { Membership } from './entities/membership.entity';
 import { MembershipsService } from './memberships.service';
@@ -38,13 +41,14 @@ export class MembershipsController {
   @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
-    description: 'List of organization members',
-    type: [MemberResponseDto],
+    description: 'Paginated list of organization members',
+    type: PaginatedMemberResponseDto,
   })
   async findAll(
     @ActiveOrganization('organization') organization: Organization,
-  ): Promise<MemberResponseDto[]> {
-    return this.membershipsService.findByOrganization(organization.id);
+    @Query() query: MembershipQueryDto,
+  ): Promise<PaginatedMemberResponseDto> {
+    return this.membershipsService.findByOrganizationPaginated(organization.id, query);
   }
 
   @Delete('me')

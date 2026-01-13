@@ -13,6 +13,7 @@ import {
   ParseFilePipe,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -35,8 +36,9 @@ import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { OrganizationQueryDto } from './dto/organization-query.dto';
 import { OrganizationResponseDto } from './dto/organization-response.dto';
-import { MemberOrganizationResponseDto } from './dto/member-organization-response.dto';
+import { PaginatedOrganizationResponseDto } from './dto/paginated-organization-response.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 import { OrganizationsService } from './organizations.service';
@@ -69,13 +71,14 @@ export class OrganizationsController {
   @ApiOperation({ summary: 'List My Organizations' })
   @ApiResponse({
     status: 200,
-    description: 'List of user organizations with roles',
-    type: [MemberOrganizationResponseDto],
+    description: 'Paginated list of user organizations with roles',
+    type: PaginatedOrganizationResponseDto,
   })
   async findAll(
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<MemberOrganizationResponseDto[]> {
-    return this.organizationsService.findUserOrganizations(activeUser.userId);
+    @Query() query: OrganizationQueryDto,
+  ): Promise<PaginatedOrganizationResponseDto> {
+    return this.organizationsService.findUserOrganizationsPaginated(activeUser.userId, query);
   }
 
   @Get(':id')

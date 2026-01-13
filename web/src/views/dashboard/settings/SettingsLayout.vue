@@ -31,7 +31,7 @@ const currentTab = computed(() => {
 
     <Tabs :model-value="currentTab" class="w-full">
       <TabsList class="grid w-full grid-cols-5 lg:w-fit">
-        <RouterLink v-for="tab in tabs" :key="tab.value" :to="`/settings/${tab.value}`">
+        <RouterLink v-for="tab in tabs" :key="tab.value" :to="{ name: `settings-${tab.value}` }">
           <TabsTrigger
             :value="tab.value"
             :class="[

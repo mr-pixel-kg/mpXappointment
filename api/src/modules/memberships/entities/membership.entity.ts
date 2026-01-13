@@ -1,12 +1,12 @@
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
-  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -15,7 +15,7 @@ import { User } from '../../users/entities/user.entity';
 import { OrganizationRole } from '../../../common/enums/organization-role.enum';
 
 @Entity('memberships')
-@Unique(['userId', 'organizationId'])
+@Index(['userId', 'organizationId'], { unique: true, where: '"deletedAt" IS NULL' })
 @Index(['organizationId', 'role'])
 @Index(['userId'])
 export class Membership {
@@ -44,4 +44,7 @@ export class Membership {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
+
+  @DeleteDateColumn({ type: 'timestamptz' })
+  deletedAt?: Date;
 }

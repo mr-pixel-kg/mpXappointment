@@ -8,6 +8,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -25,7 +26,9 @@ import { MemberResponseDto } from '../memberships/dto/member-response.dto';
 import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
+import { InvitationQueryDto } from './dto/invitation-query.dto';
 import { InvitationResponseDto } from './dto/invitation-response.dto';
+import { PaginatedInvitationResponseDto } from './dto/paginated-invitation-response.dto';
 import { InvitationsService } from './invitations.service';
 
 @ApiTags('Invitations')
@@ -55,13 +58,14 @@ export class InvitationsController {
   @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
-    description: 'List of pending invitations',
-    type: [InvitationResponseDto],
+    description: 'Paginated list of pending invitations',
+    type: PaginatedInvitationResponseDto,
   })
   async findAll(
     @ActiveOrganization('organization') organization: Organization,
-  ): Promise<InvitationResponseDto[]> {
-    return this.invitationsService.findPendingByOrg(organization.id);
+    @Query() query: InvitationQueryDto,
+  ): Promise<PaginatedInvitationResponseDto> {
+    return this.invitationsService.findPendingByOrgPaginated(organization.id, query);
   }
 
   @Delete('organizations/:id/invitations/:invitationId')

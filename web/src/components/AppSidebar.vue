@@ -1,34 +1,48 @@
 <script setup lang="ts">
 import type { SidebarProps } from '@/components/ui/sidebar';
-import { computed, markRaw } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Building2, Home } from 'lucide-vue-next';
-import NavMain from '@/components/NavMain.vue';
+import { storeToRefs } from 'pinia';
+import { Settings, Home } from 'lucide-vue-next';
+import NavMain, { type NavItem } from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
-import OrganisationSwitcher from '@/components/OrganisationSwitcher.vue';
+import OrganizationSwitcher from '@/components/OrganizationSwitcher.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
+import { useOrganizationStore } from '@/stores/organization.store';
 
 const { t } = useI18n();
+const organizationStore = useOrganizationStore();
+const { currentOrganizationSlug, organizations } = storeToRefs(organizationStore);
 
 const props = withDefaults(defineProps<SidebarProps>(), {
   variant: 'inset',
   collapsible: 'icon',
 });
 
-const organisations = computed(() => [
-  {
-    name: 'mpXappointment',
-    logo: markRaw(Building2),
-    plan: t('organizations.plan.enterprise'),
-  },
-]);
-
-const navMain = computed(() => [
+const hasOrganizations = computed(() => organizations.value.length > 0);
+const hasCurrentOrg = computed(() => !!currentOrganizationSlug.value);
+const navMain = computed<NavItem[]>(() => [
   {
     title: t('navigation.dashboard'),
-    url: '/',
+    to: hasCurrentOrg.value
+      ? {
+          name: 'organization-dashboard',
+          params: { orgSlug: currentOrganizationSlug.value },
+        }
+      : undefined,
     icon: Home,
-    isActive: true,
+    disabled: !hasOrganizations.value,
+  },
+  {
+    title: t('organizations.settings.title'),
+    to: hasCurrentOrg.value
+      ? {
+          name: 'organization-settings',
+          params: { orgSlug: currentOrganizationSlug.value },
+        }
+      : undefined,
+    icon: Settings,
+    disabled: !hasCurrentOrg.value,
   },
 ]);
 </script>
@@ -36,7 +50,7 @@ const navMain = computed(() => [
 <template>
   <Sidebar v-bind="props">
     <SidebarHeader>
-      <OrganisationSwitcher :organisations="organisations" />
+      <OrganizationSwitcher />
     </SidebarHeader>
     <SidebarContent>
       <NavMain :items="navMain" />

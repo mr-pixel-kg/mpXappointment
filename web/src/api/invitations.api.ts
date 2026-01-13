@@ -1,5 +1,11 @@
 import { apiClient } from './index';
-import type { InvitationResponseDto, CreateInvitationDto, MemberResponseDto } from '@/types';
+import type {
+  InvitationResponseDto,
+  InvitationQueryDto,
+  CreateInvitationDto,
+  MemberResponseDto,
+  PaginatedResponse,
+} from '@/types';
 
 export const invitationApi = {
   create: async (
@@ -13,9 +19,13 @@ export const invitationApi = {
     return data;
   },
 
-  list: async (organizationId: string): Promise<InvitationResponseDto[]> => {
-    const { data } = await apiClient.get<InvitationResponseDto[]>(
+  list: async (
+    organizationId: string,
+    query?: InvitationQueryDto,
+  ): Promise<PaginatedResponse<InvitationResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<InvitationResponseDto>>(
       `/organizations/${organizationId}/invitations`,
+      { params: query },
     );
     return data;
   },

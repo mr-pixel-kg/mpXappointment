@@ -127,6 +127,7 @@
     }
   },
   "navigation": {
+    "organization": "Organization",
     "dashboard": "Dashboard",
     "settings": "Settings",
     "profile": "Profile",
@@ -246,21 +247,29 @@
     }
   },
   "organizations": {
-    "label": "Organisations",
-    "add": "Add organisation",
+    "label": "Organizations",
+    "add": "Add organization",
+    "noOrganization": "No Organization",
+    "createFirst": "Create your first organization",
+    "empty": {
+      "title": "No Organization Found",
+      "description": "You are not part of any organization yet. Join an existing organization or create a new one to get started.",
+      "join": "Join Organization",
+      "create": "Create Organization"
+    },
     "plan": {
       "enterprise": "Enterprise"
     },
     "create": {
-      "title": "Create Organisation",
-      "description": "Create a new organisation to collaborate with your team.",
-      "nameLabel": "Organisation Name",
-      "namePlaceholder": "My Organisation",
-      "nameDescription": "This is your organisation's display name.",
+      "title": "Create Organization",
+      "description": "Create a new organization to collaborate with your team.",
+      "nameLabel": "Organization Name",
+      "namePlaceholder": "My Organization",
+      "nameDescription": "This is your organization's display name.",
       "slugLabel": "URL Slug",
-      "slugPlaceholder": "my-organisation",
+      "slugPlaceholder": "my-organization",
       "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
-      "submit": "Create Organisation",
+      "submit": "Create Organization",
       "creating": "Creating..."
     },
     "validation": {
@@ -271,8 +280,118 @@
       "slugFormat": "Only lowercase letters, numbers, and hyphens allowed"
     },
     "messages": {
-      "createSuccess": "Organisation created successfully",
-      "createError": "Failed to create organisation"
+      "createSuccess": "Organization created successfully",
+      "createError": "Failed to create organization"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Manage your organization settings and team members.",
+      "general": "General",
+      "logo": "Logo",
+      "members": "Members",
+      "invitations": "Invitations",
+      "generalForm": {
+        "title": "General Information",
+        "description": "Update your organization's name and URL slug.",
+        "name": "Organization Name",
+        "slug": "URL Slug",
+        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
+        "saving": "Saving...",
+        "saveChanges": "Save Changes"
+      },
+      "logoForm": {
+        "title": "Organization Logo",
+        "description": "Upload a logo for your organization.",
+        "upload": "Upload new logo",
+        "uploading": "Uploading...",
+        "remove": "Remove",
+        "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512."
+      },
+      "membersManager": {
+        "title": "Team Members",
+        "description": "Manage members and their roles within your organization.",
+        "searchPlaceholder": "Search by name or email...",
+        "empty": "No members found.",
+        "you": "You",
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "actions": "Actions",
+        "changeRole": "Change role",
+        "removeMember": "Remove member",
+        "removeConfirmTitle": "Remove Member?",
+        "removeConfirmDescription": "Are you sure you want to remove {name} from this organization? They will lose access immediately."
+      },
+      "invitationsManager": {
+        "title": "Pending Invitations",
+        "description": "Manage team invitations. Invitations expire after 7 days.",
+        "invite": "Invite Member",
+        "searchPlaceholder": "Search by email...",
+        "empty": "No pending invitations.",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "expiresAt": "Expires",
+        "invitedBy": "Invited By",
+        "actions": "Actions",
+        "statusPending": "Pending",
+        "statusAccepted": "Accepted",
+        "statusExpired": "Expired",
+        "statusRevoked": "Revoked",
+        "revoke": "Revoke",
+        "revokeConfirmTitle": "Revoke Invitation?",
+        "revokeConfirmDescription": "Are you sure you want to revoke the invitation sent to {email}?",
+        "pendingCount": "{count} pending"
+      },
+      "inviteDialog": {
+        "title": "Invite Team Member",
+        "description": "Send an invitation email to add a new member to your organization.",
+        "emailLabel": "Email Address",
+        "emailPlaceholder": "colleague{'@'}example.com",
+        "invalidEmail": "Please enter a valid email address",
+        "roleLabel": "Role",
+        "roleDescription": "The role determines what permissions the member will have.",
+        "send": "Send Invitation",
+        "sending": "Sending..."
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "description": "Irreversible and destructive actions.",
+        "delete": "Delete Organization",
+        "warning": "Once you delete this organization, there is no going back. All data, including members and settings, will be permanently removed.",
+        "confirmTitle": "Are you absolutely sure?",
+        "confirmDescription": "This action cannot be undone. This will permanently delete the \"{name}\" organization and all associated data.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "deleting": "Deleting...",
+        "deleteButton": "Delete Organization",
+        "nameMismatch": "Organization name does not match"
+      },
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member"
+      },
+      "messages": {
+        "loadError": "Failed to load organization",
+        "updated": "Organization updated successfully",
+        "updateError": "Failed to update organization",
+        "logoUpdated": "Logo updated successfully",
+        "logoUpdateError": "Failed to upload logo",
+        "logoRemoved": "Logo removed successfully",
+        "logoRemoveError": "Failed to remove logo",
+        "membersLoadError": "Failed to load members",
+        "roleUpdated": "Member role updated",
+        "roleUpdateError": "Failed to update role",
+        "memberRemoved": "Member removed successfully",
+        "memberRemoveError": "Failed to remove member",
+        "invitationsLoadError": "Failed to load invitations",
+        "invitationCreated": "Invitation sent successfully",
+        "invitationCreateError": "Failed to send invitation",
+        "invitationRevoked": "Invitation revoked",
+        "invitationRevokeError": "Failed to revoke invitation",
+        "deleted": "Organization deleted successfully",
+        "deleteError": "Failed to delete organization"
+      }
     }
   },
   "roles": {

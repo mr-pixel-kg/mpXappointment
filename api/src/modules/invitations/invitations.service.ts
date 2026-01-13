@@ -10,8 +10,10 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as crypto from 'crypto';
+import { paginate, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
+import { SortOrder } from '../../common/enums/sort-order.enum';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { MailService } from '../mail/mail.service';
 import { Membership } from '../memberships/entities/membership.entity';
@@ -20,6 +22,7 @@ import { Organization } from '../organizations/entities/organization.entity';
 import { UsersService } from '../users/users.service';
 import { INVITATION_EXPIRY_DAYS } from './constants/invitation.constants';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
+import { InvitationQueryDto, InvitationSortField } from './dto/invitation-query.dto';
 import { OrganizationInvitation } from './entities/organization-invitation.entity';
 import { InvitationStatus } from './enums/invitation-status.enum';
 
@@ -204,5 +207,41 @@ export class InvitationsService {
     });
 
     this.logger.log(`Invitation revoked: ${invitationId}`);
+  }
+
+  async findPendingByOrgPaginated(
+    organizationId: string,
+    query: InvitationQueryDto,
+  ): Promise<Pagination<OrganizationInvitation>> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = InvitationSortField.CREATED_AT,
+      order = SortOrder.DESC,
+    } = query;
+
+    const queryBuilder = this.invitationRepository
+      .createQueryBuilder('invitation')
+      .leftJoinAndSelect('invitation.invitedBy', 'invitedBy')
+      .where('invitation.organizationId = :organizationId', { organizationId })
+      .andWhere('invitation.status = :status', { status: InvitationStatus.PENDING });
+
+    const sortField = this.getSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    return paginate<OrganizationInvitation>(queryBuilder, { page, limit });
+  }
+
+  private getSortField(sort: InvitationSortField): string {
+    switch (sort) {
+      case InvitationSortField.EMAIL:
+        return 'invitation.email';
+      case InvitationSortField.EXPIRES_AT:
+        return 'invitation.expiresAt';
+      case InvitationSortField.CREATED_AT:
+      default:
+        return 'invitation.createdAt';
+    }
   }
 }
