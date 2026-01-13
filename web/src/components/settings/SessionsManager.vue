@@ -395,7 +395,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            class="bg-destructive hover:bg-destructive/90"
             @click="confirmTerminate"
           >
             {{ t('common.terminate') }}
