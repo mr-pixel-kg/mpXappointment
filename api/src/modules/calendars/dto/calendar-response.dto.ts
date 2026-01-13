@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { CalendarRole } from '../../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { CalendarMemberPreviewDto } from './calendar-member-preview.dto';
 
 export class CalendarResponseDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
@@ -19,6 +20,9 @@ export class CalendarResponseDto {
   @ApiProperty({ enum: CalendarVisibility, example: CalendarVisibility.PRIVATE })
   visibility: CalendarVisibility;
 
+  @ApiProperty({ example: true })
+  isActive: boolean;
+
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
   organizationId: string;
 
@@ -27,6 +31,12 @@ export class CalendarResponseDto {
     description: "Current user's role in this calendar (null if org-visible but not a member)",
   })
   role?: CalendarRole | null;
+
+  @ApiPropertyOptional({
+    type: [CalendarMemberPreviewDto],
+    description: 'Preview of calendar members (limited to first 5)',
+  })
+  members?: CalendarMemberPreviewDto[];
 
   @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
   createdAt: Date;

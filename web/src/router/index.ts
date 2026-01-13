@@ -74,6 +74,12 @@ const routes: RouteRecordRaw[] = [
             meta: { breadcrumb: { labelKey: 'navigation.dashboard' } },
           },
           {
+            path: 'calendars',
+            name: 'organization-calendars',
+            component: () => import('@/views/dashboard/organizations/CalendarsView.vue'),
+            meta: { breadcrumb: { labelKey: 'calendars.title' } },
+          },
+          {
             path: 'settings',
             name: 'organization-settings',
             redirect: (to) => ({

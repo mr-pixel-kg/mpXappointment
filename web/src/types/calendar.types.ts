@@ -16,14 +16,27 @@ export const CalendarVisibility = {
 
 export type CalendarVisibility = (typeof CalendarVisibility)[keyof typeof CalendarVisibility];
 
+export interface CalendarMemberPreview {
+  id: string;
+  role: CalendarRole;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    avatar?: { url: string } | null;
+  };
+}
+
 export interface CalendarResponseDto {
   id: string;
   name: string;
   description: string | null;
   color: string | null;
   visibility: CalendarVisibility;
+  isActive: boolean;
   organizationId: string;
   role: CalendarRole | null;
+  members?: CalendarMemberPreview[];
   createdAt: string;
   updatedAt: string;
 }
@@ -33,6 +46,7 @@ export interface CreateCalendarDto {
   description?: string;
   color?: string;
   visibility?: CalendarVisibility;
+  isActive?: boolean;
 }
 
 export interface UpdateCalendarDto {
@@ -40,6 +54,7 @@ export interface UpdateCalendarDto {
   description?: string;
   color?: string;
   visibility?: CalendarVisibility;
+  isActive?: boolean;
 }
 
 export const CalendarSortField = {
@@ -54,6 +69,8 @@ export interface CalendarQueryDto extends PaginationQueryDto {
   sort?: CalendarSortField;
   order?: SortOrder;
   visibility?: CalendarVisibility;
+  isActive?: boolean;
+  role?: CalendarRole;
 }
 
 export interface CalendarMemberResponseDto {

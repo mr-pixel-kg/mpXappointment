@@ -18,6 +18,7 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { MembershipsService } from '../memberships/memberships.service';
 import { Calendar } from './entities/calendar.entity';
 import { CalendarMember } from './entities/calendar-member.entity';
+import { CalendarMemberPreviewDto } from './dto/calendar-member-preview.dto';
 import { CalendarQueryDto, CalendarSortField } from './dto/calendar-query.dto';
 import { CalendarResponseDto } from './dto/calendar-response.dto';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
@@ -45,6 +46,7 @@ export class CalendarsService {
       description: calendar.description,
       color: calendar.color,
       visibility: calendar.visibility,
+      isActive: calendar.isActive,
       organizationId: calendar.organization?.id ?? '',
       role,
       createdAt: calendar.createdAt,
@@ -67,6 +69,7 @@ export class CalendarsService {
         description: dto.description || null,
         color: dto.color || null,
         visibility: dto.visibility || CalendarVisibility.PRIVATE,
+        isActive: dto.isActive ?? true,
         organization: { id: organizationId },
       });
       const savedCalendar = await queryRunner.manager.save(calendar);
@@ -102,6 +105,7 @@ export class CalendarsService {
         description: savedCalendar.description,
         color: savedCalendar.color,
         visibility: savedCalendar.visibility,
+        isActive: savedCalendar.isActive,
         organizationId,
         role: CalendarRole.OWNER,
         createdAt: savedCalendar.createdAt,
@@ -140,6 +144,8 @@ export class CalendarsService {
       order = SortOrder.ASC,
       search,
       visibility,
+      isActive,
+      role,
     } = query;
 
     const memberCalendarsSubquery = this.calendarMemberRepository
@@ -165,6 +171,20 @@ export class CalendarsService {
       queryBuilder.andWhere('LOWER(calendar.name) LIKE :search', { search: searchTerm });
     }
 
+    if (isActive !== undefined) {
+      queryBuilder.andWhere('calendar.isActive = :isActive', { isActive });
+    }
+
+    if (role) {
+      queryBuilder.andWhere(
+        `calendar.id IN (
+          SELECT cm2."calendarId" FROM calendar_members cm2
+          WHERE cm2."userId" = :userId AND cm2.role = :role AND cm2."deletedAt" IS NULL
+        )`,
+        { role },
+      );
+    }
+
     const sortField = this.getSortField(sort);
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
     queryBuilder.orderBy(sortField, sortOrder);
@@ -186,14 +206,48 @@ export class CalendarsService {
       membershipsWithCalendarId.map((m) => [m.member_calendarId, m.member_role]),
     );
 
+    const allMembers = calendarIds.length
+      ? await this.calendarMemberRepository
+          .createQueryBuilder('member')
+          .leftJoinAndSelect('member.calendar', 'calendar')
+          .leftJoinAndSelect('member.user', 'user')
+          .leftJoinAndSelect('user.avatar', 'avatar')
+          .where('member.calendarId IN (:...calendarIds)', { calendarIds })
+          .orderBy('member.createdAt', 'ASC')
+          .getMany()
+      : [];
+
+    const membersByCalendar = new Map<string, CalendarMemberPreviewDto[]>();
+    for (const member of allMembers) {
+      const calendarId = member.calendar?.id;
+      if (!calendarId) continue;
+
+      const list = membersByCalendar.get(calendarId) || [];
+      if (list.length < 5) {
+        list.push({
+          id: member.id,
+          role: member.role,
+          user: {
+            id: member.user.id,
+            firstName: member.user.firstName || '',
+            lastName: member.user.lastName || '',
+            avatar: member.user.avatar ? { url: member.user.avatar.url } : null,
+          },
+        });
+        membersByCalendar.set(calendarId, list);
+      }
+    }
+
     const items: CalendarResponseDto[] = result.items.map((calendar) => ({
       id: calendar.id,
       name: calendar.name,
       description: calendar.description,
       color: calendar.color,
       visibility: calendar.visibility,
+      isActive: calendar.isActive,
       organizationId,
       role: (roleMap.get(calendar.id) as CalendarRole) || null,
+      members: membersByCalendar.get(calendar.id) || [],
       createdAt: calendar.createdAt,
       updatedAt: calendar.updatedAt,
     }));

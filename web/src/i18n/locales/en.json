@@ -128,6 +128,7 @@
   },
   "navigation": {
     "organization": "Organization",
+    "calendars": "Calendars",
     "dashboard": "Dashboard",
     "settings": "Settings",
     "profile": "Profile",
@@ -416,6 +417,68 @@
         "deleted": "Organization deleted successfully",
         "deleteError": "Failed to delete organization"
       }
+    }
+  },
+  "calendars": {
+    "title": "Calendars",
+    "description": "View and manage all calendars in this organization.",
+    "createButton": "Create Calendar",
+    "searchPlaceholder": "Search calendars...",
+    "noDescription": "No description",
+    "visibility": {
+      "private": "Private",
+      "organization": "Organization"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "roles": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Visibility",
+      "role": "My Role",
+      "allStatuses": "All Statuses",
+      "allVisibilities": "All Visibilities",
+      "allRoles": "All Roles",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "empty": {
+      "title": "No Calendars Found",
+      "description": "You don't have any calendars yet. Create one to get started.",
+      "noResults": "No calendars match your search."
+    },
+    "validation": {
+      "nameRequired": "Calendar name is required",
+      "nameMaxLength": "Calendar name must be at most 100 characters",
+      "descriptionMaxLength": "Description must be at most 500 characters"
+    },
+    "create": {
+      "title": "Create Calendar",
+      "description": "Create a new calendar to organize your events.",
+      "nameLabel": "Calendar Name",
+      "namePlaceholder": "My Calendar",
+      "nameDescription": "Give your calendar a descriptive name.",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What is this calendar for?",
+      "descriptionDescription": "Optional description for your calendar.",
+      "colorLabel": "Color",
+      "colorDescription": "Choose a color to identify this calendar.",
+      "visibilityLabel": "Visibility",
+      "visibilityPlaceholder": "Select visibility",
+      "visibilityDescription": "Private calendars are only visible to members. Organization calendars are visible to all organization members.",
+      "submit": "Create Calendar",
+      "creating": "Creating..."
+    },
+    "messages": {
+      "loadError": "Failed to load calendars",
+      "created": "Calendar created successfully",
+      "createError": "Failed to create calendar"
     }
   },
   "roles": {

@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsHexColor,
   IsNotEmpty,
@@ -41,4 +42,9 @@ export class CreateCalendarDto {
   @IsEnum(CalendarVisibility)
   @IsOptional()
   visibility?: CalendarVisibility = CalendarVisibility.PRIVATE;
+
+  @ApiPropertyOptional({ example: true, default: true })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
 }

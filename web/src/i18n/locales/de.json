@@ -128,6 +128,7 @@
   },
   "navigation": {
     "organization": "Organisation",
+    "calendars": "Kalender",
     "dashboard": "Dashboard",
     "settings": "Einstellungen",
     "profile": "Profil",
@@ -416,6 +417,68 @@
         "deleted": "Organisation erfolgreich gelöscht",
         "deleteError": "Organisation konnte nicht gelöscht werden"
       }
+    }
+  },
+  "calendars": {
+    "title": "Kalender",
+    "description": "Alle Kalender in dieser Organisation anzeigen und verwalten.",
+    "createButton": "Kalender erstellen",
+    "searchPlaceholder": "Kalender suchen...",
+    "noDescription": "Keine Beschreibung",
+    "visibility": {
+      "private": "Privat",
+      "organization": "Organisation"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "roles": {
+      "owner": "Eigentümer",
+      "editor": "Bearbeiter",
+      "viewer": "Betrachter"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Sichtbarkeit",
+      "role": "Meine Rolle",
+      "allStatuses": "Alle Status",
+      "allVisibilities": "Alle Sichtbarkeiten",
+      "allRoles": "Alle Rollen",
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "empty": {
+      "title": "Keine Kalender gefunden",
+      "description": "Sie haben noch keine Kalender. Erstellen Sie einen, um zu beginnen.",
+      "noResults": "Keine Kalender entsprechen Ihrer Suche."
+    },
+    "validation": {
+      "nameRequired": "Kalendername ist erforderlich",
+      "nameMaxLength": "Kalendername darf maximal 100 Zeichen lang sein",
+      "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
+    },
+    "create": {
+      "title": "Kalender erstellen",
+      "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
+      "nameLabel": "Kalendername",
+      "namePlaceholder": "Mein Kalender",
+      "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Wofür ist dieser Kalender?",
+      "descriptionDescription": "Optionale Beschreibung für Ihren Kalender.",
+      "colorLabel": "Farbe",
+      "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
+      "visibilityLabel": "Sichtbarkeit",
+      "visibilityPlaceholder": "Sichtbarkeit auswählen",
+      "visibilityDescription": "Private Kalender sind nur für Mitglieder sichtbar. Organisationskalender sind für alle Organisationsmitglieder sichtbar.",
+      "submit": "Kalender erstellen",
+      "creating": "Wird erstellt..."
+    },
+    "messages": {
+      "loadError": "Kalender konnten nicht geladen werden",
+      "created": "Kalender erfolgreich erstellt",
+      "createError": "Kalender konnte nicht erstellt werden"
     }
   },
   "roles": {

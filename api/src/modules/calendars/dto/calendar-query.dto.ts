@@ -1,9 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsOptional } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
 
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { SortOrder } from '../../../common/enums/sort-order.enum';
+import { CalendarRole } from '../../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { SortOrder } from '../../../common/enums/sort-order.enum';
 
 export enum CalendarSortField {
   NAME = 'name',
@@ -37,4 +39,20 @@ export class CalendarQueryDto extends PaginationQueryDto {
   @IsEnum(CalendarVisibility)
   @IsOptional()
   visibility?: CalendarVisibility;
+
+  @ApiPropertyOptional({
+    description: 'Filter by active status',
+  })
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Filter by user role in calendar',
+    enum: CalendarRole,
+  })
+  @IsEnum(CalendarRole)
+  @IsOptional()
+  role?: CalendarRole;
 }
