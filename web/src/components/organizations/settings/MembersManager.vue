@@ -227,11 +227,7 @@ function confirmRemove() {
               <TableCell>
                 <div class="flex items-center gap-3">
                   <Avatar class="h-8 w-8">
-                    <AvatarImage
-                      v-if="row.original.user.avatar?.url"
-                      :src="row.original.user.avatar.url"
-                      alt="Avatar"
-                    />
+                    <AvatarImage :src="row.original.user.avatar?.url ?? ''" alt="Avatar" />
                     <AvatarFallback>{{ getUserInitials(row.original.user) }}</AvatarFallback>
                   </Avatar>
                   <div>

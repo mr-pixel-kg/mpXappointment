@@ -97,9 +97,8 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
           >
             <Avatar class="size-8 rounded-lg">
               <AvatarImage
-                v-if="currentOrganization?.logo?.url"
-                :src="currentOrganization.logo.url"
-                :alt="currentOrganization.name"
+                :src="currentOrganization?.logo?.url ?? ''"
+                :alt="currentOrganization?.name ?? ''"
               />
               <AvatarFallback class="rounded-lg">
                 <Building2 v-if="!currentOrganization" class="size-4" />
@@ -137,7 +136,7 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
             @click="selectOrganization(org.id)"
           >
             <Avatar :key="org.logo?.url ?? 'fallback'" class="size-6 rounded-sm border">
-              <AvatarImage v-if="org.logo?.url" :src="org.logo.url" :alt="org.name" />
+              <AvatarImage :src="org.logo?.url ?? ''" :alt="org.name" />
               <AvatarFallback class="rounded-sm text-xs">
                 {{ getOrgInitials(org.name) }}
               </AvatarFallback>

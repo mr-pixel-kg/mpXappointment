@@ -64,16 +64,9 @@ const handleLogout = async () => {
             size="lg"
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
-            <Avatar :key="currentAvatar?.url ?? 'fallback'" class="h-8 w-8">
-              <AvatarImage
-                v-if="currentAvatar?.url"
-                :src="currentAvatar.url"
-                alt="Avatar"
-                class="object-cover"
-              />
-              <AvatarFallback>
-                {{ userInitials }}
-              </AvatarFallback>
+            <Avatar class="h-8 w-8">
+              <AvatarImage :src="currentAvatar?.url ?? ''" alt="Avatar" />
+              <AvatarFallback>{{ userInitials }}</AvatarFallback>
             </Avatar>
             <div class="grid flex-1 overflow-hidden text-left text-sm leading-tight">
               <div class="flex items-center gap-1.5">
@@ -93,16 +86,9 @@ const handleLogout = async () => {
         >
           <DropdownMenuLabel class="p-0 font-normal">
             <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-              <Avatar :key="currentAvatar?.url ?? 'fallback'" class="h-8 w-8">
-                <AvatarImage
-                  v-if="currentAvatar?.url"
-                  :src="currentAvatar.url"
-                  alt="Avatar"
-                  class="object-cover"
-                />
-                <AvatarFallback>
-                  {{ userInitials }}
-                </AvatarFallback>
+              <Avatar class="h-8 w-8">
+                <AvatarImage :src="currentAvatar?.url ?? ''" alt="Avatar" />
+                <AvatarFallback>{{ userInitials }}</AvatarFallback>
               </Avatar>
               <div class="grid flex-1 text-left text-sm leading-tight">
                 <div class="flex items-center gap-1.5">

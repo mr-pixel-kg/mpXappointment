@@ -179,11 +179,7 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
                 @click="selectUser(member)"
               >
                 <Avatar class="h-8 w-8">
-                  <AvatarImage
-                    v-if="member.user.avatar?.url"
-                    :src="member.user.avatar.url"
-                    alt="Avatar"
-                  />
+                  <AvatarImage :src="member.user.avatar?.url ?? ''" alt="Avatar" />
                   <AvatarFallback>{{ getUserInitials(member.user) }}</AvatarFallback>
                 </Avatar>
                 <div class="min-w-0 flex-1">
@@ -206,11 +202,7 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
           <Label>{{ t('calendars.settings.addMemberDialog.selectedUser') }}</Label>
           <div class="bg-muted/50 flex items-center gap-3 rounded-lg border p-3">
             <Avatar class="h-10 w-10">
-              <AvatarImage
-                v-if="selectedUser.user.avatar?.url"
-                :src="selectedUser.user.avatar.url"
-                alt="Avatar"
-              />
+              <AvatarImage :src="selectedUser.user.avatar?.url ?? ''" alt="Avatar" />
               <AvatarFallback>{{ getUserInitials(selectedUser.user) }}</AvatarFallback>
             </Avatar>
             <div class="min-w-0 flex-1">

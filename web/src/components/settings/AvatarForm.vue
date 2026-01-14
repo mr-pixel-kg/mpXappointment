@@ -69,13 +69,8 @@ function handleDelete() {
 
 <template>
   <div class="flex items-center gap-6">
-    <Avatar :key="currentAvatar?.url ?? 'fallback'" class="h-24 w-24">
-      <AvatarImage
-        v-if="currentAvatar?.url"
-        :src="currentAvatar.url"
-        alt="Avatar"
-        class="object-cover"
-      />
+    <Avatar class="h-24 w-24">
+      <AvatarImage :src="currentAvatar?.url ?? ''" alt="Avatar" />
       <AvatarFallback class="text-2xl">{{ userInitials }}</AvatarFallback>
     </Avatar>
 

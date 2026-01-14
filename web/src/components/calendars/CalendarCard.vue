@@ -86,7 +86,7 @@ const remainingMembersCount = computed(() =>
             :key="member.id"
             class="h-7 w-7 rounded-full"
           >
-            <AvatarImage v-if="member.user.avatar?.url" :src="member.user.avatar.url" />
+            <AvatarImage :src="member.user.avatar?.url ?? ''" />
             <AvatarFallback class="text-xs">
               {{ getMemberInitials(member.user.firstName, member.user.lastName) }}
             </AvatarFallback>

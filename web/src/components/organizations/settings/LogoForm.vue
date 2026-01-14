@@ -70,7 +70,7 @@ function handleDelete() {
 <template>
   <div class="flex items-center gap-6">
     <Avatar :key="currentLogo?.url ?? 'fallback'" class="h-24 w-24">
-      <AvatarImage v-if="currentLogo?.url" :src="currentLogo.url" alt="Logo" class="object-cover" />
+      <AvatarImage :src="currentLogo?.url ?? ''" alt="Logo" />
       <AvatarFallback class="text-2xl">{{ organizationInitials }}</AvatarFallback>
     </Avatar>
 
