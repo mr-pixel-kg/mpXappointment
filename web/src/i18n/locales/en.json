@@ -64,6 +64,11 @@
       "owner": "Owner",
       "editor": "Editor",
       "viewer": "Viewer"
+    },
+    "form": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "viewer": "Viewer"
     }
   },
   "auth": {
@@ -160,6 +165,7 @@
   "navigation": {
     "organization": "Organization",
     "calendars": "Calendars",
+    "forms": "Forms",
     "dashboard": "Dashboard",
     "settings": "Settings",
     "profile": "Profile",
@@ -613,6 +619,146 @@
         "avatarUploadError": "Failed to upload avatar",
         "avatarDeleted": "Calendar avatar removed",
         "avatarDeleteError": "Failed to remove avatar"
+      }
+    }
+  },
+  "forms": {
+    "title": "Forms",
+    "description": "View and manage all forms in this organization.",
+    "createButton": "Create Form",
+    "searchPlaceholder": "Search forms...",
+    "noDescription": "No description",
+    "visibility": {
+      "private": "Private",
+      "organization": "Organization"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Visibility",
+      "role": "My Role",
+      "allStatuses": "All Statuses",
+      "allVisibilities": "All Visibilities",
+      "allRoles": "All Roles",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "empty": {
+      "title": "No Forms Found",
+      "description": "You don't have any forms yet. Create one to get started.",
+      "noResults": "No forms match your search."
+    },
+    "validation": {
+      "nameRequired": "Form name is required",
+      "nameMaxLength": "Form name must be at most 100 characters",
+      "descriptionMaxLength": "Description must be at most 500 characters"
+    },
+    "create": {
+      "title": "Create Form",
+      "description": "Create a new form to collect information.",
+      "nameLabel": "Form Name",
+      "namePlaceholder": "My Form",
+      "nameDescription": "Give your form a descriptive name.",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What is this form for?",
+      "descriptionDescription": "Optional description for your form.",
+      "visibilityLabel": "Visibility",
+      "visibilityPlaceholder": "Select visibility",
+      "visibilityDescription": "Private forms are only visible to members. Organization forms are visible to all organization members.",
+      "submit": "Create Form"
+    },
+    "messages": {
+      "loadError": "Failed to load forms",
+      "created": "Form created successfully",
+      "createError": "Failed to create form"
+    },
+    "settings": {
+      "title": "Form Settings",
+      "description": "Configure your form settings.",
+      "backToForms": "Back to forms",
+      "tabs": {
+        "general": "General",
+        "members": "Members"
+      },
+      "generalForm": {
+        "title": "General Settings",
+        "cardDescription": "Update your form's general information.",
+        "name": "Name",
+        "nameDescription": "The display name of your form.",
+        "slug": "URL Slug",
+        "slugDescription": "URL-friendly identifier for your form. Only lowercase letters, numbers, and hyphens.",
+        "description": "Description",
+        "descriptionDescription": "A brief description of this form.",
+        "descriptionPlaceholder": "What is this form for?",
+        "visibility": "Visibility",
+        "visibilityDescription": "Control who can see this form.",
+        "visibilityPlaceholder": "Select visibility",
+        "visibilityPrivate": "Private - Only members can see",
+        "visibilityOrganization": "Organization - All org members can see",
+        "isActive": "Active",
+        "isActiveDescription": "Active forms accept new submissions."
+      },
+      "membersManager": {
+        "title": "Form Members",
+        "description": "Manage who has access to this form and their permissions.",
+        "searchPlaceholder": "Search by name or email...",
+        "empty": "No members found.",
+        "you": "You",
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "actions": "Actions",
+        "changeRole": "Change role",
+        "removeMember": "Remove member",
+        "removeConfirmTitle": "Remove Member?",
+        "removeConfirmDescription": "Are you sure you want to remove {name} from this form? They will lose access immediately.",
+        "addMember": "Add Member"
+      },
+      "addMemberDialog": {
+        "title": "Add Form Member",
+        "description": "Search for organization members to add to this form.",
+        "searchLabel": "Search Members",
+        "searchPlaceholder": "Search by name or email...",
+        "noResults": "No members found matching your search.",
+        "selectedUser": "Selected User",
+        "roleLabel": "Role",
+        "roleDescription": "Choose the role for this member. Editors can modify form settings, viewers can only view.",
+        "add": "Add Member"
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "warning": "Destructive Actions",
+        "deleteDescription": "Once you delete this form, there is no going back. All data will be permanently removed.",
+        "leaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
+        "deleteForm": "Delete Form",
+        "leaveForm": "Leave Form",
+        "confirmDeleteTitle": "Delete Form?",
+        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
+        "confirmLeaveTitle": "Leave Form?",
+        "confirmLeaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "nameMismatch": "Form name does not match",
+        "deleteButton": "Delete Form",
+        "leaveButton": "Leave Form"
+      },
+      "messages": {
+        "updated": "Form updated successfully",
+        "updateError": "Failed to update form",
+        "deleted": "Form deleted successfully",
+        "deleteError": "Failed to delete form",
+        "left": "You have left the form",
+        "leaveError": "Failed to leave form",
+        "membersLoadError": "Failed to load members",
+        "roleUpdated": "Member role updated",
+        "roleUpdateError": "Failed to update role",
+        "memberRemoved": "Member removed successfully",
+        "memberRemoveError": "Failed to remove member",
+        "memberAdded": "Member added successfully",
+        "memberAddError": "Failed to add member"
       }
     }
   },

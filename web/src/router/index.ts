@@ -123,6 +123,46 @@ const routes: RouteRecordRaw[] = [
             ],
           },
           {
+            path: 'forms',
+            name: 'forms',
+            redirect: { name: 'organization-forms' },
+            meta: { breadcrumb: { labelKey: 'forms.title' } },
+            children: [
+              {
+                path: '',
+                name: 'organization-forms',
+                component: () => import('@/views/dashboard/organizations/FormsView.vue'),
+              },
+              {
+                path: ':formSlug',
+                name: 'form-settings',
+                redirect: (to) => ({
+                  name: 'form-settings-general',
+                  params: { orgSlug: to.params.orgSlug, formSlug: to.params.formSlug },
+                }),
+                component: () =>
+                  import('@/views/dashboard/organizations/forms/FormSettingsLayout.vue'),
+                meta: {
+                  breadcrumb: { paramKey: 'formSlug' },
+                },
+                children: [
+                  {
+                    path: 'general',
+                    name: 'form-settings-general',
+                    component: () =>
+                      import('@/views/dashboard/organizations/forms/settings/FormGeneralView.vue'),
+                  },
+                  {
+                    path: 'members',
+                    name: 'form-settings-members',
+                    component: () =>
+                      import('@/views/dashboard/organizations/forms/settings/FormMembersView.vue'),
+                  },
+                ],
+              },
+            ],
+          },
+          {
             path: 'settings',
             name: 'organization-settings',
             redirect: (to) => ({

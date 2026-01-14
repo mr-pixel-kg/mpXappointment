@@ -64,6 +64,11 @@
       "owner": "Eigentümer",
       "editor": "Bearbeiter",
       "viewer": "Betrachter"
+    },
+    "form": {
+      "owner": "Eigentümer",
+      "editor": "Bearbeiter",
+      "viewer": "Betrachter"
     }
   },
   "auth": {
@@ -160,6 +165,7 @@
   "navigation": {
     "organization": "Organisation",
     "calendars": "Kalender",
+    "forms": "Formulare",
     "dashboard": "Dashboard",
     "settings": "Einstellungen",
     "profile": "Profil",
@@ -595,6 +601,146 @@
         "deleteError": "Kalender konnte nicht gelöscht werden",
         "left": "Sie haben den Kalender verlassen",
         "leaveError": "Kalender konnte nicht verlassen werden",
+        "membersLoadError": "Mitglieder konnten nicht geladen werden",
+        "roleUpdated": "Mitgliederrolle aktualisiert",
+        "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+        "memberRemoved": "Mitglied erfolgreich entfernt",
+        "memberRemoveError": "Mitglied konnte nicht entfernt werden",
+        "memberAdded": "Mitglied erfolgreich hinzugefügt",
+        "memberAddError": "Mitglied konnte nicht hinzugefügt werden"
+      }
+    }
+  },
+  "forms": {
+    "title": "Formulare",
+    "description": "Alle Formulare in dieser Organisation anzeigen und verwalten.",
+    "createButton": "Formular erstellen",
+    "searchPlaceholder": "Formulare suchen...",
+    "noDescription": "Keine Beschreibung",
+    "visibility": {
+      "private": "Privat",
+      "organization": "Organisation"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Sichtbarkeit",
+      "role": "Meine Rolle",
+      "allStatuses": "Alle Status",
+      "allVisibilities": "Alle Sichtbarkeiten",
+      "allRoles": "Alle Rollen",
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "empty": {
+      "title": "Keine Formulare gefunden",
+      "description": "Sie haben noch keine Formulare. Erstellen Sie eines, um zu beginnen.",
+      "noResults": "Keine Formulare entsprechen Ihrer Suche."
+    },
+    "validation": {
+      "nameRequired": "Formularname ist erforderlich",
+      "nameMaxLength": "Formularname darf maximal 100 Zeichen lang sein",
+      "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
+    },
+    "create": {
+      "title": "Formular erstellen",
+      "description": "Erstellen Sie ein neues Formular, um Informationen zu sammeln.",
+      "nameLabel": "Formularname",
+      "namePlaceholder": "Mein Formular",
+      "nameDescription": "Geben Sie Ihrem Formular einen aussagekräftigen Namen.",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Wofür ist dieses Formular?",
+      "descriptionDescription": "Optionale Beschreibung für Ihr Formular.",
+      "visibilityLabel": "Sichtbarkeit",
+      "visibilityPlaceholder": "Sichtbarkeit auswählen",
+      "visibilityDescription": "Private Formulare sind nur für Mitglieder sichtbar. Organisationsformulare sind für alle Organisationsmitglieder sichtbar.",
+      "submit": "Formular erstellen"
+    },
+    "messages": {
+      "loadError": "Formulare konnten nicht geladen werden",
+      "created": "Formular erfolgreich erstellt",
+      "createError": "Formular konnte nicht erstellt werden"
+    },
+    "settings": {
+      "title": "Formulareinstellungen",
+      "description": "Konfigurieren Sie Ihre Formulareinstellungen.",
+      "backToForms": "Zurück zu Formulare",
+      "tabs": {
+        "general": "Allgemein",
+        "members": "Mitglieder"
+      },
+      "generalForm": {
+        "title": "Allgemeine Einstellungen",
+        "cardDescription": "Aktualisieren Sie die allgemeinen Informationen Ihres Formulars.",
+        "name": "Name",
+        "nameDescription": "Der Anzeigename Ihres Formulars.",
+        "slug": "URL-Slug",
+        "slugDescription": "URL-freundliche Kennung für Ihr Formular. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "description": "Beschreibung",
+        "descriptionDescription": "Eine kurze Beschreibung dieses Formulars.",
+        "descriptionPlaceholder": "Wofür ist dieses Formular?",
+        "visibility": "Sichtbarkeit",
+        "visibilityDescription": "Steuern Sie, wer dieses Formular sehen kann.",
+        "visibilityPlaceholder": "Sichtbarkeit auswählen",
+        "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
+        "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
+        "isActive": "Aktiv",
+        "isActiveDescription": "Aktive Formulare nehmen neue Einsendungen an."
+      },
+      "membersManager": {
+        "title": "Formularmitglieder",
+        "description": "Verwalten Sie, wer Zugriff auf dieses Formular hat und deren Berechtigungen.",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "empty": "Keine Mitglieder gefunden.",
+        "you": "Sie",
+        "name": "Name",
+        "username": "Benutzername",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "actions": "Aktionen",
+        "changeRole": "Rolle ändern",
+        "removeMember": "Mitglied entfernen",
+        "removeConfirmTitle": "Mitglied entfernen?",
+        "removeConfirmDescription": "Möchten Sie {name} wirklich aus diesem Formular entfernen? Der Zugang wird sofort entzogen.",
+        "addMember": "Mitglied hinzufügen"
+      },
+      "addMemberDialog": {
+        "title": "Formularmitglied hinzufügen",
+        "description": "Suchen Sie nach Organisationsmitgliedern, um sie diesem Formular hinzuzufügen.",
+        "searchLabel": "Mitglieder suchen",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "noResults": "Keine Mitglieder gefunden, die Ihrer Suche entsprechen.",
+        "selectedUser": "Ausgewählter Benutzer",
+        "roleLabel": "Rolle",
+        "roleDescription": "Wählen Sie die Rolle für dieses Mitglied. Bearbeiter können Formulareinstellungen ändern, Betrachter können nur ansehen.",
+        "add": "Mitglied hinzufügen"
+      },
+      "dangerZone": {
+        "title": "Gefahrenzone",
+        "warning": "Destruktive Aktionen",
+        "deleteDescription": "Sobald Sie dieses Formular löschen, gibt es kein Zurück. Alle Daten werden dauerhaft entfernt.",
+        "leaveDescription": "Sie verlieren den Zugang zu diesem Formular. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "deleteForm": "Formular löschen",
+        "leaveForm": "Formular verlassen",
+        "confirmDeleteTitle": "Formular löschen?",
+        "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie \"{name}\" ein, um das Löschen zu bestätigen.",
+        "confirmLeaveTitle": "Formular verlassen?",
+        "confirmLeaveDescription": "Sie verlieren den Zugang zu diesem Formular. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "nameMismatch": "Formularname stimmt nicht überein",
+        "deleteButton": "Formular löschen",
+        "leaveButton": "Formular verlassen"
+      },
+      "messages": {
+        "updated": "Formular erfolgreich aktualisiert",
+        "updateError": "Formular konnte nicht aktualisiert werden",
+        "deleted": "Formular erfolgreich gelöscht",
+        "deleteError": "Formular konnte nicht gelöscht werden",
+        "left": "Sie haben das Formular verlassen",
+        "leaveError": "Formular konnte nicht verlassen werden",
         "membersLoadError": "Mitglieder konnten nicht geladen werden",
         "roleUpdated": "Mitgliederrolle aktualisiert",
         "roleUpdateError": "Rolle konnte nicht aktualisiert werden",

@@ -3,7 +3,7 @@ import type { SidebarProps } from '@/components/ui/sidebar';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Settings, Home, Calendars } from 'lucide-vue-next';
+import { Settings, Home, Calendars, ClipboardList } from 'lucide-vue-next';
 import NavMain, { type NavItem } from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import OrganizationSwitcher from '@/components/OrganizationSwitcher.vue';
@@ -53,6 +53,17 @@ const navMain = computed<NavItem[]>(() => [
         }
       : undefined,
     icon: Calendars,
+    disabled: !hasCurrentOrg.value,
+  },
+  {
+    title: t('navigation.forms'),
+    to: hasCurrentOrg.value
+      ? {
+          name: 'forms',
+          params: { orgSlug: currentOrganizationSlug.value },
+        }
+      : undefined,
+    icon: ClipboardList,
     disabled: !hasCurrentOrg.value,
   },
 ]);
