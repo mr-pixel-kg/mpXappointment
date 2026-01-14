@@ -431,7 +431,11 @@ export class CalendarsService {
     }
   }
 
-  async uploadAvatar(calendarId: string, file: Express.Multer.File): Promise<CalendarResponseDto> {
+  async uploadAvatar(
+    calendarId: string,
+    calendarMember: CalendarMember | null,
+    file: Express.Multer.File,
+  ): Promise<CalendarResponseDto> {
     const calendar = await this.findById(calendarId);
     const oldAvatar = calendar.avatar;
 
@@ -470,10 +474,13 @@ export class CalendarsService {
 
     this.logger.debug(`Avatar updated for calendar ${calendarId}`);
 
-    return this.toCalendarResponse(updatedCalendar, null);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
   }
 
-  async deleteAvatar(calendarId: string): Promise<CalendarResponseDto> {
+  async deleteAvatar(
+    calendarId: string,
+    calendarMember: CalendarMember | null,
+  ): Promise<CalendarResponseDto> {
     const calendar = await this.findById(calendarId);
 
     if (!calendar.avatar) {
@@ -489,7 +496,7 @@ export class CalendarsService {
 
     this.logger.debug(`Avatar deleted for calendar ${calendarId}`);
 
-    return this.toCalendarResponse(updatedCalendar, null);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
   }
 
   private async processAvatar(buffer: Buffer): Promise<Buffer> {

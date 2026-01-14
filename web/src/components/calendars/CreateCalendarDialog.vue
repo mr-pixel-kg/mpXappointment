@@ -39,7 +39,7 @@ const emit = defineEmits<{
 
 const formKey = ref(0);
 
-const PRESET_COLORS = [
+const PRESET_COLORS: string[] = [
   '#ef4444',
   '#f97316',
   '#eab308',
@@ -51,7 +51,9 @@ const PRESET_COLORS = [
   '#6b7280',
 ];
 
-const selectedColor = ref(PRESET_COLORS[5]);
+const DEFAULT_COLOR = '#3b82f6';
+
+const selectedColor = ref<string>(PRESET_COLORS[5] ?? DEFAULT_COLOR);
 
 const isCustomColor = computed(() => !PRESET_COLORS.includes(selectedColor.value));
 
@@ -97,7 +99,7 @@ watch(
   (isOpen) => {
     if (!isOpen) {
       formKey.value++;
-      selectedColor.value = PRESET_COLORS[5];
+      selectedColor.value = PRESET_COLORS[5] ?? DEFAULT_COLOR;
     }
   },
 );

@@ -22,7 +22,7 @@ import { CalendarVisibility, type UpdateCalendarDto } from '@/types';
 
 const { t } = useI18n();
 
-const PRESET_COLORS = [
+const PRESET_COLORS: string[] = [
   '#ef4444',
   '#f97316',
   '#eab308',
@@ -33,6 +33,8 @@ const PRESET_COLORS = [
   '#ec4899',
   '#6b7280',
 ];
+
+const DEFAULT_COLOR = '#3b82f6';
 
 const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((val) => (val === '' || val === undefined ? undefined : val), schema.optional());
@@ -79,7 +81,7 @@ const emit = defineEmits<{
 
 const validationSchema = computed(() => toTypedSchema(schema.value));
 
-const selectedColor = ref(props.currentValues.color || PRESET_COLORS[5]);
+const selectedColor = ref<string>(props.currentValues.color || PRESET_COLORS[5] || DEFAULT_COLOR);
 const selectedVisibility = ref(props.currentValues.visibility);
 const isActive = ref(props.currentValues.isActive);
 
@@ -104,7 +106,7 @@ const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
 watch(
   () => props.currentValues,
   (newValues) => {
-    selectedColor.value = newValues.color || PRESET_COLORS[5];
+    selectedColor.value = newValues.color || PRESET_COLORS[5] || DEFAULT_COLOR;
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
   },

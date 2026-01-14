@@ -291,9 +291,10 @@ export class CalendarsController {
   @ApiResponse({ status: 415, description: 'Unsupported media type' })
   async uploadAvatar(
     @ActiveCalendar('calendar') calendar: Calendar,
+    @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
     @UploadedFile(AvatarValidationPipe) file: Express.Multer.File,
   ): Promise<CalendarResponseDto> {
-    return this.calendarsService.uploadAvatar(calendar.id, file);
+    return this.calendarsService.uploadAvatar(calendar.id, calendarMember, file);
   }
 
   @Delete(':calendarId/avatar')
@@ -308,7 +309,10 @@ export class CalendarsController {
   })
   @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
   @ApiResponse({ status: 404, description: 'No avatar to delete' })
-  async deleteAvatar(@ActiveCalendar('calendar') calendar: Calendar): Promise<CalendarResponseDto> {
-    return await this.calendarsService.deleteAvatar(calendar.id);
+  async deleteAvatar(
+    @ActiveCalendar('calendar') calendar: Calendar,
+    @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
+  ): Promise<CalendarResponseDto> {
+    return await this.calendarsService.deleteAvatar(calendar.id, calendarMember);
   }
 }

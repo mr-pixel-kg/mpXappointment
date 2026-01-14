@@ -88,7 +88,9 @@ function createDefaultSlot(afterTime?: string): TimeSlot {
 }
 
 function addHour(time: string): string {
-  const [hours, minutes] = time.split(':').map(Number);
+  const parts = time.split(':').map(Number);
+  const hours = parts[0] ?? 0;
+  const minutes = parts[1] ?? 0;
   const newHours = Math.min(hours + 1, 23);
   return `${newHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
