@@ -11,9 +11,12 @@ import { Request } from 'express';
 import { Repository } from 'typeorm';
 
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { FormVisibility } from '../../../common/enums/form-visibility.enum';
 import { ActiveUserData } from '../../auth/interfaces/active-user.interface';
 import { Calendar } from '../../calendars/entities/calendar.entity';
 import { CalendarMember } from '../../calendars/entities/calendar-member.entity';
+import { Form } from '../../forms/entities/form.entity';
+import { FormMember } from '../../forms/entities/form-member.entity';
 import { Membership } from '../../memberships/entities/membership.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { UsersService } from '../../users/users.service';
@@ -29,6 +32,8 @@ interface AuthenticatedRequest extends Request {
   membership?: Membership;
   calendar?: Calendar;
   calendarMember?: CalendarMember | null;
+  form?: Form;
+  formMember?: FormMember | null;
 }
 
 @Injectable()
@@ -45,6 +50,10 @@ export class RbacGuard implements CanActivate {
     private readonly calendarRepository: Repository<Calendar>,
     @InjectRepository(CalendarMember)
     private readonly calendarMemberRepository: Repository<CalendarMember>,
+    @InjectRepository(Form)
+    private readonly formRepository: Repository<Form>,
+    @InjectRepository(FormMember)
+    private readonly formMemberRepository: Repository<FormMember>,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -67,6 +76,7 @@ export class RbacGuard implements CanActivate {
     const roles: RoleKey[] = [];
 
     const hasCalendarPermission = permissions.some((p) => (p as string).startsWith('calendar:'));
+    const hasFormPermission = permissions.some((p) => (p as string).startsWith('form:'));
     const hasOrgPermission = permissions.some((p) => (p as string).startsWith('organization:'));
 
     if (hasCalendarPermission) {
@@ -105,6 +115,43 @@ export class RbacGuard implements CanActivate {
         }
       } else {
         throw new ForbiddenException('You do not have access to this calendar');
+      }
+    } else if (hasFormPermission) {
+      const formId = request.params.formId;
+      if (!formId) {
+        throw new ForbiddenException('Form context required');
+      }
+
+      const form = await this.formRepository.findOne({
+        where: { id: formId },
+        relations: ['organization'],
+      });
+      if (!form) {
+        throw new NotFoundException('Form not found');
+      }
+
+      const formMember = await this.formMemberRepository
+        .createQueryBuilder('member')
+        .where('member.formId = :formId', { formId })
+        .andWhere('member.userId = :userId', { userId: activeUser.userId })
+        .getOne();
+
+      request.form = form;
+      request.formMember = formMember;
+
+      if (formMember) {
+        roles.push(`form:${formMember.role}` as RoleKey);
+      } else if (form.visibility === FormVisibility.ORGANIZATION) {
+        const membership = await this.membershipRepository.findOne({
+          where: { userId: activeUser.userId, organizationId: form.organization.id },
+        });
+        if (membership) {
+          roles.push('form:viewer' as RoleKey);
+        } else {
+          throw new ForbiddenException('You do not have access to this form');
+        }
+      } else {
+        throw new ForbiddenException('You do not have access to this form');
       }
     } else if (hasOrgPermission) {
       const orgId = request.params.id;

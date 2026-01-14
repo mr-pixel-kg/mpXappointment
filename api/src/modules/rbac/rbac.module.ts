@@ -4,6 +4,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { Calendar } from '../calendars/entities/calendar.entity';
 import { CalendarMember } from '../calendars/entities/calendar-member.entity';
+import { Form } from '../forms/entities/form.entity';
+import { FormMember } from '../forms/entities/form-member.entity';
 import { Membership } from '../memberships/entities/membership.entity';
 import { Organization } from '../organizations/entities/organization.entity';
 import { UsersModule } from '../users/users.module';
@@ -14,7 +16,14 @@ import { RbacService } from './rbac.service';
 @Module({
   imports: [
     forwardRef(() => UsersModule),
-    TypeOrmModule.forFeature([Organization, Membership, Calendar, CalendarMember]),
+    TypeOrmModule.forFeature([
+      Organization,
+      Membership,
+      Calendar,
+      CalendarMember,
+      Form,
+      FormMember,
+    ]),
   ],
   providers: [
     RbacService,
