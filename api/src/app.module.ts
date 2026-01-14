@@ -7,6 +7,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
 import { CalendarsModule } from './modules/calendars/calendars.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
@@ -52,6 +53,7 @@ import { UsersModule } from './modules/users/users.module';
     MembershipsModule,
     InvitationsModule,
     CalendarsModule,
+    CalendarAvailabilityModule,
   ],
   providers: [
     {

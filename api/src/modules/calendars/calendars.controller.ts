@@ -84,6 +84,26 @@ export class CalendarsController {
     );
   }
 
+  @Get('by-slug/:slug')
+  @RequirePermissions(['organization:calendars.read'])
+  @ApiOperation({ summary: 'Get Calendar by Slug' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'slug', description: 'Calendar slug' })
+  @ApiResponse({ status: 200, description: 'Calendar details', type: CalendarResponseDto })
+  @ApiResponse({ status: 404, description: 'Calendar not found' })
+  async findBySlug(
+    @ActiveOrganization('organization') organization: Organization,
+    @Param('slug') slug: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<CalendarResponseDto> {
+    const calendar = await this.calendarsService.findBySlug(organization.id, slug);
+    const calendarMember = await this.calendarMembersService.findMemberByUserId(
+      calendar.id,
+      activeUser.userId,
+    );
+    return this.calendarsService.toCalendarResponse(calendar, calendarMember?.role ?? null);
+  }
+
   @Get(':calendarId')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'Get Calendar' })

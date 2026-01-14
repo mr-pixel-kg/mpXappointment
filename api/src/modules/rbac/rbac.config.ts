@@ -30,11 +30,12 @@ export const rbacConfig = {
       permissions: {
         calendar: ['read', 'update', 'delete'],
         members: ['read', 'add', 'update', 'remove'],
+        availability: ['read', 'manage'],
       },
       roles: {
         owner: ['*'],
-        editor: ['calendar.read', 'calendar.update', 'members.*'],
-        viewer: ['calendar.read', 'members.read'],
+        editor: ['calendar.read', 'calendar.update', 'members.*', 'availability.*'],
+        viewer: ['calendar.read', 'members.read', 'availability.read'],
       },
     },
   },

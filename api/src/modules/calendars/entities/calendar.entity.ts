@@ -3,6 +3,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
@@ -11,16 +12,21 @@ import {
 } from 'typeorm';
 
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { CalendarAvailabilitySchedule } from '../../calendar-availability/entities/calendar-availability-schedule.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { CalendarMember } from './calendar-member.entity';
 
 @Entity('calendars')
+@Index(['organization.id', 'slug'], { unique: true, where: '"deletedAt" IS NULL' })
 export class Calendar {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column({ type: 'varchar', length: 100 })
   name: string;
+
+  @Column({ type: 'varchar', length: 100 })
+  slug: string;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
   description: string | null;
@@ -44,6 +50,9 @@ export class Calendar {
 
   @OneToMany(() => CalendarMember, (member) => member.calendar)
   members: CalendarMember[];
+
+  @OneToMany(() => CalendarAvailabilitySchedule, (schedule) => schedule.calendar)
+  availabilitySchedules: CalendarAvailabilitySchedule[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

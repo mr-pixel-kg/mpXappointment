@@ -43,6 +43,7 @@ export class CalendarsService {
     return {
       id: calendar.id,
       name: calendar.name,
+      slug: calendar.slug,
       description: calendar.description,
       color: calendar.color,
       visibility: calendar.visibility,
@@ -54,11 +55,34 @@ export class CalendarsService {
     };
   }
 
+  private async generateUniqueSlug(organizationId: string, name: string): Promise<string> {
+    const baseSlug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    let slug = baseSlug || 'calendar';
+    let counter = 1;
+
+    while (
+      await this.calendarRepository.findOne({
+        where: { organization: { id: organizationId }, slug },
+      })
+    ) {
+      slug = `${baseSlug || 'calendar'}-${counter}`;
+      counter++;
+    }
+
+    return slug;
+  }
+
   async create(
     organizationId: string,
     userId: string,
     dto: CreateCalendarDto,
   ): Promise<CalendarResponseDto> {
+    const slug = dto.slug || (await this.generateUniqueSlug(organizationId, dto.name));
+
     const queryRunner = this.calendarRepository.manager.connection.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -66,6 +90,7 @@ export class CalendarsService {
     try {
       const calendar = queryRunner.manager.create(Calendar, {
         name: dto.name,
+        slug,
         description: dto.description || null,
         color: dto.color || null,
         visibility: dto.visibility || CalendarVisibility.PRIVATE,
@@ -102,6 +127,7 @@ export class CalendarsService {
       return {
         id: savedCalendar.id,
         name: savedCalendar.name,
+        slug: savedCalendar.slug,
         description: savedCalendar.description,
         color: savedCalendar.color,
         visibility: savedCalendar.visibility,
@@ -122,6 +148,19 @@ export class CalendarsService {
   async findById(calendarId: string): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId },
+      relations: ['organization'],
+    });
+
+    if (!calendar) {
+      throw new NotFoundException('Calendar not found');
+    }
+
+    return calendar;
+  }
+
+  async findBySlug(organizationId: string, slug: string): Promise<Calendar> {
+    const calendar = await this.calendarRepository.findOne({
+      where: { organization: { id: organizationId }, slug },
       relations: ['organization'],
     });
 
@@ -241,6 +280,7 @@ export class CalendarsService {
     const items: CalendarResponseDto[] = result.items.map((calendar) => ({
       id: calendar.id,
       name: calendar.name,
+      slug: calendar.slug,
       description: calendar.description,
       color: calendar.color,
       visibility: calendar.visibility,
@@ -274,6 +314,9 @@ export class CalendarsService {
 
     if (dto.name && dto.name !== calendar.name) {
       changes.name = { old: calendar.name, new: dto.name };
+    }
+    if (dto.slug && dto.slug !== calendar.slug) {
+      changes.slug = { old: calendar.slug, new: dto.slug };
     }
     if (dto.description !== undefined && dto.description !== calendar.description) {
       changes.description = { old: calendar.description, new: dto.description };

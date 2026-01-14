@@ -55,6 +55,12 @@ export const EventTypes = {
     MEMBER_UPDATED: 'calendar.member_updated',
     MEMBER_REMOVED: 'calendar.member_removed',
   },
+  CALENDAR_AVAILABILITY: {
+    SCHEDULE_CREATED: 'calendar_availability.schedule_created',
+    SCHEDULE_UPDATED: 'calendar_availability.schedule_updated',
+    SCHEDULE_DELETED: 'calendar_availability.schedule_deleted',
+    SCHEDULES_BULK_SET: 'calendar_availability.schedules_bulk_set',
+  },
 } as const;
 
 export const AUDIT_METADATA_KEY = 'audit';

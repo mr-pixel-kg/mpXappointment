@@ -11,6 +11,9 @@ export class CalendarResponseDto {
   @ApiProperty({ example: 'Team Meetings' })
   name: string;
 
+  @ApiProperty({ example: 'team-meetings' })
+  slug: string;
+
   @ApiPropertyOptional({ example: 'Weekly team sync meetings' })
   description: string | null;
 

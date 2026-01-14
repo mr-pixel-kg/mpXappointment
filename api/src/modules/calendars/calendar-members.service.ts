@@ -299,6 +299,14 @@ export class CalendarMembersService {
     this.logger.debug(`User ${userId} left calendar: ${calendarId}`);
   }
 
+  async findMemberByUserId(calendarId: string, userId: string): Promise<CalendarMember | null> {
+    return this.calendarMemberRepository
+      .createQueryBuilder('member')
+      .where('member.calendarId = :calendarId', { calendarId })
+      .andWhere('member.userId = :userId', { userId })
+      .getOne();
+  }
+
   private async findByIdWithRelations(id: string): Promise<CalendarMember> {
     const member = await this.calendarMemberRepository.findOne({
       where: { id },
