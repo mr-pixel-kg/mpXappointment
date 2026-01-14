@@ -10,10 +10,13 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiParam,
   ApiResponse,
@@ -40,6 +43,9 @@ import { UpdateCalendarDto } from './dto/update-calendar.dto';
 import { UpdateCalendarMemberDto } from './dto/update-calendar-member.dto';
 import { Calendar } from './entities/calendar.entity';
 import { CalendarMember } from './entities/calendar-member.entity';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { AVATAR_ALLOWED_MIME_TYPES, AVATAR_MAX_SIZE } from './constants/avatar.constants';
+import { AvatarValidationPipe } from '../users/pipes/avatar-validation.pipe';
 
 @ApiTags('Calendars')
 @ApiBearerAuth('access_token')
@@ -246,5 +252,63 @@ export class CalendarsController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.calendarMembersService.leave(calendar.id, activeUser.userId);
+  }
+
+  @Post(':calendarId/avatar')
+  @RequirePermissions(['calendar:calendar.update'])
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: {
+        fileSize: AVATAR_MAX_SIZE,
+      },
+    }),
+  )
+  @ApiOperation({ summary: 'Upload Calendar Avatar' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: `Avatar image (max ${AVATAR_MAX_SIZE / (1024 * 1024)}MB, allowed: ${AVATAR_ALLOWED_MIME_TYPES.join(', ')})`,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    type: CalendarResponseDto,
+    description: 'Avatar uploaded successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid file' })
+  @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
+  @ApiResponse({ status: 413, description: 'File too large' })
+  @ApiResponse({ status: 415, description: 'Unsupported media type' })
+  async uploadAvatar(
+    @ActiveCalendar('calendar') calendar: Calendar,
+    @UploadedFile(AvatarValidationPipe) file: Express.Multer.File,
+  ): Promise<CalendarResponseDto> {
+    return this.calendarsService.uploadAvatar(calendar.id, file);
+  }
+
+  @Delete(':calendarId/avatar')
+  @RequirePermissions(['calendar:calendar.update'])
+  @ApiOperation({ summary: 'Delete Calendar Avatar' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    type: CalendarResponseDto,
+    description: 'Avatar deleted successfully',
+  })
+  @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
+  @ApiResponse({ status: 404, description: 'No avatar to delete' })
+  async deleteAvatar(@ActiveCalendar('calendar') calendar: Calendar): Promise<CalendarResponseDto> {
+    return await this.calendarsService.deleteAvatar(calendar.id);
   }
 }

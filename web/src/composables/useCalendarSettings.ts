@@ -43,6 +43,7 @@ export function useCalendarSettings() {
   const membersLoading = ref(false);
   const addMemberLoading = ref(false);
   const deleteLoading = ref(false);
+  const avatarLoading = ref(false);
 
   const currentUserId = computed(() => authStore.user?.id ?? null);
 
@@ -210,6 +211,43 @@ export function useCalendarSettings() {
     }
   }
 
+  async function handleUploadAvatar(file: File) {
+    if (!currentOrganizationId.value || !currentCalendarId.value) return;
+
+    avatarLoading.value = true;
+    try {
+      const updated = await calendarsApi.uploadAvatar(
+        currentOrganizationId.value,
+        currentCalendarId.value,
+        file,
+      );
+      calendarStore.updateCurrentCalendar(updated);
+      toast.success(t('calendars.settings.messages.avatarUploaded'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('calendars.settings.messages.avatarUploadError')));
+    } finally {
+      avatarLoading.value = false;
+    }
+  }
+
+  async function handleDeleteAvatar() {
+    if (!currentOrganizationId.value || !currentCalendarId.value) return;
+
+    avatarLoading.value = true;
+    try {
+      const updated = await calendarsApi.deleteAvatar(
+        currentOrganizationId.value,
+        currentCalendarId.value,
+      );
+      calendarStore.updateCurrentCalendar(updated);
+      toast.success(t('calendars.settings.messages.avatarDeleted'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('calendars.settings.messages.avatarDeleteError')));
+    } finally {
+      avatarLoading.value = false;
+    }
+  }
+
   return {
     currentCalendar,
     currentCalendarId,
@@ -227,6 +265,7 @@ export function useCalendarSettings() {
     membersLoading,
     addMemberLoading,
     deleteLoading,
+    avatarLoading,
 
     generalCurrentValues,
 
@@ -239,5 +278,7 @@ export function useCalendarSettings() {
     handleRemoveMember,
     handleDeleteCalendar,
     handleLeaveCalendar,
+    handleUploadAvatar,
+    handleDeleteAvatar,
   };
 }

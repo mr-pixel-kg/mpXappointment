@@ -1,27 +1,63 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { AlertTriangle } from 'lucide-vue-next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CalendarGeneralForm, CalendarDangerZone } from '@/components/calendars/settings';
+import {
+  CalendarGeneralForm,
+  CalendarDangerZone,
+  CalendarAvatarForm,
+} from '@/components/calendars/settings';
 import { useCalendarSettings } from '@/composables/useCalendarSettings';
 import { useCalendarStore } from '@/stores/calendar.store';
 
 const { t } = useI18n();
 const calendarStore = useCalendarStore();
-const { isOwner } = storeToRefs(calendarStore);
+const { isOwner, currentCalendar } = storeToRefs(calendarStore);
 const {
   generalCurrentValues,
   updateLoading,
   deleteLoading,
+  avatarLoading,
   handleGeneralUpdate,
   handleDeleteCalendar,
   handleLeaveCalendar,
+  handleUploadAvatar,
+  handleDeleteAvatar,
 } = useCalendarSettings();
+
+const calendarInitials = computed(() => {
+  const name = currentCalendar.value?.name ?? '';
+  return name
+    .split(' ')
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+});
 </script>
 
 <template>
   <div class="space-y-6">
+    <Card>
+      <CardHeader>
+        <CardTitle>{{ t('calendars.settings.avatar.title') }}</CardTitle>
+        <CardDescription>
+          {{ t('calendars.settings.avatar.description') }}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <CalendarAvatarForm
+          :current-avatar="currentCalendar?.avatar"
+          :calendar-initials="calendarInitials"
+          :is-loading="avatarLoading"
+          @upload="handleUploadAvatar"
+          @delete="handleDeleteAvatar"
+        />
+      </CardContent>
+    </Card>
+
     <Card>
       <CardHeader>
         <CardTitle>{{ t('calendars.settings.generalForm.title') }}</CardTitle>

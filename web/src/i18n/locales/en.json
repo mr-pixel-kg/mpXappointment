@@ -501,6 +501,13 @@
         "availability": "Availability",
         "members": "Members"
       },
+      "avatar": {
+        "title": "Calendar Avatar",
+        "description": "Upload an image to represent this calendar.",
+        "upload": "Upload image",
+        "remove": "Remove",
+        "hint": "PNG, JPEG or WebP. Max 5MB."
+      },
       "generalForm": {
         "title": "General Settings",
         "cardDescription": "Update your calendar's general information.",
@@ -601,7 +608,11 @@
         "memberRemoved": "Member removed successfully",
         "memberRemoveError": "Failed to remove member",
         "memberAdded": "Member added successfully",
-        "memberAddError": "Failed to add member"
+        "memberAddError": "Failed to add member",
+        "avatarUploaded": "Calendar avatar updated",
+        "avatarUploadError": "Failed to upload avatar",
+        "avatarDeleted": "Calendar avatar removed",
+        "avatarDeleteError": "Failed to remove avatar"
       }
     }
   },

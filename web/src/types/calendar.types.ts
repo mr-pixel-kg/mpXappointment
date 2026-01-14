@@ -1,4 +1,5 @@
 import type { PaginationQueryDto, SortOrder } from './api.types';
+import type { MediaResponse } from './media.types';
 import type { User } from './user.types';
 
 export const CalendarRole = {
@@ -38,6 +39,7 @@ export interface CalendarResponseDto {
   organizationId: string;
   role: CalendarRole | null;
   members?: CalendarMemberPreview[];
+  avatar?: MediaResponse | null;
   createdAt: string;
   updatedAt: string;
 }

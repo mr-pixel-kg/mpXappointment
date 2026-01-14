@@ -53,6 +53,11 @@ const remainingMembersCount = computed(() =>
 
     <div class="mb-3 flex items-start gap-3">
       <Avatar class="h-10 w-10 rounded-md">
+        <AvatarImage
+          v-if="calendar.avatar?.url"
+          :src="calendar.avatar.url"
+          class="rounded-md object-cover"
+        />
         <AvatarFallback
           class="rounded-md text-xs text-white"
           :style="{ backgroundColor: calendar.color || '#6b7280' }"

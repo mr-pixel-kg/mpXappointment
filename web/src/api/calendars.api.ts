@@ -114,4 +114,29 @@ export const calendarsApi = {
   leave: async (organizationId: string, calendarId: string): Promise<void> => {
     await apiClient.delete(`/organizations/${organizationId}/calendars/${calendarId}/members/me`);
   },
+
+  uploadAvatar: async (
+    organizationId: string,
+    calendarId: string,
+    file: File,
+  ): Promise<CalendarResponseDto> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await apiClient.post<CalendarResponseDto>(
+      `/organizations/${organizationId}/calendars/${calendarId}/avatar`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+    return data;
+  },
+
+  deleteAvatar: async (
+    organizationId: string,
+    calendarId: string,
+  ): Promise<CalendarResponseDto> => {
+    const { data } = await apiClient.delete<CalendarResponseDto>(
+      `/organizations/${organizationId}/calendars/${calendarId}/avatar`,
+    );
+    return data;
+  },
 };

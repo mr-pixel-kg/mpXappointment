@@ -7,12 +7,14 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
 import { CalendarAvailabilitySchedule } from '../../calendar-availability/entities/calendar-availability-schedule.entity';
+import { Media } from '../../media/entities/media.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { CalendarMember } from './calendar-member.entity';
 
@@ -53,6 +55,10 @@ export class Calendar {
 
   @OneToMany(() => CalendarAvailabilitySchedule, (schedule) => schedule.calendar)
   availabilitySchedules: CalendarAvailabilitySchedule[];
+
+  @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'avatar_id' })
+  avatar: Media | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
