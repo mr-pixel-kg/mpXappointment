@@ -223,13 +223,11 @@ watch(
 
             <div class="flex justify-end gap-3 pt-4">
               <Button type="button" variant="outline" :disabled="isLoading" @click="close">
-                {{ t('common.cancel') }}
+                {{ t('common.actions.cancel') }}
               </Button>
               <Button type="submit" :disabled="!meta.dirty || isLoading">
                 <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
-                {{
-                  isLoading ? t('organizations.create.creating') : t('organizations.create.submit')
-                }}
+                {{ isLoading ? t('common.status.creating') : t('organizations.create.submit') }}
               </Button>
             </div>
           </VeeForm>
@@ -271,11 +269,11 @@ watch(
 
             <div class="flex justify-end gap-3 pt-4">
               <Button type="button" variant="outline" :disabled="isLoading" @click="close">
-                {{ t('common.cancel') }}
+                {{ t('common.actions.cancel') }}
               </Button>
               <Button type="submit" :disabled="!meta.dirty || isLoading">
                 <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
-                {{ isLoading ? t('organizations.join.joining') : t('organizations.join.submit') }}
+                {{ isLoading ? t('common.status.joining') : t('organizations.join.submit') }}
               </Button>
             </div>
           </VeeForm>

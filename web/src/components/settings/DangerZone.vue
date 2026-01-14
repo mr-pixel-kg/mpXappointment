@@ -101,12 +101,12 @@ const canSubmit = computed(() => password.value.trim().length > 0);
 
           <AlertDialogFooter>
             <AlertDialogCancel :disabled="props.isLoading">{{
-              t('common.cancel')
+              t('common.actions.cancel')
             }}</AlertDialogCancel>
             <Button type="submit" variant="destructive" :disabled="!canSubmit || props.isLoading">
               <Loader2 v-if="props.isLoading" class="animate-spin" />
               {{
-                props.isLoading ? t('settings.danger.deleting') : t('settings.danger.deleteButton')
+                props.isLoading ? t('common.status.deleting') : t('settings.danger.deleteButton')
               }}
             </Button>
           </AlertDialogFooter>

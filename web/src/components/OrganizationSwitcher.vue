@@ -56,7 +56,7 @@ const displayName = computed(() => {
   if (!hasOrganizations.value) {
     return t('organizations.noOrganization');
   }
-  return t('common.loading');
+  return t('common.status.loading');
 });
 
 function getOrgInitials(name: string): string {

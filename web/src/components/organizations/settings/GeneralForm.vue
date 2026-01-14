@@ -140,11 +140,7 @@ defineExpose({ reset: resetForm });
 
       <Button type="submit" class="w-fit" :disabled="!meta.dirty || props.isLoading">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
-        {{
-          props.isLoading
-            ? t('organizations.settings.generalForm.saving')
-            : t('organizations.settings.generalForm.saveChanges')
-        }}
+        {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>
     </FieldGroup>
   </form>

@@ -1,38 +1,70 @@
 {
-  "common": {
-    "loading": "Laden...",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
-    "delete": "Löschen",
-    "edit": "Bearbeiten",
-    "search": "Suchen",
-    "confirm": "Bestätigen",
-    "back": "Zurück",
-    "next": "Weiter",
-    "previous": "Zurück",
-    "close": "Schließen",
-    "submit": "Absenden",
-    "reset": "Zurücksetzen",
-    "clear": "Löschen",
-    "yes": "Ja",
-    "no": "Nein",
-    "ok": "OK",
-    "error": "Fehler",
-    "success": "Erfolg",
-    "warning": "Warnung",
-    "info": "Info",
-    "noResults": "Keine Ergebnisse gefunden",
-    "required": "Erforderlich",
-    "apply": "Anwenden",
-    "terminate": "Beenden",
-    "terminateAll": "Alle beenden",
-    "openMenu": "Menü öffnen",
-    "rowsPerPage": "Zeilen pro Seite:",
-    "pageOf": "Seite {current} von {total}",
-    "processing": "Verarbeitung..."
-  },
   "app": {
     "name": "mpXappointment"
+  },
+  "common": {
+    "actions": {
+      "save": "Speichern",
+      "saveChanges": "Änderungen speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "edit": "Bearbeiten",
+      "search": "Suchen",
+      "confirm": "Bestätigen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "previous": "Zurück",
+      "close": "Schließen",
+      "submit": "Absenden",
+      "reset": "Zurücksetzen",
+      "clear": "Löschen",
+      "change": "Ändern",
+      "apply": "Anwenden",
+      "terminate": "Beenden",
+      "terminateAll": "Alle beenden",
+      "openMenu": "Menü öffnen",
+      "yes": "Ja",
+      "no": "Nein",
+      "ok": "OK",
+      "update": "Aktualisieren"
+    },
+    "status": {
+      "loading": "Laden...",
+      "saving": "Speichern...",
+      "processing": "Verarbeitung...",
+      "uploading": "Hochladen...",
+      "deleting": "Wird gelöscht...",
+      "creating": "Wird erstellt...",
+      "updating": "Aktualisieren...",
+      "sending": "Wird gesendet...",
+      "joining": "Wird beigetreten...",
+      "leaving": "Wird verlassen...",
+      "adding": "Wird hinzugefügt..."
+    },
+    "labels": {
+      "required": "Erforderlich",
+      "noResults": "Keine Ergebnisse gefunden",
+      "rowsPerPage": "Zeilen pro Seite:",
+      "pageOf": "Seite {current} von {total}",
+      "success": "Erfolg",
+      "error": "Fehler",
+      "warning": "Warnung",
+      "info": "Info"
+    }
+  },
+  "roles": {
+    "admin": "Admin",
+    "user": "Benutzer",
+    "organization": {
+      "owner": "Eigentümer",
+      "admin": "Admin",
+      "member": "Mitglied"
+    },
+    "calendar": {
+      "owner": "Eigentümer",
+      "editor": "Bearbeiter",
+      "viewer": "Betrachter"
+    }
   },
   "auth": {
     "login": {
@@ -80,7 +112,6 @@
       "signInLink": "Bei Ihrem Konto anmelden",
       "backToLogin": "Zurück zur Anmeldung"
     },
-    "logout": "Abmelden",
     "messages": {
       "loginSuccess": "Willkommen zurück!",
       "loginError": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
@@ -156,15 +187,12 @@
       "lastName": "Nachname",
       "username": "Benutzername",
       "usernameDescription": "3-50 Zeichen, Buchstaben, Zahlen, Unterstriche und Bindestriche.",
-      "email": "E-Mail",
-      "saving": "Speichern...",
-      "saveChanges": "Änderungen speichern"
+      "email": "E-Mail"
     },
     "avatar": {
       "title": "Avatar",
       "description": "Laden Sie einen neuen Avatar hoch oder entfernen Sie den aktuellen.",
       "upload": "Neuen Avatar hochladen",
-      "uploading": "Hochladen...",
       "remove": "Entfernen",
       "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten.",
       "fileTooLarge": "Dateigröße muss unter 5MB sein",
@@ -180,8 +208,7 @@
       "new": "Neues Passwort",
       "newDescription": "Mindestens 8 Zeichen.",
       "confirm": "Neues Passwort bestätigen",
-      "updating": "Aktualisieren...",
-      "update": "Passwort aktualisieren"
+      "updateButton": "Passwort aktualisieren"
     },
     "sessions": {
       "title": "Aktive Sitzungen",
@@ -216,7 +243,6 @@
       "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto und alle Ihre Daten werden dauerhaft von unseren Servern gelöscht.",
       "passwordLabel": "Geben Sie Ihr Passwort zur Bestätigung ein",
       "passwordPlaceholder": "Ihr Passwort",
-      "deleting": "Wird gelöscht...",
       "deleteButton": "Konto löschen"
     },
     "language": {
@@ -227,7 +253,8 @@
         "en": "Englisch",
         "de": "Deutsch"
       },
-      "success": "Sprache erfolgreich aktualisiert"
+      "success": "Sprache erfolgreich aktualisiert",
+      "updateError": "Sprache konnte nicht aktualisiert werden"
     },
     "messages": {
       "profileUpdated": "Profil erfolgreich aktualisiert",
@@ -278,8 +305,7 @@
       "slugLabel": "URL-Slug",
       "slugPlaceholder": "meine-organisation",
       "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
-      "submit": "Organisation erstellen",
-      "creating": "Wird erstellt..."
+      "submit": "Organisation erstellen"
     },
     "join": {
       "title": "Organisation beitreten",
@@ -287,8 +313,7 @@
       "inviteCodeLabel": "Einladungscode",
       "inviteCodePlaceholder": "ABC123-XYZ789",
       "inviteCodeDescription": "Geben Sie den Einladungscode ein, den Sie von Ihrer Organisation erhalten haben.",
-      "submit": "Organisation beitreten",
-      "joining": "Wird beigetreten..."
+      "submit": "Organisation beitreten"
     },
     "validation": {
       "nameMinLength": "Name muss mindestens 2 Zeichen haben",
@@ -319,15 +344,12 @@
         "description": "Aktualisieren Sie den Namen und URL-Slug Ihrer Organisation.",
         "name": "Organisationsname",
         "slug": "URL-Slug",
-        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
-        "saving": "Speichern...",
-        "saveChanges": "Änderungen speichern"
+        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche."
       },
       "logoForm": {
         "title": "Organisationslogo",
         "description": "Laden Sie ein Logo für Ihre Organisation hoch.",
         "upload": "Neues Logo hochladen",
-        "uploading": "Hochladen...",
         "remove": "Entfernen",
         "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten."
       },
@@ -376,8 +398,7 @@
         "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
         "roleLabel": "Rolle",
         "roleDescription": "Die Rolle bestimmt, welche Berechtigungen das Mitglied haben wird.",
-        "send": "Einladung senden",
-        "sending": "Wird gesendet..."
+        "send": "Einladung senden"
       },
       "dangerZone": {
         "title": "Gefahrenzone",
@@ -387,14 +408,8 @@
         "confirmTitle": "Sind Sie absolut sicher?",
         "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Dies wird die Organisation \"{name}\" und alle zugehörigen Daten dauerhaft löschen.",
         "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
-        "deleting": "Wird gelöscht...",
         "deleteButton": "Organisation löschen",
         "nameMismatch": "Organisationsname stimmt nicht überein"
-      },
-      "roles": {
-        "owner": "Eigentümer",
-        "admin": "Admin",
-        "member": "Mitglied"
       },
       "messages": {
         "loadError": "Organisation konnte nicht geladen werden",
@@ -433,11 +448,6 @@
       "active": "Aktiv",
       "inactive": "Inaktiv"
     },
-    "roles": {
-      "owner": "Eigentümer",
-      "editor": "Bearbeiter",
-      "viewer": "Betrachter"
-    },
     "filters": {
       "status": "Status",
       "visibility": "Sichtbarkeit",
@@ -456,6 +466,9 @@
     "validation": {
       "nameRequired": "Kalendername ist erforderlich",
       "nameMaxLength": "Kalendername darf maximal 100 Zeichen lang sein",
+      "slugMinLength": "Slug muss mindestens 2 Zeichen haben",
+      "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
+      "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt",
       "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
     },
     "create": {
@@ -472,18 +485,125 @@
       "visibilityLabel": "Sichtbarkeit",
       "visibilityPlaceholder": "Sichtbarkeit auswählen",
       "visibilityDescription": "Private Kalender sind nur für Mitglieder sichtbar. Organisationskalender sind für alle Organisationsmitglieder sichtbar.",
-      "submit": "Kalender erstellen",
-      "creating": "Wird erstellt..."
+      "submit": "Kalender erstellen"
     },
     "messages": {
       "loadError": "Kalender konnten nicht geladen werden",
       "created": "Kalender erfolgreich erstellt",
       "createError": "Kalender konnte nicht erstellt werden"
+    },
+    "settings": {
+      "title": "Kalendereinstellungen",
+      "description": "Konfigurieren Sie Ihre Kalendereinstellungen.",
+      "backToCalendars": "Zurück zu Kalender",
+      "tabs": {
+        "general": "Allgemein",
+        "availability": "Verfügbarkeit",
+        "members": "Mitglieder"
+      },
+      "generalForm": {
+        "title": "Allgemeine Einstellungen",
+        "cardDescription": "Aktualisieren Sie die allgemeinen Informationen Ihres Kalenders.",
+        "name": "Name",
+        "nameDescription": "Der Anzeigename Ihres Kalenders.",
+        "slug": "URL-Slug",
+        "slugDescription": "URL-freundliche Kennung für Ihren Kalender. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "description": "Beschreibung",
+        "descriptionDescription": "Eine kurze Beschreibung dieses Kalenders.",
+        "descriptionPlaceholder": "Wofür ist dieser Kalender?",
+        "color": "Farbe",
+        "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
+        "visibility": "Sichtbarkeit",
+        "visibilityDescription": "Steuern Sie, wer diesen Kalender sehen kann.",
+        "visibilityPlaceholder": "Sichtbarkeit auswählen",
+        "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
+        "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
+        "isActive": "Aktiv",
+        "isActiveDescription": "Aktive Kalender nehmen neue Termine an."
+      },
+      "availability": {
+        "title": "Wochenplan",
+        "description": "Konfigurieren Sie, wann dieser Kalender verfügbar ist.",
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag",
+        "addSlot": "Zeitfenster hinzufügen",
+        "removeSlot": "Entfernen",
+        "lastSlotHint": "Mindestens ein Zeitfenster erforderlich. Deaktivieren Sie den Tag, um alle Zeitfenster zu entfernen.",
+        "to": "bis",
+        "dayDisabled": "An diesem Tag nicht verfügbar",
+        "invalidTime": "Endzeit muss nach Startzeit liegen",
+        "unsavedChanges": "Sie haben nicht gespeicherte Änderungen",
+        "messages": {
+          "loadError": "Verfügbarkeitsplan konnte nicht geladen werden",
+          "schedulesSaved": "Verfügbarkeitsplan gespeichert",
+          "schedulesSaveError": "Verfügbarkeitsplan konnte nicht gespeichert werden"
+        }
+      },
+      "membersManager": {
+        "title": "Kalendermitglieder",
+        "description": "Verwalten Sie, wer Zugriff auf diesen Kalender hat und deren Berechtigungen.",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "empty": "Keine Mitglieder gefunden.",
+        "you": "Sie",
+        "name": "Name",
+        "username": "Benutzername",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "actions": "Aktionen",
+        "changeRole": "Rolle ändern",
+        "removeMember": "Mitglied entfernen",
+        "removeConfirmTitle": "Mitglied entfernen?",
+        "removeConfirmDescription": "Möchten Sie {name} wirklich aus diesem Kalender entfernen? Der Zugang wird sofort entzogen.",
+        "addMember": "Mitglied hinzufügen"
+      },
+      "addMemberDialog": {
+        "title": "Kalendermitglied hinzufügen",
+        "description": "Suchen Sie nach Organisationsmitgliedern, um sie diesem Kalender hinzuzufügen.",
+        "searchLabel": "Mitglieder suchen",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "noResults": "Keine Mitglieder gefunden, die Ihrer Suche entsprechen.",
+        "selectedUser": "Ausgewählter Benutzer",
+        "roleLabel": "Rolle",
+        "roleDescription": "Wählen Sie die Rolle für dieses Mitglied. Bearbeiter können Kalendereinstellungen ändern, Betrachter können nur ansehen.",
+        "add": "Mitglied hinzufügen"
+      },
+      "dangerZone": {
+        "title": "Gefahrenzone",
+        "warning": "Destruktive Aktionen",
+        "deleteDescription": "Sobald Sie diesen Kalender löschen, gibt es kein Zurück. Alle Daten werden dauerhaft entfernt.",
+        "leaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "deleteCalendar": "Kalender löschen",
+        "leaveCalendar": "Kalender verlassen",
+        "confirmDeleteTitle": "Kalender löschen?",
+        "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie \"{name}\" ein, um das Löschen zu bestätigen.",
+        "confirmLeaveTitle": "Kalender verlassen?",
+        "confirmLeaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "nameMismatch": "Kalendername stimmt nicht überein",
+        "deleteButton": "Kalender löschen",
+        "leaveButton": "Kalender verlassen"
+      },
+      "messages": {
+        "updated": "Kalender erfolgreich aktualisiert",
+        "updateError": "Kalender konnte nicht aktualisiert werden",
+        "deleted": "Kalender erfolgreich gelöscht",
+        "deleteError": "Kalender konnte nicht gelöscht werden",
+        "left": "Sie haben den Kalender verlassen",
+        "leaveError": "Kalender konnte nicht verlassen werden",
+        "membersLoadError": "Mitglieder konnten nicht geladen werden",
+        "roleUpdated": "Mitgliederrolle aktualisiert",
+        "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+        "memberRemoved": "Mitglied erfolgreich entfernt",
+        "memberRemoveError": "Mitglied konnte nicht entfernt werden",
+        "memberAdded": "Mitglied erfolgreich hinzugefügt",
+        "memberAddError": "Mitglied konnte nicht hinzugefügt werden"
+      }
     }
-  },
-  "roles": {
-    "admin": "Admin",
-    "user": "Benutzer"
   },
   "errors": {
     "generic": "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.",

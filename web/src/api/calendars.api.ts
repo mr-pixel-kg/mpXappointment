@@ -41,6 +41,13 @@ export const calendarsApi = {
     return data;
   },
 
+  findBySlug: async (organizationId: string, slug: string): Promise<CalendarResponseDto> => {
+    const { data } = await apiClient.get<CalendarResponseDto>(
+      `/organizations/${organizationId}/calendars/by-slug/${slug}`,
+    );
+    return data;
+  },
+
   update: async (
     organizationId: string,
     calendarId: string,

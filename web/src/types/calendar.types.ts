@@ -30,6 +30,7 @@ export interface CalendarMemberPreview {
 export interface CalendarResponseDto {
   id: string;
   name: string;
+  slug: string;
   description: string | null;
   color: string | null;
   visibility: CalendarVisibility;
@@ -43,6 +44,7 @@ export interface CalendarResponseDto {
 
 export interface CreateCalendarDto {
   name: string;
+  slug?: string;
   description?: string;
   color?: string;
   visibility?: CalendarVisibility;
@@ -51,6 +53,7 @@ export interface CreateCalendarDto {
 
 export interface UpdateCalendarDto {
   name?: string;
+  slug?: string;
   description?: string;
   color?: string;
   visibility?: CalendarVisibility;

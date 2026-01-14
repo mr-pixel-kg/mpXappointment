@@ -48,7 +48,7 @@ const navMain = computed<NavItem[]>(() => [
     title: t('navigation.calendars'),
     to: hasCurrentOrg.value
       ? {
-          name: 'organization-calendars',
+          name: 'calendars',
           params: { orgSlug: currentOrganizationSlug.value },
         }
       : undefined,

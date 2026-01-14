@@ -164,9 +164,9 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{{ t('calendars.filters.allRoles') }}</SelectItem>
-          <SelectItem :value="CalendarRole.OWNER">{{ t('calendars.roles.owner') }}</SelectItem>
-          <SelectItem :value="CalendarRole.EDITOR">{{ t('calendars.roles.editor') }}</SelectItem>
-          <SelectItem :value="CalendarRole.VIEWER">{{ t('calendars.roles.viewer') }}</SelectItem>
+          <SelectItem :value="CalendarRole.OWNER">{{ t('roles.calendar.owner') }}</SelectItem>
+          <SelectItem :value="CalendarRole.EDITOR">{{ t('roles.calendar.editor') }}</SelectItem>
+          <SelectItem :value="CalendarRole.VIEWER">{{ t('roles.calendar.viewer') }}</SelectItem>
         </SelectContent>
       </Select>
     </div>
@@ -199,7 +199,7 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
 
     <div v-if="props.calendars.length > 0" class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
-        <span>{{ t('common.rowsPerPage') }}</span>
+        <span>{{ t('common.labels.rowsPerPage') }}</span>
         <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
@@ -214,7 +214,7 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
       <div class="flex items-center gap-2">
         <span class="text-muted-foreground text-sm">
           {{
-            t('common.pageOf', {
+            t('common.labels.pageOf', {
               current: currentPage,
               total: Math.max(totalPages, 1),
             })
@@ -227,7 +227,7 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
             :disabled="!canPreviousPage || props.isLoading"
             @click="handlePreviousPage"
           >
-            {{ t('common.previous') }}
+            {{ t('common.actions.previous') }}
           </Button>
           <Button
             variant="outline"
@@ -235,7 +235,7 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
             :disabled="!canNextPage || props.isLoading"
             @click="handleNextPage"
           >
-            {{ t('common.next') }}
+            {{ t('common.actions.next') }}
           </Button>
         </div>
       </div>

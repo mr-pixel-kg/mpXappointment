@@ -44,9 +44,7 @@ function isItemActive(item: NavItem): boolean {
   const targetName = getItemRouteName(item);
   if (!targetName) return false;
 
-  const exact = item.exact === true;
-
-  if (exact) {
+  if (item.exact) {
     return route.name === targetName;
   }
 

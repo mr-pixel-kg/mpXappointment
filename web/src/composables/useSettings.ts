@@ -193,7 +193,7 @@ export function useSettings() {
       await refreshUser();
       toast.success(t('settings.language.success'));
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Failed to update language'));
+      toast.error(getApiErrorMessage(error, t('settings.language.updateError')));
     } finally {
       languageLoading.value = false;
     }

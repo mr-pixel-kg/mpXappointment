@@ -88,9 +88,7 @@ function handleDelete() {
           <Loader2 v-if="isLoading" class="animate-spin" />
           <Upload v-else class="h-4 w-4" />
           {{
-            isLoading
-              ? t('organizations.settings.logoForm.uploading')
-              : t('organizations.settings.logoForm.upload')
+            isLoading ? t('common.status.uploading') : t('organizations.settings.logoForm.upload')
           }}
         </Button>
 

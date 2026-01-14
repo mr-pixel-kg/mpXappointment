@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import { computed, onMounted, watch } from 'vue';
+import { useRoute, RouterLink, RouterView } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { storeToRefs } from 'pinia';
+import { Settings, Clock, Users } from 'lucide-vue-next';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/ui/page-header';
+import { useCalendarStore } from '@/stores/calendar.store';
+
+const { t } = useI18n();
+const route = useRoute();
+const calendarStore = useCalendarStore();
+const { currentCalendar, isLoading } = storeToRefs(calendarStore);
+
+const orgSlug = computed(() => route.params.orgSlug as string);
+const calendarSlug = computed(() => route.params.calendarSlug as string);
+
+const tabs = [
+  { value: 'general', labelKey: 'calendars.settings.tabs.general', icon: Settings },
+  { value: 'availability', labelKey: 'calendars.settings.tabs.availability', icon: Clock },
+  { value: 'members', labelKey: 'calendars.settings.tabs.members', icon: Users },
+];
+
+const currentTab = computed(() => {
+  const tab = tabs.find((t) => route.path.endsWith(`/${t.value}`));
+  return tab?.value ?? 'general';
+});
+
+async function loadCalendar() {
+  if (calendarSlug.value) {
+    await calendarStore.setCurrentBySlug(calendarSlug.value);
+  }
+}
+
+onMounted(() => {
+  loadCalendar();
+});
+
+watch(calendarSlug, () => {
+  loadCalendar();
+});
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      :title="currentCalendar?.name ?? t('calendars.settings.title')"
+      :description="t('calendars.settings.description')"
+    />
+
+    <Tabs :model-value="currentTab" class="w-full">
+      <TabsList class="grid w-full grid-cols-3 lg:w-fit">
+        <RouterLink
+          v-for="tab in tabs"
+          :key="tab.value"
+          :to="{
+            name: `calendar-settings-${tab.value}`,
+            params: { orgSlug: orgSlug, calendarSlug: calendarSlug },
+          }"
+        >
+          <TabsTrigger :value="tab.value" class="w-full gap-2">
+            <component :is="tab.icon" class="h-4 w-4" />
+            <span class="hidden sm:inline">{{ t(tab.labelKey) }}</span>
+          </TabsTrigger>
+        </RouterLink>
+      </TabsList>
+    </Tabs>
+
+    <RouterView v-if="!isLoading && currentCalendar" />
+    <div v-else-if="isLoading" class="space-y-6">
+      <div class="space-y-2">
+        <Skeleton class="h-4 w-16" />
+        <Skeleton class="h-10 w-full" />
+        <Skeleton class="h-4 w-48" />
+      </div>
+      <div class="space-y-2">
+        <Skeleton class="h-4 w-12" />
+        <Skeleton class="h-10 w-full" />
+        <Skeleton class="h-4 w-64" />
+      </div>
+      <div class="space-y-2">
+        <Skeleton class="h-4 w-20" />
+        <Skeleton class="h-24 w-full" />
+        <Skeleton class="h-4 w-56" />
+      </div>
+      <div class="space-y-2">
+        <Skeleton class="h-4 w-12" />
+        <div class="flex flex-wrap gap-2">
+          <Skeleton v-for="i in 10" :key="i" class="h-8 w-8 rounded-full" />
+        </div>
+        <Skeleton class="h-4 w-40" />
+      </div>
+      <div class="space-y-2">
+        <Skeleton class="h-4 w-16" />
+        <Skeleton class="h-10 w-60" />
+        <Skeleton class="h-4 w-52" />
+      </div>
+      <div class="flex items-center justify-between rounded-lg border p-4">
+        <div class="space-y-1">
+          <Skeleton class="h-5 w-32" />
+          <Skeleton class="h-4 w-48" />
+        </div>
+        <Skeleton class="h-5 w-9 rounded-full" />
+      </div>
+      <Skeleton class="h-10 w-32" />
+    </div>
+  </div>
+</template>

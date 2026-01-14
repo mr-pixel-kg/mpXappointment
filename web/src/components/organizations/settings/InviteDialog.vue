@@ -125,10 +125,10 @@ const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="member">
-                    {{ t('organizations.settings.roles.member') }}
+                    {{ t('roles.organization.member') }}
                   </SelectItem>
                   <SelectItem value="admin">
-                    {{ t('organizations.settings.roles.admin') }}
+                    {{ t('roles.organization.admin') }}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -139,13 +139,13 @@ const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
 
         <DialogFooter>
           <Button type="button" variant="outline" :disabled="props.isLoading" @click="close">
-            {{ t('common.cancel') }}
+            {{ t('common.actions.cancel') }}
           </Button>
           <Button type="submit" :disabled="!canSubmit || props.isLoading">
             <Loader2 v-if="props.isLoading" class="animate-spin" />
             {{
               props.isLoading
-                ? t('organizations.settings.inviteDialog.sending')
+                ? t('common.status.sending')
                 : t('organizations.settings.inviteDialog.send')
             }}
           </Button>

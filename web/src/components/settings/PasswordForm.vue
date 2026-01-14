@@ -114,7 +114,7 @@ defineExpose({ reset: resetForm });
 
       <Button type="submit" class="w-fit" :disabled="!canSubmit">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
-        {{ props.isLoading ? t('settings.password.updating') : t('settings.password.update') }}
+        {{ props.isLoading ? t('common.status.updating') : t('settings.password.updateButton') }}
       </Button>
     </FieldGroup>
   </form>

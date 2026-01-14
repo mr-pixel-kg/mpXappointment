@@ -152,7 +152,7 @@ defineExpose({ reset: resetForm });
 
       <Button type="submit" class="w-fit" :disabled="!meta.dirty || props.isLoading">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
-        {{ props.isLoading ? t('settings.profile.saving') : t('settings.profile.saveChanges') }}
+        {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>
     </FieldGroup>
   </form>

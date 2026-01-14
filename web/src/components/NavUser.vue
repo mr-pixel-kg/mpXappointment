@@ -31,10 +31,11 @@ const { isMobile } = useSidebar();
 const user = computed(() => authStore.user);
 
 const userInitials = computed(() => {
-  if (user.value?.firstName) {
-    return user.value.firstName?.[0]?.toUpperCase();
+  const { firstName, lastName, username } = user.value ?? {};
+  if (firstName && lastName) {
+    return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
   }
-  return user.value?.username?.[0]?.toUpperCase() ?? 'U';
+  return username?.charAt(0).toUpperCase() ?? 'U';
 });
 
 const displayName = computed(() => {

@@ -4,7 +4,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import { Form as VeeForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-vue-next';
+import { Loader2, Pipette } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
@@ -52,6 +52,13 @@ const PRESET_COLORS = [
 ];
 
 const selectedColor = ref(PRESET_COLORS[5]);
+
+const isCustomColor = computed(() => !PRESET_COLORS.includes(selectedColor.value));
+
+function handleCustomColorChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  selectedColor.value = input.value;
+}
 
 const schema = computed(() =>
   z.object({
@@ -169,6 +176,24 @@ watch(
                 :disabled="props.loading"
                 @click="selectedColor = color"
               />
+              <label
+                class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 transition-all"
+                :class="[
+                  isCustomColor
+                    ? 'border-foreground scale-110'
+                    : 'border-muted-foreground/50 hover:scale-105',
+                ]"
+                :style="isCustomColor ? { backgroundColor: selectedColor } : {}"
+              >
+                <Pipette v-if="!isCustomColor" class="text-muted-foreground h-4 w-4" />
+                <input
+                  type="color"
+                  class="absolute h-0 w-0 opacity-0"
+                  :value="selectedColor"
+                  :disabled="props.loading"
+                  @input="handleCustomColorChange"
+                />
+              </label>
             </div>
             <FieldDescription>{{ t('calendars.create.colorDescription') }}</FieldDescription>
           </Field>
@@ -203,11 +228,11 @@ watch(
 
         <div class="flex justify-end gap-3 pt-4">
           <Button type="button" variant="outline" :disabled="props.loading" @click="close">
-            {{ t('common.cancel') }}
+            {{ t('common.actions.cancel') }}
           </Button>
           <Button type="submit" :disabled="!meta.dirty || props.loading">
             <Loader2 v-if="props.loading" class="mr-2 h-4 w-4 animate-spin" />
-            {{ props.loading ? t('calendars.create.creating') : t('calendars.create.submit') }}
+            {{ props.loading ? t('common.status.creating') : t('calendars.create.submit') }}
           </Button>
         </div>
       </VeeForm>

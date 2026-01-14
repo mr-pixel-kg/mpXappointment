@@ -64,9 +64,9 @@ const showRevokeDialog = ref(false);
 const invitationToRevoke = ref<InvitationResponseDto | null>(null);
 
 const roleLabels: Record<OrganizationRole, string> = {
-  owner: t('organizations.settings.roles.owner'),
-  admin: t('organizations.settings.roles.admin'),
-  member: t('organizations.settings.roles.member'),
+  owner: t('roles.organization.owner'),
+  admin: t('roles.organization.admin'),
+  member: t('roles.organization.member'),
 };
 
 const roleBadgeVariants: Record<OrganizationRole, string> = {
@@ -238,7 +238,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
                   <DropdownMenuTrigger as-child>
                     <Button variant="ghost" size="icon" class="h-8 w-8">
                       <MoreHorizontal class="h-4 w-4" />
-                      <span class="sr-only">{{ t('common.openMenu') }}</span>
+                      <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -265,7 +265,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
 
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
-        <span>{{ t('common.rowsPerPage') }}</span>
+        <span>{{ t('common.labels.rowsPerPage') }}</span>
         <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
@@ -284,7 +284,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">
             {{
-              t('common.pageOf', {
+              t('common.labels.pageOf', {
                 current: currentPage,
                 total: Math.max(totalPages, 1),
               })
@@ -297,7 +297,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
               :disabled="!canPreviousPage || props.isLoading"
               @click="handlePreviousPage"
             >
-              {{ t('common.previous') }}
+              {{ t('common.actions.previous') }}
             </Button>
             <Button
               variant="outline"
@@ -305,7 +305,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
               :disabled="!canNextPage || props.isLoading"
               @click="handleNextPage"
             >
-              {{ t('common.next') }}
+              {{ t('common.actions.next') }}
             </Button>
           </div>
         </div>
@@ -327,7 +327,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
+          <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
             class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             @click="confirmRevoke"

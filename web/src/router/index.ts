@@ -5,7 +5,10 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean;
     guest?: boolean;
-    breadcrumb?: { labelKey: string };
+    breadcrumb?: {
+      labelKey?: string;
+      paramKey?: string;
+    };
   }
 }
 
@@ -75,9 +78,49 @@ const routes: RouteRecordRaw[] = [
           },
           {
             path: 'calendars',
-            name: 'organization-calendars',
-            component: () => import('@/views/dashboard/organizations/CalendarsView.vue'),
+            name: 'calendars',
+            redirect: { name: 'organization-calendars' },
             meta: { breadcrumb: { labelKey: 'calendars.title' } },
+            children: [
+              {
+                path: '',
+                name: 'organization-calendars',
+                component: () => import('@/views/dashboard/organizations/CalendarsView.vue'),
+              },
+              {
+                path: ':calendarSlug',
+                name: 'calendar-settings',
+                redirect: (to) => ({
+                  name: 'calendar-settings-general',
+                  params: { orgSlug: to.params.orgSlug, calendarSlug: to.params.calendarSlug },
+                }),
+                component: () =>
+                  import('@/views/dashboard/organizations/calendars/CalendarSettingsLayout.vue'),
+                meta: {
+                  breadcrumb: { paramKey: 'calendarSlug' },
+                },
+                children: [
+                  {
+                    path: 'general',
+                    name: 'calendar-settings-general',
+                    component: () =>
+                      import('@/views/dashboard/organizations/calendars/settings/CalendarGeneralView.vue'),
+                  },
+                  {
+                    path: 'availability',
+                    name: 'calendar-settings-availability',
+                    component: () =>
+                      import('@/views/dashboard/organizations/calendars/settings/CalendarAvailabilityView.vue'),
+                  },
+                  {
+                    path: 'members',
+                    name: 'calendar-settings-members',
+                    component: () =>
+                      import('@/views/dashboard/organizations/calendars/settings/CalendarMembersView.vue'),
+                  },
+                ],
+              },
+            ],
           },
           {
             path: 'settings',

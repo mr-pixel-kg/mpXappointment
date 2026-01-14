@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { storeToRefs } from 'pinia';
 import { Plus } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { CalendarGrid, CreateCalendarDialog } from '@/components/calendars';
 import { useCalendars } from '@/composables/useCalendars';
-import type { CreateCalendarDto } from '@/types';
+import { useOrganizationStore } from '@/stores/organization.store';
+import type { CreateCalendarDto, CalendarResponseDto } from '@/types';
 
 const { t } = useI18n();
+const router = useRouter();
+const organizationStore = useOrganizationStore();
+const { currentOrganizationSlug } = storeToRefs(organizationStore);
 
 const {
   calendars,
@@ -36,6 +42,17 @@ async function handleCreate(data: CreateCalendarDto) {
     showCreateDialog.value = false;
   }
 }
+
+function handleCalendarClick(calendar: CalendarResponseDto) {
+  if (!currentOrganizationSlug.value) return;
+  router.push({
+    name: 'calendar-settings-general',
+    params: {
+      orgSlug: currentOrganizationSlug.value,
+      calendarSlug: calendar.slug,
+    },
+  });
+}
 </script>
 
 <template>
@@ -59,6 +76,7 @@ async function handleCreate(data: CreateCalendarDto) {
       @page-change="setCalendarsPage"
       @page-size-change="setCalendarsPageSize"
       @filter-change="setCalendarsFilter"
+      @calendar-click="handleCalendarClick"
     />
 
     <CreateCalendarDialog

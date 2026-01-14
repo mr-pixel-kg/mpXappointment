@@ -131,11 +131,11 @@ function close() {
 
       <DialogFooter>
         <Button variant="outline" :disabled="isProcessing" @click="close">{{
-          t('common.cancel')
+          t('common.actions.cancel')
         }}</Button>
         <Button :disabled="isProcessing" @click="applyCrop">
           <Loader2 v-if="isProcessing" class="animate-spin" />
-          {{ isProcessing ? t('common.processing') : t('common.apply') }}
+          {{ isProcessing ? t('common.status.processing') : t('common.actions.apply') }}
         </Button>
       </DialogFooter>
     </DialogContent>

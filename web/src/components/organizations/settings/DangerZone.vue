@@ -114,13 +114,13 @@ const canSubmit = computed(() => confirmationInput.value === props.organizationN
 
           <AlertDialogFooter>
             <AlertDialogCancel :disabled="props.isLoading">{{
-              t('common.cancel')
+              t('common.actions.cancel')
             }}</AlertDialogCancel>
             <Button type="submit" variant="destructive" :disabled="!canSubmit || props.isLoading">
               <Loader2 v-if="props.isLoading" class="animate-spin" />
               {{
                 props.isLoading
-                  ? t('organizations.settings.dangerZone.deleting')
+                  ? t('common.status.deleting')
                   : t('organizations.settings.dangerZone.deleteButton')
               }}
             </Button>

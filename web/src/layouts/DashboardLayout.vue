@@ -26,16 +26,27 @@ const breadcrumbs = computed(() => {
   const crumbs: BreadcrumbItemType[] = [];
 
   route.matched.forEach((matchedRoute) => {
-    const meta = matchedRoute.meta.breadcrumb as { labelKey: string } | undefined;
+    const meta = matchedRoute.meta.breadcrumb as
+      | { labelKey?: string; paramKey?: string }
+      | undefined;
 
-    if (!meta?.labelKey) return;
+    if (!meta) return;
 
     let path = matchedRoute.path;
     Object.entries(route.params).forEach(([key, value]) => {
       path = path.replace(`:${key}`, value as string);
     });
 
-    crumbs.push({ label: t(meta.labelKey), path });
+    let label: string;
+    if (meta.paramKey) {
+      label = route.params[meta.paramKey] as string;
+    } else if (meta.labelKey) {
+      label = t(meta.labelKey);
+    } else {
+      return;
+    }
+
+    crumbs.push({ label, path });
   });
 
   return crumbs;

@@ -253,7 +253,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
                   <DropdownMenuTrigger as-child>
                     <Button variant="ghost" size="icon" class="h-8 w-8">
                       <MoreHorizontal class="h-4 w-4" />
-                      <span class="sr-only">{{ t('common.openMenu') }}</span>
+                      <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -287,7 +287,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
 
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
-        <span>{{ t('common.rowsPerPage') }}</span>
+        <span>{{ t('common.labels.rowsPerPage') }}</span>
         <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
@@ -302,7 +302,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
       <div class="flex items-center gap-2">
         <span class="text-muted-foreground text-sm">
           {{
-            t('common.pageOf', {
+            t('common.labels.pageOf', {
               current: currentPage,
               total: Math.max(totalPages, 1),
             })
@@ -315,7 +315,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             :disabled="!canPreviousPage || props.isLoading"
             @click="handlePreviousPage"
           >
-            {{ t('common.previous') }}
+            {{ t('common.actions.previous') }}
           </Button>
           <Button
             variant="outline"
@@ -323,7 +323,7 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             :disabled="!canNextPage || props.isLoading"
             @click="handleNextPage"
           >
-            {{ t('common.next') }}
+            {{ t('common.actions.next') }}
           </Button>
         </div>
       </div>
@@ -393,12 +393,12 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
+          <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
             class="bg-destructive hover:bg-destructive/90"
             @click="confirmTerminate"
           >
-            {{ t('common.terminate') }}
+            {{ t('common.actions.terminate') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -415,12 +415,12 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{{ t('common.cancel') }}</AlertDialogCancel>
+          <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
             class="bg-destructive hover:bg-destructive/90"
             @click="confirmTerminateAll"
           >
-            {{ t('common.terminateAll') }}
+            {{ t('common.actions.terminateAll') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -1,38 +1,70 @@
 {
-  "common": {
-    "loading": "Loading...",
-    "save": "Save",
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "edit": "Edit",
-    "search": "Search",
-    "confirm": "Confirm",
-    "back": "Back",
-    "next": "Next",
-    "previous": "Previous",
-    "close": "Close",
-    "submit": "Submit",
-    "reset": "Reset",
-    "clear": "Clear",
-    "yes": "Yes",
-    "no": "No",
-    "ok": "OK",
-    "error": "Error",
-    "success": "Success",
-    "warning": "Warning",
-    "info": "Info",
-    "noResults": "No results found",
-    "required": "Required",
-    "apply": "Apply",
-    "terminate": "Terminate",
-    "terminateAll": "Terminate All",
-    "openMenu": "Open menu",
-    "rowsPerPage": "Rows per page:",
-    "pageOf": "Page {current} of {total}",
-    "processing": "Processing..."
-  },
   "app": {
     "name": "mpXappointment"
+  },
+  "common": {
+    "actions": {
+      "save": "Save",
+      "saveChanges": "Save Changes",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "edit": "Edit",
+      "search": "Search",
+      "confirm": "Confirm",
+      "back": "Back",
+      "next": "Next",
+      "previous": "Previous",
+      "close": "Close",
+      "submit": "Submit",
+      "reset": "Reset",
+      "clear": "Clear",
+      "change": "Change",
+      "apply": "Apply",
+      "terminate": "Terminate",
+      "terminateAll": "Terminate All",
+      "openMenu": "Open menu",
+      "yes": "Yes",
+      "no": "No",
+      "ok": "OK",
+      "update": "Update"
+    },
+    "status": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "processing": "Processing...",
+      "uploading": "Uploading...",
+      "deleting": "Deleting...",
+      "creating": "Creating...",
+      "updating": "Updating...",
+      "sending": "Sending...",
+      "joining": "Joining...",
+      "leaving": "Leaving...",
+      "adding": "Adding..."
+    },
+    "labels": {
+      "required": "Required",
+      "noResults": "No results found",
+      "rowsPerPage": "Rows per page:",
+      "pageOf": "Page {current} of {total}",
+      "success": "Success",
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Info"
+    }
+  },
+  "roles": {
+    "admin": "Admin",
+    "user": "User",
+    "organization": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "calendar": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    }
   },
   "auth": {
     "login": {
@@ -80,7 +112,6 @@
       "signInLink": "Sign in to your account",
       "backToLogin": "Back to sign in"
     },
-    "logout": "Log out",
     "messages": {
       "loginSuccess": "Welcome back!",
       "loginError": "Unable to sign in. Please try again.",
@@ -156,15 +187,12 @@
       "lastName": "Last Name",
       "username": "Username",
       "usernameDescription": "3-50 characters, letters, numbers, underscores, and dashes.",
-      "email": "Email",
-      "saving": "Saving...",
-      "saveChanges": "Save Changes"
+      "email": "Email"
     },
     "avatar": {
       "title": "Avatar",
       "description": "Upload a new avatar or remove your current one.",
       "upload": "Upload new avatar",
-      "uploading": "Uploading...",
       "remove": "Remove",
       "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512.",
       "fileTooLarge": "File size must be less than 5MB",
@@ -180,8 +208,7 @@
       "new": "New Password",
       "newDescription": "Must be at least 8 characters.",
       "confirm": "Confirm New Password",
-      "updating": "Updating...",
-      "update": "Update Password"
+      "updateButton": "Update Password"
     },
     "sessions": {
       "title": "Active Sessions",
@@ -216,7 +243,6 @@
       "confirmDescription": "This action cannot be undone. This will permanently delete your account and remove all your data from our servers.",
       "passwordLabel": "Enter your password to confirm",
       "passwordPlaceholder": "Your password",
-      "deleting": "Deleting...",
       "deleteButton": "Delete Account"
     },
     "language": {
@@ -227,7 +253,8 @@
         "en": "English",
         "de": "German"
       },
-      "success": "Language updated successfully"
+      "success": "Language updated successfully",
+      "updateError": "Failed to update language"
     },
     "messages": {
       "profileUpdated": "Profile updated successfully",
@@ -278,8 +305,7 @@
       "slugLabel": "URL Slug",
       "slugPlaceholder": "my-organization",
       "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
-      "submit": "Create Organization",
-      "creating": "Creating..."
+      "submit": "Create Organization"
     },
     "join": {
       "title": "Join Organization",
@@ -287,8 +313,7 @@
       "inviteCodeLabel": "Invite Code",
       "inviteCodePlaceholder": "ABC123-XYZ789",
       "inviteCodeDescription": "Enter the invite code you received from your organization.",
-      "submit": "Join Organization",
-      "joining": "Joining..."
+      "submit": "Join Organization"
     },
     "validation": {
       "nameMinLength": "Name must be at least 2 characters",
@@ -319,15 +344,12 @@
         "description": "Update your organization's name and URL slug.",
         "name": "Organization Name",
         "slug": "URL Slug",
-        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
-        "saving": "Saving...",
-        "saveChanges": "Save Changes"
+        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens."
       },
       "logoForm": {
         "title": "Organization Logo",
         "description": "Upload a logo for your organization.",
         "upload": "Upload new logo",
-        "uploading": "Uploading...",
         "remove": "Remove",
         "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512."
       },
@@ -376,8 +398,7 @@
         "invalidEmail": "Please enter a valid email address",
         "roleLabel": "Role",
         "roleDescription": "The role determines what permissions the member will have.",
-        "send": "Send Invitation",
-        "sending": "Sending..."
+        "send": "Send Invitation"
       },
       "dangerZone": {
         "title": "Danger Zone",
@@ -387,14 +408,8 @@
         "confirmTitle": "Are you absolutely sure?",
         "confirmDescription": "This action cannot be undone. This will permanently delete the \"{name}\" organization and all associated data.",
         "confirmLabel": "Type \"{name}\" to confirm",
-        "deleting": "Deleting...",
         "deleteButton": "Delete Organization",
         "nameMismatch": "Organization name does not match"
-      },
-      "roles": {
-        "owner": "Owner",
-        "admin": "Admin",
-        "member": "Member"
       },
       "messages": {
         "loadError": "Failed to load organization",
@@ -433,11 +448,6 @@
       "active": "Active",
       "inactive": "Inactive"
     },
-    "roles": {
-      "owner": "Owner",
-      "editor": "Editor",
-      "viewer": "Viewer"
-    },
     "filters": {
       "status": "Status",
       "visibility": "Visibility",
@@ -456,6 +466,9 @@
     "validation": {
       "nameRequired": "Calendar name is required",
       "nameMaxLength": "Calendar name must be at most 100 characters",
+      "slugMinLength": "Slug must be at least 2 characters",
+      "slugMaxLength": "Slug must be at most 100 characters",
+      "slugFormat": "Only lowercase letters, numbers, and hyphens allowed",
       "descriptionMaxLength": "Description must be at most 500 characters"
     },
     "create": {
@@ -472,18 +485,125 @@
       "visibilityLabel": "Visibility",
       "visibilityPlaceholder": "Select visibility",
       "visibilityDescription": "Private calendars are only visible to members. Organization calendars are visible to all organization members.",
-      "submit": "Create Calendar",
-      "creating": "Creating..."
+      "submit": "Create Calendar"
     },
     "messages": {
       "loadError": "Failed to load calendars",
       "created": "Calendar created successfully",
       "createError": "Failed to create calendar"
+    },
+    "settings": {
+      "title": "Calendar Settings",
+      "description": "Configure your calendar settings.",
+      "backToCalendars": "Back to calendars",
+      "tabs": {
+        "general": "General",
+        "availability": "Availability",
+        "members": "Members"
+      },
+      "generalForm": {
+        "title": "General Settings",
+        "cardDescription": "Update your calendar's general information.",
+        "name": "Name",
+        "nameDescription": "The display name of your calendar.",
+        "slug": "URL Slug",
+        "slugDescription": "URL-friendly identifier for your calendar. Only lowercase letters, numbers, and hyphens.",
+        "description": "Description",
+        "descriptionDescription": "A brief description of this calendar.",
+        "descriptionPlaceholder": "What is this calendar for?",
+        "color": "Color",
+        "colorDescription": "Choose a color to identify this calendar.",
+        "visibility": "Visibility",
+        "visibilityDescription": "Control who can see this calendar.",
+        "visibilityPlaceholder": "Select visibility",
+        "visibilityPrivate": "Private - Only members can see",
+        "visibilityOrganization": "Organization - All org members can see",
+        "isActive": "Active",
+        "isActiveDescription": "Active calendars accept new appointments."
+      },
+      "availability": {
+        "title": "Weekly Schedule",
+        "description": "Configure when this calendar is available.",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday",
+        "addSlot": "Add slot",
+        "removeSlot": "Remove",
+        "lastSlotHint": "At least one time slot is required. Disable the day to remove all slots.",
+        "to": "to",
+        "dayDisabled": "Not available on this day",
+        "invalidTime": "End time must be after start time",
+        "unsavedChanges": "You have unsaved changes",
+        "messages": {
+          "loadError": "Failed to load availability schedule",
+          "schedulesSaved": "Availability schedule saved",
+          "schedulesSaveError": "Failed to save availability schedule"
+        }
+      },
+      "membersManager": {
+        "title": "Calendar Members",
+        "description": "Manage who has access to this calendar and their permissions.",
+        "searchPlaceholder": "Search by name or email...",
+        "empty": "No members found.",
+        "you": "You",
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "actions": "Actions",
+        "changeRole": "Change role",
+        "removeMember": "Remove member",
+        "removeConfirmTitle": "Remove Member?",
+        "removeConfirmDescription": "Are you sure you want to remove {name} from this calendar? They will lose access immediately.",
+        "addMember": "Add Member"
+      },
+      "addMemberDialog": {
+        "title": "Add Calendar Member",
+        "description": "Search for organization members to add to this calendar.",
+        "searchLabel": "Search Members",
+        "searchPlaceholder": "Search by name or email...",
+        "noResults": "No members found matching your search.",
+        "selectedUser": "Selected User",
+        "roleLabel": "Role",
+        "roleDescription": "Choose the role for this member. Editors can modify calendar settings, viewers can only view.",
+        "add": "Add Member"
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "warning": "Destructive Actions",
+        "deleteDescription": "Once you delete this calendar, there is no going back. All data will be permanently removed.",
+        "leaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
+        "deleteCalendar": "Delete Calendar",
+        "leaveCalendar": "Leave Calendar",
+        "confirmDeleteTitle": "Delete Calendar?",
+        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
+        "confirmLeaveTitle": "Leave Calendar?",
+        "confirmLeaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "nameMismatch": "Calendar name does not match",
+        "deleteButton": "Delete Calendar",
+        "leaveButton": "Leave Calendar"
+      },
+      "messages": {
+        "updated": "Calendar updated successfully",
+        "updateError": "Failed to update calendar",
+        "deleted": "Calendar deleted successfully",
+        "deleteError": "Failed to delete calendar",
+        "left": "You have left the calendar",
+        "leaveError": "Failed to leave calendar",
+        "membersLoadError": "Failed to load members",
+        "roleUpdated": "Member role updated",
+        "roleUpdateError": "Failed to update role",
+        "memberRemoved": "Member removed successfully",
+        "memberRemoveError": "Failed to remove member",
+        "memberAdded": "Member added successfully",
+        "memberAddError": "Failed to add member"
+      }
     }
-  },
-  "roles": {
-    "admin": "Admin",
-    "user": "User"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
