@@ -16,6 +16,7 @@ import { Field, FieldLabel, FieldDescription } from '@/components/ui/field';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { FormStepType, TemplateStepType, TEMPLATE_STEP_CONFIG, type FormStep } from '@/types';
+import { TEMPLATE_DEFINITIONS, generateTemplateFields } from '@/lib/form-templates';
 
 defineProps<{
   open: boolean;
@@ -66,12 +67,16 @@ function handleAddCustomStep() {
 function handleAddTemplateStep() {
   if (!selectedTemplate.value) return;
 
-  const config = TEMPLATE_STEP_CONFIG[selectedTemplate.value];
+  const definition = TEMPLATE_DEFINITIONS[selectedTemplate.value];
+  const fields = generateTemplateFields(selectedTemplate.value, definition.defaultConfig);
+
   const step: FormStep = {
     id: generateId(),
     type: FormStepType.TEMPLATE,
     templateType: selectedTemplate.value,
-    title: t(config.labelKey),
+    templateConfig: { ...definition.defaultConfig },
+    fields: fields,
+    title: t(definition.labelKey),
   };
 
   emit('add', step);

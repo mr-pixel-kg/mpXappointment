@@ -223,6 +223,27 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/book',
+    component: () => import('@/layouts/PublicLayout.vue'),
+    children: [
+      {
+        path: ':orgSlug/:calendarSlug/:calendarFormSlug',
+        name: 'public-booking',
+        component: () => import('@/views/public/PublicBookingView.vue'),
+      },
+      {
+        path: 'confirm/:token',
+        name: 'public-booking-confirm',
+        component: () => import('@/views/public/PublicBookingConfirmView.vue'),
+      },
+      {
+        path: 'cancel/:token',
+        name: 'public-booking-cancel',
+        component: () => import('@/views/public/PublicBookingCancelView.vue'),
+      },
+    ],
+  },
+  {
     path: '/auth/login',
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),

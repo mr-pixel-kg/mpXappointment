@@ -18,6 +18,8 @@ const {
   calendarFormsLoading,
   attachFormLoading,
   updateCalendarFormLoading,
+  currentOrganizationSlug,
+  currentCalendar,
   fetchCalendarForms,
   setCalendarFormsPage,
   setCalendarFormsPageSize,
@@ -82,6 +84,8 @@ async function onDetachForm(calendarFormId: string) {
         :current-user-role="currentUserRole"
         :is-loading="calendarFormsLoading"
         :search-value="calendarFormsSearchInput"
+        :org-slug="currentOrganizationSlug ?? ''"
+        :calendar-slug="currentCalendar?.slug ?? ''"
         @update:search-value="(v) => (calendarFormsSearchInput = v)"
         @page-change="setCalendarFormsPage"
         @page-size-change="setCalendarFormsPageSize"

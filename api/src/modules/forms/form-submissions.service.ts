@@ -13,6 +13,8 @@ import {
   SubmissionMetadata,
 } from './entities/form-submission.entity';
 import { SubmissionStatus } from './enums/submission-status.enum';
+import { SchemaValidationService } from './schema-validation/schema-validation.service';
+import type { FormSchema } from './schema-validation/form-schema.types';
 
 export interface CreateSubmissionDto {
   data: Record<string, unknown>;
@@ -35,6 +37,7 @@ export class FormSubmissionsService {
     @InjectRepository(CalendarForm)
     private readonly calendarFormRepository: Repository<CalendarForm>,
     private readonly auditService: AuditService,
+    private readonly schemaValidationService: SchemaValidationService,
   ) {}
 
   extractReservedFields(data: Record<string, unknown>): ExtractedFields {
@@ -95,6 +98,23 @@ export class FormSubmissionsService {
 
     if (!calendarForm.isActive) {
       throw new BadRequestException('This form is not currently accepting submissions');
+    }
+
+    const formSchema = calendarForm.form?.schema as FormSchema | null;
+    if (formSchema) {
+      const validationResult = this.schemaValidationService.validateSubmission(
+        formSchema,
+        dto.data,
+      );
+
+      if (!validationResult.isValid) {
+        const errorMessages = validationResult.errors.map((e) => `${e.fieldId}: ${e.message}`);
+        throw new BadRequestException({
+          message: 'Validation failed',
+          errors: validationResult.errors,
+          details: errorMessages,
+        });
+      }
     }
 
     const extractedFields = this.extractReservedFields(dto.data);
@@ -221,6 +241,39 @@ export class FormSubmissionsService {
   async getCalendarFormForPublicAccess(calendarFormId: string): Promise<CalendarForm> {
     const calendarForm = await this.calendarFormRepository.findOne({
       where: { id: calendarFormId },
+      relations: ['calendar', 'calendar.organization', 'form'],
+    });
+
+    if (!calendarForm) {
+      throw new NotFoundException('Booking form not found');
+    }
+
+    if (!calendarForm.isActive) {
+      throw new BadRequestException('This booking form is not currently available');
+    }
+
+    if (!calendarForm.calendar.isActive) {
+      throw new BadRequestException('This calendar is not currently accepting bookings');
+    }
+
+    return calendarForm;
+  }
+
+  async getCalendarFormBySlug(
+    orgSlug: string,
+    calendarSlug: string,
+    calendarFormSlug: string,
+  ): Promise<CalendarForm> {
+    const calendarForm = await this.calendarFormRepository.findOne({
+      where: {
+        slug: calendarFormSlug,
+        calendar: {
+          slug: calendarSlug,
+          organization: {
+            slug: orgSlug,
+          },
+        },
+      },
       relations: ['calendar', 'calendar.organization', 'form'],
     });
 

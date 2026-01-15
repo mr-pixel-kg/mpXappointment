@@ -36,7 +36,14 @@ const remainingMembersCount = computed(() =>
 </script>
 
 <template>
-  <Card class="group relative flex h-48 cursor-pointer flex-col gap-0 p-4" @click="emit('click')">
+  <Card
+    class="relative flex h-48 cursor-pointer flex-col gap-0 overflow-hidden p-4"
+    @click="emit('click')"
+  >
+    <div
+      class="absolute inset-y-0 left-0 w-1"
+      :style="{ backgroundColor: calendar.color || '#6b7280' }"
+    />
     <div class="absolute top-4 right-4 flex items-center gap-3">
       <span class="relative flex h-3 w-3">
         <span

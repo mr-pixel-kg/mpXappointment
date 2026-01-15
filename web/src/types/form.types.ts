@@ -223,12 +223,40 @@ export interface FormStep {
   id: string;
   type: FormStepType;
   templateType?: TemplateStepType;
+  templateConfig?: TemplateStepConfigData;
   title: string;
   description?: string;
   visibleIf?: ConditionGroup;
   fields?: FormField[];
   calendarId?: string;
 }
+
+export interface TemplateFieldEditPermissions {
+  label?: boolean;
+  description?: boolean;
+  placeholder?: boolean;
+  required?: boolean;
+  options?: boolean;
+  validation?: boolean;
+  defaultValue?: boolean;
+}
+
+export interface TemplateFieldDefinition {
+  field: FormField;
+  editPermissions: TemplateFieldEditPermissions;
+  isOptional?: boolean;
+}
+
+export interface TemplateStepDefinition {
+  type: TemplateStepType;
+  labelKey: string;
+  descriptionKey: string;
+  icon: string;
+  fields: TemplateFieldDefinition[];
+  defaultConfig: TemplateStepConfigData;
+}
+
+export type TemplateStepConfigData = Record<string, unknown>;
 
 export interface FormSchemaSettings {
   showProgressBar?: boolean;
@@ -429,14 +457,14 @@ export const TEMPLATE_STEP_CONFIG: Record<TemplateStepType, TemplateStepConfig> 
     labelKey: 'forms.builder.templates.dateTimeSelect.label',
     descriptionKey: 'forms.builder.templates.dateTimeSelect.description',
     icon: 'CalendarCheck',
-    collectedFields: ['date', 'time', 'duration'],
+    collectedFields: ['start_time', 'end_time', 'duration'],
   },
   [TemplateStepType.CONTACT_INFO]: {
     type: TemplateStepType.CONTACT_INFO,
     labelKey: 'forms.builder.templates.contactInfo.label',
     descriptionKey: 'forms.builder.templates.contactInfo.description',
     icon: 'UserCircle',
-    collectedFields: ['firstName', 'lastName', 'email', 'phone'],
+    collectedFields: ['first_name', 'last_name', 'email', 'phone'],
   },
   [TemplateStepType.SUMMARY]: {
     type: TemplateStepType.SUMMARY,

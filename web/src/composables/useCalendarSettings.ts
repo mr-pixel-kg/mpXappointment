@@ -371,6 +371,7 @@ export function useCalendarSettings() {
   return {
     currentCalendar,
     currentCalendarId,
+    currentOrganizationSlug,
     currentUserId,
     currentUserRole,
     isOwner,

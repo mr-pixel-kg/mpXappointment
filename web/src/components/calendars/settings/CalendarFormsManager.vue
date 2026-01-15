@@ -3,7 +3,16 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
-import { MoreHorizontal, FileText, Unlink, Pencil, Power } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import {
+  MoreHorizontal,
+  FileText,
+  Unlink,
+  Pencil,
+  Power,
+  ExternalLink,
+  ClipboardList,
+} from 'lucide-vue-next';
 import type { CalendarFormResponseDto, CalendarRole, PaginationMeta } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -43,6 +52,7 @@ import {
 } from '@/components/ui/select';
 
 const { t } = useI18n();
+const router = useRouter();
 
 const props = defineProps<{
   forms: CalendarFormResponseDto[];
@@ -50,6 +60,8 @@ const props = defineProps<{
   currentUserRole: CalendarRole | null;
   isLoading?: boolean;
   searchValue: string;
+  orgSlug: string;
+  calendarSlug: string;
 }>();
 
 const emit = defineEmits<{
@@ -152,6 +164,19 @@ function confirmDetach() {
   showDetachDialog.value = false;
   formToDetach.value = null;
 }
+
+function getBookingUrl(calendarFormSlug: string): string {
+  return `/book/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
+}
+
+function openBookingLink(calendarFormSlug: string) {
+  const url = getBookingUrl(calendarFormSlug);
+  window.open(url, '_blank');
+}
+
+function goToFormSettings(formSlug: string) {
+  router.push(`/organizations/${props.orgSlug}/forms/${formSlug}`);
+}
 </script>
 
 <template>
@@ -197,7 +222,19 @@ function confirmDetach() {
             <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
               <TableCell>
                 <div>
-                  <div class="font-medium">{{ row.original.form.name }}</div>
+                  <div class="flex items-center gap-1">
+                    <span class="font-medium">{{ row.original.form.name }}</span>
+                    <Button
+                      v-if="row.original.isActive"
+                      variant="ghost"
+                      size="icon"
+                      class="h-6 w-6"
+                      :title="t('calendars.settings.formsManager.openBookingLink')"
+                      @click="openBookingLink(row.original.slug)"
+                    >
+                      <ExternalLink class="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                   <div v-if="row.original.form.description" class="text-muted-foreground text-sm">
                     {{ row.original.form.description }}
                   </div>
@@ -254,6 +291,10 @@ function confirmDetach() {
                     <DropdownMenuItem @click="handleEditClick(row.original)">
                       <Pencil class="mr-2 h-4 w-4" />
                       {{ t('calendars.settings.formsManager.editForm') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem @click="goToFormSettings(row.original.form.slug)">
+                      <ClipboardList class="mr-2 h-4 w-4" />
+                      {{ t('calendars.settings.formsManager.goToFormSettings') }}
                     </DropdownMenuItem>
                     <DropdownMenuItem @click="handleToggleActive(row.original)">
                       <Power class="mr-2 h-4 w-4" />

@@ -21,6 +21,7 @@ const props = defineProps<{
   schema: FormSchema | null;
   previewMode?: boolean;
   initialData?: Record<string, unknown>;
+  calendarFormId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -78,6 +79,83 @@ function isFieldRequired(field: FormField): boolean {
   return false;
 }
 
+function validateField(field: FormField): boolean {
+  const value = values.value[field.id];
+
+  if (isFieldRequired(field)) {
+    if (
+      value === undefined ||
+      value === null ||
+      value === '' ||
+      (Array.isArray(value) && value.length === 0)
+    ) {
+      errors.value[field.id] = t('forms.render.validation.required');
+      return false;
+    }
+  }
+
+  if (value === undefined || value === null || value === '') return true;
+
+  if (typeof value === 'string' && field.validation) {
+    if (field.validation.minLength && value.length < field.validation.minLength) {
+      errors.value[field.id] = t('forms.render.validation.minLength', {
+        min: field.validation.minLength,
+      });
+      return false;
+    }
+    if (field.validation.maxLength && value.length > field.validation.maxLength) {
+      errors.value[field.id] = t('forms.render.validation.maxLength', {
+        max: field.validation.maxLength,
+      });
+      return false;
+    }
+    if (field.validation.pattern) {
+      const regex = new RegExp(field.validation.pattern);
+      if (!regex.test(value)) {
+        errors.value[field.id] =
+          field.validation.customError || t('forms.render.validation.pattern');
+        return false;
+      }
+    }
+  }
+
+  if (typeof value === 'number' && field.validation) {
+    if (field.validation.min !== undefined && value < field.validation.min) {
+      errors.value[field.id] = t('forms.render.validation.min', { min: field.validation.min });
+      return false;
+    }
+    if (field.validation.max !== undefined && value > field.validation.max) {
+      errors.value[field.id] = t('forms.render.validation.max', { max: field.validation.max });
+      return false;
+    }
+  }
+
+  if (field.type === FormFieldType.EMAIL && typeof value === 'string') {
+    if (!EMAIL_REGEX.test(value)) {
+      errors.value[field.id] = t('forms.render.validation.email');
+      return false;
+    }
+  }
+
+  if (field.options && field.options.length > 0 && value !== undefined && value !== null) {
+    const validValues = field.options.map((o) => o.value);
+    if (Array.isArray(value)) {
+      const invalidValues = value.filter((v) => !validValues.includes(String(v)));
+      if (invalidValues.length > 0) {
+        errors.value[field.id] = t('forms.render.validation.invalidOption');
+        return false;
+      }
+    } else {
+      if (!validValues.includes(String(value))) {
+        errors.value[field.id] = t('forms.render.validation.invalidOption');
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
 function validateCurrentStep(): boolean {
   errors.value = {};
   const step = currentStep.value;
@@ -85,113 +163,23 @@ function validateCurrentStep(): boolean {
 
   let isValid = true;
 
-  if (step.type === FormStepType.CUSTOM && step.fields) {
+  if (step.fields && step.fields.length > 0) {
     for (const field of step.fields) {
       if (isLayoutElement(field.type as FormFieldType)) continue;
 
-      if (field.visible === false) continue;
-      if (field.visibleIf && !evaluateCondition(field.visibleIf)) continue;
-
-      const value = values.value[field.id];
-
-      if (isFieldRequired(field)) {
-        if (
-          value === undefined ||
-          value === null ||
-          value === '' ||
-          (Array.isArray(value) && value.length === 0)
-        ) {
-          errors.value[field.id] = t('forms.render.validation.required');
-          isValid = false;
-          continue;
-        }
+      if (step.type === FormStepType.CUSTOM) {
+        if (field.visible === false) continue;
+        if (field.visibleIf && !evaluateCondition(field.visibleIf)) continue;
       }
 
-      if (value === undefined || value === null || value === '') continue;
-
-      if (typeof value === 'string' && field.validation) {
-        if (field.validation.minLength && value.length < field.validation.minLength) {
-          errors.value[field.id] = t('forms.render.validation.minLength', {
-            min: field.validation.minLength,
-          });
-          isValid = false;
-          continue;
-        }
-        if (field.validation.maxLength && value.length > field.validation.maxLength) {
-          errors.value[field.id] = t('forms.render.validation.maxLength', {
-            max: field.validation.maxLength,
-          });
-          isValid = false;
-          continue;
-        }
-        if (field.validation.pattern) {
-          const regex = new RegExp(field.validation.pattern);
-          if (!regex.test(value)) {
-            errors.value[field.id] =
-              field.validation.customError || t('forms.render.validation.pattern');
-            isValid = false;
-            continue;
-          }
-        }
-      }
-
-      if (typeof value === 'number' && field.validation) {
-        if (field.validation.min !== undefined && value < field.validation.min) {
-          errors.value[field.id] = t('forms.render.validation.min', { min: field.validation.min });
-          isValid = false;
-          continue;
-        }
-        if (field.validation.max !== undefined && value > field.validation.max) {
-          errors.value[field.id] = t('forms.render.validation.max', { max: field.validation.max });
-          isValid = false;
-          continue;
-        }
-      }
-
-      if (field.type === FormFieldType.EMAIL && typeof value === 'string') {
-        if (!EMAIL_REGEX.test(value)) {
-          errors.value[field.id] = t('forms.render.validation.email');
-          isValid = false;
-        }
+      if (!validateField(field)) {
+        isValid = false;
       }
     }
   }
 
-  if (step.type === FormStepType.TEMPLATE) {
-    if (step.templateType === TemplateStepType.DATE_TIME_SELECT) {
-      if (!values.value.date) {
-        errors.value.date = t('forms.render.validation.required');
-        isValid = false;
-      }
-      if (!values.value.time) {
-        errors.value.time = t('forms.render.validation.required');
-        isValid = false;
-      }
-      if (!values.value.duration) {
-        errors.value.duration = t('forms.render.validation.required');
-        isValid = false;
-      }
-    }
-
-    if (step.templateType === TemplateStepType.CONTACT_INFO) {
-      if (!values.value.firstName) {
-        errors.value.firstName = t('forms.render.validation.required');
-        isValid = false;
-      }
-      if (!values.value.lastName) {
-        errors.value.lastName = t('forms.render.validation.required');
-        isValid = false;
-      }
-      if (!values.value.email) {
-        errors.value.email = t('forms.render.validation.required');
-        isValid = false;
-      } else {
-        if (!EMAIL_REGEX.test(values.value.email as string)) {
-          errors.value.email = t('forms.render.validation.email');
-          isValid = false;
-        }
-      }
-    }
+  if (step.type === FormStepType.TEMPLATE && step.templateType === TemplateStepType.SUMMARY) {
+    return true;
   }
 
   return isValid;
@@ -261,6 +249,7 @@ function handleValueUpdate(fieldId: string, value: unknown) {
             :errors="errors"
             :disabled="isSubmitting"
             :preview-mode="previewMode"
+            :calendar-form-id="calendarFormId"
             @update:value="handleValueUpdate"
           />
         </CardContent>

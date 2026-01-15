@@ -619,8 +619,10 @@
         "confirmationOptional": "Optional",
         "attachForm": "Attach Form",
         "editForm": "Edit Settings",
+        "goToFormSettings": "Go to Form",
         "detachForm": "Detach Form",
         "toggleActive": "Toggle Active",
+        "openBookingLink": "Open booking link",
         "detachConfirmTitle": "Detach Form?",
         "detachConfirmDescription": "Are you sure you want to detach \"{name}\" from this calendar? Existing bookings will not be affected."
       },
@@ -755,6 +757,9 @@
       "templateTitleLocked": "Template step titles are automatically set",
       "templateBadge": "Template",
       "templateLockedInfo": "This is a template step. Its fields are pre-configured and cannot be modified.",
+      "templateConfigInfo": "Configure the template fields below. Some properties may be locked.",
+      "templateFields": "Template Fields",
+      "configure": "Configure",
       "collectedFields": "Collected Fields",
       "fieldConfig": "Field Settings",
       "generalSettings": "General",
@@ -819,6 +824,18 @@
       },
       "allowOther": "Allow Other",
       "allowOtherDescription": "Let users enter a custom value.",
+      "defaultValue": "Default Value",
+      "selectDefaultValue": "Select default value",
+      "noDefault": "No default",
+      "defaultValueDescription": "The value that will be pre-selected when the form loads.",
+      "templateField": {
+        "fieldId": "Field ID",
+        "locked": "Locked",
+        "fieldType": "Field Type",
+        "configureField": "Configure Field",
+        "configureFieldDescription": "Edit the allowed properties for this template field.",
+        "alwaysRequired": "Always required"
+      },
       "fieldRequired": "Required",
       "fieldRequiredDescription": "Users must fill in this field.",
       "ratingMin": "Min Value",
@@ -977,6 +994,11 @@
         "memberRemoveError": "Failed to remove member",
         "memberAdded": "Member added successfully",
         "memberAddError": "Failed to add member"
+      },
+      "builder": {
+        "loadError": "Failed to load form schema",
+        "saveSuccess": "Form schema saved successfully",
+        "saveError": "Failed to save form schema"
       }
     },
     "render": {
@@ -995,7 +1017,8 @@
         "min": "Value must be at least {min}",
         "max": "Value must be at most {max}",
         "pattern": "Please enter a valid value",
-        "email": "Please enter a valid email address"
+        "email": "Please enter a valid email address",
+        "invalidOption": "Please select a valid option"
       },
       "fields": {
         "text": {
@@ -1037,7 +1060,13 @@
           "timeLabel": "Time",
           "durationLabel": "Duration",
           "durationPlaceholder": "Select duration",
-          "previewNote": "In live mode, available time slots will be shown based on calendar availability."
+          "previewNote": "In live mode, available time slots will be shown based on calendar availability.",
+          "noSlotsAvailable": "No time slots available for this date",
+          "fetchError": "Failed to load available time slots. Please try again.",
+          "selectDate": "Select a date to see available time slots",
+          "selectDuration": "Select a duration first",
+          "selectDateAndDuration": "Select a date and duration to see available time slots",
+          "retry": "Retry"
         },
         "contactInfo": {
           "title": "Contact Information",
@@ -1083,5 +1112,47 @@
     "daysAgo": "{count} days ago",
     "weekAgo": "{count} week ago",
     "weeksAgo": "{count} weeks ago"
+  },
+  "publicBooking": {
+    "title": "Book an Appointment",
+    "loading": "Loading booking form...",
+    "notFound": "Booking form not found",
+    "inactive": "This booking form is currently unavailable",
+    "submitError": "Failed to submit booking. Please try again.",
+    "errorTitle": "Error",
+    "success": {
+      "title": "Booking Submitted",
+      "confirmed": "Your appointment has been confirmed!",
+      "pending": "Your booking has been submitted. Please check your email to confirm your appointment.",
+      "checkEmail": "A confirmation email has been sent to your email address.",
+      "appointmentDetails": "Appointment Details",
+      "calendar": "Calendar",
+      "dateTime": "Date & Time"
+    },
+    "confirm": {
+      "title": "Confirm Your Appointment",
+      "description": "Please confirm your appointment by clicking the button below.",
+      "button": "Confirm Appointment",
+      "confirming": "Confirming...",
+      "success": "Your appointment has been confirmed!",
+      "alreadyConfirmed": "This appointment is already confirmed.",
+      "cancelled": "This appointment has been cancelled.",
+      "expired": "This confirmation link has expired or is invalid.",
+      "invalidToken": "Invalid confirmation link.",
+      "error": "Failed to confirm appointment. Please try again."
+    },
+    "cancel": {
+      "title": "Cancel Your Appointment",
+      "warning": "Are you sure you want to cancel this appointment? This action cannot be undone.",
+      "reasonLabel": "Reason for cancellation (optional)",
+      "reasonPlaceholder": "Let us know why you're cancelling...",
+      "button": "Cancel Appointment",
+      "cancelling": "Cancelling...",
+      "success": "Your appointment has been cancelled.",
+      "alreadyCancelled": "This appointment has already been cancelled.",
+      "expired": "This cancellation link has expired or is invalid.",
+      "invalidToken": "Invalid cancellation link.",
+      "error": "Failed to cancel appointment. Please try again."
+    }
   }
 }

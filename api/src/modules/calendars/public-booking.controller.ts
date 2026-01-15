@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -18,12 +19,15 @@ import { AppointmentStatus } from '../appointments/enums/appointment-status.enum
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { CancelAppointmentDto } from '../appointments/dto/cancel-appointment.dto';
 import { FormSubmissionsService } from '../forms/form-submissions.service';
+import { PublicAvailabilityQueryDto } from './dto/public-availability-query.dto';
+import { PublicAvailabilityResponseDto } from './dto/public-availability-response.dto';
 import {
   PublicAppointmentResponseDto,
   PublicBookingFormResponseDto,
   PublicBookingSubmissionResponseDto,
   PublicBookingSubmitDto,
 } from './dto/public-booking.dto';
+import { PublicAvailabilityService } from './public-availability.service';
 
 @ApiTags('Public Booking')
 @Controller('public/book')
@@ -32,6 +36,7 @@ export class PublicBookingController {
   constructor(
     private readonly formSubmissionsService: FormSubmissionsService,
     private readonly appointmentsService: AppointmentsService,
+    private readonly publicAvailabilityService: PublicAvailabilityService,
   ) {}
 
   private toPublicAppointmentResponse(appointment: Appointment): PublicAppointmentResponseDto {
@@ -45,6 +50,65 @@ export class PublicBookingController {
       confirmedAt: appointment.confirmedAt,
       cancelledAt: appointment.cancelledAt,
     };
+  }
+
+  @Get(':orgSlug/:calendarSlug/:calendarFormSlug')
+  @ApiOperation({ summary: 'Get Booking Form by Slugs' })
+  @ApiParam({ name: 'orgSlug', description: 'Organization slug' })
+  @ApiParam({ name: 'calendarSlug', description: 'Calendar slug' })
+  @ApiParam({ name: 'calendarFormSlug', description: 'Calendar-form relation slug' })
+  @ApiResponse({
+    status: 200,
+    description: 'Booking form details with schema',
+    type: PublicBookingFormResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Booking form not found' })
+  @ApiResponse({ status: 400, description: 'Booking form not available' })
+  async getBookingFormBySlug(
+    @Param('orgSlug') orgSlug: string,
+    @Param('calendarSlug') calendarSlug: string,
+    @Param('calendarFormSlug') calendarFormSlug: string,
+  ): Promise<PublicBookingFormResponseDto> {
+    const calendarForm = await this.formSubmissionsService.getCalendarFormBySlug(
+      orgSlug,
+      calendarSlug,
+      calendarFormSlug,
+    );
+
+    return {
+      id: calendarForm.id,
+      slug: calendarForm.slug,
+      calendar: {
+        id: calendarForm.calendar.id,
+        name: calendarForm.calendar.name,
+        slug: calendarForm.calendar.slug,
+        description: calendarForm.calendar.description,
+      },
+      confirmationRequired: calendarForm.confirmationRequired,
+      form: {
+        id: calendarForm.form.id,
+        name: calendarForm.form.name,
+        description: calendarForm.form.description,
+        schema: calendarForm.form.schema,
+      },
+    };
+  }
+
+  @Get(':calendarFormId/availability')
+  @ApiOperation({ summary: 'Get Available Time Slots' })
+  @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Available time slots',
+    type: PublicAvailabilityResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid parameters or date range' })
+  @ApiResponse({ status: 404, description: 'Calendar form not found' })
+  async getAvailability(
+    @Param('calendarFormId', ParseUUIDPipe) calendarFormId: string,
+    @Query() query: PublicAvailabilityQueryDto,
+  ): Promise<PublicAvailabilityResponseDto> {
+    return this.publicAvailabilityService.getAvailability(calendarFormId, query);
   }
 
   @Get(':calendarFormId')

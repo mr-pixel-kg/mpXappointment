@@ -10,6 +10,7 @@ import { FormMembersService } from './form-members.service';
 import { FormSubmissionsService } from './form-submissions.service';
 import { FormsController } from './forms.controller';
 import { FormsService } from './forms.service';
+import { SchemaValidationService } from './schema-validation/schema-validation.service';
 
 @Module({
   imports: [
@@ -17,7 +18,13 @@ import { FormsService } from './forms.service';
     forwardRef(() => MembershipsModule),
   ],
   controllers: [FormsController],
-  providers: [FormsService, FormMembersService, FormSubmissionsService],
-  exports: [FormsService, FormMembersService, FormSubmissionsService, TypeOrmModule],
+  providers: [FormsService, FormMembersService, FormSubmissionsService, SchemaValidationService],
+  exports: [
+    FormsService,
+    FormMembersService,
+    FormSubmissionsService,
+    SchemaValidationService,
+    TypeOrmModule,
+  ],
 })
 export class FormsModule {}

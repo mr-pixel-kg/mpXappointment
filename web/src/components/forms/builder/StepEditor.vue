@@ -88,6 +88,10 @@ function updateDescription(value: string) {
       />
     </template>
 
-    <TemplateStepCard v-else-if="step.templateType" :template-type="step.templateType" />
+    <TemplateStepCard
+      v-else-if="step.templateType"
+      :step="step"
+      @update:step="emit('update', $event)"
+    />
   </div>
 </template>

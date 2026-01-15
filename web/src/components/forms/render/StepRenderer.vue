@@ -12,6 +12,7 @@ const props = defineProps<{
   errors: Record<string, string>;
   disabled?: boolean;
   previewMode?: boolean;
+  calendarFormId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -40,27 +41,27 @@ function handleFieldUpdate(fieldId: string, value: unknown) {
 
 const dateTimeSelectValue = computed({
   get: () => ({
-    date: (props.values.date as string) ?? '',
-    time: (props.values.time as string) ?? '',
+    start_time: (props.values.start_time as string) ?? '',
+    end_time: (props.values.end_time as string) ?? '',
     duration: (props.values.duration as number) ?? 30,
   }),
   set: (val) => {
-    emit('update:value', 'date', val.date);
-    emit('update:value', 'time', val.time);
+    emit('update:value', 'start_time', val.start_time);
+    emit('update:value', 'end_time', val.end_time);
     emit('update:value', 'duration', val.duration);
   },
 });
 
 const contactInfoValue = computed({
   get: () => ({
-    firstName: (props.values.firstName as string) ?? '',
-    lastName: (props.values.lastName as string) ?? '',
+    first_name: (props.values.first_name as string) ?? '',
+    last_name: (props.values.last_name as string) ?? '',
     email: (props.values.email as string) ?? '',
     phone: (props.values.phone as string) ?? '',
   }),
   set: (val) => {
-    emit('update:value', 'firstName', val.firstName);
-    emit('update:value', 'lastName', val.lastName);
+    emit('update:value', 'first_name', val.first_name);
+    emit('update:value', 'last_name', val.last_name);
     emit('update:value', 'email', val.email);
     emit('update:value', 'phone', val.phone);
   },
@@ -97,6 +98,7 @@ const contactInfoValue = computed({
       :errors="errors"
       :disabled="disabled"
       :preview-mode="previewMode"
+      :calendar-form-id="calendarFormId"
     />
 
     <ContactInfoTemplate

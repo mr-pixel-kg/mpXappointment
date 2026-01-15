@@ -1,0 +1,230 @@
+import {
+  FormFieldType,
+  TemplateStepType,
+  type FieldOption,
+  type FormField,
+  type TemplateFieldDefinition,
+  type TemplateStepConfigData,
+  type TemplateStepDefinition,
+} from '@/types';
+
+export const DEFAULT_DURATION_OPTIONS: FieldOption[] = [
+  { value: '15', label: '15 min' },
+  { value: '30', label: '30 min' },
+  { value: '45', label: '45 min' },
+  { value: '60', label: '1 hour' },
+  { value: '90', label: '1.5 hours' },
+  { value: '120', label: '2 hours' },
+];
+
+export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefinition> = {
+  [TemplateStepType.DATE_TIME_SELECT]: {
+    type: TemplateStepType.DATE_TIME_SELECT,
+    labelKey: 'forms.builder.templates.dateTimeSelect.label',
+    descriptionKey: 'forms.builder.templates.dateTimeSelect.description',
+    icon: 'CalendarCheck',
+    fields: [
+      {
+        field: {
+          id: 'start_time',
+          type: FormFieldType.DATETIME,
+          label: 'Start Time',
+          required: true,
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          required: false,
+        },
+      },
+      {
+        field: {
+          id: 'end_time',
+          type: FormFieldType.DATETIME,
+          label: 'End Time',
+          required: true,
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          required: false,
+        },
+      },
+      {
+        field: {
+          id: 'duration',
+          type: FormFieldType.SELECT,
+          label: 'Duration',
+          required: false, // Duration is used to configure slots, not submitted
+          options: DEFAULT_DURATION_OPTIONS,
+          defaultValue: '30',
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          required: false,
+          options: true,
+          defaultValue: true,
+        },
+      },
+    ],
+    defaultConfig: {},
+  },
+
+  [TemplateStepType.CONTACT_INFO]: {
+    type: TemplateStepType.CONTACT_INFO,
+    labelKey: 'forms.builder.templates.contactInfo.label',
+    descriptionKey: 'forms.builder.templates.contactInfo.description',
+    icon: 'UserCircle',
+    fields: [
+      {
+        field: {
+          id: 'first_name',
+          type: FormFieldType.TEXT,
+          label: 'First Name',
+          required: true,
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          placeholder: true,
+          required: false,
+        },
+      },
+      {
+        field: {
+          id: 'last_name',
+          type: FormFieldType.TEXT,
+          label: 'Last Name',
+          required: true,
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          placeholder: true,
+          required: false,
+        },
+      },
+      {
+        field: {
+          id: 'email',
+          type: FormFieldType.EMAIL,
+          label: 'Email',
+          required: true,
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          placeholder: true,
+          required: false,
+        },
+      },
+      {
+        field: {
+          id: 'phone',
+          type: FormFieldType.PHONE,
+          label: 'Phone',
+          required: false,
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          placeholder: true,
+          required: true,
+        },
+        isOptional: true,
+      },
+    ],
+    defaultConfig: {
+      phoneEnabled: true,
+    },
+  },
+
+  [TemplateStepType.SUMMARY]: {
+    type: TemplateStepType.SUMMARY,
+    labelKey: 'forms.builder.templates.summary.label',
+    descriptionKey: 'forms.builder.templates.summary.description',
+    icon: 'ClipboardCheck',
+    fields: [],
+    defaultConfig: {},
+  },
+};
+
+export function generateTemplateFields(
+  templateType: TemplateStepType,
+  config?: TemplateStepConfigData,
+): FormField[] {
+  const definition = TEMPLATE_DEFINITIONS[templateType];
+  if (!definition) {
+    return [];
+  }
+
+  return definition.fields
+    .filter((fd) => {
+      if (fd.isOptional) {
+        const enabledKey = `${fd.field.id}Enabled`;
+        return config?.[enabledKey] !== false;
+      }
+      return true;
+    })
+    .map((fd) => {
+      const field: FormField = { ...fd.field };
+
+      if (fd.field.options) {
+        field.options = fd.field.options.map((opt) => ({ ...opt }));
+      }
+
+      const fieldConfig = config?.[fd.field.id] as Record<string, unknown> | undefined;
+      if (fieldConfig) {
+        if (fd.editPermissions.label && typeof fieldConfig.label === 'string') {
+          field.label = fieldConfig.label;
+        }
+        if (fd.editPermissions.description && typeof fieldConfig.description === 'string') {
+          field.description = fieldConfig.description;
+        }
+        if (fd.editPermissions.placeholder && typeof fieldConfig.placeholder === 'string') {
+          field.placeholder = fieldConfig.placeholder;
+        }
+        if (fd.editPermissions.options && Array.isArray(fieldConfig.options)) {
+          field.options = fieldConfig.options as FieldOption[];
+        }
+        if (fd.editPermissions.defaultValue && fieldConfig.defaultValue !== undefined) {
+          field.defaultValue = fieldConfig.defaultValue;
+        }
+        if (fd.editPermissions.required && typeof fieldConfig.required === 'boolean') {
+          field.required = fieldConfig.required;
+        }
+      }
+
+      return field;
+    });
+}
+
+export function getTemplateDefinition(
+  templateType: TemplateStepType,
+): TemplateStepDefinition | undefined {
+  return TEMPLATE_DEFINITIONS[templateType];
+}
+
+export function getTemplateFieldDefinition(
+  templateType: TemplateStepType,
+  fieldId: string,
+): TemplateFieldDefinition | undefined {
+  const definition = TEMPLATE_DEFINITIONS[templateType];
+  if (!definition) return undefined;
+  return definition.fields.find((fd) => fd.field.id === fieldId);
+}
+
+export function canEditTemplateFieldProperty(
+  templateType: TemplateStepType,
+  fieldId: string,
+  property: keyof TemplateFieldDefinition['editPermissions'],
+): boolean {
+  const fieldDef = getTemplateFieldDefinition(templateType, fieldId);
+  if (!fieldDef) return false;
+  return fieldDef.editPermissions[property] === true;
+}
+export function isTemplateFieldOptional(templateType: TemplateStepType, fieldId: string): boolean {
+  const fieldDef = getTemplateFieldDefinition(templateType, fieldId);
+  return fieldDef?.isOptional === true;
+}

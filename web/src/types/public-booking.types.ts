@@ -44,3 +44,30 @@ export interface PublicAppointmentResponseDto {
   confirmedAt: Date | null;
   cancelledAt: Date | null;
 }
+
+export interface PublicAvailabilityQueryDto {
+  startDate: string;
+  endDate: string;
+  slotDuration?: number;
+}
+
+export interface AvailabilitySlotDto {
+  date: string;
+  start: string;
+  end: string;
+}
+
+export interface WeeklyScheduleDto {
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface PublicAvailabilityResponseDto {
+  calendar: { id: string; name: string; slug: string };
+  startDate: string;
+  endDate: string;
+  slotDuration: number;
+  weeklySchedule: WeeklyScheduleDto[];
+  availableSlots: AvailabilitySlotDto[];
+}

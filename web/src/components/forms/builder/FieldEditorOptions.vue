@@ -29,18 +29,20 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
+function getItemKey(_item: FieldOption, index: number) {
+  return index;
+}
+
 function updateOption(index: number, updates: Partial<FieldOption>) {
-  const newOptions = [...props.options];
-  const existingOption = newOptions[index];
-  if (existingOption) {
-    newOptions[index] = { ...existingOption, ...updates };
-  }
+  const newOptions = props.options.map((opt, i) => (i === index ? { ...opt, ...updates } : opt));
   emit('update:options', newOptions);
 }
 
 function addOption() {
-  const newValue = `option${props.options.length + 1}`;
-  emit('update:options', [...props.options, { value: newValue, label: '' }]);
+  emit('update:options', [
+    ...props.options,
+    { value: `option${props.options.length + 1}`, label: '' },
+  ]);
 }
 
 function removeOption(index: number) {
@@ -62,7 +64,7 @@ function reorderOptions(newOptions: FieldOption[]) {
       <FieldLabel>{{ t('forms.builder.fieldOptions') }}</FieldLabel>
       <draggable
         :model-value="options"
-        item-key="value"
+        :item-key="getItemKey"
         handle=".drag-handle"
         ghost-class="opacity-50"
         class="space-y-2"
@@ -114,18 +116,10 @@ function reorderOptions(newOptions: FieldOption[]) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="1">
-            {{ t('forms.builder.columns.one') }}
-          </SelectItem>
-          <SelectItem value="2">
-            {{ t('forms.builder.columns.two') }}
-          </SelectItem>
-          <SelectItem value="3">
-            {{ t('forms.builder.columns.three') }}
-          </SelectItem>
-          <SelectItem value="4">
-            {{ t('forms.builder.columns.four') }}
-          </SelectItem>
+          <SelectItem value="1">{{ t('forms.builder.columns.one') }}</SelectItem>
+          <SelectItem value="2">{{ t('forms.builder.columns.two') }}</SelectItem>
+          <SelectItem value="3">{{ t('forms.builder.columns.three') }}</SelectItem>
+          <SelectItem value="4">{{ t('forms.builder.columns.four') }}</SelectItem>
         </SelectContent>
       </Select>
       <FieldDescription>{{ t('forms.builder.optionColumnsDescription') }}</FieldDescription>
@@ -136,7 +130,10 @@ function reorderOptions(newOptions: FieldOption[]) {
         <FieldLabel>{{ t('forms.builder.allowOther') }}</FieldLabel>
         <FieldDescription>{{ t('forms.builder.allowOtherDescription') }}</FieldDescription>
       </div>
-      <Switch :checked="allowOther ?? false" @update:checked="emit('update:allowOther', $event)" />
+      <Switch
+        :model-value="allowOther ?? false"
+        @update:model-value="emit('update:allowOther', $event)"
+      />
     </Field>
   </div>
 </template>

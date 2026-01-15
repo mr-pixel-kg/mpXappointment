@@ -5,6 +5,8 @@ import type {
   PublicBookingSubmissionResponseDto,
   PublicAppointmentResponseDto,
   CancelAppointmentDto,
+  PublicAvailabilityQueryDto,
+  PublicAvailabilityResponseDto,
 } from '@/types';
 
 const publicClient = axios.create({
@@ -17,6 +19,17 @@ export const publicBookingApi = {
   getForm: async (calendarFormId: string): Promise<PublicBookingFormResponseDto> => {
     const { data } = await publicClient.get<PublicBookingFormResponseDto>(
       `/public/book/${calendarFormId}`,
+    );
+    return data;
+  },
+
+  getFormBySlug: async (
+    orgSlug: string,
+    calendarSlug: string,
+    calendarFormSlug: string,
+  ): Promise<PublicBookingFormResponseDto> => {
+    const { data } = await publicClient.get<PublicBookingFormResponseDto>(
+      `/public/book/${orgSlug}/${calendarSlug}/${calendarFormSlug}`,
     );
     return data;
   },
@@ -55,5 +68,16 @@ export const publicBookingApi = {
 
   cancelByToken: async (token: string, payload?: CancelAppointmentDto): Promise<void> => {
     await publicClient.post(`/public/book/appointment/cancel/${token}`, payload);
+  },
+
+  getAvailability: async (
+    calendarFormId: string,
+    query: PublicAvailabilityQueryDto,
+  ): Promise<PublicAvailabilityResponseDto> => {
+    const { data } = await publicClient.get<PublicAvailabilityResponseDto>(
+      `/public/book/${calendarFormId}/availability`,
+      { params: query },
+    );
+    return data;
   },
 };

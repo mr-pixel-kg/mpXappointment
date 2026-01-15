@@ -172,8 +172,8 @@ function updateField(updates: Partial<FormField>) {
             <FieldDescription>{{ t('forms.builder.fieldRequiredDescription') }}</FieldDescription>
           </div>
           <Switch
-            :checked="field.required ?? false"
-            @update:checked="updateField({ required: $event })"
+            :model-value="field.required ?? false"
+            @update:model-value="updateField({ required: $event })"
           />
         </Field>
       </CollapsibleContent>

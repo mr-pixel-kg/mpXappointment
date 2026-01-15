@@ -619,8 +619,10 @@
         "confirmationOptional": "Optional",
         "attachForm": "Formular zuordnen",
         "editForm": "Einstellungen bearbeiten",
+        "goToFormSettings": "Zum Formular",
         "detachForm": "Formular entfernen",
         "toggleActive": "Status umschalten",
+        "openBookingLink": "Buchungslink öffnen",
         "detachConfirmTitle": "Formular entfernen?",
         "detachConfirmDescription": "Möchten Sie \"{name}\" wirklich von diesem Kalender entfernen? Bestehende Buchungen sind davon nicht betroffen."
       },
@@ -751,6 +753,9 @@
       "templateTitleLocked": "Vorlagen-Schritttitel werden automatisch gesetzt",
       "templateBadge": "Vorlage",
       "templateLockedInfo": "Dies ist ein Vorlagen-Schritt. Seine Felder sind vorkonfiguriert und können nicht geändert werden.",
+      "templateConfigInfo": "Konfigurieren Sie die Vorlagenfelder unten. Einige Eigenschaften können gesperrt sein.",
+      "templateFields": "Vorlagenfelder",
+      "configure": "Konfigurieren",
       "collectedFields": "Erfasste Felder",
       "fieldConfig": "Feldeinstellungen",
       "generalSettings": "Allgemein",
@@ -815,6 +820,18 @@
       },
       "allowOther": "Sonstiges erlauben",
       "allowOtherDescription": "Benutzern erlauben, einen benutzerdefinierten Wert einzugeben.",
+      "defaultValue": "Standardwert",
+      "selectDefaultValue": "Standardwert auswählen",
+      "noDefault": "Kein Standard",
+      "defaultValueDescription": "Der Wert, der beim Laden des Formulars vorausgewählt wird.",
+      "templateField": {
+        "fieldId": "Feld-ID",
+        "locked": "Gesperrt",
+        "fieldType": "Feldtyp",
+        "configureField": "Feld konfigurieren",
+        "configureFieldDescription": "Bearbeiten Sie die zulässigen Eigenschaften für dieses Vorlagenfeld.",
+        "alwaysRequired": "Immer erforderlich"
+      },
       "fieldRequired": "Erforderlich",
       "fieldRequiredDescription": "Benutzer müssen dieses Feld ausfüllen.",
       "ratingMin": "Mindestwert",
@@ -973,6 +990,11 @@
         "memberRemoveError": "Mitglied konnte nicht entfernt werden",
         "memberAdded": "Mitglied erfolgreich hinzugefügt",
         "memberAddError": "Mitglied konnte nicht hinzugefügt werden"
+      },
+      "builder": {
+        "loadError": "Formularschema konnte nicht geladen werden",
+        "saveSuccess": "Formularschema erfolgreich gespeichert",
+        "saveError": "Formularschema konnte nicht gespeichert werden"
       }
     },
     "render": {
@@ -991,7 +1013,8 @@
         "min": "Wert muss mindestens {min} sein",
         "max": "Wert darf höchstens {max} sein",
         "pattern": "Bitte geben Sie einen gültigen Wert ein",
-        "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein"
+        "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+        "invalidOption": "Bitte wählen Sie eine gültige Option"
       },
       "fields": {
         "text": {
@@ -1033,7 +1056,13 @@
           "timeLabel": "Zeit",
           "durationLabel": "Dauer",
           "durationPlaceholder": "Dauer auswählen",
-          "previewNote": "Im Live-Modus werden verfügbare Zeitfenster basierend auf der Kalenderverfügbarkeit angezeigt."
+          "previewNote": "Im Live-Modus werden verfügbare Zeitfenster basierend auf der Kalenderverfügbarkeit angezeigt.",
+          "noSlotsAvailable": "Keine Zeitfenster für dieses Datum verfügbar",
+          "fetchError": "Verfügbare Zeitfenster konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+          "selectDate": "Wählen Sie ein Datum, um verfügbare Zeitfenster zu sehen",
+          "selectDuration": "Wählen Sie zuerst eine Dauer",
+          "selectDateAndDuration": "Wählen Sie Datum und Dauer, um verfügbare Zeitfenster zu sehen",
+          "retry": "Erneut versuchen"
         },
         "contactInfo": {
           "title": "Kontaktinformationen",
@@ -1079,5 +1108,47 @@
     "daysAgo": "vor {count} Tagen",
     "weekAgo": "vor {count} Woche",
     "weeksAgo": "vor {count} Wochen"
+  },
+  "publicBooking": {
+    "title": "Termin buchen",
+    "loading": "Buchungsformular wird geladen...",
+    "notFound": "Buchungsformular nicht gefunden",
+    "inactive": "Dieses Buchungsformular ist derzeit nicht verfügbar",
+    "submitError": "Buchung konnte nicht übermittelt werden. Bitte versuchen Sie es erneut.",
+    "errorTitle": "Fehler",
+    "success": {
+      "title": "Buchung übermittelt",
+      "confirmed": "Ihr Termin wurde bestätigt!",
+      "pending": "Ihre Buchung wurde übermittelt. Bitte überprüfen Sie Ihre E-Mail, um Ihren Termin zu bestätigen.",
+      "checkEmail": "Eine Bestätigungs-E-Mail wurde an Ihre E-Mail-Adresse gesendet.",
+      "appointmentDetails": "Termindetails",
+      "calendar": "Kalender",
+      "dateTime": "Datum & Uhrzeit"
+    },
+    "confirm": {
+      "title": "Termin bestätigen",
+      "description": "Bitte bestätigen Sie Ihren Termin, indem Sie auf die Schaltfläche unten klicken.",
+      "button": "Termin bestätigen",
+      "confirming": "Wird bestätigt...",
+      "success": "Ihr Termin wurde bestätigt!",
+      "alreadyConfirmed": "Dieser Termin ist bereits bestätigt.",
+      "cancelled": "Dieser Termin wurde storniert.",
+      "expired": "Dieser Bestätigungslink ist abgelaufen oder ungültig.",
+      "invalidToken": "Ungültiger Bestätigungslink.",
+      "error": "Termin konnte nicht bestätigt werden. Bitte versuchen Sie es erneut."
+    },
+    "cancel": {
+      "title": "Termin stornieren",
+      "warning": "Sind Sie sicher, dass Sie diesen Termin stornieren möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "reasonLabel": "Grund für die Stornierung (optional)",
+      "reasonPlaceholder": "Teilen Sie uns mit, warum Sie stornieren...",
+      "button": "Termin stornieren",
+      "cancelling": "Wird storniert...",
+      "success": "Ihr Termin wurde storniert.",
+      "alreadyCancelled": "Dieser Termin wurde bereits storniert.",
+      "expired": "Dieser Stornierungslink ist abgelaufen oder ungültig.",
+      "invalidToken": "Ungültiger Stornierungslink.",
+      "error": "Termin konnte nicht storniert werden. Bitte versuchen Sie es erneut."
+    }
   }
 }

@@ -29,9 +29,18 @@ function formatDate(dateStr: string): string {
   }
 }
 
-function formatTime(timeStr: string): string {
-  if (!timeStr) return '-';
-  return timeStr;
+function formatTime(isoStr: string): string {
+  if (!isoStr) return '-';
+  try {
+    const date = new Date(isoStr);
+    return date.toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  } catch {
+    return isoStr;
+  }
 }
 
 function formatDuration(minutes: number | undefined): string {
@@ -73,13 +82,13 @@ function getCustomFieldEntries(): { label: string; value: string }[] {
 }
 
 const hasDateTimeData = () => {
-  return props.allValues.date || props.allValues.time || props.allValues.duration;
+  return props.allValues.start_time || props.allValues.end_time || props.allValues.duration;
 };
 
 const hasContactData = () => {
   return (
-    props.allValues.firstName ||
-    props.allValues.lastName ||
+    props.allValues.first_name ||
+    props.allValues.last_name ||
     props.allValues.email ||
     props.allValues.phone
   );
@@ -105,11 +114,14 @@ const hasContactData = () => {
         <div class="bg-muted/50 space-y-3 rounded-lg p-4">
           <div class="flex items-center gap-3">
             <Calendar class="text-muted-foreground h-4 w-4" />
-            <span class="text-sm">{{ formatDate(allValues.date as string) }}</span>
+            <span class="text-sm">{{ formatDate(allValues.start_time as string) }}</span>
           </div>
           <div class="flex items-center gap-3">
             <Clock class="text-muted-foreground h-4 w-4" />
-            <span class="text-sm">{{ formatTime(allValues.time as string) }}</span>
+            <span class="text-sm"
+              >{{ formatTime(allValues.start_time as string) }} -
+              {{ formatTime(allValues.end_time as string) }}</span
+            >
           </div>
           <div class="flex items-center gap-3">
             <Timer class="text-muted-foreground h-4 w-4" />
@@ -128,7 +140,7 @@ const hasContactData = () => {
           <div class="flex items-center gap-3">
             <User class="text-muted-foreground h-4 w-4" />
             <span class="text-sm">
-              {{ allValues.firstName || '-' }} {{ allValues.lastName || '' }}
+              {{ allValues.first_name || '-' }} {{ allValues.last_name || '' }}
             </span>
           </div>
           <div v-if="allValues.email" class="flex items-center gap-3">
