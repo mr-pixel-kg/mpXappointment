@@ -124,11 +124,6 @@ services:
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api.entrypoints=web"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api.service=${APP_STACK_NAME:-mpx}-api"
         - "traefik.http.services.${APP_STACK_NAME:-mpx}-api.loadbalancer.server.port=3000"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api-book.rule=Host(`${WEB_BOOK_DOMAIN:-book.localhost}`)"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api-book.entrypoints=web"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api-book.service=${APP_STACK_NAME:-mpx}-api"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api-book.middlewares=${APP_STACK_NAME:-mpx}-api-book-prefix"
-        - "traefik.http.middlewares.${APP_STACK_NAME:-mpx}-api-book-prefix.addprefix.prefix=/public/book"
 
   web:
     image: ghcr.io/mr-pixel-kg/mpxappointment-web:${WEB_IMAGE_TAG:-latest}
@@ -157,3 +152,9 @@ services:
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.entrypoints=web"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.service=${APP_STACK_NAME:-mpx}-web"
         - "traefik.http.services.${APP_STACK_NAME:-mpx}-web.loadbalancer.server.port=80"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.rule=Host(`${WEB_BOOK_DOMAIN:-book.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.service=${APP_STACK_NAME:-mpx}-web-book"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.middlewares=${APP_STACK_NAME:-mpx}-web-book-prefix"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-web-book.loadbalancer.server.port=80"
+        - "traefik.http.middlewares.${APP_STACK_NAME:-mpx}-web-book-prefix.addprefix.prefix=/book"

@@ -166,13 +166,18 @@ function confirmDetach() {
 }
 
 function getBookingUrl(calendarFormSlug: string): string {
-  const baseUrl = import.meta.env.WEB_BOOK_URL || '';
+  const baseUrl = import.meta.env.WEB_BOOK_URL;
   return `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
 }
 
 function openBookingLink(calendarFormSlug: string) {
+  const baseUrl = import.meta.env.WEB_BOOK_URL;
+  if (!baseUrl) {
+    console.warn('WEB_BOOK_URL is not configured');
+    return;
+  }
   const url = getBookingUrl(calendarFormSlug);
-  window.open(url, '_blank');
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function goToFormSettings(formSlug: string) {
