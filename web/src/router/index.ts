@@ -1,5 +1,27 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
+import {
+  createRouter,
+  createWebHistory,
+  type NavigationGuardNext,
+  type RouteLocationNormalized,
+  type RouteRecordRaw,
+} from 'vue-router';
 import { setupGuards } from './guards';
+
+function isBookSubdomain(): boolean {
+  return window.location.hostname.startsWith('book.');
+}
+
+function bookSubdomainGuard(
+  _to: RouteLocationNormalized,
+  _from: RouteLocationNormalized,
+  next: NavigationGuardNext,
+) {
+  if (isBookSubdomain()) {
+    next();
+  } else {
+    next('/');
+  }
+}
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -259,6 +281,24 @@ const routes: RouteRecordRaw[] = [
     path: '/auth/verify',
     name: 'verify',
     component: () => import('@/views/auth/VerifyEmailView.vue'),
+  },
+  {
+    path: '/confirm/:token',
+    name: 'public-booking-confirm-subdomain',
+    component: () => import('@/views/public/PublicBookingConfirmView.vue'),
+    beforeEnter: bookSubdomainGuard,
+  },
+  {
+    path: '/cancel/:token',
+    name: 'public-booking-cancel-subdomain',
+    component: () => import('@/views/public/PublicBookingCancelView.vue'),
+    beforeEnter: bookSubdomainGuard,
+  },
+  {
+    path: '/:orgSlug/:calendarSlug/:calendarFormSlug',
+    name: 'public-booking-subdomain',
+    component: () => import('@/views/public/PublicBookingView.vue'),
+    beforeEnter: bookSubdomainGuard,
   },
   {
     path: '/:pathMatch(.*)*',
