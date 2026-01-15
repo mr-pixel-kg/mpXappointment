@@ -13,8 +13,12 @@ const props = defineProps<Props>();
 <template>
   <div :class="cn('flex items-center justify-between', props.class)">
     <div>
-      <h1 class="text-3xl font-bold tracking-tight">{{ title }}</h1>
-      <p v-if="description" class="text-muted-foreground mt-1">{{ description }}</p>
+      <h1 class="text-3xl font-bold tracking-tight">
+        {{ title }}
+      </h1>
+      <p v-if="description" class="text-muted-foreground mt-1">
+        {{ description }}
+      </p>
     </div>
     <div v-if="$slots.actions" class="flex items-center gap-2">
       <slot name="actions" />

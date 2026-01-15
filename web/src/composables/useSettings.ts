@@ -189,7 +189,7 @@ export function useSettings() {
     languageLoading.value = true;
     try {
       await usersApi.updateMe({ language });
-      await setLocale(language);
+      setLocale(language);
       await refreshUser();
       toast.success(t('settings.language.success'));
     } catch (error) {

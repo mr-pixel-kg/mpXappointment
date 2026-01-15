@@ -505,7 +505,15 @@
       "tabs": {
         "general": "Allgemein",
         "availability": "Verfügbarkeit",
-        "members": "Mitglieder"
+        "members": "Mitglieder",
+        "forms": "Formulare"
+      },
+      "avatar": {
+        "title": "Kalender-Avatar",
+        "description": "Laden Sie ein Bild hoch, um diesen Kalender darzustellen.",
+        "upload": "Bild hochladen",
+        "remove": "Entfernen",
+        "hint": "PNG, JPEG oder WebP. Max. 5 MB."
       },
       "generalForm": {
         "title": "Allgemeine Einstellungen",
@@ -594,6 +602,50 @@
         "deleteButton": "Kalender löschen",
         "leaveButton": "Kalender verlassen"
       },
+      "formsManager": {
+        "title": "Kalenderformulare",
+        "description": "Verwalten Sie Formulare, die diesem Kalender für öffentliche Buchungen zugeordnet sind.",
+        "searchPlaceholder": "Zugeordnete Formulare suchen...",
+        "empty": "Keine Formulare diesem Kalender zugeordnet.",
+        "emptyDescription": "Ordnen Sie Formulare zu, damit Benutzer Termine darüber buchen können.",
+        "formName": "Formular",
+        "slug": "Slug",
+        "status": "Status",
+        "confirmation": "Bestätigung",
+        "actions": "Aktionen",
+        "active": "Aktiv",
+        "inactive": "Inaktiv",
+        "confirmationRequired": "Erforderlich",
+        "confirmationOptional": "Optional",
+        "attachForm": "Formular zuordnen",
+        "editForm": "Einstellungen bearbeiten",
+        "detachForm": "Formular entfernen",
+        "toggleActive": "Status umschalten",
+        "detachConfirmTitle": "Formular entfernen?",
+        "detachConfirmDescription": "Möchten Sie \"{name}\" wirklich von diesem Kalender entfernen? Bestehende Buchungen sind davon nicht betroffen."
+      },
+      "attachFormDialog": {
+        "title": "Formular zum Kalender zuordnen",
+        "description": "Suchen Sie nach Formularen in Ihrer Organisation, um sie diesem Kalender zuzuordnen.",
+        "searchLabel": "Formulare suchen",
+        "searchPlaceholder": "Nach Formularname suchen...",
+        "noResults": "Keine Formulare gefunden.",
+        "noFormsAvailable": "Alle Organisationsformulare sind bereits diesem Kalender zugeordnet.",
+        "selectedForm": "Ausgewähltes Formular",
+        "slugLabel": "Buchungs-Slug",
+        "slugDescription": "URL-freundliche Kennung für dieses Formular in diesem Kalender.",
+        "slugPlaceholder": "eigener-slug",
+        "isActiveLabel": "Aktiv",
+        "isActiveDescription": "Aktive Formulare sind für öffentliche Buchungen verfügbar.",
+        "confirmationLabel": "Bestätigung erforderlich",
+        "confirmationDescription": "Manuelle Bestätigung für Termine erforderlich.",
+        "attach": "Formular zuordnen"
+      },
+      "editFormDialog": {
+        "title": "Formulareinstellungen bearbeiten",
+        "description": "Aktualisieren Sie die Einstellungen für dieses Formular in diesem Kalender.",
+        "save": "Änderungen speichern"
+      },
       "messages": {
         "updated": "Kalender erfolgreich aktualisiert",
         "updateError": "Kalender konnte nicht aktualisiert werden",
@@ -607,7 +659,14 @@
         "memberRemoved": "Mitglied erfolgreich entfernt",
         "memberRemoveError": "Mitglied konnte nicht entfernt werden",
         "memberAdded": "Mitglied erfolgreich hinzugefügt",
-        "memberAddError": "Mitglied konnte nicht hinzugefügt werden"
+        "memberAddError": "Mitglied konnte nicht hinzugefügt werden",
+        "formAttached": "Formular erfolgreich zugeordnet",
+        "formAttachError": "Formular konnte nicht zugeordnet werden",
+        "formUpdated": "Formulareinstellungen aktualisiert",
+        "formUpdateError": "Formulareinstellungen konnten nicht aktualisiert werden",
+        "formDetached": "Formular erfolgreich entfernt",
+        "formDetachError": "Formular konnte nicht entfernt werden",
+        "formsLoadError": "Formulare konnten nicht geladen werden"
       }
     }
   },
@@ -664,12 +723,178 @@
       "created": "Formular erfolgreich erstellt",
       "createError": "Formular konnte nicht erstellt werden"
     },
+    "builder": {
+      "title": "Builder",
+      "description": "Erstellen Sie einfache Formulare, um Informationen vor der Terminbuchung zu erfassen.",
+      "tabs": {
+        "editor": "Editor",
+        "preview": "Vorschau"
+      },
+      "stepCount": "{count} Schritt(e)",
+      "steps": "Schritte",
+      "fields": "Felder",
+      "addStep": "Schritt hinzufügen",
+      "addField": "Feld hinzufügen",
+      "fieldCount": "{count} Feld(er)",
+      "untitledStep": "Unbenannter Schritt",
+      "untitledField": "Unbenanntes Feld",
+      "noStepSelected": "Wählen Sie einen Schritt zum Bearbeiten",
+      "noFields": "Noch keine Felder",
+      "noFieldsDescription": "Fügen Sie Felder mit den Schaltflächen oben hinzu",
+      "required": "Erforderlich",
+      "optionCount": "{count} Option(en)",
+      "stepNumber": "Schritt {n}",
+      "stepTitle": "Schritttitel",
+      "stepTitlePlaceholder": "Schritttitel eingeben",
+      "stepDescription": "Schrittbeschreibung",
+      "stepDescriptionPlaceholder": "Optionale Beschreibung für diesen Schritt",
+      "templateTitleLocked": "Vorlagen-Schritttitel werden automatisch gesetzt",
+      "templateBadge": "Vorlage",
+      "templateLockedInfo": "Dies ist ein Vorlagen-Schritt. Seine Felder sind vorkonfiguriert und können nicht geändert werden.",
+      "collectedFields": "Erfasste Felder",
+      "fieldConfig": "Feldeinstellungen",
+      "generalSettings": "Allgemein",
+      "optionsSection": "Optionen",
+      "validationSection": "Validierung",
+      "conditionsSection": "Bedingungen",
+      "addStepDialog": {
+        "title": "Schritt hinzufügen",
+        "description": "Fügen Sie einen benutzerdefinierten Schritt mit eigenen Feldern hinzu oder verwenden Sie eine vorgefertigte Vorlage.",
+        "customTab": "Benutzerdefinierter Schritt",
+        "templateTab": "Vorlagen-Schritt",
+        "stepTitle": "Schritttitel",
+        "stepTitlePlaceholder": "z.B. Persönliche Informationen",
+        "stepTitleDescription": "Geben Sie Ihrem Schritt einen aussagekräftigen Titel.",
+        "addCustom": "Benutzerdefinierten Schritt hinzufügen",
+        "addTemplate": "Vorlagen-Schritt hinzufügen"
+      },
+      "categories": {
+        "text": "Text",
+        "choice": "Auswahl",
+        "datetime": "Datum & Zeit",
+        "layout": "Layout"
+      },
+      "fieldTypes": {
+        "text": "Text",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "number": "Zahl",
+        "textarea": "Textbereich",
+        "select": "Dropdown",
+        "multiselect": "Mehrfachauswahl",
+        "checkbox": "Kontrollkästchen",
+        "radio": "Optionsfelder",
+        "rating": "Bewertung",
+        "date": "Datum",
+        "time": "Zeit",
+        "datetime": "Datum & Zeit",
+        "heading": "Überschrift",
+        "paragraph": "Absatz",
+        "divider": "Trennlinie"
+      },
+      "fieldLabel": "Bezeichnung",
+      "fieldLabelPlaceholder": "Feldbezeichnung eingeben",
+      "fieldDescription": "Beschreibung",
+      "fieldDescriptionPlaceholder": "Hilfetext für dieses Feld",
+      "fieldDescriptionHelp": "Optionaler Text, der unter dem Feld angezeigt wird, um Benutzern zu helfen.",
+      "fieldPlaceholder": "Platzhalter",
+      "fieldPlaceholderPlaceholder": "Platzhaltertext eingeben",
+      "fieldContent": "Inhalt",
+      "fieldContentPlaceholder": "Überschrift oder Absatztext eingeben",
+      "fieldOptions": "Optionen",
+      "optionPlaceholder": "Option {n}",
+      "optionValue": "Wert",
+      "addOption": "Option hinzufügen",
+      "optionColumns": "Spalten",
+      "optionColumnsDescription": "Anzahl der Spalten für die Anzeige von Optionen.",
+      "columns": {
+        "one": "1 Spalte",
+        "two": "2 Spalten",
+        "three": "3 Spalten",
+        "four": "4 Spalten"
+      },
+      "allowOther": "Sonstiges erlauben",
+      "allowOtherDescription": "Benutzern erlauben, einen benutzerdefinierten Wert einzugeben.",
+      "fieldRequired": "Erforderlich",
+      "fieldRequiredDescription": "Benutzer müssen dieses Feld ausfüllen.",
+      "ratingMin": "Mindestwert",
+      "ratingMax": "Höchstwert",
+      "ratingType": "Anzeigetyp",
+      "ratingTypes": {
+        "stars": "Sterne",
+        "numbers": "Zahlen",
+        "smileys": "Smileys"
+      },
+      "validation": {
+        "minLength": "Mindestlänge",
+        "minLengthPlaceholder": "Min",
+        "maxLength": "Maximallänge",
+        "maxLengthPlaceholder": "Max",
+        "min": "Minimum",
+        "minPlaceholder": "Mindestwert",
+        "max": "Maximum",
+        "maxPlaceholder": "Höchstwert",
+        "pattern": "Muster (Regex)",
+        "patternPlaceholder": "z.B. ^[A-Z].*",
+        "patternDescription": "Regulärer Ausdruck zur Validierung.",
+        "customError": "Benutzerdefinierte Fehlermeldung",
+        "customErrorPlaceholder": "z.B. Bitte geben Sie einen gültigen Wert ein",
+        "customErrorDescription": "Nachricht, die bei fehlgeschlagener Validierung angezeigt wird."
+      },
+      "conditions": {
+        "visibleIf": "Anzeigen wenn",
+        "visibleIfDescription": "Dieses Feld nur anzeigen, wenn Bedingungen erfüllt sind.",
+        "requiredIf": "Erforderlich wenn",
+        "requiredIfDescription": "Dieses Feld erforderlich machen, wenn Bedingungen erfüllt sind.",
+        "and": "UND",
+        "or": "ODER",
+        "addCondition": "Bedingung hinzufügen",
+        "clearAll": "Alle löschen",
+        "selectValue": "Wert auswählen",
+        "enterValue": "Wert eingeben",
+        "operators": {
+          "equals": "gleich",
+          "notEquals": "ungleich",
+          "greaterThan": "größer als",
+          "lessThan": "kleiner als",
+          "greaterOrEqual": "mindestens",
+          "lessOrEqual": "höchstens",
+          "empty": "ist leer",
+          "notEmpty": "ist nicht leer",
+          "contains": "enthält",
+          "notContains": "enthält nicht"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "label": "Datum- & Zeitauswahl",
+          "description": "Lassen Sie Benutzer ein verfügbares Datum und eine Uhrzeit aus Ihrem Kalender auswählen.",
+          "integrationNote": "Dieser Schritt integriert sich mit den Verfügbarkeitseinstellungen Ihres Kalenders, um nur verfügbare Zeitfenster anzuzeigen."
+        },
+        "contactInfo": {
+          "label": "Kontaktinformationen",
+          "description": "Erfassen Sie grundlegende Kontaktdaten: Name, E-Mail und Telefonnummer.",
+          "fields": {
+            "firstName": "Vorname",
+            "lastName": "Nachname",
+            "email": "E-Mail",
+            "phone": "Telefon"
+          }
+        },
+        "summary": {
+          "label": "Zusammenfassung",
+          "description": "Zeigen Sie eine Zusammenfassung aller eingegebenen Informationen zur Überprüfung vor dem Absenden an.",
+          "displayNote": "Dieser Schritt zeigt alle in vorherigen Schritten gesammelten Daten zur Benutzerüberprüfung an."
+        }
+      }
+    },
     "settings": {
       "title": "Formulareinstellungen",
       "description": "Konfigurieren Sie Ihre Formulareinstellungen.",
       "backToForms": "Zurück zu Formulare",
       "tabs": {
         "general": "Allgemein",
+        "builder": "Builder",
         "members": "Mitglieder"
       },
       "generalForm": {
@@ -748,6 +973,87 @@
         "memberRemoveError": "Mitglied konnte nicht entfernt werden",
         "memberAdded": "Mitglied erfolgreich hinzugefügt",
         "memberAddError": "Mitglied konnte nicht hinzugefügt werden"
+      }
+    },
+    "render": {
+      "previewModeBanner": "Dies ist eine Vorschau. Formularübermittlung ist deaktiviert.",
+      "noSteps": "Dieses Formular hat noch keine konfigurierten Schritte.",
+      "navigation": {
+        "previous": "Zurück",
+        "next": "Weiter",
+        "submit": "Absenden",
+        "submitPreview": "Absenden (Vorschau)"
+      },
+      "validation": {
+        "required": "Dieses Feld ist erforderlich",
+        "minLength": "Mindestens {min} Zeichen erforderlich",
+        "maxLength": "Maximal {max} Zeichen erlaubt",
+        "min": "Wert muss mindestens {min} sein",
+        "max": "Wert darf höchstens {max} sein",
+        "pattern": "Bitte geben Sie einen gültigen Wert ein",
+        "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein"
+      },
+      "fields": {
+        "text": {
+          "placeholder": "Text eingeben"
+        },
+        "email": {
+          "placeholder": "E-Mail-Adresse eingeben"
+        },
+        "phone": {
+          "placeholder": "Telefonnummer eingeben"
+        },
+        "number": {
+          "placeholder": "Zahl eingeben"
+        },
+        "textarea": {
+          "placeholder": "Geben Sie Ihren Text hier ein"
+        },
+        "select": {
+          "placeholder": "Option auswählen"
+        },
+        "multiselect": {
+          "placeholder": "Optionen auswählen"
+        },
+        "date": {
+          "placeholder": "Datum auswählen"
+        },
+        "time": {
+          "placeholder": "Zeit auswählen"
+        },
+        "datetime": {
+          "datePlaceholder": "Datum auswählen",
+          "timePlaceholder": "Zeit auswählen"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "title": "Datum & Zeit auswählen",
+          "dateLabel": "Datum",
+          "timeLabel": "Zeit",
+          "durationLabel": "Dauer",
+          "durationPlaceholder": "Dauer auswählen",
+          "previewNote": "Im Live-Modus werden verfügbare Zeitfenster basierend auf der Kalenderverfügbarkeit angezeigt."
+        },
+        "contactInfo": {
+          "title": "Kontaktinformationen",
+          "firstNameLabel": "Vorname",
+          "firstNamePlaceholder": "Max",
+          "lastNameLabel": "Nachname",
+          "lastNamePlaceholder": "Mustermann",
+          "emailLabel": "E-Mail",
+          "emailPlaceholder": "max.mustermann{'@'}beispiel.de",
+          "phoneLabel": "Telefon (Optional)",
+          "phonePlaceholder": "+49 123 456 789"
+        },
+        "summary": {
+          "title": "Ihre Informationen überprüfen",
+          "description": "Bitte überprüfen Sie Ihre Informationen vor dem Absenden.",
+          "appointmentDetails": "Termindetails",
+          "contactDetails": "Kontaktdaten",
+          "additionalInfo": "Zusätzliche Informationen",
+          "noData": "Keine Informationen zum Anzeigen"
+        }
       }
     }
   },

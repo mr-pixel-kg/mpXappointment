@@ -144,7 +144,9 @@ defineExpose({ reset: resetForm });
     <FieldGroup class="gap-6">
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="form-name">{{ t('forms.settings.generalForm.name') }}</FieldLabel>
+          <FieldLabel for="form-name">
+            {{ t('forms.settings.generalForm.name') }}
+          </FieldLabel>
           <Input
             id="form-name"
             type="text"
@@ -162,7 +164,9 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="form-slug">{{ t('forms.settings.generalForm.slug') }}</FieldLabel>
+          <FieldLabel for="form-slug">
+            {{ t('forms.settings.generalForm.slug') }}
+          </FieldLabel>
           <Input
             id="form-slug"
             type="text"
@@ -180,9 +184,9 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="description">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="form-description">{{
-            t('forms.settings.generalForm.description')
-          }}</FieldLabel>
+          <FieldLabel for="form-description">
+            {{ t('forms.settings.generalForm.description') }}
+          </FieldLabel>
           <Textarea
             id="form-description"
             :model-value="value ?? ''"
@@ -196,17 +200,17 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldDescription>{{
-            t('forms.settings.generalForm.descriptionDescription')
-          }}</FieldDescription>
+          <FieldDescription>
+            {{ t('forms.settings.generalForm.descriptionDescription') }}
+          </FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
 
       <Field v-if="isOwner">
-        <FieldLabel for="form-visibility">{{
-          t('forms.settings.generalForm.visibility')
-        }}</FieldLabel>
+        <FieldLabel for="form-visibility">
+          {{ t('forms.settings.generalForm.visibility') }}
+        </FieldLabel>
         <Select v-model="selectedVisibility" :disabled="props.isLoading">
           <SelectTrigger id="form-visibility" class="w-full sm:w-60">
             <SelectValue :placeholder="t('forms.settings.generalForm.visibilityPlaceholder')" />
@@ -220,9 +224,9 @@ defineExpose({ reset: resetForm });
             </SelectItem>
           </SelectContent>
         </Select>
-        <FieldDescription>{{
-          t('forms.settings.generalForm.visibilityDescription')
-        }}</FieldDescription>
+        <FieldDescription>
+          {{ t('forms.settings.generalForm.visibilityDescription') }}
+        </FieldDescription>
       </Field>
 
       <div class="flex items-center justify-between rounded-lg border p-4">

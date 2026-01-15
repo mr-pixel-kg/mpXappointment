@@ -4,3 +4,6 @@ export { default as CalendarMembersManager } from './CalendarMembersManager.vue'
 export { default as AddCalendarMemberDialog } from './AddCalendarMemberDialog.vue';
 export { default as AvailabilitySettings } from './AvailabilitySettings.vue';
 export { default as CalendarAvatarForm } from './CalendarAvatarForm.vue';
+export { default as CalendarFormsManager } from './CalendarFormsManager.vue';
+export { default as AttachFormDialog } from './AttachFormDialog.vue';
+export { default as EditCalendarFormDialog } from './EditCalendarFormDialog.vue';

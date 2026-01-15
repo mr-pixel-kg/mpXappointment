@@ -13,6 +13,8 @@ import { createMockRepository, type MockRepository } from '../../../test/mocks';
 import { Membership } from '../../memberships/entities/membership.entity';
 import { CalendarMember } from '../../calendars/entities/calendar-member.entity';
 import { Calendar } from '../../calendars/entities/calendar.entity';
+import { Form } from '../../forms/entities/form.entity';
+import { FormMember } from '../../forms/entities/form-member.entity';
 
 describe('RbacGuard', () => {
   let guard: RbacGuard;
@@ -23,6 +25,8 @@ describe('RbacGuard', () => {
   let membershipsRepository: MockRepository<Membership>;
   let calendarMemberRepository: MockRepository<CalendarMember>;
   let calendarRepository: MockRepository<Calendar>;
+  let formRepository: MockRepository<Form>;
+  let formMemberRepository: MockRepository<FormMember>;
 
   beforeEach(async () => {
     resetUserFactory();
@@ -43,6 +47,8 @@ describe('RbacGuard', () => {
     membershipsRepository = createMockRepository<Membership>();
     calendarMemberRepository = createMockRepository<CalendarMember>();
     calendarRepository = createMockRepository<Calendar>();
+    formRepository = createMockRepository<Form>();
+    formMemberRepository = createMockRepository<FormMember>();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -54,6 +60,8 @@ describe('RbacGuard', () => {
         { provide: getRepositoryToken(Membership), useValue: membershipsRepository },
         { provide: getRepositoryToken(Calendar), useValue: calendarRepository },
         { provide: getRepositoryToken(CalendarMember), useValue: calendarMemberRepository },
+        { provide: getRepositoryToken(Form), useValue: formRepository },
+        { provide: getRepositoryToken(FormMember), useValue: formMemberRepository },
       ],
     }).compile();
 

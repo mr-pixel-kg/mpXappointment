@@ -11,9 +11,9 @@ const { currentOrganization, deleteLoading, handleDeleteOrganization } = useOrga
 <template>
   <Card class="border-destructive/50">
     <CardHeader>
-      <CardTitle class="text-destructive">{{
-        t('organizations.settings.dangerZone.title')
-      }}</CardTitle>
+      <CardTitle class="text-destructive">
+        {{ t('organizations.settings.dangerZone.title') }}
+      </CardTitle>
       <CardDescription>
         {{ t('organizations.settings.dangerZone.description') }}
       </CardDescription>

@@ -1,0 +1,350 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { ColumnDef } from '@tanstack/vue-table';
+import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
+import { MoreHorizontal, FileText, Unlink, Pencil, Power } from 'lucide-vue-next';
+import type { CalendarFormResponseDto, CalendarRole, PaginationMeta } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+const { t } = useI18n();
+
+const props = defineProps<{
+  forms: CalendarFormResponseDto[];
+  meta: PaginationMeta | null;
+  currentUserRole: CalendarRole | null;
+  isLoading?: boolean;
+  searchValue: string;
+}>();
+
+const emit = defineEmits<{
+  editForm: [calendarForm: CalendarFormResponseDto];
+  detachForm: [calendarFormId: string];
+  toggleActive: [calendarFormId: string, isActive: boolean];
+  'update:searchValue': [value: string];
+  pageChange: [page: number];
+  pageSizeChange: [size: number];
+  attachForm: [];
+}>();
+
+const showDetachDialog = ref(false);
+const formToDetach = ref<CalendarFormResponseDto | null>(null);
+
+const canManageForms = computed(() => {
+  return props.currentUserRole === 'owner' || props.currentUserRole === 'editor';
+});
+
+const columns: ColumnDef<CalendarFormResponseDto>[] = [
+  {
+    id: 'formName',
+    accessorFn: (row) => row.form.name,
+    header: () => t('calendars.settings.formsManager.formName'),
+  },
+  {
+    id: 'slug',
+    accessorFn: (row) => row.slug,
+    header: () => t('calendars.settings.formsManager.slug'),
+  },
+  {
+    id: 'status',
+    accessorFn: (row) => row.isActive,
+    header: () => t('calendars.settings.formsManager.status'),
+  },
+  {
+    id: 'confirmation',
+    accessorFn: (row) => row.confirmationRequired,
+    header: () => t('calendars.settings.formsManager.confirmation'),
+  },
+  {
+    id: 'actions',
+    header: () => t('calendars.settings.formsManager.actions'),
+  },
+];
+
+const table = useVueTable({
+  get data() {
+    return props.forms;
+  },
+  columns,
+  getCoreRowModel: getCoreRowModel(),
+  manualPagination: true,
+  pageCount: props.meta?.totalPages ?? 0,
+});
+
+const currentPage = computed(() => props.meta?.currentPage ?? 1);
+const totalPages = computed(() => props.meta?.totalPages ?? 1);
+const pageSize = computed(() => props.meta?.itemsPerPage ?? 10);
+const canPreviousPage = computed(() => currentPage.value > 1);
+const canNextPage = computed(() => currentPage.value < totalPages.value);
+
+function handlePreviousPage() {
+  if (canPreviousPage.value) {
+    emit('pageChange', currentPage.value - 1);
+  }
+}
+
+function handleNextPage() {
+  if (canNextPage.value) {
+    emit('pageChange', currentPage.value + 1);
+  }
+}
+
+function handlePageSizeChange(
+  value: string | number | bigint | boolean | Record<string, unknown> | null,
+) {
+  if (value != null) {
+    emit('pageSizeChange', Number(value));
+  }
+}
+
+function handleEditClick(calendarForm: CalendarFormResponseDto) {
+  emit('editForm', calendarForm);
+}
+
+function handleToggleActive(calendarForm: CalendarFormResponseDto) {
+  emit('toggleActive', calendarForm.id, !calendarForm.isActive);
+}
+
+function handleDetachClick(calendarForm: CalendarFormResponseDto) {
+  formToDetach.value = calendarForm;
+  showDetachDialog.value = true;
+}
+
+function confirmDetach() {
+  if (formToDetach.value) {
+    emit('detachForm', formToDetach.value.id);
+  }
+  showDetachDialog.value = false;
+  formToDetach.value = null;
+}
+</script>
+
+<template>
+  <div class="space-y-4">
+    <div class="flex items-center justify-between gap-4">
+      <Input
+        :model-value="props.searchValue"
+        :placeholder="t('calendars.settings.formsManager.searchPlaceholder')"
+        class="max-w-sm"
+        @update:model-value="(value) => emit('update:searchValue', String(value))"
+      />
+      <Button v-if="canManageForms" @click="emit('attachForm')">
+        <FileText class="mr-2 h-4 w-4" />
+        {{ t('calendars.settings.formsManager.attachForm') }}
+      </Button>
+    </div>
+
+    <div v-if="props.isLoading" class="space-y-3">
+      <Skeleton class="h-12 w-full" />
+      <Skeleton class="h-12 w-full" />
+      <Skeleton class="h-12 w-full" />
+    </div>
+
+    <div v-else class="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+            <TableHead v-for="header in headerGroup.headers" :key="header.id">
+              <FlexRender
+                v-if="!header.isPlaceholder"
+                :render="header.column.columnDef.header"
+                :props="header.getContext()"
+              />
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <template v-if="table.getRowModel().rows.length">
+            <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
+              <TableCell>
+                <div>
+                  <div class="font-medium">{{ row.original.form.name }}</div>
+                  <div v-if="row.original.form.description" class="text-muted-foreground text-sm">
+                    {{ row.original.form.description }}
+                  </div>
+                </div>
+              </TableCell>
+
+              <TableCell>
+                <code class="bg-muted rounded px-2 py-1 text-sm">{{ row.original.slug }}</code>
+              </TableCell>
+
+              <TableCell>
+                <Badge
+                  v-if="row.original.isActive"
+                  variant="secondary"
+                  class="border-green-500/50 bg-green-500/10 text-green-600"
+                >
+                  {{ t('calendars.settings.formsManager.active') }}
+                </Badge>
+                <Badge
+                  v-else
+                  variant="secondary"
+                  class="border-gray-500/50 bg-gray-500/10 text-gray-600"
+                >
+                  {{ t('calendars.settings.formsManager.inactive') }}
+                </Badge>
+              </TableCell>
+
+              <TableCell>
+                <Badge
+                  v-if="row.original.confirmationRequired"
+                  variant="secondary"
+                  class="border-amber-500/50 bg-amber-500/10 text-amber-600"
+                >
+                  {{ t('calendars.settings.formsManager.confirmationRequired') }}
+                </Badge>
+                <Badge
+                  v-else
+                  variant="secondary"
+                  class="border-gray-500/50 bg-gray-500/10 text-gray-600"
+                >
+                  {{ t('calendars.settings.formsManager.confirmationOptional') }}
+                </Badge>
+              </TableCell>
+
+              <TableCell class="text-right">
+                <DropdownMenu v-if="canManageForms">
+                  <DropdownMenuTrigger as-child>
+                    <Button variant="ghost" size="icon" class="h-8 w-8">
+                      <MoreHorizontal class="h-4 w-4" />
+                      <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem @click="handleEditClick(row.original)">
+                      <Pencil class="mr-2 h-4 w-4" />
+                      {{ t('calendars.settings.formsManager.editForm') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem @click="handleToggleActive(row.original)">
+                      <Power class="mr-2 h-4 w-4" />
+                      {{ t('calendars.settings.formsManager.toggleActive') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      class="text-destructive focus:text-destructive"
+                      @click="handleDetachClick(row.original)"
+                    >
+                      <Unlink class="mr-2 h-4 w-4" />
+                      {{ t('calendars.settings.formsManager.detachForm') }}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          </template>
+          <TableRow v-else>
+            <TableCell :colspan="5" class="h-24 text-center">
+              <div class="text-muted-foreground space-y-1">
+                <p>{{ t('calendars.settings.formsManager.empty') }}</p>
+                <p class="text-sm">{{ t('calendars.settings.formsManager.emptyDescription') }}</p>
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+
+    <div v-if="props.forms.length > 0" class="flex items-center justify-between px-2">
+      <div class="text-muted-foreground flex items-center gap-2 text-sm">
+        <span>{{ t('common.labels.rowsPerPage') }}</span>
+        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+          <SelectTrigger class="h-8 w-17.5">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="5"> 5 </SelectItem>
+            <SelectItem value="10"> 10 </SelectItem>
+            <SelectItem value="20"> 20 </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-muted-foreground text-sm">
+          {{
+            t('common.labels.pageOf', {
+              current: currentPage,
+              total: Math.max(totalPages, 1),
+            })
+          }}
+        </span>
+        <div class="flex gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="!canPreviousPage || props.isLoading"
+            @click="handlePreviousPage"
+          >
+            {{ t('common.actions.previous') }}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="!canNextPage || props.isLoading"
+            @click="handleNextPage"
+          >
+            {{ t('common.actions.next') }}
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <AlertDialog v-model:open="showDetachDialog">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ t('calendars.settings.formsManager.detachConfirmTitle') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{
+              t('calendars.settings.formsManager.detachConfirmDescription', {
+                name: formToDetach?.form.name,
+              })
+            }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
+          <AlertDialogAction class="bg-destructive hover:bg-destructive/90" @click="confirmDetach">
+            {{ t('calendars.settings.formsManager.detachForm') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </div>
+</template>

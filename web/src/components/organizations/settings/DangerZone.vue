@@ -76,14 +76,16 @@ const canSubmit = computed(() => confirmationInput.value === props.organizationN
 
     <AlertDialog v-model:open="dialogOpen">
       <AlertDialogTrigger as-child>
-        <Button variant="destructive">{{ t('organizations.settings.dangerZone.delete') }}</Button>
+        <Button variant="destructive">
+          {{ t('organizations.settings.dangerZone.delete') }}
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <form @submit="handleSubmit">
           <AlertDialogHeader>
-            <AlertDialogTitle>{{
-              t('organizations.settings.dangerZone.confirmTitle')
-            }}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {{ t('organizations.settings.dangerZone.confirmTitle') }}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {{
                 t('organizations.settings.dangerZone.confirmDescription', {
@@ -113,9 +115,9 @@ const canSubmit = computed(() => confirmationInput.value === props.organizationN
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel :disabled="props.isLoading">{{
-              t('common.actions.cancel')
-            }}</AlertDialogCancel>
+            <AlertDialogCancel :disabled="props.isLoading">
+              {{ t('common.actions.cancel') }}
+            </AlertDialogCancel>
             <Button type="submit" variant="destructive" :disabled="!canSubmit || props.isLoading">
               <Loader2 v-if="props.isLoading" class="animate-spin" />
               {{

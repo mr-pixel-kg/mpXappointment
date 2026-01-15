@@ -137,9 +137,15 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
           <SelectValue :placeholder="t('calendars.filters.status')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ t('calendars.filters.allStatuses') }}</SelectItem>
-          <SelectItem value="active">{{ t('calendars.filters.active') }}</SelectItem>
-          <SelectItem value="inactive">{{ t('calendars.filters.inactive') }}</SelectItem>
+          <SelectItem value="all">
+            {{ t('calendars.filters.allStatuses') }}
+          </SelectItem>
+          <SelectItem value="active">
+            {{ t('calendars.filters.active') }}
+          </SelectItem>
+          <SelectItem value="inactive">
+            {{ t('calendars.filters.inactive') }}
+          </SelectItem>
         </SelectContent>
       </Select>
 
@@ -148,7 +154,9 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
           <SelectValue :placeholder="t('calendars.filters.visibility')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ t('calendars.filters.allVisibilities') }}</SelectItem>
+          <SelectItem value="all">
+            {{ t('calendars.filters.allVisibilities') }}
+          </SelectItem>
           <SelectItem :value="CalendarVisibility.PRIVATE">
             {{ t('calendars.visibility.private') }}
           </SelectItem>
@@ -163,10 +171,18 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
           <SelectValue :placeholder="t('calendars.filters.role')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ t('calendars.filters.allRoles') }}</SelectItem>
-          <SelectItem :value="CalendarRole.OWNER">{{ t('roles.calendar.owner') }}</SelectItem>
-          <SelectItem :value="CalendarRole.EDITOR">{{ t('roles.calendar.editor') }}</SelectItem>
-          <SelectItem :value="CalendarRole.VIEWER">{{ t('roles.calendar.viewer') }}</SelectItem>
+          <SelectItem value="all">
+            {{ t('calendars.filters.allRoles') }}
+          </SelectItem>
+          <SelectItem :value="CalendarRole.OWNER">
+            {{ t('roles.calendar.owner') }}
+          </SelectItem>
+          <SelectItem :value="CalendarRole.EDITOR">
+            {{ t('roles.calendar.editor') }}
+          </SelectItem>
+          <SelectItem :value="CalendarRole.VIEWER">
+            {{ t('roles.calendar.viewer') }}
+          </SelectItem>
         </SelectContent>
       </Select>
     </div>
@@ -205,9 +221,9 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="6">6</SelectItem>
-            <SelectItem value="12">12</SelectItem>
-            <SelectItem value="24">24</SelectItem>
+            <SelectItem value="6"> 6 </SelectItem>
+            <SelectItem value="12"> 12 </SelectItem>
+            <SelectItem value="24"> 24 </SelectItem>
           </SelectContent>
         </Select>
       </div>

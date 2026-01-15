@@ -91,9 +91,9 @@ const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
         <FieldGroup class="gap-4 py-4">
           <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="email">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="invite-email">{{
-                t('organizations.settings.inviteDialog.emailLabel')
-              }}</FieldLabel>
+              <FieldLabel for="invite-email">
+                {{ t('organizations.settings.inviteDialog.emailLabel') }}
+              </FieldLabel>
               <Input
                 id="invite-email"
                 type="email"
@@ -110,9 +110,9 @@ const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
 
           <VeeField v-slot="{ errors }" name="role">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="invite-role">{{
-                t('organizations.settings.inviteDialog.roleLabel')
-              }}</FieldLabel>
+              <FieldLabel for="invite-role">
+                {{ t('organizations.settings.inviteDialog.roleLabel') }}
+              </FieldLabel>
               <Select
                 :model-value="values.role"
                 :disabled="props.isLoading"

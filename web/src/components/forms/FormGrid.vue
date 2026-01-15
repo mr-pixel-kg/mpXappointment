@@ -137,9 +137,15 @@ function handleFormClick(form: FormResponseDto) {
           <SelectValue :placeholder="t('forms.filters.status')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ t('forms.filters.allStatuses') }}</SelectItem>
-          <SelectItem value="active">{{ t('forms.filters.active') }}</SelectItem>
-          <SelectItem value="inactive">{{ t('forms.filters.inactive') }}</SelectItem>
+          <SelectItem value="all">
+            {{ t('forms.filters.allStatuses') }}
+          </SelectItem>
+          <SelectItem value="active">
+            {{ t('forms.filters.active') }}
+          </SelectItem>
+          <SelectItem value="inactive">
+            {{ t('forms.filters.inactive') }}
+          </SelectItem>
         </SelectContent>
       </Select>
 
@@ -148,7 +154,9 @@ function handleFormClick(form: FormResponseDto) {
           <SelectValue :placeholder="t('forms.filters.visibility')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ t('forms.filters.allVisibilities') }}</SelectItem>
+          <SelectItem value="all">
+            {{ t('forms.filters.allVisibilities') }}
+          </SelectItem>
           <SelectItem :value="FormVisibility.PRIVATE">
             {{ t('forms.visibility.private') }}
           </SelectItem>
@@ -163,10 +171,18 @@ function handleFormClick(form: FormResponseDto) {
           <SelectValue :placeholder="t('forms.filters.role')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{{ t('forms.filters.allRoles') }}</SelectItem>
-          <SelectItem :value="FormRole.OWNER">{{ t('roles.form.owner') }}</SelectItem>
-          <SelectItem :value="FormRole.EDITOR">{{ t('roles.form.editor') }}</SelectItem>
-          <SelectItem :value="FormRole.VIEWER">{{ t('roles.form.viewer') }}</SelectItem>
+          <SelectItem value="all">
+            {{ t('forms.filters.allRoles') }}
+          </SelectItem>
+          <SelectItem :value="FormRole.OWNER">
+            {{ t('roles.form.owner') }}
+          </SelectItem>
+          <SelectItem :value="FormRole.EDITOR">
+            {{ t('roles.form.editor') }}
+          </SelectItem>
+          <SelectItem :value="FormRole.VIEWER">
+            {{ t('roles.form.viewer') }}
+          </SelectItem>
         </SelectContent>
       </Select>
     </div>
@@ -205,9 +221,9 @@ function handleFormClick(form: FormResponseDto) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="6">6</SelectItem>
-            <SelectItem value="12">12</SelectItem>
-            <SelectItem value="24">24</SelectItem>
+            <SelectItem value="6"> 6 </SelectItem>
+            <SelectItem value="12"> 12 </SelectItem>
+            <SelectItem value="24"> 24 </SelectItem>
           </SelectContent>
         </Select>
       </div>

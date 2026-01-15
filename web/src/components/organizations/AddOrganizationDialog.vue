@@ -180,7 +180,9 @@ watch(
             <FieldGroup class="gap-4 py-4">
               <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
                 <Field :data-invalid="!!errors.length">
-                  <FieldLabel for="org-name">{{ t('organizations.create.nameLabel') }}</FieldLabel>
+                  <FieldLabel for="org-name">
+                    {{ t('organizations.create.nameLabel') }}
+                  </FieldLabel>
                   <Input
                     id="org-name"
                     type="text"
@@ -193,16 +195,18 @@ watch(
                     "
                     @blur="handleBlur"
                   />
-                  <FieldDescription>{{
-                    t('organizations.create.nameDescription')
-                  }}</FieldDescription>
+                  <FieldDescription>
+                    {{ t('organizations.create.nameDescription') }}
+                  </FieldDescription>
                   <FieldError v-if="errors.length" :errors="errors" />
                 </Field>
               </VeeField>
 
               <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
                 <Field :data-invalid="!!errors.length">
-                  <FieldLabel for="org-slug">{{ t('organizations.create.slugLabel') }}</FieldLabel>
+                  <FieldLabel for="org-slug">
+                    {{ t('organizations.create.slugLabel') }}
+                  </FieldLabel>
                   <Input
                     id="org-slug"
                     type="text"
@@ -213,9 +217,9 @@ watch(
                     @update:model-value="(val) => handleSlugInput(val, handleChange)"
                     @blur="handleBlur"
                   />
-                  <FieldDescription>{{
-                    t('organizations.create.slugDescription')
-                  }}</FieldDescription>
+                  <FieldDescription>
+                    {{ t('organizations.create.slugDescription') }}
+                  </FieldDescription>
                   <FieldError v-if="errors.length" :errors="errors" />
                 </Field>
               </VeeField>
@@ -244,9 +248,9 @@ watch(
             <FieldGroup class="gap-4 py-4">
               <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="code">
                 <Field :data-invalid="!!errors.length">
-                  <FieldLabel for="invite-code">{{
-                    t('organizations.join.inviteCodeLabel')
-                  }}</FieldLabel>
+                  <FieldLabel for="invite-code">
+                    {{ t('organizations.join.inviteCodeLabel') }}
+                  </FieldLabel>
                   <Input
                     id="invite-code"
                     type="text"
@@ -259,9 +263,9 @@ watch(
                     @update:model-value="(val) => handleInviteCodeInput(val, handleChange)"
                     @blur="handleBlur"
                   />
-                  <FieldDescription>{{
-                    t('organizations.join.inviteCodeDescription')
-                  }}</FieldDescription>
+                  <FieldDescription>
+                    {{ t('organizations.join.inviteCodeDescription') }}
+                  </FieldDescription>
                   <FieldError v-if="errors.length" :errors="errors" />
                 </Field>
               </VeeField>

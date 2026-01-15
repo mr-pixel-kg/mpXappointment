@@ -11,7 +11,9 @@ const { deleteLoading, handleAccountDelete } = useSettings();
 <template>
   <Card>
     <CardHeader>
-      <CardTitle class="text-destructive">{{ t('settings.danger.title') }}</CardTitle>
+      <CardTitle class="text-destructive">
+        {{ t('settings.danger.title') }}
+      </CardTitle>
       <CardDescription>{{ t('settings.danger.description') }}</CardDescription>
     </CardHeader>
     <CardContent>

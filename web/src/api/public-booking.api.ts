@@ -1,0 +1,59 @@
+import axios from 'axios';
+import type {
+  PublicBookingFormResponseDto,
+  PublicBookingSubmitDto,
+  PublicBookingSubmissionResponseDto,
+  PublicAppointmentResponseDto,
+  CancelAppointmentDto,
+} from '@/types';
+
+const publicClient = axios.create({
+  baseURL: import.meta.env.WEB_API_URL,
+  timeout: 30000,
+  headers: { 'Content-Type': 'application/json' },
+});
+
+export const publicBookingApi = {
+  getForm: async (calendarFormId: string): Promise<PublicBookingFormResponseDto> => {
+    const { data } = await publicClient.get<PublicBookingFormResponseDto>(
+      `/public/book/${calendarFormId}`,
+    );
+    return data;
+  },
+
+  submit: async (
+    calendarFormId: string,
+    payload: PublicBookingSubmitDto,
+  ): Promise<PublicBookingSubmissionResponseDto> => {
+    const { data } = await publicClient.post<PublicBookingSubmissionResponseDto>(
+      `/public/book/${calendarFormId}`,
+      payload,
+    );
+    return data;
+  },
+
+  getByConfirmationToken: async (token: string): Promise<PublicAppointmentResponseDto> => {
+    const { data } = await publicClient.get<PublicAppointmentResponseDto>(
+      `/public/book/appointment/confirm/${token}`,
+    );
+    return data;
+  },
+
+  confirmByToken: async (token: string): Promise<PublicAppointmentResponseDto> => {
+    const { data } = await publicClient.post<PublicAppointmentResponseDto>(
+      `/public/book/appointment/confirm/${token}`,
+    );
+    return data;
+  },
+
+  getByCancellationToken: async (token: string): Promise<PublicAppointmentResponseDto> => {
+    const { data } = await publicClient.get<PublicAppointmentResponseDto>(
+      `/public/book/appointment/cancel/${token}`,
+    );
+    return data;
+  },
+
+  cancelByToken: async (token: string, payload?: CancelAppointmentDto): Promise<void> => {
+    await publicClient.post(`/public/book/appointment/cancel/${token}`, payload);
+  },
+};

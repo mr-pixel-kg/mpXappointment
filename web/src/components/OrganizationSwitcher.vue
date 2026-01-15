@@ -148,7 +148,9 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
             <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
               <Plus class="size-4" />
             </div>
-            <div class="text-muted-foreground font-medium">{{ t('organizations.add') }}</div>
+            <div class="text-muted-foreground font-medium">
+              {{ t('organizations.add') }}
+            </div>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

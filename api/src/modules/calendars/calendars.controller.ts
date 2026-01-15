@@ -29,17 +29,23 @@ import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
 import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
-import { CalendarsService } from './calendars.service';
+import { CalendarFormsService } from './calendar-forms.service';
 import { CalendarMembersService } from './calendar-members.service';
+import { CalendarsService } from './calendars.service';
 import { AddCalendarMemberDto } from './dto/add-calendar-member.dto';
+import { AttachFormDto } from './dto/attach-form.dto';
+import { CalendarFormQueryDto } from './dto/calendar-form-query.dto';
+import { CalendarFormResponseDto } from './dto/calendar-form-response.dto';
 import { CalendarMemberQueryDto } from './dto/calendar-member-query.dto';
 import { CalendarMemberResponseDto } from './dto/calendar-member-response.dto';
 import { CalendarQueryDto } from './dto/calendar-query.dto';
 import { CalendarResponseDto } from './dto/calendar-response.dto';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
+import { PaginatedCalendarFormResponseDto } from './dto/paginated-calendar-form-response.dto';
 import { PaginatedCalendarMemberResponseDto } from './dto/paginated-calendar-member-response.dto';
 import { PaginatedCalendarResponseDto } from './dto/paginated-calendar-response.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
+import { UpdateCalendarFormDto } from './dto/update-calendar-form.dto';
 import { UpdateCalendarMemberDto } from './dto/update-calendar-member.dto';
 import { Calendar } from './entities/calendar.entity';
 import { CalendarMember } from './entities/calendar-member.entity';
@@ -54,6 +60,7 @@ export class CalendarsController {
   constructor(
     private readonly calendarsService: CalendarsService,
     private readonly calendarMembersService: CalendarMembersService,
+    private readonly calendarFormsService: CalendarFormsService,
   ) {}
 
   @Post()
@@ -314,5 +321,87 @@ export class CalendarsController {
     @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
   ): Promise<CalendarResponseDto> {
     return await this.calendarsService.deleteAvatar(calendar.id, calendarMember);
+  }
+
+  @Get(':calendarId/forms')
+  @RequirePermissions(['calendar:calendar.read'])
+  @ApiOperation({ summary: 'List Calendar Forms' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Paginated list of forms attached to calendar',
+    type: PaginatedCalendarFormResponseDto,
+  })
+  async findForms(
+    @ActiveCalendar('calendar') calendar: Calendar,
+    @Query() query: CalendarFormQueryDto,
+  ): Promise<PaginatedCalendarFormResponseDto> {
+    return this.calendarFormsService.findByCalendarPaginated(calendar.id, query);
+  }
+
+  @Post(':calendarId/forms')
+  @RequirePermissions(['calendar:calendar.update'])
+  @ApiOperation({ summary: 'Attach Form to Calendar' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiBody({ type: AttachFormDto })
+  @ApiResponse({ status: 201, description: 'Form attached', type: CalendarFormResponseDto })
+  @ApiResponse({ status: 400, description: 'Form already attached or not in same organization' })
+  async attachForm(
+    @ActiveCalendar('calendar') calendar: Calendar,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: AttachFormDto,
+  ): Promise<CalendarFormResponseDto> {
+    return this.calendarFormsService.attachForm(calendar, activeUser.userId, dto);
+  }
+
+  @Get(':calendarId/forms/:calendarFormId')
+  @RequirePermissions(['calendar:calendar.read'])
+  @ApiOperation({ summary: 'Get Calendar Form' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Calendar form details', type: CalendarFormResponseDto })
+  @ApiResponse({ status: 404, description: 'Calendar form not found' })
+  async findOneForm(
+    @Param('calendarFormId', ParseUUIDPipe) calendarFormId: string,
+  ): Promise<CalendarFormResponseDto> {
+    const calendarForm = await this.calendarFormsService.findById(calendarFormId);
+    return this.calendarFormsService.toResponse(calendarForm);
+  }
+
+  @Patch(':calendarId/forms/:calendarFormId')
+  @RequirePermissions(['calendar:calendar.update'])
+  @ApiOperation({ summary: 'Update Calendar Form' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
+  @ApiBody({ type: UpdateCalendarFormDto })
+  @ApiResponse({ status: 200, description: 'Calendar form updated', type: CalendarFormResponseDto })
+  @ApiResponse({ status: 400, description: 'Slug already in use' })
+  @ApiResponse({ status: 404, description: 'Calendar form not found' })
+  async updateForm(
+    @Param('calendarFormId', ParseUUIDPipe) calendarFormId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: UpdateCalendarFormDto,
+  ): Promise<CalendarFormResponseDto> {
+    return this.calendarFormsService.update(calendarFormId, activeUser.userId, dto);
+  }
+
+  @Delete(':calendarId/forms/:calendarFormId')
+  @RequirePermissions(['calendar:calendar.update'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Detach Form from Calendar' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Form detached' })
+  @ApiResponse({ status: 404, description: 'Calendar form not found' })
+  async detachForm(
+    @Param('calendarFormId', ParseUUIDPipe) calendarFormId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<void> {
+    await this.calendarFormsService.detach(calendarFormId, activeUser.userId);
   }
 }

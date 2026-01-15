@@ -293,9 +293,9 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5">5</SelectItem>
-            <SelectItem value="10">10</SelectItem>
-            <SelectItem value="20">20</SelectItem>
+            <SelectItem value="5"> 5 </SelectItem>
+            <SelectItem value="10"> 10 </SelectItem>
+            <SelectItem value="20"> 20 </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -339,7 +339,9 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
           <div class="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span class="text-muted-foreground">{{ t('settings.sessions.deviceType') }}</span>
-              <p class="font-medium">{{ selectedSession.deviceType }}</p>
+              <p class="font-medium">
+                {{ selectedSession.deviceType }}
+              </p>
             </div>
             <div>
               <span class="text-muted-foreground">{{ t('settings.sessions.browser') }}</span>
@@ -357,15 +359,21 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             </div>
             <div>
               <span class="text-muted-foreground">{{ t('settings.sessions.ipAddress') }}</span>
-              <p class="font-mono font-medium">{{ selectedSession.ipAddress ?? 'Unknown' }}</p>
+              <p class="font-mono font-medium">
+                {{ selectedSession.ipAddress ?? 'Unknown' }}
+              </p>
             </div>
             <div>
               <span class="text-muted-foreground">{{ t('settings.sessions.created') }}</span>
-              <p class="font-medium">{{ formatRelativeTime(selectedSession.createdAt) }}</p>
+              <p class="font-medium">
+                {{ formatRelativeTime(selectedSession.createdAt) }}
+              </p>
             </div>
             <div>
               <span class="text-muted-foreground">{{ t('settings.sessions.lastActive') }}</span>
-              <p class="font-medium">{{ formatRelativeTime(selectedSession.updatedAt) }}</p>
+              <p class="font-medium">
+                {{ formatRelativeTime(selectedSession.updatedAt) }}
+              </p>
             </div>
           </div>
           <Badge

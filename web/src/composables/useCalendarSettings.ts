@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner';
 import { storeToRefs } from 'pinia';
 import { useDebounceFn } from '@vueuse/core';
 import { calendarsApi } from '@/api/calendars.api';
+import { calendarFormsApi } from '@/api/calendar-forms.api';
 import { useCalendarStore } from '@/stores/calendar.store';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useAuthStore } from '@/stores/auth.store';
@@ -16,6 +17,10 @@ import type {
   CalendarRole,
   PaginationMeta,
   CalendarMemberQueryDto,
+  CalendarFormResponseDto,
+  CalendarFormQueryDto,
+  AttachFormDto,
+  UpdateCalendarFormDto,
 } from '@/types';
 
 export function useCalendarSettings() {
@@ -39,11 +44,22 @@ export function useCalendarSettings() {
   });
   const membersSearchInput = ref('');
 
+  const calendarForms = ref<CalendarFormResponseDto[]>([]);
+  const calendarFormsMeta = ref<PaginationMeta | null>(null);
+  const calendarFormsQuery = ref<CalendarFormQueryDto>({
+    page: 1,
+    limit: 10,
+  });
+  const calendarFormsSearchInput = ref('');
+
   const updateLoading = ref(false);
   const membersLoading = ref(false);
   const addMemberLoading = ref(false);
   const deleteLoading = ref(false);
   const avatarLoading = ref(false);
+  const calendarFormsLoading = ref(false);
+  const attachFormLoading = ref(false);
+  const updateCalendarFormLoading = ref(false);
 
   const currentUserId = computed(() => authStore.user?.id ?? null);
 
@@ -248,6 +264,110 @@ export function useCalendarSettings() {
     }
   }
 
+  const debouncedFormsSearch = useDebounceFn(() => {
+    calendarFormsQuery.value = {
+      ...calendarFormsQuery.value,
+      page: 1,
+    };
+    void fetchCalendarForms();
+  }, 300);
+
+  watch(calendarFormsSearchInput, () => {
+    debouncedFormsSearch();
+  });
+
+  function setCalendarFormsPage(page: number) {
+    calendarFormsQuery.value = { ...calendarFormsQuery.value, page };
+    void fetchCalendarForms();
+  }
+
+  function setCalendarFormsPageSize(limit: number) {
+    calendarFormsQuery.value = { ...calendarFormsQuery.value, limit, page: 1 };
+    void fetchCalendarForms();
+  }
+
+  async function fetchCalendarForms() {
+    if (!currentOrganizationId.value || !currentCalendarId.value) return;
+
+    calendarFormsLoading.value = true;
+    try {
+      const response = await calendarFormsApi.findAll(
+        currentOrganizationId.value,
+        currentCalendarId.value,
+        calendarFormsQuery.value,
+      );
+      calendarForms.value = response.items;
+      calendarFormsMeta.value = response.meta;
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('calendars.settings.messages.formsLoadError')));
+    } finally {
+      calendarFormsLoading.value = false;
+    }
+  }
+
+  async function handleAttachForm(data: AttachFormDto): Promise<boolean> {
+    if (!currentOrganizationId.value || !currentCalendarId.value) return false;
+
+    attachFormLoading.value = true;
+    try {
+      await calendarFormsApi.attach(currentOrganizationId.value, currentCalendarId.value, data);
+      await fetchCalendarForms();
+      toast.success(t('calendars.settings.messages.formAttached'));
+      return true;
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('calendars.settings.messages.formAttachError')));
+      return false;
+    } finally {
+      attachFormLoading.value = false;
+    }
+  }
+
+  async function handleUpdateCalendarForm(
+    calendarFormId: string,
+    data: UpdateCalendarFormDto,
+  ): Promise<boolean> {
+    if (!currentOrganizationId.value || !currentCalendarId.value) return false;
+
+    updateCalendarFormLoading.value = true;
+    try {
+      await calendarFormsApi.update(
+        currentOrganizationId.value,
+        currentCalendarId.value,
+        calendarFormId,
+        data,
+      );
+      await fetchCalendarForms();
+      toast.success(t('calendars.settings.messages.formUpdated'));
+      return true;
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('calendars.settings.messages.formUpdateError')));
+      return false;
+    } finally {
+      updateCalendarFormLoading.value = false;
+    }
+  }
+
+  async function handleDetachForm(calendarFormId: string): Promise<boolean> {
+    if (!currentOrganizationId.value || !currentCalendarId.value) return false;
+
+    calendarFormsLoading.value = true;
+    try {
+      await calendarFormsApi.detach(
+        currentOrganizationId.value,
+        currentCalendarId.value,
+        calendarFormId,
+      );
+      await fetchCalendarForms();
+      toast.success(t('calendars.settings.messages.formDetached'));
+      return true;
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('calendars.settings.messages.formDetachError')));
+      return false;
+    } finally {
+      calendarFormsLoading.value = false;
+    }
+  }
+
   return {
     currentCalendar,
     currentCalendarId,
@@ -261,11 +381,19 @@ export function useCalendarSettings() {
     membersQuery,
     membersSearchInput,
 
+    calendarForms,
+    calendarFormsMeta,
+    calendarFormsQuery,
+    calendarFormsSearchInput,
+
     updateLoading,
     membersLoading,
     addMemberLoading,
     deleteLoading,
     avatarLoading,
+    calendarFormsLoading,
+    attachFormLoading,
+    updateCalendarFormLoading,
 
     generalCurrentValues,
 
@@ -280,5 +408,12 @@ export function useCalendarSettings() {
     handleLeaveCalendar,
     handleUploadAvatar,
     handleDeleteAvatar,
+
+    fetchCalendarForms,
+    setCalendarFormsPage,
+    setCalendarFormsPageSize,
+    handleAttachForm,
+    handleUpdateCalendarForm,
+    handleDetachForm,
   };
 }

@@ -271,9 +271,9 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5">5</SelectItem>
-            <SelectItem value="10">10</SelectItem>
-            <SelectItem value="20">20</SelectItem>
+            <SelectItem value="5"> 5 </SelectItem>
+            <SelectItem value="10"> 10 </SelectItem>
+            <SelectItem value="20"> 20 </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -315,9 +315,9 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
     <AlertDialog v-model:open="showRevokeDialog">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{
-            t('organizations.settings.invitationsManager.revokeConfirmTitle')
-          }}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {{ t('organizations.settings.invitationsManager.revokeConfirmTitle') }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {{
               t('organizations.settings.invitationsManager.revokeConfirmDescription', {

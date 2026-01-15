@@ -48,8 +48,12 @@ onMounted(verify);
   <AuthLayout>
     <div class="flex flex-col gap-6">
       <div v-if="isLoading" class="text-center">
-        <h2 class="mb-2 text-xl font-semibold">{{ t('auth.verify.verifying') }}</h2>
-        <p class="text-muted-foreground">{{ t('auth.verify.verifyingDescription') }}</p>
+        <h2 class="mb-2 text-xl font-semibold">
+          {{ t('auth.verify.verifying') }}
+        </h2>
+        <p class="text-muted-foreground">
+          {{ t('auth.verify.verifyingDescription') }}
+        </p>
       </div>
 
       <template v-else-if="success">
@@ -59,7 +63,9 @@ onMounted(verify);
         </Alert>
 
         <Button as-child class="w-full">
-          <RouterLink to="/auth/login">{{ t('auth.verify.signInLink') }}</RouterLink>
+          <RouterLink to="/auth/login">
+            {{ t('auth.verify.signInLink') }}
+          </RouterLink>
         </Button>
       </template>
 
@@ -70,7 +76,9 @@ onMounted(verify);
         </Alert>
 
         <Button as-child variant="outline" class="w-full">
-          <RouterLink to="/auth/login">{{ t('auth.verify.backToLogin') }}</RouterLink>
+          <RouterLink to="/auth/login">
+            {{ t('auth.verify.backToLogin') }}
+          </RouterLink>
         </Button>
       </template>
     </div>

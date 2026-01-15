@@ -105,4 +105,29 @@ export const formsApi = {
   leave: async (organizationId: string, formId: string): Promise<void> => {
     await apiClient.delete(`/organizations/${organizationId}/forms/${formId}/members/me`);
   },
+
+  getSchema: async (
+    organizationId: string,
+    formId: string,
+  ): Promise<{ id: string; schema: Record<string, unknown> | null; updatedAt: string }> => {
+    const { data } = await apiClient.get<{
+      id: string;
+      schema: Record<string, unknown> | null;
+      updatedAt: string;
+    }>(`/organizations/${organizationId}/forms/${formId}/schema`);
+    return data;
+  },
+
+  updateSchema: async (
+    organizationId: string,
+    formId: string,
+    schema: Record<string, unknown>,
+  ): Promise<{ id: string; schema: Record<string, unknown> | null; updatedAt: string }> => {
+    const { data } = await apiClient.patch<{
+      id: string;
+      schema: Record<string, unknown> | null;
+      updatedAt: string;
+    }>(`/organizations/${organizationId}/forms/${formId}/schema`, { schema });
+    return data;
+  },
 };

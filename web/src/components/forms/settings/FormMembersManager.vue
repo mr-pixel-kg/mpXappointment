@@ -329,9 +329,9 @@ function confirmRemove() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5">5</SelectItem>
-            <SelectItem value="10">10</SelectItem>
-            <SelectItem value="20">20</SelectItem>
+            <SelectItem value="5"> 5 </SelectItem>
+            <SelectItem value="10"> 10 </SelectItem>
+            <SelectItem value="20"> 20 </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -368,9 +368,9 @@ function confirmRemove() {
     <AlertDialog v-model:open="showRemoveDialog">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{
-            t('forms.settings.membersManager.removeConfirmTitle')
-          }}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {{ t('forms.settings.membersManager.removeConfirmTitle') }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {{
               t('forms.settings.membersManager.removeConfirmDescription', {

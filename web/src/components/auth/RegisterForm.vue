@@ -70,7 +70,9 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
       <div class="grid grid-cols-2 gap-4">
         <VeeField v-slot="{ field, errors }" name="firstName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="firstName">{{ t('auth.register.firstName') }}</FieldLabel>
+            <FieldLabel for="firstName">
+              {{ t('auth.register.firstName') }}
+            </FieldLabel>
             <Input
               id="firstName"
               v-bind="field"
@@ -85,7 +87,9 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
         <VeeField v-slot="{ field, errors }" name="lastName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="lastName">{{ t('auth.register.lastName') }}</FieldLabel>
+            <FieldLabel for="lastName">
+              {{ t('auth.register.lastName') }}
+            </FieldLabel>
             <Input
               id="lastName"
               v-bind="field"
@@ -101,7 +105,9 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
       <VeeField v-slot="{ field, errors }" name="username">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="username">{{ t('auth.register.username') }}</FieldLabel>
+          <FieldLabel for="username">
+            {{ t('auth.register.username') }}
+          </FieldLabel>
           <Input
             id="username"
             v-bind="field"
@@ -117,7 +123,9 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
       <VeeField v-slot="{ field, errors }" name="email">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="email">{{ t('auth.register.email') }}</FieldLabel>
+          <FieldLabel for="email">
+            {{ t('auth.register.email') }}
+          </FieldLabel>
           <Input
             id="email"
             v-bind="field"
@@ -133,7 +141,9 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
       <VeeField v-slot="{ field, errors }" name="password">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="password">{{ t('auth.register.password') }}</FieldLabel>
+          <FieldLabel for="password">
+            {{ t('auth.register.password') }}
+          </FieldLabel>
           <Input
             id="password"
             v-bind="field"
@@ -148,7 +158,9 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 
       <VeeField v-slot="{ field, errors }" name="confirmPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="confirmPassword">{{ t('auth.register.confirmPassword') }}</FieldLabel>
+          <FieldLabel for="confirmPassword">
+            {{ t('auth.register.confirmPassword') }}
+          </FieldLabel>
           <Input
             id="confirmPassword"
             v-bind="field"

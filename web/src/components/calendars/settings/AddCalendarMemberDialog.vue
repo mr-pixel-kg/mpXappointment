@@ -183,8 +183,12 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
                   <AvatarFallback>{{ getUserInitials(member.user) }}</AvatarFallback>
                 </Avatar>
                 <div class="min-w-0 flex-1">
-                  <p class="truncate font-medium">{{ getFullName(member.user) }}</p>
-                  <p class="text-muted-foreground truncate text-sm">{{ member.user.email }}</p>
+                  <p class="truncate font-medium">
+                    {{ getFullName(member.user) }}
+                  </p>
+                  <p class="text-muted-foreground truncate text-sm">
+                    {{ member.user.email }}
+                  </p>
                 </div>
               </button>
             </div>
@@ -206,8 +210,12 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
               <AvatarFallback>{{ getUserInitials(selectedUser.user) }}</AvatarFallback>
             </Avatar>
             <div class="min-w-0 flex-1">
-              <p class="truncate font-medium">{{ getFullName(selectedUser.user) }}</p>
-              <p class="text-muted-foreground truncate text-sm">{{ selectedUser.user.email }}</p>
+              <p class="truncate font-medium">
+                {{ getFullName(selectedUser.user) }}
+              </p>
+              <p class="text-muted-foreground truncate text-sm">
+                {{ selectedUser.user.email }}
+              </p>
             </div>
             <Button variant="ghost" size="sm" @click="clearSelection">
               {{ t('common.actions.change') }}

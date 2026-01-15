@@ -4,6 +4,7 @@ import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+import vueI18n from '@intlify/eslint-plugin-vue-i18n';
 
 export default tseslint.config(
   {
@@ -18,24 +19,21 @@ export default tseslint.config(
       '**/auto-imports.d.ts',
       '**/components.d.ts',
       '**/vite-env.d.ts',
+      '**/i18n.d.ts',
     ],
   },
 
   eslint.configs.recommended,
-
-  ...tseslint.configs.recommended,
-  ...tseslint.configs.stylistic,
-
-  ...pluginVue.configs['flat/recommended'],
+  tseslint.configs.recommended,
+  tseslint.configs.stylistic,
+  pluginVue.configs['flat/recommended'],
 
   {
     plugins: {
       'better-tailwindcss': betterTailwindcss,
     },
     settings: {
-      'better-tailwindcss': {
-        entryPoint: 'src/style.css',
-      },
+      'better-tailwindcss': { entryPoint: 'src/style.css' },
     },
     rules: {
       'better-tailwindcss/enforce-consistent-class-order': 'off',
@@ -64,9 +62,7 @@ export default tseslint.config(
       parserOptions: {
         parser: tseslint.parser,
         extraFileExtensions: ['.vue'],
-        ecmaFeatures: {
-          jsx: true,
-        },
+        ecmaFeatures: { jsx: true },
       },
     },
   },
@@ -89,6 +85,26 @@ export default tseslint.config(
       'vue/multi-word-component-names': 'off',
       'vue/require-default-prop': 'off',
       'vue/no-v-html': 'off',
+    },
+  },
+
+  {
+    files: ['src/**/*.{js,ts,vue}'],
+    ignores: ['src/components/ui/**'],
+    plugins: { 'vue-i18n': vueI18n },
+    rules: {
+      'vue-i18n/no-raw-text': [
+        'warn',
+        {
+          ignorePattern: '^[\\s*+()\\[\\]{}|&:;,./\\\\#@!?<>=\\-_\'"`~^$%0-9]+$',
+          ignoreNodes: ['md-icon', 'v-icon', 'Icon'],
+        },
+      ],
+    },
+    settings: {
+      'vue-i18n': {
+        localeDir: './src/i18n/locales/*.{json,json5,yaml,yml}',
+      },
     },
   },
 

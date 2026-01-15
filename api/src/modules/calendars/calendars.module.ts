@@ -1,20 +1,27 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { AppointmentsModule } from '../appointments/appointments.module';
+import { FormsModule } from '../forms/forms.module';
 import { MembershipsModule } from '../memberships/memberships.module';
-import { Calendar } from './entities/calendar.entity';
-import { CalendarMember } from './entities/calendar-member.entity';
+import { CalendarFormsService } from './calendar-forms.service';
+import { CalendarMembersService } from './calendar-members.service';
 import { CalendarsController } from './calendars.controller';
 import { CalendarsService } from './calendars.service';
-import { CalendarMembersService } from './calendar-members.service';
+import { PublicBookingController } from './public-booking.controller';
+import { Calendar } from './entities/calendar.entity';
+import { CalendarForm } from './entities/calendar-form.entity';
+import { CalendarMember } from './entities/calendar-member.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Calendar, CalendarMember]),
+    TypeOrmModule.forFeature([Calendar, CalendarMember, CalendarForm]),
     forwardRef(() => MembershipsModule),
+    forwardRef(() => FormsModule),
+    forwardRef(() => AppointmentsModule),
   ],
-  controllers: [CalendarsController],
-  providers: [CalendarsService, CalendarMembersService],
-  exports: [CalendarsService, CalendarMembersService, TypeOrmModule],
+  controllers: [CalendarsController, PublicBookingController],
+  providers: [CalendarsService, CalendarMembersService, CalendarFormsService],
+  exports: [CalendarsService, CalendarMembersService, CalendarFormsService, TypeOrmModule],
 })
 export class CalendarsModule {}

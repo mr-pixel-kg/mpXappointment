@@ -64,7 +64,9 @@ const canSubmit = computed(() => password.value.trim().length > 0);
     >
       <AlertTriangle class="text-destructive mt-0.5 h-5 w-5 shrink-0" />
       <div class="space-y-1">
-        <h4 class="text-destructive font-medium">{{ t('settings.danger.deleteAccount') }}</h4>
+        <h4 class="text-destructive font-medium">
+          {{ t('settings.danger.deleteAccount') }}
+        </h4>
         <p class="text-muted-foreground text-sm">
           {{ t('settings.danger.deleteAccountWarning') }}
         </p>
@@ -73,7 +75,9 @@ const canSubmit = computed(() => password.value.trim().length > 0);
 
     <AlertDialog v-model:open="dialogOpen">
       <AlertDialogTrigger as-child>
-        <Button variant="destructive">{{ t('settings.danger.deleteAccount') }}</Button>
+        <Button variant="destructive">
+          {{ t('settings.danger.deleteAccount') }}
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <form @submit="handleSubmit">
@@ -100,9 +104,9 @@ const canSubmit = computed(() => password.value.trim().length > 0);
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel :disabled="props.isLoading">{{
-              t('common.actions.cancel')
-            }}</AlertDialogCancel>
+            <AlertDialogCancel :disabled="props.isLoading">
+              {{ t('common.actions.cancel') }}
+            </AlertDialogCancel>
             <Button type="submit" variant="destructive" :disabled="!canSubmit || props.isLoading">
               <Loader2 v-if="props.isLoading" class="animate-spin" />
               {{

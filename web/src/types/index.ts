@@ -8,4 +8,8 @@ export * from './membership.types';
 export * from './invitation.types.ts';
 export * from './calendar.types';
 export * from './calendar-availability.types';
+export * from './calendar-form.types';
 export * from './form.types';
+export * from './form-submission.types';
+export * from './appointment.types';
+export * from './public-booking.types';

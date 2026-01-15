@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Globe, Lock } from 'lucide-vue-next';
-import { Card, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { useTimeAgo } from '@vueuse/core';
+import { Globe, Lock, Clock, Users } from 'lucide-vue-next';
+import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type { FormResponseDto } from '@/types';
@@ -17,11 +18,6 @@ const emit = defineEmits<{
   click: [];
 }>();
 
-function getInitials(name: string) {
-  if (!name) return '';
-  return name.charAt(0).toUpperCase() + (name.charAt(1)?.toUpperCase() || '');
-}
-
 function getMemberInitials(firstName: string, lastName: string) {
   const first = firstName?.charAt(0)?.toUpperCase() || '';
   const last = lastName?.charAt(0)?.toUpperCase() || '';
@@ -29,68 +25,71 @@ function getMemberInitials(firstName: string, lastName: string) {
 }
 
 const isPublic = computed(() => props.form.visibility === 'organization');
-const displayedMembers = computed(() => props.form.members?.slice(0, 4) || []);
-const remainingMembersCount = computed(() => Math.max(0, (props.form.members?.length || 0) - 4));
+const displayedMembers = computed(() => props.form.members?.slice(0, 3) || []);
+const remainingMembersCount = computed(() => Math.max(0, (props.form.members?.length || 0) - 3));
+const memberCount = computed(() => props.form.members?.length || 0);
+
+const roleLabel = computed(() => {
+  if (!props.form.role) return '';
+  return t(`roles.form.${props.form.role}`);
+});
+
+const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
 </script>
 
 <template>
-  <Card class="group relative flex h-48 cursor-pointer flex-col gap-0 p-4" @click="emit('click')">
-    <div class="absolute top-4 right-4 flex items-center gap-3">
-      <span class="relative flex h-3 w-3">
-        <span
-          class="absolute inline-flex h-full w-full rounded-full"
-          :class="form.isActive ? 'animate-ping bg-green-400' : 'bg-gray-400'"
-        />
-        <span
-          class="relative inline-flex h-3 w-3 rounded-full"
-          :class="form.isActive ? 'bg-green-500' : 'bg-gray-500'"
-          :title="form.isActive ? t('forms.status.active') : t('forms.status.inactive')"
-        />
-      </span>
+  <Card class="group relative flex cursor-pointer flex-col gap-0 p-4" @click="emit('click')">
+    <div class="flex items-center gap-2">
+      <CardTitle class="truncate text-base leading-tight">
+        {{ form.name }}
+      </CardTitle>
+      <Badge :variant="form.isActive ? 'default' : 'secondary'" class="shrink-0 text-xs">
+        {{ form.isActive ? t('forms.status.active') : t('forms.status.inactive') }}
+      </Badge>
     </div>
-
-    <div class="mb-3 flex items-start gap-3">
-      <Avatar class="h-10 w-10 rounded-md">
-        <AvatarFallback class="rounded-md bg-gray-500 text-xs text-white">
-          {{ getInitials(form.name) }}
-        </AvatarFallback>
-      </Avatar>
-
-      <div class="min-w-0 flex-1">
-        <CardTitle class="truncate text-base leading-tight">
-          {{ form.name }}
-        </CardTitle>
-      </div>
-    </div>
-
     <CardDescription
-      class="flex-1 overflow-hidden text-xs text-ellipsis"
+      class="mt-1 line-clamp-2 flex-1 text-xs"
       style="hyphens: auto; word-break: break-word"
     >
       {{ form.description || t('forms.noDescription') }}
     </CardDescription>
 
-    <CardFooter class="mt-auto w-full p-0">
-      <div class="flex w-full items-center justify-between">
+    <div class="text-muted-foreground mt-4 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <Badge v-if="form.role" variant="outline" class="text-xs">
+          {{ roleLabel }}
+        </Badge>
+        <span class="flex items-center gap-1">
+          <Clock class="h-3 w-3" />
+          {{ timeAgo }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
         <div
           v-if="displayedMembers.length > 0"
-          class="*:data-[slot=avatar]:ring-background flex flex-row-reverse -space-x-2 space-x-reverse *:data-[slot=avatar]:ring-2"
+          class="*:data-[slot=avatar]:ring-background flex flex-row-reverse -space-x-1.5 space-x-reverse *:data-[slot=avatar]:ring-1"
         >
           <Avatar
             v-for="member in [...displayedMembers].reverse()"
             :key="member.id"
-            class="h-7 w-7 rounded-full"
+            class="h-5 w-5 rounded-full"
           >
             <AvatarImage :src="member.user.avatar?.url ?? ''" />
-            <AvatarFallback class="text-xs">
+            <AvatarFallback class="text-[8px]">
               {{ getMemberInitials(member.user.firstName, member.user.lastName) }}
             </AvatarFallback>
           </Avatar>
-          <Avatar v-if="remainingMembersCount > 0" class="h-7 w-7">
-            <AvatarFallback class="bg-muted text-xs"> +{{ remainingMembersCount }} </AvatarFallback>
+          <Avatar v-if="remainingMembersCount > 0" class="h-5 w-5">
+            <AvatarFallback class="bg-muted text-[8px]">
+              +{{ remainingMembersCount }}
+            </AvatarFallback>
           </Avatar>
         </div>
-        <div v-else />
+        <span v-else class="flex items-center gap-1">
+          <Users class="h-3 w-3" />
+          {{ memberCount }}
+        </span>
 
         <Badge :variant="isPublic ? 'default' : 'secondary'" class="text-xs">
           <Globe v-if="isPublic" class="mr-1 h-3 w-3" />
@@ -98,6 +97,6 @@ const remainingMembersCount = computed(() => Math.max(0, (props.form.members?.le
           {{ isPublic ? t('forms.visibility.organization') : t('forms.visibility.private') }}
         </Badge>
       </div>
-    </CardFooter>
+    </div>
   </Card>
 </template>

@@ -72,7 +72,9 @@ defineExpose({ reset: resetForm });
     <FieldGroup class="gap-4">
       <VeeField v-slot="{ field, errors }" name="currentPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="currentPassword">{{ t('settings.password.current') }}</FieldLabel>
+          <FieldLabel for="currentPassword">
+            {{ t('settings.password.current') }}
+          </FieldLabel>
           <Input
             id="currentPassword"
             v-bind="field"
@@ -86,7 +88,9 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ field, errors }" name="newPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="newPassword">{{ t('settings.password.new') }}</FieldLabel>
+          <FieldLabel for="newPassword">
+            {{ t('settings.password.new') }}
+          </FieldLabel>
           <Input
             id="newPassword"
             v-bind="field"
@@ -100,7 +104,9 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ field, errors }" name="confirmPassword">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="confirmPassword">{{ t('settings.password.confirm') }}</FieldLabel>
+          <FieldLabel for="confirmPassword">
+            {{ t('settings.password.confirm') }}
+          </FieldLabel>
           <Input
             id="confirmPassword"
             v-bind="field"

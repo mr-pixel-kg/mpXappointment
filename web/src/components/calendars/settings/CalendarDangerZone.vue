@@ -95,9 +95,9 @@ const canSubmit = computed(() => confirmationInput.value === props.calendarName)
       <AlertDialogContent>
         <form @submit="handleDelete">
           <AlertDialogHeader>
-            <AlertDialogTitle>{{
-              t('calendars.settings.dangerZone.confirmDeleteTitle')
-            }}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {{ t('calendars.settings.dangerZone.confirmDeleteTitle') }}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {{
                 t('calendars.settings.dangerZone.confirmDeleteDescription', {
@@ -127,9 +127,9 @@ const canSubmit = computed(() => confirmationInput.value === props.calendarName)
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel :disabled="props.isLoading">{{
-              t('common.actions.cancel')
-            }}</AlertDialogCancel>
+            <AlertDialogCancel :disabled="props.isLoading">
+              {{ t('common.actions.cancel') }}
+            </AlertDialogCancel>
             <Button type="submit" variant="destructive" :disabled="!canSubmit || props.isLoading">
               <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
               {{
@@ -152,17 +152,17 @@ const canSubmit = computed(() => confirmationInput.value === props.calendarName)
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{
-            t('calendars.settings.dangerZone.confirmLeaveTitle')
-          }}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {{ t('calendars.settings.dangerZone.confirmLeaveTitle') }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {{ t('calendars.settings.dangerZone.confirmLeaveDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel :disabled="props.isLoading">{{
-            t('common.actions.cancel')
-          }}</AlertDialogCancel>
+          <AlertDialogCancel :disabled="props.isLoading">
+            {{ t('common.actions.cancel') }}
+          </AlertDialogCancel>
           <Button variant="destructive" :disabled="props.isLoading" @click="handleLeave">
             <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
             {{

@@ -98,7 +98,9 @@ watch(
         <FieldGroup class="gap-4 py-4">
           <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="form-name">{{ t('forms.create.nameLabel') }}</FieldLabel>
+              <FieldLabel for="form-name">
+                {{ t('forms.create.nameLabel') }}
+              </FieldLabel>
               <Input
                 id="form-name"
                 type="text"
@@ -116,9 +118,9 @@ watch(
 
           <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="description">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="form-description">{{
-                t('forms.create.descriptionLabel')
-              }}</FieldLabel>
+              <FieldLabel for="form-description">
+                {{ t('forms.create.descriptionLabel') }}
+              </FieldLabel>
               <Textarea
                 id="form-description"
                 :model-value="value ?? ''"
@@ -136,7 +138,9 @@ watch(
 
           <VeeField v-slot="{ value, handleChange, errors }" name="visibility">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="form-visibility">{{ t('forms.create.visibilityLabel') }}</FieldLabel>
+              <FieldLabel for="form-visibility">
+                {{ t('forms.create.visibilityLabel') }}
+              </FieldLabel>
               <Select
                 :model-value="value"
                 :disabled="props.loading"

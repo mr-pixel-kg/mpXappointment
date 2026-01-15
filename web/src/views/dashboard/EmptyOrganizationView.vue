@@ -62,7 +62,9 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
       </EmptyHeader>
       <EmptyContent>
         <div class="flex justify-center gap-2">
-          <Button @click="openJoinDialog">{{ t('organizations.empty.join') }}</Button>
+          <Button @click="openJoinDialog">
+            {{ t('organizations.empty.join') }}
+          </Button>
           <Button variant="outline" @click="openCreateDialog">
             {{ t('organizations.empty.create') }}
           </Button>

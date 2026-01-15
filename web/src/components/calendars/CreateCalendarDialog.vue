@@ -123,7 +123,9 @@ watch(
         <FieldGroup class="gap-4 py-4">
           <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="calendar-name">{{ t('calendars.create.nameLabel') }}</FieldLabel>
+              <FieldLabel for="calendar-name">
+                {{ t('calendars.create.nameLabel') }}
+              </FieldLabel>
               <Input
                 id="calendar-name"
                 type="text"
@@ -141,9 +143,9 @@ watch(
 
           <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="description">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="calendar-description">{{
-                t('calendars.create.descriptionLabel')
-              }}</FieldLabel>
+              <FieldLabel for="calendar-description">
+                {{ t('calendars.create.descriptionLabel') }}
+              </FieldLabel>
               <Textarea
                 id="calendar-description"
                 :model-value="value ?? ''"
@@ -154,9 +156,9 @@ watch(
                 @update:model-value="handleChange"
                 @blur="handleBlur"
               />
-              <FieldDescription>{{
-                t('calendars.create.descriptionDescription')
-              }}</FieldDescription>
+              <FieldDescription>
+                {{ t('calendars.create.descriptionDescription') }}
+              </FieldDescription>
               <FieldError v-if="errors.length" :errors="errors" />
             </Field>
           </VeeField>
@@ -202,9 +204,9 @@ watch(
 
           <VeeField v-slot="{ value, handleChange, errors }" name="visibility">
             <Field :data-invalid="!!errors.length">
-              <FieldLabel for="calendar-visibility">{{
-                t('calendars.create.visibilityLabel')
-              }}</FieldLabel>
+              <FieldLabel for="calendar-visibility">
+                {{ t('calendars.create.visibilityLabel') }}
+              </FieldLabel>
               <Select
                 :model-value="value"
                 :disabled="props.loading"

@@ -5,6 +5,7 @@ import * as path from 'path';
 
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
+import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
@@ -56,6 +57,7 @@ import { UsersModule } from './modules/users/users.module';
     CalendarsModule,
     CalendarAvailabilityModule,
     FormsModule,
+    AppointmentsModule,
   ],
   providers: [
     {

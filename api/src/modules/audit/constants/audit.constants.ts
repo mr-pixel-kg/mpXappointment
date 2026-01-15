@@ -68,6 +68,23 @@ export const EventTypes = {
     MEMBER_ADDED: 'form.member_added',
     MEMBER_UPDATED: 'form.member_updated',
     MEMBER_REMOVED: 'form.member_removed',
+    SCHEMA_UPDATED: 'form.schema_updated',
+  },
+  CALENDAR_FORM: {
+    ATTACHED: 'calendar_form.attached',
+    UPDATED: 'calendar_form.updated',
+    DETACHED: 'calendar_form.detached',
+  },
+  FORM_SUBMISSION: {
+    CREATED: 'form_submission.created',
+    STATUS_UPDATED: 'form_submission.status_updated',
+    DELETED: 'form_submission.deleted',
+  },
+  APPOINTMENT: {
+    CREATED: 'appointment.created',
+    CONFIRMED: 'appointment.confirmed',
+    CANCELLED: 'appointment.cancelled',
+    UPDATED: 'appointment.updated',
   },
 } as const;
 

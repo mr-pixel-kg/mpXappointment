@@ -38,6 +38,7 @@ import { PaginatedFormMemberResponseDto } from './dto/paginated-form-member-resp
 import { PaginatedFormResponseDto } from './dto/paginated-form-response.dto';
 import { UpdateFormDto } from './dto/update-form.dto';
 import { UpdateFormMemberDto } from './dto/update-form-member.dto';
+import { UpdateFormSchemaDto } from './dto/update-form-schema.dto';
 import { Form } from './entities/form.entity';
 import { FormMember } from './entities/form-member.entity';
 
@@ -144,6 +145,43 @@ export class FormsController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.formsService.delete(form, activeUser.userId);
+  }
+
+  @Get(':formId/schema')
+  @RequirePermissions(['form:form.read'])
+  @ApiOperation({ summary: 'Get Form Schema' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Form schema' })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  getSchema(@ActiveForm('form') form: Form) {
+    return {
+      id: form.id,
+      schema: form.schema,
+      updatedAt: form.updatedAt,
+    };
+  }
+
+  @Patch(':formId/schema')
+  @RequirePermissions(['form:form.update'])
+  @ApiOperation({ summary: 'Update Form Schema' })
+  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiBody({ type: UpdateFormSchemaDto })
+  @ApiResponse({ status: 200, description: 'Form schema updated' })
+  @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  async updateSchema(
+    @ActiveForm('form') form: Form,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: UpdateFormSchemaDto,
+  ) {
+    const updated = await this.formsService.updateSchema(form, activeUser.userId, dto.schema);
+    return {
+      id: updated.id,
+      schema: updated.schema,
+      updatedAt: updated.updatedAt,
+    };
   }
 
   @Get(':formId/members')

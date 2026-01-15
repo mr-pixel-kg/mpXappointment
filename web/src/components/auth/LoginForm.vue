@@ -47,7 +47,9 @@ const onSubmit = handleSubmit((values) => {
 
       <VeeField v-slot="{ field, errors }" name="email">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="email">{{ t('auth.login.email') }}</FieldLabel>
+          <FieldLabel for="email">
+            {{ t('auth.login.email') }}
+          </FieldLabel>
           <Input
             id="email"
             v-bind="field"
@@ -62,7 +64,9 @@ const onSubmit = handleSubmit((values) => {
 
       <VeeField v-slot="{ field, errors }" name="password">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="password">{{ t('auth.login.password') }}</FieldLabel>
+          <FieldLabel for="password">
+            {{ t('auth.login.password') }}
+          </FieldLabel>
           <Input
             id="password"
             v-bind="field"

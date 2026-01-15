@@ -71,7 +71,9 @@ function handleDelete() {
   <div class="flex items-center gap-6">
     <Avatar :key="currentAvatar?.url ?? 'fallback'" class="h-24 w-24">
       <AvatarImage :src="currentAvatar?.url ?? ''" alt="Calendar Avatar" />
-      <AvatarFallback class="text-2xl">{{ calendarInitials }}</AvatarFallback>
+      <AvatarFallback class="text-2xl">
+        {{ calendarInitials }}
+      </AvatarFallback>
     </Avatar>
 
     <div class="flex flex-col gap-3">

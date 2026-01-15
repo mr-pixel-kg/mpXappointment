@@ -505,7 +505,8 @@
       "tabs": {
         "general": "General",
         "availability": "Availability",
-        "members": "Members"
+        "members": "Members",
+        "forms": "Forms"
       },
       "avatar": {
         "title": "Calendar Avatar",
@@ -601,6 +602,50 @@
         "deleteButton": "Delete Calendar",
         "leaveButton": "Leave Calendar"
       },
+      "formsManager": {
+        "title": "Calendar Forms",
+        "description": "Manage forms attached to this calendar for public booking.",
+        "searchPlaceholder": "Search attached forms...",
+        "empty": "No forms attached to this calendar.",
+        "emptyDescription": "Attach forms to allow users to book appointments through them.",
+        "formName": "Form",
+        "slug": "Slug",
+        "status": "Status",
+        "confirmation": "Confirmation",
+        "actions": "Actions",
+        "active": "Active",
+        "inactive": "Inactive",
+        "confirmationRequired": "Required",
+        "confirmationOptional": "Optional",
+        "attachForm": "Attach Form",
+        "editForm": "Edit Settings",
+        "detachForm": "Detach Form",
+        "toggleActive": "Toggle Active",
+        "detachConfirmTitle": "Detach Form?",
+        "detachConfirmDescription": "Are you sure you want to detach \"{name}\" from this calendar? Existing bookings will not be affected."
+      },
+      "attachFormDialog": {
+        "title": "Attach Form to Calendar",
+        "description": "Search for forms in your organization to attach to this calendar.",
+        "searchLabel": "Search Forms",
+        "searchPlaceholder": "Search by form name...",
+        "noResults": "No forms found.",
+        "noFormsAvailable": "All organization forms are already attached to this calendar.",
+        "selectedForm": "Selected Form",
+        "slugLabel": "Booking Slug",
+        "slugDescription": "URL-friendly identifier for this form on this calendar.",
+        "slugPlaceholder": "custom-slug",
+        "isActiveLabel": "Active",
+        "isActiveDescription": "Active forms are available for public booking.",
+        "confirmationLabel": "Confirmation Required",
+        "confirmationDescription": "Require manual confirmation for appointments.",
+        "attach": "Attach Form"
+      },
+      "editFormDialog": {
+        "title": "Edit Form Settings",
+        "description": "Update settings for this form on this calendar.",
+        "save": "Save Changes"
+      },
       "messages": {
         "updated": "Calendar updated successfully",
         "updateError": "Failed to update calendar",
@@ -618,7 +663,14 @@
         "avatarUploaded": "Calendar avatar updated",
         "avatarUploadError": "Failed to upload avatar",
         "avatarDeleted": "Calendar avatar removed",
-        "avatarDeleteError": "Failed to remove avatar"
+        "avatarDeleteError": "Failed to remove avatar",
+        "formAttached": "Form attached successfully",
+        "formAttachError": "Failed to attach form",
+        "formUpdated": "Form settings updated",
+        "formUpdateError": "Failed to update form settings",
+        "formDetached": "Form detached successfully",
+        "formDetachError": "Failed to detach form",
+        "formsLoadError": "Failed to load forms"
       }
     }
   },
@@ -675,12 +727,178 @@
       "created": "Form created successfully",
       "createError": "Failed to create form"
     },
+    "builder": {
+      "title": "Builder",
+      "description": "Create simple forms to collect information before booking a calendar event.",
+      "tabs": {
+        "editor": "Editor",
+        "preview": "Preview"
+      },
+      "stepCount": "{count} step(s)",
+      "steps": "Steps",
+      "fields": "Fields",
+      "addStep": "Add Step",
+      "addField": "Add Field",
+      "fieldCount": "{count} field(s)",
+      "untitledStep": "Untitled Step",
+      "untitledField": "Untitled Field",
+      "noStepSelected": "Select a step to edit",
+      "noFields": "No fields yet",
+      "noFieldsDescription": "Add fields using the buttons above",
+      "required": "Required",
+      "optionCount": "{count} option(s)",
+      "stepNumber": "Step {n}",
+      "stepTitle": "Step Title",
+      "stepTitlePlaceholder": "Enter step title",
+      "stepDescription": "Step Description",
+      "stepDescriptionPlaceholder": "Optional description for this step",
+      "templateTitleLocked": "Template step titles are automatically set",
+      "templateBadge": "Template",
+      "templateLockedInfo": "This is a template step. Its fields are pre-configured and cannot be modified.",
+      "collectedFields": "Collected Fields",
+      "fieldConfig": "Field Settings",
+      "generalSettings": "General",
+      "optionsSection": "Options",
+      "validationSection": "Validation",
+      "conditionsSection": "Conditions",
+      "addStepDialog": {
+        "title": "Add Step",
+        "description": "Add a custom step with your own fields, or use a pre-built template.",
+        "customTab": "Custom Step",
+        "templateTab": "Template Step",
+        "stepTitle": "Step Title",
+        "stepTitlePlaceholder": "e.g., Personal Information",
+        "stepTitleDescription": "Give your step a descriptive title.",
+        "addCustom": "Add Custom Step",
+        "addTemplate": "Add Template Step"
+      },
+      "categories": {
+        "text": "Text",
+        "choice": "Choice",
+        "datetime": "Date & Time",
+        "layout": "Layout"
+      },
+      "fieldTypes": {
+        "text": "Text",
+        "email": "Email",
+        "phone": "Phone",
+        "number": "Number",
+        "textarea": "Text Area",
+        "select": "Dropdown",
+        "multiselect": "Multi-Select",
+        "checkbox": "Checkbox",
+        "radio": "Radio Buttons",
+        "rating": "Rating",
+        "date": "Date",
+        "time": "Time",
+        "datetime": "Date & Time",
+        "heading": "Heading",
+        "paragraph": "Paragraph",
+        "divider": "Divider"
+      },
+      "fieldLabel": "Label",
+      "fieldLabelPlaceholder": "Enter field label",
+      "fieldDescription": "Description",
+      "fieldDescriptionPlaceholder": "Help text for this field",
+      "fieldDescriptionHelp": "Optional text shown below the field to help users.",
+      "fieldPlaceholder": "Placeholder",
+      "fieldPlaceholderPlaceholder": "Enter placeholder text",
+      "fieldContent": "Content",
+      "fieldContentPlaceholder": "Enter heading or paragraph text",
+      "fieldOptions": "Options",
+      "optionPlaceholder": "Option {n}",
+      "optionValue": "Value",
+      "addOption": "Add Option",
+      "optionColumns": "Columns",
+      "optionColumnsDescription": "Number of columns for displaying options.",
+      "columns": {
+        "one": "1 Column",
+        "two": "2 Columns",
+        "three": "3 Columns",
+        "four": "4 Columns"
+      },
+      "allowOther": "Allow Other",
+      "allowOtherDescription": "Let users enter a custom value.",
+      "fieldRequired": "Required",
+      "fieldRequiredDescription": "Users must fill in this field.",
+      "ratingMin": "Min Value",
+      "ratingMax": "Max Value",
+      "ratingType": "Display Type",
+      "ratingTypes": {
+        "stars": "Stars",
+        "numbers": "Numbers",
+        "smileys": "Smileys"
+      },
+      "validation": {
+        "minLength": "Min Length",
+        "minLengthPlaceholder": "Min",
+        "maxLength": "Max Length",
+        "maxLengthPlaceholder": "Max",
+        "min": "Minimum",
+        "minPlaceholder": "Min value",
+        "max": "Maximum",
+        "maxPlaceholder": "Max value",
+        "pattern": "Pattern (Regex)",
+        "patternPlaceholder": "e.g., ^[A-Z].*",
+        "patternDescription": "Regular expression pattern for validation.",
+        "customError": "Custom Error Message",
+        "customErrorPlaceholder": "e.g., Please enter a valid value",
+        "customErrorDescription": "Message shown when validation fails."
+      },
+      "conditions": {
+        "visibleIf": "Show If",
+        "visibleIfDescription": "Only show this field when conditions are met.",
+        "requiredIf": "Required If",
+        "requiredIfDescription": "Make this field required when conditions are met.",
+        "and": "AND",
+        "or": "OR",
+        "addCondition": "Add Condition",
+        "clearAll": "Clear All",
+        "selectValue": "Select value",
+        "enterValue": "Enter value",
+        "operators": {
+          "equals": "equals",
+          "notEquals": "not equals",
+          "greaterThan": "greater than",
+          "lessThan": "less than",
+          "greaterOrEqual": "at least",
+          "lessOrEqual": "at most",
+          "empty": "is empty",
+          "notEmpty": "is not empty",
+          "contains": "contains",
+          "notContains": "does not contain"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "label": "Date & Time Selection",
+          "description": "Let users select an available date and time slot from your calendar.",
+          "integrationNote": "This step integrates with your calendar's availability settings to show only available time slots."
+        },
+        "contactInfo": {
+          "label": "Contact Information",
+          "description": "Collect basic contact details: name, email, and phone number.",
+          "fields": {
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "email": "Email",
+            "phone": "Phone"
+          }
+        },
+        "summary": {
+          "label": "Summary",
+          "description": "Display a summary of all entered information for review before submission.",
+          "displayNote": "This step displays all data collected in previous steps for user review."
+        }
+      }
+    },
     "settings": {
       "title": "Form Settings",
       "description": "Configure your form settings.",
       "backToForms": "Back to forms",
       "tabs": {
         "general": "General",
+        "builder": "Builder",
         "members": "Members"
       },
       "generalForm": {
@@ -759,6 +977,87 @@
         "memberRemoveError": "Failed to remove member",
         "memberAdded": "Member added successfully",
         "memberAddError": "Failed to add member"
+      }
+    },
+    "render": {
+      "previewModeBanner": "This is a preview. Form submission is disabled.",
+      "noSteps": "This form has no steps configured yet.",
+      "navigation": {
+        "previous": "Previous",
+        "next": "Next",
+        "submit": "Submit",
+        "submitPreview": "Submit (Preview)"
+      },
+      "validation": {
+        "required": "This field is required",
+        "minLength": "Minimum {min} characters required",
+        "maxLength": "Maximum {max} characters allowed",
+        "min": "Value must be at least {min}",
+        "max": "Value must be at most {max}",
+        "pattern": "Please enter a valid value",
+        "email": "Please enter a valid email address"
+      },
+      "fields": {
+        "text": {
+          "placeholder": "Enter text"
+        },
+        "email": {
+          "placeholder": "Enter email address"
+        },
+        "phone": {
+          "placeholder": "Enter phone number"
+        },
+        "number": {
+          "placeholder": "Enter number"
+        },
+        "textarea": {
+          "placeholder": "Enter your text here"
+        },
+        "select": {
+          "placeholder": "Select an option"
+        },
+        "multiselect": {
+          "placeholder": "Select options"
+        },
+        "date": {
+          "placeholder": "Select date"
+        },
+        "time": {
+          "placeholder": "Select time"
+        },
+        "datetime": {
+          "datePlaceholder": "Select date",
+          "timePlaceholder": "Select time"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "title": "Select Date & Time",
+          "dateLabel": "Date",
+          "timeLabel": "Time",
+          "durationLabel": "Duration",
+          "durationPlaceholder": "Select duration",
+          "previewNote": "In live mode, available time slots will be shown based on calendar availability."
+        },
+        "contactInfo": {
+          "title": "Contact Information",
+          "firstNameLabel": "First Name",
+          "firstNamePlaceholder": "John",
+          "lastNameLabel": "Last Name",
+          "lastNamePlaceholder": "Doe",
+          "emailLabel": "Email",
+          "emailPlaceholder": "john.doe{'@'}example.com",
+          "phoneLabel": "Phone (Optional)",
+          "phonePlaceholder": "+1 234 567 890"
+        },
+        "summary": {
+          "title": "Review Your Information",
+          "description": "Please review your information before submitting.",
+          "appointmentDetails": "Appointment Details",
+          "contactDetails": "Contact Details",
+          "additionalInfo": "Additional Information",
+          "noData": "No information to display"
+        }
       }
     }
   },

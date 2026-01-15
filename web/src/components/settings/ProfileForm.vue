@@ -80,7 +80,9 @@ defineExpose({ reset: resetForm });
       <div class="grid grid-cols-2 gap-4">
         <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="firstName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="firstName">{{ t('settings.profile.firstName') }}</FieldLabel>
+            <FieldLabel for="firstName">
+              {{ t('settings.profile.firstName') }}
+            </FieldLabel>
             <Input
               id="firstName"
               type="text"
@@ -97,7 +99,9 @@ defineExpose({ reset: resetForm });
 
         <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="lastName">
           <Field :data-invalid="!!errors.length">
-            <FieldLabel for="lastName">{{ t('settings.profile.lastName') }}</FieldLabel>
+            <FieldLabel for="lastName">
+              {{ t('settings.profile.lastName') }}
+            </FieldLabel>
             <Input
               id="lastName"
               type="text"
@@ -115,7 +119,9 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="username">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="username">{{ t('settings.profile.username') }}</FieldLabel>
+          <FieldLabel for="username">
+            {{ t('settings.profile.username') }}
+          </FieldLabel>
           <Input
             id="username"
             type="text"
@@ -135,7 +141,9 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="email">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="email">{{ t('settings.profile.email') }}</FieldLabel>
+          <FieldLabel for="email">
+            {{ t('settings.profile.email') }}
+          </FieldLabel>
           <Input
             id="email"
             type="email"

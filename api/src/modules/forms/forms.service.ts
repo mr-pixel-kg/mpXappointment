@@ -342,6 +342,25 @@ export class FormsService {
     return this.toFormResponse(updatedForm, formMember?.role ?? null);
   }
 
+  async updateSchema(form: Form, userId: string, schema: Record<string, unknown>): Promise<Form> {
+    form.schema = schema;
+    await this.formRepository.save(form);
+
+    this.logger.debug(`Form schema updated: ${form.id}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.SCHEMA_UPDATED,
+      resourceType: 'form',
+      resourceId: form.id,
+      resourceName: form.name,
+      status: AuditStatus.SUCCESS,
+    });
+
+    return this.findById(form.id);
+  }
+
   async delete(form: Form, userId: string): Promise<void> {
     const queryRunner = this.formRepository.manager.connection.createQueryRunner();
     await queryRunner.connect();

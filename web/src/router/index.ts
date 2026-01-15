@@ -118,6 +118,12 @@ const routes: RouteRecordRaw[] = [
                     component: () =>
                       import('@/views/dashboard/organizations/calendars/settings/CalendarMembersView.vue'),
                   },
+                  {
+                    path: 'forms',
+                    name: 'calendar-settings-forms',
+                    component: () =>
+                      import('@/views/dashboard/organizations/calendars/settings/CalendarFormsView.vue'),
+                  },
                 ],
               },
             ],
@@ -151,6 +157,12 @@ const routes: RouteRecordRaw[] = [
                     name: 'form-settings-general',
                     component: () =>
                       import('@/views/dashboard/organizations/forms/settings/FormGeneralView.vue'),
+                  },
+                  {
+                    path: 'builder',
+                    name: 'form-settings-builder',
+                    component: () =>
+                      import('@/views/dashboard/organizations/forms/settings/FormBuilderView.vue'),
                   },
                   {
                     path: 'members',

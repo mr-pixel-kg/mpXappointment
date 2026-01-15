@@ -13,9 +13,11 @@ import {
 } from 'typeorm';
 
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { Appointment } from '../../appointments/entities/appointment.entity';
 import { CalendarAvailabilitySchedule } from '../../calendar-availability/entities/calendar-availability-schedule.entity';
 import { Media } from '../../media/entities/media.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
+import { CalendarForm } from './calendar-form.entity';
 import { CalendarMember } from './calendar-member.entity';
 
 @Entity('calendars')
@@ -59,6 +61,12 @@ export class Calendar {
   @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'avatar_id' })
   avatar: Media | null;
+
+  @OneToMany(() => CalendarForm, (calendarForm) => calendarForm.calendar)
+  calendarForms: CalendarForm[];
+
+  @OneToMany(() => Appointment, (appointment) => appointment.calendar)
+  appointments: Appointment[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

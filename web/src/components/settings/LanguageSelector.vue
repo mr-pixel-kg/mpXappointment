@@ -42,7 +42,9 @@ function handleLanguageChange(value: AcceptableValue) {
 
 <template>
   <Field>
-    <FieldLabel for="language">{{ t('settings.language.label') }}</FieldLabel>
+    <FieldLabel for="language">
+      {{ t('settings.language.label') }}
+    </FieldLabel>
     <Select
       :model-value="props.currentLanguage"
       :disabled="props.isLoading"

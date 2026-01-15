@@ -21,7 +21,7 @@ const { t } = useI18n();
     </div>
     <div class="bg-muted relative hidden overflow-hidden lg:block">
       <div class="flex h-full items-center justify-center">
-        <div class="text-muted-foreground text-center"></div>
+        <div class="text-muted-foreground text-center" />
       </div>
     </div>
   </div>

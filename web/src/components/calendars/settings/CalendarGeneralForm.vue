@@ -170,9 +170,9 @@ defineExpose({ reset: resetForm });
     <FieldGroup class="gap-6">
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="calendar-name">{{
-            t('calendars.settings.generalForm.name')
-          }}</FieldLabel>
+          <FieldLabel for="calendar-name">
+            {{ t('calendars.settings.generalForm.name') }}
+          </FieldLabel>
           <Input
             id="calendar-name"
             type="text"
@@ -183,18 +183,18 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldDescription>{{
-            t('calendars.settings.generalForm.nameDescription')
-          }}</FieldDescription>
+          <FieldDescription>
+            {{ t('calendars.settings.generalForm.nameDescription') }}
+          </FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="calendar-slug">{{
-            t('calendars.settings.generalForm.slug')
-          }}</FieldLabel>
+          <FieldLabel for="calendar-slug">
+            {{ t('calendars.settings.generalForm.slug') }}
+          </FieldLabel>
           <Input
             id="calendar-slug"
             type="text"
@@ -205,18 +205,18 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleSlugInput(val, handleChange)"
             @blur="handleBlur"
           />
-          <FieldDescription>{{
-            t('calendars.settings.generalForm.slugDescription')
-          }}</FieldDescription>
+          <FieldDescription>
+            {{ t('calendars.settings.generalForm.slugDescription') }}
+          </FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="description">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="calendar-description">{{
-            t('calendars.settings.generalForm.description')
-          }}</FieldLabel>
+          <FieldLabel for="calendar-description">
+            {{ t('calendars.settings.generalForm.description') }}
+          </FieldLabel>
           <Textarea
             id="calendar-description"
             :model-value="value ?? ''"
@@ -230,9 +230,9 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldDescription>{{
-            t('calendars.settings.generalForm.descriptionDescription')
-          }}</FieldDescription>
+          <FieldDescription>
+            {{ t('calendars.settings.generalForm.descriptionDescription') }}
+          </FieldDescription>
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
@@ -273,15 +273,15 @@ defineExpose({ reset: resetForm });
             />
           </label>
         </div>
-        <FieldDescription>{{
-          t('calendars.settings.generalForm.colorDescription')
-        }}</FieldDescription>
+        <FieldDescription>
+          {{ t('calendars.settings.generalForm.colorDescription') }}
+        </FieldDescription>
       </Field>
 
       <Field v-if="isOwner">
-        <FieldLabel for="calendar-visibility">{{
-          t('calendars.settings.generalForm.visibility')
-        }}</FieldLabel>
+        <FieldLabel for="calendar-visibility">
+          {{ t('calendars.settings.generalForm.visibility') }}
+        </FieldLabel>
         <Select v-model="selectedVisibility" :disabled="props.isLoading">
           <SelectTrigger id="calendar-visibility" class="w-full sm:w-60">
             <SelectValue :placeholder="t('calendars.settings.generalForm.visibilityPlaceholder')" />
@@ -295,9 +295,9 @@ defineExpose({ reset: resetForm });
             </SelectItem>
           </SelectContent>
         </Select>
-        <FieldDescription>{{
-          t('calendars.settings.generalForm.visibilityDescription')
-        }}</FieldDescription>
+        <FieldDescription>
+          {{ t('calendars.settings.generalForm.visibilityDescription') }}
+        </FieldDescription>
       </Field>
 
       <div class="flex items-center justify-between rounded-lg border p-4">

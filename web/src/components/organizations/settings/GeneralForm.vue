@@ -103,7 +103,9 @@ defineExpose({ reset: resetForm });
     <FieldGroup class="gap-4">
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="org-name">{{ t('organizations.settings.generalForm.name') }}</FieldLabel>
+          <FieldLabel for="org-name">
+            {{ t('organizations.settings.generalForm.name') }}
+          </FieldLabel>
           <Input
             id="org-name"
             type="text"
@@ -120,7 +122,9 @@ defineExpose({ reset: resetForm });
 
       <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="org-slug">{{ t('organizations.settings.generalForm.slug') }}</FieldLabel>
+          <FieldLabel for="org-slug">
+            {{ t('organizations.settings.generalForm.slug') }}
+          </FieldLabel>
           <Input
             id="org-slug"
             type="text"
