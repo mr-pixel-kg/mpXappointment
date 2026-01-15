@@ -166,7 +166,8 @@ function confirmDetach() {
 }
 
 function getBookingUrl(calendarFormSlug: string): string {
-  return `/book/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
+  const baseUrl = import.meta.env.WEB_BOOK_URL || '';
+  return `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
 }
 
 function openBookingLink(calendarFormSlug: string) {
