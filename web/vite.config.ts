@@ -26,6 +26,7 @@ export default defineConfig({
         return {
           WEB_VERSION: packageJson.version,
           WEB_API_URL: env.WEB_API_URL || '',
+          WEB_BOOK_URL: env.WEB_BOOK_URL || '',
         };
       },
     }),
