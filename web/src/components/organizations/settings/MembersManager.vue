@@ -131,7 +131,7 @@ const columns: ColumnDef<MemberResponseDto>[] = [
   },
   {
     id: 'actions',
-    header: () => t('organizations.settings.membersManager.actions'),
+    header: '',
   },
 ];
 
@@ -208,7 +208,11 @@ function confirmRemove() {
       <Table>
         <TableHeader>
           <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
-            <TableHead v-for="header in headerGroup.headers" :key="header.id">
+            <TableHead
+              v-for="header in headerGroup.headers"
+              :key="header.id"
+              :class="header.column.id === 'actions' ? 'w-12.5' : ''"
+            >
               <FlexRender
                 v-if="!header.isPlaceholder"
                 :render="header.column.columnDef.header"
