@@ -265,7 +265,7 @@ onMounted(() => {
               <div class="mt-2 rounded-lg border">
                 <Calendar
                   :default-placeholder="today(getLocalTimeZone())"
-                  :model-value="calendarDateFromValue(selectedDate)"
+                  :model-value="calendarDateFromValue(selectedDate || '')"
                   locale="de"
                   class="w-full"
                   :disabled="disabled"

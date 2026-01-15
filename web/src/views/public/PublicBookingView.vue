@@ -7,7 +7,6 @@ import { publicBookingApi } from '@/api/public-booking.api';
 import { FormRenderer } from '@/components/forms/render';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import type {
   PublicBookingFormResponseDto,
   PublicBookingSubmissionResponseDto,
@@ -26,7 +25,7 @@ const submissionResult = ref<PublicBookingSubmissionResponseDto | null>(null);
 
 const formSchema = computed<FormSchema | null>(() => {
   if (!formData.value?.form.schema) return null;
-  return formData.value.form.schema as FormSchema;
+  return formData.value.form.schema as unknown as FormSchema;
 });
 
 const isConfirmed = computed(() => submissionResult.value?.status === AppointmentStatus.CONFIRMED);
@@ -73,22 +72,6 @@ async function handleSubmit(data: Record<string, unknown>) {
     error.value = t('publicBooking.submitError');
   } finally {
     isSubmitting.value = false;
-  }
-}
-
-function formatDateTime(dateStr: string, timeStr: string): string {
-  if (!dateStr) return '';
-  try {
-    const date = new Date(dateStr);
-    const formatted = date.toLocaleDateString(navigator.language, {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-    return timeStr ? `${formatted}, ${timeStr}` : formatted;
-  } catch {
-    return dateStr;
   }
 }
 
