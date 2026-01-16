@@ -133,6 +133,7 @@ services:
       - internal
     environment:
       WEB_API_URL: ${WEB_API_URL:-http://api:3000}
+      WEB_BOOK_URL: ${WEB_BOOK_URL:-http://api:3000}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
       interval: 10s
