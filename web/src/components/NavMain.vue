@@ -3,15 +3,27 @@ import type { Component } from 'vue';
 import { computed } from 'vue';
 import { useRoute, RouterLink, type RouteLocationRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { ChevronRight } from 'lucide-vue-next';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
 } from '@/components/ui/sidebar';
 
 const { t } = useI18n();
+
+export interface NavSubItem {
+  title: string;
+  to?: RouteLocationRaw;
+  disabled?: boolean;
+  exact?: boolean;
+}
 
 export interface NavItem {
   title: string;
@@ -19,6 +31,8 @@ export interface NavItem {
   icon?: Component;
   disabled?: boolean;
   exact?: boolean;
+  isActive?: boolean;
+  items?: NavSubItem[];
 }
 
 const props = defineProps<{
@@ -27,28 +41,53 @@ const props = defineProps<{
 
 const route = useRoute();
 
-function getItemRouteName(item: NavItem): string | null {
-  if (!item.to) return null;
-  if (typeof item.to === 'string') return null;
+function getRouteName(to: RouteLocationRaw | undefined): string | null {
+  if (!to) return null;
+  if (typeof to === 'string') return null;
 
-  if ('name' in item.to && item.to.name) {
-    return String(item.to.name);
+  if ('name' in to && to.name) {
+    return String(to.name);
   }
 
   return null;
 }
 
-function isItemActive(item: NavItem): boolean {
-  if (item.disabled || !item.to) return false;
+function isRouteActive(to: RouteLocationRaw | undefined, exact?: boolean): boolean {
+  if (!to) return false;
 
-  const targetName = getItemRouteName(item);
+  const targetName = getRouteName(to);
   if (!targetName) return false;
 
-  if (item.exact) {
+  if (exact) {
     return route.name === targetName;
   }
 
   return route.matched.some((record) => record.name === targetName);
+}
+
+function isItemActive(item: NavItem): boolean {
+  if (item.disabled) return false;
+
+  if (item.to && isRouteActive(item.to, item.exact)) {
+    return true;
+  }
+
+  if (item.items?.length) {
+    return item.items.some(
+      (subItem) => !subItem.disabled && isRouteActive(subItem.to, subItem.exact),
+    );
+  }
+
+  return false;
+}
+
+function isSubItemActive(subItem: NavSubItem): boolean {
+  if (subItem.disabled || !subItem.to) return false;
+  return isRouteActive(subItem.to, subItem.exact);
+}
+
+function hasSubItems(item: NavItem): boolean {
+  return Boolean(item.items?.length);
 }
 
 const processedItems = computed(() =>
@@ -56,6 +95,7 @@ const processedItems = computed(() =>
     ...item,
     target: item.to,
     active: isItemActive(item),
+    hasChildren: hasSubItems(item),
   })),
 );
 </script>
@@ -65,25 +105,68 @@ const processedItems = computed(() =>
     <SidebarGroupLabel>{{ t('navigation.organization') }}</SidebarGroupLabel>
 
     <SidebarMenu>
-      <SidebarMenuItem v-for="item in processedItems" :key="item.title">
-        <SidebarMenuButton
-          v-if="item.disabled || !item.target"
-          :tooltip="item.title"
-          :is-active="false"
-          disabled
-          class="pointer-events-none opacity-50"
+      <template v-for="item in processedItems" :key="item.title">
+        <Collapsible
+          v-if="item.hasChildren"
+          as-child
+          :default-open="item.active || item.isActive"
+          class="group/collapsible"
         >
-          <component :is="item.icon" v-if="item.icon" />
-          <span>{{ item.title }}</span>
-        </SidebarMenuButton>
+          <SidebarMenuItem>
+            <CollapsibleTrigger as-child>
+              <SidebarMenuButton
+                :tooltip="item.title"
+                :disabled="item.disabled"
+                :class="{ 'pointer-events-none opacity-50': item.disabled }"
+              >
+                <component :is="item.icon" v-if="item.icon" />
+                <span>{{ item.title }}</span>
+                <ChevronRight
+                  class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+                />
+              </SidebarMenuButton>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                <SidebarMenuSubItem v-for="subItem in item.items" :key="subItem.title">
+                  <SidebarMenuSubButton
+                    v-if="subItem.disabled || !subItem.to"
+                    :is-active="false"
+                    class="pointer-events-none opacity-50"
+                  >
+                    <span>{{ subItem.title }}</span>
+                  </SidebarMenuSubButton>
+                  <SidebarMenuSubButton v-else as-child :is-active="isSubItemActive(subItem)">
+                    <RouterLink :to="subItem.to">
+                      <span>{{ subItem.title }}</span>
+                    </RouterLink>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </SidebarMenuItem>
+        </Collapsible>
 
-        <SidebarMenuButton v-else :tooltip="item.title" :is-active="item.active" as-child>
-          <RouterLink :to="item.target">
+        <SidebarMenuItem v-else>
+          <SidebarMenuButton
+            v-if="item.disabled || !item.target"
+            :tooltip="item.title"
+            :is-active="false"
+            disabled
+            class="pointer-events-none opacity-50"
+          >
             <component :is="item.icon" v-if="item.icon" />
             <span>{{ item.title }}</span>
-          </RouterLink>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
+          </SidebarMenuButton>
+
+          <SidebarMenuButton v-else :tooltip="item.title" :is-active="item.active" as-child>
+            <RouterLink :to="item.target">
+              <component :is="item.icon" v-if="item.icon" />
+              <span>{{ item.title }}</span>
+            </RouterLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </template>
     </SidebarMenu>
   </SidebarGroup>
 </template>

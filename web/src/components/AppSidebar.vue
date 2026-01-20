@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { Settings, Home, Calendars, ClipboardList } from 'lucide-vue-next';
-import NavMain, { type NavItem } from '@/components/NavMain.vue';
+import NavMain, { type NavItem, type NavSubItem } from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import OrganizationSwitcher from '@/components/OrganizationSwitcher.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
@@ -21,6 +21,33 @@ const props = withDefaults(defineProps<SidebarProps>(), {
 
 const hasOrganizations = computed(() => organizations.value.length > 0);
 const hasCurrentOrg = computed(() => !!currentOrganizationSlug.value);
+const settingsSubItems = computed<NavSubItem[]>(() => {
+  if (!hasCurrentOrg.value) return [];
+  const orgSlug = currentOrganizationSlug.value;
+  return [
+    {
+      title: t('organizations.settings.general'),
+      to: { name: 'organization-settings-general', params: { orgSlug } },
+    },
+    {
+      title: t('organizations.settings.logo'),
+      to: { name: 'organization-settings-logo', params: { orgSlug } },
+    },
+    {
+      title: t('organizations.settings.members'),
+      to: { name: 'organization-settings-members', params: { orgSlug } },
+    },
+    {
+      title: t('organizations.settings.invitations'),
+      to: { name: 'organization-settings-invitations', params: { orgSlug } },
+    },
+    {
+      title: t('organizations.settings.plugins'),
+      to: { name: 'organization-settings-plugins', params: { orgSlug } },
+    },
+  ];
+});
+
 const navMain = computed<NavItem[]>(() => [
   {
     title: t('navigation.dashboard'),
@@ -32,17 +59,6 @@ const navMain = computed<NavItem[]>(() => [
       : undefined,
     icon: Home,
     disabled: !hasOrganizations.value,
-  },
-  {
-    title: t('organizations.settings.title'),
-    to: hasCurrentOrg.value
-      ? {
-          name: 'organization-settings',
-          params: { orgSlug: currentOrganizationSlug.value },
-        }
-      : undefined,
-    icon: Settings,
-    disabled: !hasCurrentOrg.value,
   },
   {
     title: t('navigation.calendars'),
@@ -65,6 +81,12 @@ const navMain = computed<NavItem[]>(() => [
       : undefined,
     icon: ClipboardList,
     disabled: !hasCurrentOrg.value,
+  },
+  {
+    title: t('organizations.settings.title'),
+    icon: Settings,
+    disabled: !hasCurrentOrg.value,
+    items: settingsSubItems.value,
   },
 ]);
 </script>
