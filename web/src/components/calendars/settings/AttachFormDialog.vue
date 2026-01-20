@@ -151,7 +151,6 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
       </DialogHeader>
 
       <div class="space-y-4 py-4">
-        <!-- Search / Select Form -->
         <div v-if="!selectedForm" class="space-y-2">
           <Label>{{ t('calendars.settings.attachFormDialog.searchLabel') }}</Label>
           <div class="relative">

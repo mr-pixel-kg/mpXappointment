@@ -7,6 +7,7 @@ import { AppConfig } from './app.config';
 import { AuthConfig } from './auth.config';
 import { DatabaseConfig } from './database.config';
 import { MailConfig } from './mail.config';
+import { PluginsConfig } from './plugins.config';
 import { StorageConfig } from './storage.config';
 import { SwaggerConfig } from './swagger.config';
 
@@ -95,6 +96,7 @@ function checkAllValidationErrors(): void {
         createConfigLoader(DatabaseConfig, 'database'),
         createConfigLoader(StorageConfig, 'storage'),
         createConfigLoader(MailConfig, 'mail'),
+        createConfigLoader(PluginsConfig, 'plugins'),
         () => {
           checkAllValidationErrors();
           return {};

@@ -158,7 +158,7 @@ export class CalendarMembersService {
     this.logger.debug(`Calendar member added: ${dto.userId} to calendar: ${calendar.id}`);
 
     this.auditService.log({
-      actorId: actorMember?.user?.id ?? '',
+      actorId: actorMember?.user?.id,
       actorType: ActorType.USER,
       eventType: EventTypes.CALENDAR.MEMBER_ADDED,
       resourceType: 'calendar_member',

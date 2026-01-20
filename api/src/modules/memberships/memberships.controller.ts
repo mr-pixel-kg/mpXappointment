@@ -31,14 +31,14 @@ import { MembershipsService } from './memberships.service';
 
 @ApiTags('Memberships')
 @ApiBearerAuth('access_token')
-@Controller('organizations/:id/members')
+@Controller('organizations/:organizationId/members')
 export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
 
   @Get()
   @RequirePermissions(['organization:members.read'])
-  @ApiOperation({ summary: 'List Organization Members' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiOperation({ summary: 'List members' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
     description: 'Paginated list of organization members',
@@ -54,7 +54,7 @@ export class MembershipsController {
   @Delete('me')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Leave Organization' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Left organization' })
   @ApiResponse({ status: 403, description: 'Owner cannot leave' })
   async leave(@ActiveOrganization('membership') membership: Membership): Promise<void> {
@@ -64,7 +64,7 @@ export class MembershipsController {
   @Patch(':memberId')
   @RequirePermissions(['organization:members.manage'])
   @ApiOperation({ summary: 'Update Member Role' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'memberId', description: 'Membership ID', format: 'uuid' })
   @ApiBody({ type: UpdateMemberRoleDto })
   @ApiResponse({ status: 200, description: 'Member role updated', type: MemberResponseDto })
@@ -84,7 +84,7 @@ export class MembershipsController {
   @RequirePermissions(['organization:members.manage'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove Member' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'memberId', description: 'Membership ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Member removed' })
   @ApiResponse({ status: 400, description: 'Cannot remove yourself' })

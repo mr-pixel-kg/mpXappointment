@@ -3,7 +3,7 @@ import { computed, onMounted, watch } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Settings, Clock, Users, FileText } from 'lucide-vue-next';
+import { Settings, Clock, Users, FileText, Plug } from 'lucide-vue-next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
@@ -22,6 +22,7 @@ const tabs = [
   { value: 'availability', labelKey: 'calendars.settings.tabs.availability', icon: Clock },
   { value: 'members', labelKey: 'calendars.settings.tabs.members', icon: Users },
   { value: 'forms', labelKey: 'calendars.settings.tabs.forms', icon: FileText },
+  { value: 'plugins', labelKey: 'calendars.settings.tabs.plugins', icon: Plug },
 ];
 
 const currentTab = computed(() => {
@@ -52,7 +53,7 @@ watch(calendarSlug, () => {
     />
 
     <Tabs :model-value="currentTab" class="w-full">
-      <TabsList class="grid w-full grid-cols-4 lg:w-fit">
+      <TabsList class="grid w-full grid-cols-5 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.value"

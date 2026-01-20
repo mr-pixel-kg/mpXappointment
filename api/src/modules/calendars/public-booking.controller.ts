@@ -18,6 +18,7 @@ import { AppointmentsService } from '../appointments/appointments.service';
 import { AppointmentStatus } from '../appointments/enums/appointment-status.enum';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { CancelAppointmentDto } from '../appointments/dto/cancel-appointment.dto';
+import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { FormSubmissionsService } from '../forms/form-submissions.service';
 import { PublicAvailabilityQueryDto } from './dto/public-availability-query.dto';
 import { PublicAvailabilityResponseDto } from './dto/public-availability-response.dto';
@@ -27,7 +28,6 @@ import {
   PublicBookingSubmissionResponseDto,
   PublicBookingSubmitDto,
 } from './dto/public-booking.dto';
-import { PublicAvailabilityService } from './public-availability.service';
 
 @ApiTags('Public Booking')
 @Controller('public/book')
@@ -36,7 +36,7 @@ export class PublicBookingController {
   constructor(
     private readonly formSubmissionsService: FormSubmissionsService,
     private readonly appointmentsService: AppointmentsService,
-    private readonly publicAvailabilityService: PublicAvailabilityService,
+    private readonly availabilityService: CalendarAvailabilityService,
   ) {}
 
   private toPublicAppointmentResponse(appointment: Appointment): PublicAppointmentResponseDto {
@@ -53,7 +53,7 @@ export class PublicBookingController {
   }
 
   @Get(':orgSlug/:calendarSlug/:calendarFormSlug')
-  @ApiOperation({ summary: 'Get Booking Form by Slugs' })
+  @ApiOperation({ summary: 'Get booking form' })
   @ApiParam({ name: 'orgSlug', description: 'Organization slug' })
   @ApiParam({ name: 'calendarSlug', description: 'Calendar slug' })
   @ApiParam({ name: 'calendarFormSlug', description: 'Calendar-form relation slug' })
@@ -95,7 +95,7 @@ export class PublicBookingController {
   }
 
   @Get(':calendarFormId/availability')
-  @ApiOperation({ summary: 'Get Available Time Slots' })
+  @ApiOperation({ summary: 'Get time slots' })
   @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -108,11 +108,11 @@ export class PublicBookingController {
     @Param('calendarFormId', ParseUUIDPipe) calendarFormId: string,
     @Query() query: PublicAvailabilityQueryDto,
   ): Promise<PublicAvailabilityResponseDto> {
-    return this.publicAvailabilityService.getAvailability(calendarFormId, query);
+    return this.availabilityService.getPublicAvailability(calendarFormId, query);
   }
 
   @Get(':calendarFormId')
-  @ApiOperation({ summary: 'Get Public Booking Form' })
+  @ApiOperation({ summary: 'Get booking form' })
   @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -147,7 +147,7 @@ export class PublicBookingController {
   }
 
   @Post(':calendarFormId')
-  @ApiOperation({ summary: 'Submit Public Booking' })
+  @ApiOperation({ summary: 'Submit booking' })
   @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
   @ApiBody({ type: PublicBookingSubmitDto })
   @ApiResponse({
@@ -193,7 +193,7 @@ export class PublicBookingController {
   }
 
   @Get('appointment/confirm/:token')
-  @ApiOperation({ summary: 'Get Appointment by Confirmation Token' })
+  @ApiOperation({ summary: 'Get appointment' })
   @ApiParam({ name: 'token', description: 'Confirmation token' })
   @ApiResponse({
     status: 200,
@@ -210,7 +210,7 @@ export class PublicBookingController {
 
   @Post('appointment/confirm/:token')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Confirm Appointment by Token' })
+  @ApiOperation({ summary: 'Confirm appointment' })
   @ApiParam({ name: 'token', description: 'Confirmation token' })
   @ApiResponse({
     status: 200,
@@ -225,7 +225,7 @@ export class PublicBookingController {
   }
 
   @Get('appointment/cancel/:token')
-  @ApiOperation({ summary: 'Get Appointment by Cancellation Token' })
+  @ApiOperation({ summary: 'Get appointment' })
   @ApiParam({ name: 'token', description: 'Cancellation token' })
   @ApiResponse({
     status: 200,
@@ -242,7 +242,7 @@ export class PublicBookingController {
 
   @Post('appointment/cancel/:token')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Cancel Appointment by Token' })
+  @ApiOperation({ summary: 'Cancel appointment' })
   @ApiParam({ name: 'token', description: 'Cancellation token' })
   @ApiBody({ type: CancelAppointmentDto, required: false })
   @ApiResponse({

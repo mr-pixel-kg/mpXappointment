@@ -11,6 +11,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
 import { CalendarsModule } from './modules/calendars/calendars.module';
 import { FormsModule } from './modules/forms/forms.module';
+import { PluginsModule } from './modules/plugins/plugins.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
@@ -58,6 +59,7 @@ import { UsersModule } from './modules/users/users.module';
     CalendarAvailabilityModule,
     FormsModule,
     AppointmentsModule,
+    PluginsModule,
   ],
   providers: [
     {

@@ -2,15 +2,14 @@ import {
   Body,
   Controller,
   Delete,
-  FileTypeValidator,
   ForbiddenException,
   forwardRef,
   Get,
   HttpCode,
   HttpStatus,
   Inject,
-  MaxFileSizeValidator,
-  ParseFilePipe,
+  Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -30,21 +29,26 @@ import {
 
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
+import { LOGO_VALIDATION } from '../../storage/constants/storage.constants';
+import { LogoValidationPipe } from '../../storage/file-validation.pipe';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
 import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { AddPluginQuotaDto } from './dto/add-plugin-quota.dto';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
+import { CreateQuotaDto } from './dto/create-quota.dto';
 import { OrganizationQueryDto } from './dto/organization-query.dto';
 import { OrganizationResponseDto } from './dto/organization-response.dto';
 import { PaginatedOrganizationResponseDto } from './dto/paginated-organization-response.dto';
+import { PluginQuotaResponseDto, QuotaResponseDto } from './dto/quota-response.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
+import { UpdatePluginQuotaDto } from './dto/update-plugin-quota.dto';
+import { UpdateQuotaDto } from './dto/update-quota.dto';
 import { Organization } from './entities/organization.entity';
 import { OrganizationsService } from './organizations.service';
-
-const LOGO_MAX_SIZE = 5 * 1024 * 1024;
-const LOGO_ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+import { OrganizationQuotaService } from './services/organization-quota.service';
 
 @ApiTags('Organizations')
 @ApiBearerAuth('access_token')
@@ -54,6 +58,7 @@ export class OrganizationsController {
     private readonly organizationsService: OrganizationsService,
     @Inject(forwardRef(() => MembershipsService))
     private readonly membershipsService: MembershipsService,
+    private readonly quotaService: OrganizationQuotaService,
   ) {}
 
   @Post()
@@ -81,10 +86,10 @@ export class OrganizationsController {
     return this.organizationsService.findUserOrganizationsPaginated(activeUser.userId, query);
   }
 
-  @Get(':id')
+  @Get(':organizationId')
   @RequirePermissions(['organization:org.read'])
   @ApiOperation({ summary: 'Get Organization' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Organization details', type: OrganizationResponseDto })
   @ApiResponse({ status: 403, description: 'Not a member' })
   @ApiResponse({ status: 404, description: 'Organization not found' })
@@ -92,10 +97,10 @@ export class OrganizationsController {
     return organization;
   }
 
-  @Patch(':id')
+  @Patch(':organizationId')
   @RequirePermissions(['organization:org.update'])
   @ApiOperation({ summary: 'Update Organization' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Organization updated', type: OrganizationResponseDto })
   @ApiResponse({
     status: 403,
@@ -121,22 +126,26 @@ export class OrganizationsController {
     return this.organizationsService.update(organization.id, dto);
   }
 
-  @Delete(':id')
+  @Delete(':organizationId')
   @RequirePermissions(['organization:org.delete'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete Organization' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Organization deleted' })
   @ApiResponse({ status: 403, description: 'Only owner can delete' })
   async delete(@ActiveOrganization('organization') organization: Organization): Promise<void> {
     await this.organizationsService.delete(organization.id);
   }
 
-  @Patch(':id/logo')
+  @Patch(':organizationId/logo')
   @RequirePermissions(['organization:org.update'])
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: LOGO_VALIDATION.maxSize },
+    }),
+  )
   @ApiOperation({ summary: 'Upload Organization Logo' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -146,7 +155,7 @@ export class OrganizationsController {
         file: {
           type: 'string',
           format: 'binary',
-          description: `Logo image (max ${LOGO_MAX_SIZE / (1024 * 1024)}MB, allowed: ${LOGO_ALLOWED_MIME_TYPES.join(', ')})`,
+          description: `Logo image (max ${LOGO_VALIDATION.maxSize / (1024 * 1024)}MB, allowed: ${LOGO_VALIDATION.allowedMimeTypes.join(', ')})`,
         },
       },
     },
@@ -160,23 +169,15 @@ export class OrganizationsController {
   @ApiResponse({ status: 422, description: 'File validation failed' })
   async uploadLogo(
     @ActiveOrganization('organization') organization: Organization,
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({ maxSize: LOGO_MAX_SIZE }),
-          new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp|gif)$/ }),
-        ],
-      }),
-    )
-    file: Express.Multer.File,
+    @UploadedFile(LogoValidationPipe) file: Express.Multer.File,
   ): Promise<OrganizationResponseDto> {
     return this.organizationsService.uploadLogo(organization.id, file);
   }
 
-  @Delete(':id/logo')
+  @Delete(':organizationId/logo')
   @RequirePermissions(['organization:org.update'])
   @ApiOperation({ summary: 'Delete Organization Logo' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
     description: 'Logo deleted successfully',
@@ -187,5 +188,183 @@ export class OrganizationsController {
     @ActiveOrganization('organization') organization: Organization,
   ): Promise<OrganizationResponseDto> {
     return this.organizationsService.deleteLogo(organization.id);
+  }
+
+  @Get(':organizationId/quota')
+  @RequirePermissions(['global:admin.provision'])
+  @ApiOperation({ summary: 'Get quota' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Organization quota', type: QuotaResponseDto })
+  @ApiResponse({ status: 404, description: 'Quota not found' })
+  async getQuota(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+  ): Promise<QuotaResponseDto | null> {
+    const quota = await this.quotaService.getQuota(organizationId);
+    if (!quota) {
+      return null;
+    }
+
+    return {
+      id: quota.id,
+      organizationId,
+      maxUsers: quota.maxUsers,
+      maxCalendars: quota.maxCalendars,
+      isActive: quota.isActive,
+      plugins: (quota.plugins || []).map((p) => ({
+        id: p.id,
+        pluginId: p.pluginId,
+        isEnabled: p.isEnabled,
+        provisionedAt: p.provisionedAt,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+      })),
+      createdAt: quota.createdAt,
+      updatedAt: quota.updatedAt,
+    };
+  }
+
+  @Post(':organizationId/quota')
+  @RequirePermissions(['global:admin.provision'])
+  @ApiOperation({ summary: 'Create quota' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiBody({ type: CreateQuotaDto })
+  @ApiResponse({ status: 201, description: 'Quota created', type: QuotaResponseDto })
+  @ApiResponse({ status: 409, description: 'Quota already exists' })
+  async createQuota(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @ActiveUser() user: ActiveUserData,
+    @Body() dto: CreateQuotaDto,
+  ): Promise<QuotaResponseDto> {
+    const quota = await this.quotaService.createQuota(organizationId, dto, user.userId);
+
+    return {
+      id: quota.id,
+      organizationId,
+      maxUsers: quota.maxUsers,
+      maxCalendars: quota.maxCalendars,
+      isActive: quota.isActive,
+      plugins: [],
+      createdAt: quota.createdAt,
+      updatedAt: quota.updatedAt,
+    };
+  }
+
+  @Patch(':organizationId/quota')
+  @RequirePermissions(['global:admin.provision'])
+  @ApiOperation({ summary: 'Update quota' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiBody({ type: UpdateQuotaDto })
+  @ApiResponse({ status: 200, description: 'Quota updated', type: QuotaResponseDto })
+  @ApiResponse({ status: 404, description: 'Quota not found' })
+  async updateQuota(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @ActiveUser() user: ActiveUserData,
+    @Body() dto: UpdateQuotaDto,
+  ): Promise<QuotaResponseDto> {
+    const quota = await this.quotaService.updateQuota(organizationId, dto, user.userId);
+
+    return {
+      id: quota.id,
+      organizationId,
+      maxUsers: quota.maxUsers,
+      maxCalendars: quota.maxCalendars,
+      isActive: quota.isActive,
+      plugins: (quota.plugins || []).map((p) => ({
+        id: p.id,
+        pluginId: p.pluginId,
+        isEnabled: p.isEnabled,
+        provisionedAt: p.provisionedAt,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+      })),
+      createdAt: quota.createdAt,
+      updatedAt: quota.updatedAt,
+    };
+  }
+
+  @Delete(':organizationId/quota')
+  @RequirePermissions(['global:admin.provision'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete quota' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Quota deleted' })
+  @ApiResponse({ status: 404, description: 'Quota not found' })
+  async deleteQuota(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<void> {
+    await this.quotaService.deleteQuota(organizationId, user.userId);
+  }
+
+  @Post(':organizationId/quota/plugins')
+  @RequirePermissions(['global:admin.provision'])
+  @ApiOperation({ summary: 'Add plugin quota' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiBody({ type: AddPluginQuotaDto })
+  @ApiResponse({ status: 201, description: 'Plugin added to quota', type: PluginQuotaResponseDto })
+  @ApiResponse({ status: 404, description: 'Quota not found' })
+  @ApiResponse({ status: 409, description: 'Plugin already provisioned' })
+  async addPluginQuota(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @ActiveUser() user: ActiveUserData,
+    @Body() dto: AddPluginQuotaDto,
+  ): Promise<PluginQuotaResponseDto> {
+    const pluginQuota = await this.quotaService.addPluginQuota(organizationId, dto, user.userId);
+
+    return {
+      id: pluginQuota.id,
+      pluginId: pluginQuota.pluginId,
+      isEnabled: pluginQuota.isEnabled,
+      provisionedAt: pluginQuota.provisionedAt,
+      createdAt: pluginQuota.createdAt,
+      updatedAt: pluginQuota.updatedAt,
+    };
+  }
+
+  @Patch(':organizationId/quota/plugins/:pluginQuotaId')
+  @RequirePermissions(['global:admin.provision'])
+  @ApiOperation({ summary: 'Update plugin quota' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'pluginQuotaId', description: 'Plugin Quota ID', format: 'uuid' })
+  @ApiBody({ type: UpdatePluginQuotaDto })
+  @ApiResponse({ status: 200, description: 'Plugin quota updated', type: PluginQuotaResponseDto })
+  @ApiResponse({ status: 404, description: 'Plugin quota not found' })
+  async updatePluginQuotaById(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('pluginQuotaId', ParseUUIDPipe) pluginQuotaId: string,
+    @ActiveUser() user: ActiveUserData,
+    @Body() dto: UpdatePluginQuotaDto,
+  ): Promise<PluginQuotaResponseDto> {
+    const pluginQuota = await this.quotaService.updatePluginQuotaById(
+      organizationId,
+      pluginQuotaId,
+      dto,
+      user.userId,
+    );
+
+    return {
+      id: pluginQuota.id,
+      pluginId: pluginQuota.pluginId,
+      isEnabled: pluginQuota.isEnabled,
+      provisionedAt: pluginQuota.provisionedAt,
+      createdAt: pluginQuota.createdAt,
+      updatedAt: pluginQuota.updatedAt,
+    };
+  }
+
+  @Delete(':organizationId/quota/plugins/:pluginQuotaId')
+  @RequirePermissions(['global:admin.provision'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove plugin quota' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'pluginQuotaId', description: 'Plugin Quota ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Plugin removed from quota' })
+  @ApiResponse({ status: 404, description: 'Plugin quota not found' })
+  async removePluginQuota(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Param('pluginQuotaId', ParseUUIDPipe) pluginQuotaId: string,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<void> {
+    await this.quotaService.removePluginQuotaById(organizationId, pluginQuotaId, user.userId);
   }
 }

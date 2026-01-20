@@ -2,10 +2,10 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { I18nService } from 'nestjs-i18n';
 
-import { createMockConfigService } from '../../test/mocks/config.mock';
+import { createMockConfigService } from '../../test/mocks';
 import { createMockI18nService } from '../../test/mocks/i18n.mock';
-import { createMockMailProvider } from '../../test/mocks/mail-provider.mock';
-import { createMockUser, resetUserFactory } from '../../test/factories/user.factory';
+import { createMockMailProvider } from '../../test/mocks';
+import { createMockUser, resetUserFactory } from '../../test/factories';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { AuditService } from '../audit/audit.service';
 import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';

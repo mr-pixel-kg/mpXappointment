@@ -26,17 +26,33 @@ export function useConditions(allValues: Ref<Record<string, unknown>>) {
           if (Array.isArray(value)) return value.length > 0;
           return true;
 
-        case ConditionOperator.GREATER_THAN:
-          return Number(value) > Number(rule.value);
+        case ConditionOperator.GREATER_THAN: {
+          const numValue = Number(value);
+          const numRule = Number(rule.value);
+          if (isNaN(numValue) || isNaN(numRule)) return false;
+          return numValue > numRule;
+        }
 
-        case ConditionOperator.LESS_THAN:
-          return Number(value) < Number(rule.value);
+        case ConditionOperator.LESS_THAN: {
+          const numValue = Number(value);
+          const numRule = Number(rule.value);
+          if (isNaN(numValue) || isNaN(numRule)) return false;
+          return numValue < numRule;
+        }
 
-        case ConditionOperator.GREATER_OR_EQUAL:
-          return Number(value) >= Number(rule.value);
+        case ConditionOperator.GREATER_OR_EQUAL: {
+          const numValue = Number(value);
+          const numRule = Number(rule.value);
+          if (isNaN(numValue) || isNaN(numRule)) return false;
+          return numValue >= numRule;
+        }
 
-        case ConditionOperator.LESS_OR_EQUAL:
-          return Number(value) <= Number(rule.value);
+        case ConditionOperator.LESS_OR_EQUAL: {
+          const numValue = Number(value);
+          const numRule = Number(rule.value);
+          if (isNaN(numValue) || isNaN(numRule)) return false;
+          return numValue <= numRule;
+        }
 
         case ConditionOperator.CONTAINS:
           if (Array.isArray(value)) {

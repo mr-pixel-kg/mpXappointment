@@ -5,7 +5,15 @@ import { calendarAvailabilityApi } from '@/api/calendar-availability.api';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useCalendarStore } from '@/stores/calendar.store';
 import { getApiErrorMessage } from '@/utils/error';
-import type { DayOfWeek, AvailabilitySchedule, CreateAvailabilitySchedule } from '@/types';
+import type {
+  DayOfWeek,
+  AvailabilitySchedule,
+  AvailabilityOverride,
+  CreateScheduleDto,
+  CreateOverrideDto,
+  UpdateOverrideDto,
+  GetOverridesQueryDto,
+} from '@/types';
 
 export type DayKey =
   | 'monday'
@@ -45,6 +53,7 @@ export function useCalendarAvailability() {
   const calendarStore = useCalendarStore();
 
   const schedules = ref<AvailabilitySchedule[]>([]);
+  const overrides = ref<AvailabilityOverride[]>([]);
   const isLoading = ref(false);
   const isSaving = ref(false);
   const originalScheduleJson = ref<string>('');
@@ -55,9 +64,7 @@ export function useCalendarAvailability() {
     for (const schedule of schedules.value) {
       const dayKey = schedule.dayOfWeek as DayKey;
       if (dayKey && result[dayKey]) {
-        if (schedule.isActive) {
-          result[dayKey].enabled = true;
-        }
+        result[dayKey].enabled = true;
         result[dayKey].slots.push({
           id: schedule.id,
           start: schedule.startTime,
@@ -71,6 +78,16 @@ export function useCalendarAvailability() {
     }
 
     return result;
+  });
+
+  const schedulesByDay = computed(() => {
+    const grouped = new Map<DayKey, AvailabilitySchedule[]>();
+    for (const s of schedules.value) {
+      const existing = grouped.get(s.dayOfWeek as DayKey) ?? [];
+      existing.push(s);
+      grouped.set(s.dayOfWeek as DayKey, existing);
+    }
+    return grouped;
   });
 
   async function fetchSchedules(): Promise<void> {
@@ -92,22 +109,69 @@ export function useCalendarAvailability() {
     }
   }
 
+  async function createSchedule(data: CreateScheduleDto): Promise<AvailabilitySchedule | null> {
+    const organizationId = organizationStore.currentOrganizationId;
+    const calendarId = calendarStore.currentCalendarId;
+
+    if (!organizationId || !calendarId) return null;
+
+    try {
+      const schedule = await calendarAvailabilityApi.createSchedule(
+        organizationId,
+        calendarId,
+        data,
+      );
+      schedules.value.push(schedule);
+      return schedule;
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          t('calendars.settings.availability.messages.scheduleCreateError'),
+        ),
+      );
+      return null;
+    }
+  }
+
+  async function deleteSchedule(scheduleId: string): Promise<boolean> {
+    const organizationId = organizationStore.currentOrganizationId;
+    const calendarId = calendarStore.currentCalendarId;
+
+    if (!organizationId || !calendarId) return false;
+
+    try {
+      await calendarAvailabilityApi.deleteSchedule(organizationId, calendarId, scheduleId);
+      schedules.value = schedules.value.filter((s) => s.id !== scheduleId);
+      return true;
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          t('calendars.settings.availability.messages.scheduleDeleteError'),
+        ),
+      );
+      return false;
+    }
+  }
+
   async function saveSchedules(schedule: Record<DayKey, DaySchedule>): Promise<boolean> {
     const organizationId = organizationStore.currentOrganizationId;
     const calendarId = calendarStore.currentCalendarId;
 
     if (!organizationId || !calendarId) return false;
 
-    const apiSchedules: CreateAvailabilitySchedule[] = [];
+    const apiSchedules: CreateScheduleDto[] = [];
 
     for (const [day, daySchedule] of Object.entries(schedule) as [DayKey, DaySchedule][]) {
-      for (const slot of daySchedule.slots) {
-        apiSchedules.push({
-          dayOfWeek: day as DayOfWeek,
-          startTime: slot.start,
-          endTime: slot.end,
-          isActive: daySchedule.enabled,
-        });
+      if (daySchedule.enabled) {
+        for (const slot of daySchedule.slots) {
+          apiSchedules.push({
+            dayOfWeek: day as DayOfWeek,
+            startTime: slot.start,
+            endTime: slot.end,
+          });
+        }
       }
     }
 
@@ -129,17 +193,160 @@ export function useCalendarAvailability() {
     }
   }
 
-  function hasChanges(currentSchedule: Record<DayKey, DaySchedule>): boolean {
+  async function fetchOverrides(query?: GetOverridesQueryDto): Promise<void> {
+    const organizationId = organizationStore.currentOrganizationId;
+    const calendarId = calendarStore.currentCalendarId;
+
+    if (!organizationId || !calendarId) return;
+
+    isLoading.value = true;
+    try {
+      overrides.value = await calendarAvailabilityApi.getOverrides(
+        organizationId,
+        calendarId,
+        query,
+      );
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, t('calendars.settings.availability.messages.loadOverridesError')),
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function createOverride(data: CreateOverrideDto): Promise<AvailabilityOverride | null> {
+    const organizationId = organizationStore.currentOrganizationId;
+    const calendarId = calendarStore.currentCalendarId;
+
+    if (!organizationId || !calendarId) return null;
+
+    try {
+      const override = await calendarAvailabilityApi.createOverride(
+        organizationId,
+        calendarId,
+        data,
+      );
+      overrides.value.push(override);
+      toast.success(t('calendars.settings.availability.messages.overrideCreated'));
+      return override;
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          t('calendars.settings.availability.messages.overrideCreateError'),
+        ),
+      );
+      return null;
+    }
+  }
+
+  async function updateOverride(
+    overrideId: string,
+    data: UpdateOverrideDto,
+  ): Promise<AvailabilityOverride | null> {
+    const organizationId = organizationStore.currentOrganizationId;
+    const calendarId = calendarStore.currentCalendarId;
+
+    if (!organizationId || !calendarId) return null;
+
+    try {
+      const updated = await calendarAvailabilityApi.updateOverride(
+        organizationId,
+        calendarId,
+        overrideId,
+        data,
+      );
+      const index = overrides.value.findIndex((o) => o.id === overrideId);
+      if (index !== -1) {
+        overrides.value[index] = updated;
+      }
+      toast.success(t('calendars.settings.availability.messages.overrideUpdated'));
+      return updated;
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          t('calendars.settings.availability.messages.overrideUpdateError'),
+        ),
+      );
+      return null;
+    }
+  }
+
+  async function deleteOverride(overrideId: string): Promise<boolean> {
+    const organizationId = organizationStore.currentOrganizationId;
+    const calendarId = calendarStore.currentCalendarId;
+
+    if (!organizationId || !calendarId) return false;
+
+    try {
+      await calendarAvailabilityApi.deleteOverride(organizationId, calendarId, overrideId);
+      overrides.value = overrides.value.filter((o) => o.id !== overrideId);
+      toast.success(t('calendars.settings.availability.messages.overrideDeleted'));
+      return true;
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          t('calendars.settings.availability.messages.overrideDeleteError'),
+        ),
+      );
+      return false;
+    }
+  }
+
+  async function blockDateRange(
+    start: Date,
+    end: Date,
+    title?: string,
+  ): Promise<AvailabilityOverride | null> {
+    return createOverride({
+      startAt: start.toISOString(),
+      endAt: end.toISOString(),
+      isAvailable: false,
+      title,
+    });
+  }
+
+  async function addExtraAvailability(
+    start: Date,
+    end: Date,
+    title?: string,
+  ): Promise<AvailabilityOverride | null> {
+    return createOverride({
+      startAt: start.toISOString(),
+      endAt: end.toISOString(),
+      isAvailable: true,
+      title,
+    });
+  }
+
+  function hasScheduleChanges(currentSchedule: Record<DayKey, DaySchedule>): boolean {
     return JSON.stringify(currentSchedule) !== originalScheduleJson.value;
   }
 
   return {
     schedules,
-    weeklySchedule,
+    overrides,
     isLoading,
     isSaving,
+
+    weeklySchedule,
+    schedulesByDay,
+
     fetchSchedules,
+    createSchedule,
+    deleteSchedule,
     saveSchedules,
-    hasChanges,
+
+    fetchOverrides,
+    createOverride,
+    updateOverride,
+    deleteOverride,
+
+    blockDateRange,
+    addExtraAvailability,
+    hasScheduleChanges,
   };
 }

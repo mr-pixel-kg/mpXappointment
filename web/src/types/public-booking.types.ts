@@ -22,7 +22,6 @@ export interface PublicBookingFormResponseDto {
     description: string | null;
     schema: Record<string, unknown> | null;
   };
-  settings: Record<string, unknown> | null;
 }
 
 export interface PublicBookingSubmissionResponseDto {

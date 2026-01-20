@@ -56,7 +56,15 @@ const fieldComponents: Partial<Record<FormFieldType, Component>> = {
   [FormFieldType.DIVIDER]: DividerField,
 };
 
-const componentToRender = computed(() => fieldComponents[props.field.type] || TextField);
+const componentToRender = computed(() => {
+  const component = fieldComponents[props.field.type];
+  if (!component) {
+    console.warn(
+      `[FieldRenderer] Unknown field type: "${props.field.type}". Falling back to TextField.`,
+    );
+  }
+  return component || TextField;
+});
 
 const isLayout = computed(() => isLayoutElement(props.field.type));
 </script>

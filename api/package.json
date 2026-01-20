@@ -27,9 +27,12 @@
     "migration:revert": "pnpm typeorm migration:revert -d src/database/data-source.ts"
   },
   "dependencies": {
+    "@azure/msal-node": "^3.8.5",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.0.1",
+    "@nestjs/event-emitter": "^3.0.1",
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.0.1",

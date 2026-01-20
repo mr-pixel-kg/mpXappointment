@@ -11,6 +11,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 
+import { DEFAULT_STORAGE_BUCKET } from '../storage/constants/storage.constants';
 import { toBoolean, toInt } from './transforms';
 
 export enum StorageProvider {
@@ -27,6 +28,10 @@ export class StorageConfig {
     value ? (value as StorageProvider) : StorageProvider.Minio,
   )
   API_STORAGE_PROVIDER: StorageProvider = StorageProvider.Minio;
+
+  @IsString()
+  @Transform(({ value }: { value: unknown }) => (value as string) || DEFAULT_STORAGE_BUCKET)
+  API_STORAGE_BUCKET: string = DEFAULT_STORAGE_BUCKET;
 
   @IsString()
   @IsOptional()

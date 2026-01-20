@@ -4,7 +4,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
-import { Loader2, Pipette } from 'lucide-vue-next';
+import { Loader2, Pipette, Globe, MapPin } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -12,13 +12,24 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { CalendarVisibility, type UpdateCalendarDto } from '@/types';
+import {
+  CalendarVisibility,
+  type UpdateCalendarDto,
+  type IANATimezone,
+  type TimezoneRegion,
+  TIMEZONE_REGIONS,
+  getGroupedTimezones,
+  formatTimezoneLabel,
+  detectUserTimezone,
+} from '@/types';
 
 const { t } = useI18n();
 
@@ -70,6 +81,7 @@ const props = defineProps<{
     color: string;
     visibility: CalendarVisibility;
     isActive: boolean;
+    timezone: IANATimezone;
   };
   isOwner?: boolean;
   isLoading?: boolean;
@@ -84,12 +96,36 @@ const validationSchema = computed(() => toTypedSchema(schema.value));
 const selectedColor = ref<string>(props.currentValues.color || PRESET_COLORS[5] || DEFAULT_COLOR);
 const selectedVisibility = ref(props.currentValues.visibility);
 const isActive = ref(props.currentValues.isActive);
+const selectedTimezone = ref<IANATimezone>(props.currentValues.timezone);
 
 const isCustomColor = computed(() => !PRESET_COLORS.includes(selectedColor.value));
 
 function handleCustomColorChange(event: Event) {
   const input = event.target as HTMLInputElement;
   selectedColor.value = input.value;
+}
+
+const groupedTimezones = computed(() => getGroupedTimezones());
+const timezoneDisplayValue = computed(() => {
+  if (!selectedTimezone.value) return undefined;
+  return formatTimezoneLabel(selectedTimezone.value);
+});
+
+const timezoneRegionLabels: Record<TimezoneRegion, string> = {
+  Africa: 'Africa',
+  America: 'Americas',
+  Antarctica: 'Antarctica',
+  Arctic: 'Arctic',
+  Asia: 'Asia',
+  Atlantic: 'Atlantic',
+  Australia: 'Australia',
+  Europe: 'Europe',
+  Indian: 'Indian Ocean',
+  Pacific: 'Pacific',
+};
+
+function handleDetectTimezone() {
+  selectedTimezone.value = detectUserTimezone();
 }
 
 const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
@@ -109,6 +145,7 @@ watch(
     selectedColor.value = newValues.color || PRESET_COLORS[5] || DEFAULT_COLOR;
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
+    selectedTimezone.value = newValues.timezone;
   },
 );
 
@@ -144,7 +181,8 @@ const hasChanges = computed(() => {
     meta.value.dirty ||
     selectedColor.value !== props.currentValues.color ||
     selectedVisibility.value !== props.currentValues.visibility ||
-    isActive.value !== props.currentValues.isActive
+    isActive.value !== props.currentValues.isActive ||
+    selectedTimezone.value !== props.currentValues.timezone
   );
 });
 
@@ -158,6 +196,8 @@ const onSubmit = handleSubmit((formValues) => {
   if (selectedVisibility.value !== props.currentValues.visibility)
     data.visibility = selectedVisibility.value;
   if (isActive.value !== props.currentValues.isActive) data.isActive = isActive.value;
+  if (selectedTimezone.value !== props.currentValues.timezone)
+    data.timezone = selectedTimezone.value;
 
   emit('submit', data);
 });
@@ -297,6 +337,53 @@ defineExpose({ reset: resetForm });
         </Select>
         <FieldDescription>
           {{ t('calendars.settings.generalForm.visibilityDescription') }}
+        </FieldDescription>
+      </Field>
+
+      <Field>
+        <FieldLabel for="calendar-timezone">
+          {{ t('calendars.settings.generalForm.timezone') }}
+        </FieldLabel>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Select
+            :model-value="selectedTimezone"
+            :disabled="props.isLoading"
+            @update:model-value="(val) => (selectedTimezone = val as IANATimezone)"
+          >
+            <SelectTrigger id="calendar-timezone" class="w-full sm:w-72">
+              <Globe class="mr-2 h-4 w-4 shrink-0 opacity-50" />
+              <SelectValue :placeholder="t('timezone.selectPlaceholder')">
+                {{ timezoneDisplayValue }}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent class="max-h-80">
+              <SelectGroup v-for="region in TIMEZONE_REGIONS" :key="region">
+                <SelectLabel class="font-semibold">
+                  {{ timezoneRegionLabels[region] }}
+                </SelectLabel>
+                <SelectItem
+                  v-for="tz in groupedTimezones[region]"
+                  :key="tz.value"
+                  :value="tz.value"
+                >
+                  {{ tz.label }}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            :disabled="props.isLoading"
+            @click="handleDetectTimezone"
+          >
+            <MapPin class="mr-2 h-4 w-4" />
+            {{ t('timezone.detectButton') }}
+          </Button>
+        </div>
+        <FieldDescription>
+          {{ t('calendars.settings.generalForm.timezoneDescription') }}
         </FieldDescription>
       </Field>
 

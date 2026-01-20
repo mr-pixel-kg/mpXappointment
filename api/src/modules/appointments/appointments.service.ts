@@ -12,11 +12,13 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
-import { CalendarAvailabilitySchedule } from '../calendar-availability/entities/calendar-availability-schedule.entity';
-import { DayOfWeek } from '../calendar-availability/enums/day-of-week.enum';
+import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { SubmissionStatus } from '../forms/enums/submission-status.enum';
+import { PluginEventType } from '../plugins/constants/plugin.constants';
+import type { AppointmentEventData } from '../plugins/infrastructure/interfaces/event-handler.interface';
+import { EventDispatcherService } from '../plugins/infrastructure/services/event-dispatcher.service';
 import { Appointment, AttendeeInfo } from './entities/appointment.entity';
 import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
 import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
@@ -50,52 +52,16 @@ export class AppointmentsService {
     private readonly confirmationTokenRepository: Repository<AppointmentConfirmationToken>,
     @InjectRepository(AppointmentCancellationToken)
     private readonly cancellationTokenRepository: Repository<AppointmentCancellationToken>,
-    @InjectRepository(CalendarAvailabilitySchedule)
-    private readonly availabilityRepository: Repository<CalendarAvailabilitySchedule>,
     @InjectRepository(FormSubmission)
     private readonly submissionRepository: Repository<FormSubmission>,
     private readonly dataSource: DataSource,
     private readonly auditService: AuditService,
+    private readonly eventDispatcher: EventDispatcherService,
+    private readonly availabilityService: CalendarAvailabilityService,
   ) {}
 
   private generateSecureToken(): string {
     return randomBytes(32).toString('hex');
-  }
-
-  private getDayOfWeek(date: Date): DayOfWeek {
-    const days = [
-      DayOfWeek.SUNDAY,
-      DayOfWeek.MONDAY,
-      DayOfWeek.TUESDAY,
-      DayOfWeek.WEDNESDAY,
-      DayOfWeek.THURSDAY,
-      DayOfWeek.FRIDAY,
-      DayOfWeek.SATURDAY,
-    ];
-    return days[date.getDay()];
-  }
-
-  async validateAvailability(calendarId: string, start: Date, end: Date): Promise<boolean> {
-    const dayOfWeek = this.getDayOfWeek(start);
-
-    const schedules = await this.availabilityRepository.find({
-      where: {
-        calendar: { id: calendarId },
-        dayOfWeek,
-        isActive: true,
-      },
-    });
-
-    if (schedules.length === 0) {
-      return false;
-    }
-
-    const startTime = start.toTimeString().slice(0, 5);
-    const endTime = end.toTimeString().slice(0, 5);
-
-    return schedules.some(
-      (schedule) => startTime >= schedule.startTime && endTime <= schedule.endTime,
-    );
   }
 
   async checkConflicts(
@@ -139,20 +105,30 @@ export class AppointmentsService {
     const start = new Date(extractedFields.startTime);
     const end = new Date(extractedFields.endTime);
 
-    const isAvailable = await this.validateAvailability(calendar.id, start, end);
-    if (!isAvailable) {
+    const availabilityResult = await this.availabilityService.isSlotAvailable({
+      calendarId: calendar.id,
+      organizationId: calendar.organization.id,
+      timezone: calendar.timezone,
+      start,
+      end,
+    });
+
+    if (!availabilityResult.available) {
       submission.status = SubmissionStatus.FAILED;
       await this.submissionRepository.save(submission);
 
-      throw new BadRequestException('Selected time is outside calendar availability hours');
-    }
-
-    const hasConflict = await this.checkConflicts(calendar.id, start, end);
-    if (hasConflict) {
-      submission.status = SubmissionStatus.FAILED;
-      await this.submissionRepository.save(submission);
-
-      throw new ConflictException('Time slot is already booked');
+      switch (availabilityResult.reason) {
+        case 'outside_schedule':
+          throw new BadRequestException('Selected time is outside calendar availability hours');
+        case 'blocked_by_override':
+          throw new BadRequestException('Selected time is blocked by a calendar override');
+        case 'existing_appointment':
+          throw new ConflictException('Time slot is already booked');
+        case 'external_conflict':
+          throw new ConflictException('Time slot is blocked by an external calendar event');
+        default:
+          throw new BadRequestException('Selected time is not available');
+      }
     }
 
     const attendeeInfo: AttendeeInfo = {
@@ -170,6 +146,10 @@ export class AppointmentsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    let savedAppointment: Appointment;
+    let confirmationToken: string | undefined;
+    let cancellationToken: string;
+
     try {
       const appointment = queryRunner.manager.create(Appointment, {
         calendar: { id: calendar.id },
@@ -181,12 +161,11 @@ export class AppointmentsService {
         confirmedAt: status === AppointmentStatus.CONFIRMED ? new Date() : null,
       });
 
-      const savedAppointment = await queryRunner.manager.save(Appointment, appointment);
+      savedAppointment = await queryRunner.manager.save(Appointment, appointment);
 
       submission.status = SubmissionStatus.COMPLETED;
       await queryRunner.manager.save(FormSubmission, submission);
 
-      let confirmationToken: string | undefined;
       if (status === AppointmentStatus.PENDING) {
         const confToken = queryRunner.manager.create(AppointmentConfirmationToken, {
           appointment: { id: savedAppointment.id },
@@ -211,53 +190,59 @@ export class AppointmentsService {
         AppointmentCancellationToken,
         cancelToken,
       );
-      const cancellationToken = savedCancelToken.token;
+      cancellationToken = savedCancelToken.token;
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(
-        `Appointment created: ${savedAppointment.id} (${status}) from submission ${submission.id}`,
-      );
-
-      this.auditService.log({
-        actorId: 'system',
-        actorType: ActorType.SYSTEM,
-        eventType: EventTypes.APPOINTMENT.CREATED,
-        resourceType: 'appointment',
-        resourceId: savedAppointment.id,
-        status: AuditStatus.SUCCESS,
-        metadata: {
-          calendarId: calendar.id,
-          submissionId: submission.id,
-          appointmentStatus: status,
-          start: start.toISOString(),
-          end: end.toISOString(),
-        },
-      });
-
-      const message =
-        status === AppointmentStatus.PENDING
-          ? 'Booking submitted. Awaiting confirmation.'
-          : 'Booking confirmed.';
-
-      return {
-        appointment: savedAppointment,
-        message,
-        confirmationToken,
-        cancellationToken,
-      };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(
+      `Appointment created: ${savedAppointment.id} (${status}) from submission ${submission.id}`,
+    );
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.APPOINTMENT.CREATED,
+      resourceType: 'appointment',
+      resourceId: savedAppointment.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        calendarId: calendar.id,
+        submissionId: submission.id,
+        appointmentStatus: status,
+        start: start.toISOString(),
+        end: end.toISOString(),
+      },
+    });
+
+    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CREATED, {
+      organizationId: calendar.organization.id,
+      calendarId: calendar.id,
+      data: { appointment: savedAppointment, calendar },
+      actor: { type: 'system' },
+    });
+
+    const message =
+      status === AppointmentStatus.PENDING
+        ? 'Booking submitted. Awaiting confirmation.'
+        : 'Booking confirmed.';
+
+    return {
+      appointment: savedAppointment,
+      message,
+      confirmationToken,
+      cancellationToken,
+    };
   }
 
   async findById(appointmentId: string): Promise<Appointment> {
     const appointment = await this.appointmentRepository.findOne({
       where: { id: appointmentId },
-      relations: ['calendar', 'formSubmission'],
+      relations: ['calendar', 'calendar.organization', 'formSubmission'],
     });
 
     if (!appointment) {
@@ -332,6 +317,13 @@ export class AppointmentsService {
       status: AuditStatus.SUCCESS,
     });
 
+    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
+      organizationId: appointment.calendar.organization.id,
+      calendarId: appointment.calendar.id,
+      data: { appointment: updated, calendar: appointment.calendar },
+      actor: { type: 'user', userId },
+    });
+
     return updated;
   }
 
@@ -356,6 +348,13 @@ export class AppointmentsService {
       resourceId: appointmentId,
       status: AuditStatus.SUCCESS,
       metadata: { reason },
+    });
+
+    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
+      organizationId: appointment.calendar.organization.id,
+      calendarId: appointment.calendar.id,
+      data: { appointment: updated, calendar: appointment.calendar, reason },
+      actor: { type: 'user', userId },
     });
 
     return updated;
@@ -383,7 +382,7 @@ export class AppointmentsService {
 
       const appointment = await manager.findOne(Appointment, {
         where: { id: tokenRecord.appointment.id },
-        relations: ['calendar', 'formSubmission'],
+        relations: ['calendar', 'calendar.organization', 'formSubmission'],
       });
 
       if (!appointment) {
@@ -405,13 +404,19 @@ export class AppointmentsService {
       await manager.save(AppointmentConfirmationToken, tokenRecord);
 
       this.auditService.log({
-        actorId: 'public',
         actorType: ActorType.SYSTEM,
         eventType: EventTypes.APPOINTMENT.CONFIRMED,
         resourceType: 'appointment',
         resourceId: appointment.id,
         status: AuditStatus.SUCCESS,
         metadata: { via: 'token' },
+      });
+
+      this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
+        organizationId: appointment.calendar.organization.id,
+        calendarId: appointment.calendar.id,
+        data: { appointment: updated, calendar: appointment.calendar },
+        actor: { type: 'token' },
       });
 
       return updated;
@@ -440,7 +445,7 @@ export class AppointmentsService {
 
       const appointment = await manager.findOne(Appointment, {
         where: { id: tokenRecord.appointment.id },
-        relations: ['calendar'],
+        relations: ['calendar', 'calendar.organization'],
       });
 
       if (!appointment) {
@@ -454,7 +459,7 @@ export class AppointmentsService {
       appointment.status = AppointmentStatus.CANCELLED;
       appointment.cancelledAt = new Date();
       appointment.cancellationReason = reason || null;
-      await manager.save(Appointment, appointment);
+      const updated = await manager.save(Appointment, appointment);
 
       tokenRecord.isUsed = true;
       tokenRecord.usedAt = new Date();
@@ -462,13 +467,19 @@ export class AppointmentsService {
       await manager.save(AppointmentCancellationToken, tokenRecord);
 
       this.auditService.log({
-        actorId: 'public',
         actorType: ActorType.SYSTEM,
         eventType: EventTypes.APPOINTMENT.CANCELLED,
         resourceType: 'appointment',
         resourceId: appointment.id,
         status: AuditStatus.SUCCESS,
         metadata: { via: 'token', reason },
+      });
+
+      this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
+        organizationId: appointment.calendar.organization.id,
+        calendarId: appointment.calendar.id,
+        data: { appointment: updated, calendar: appointment.calendar, reason },
+        actor: { type: 'token' },
       });
     });
   }

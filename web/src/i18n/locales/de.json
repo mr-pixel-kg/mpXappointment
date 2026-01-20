@@ -7,6 +7,7 @@
       "save": "Speichern",
       "saveChanges": "Änderungen speichern",
       "cancel": "Abbrechen",
+      "create": "Erstellen",
       "delete": "Löschen",
       "edit": "Bearbeiten",
       "search": "Suchen",
@@ -26,7 +27,9 @@
       "yes": "Ja",
       "no": "Nein",
       "ok": "OK",
-      "update": "Aktualisieren"
+      "update": "Aktualisieren",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen"
     },
     "status": {
       "loading": "Laden...",
@@ -292,7 +295,9 @@
       "create": "Organisation erstellen"
     },
     "plan": {
-      "enterprise": "Enterprise"
+      "enterprise": "Enterprise",
+      "free": "Kostenlos",
+      "paid": "Bezahlt"
     },
     "dialog": {
       "title": "Organisation",
@@ -345,6 +350,7 @@
       "logo": "Logo",
       "members": "Mitglieder",
       "invitations": "Einladungen",
+      "plugins": "Plugins",
       "generalForm": {
         "title": "Allgemeine Informationen",
         "description": "Aktualisieren Sie den Namen und URL-Slug Ihrer Organisation.",
@@ -406,6 +412,43 @@
         "roleDescription": "Die Rolle bestimmt, welche Berechtigungen das Mitglied haben wird.",
         "send": "Einladung senden"
       },
+      "pluginsManager": {
+        "title": "Plugins",
+        "description": "Verwalten Sie Plugins für Ihre Organisation.",
+        "searchPlaceholder": "Plugins suchen...",
+        "filters": {
+          "status": "Status",
+          "installation": "Installation",
+          "allStatuses": "Alle Status",
+          "active": "Bereitgestellt",
+          "inactive": "Nicht bereitgestellt",
+          "allInstallation": "Alle",
+          "installed": "Installiert",
+          "notInstalled": "Nicht installiert"
+        },
+        "status": {
+          "installed": "Installiert",
+          "available": "Verfügbar",
+          "unavailable": "Nicht verfügbar"
+        },
+        "empty": {
+          "title": "Keine Plugins gefunden",
+          "description": "Es sind noch keine Plugins verfügbar.",
+          "noResults": "Keine Plugins entsprechen Ihren Suchkriterien."
+        },
+        "available": "Verfügbar zur Installation",
+        "installed": "Installierte Plugins",
+        "notAvailable": "Nicht verfügbar",
+        "notAvailableDescription": "Diese Plugins müssen von Ihrem Systemadministrator aktiviert werden, bevor Sie sie installieren können.",
+        "name": "Name",
+        "version": "Version",
+        "enabled": "Aktiv",
+        "install": "Installieren",
+        "uninstall": "Deinstallieren",
+        "contactAdmin": "Admin kontaktieren",
+        "uninstallConfirmTitle": "Plugin deinstallieren?",
+        "uninstallConfirmDescription": "Möchten Sie {name} wirklich deinstallieren? Sie können es später erneut installieren."
+      },
       "dangerZone": {
         "title": "Gefahrenzone",
         "description": "Irreversible und destruktive Aktionen.",
@@ -436,7 +479,12 @@
         "invitationRevoked": "Einladung widerrufen",
         "invitationRevokeError": "Einladung konnte nicht widerrufen werden",
         "deleted": "Organisation erfolgreich gelöscht",
-        "deleteError": "Organisation konnte nicht gelöscht werden"
+        "deleteError": "Organisation konnte nicht gelöscht werden",
+        "pluginsLoadError": "Plugins konnten nicht geladen werden",
+        "pluginInstalled": "Plugin erfolgreich installiert",
+        "pluginInstallError": "Plugin konnte nicht installiert werden",
+        "pluginUninstalled": "Plugin erfolgreich deinstalliert",
+        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden"
       }
     }
   },
@@ -506,7 +554,8 @@
         "general": "Allgemein",
         "availability": "Verfügbarkeit",
         "members": "Mitglieder",
-        "forms": "Formulare"
+        "forms": "Formulare",
+        "plugins": "Plugins"
       },
       "avatar": {
         "title": "Kalender-Avatar",
@@ -533,11 +582,17 @@
         "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
         "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
         "isActive": "Aktiv",
-        "isActiveDescription": "Aktive Kalender nehmen neue Termine an."
+        "isActiveDescription": "Aktive Kalender nehmen neue Termine an.",
+        "timezone": "Zeitzone",
+        "timezoneDescription": "Alle Verfügbarkeitspläne verwenden diese Zeitzone."
       },
       "availability": {
-        "title": "Wochenplan",
-        "description": "Konfigurieren Sie, wann dieser Kalender verfügbar ist.",
+        "title": "Verfügbarkeit",
+        "description": "Konfigurieren Sie, wann dieser Kalender für Buchungen verfügbar ist.",
+        "tabs": {
+          "weekly": "Wochenplan",
+          "overrides": "Ausnahmen"
+        },
         "monday": "Montag",
         "tuesday": "Dienstag",
         "wednesday": "Mittwoch",
@@ -552,10 +607,45 @@
         "dayDisabled": "An diesem Tag nicht verfügbar",
         "invalidTime": "Endzeit muss nach Startzeit liegen",
         "unsavedChanges": "Sie haben nicht gespeicherte Änderungen",
+        "overrides": {
+          "title": "Datum-Ausnahmen",
+          "description": "Überschreiben Sie Ihre Standardverfügbarkeit für bestimmte Daten. Perfekt für Urlaub, Feiertage oder Sonderstunden.",
+          "addOverride": "Ausnahme hinzufügen",
+          "noOverrides": "Keine Ausnahmen",
+          "noOverridesDescription": "Fügen Sie Ausnahmen hinzu, um Daten zu blockieren oder zusätzliche Verfügbarkeit außerhalb Ihres regulären Zeitplans hinzuzufügen.",
+          "addFirstOverride": "Erste Ausnahme hinzufügen",
+          "available": "Verfügbar",
+          "unavailable": "Nicht verfügbar",
+          "blocked": "Blockiert",
+          "extraAvailability": "Zusätzliche Verfügbarkeit",
+          "createTitle": "Ausnahme erstellen",
+          "createDescription": "Erstellen Sie eine Datumsausnahme, um Ihren regulären Zeitplan zu überschreiben.",
+          "editTitle": "Ausnahme bearbeiten",
+          "editDescription": "Aktualisieren Sie diese Datumsausnahme.",
+          "deleteTitle": "Ausnahme löschen?",
+          "deleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Die Datumsausnahme wird dauerhaft entfernt.",
+          "labelTitle": "Titel (optional)",
+          "titlePlaceholder": "z.B. Weihnachten, Urlaub, Sonderstunden",
+          "startDate": "Startdatum",
+          "startTime": "Startzeit",
+          "endDate": "Enddatum",
+          "endTime": "Endzeit",
+          "markAsAvailable": "Als verfügbar markieren (Zusätzliche Stunden hinzufügen)",
+          "markAsBlocked": "Als blockiert markieren (Zeit nicht verfügbar machen)"
+        },
         "messages": {
           "loadError": "Verfügbarkeitsplan konnte nicht geladen werden",
+          "loadOverridesError": "Ausnahmen konnten nicht geladen werden",
           "schedulesSaved": "Verfügbarkeitsplan gespeichert",
-          "schedulesSaveError": "Verfügbarkeitsplan konnte nicht gespeichert werden"
+          "schedulesSaveError": "Verfügbarkeitsplan konnte nicht gespeichert werden",
+          "scheduleCreateError": "Zeitplan konnte nicht erstellt werden",
+          "scheduleDeleteError": "Zeitplan konnte nicht gelöscht werden",
+          "overrideCreated": "Ausnahme erfolgreich erstellt",
+          "overrideCreateError": "Ausnahme konnte nicht erstellt werden",
+          "overrideUpdated": "Ausnahme erfolgreich aktualisiert",
+          "overrideUpdateError": "Ausnahme konnte nicht aktualisiert werden",
+          "overrideDeleted": "Ausnahme erfolgreich gelöscht",
+          "overrideDeleteError": "Ausnahme konnte nicht gelöscht werden"
         }
       },
       "membersManager": {
@@ -668,7 +758,17 @@
         "formUpdateError": "Formulareinstellungen konnten nicht aktualisiert werden",
         "formDetached": "Formular erfolgreich entfernt",
         "formDetachError": "Formular konnte nicht entfernt werden",
-        "formsLoadError": "Formulare konnten nicht geladen werden"
+        "formsLoadError": "Formulare konnten nicht geladen werden",
+        "pluginsLoadError": "Plugins konnten nicht geladen werden",
+        "pluginInstalled": "Plugin erfolgreich installiert",
+        "pluginInstallError": "Plugin konnte nicht installiert werden",
+        "pluginUninstalled": "Plugin erfolgreich deinstalliert",
+        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden"
+      },
+      "pluginsManager": {
+        "title": "Kalender-Plugins",
+        "description": "Verwalten Sie Plugins für diesen Kalender.",
+        "noPlugins": "Keine Plugins für diesen Kalender verfügbar."
       }
     }
   },
@@ -851,6 +951,12 @@
         "minPlaceholder": "Mindestwert",
         "max": "Maximum",
         "maxPlaceholder": "Höchstwert",
+        "minItems": "Min. Auswahl",
+        "minItemsPlaceholder": "Min",
+        "maxItems": "Max. Auswahl",
+        "maxItemsPlaceholder": "Max",
+        "minDate": "Frühestes Datum",
+        "maxDate": "Spätestes Datum",
         "pattern": "Muster (Regex)",
         "patternPlaceholder": "z.B. ^[A-Z].*",
         "patternDescription": "Regulärer Ausdruck zur Validierung.",
@@ -1014,7 +1120,12 @@
         "max": "Wert darf höchstens {max} sein",
         "pattern": "Bitte geben Sie einen gültigen Wert ein",
         "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-        "invalidOption": "Bitte wählen Sie eine gültige Option"
+        "invalidOption": "Bitte wählen Sie eine gültige Option",
+        "ratingRange": "Bewertung muss zwischen {min} und {max} liegen",
+        "minItems": "Bitte wählen Sie mindestens {min} Option(en)",
+        "maxItems": "Bitte wählen Sie höchstens {max} Option(en)",
+        "minDate": "Das Datum darf nicht vor dem frühesten erlaubten Datum liegen",
+        "maxDate": "Das Datum darf nicht nach dem spätesten erlaubten Datum liegen"
       },
       "fields": {
         "text": {
@@ -1086,6 +1197,10 @@
       }
     }
   },
+  "timezone": {
+    "selectPlaceholder": "Zeitzone auswählen...",
+    "detectButton": "Meine Zeitzone erkennen"
+  },
   "errors": {
     "generic": "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.",
     "network": "Netzwerkfehler. Bitte überprüfen Sie Ihre Verbindung.",
@@ -1108,6 +1223,47 @@
     "daysAgo": "vor {count} Tagen",
     "weekAgo": "vor {count} Woche",
     "weeksAgo": "vor {count} Wochen"
+  },
+  "plugins": {
+    "config": {
+      "title": "{name} konfigurieren",
+      "configure": "Konfigurieren",
+      "saved": "Konfiguration gespeichert",
+      "saveError": "Konfiguration konnte nicht gespeichert werden",
+      "loadError": "Konfiguration konnte nicht geladen werden",
+      "noSchema": "Dieses Plugin hat keine konfigurierbaren Optionen",
+      "inheritedFromOrg": "Von Organisation geerbt",
+      "secretPlaceholder": "Wert eingeben oder leer lassen um aktuellen Wert zu behalten",
+      "fields": {
+        "select": {
+          "placeholder": "Option auswählen",
+          "fillDependencies": "Bitte füllen Sie zuerst die erforderlichen Felder aus",
+          "enterCustom": "Eigenen Wert eingeben",
+          "customPlaceholder": "Eigenen Wert eingeben...",
+          "noOptions": "Keine Optionen verfügbar"
+        }
+      }
+    },
+    "oauth": {
+      "microsoftAccount": "Microsoft-Konto",
+      "connectMicrosoft": "Microsoft-Konto verbinden",
+      "disconnect": "Trennen",
+      "connected": "Verbunden",
+      "connectedSince": "Verbunden seit {date}",
+      "disconnectTitle": "Microsoft-Konto trennen?",
+      "disconnectConfirm": "Möchten Sie dieses Microsoft-Konto wirklich trennen? Die Kalendersynchronisierung funktioniert erst wieder, wenn Sie sich erneut verbinden.",
+      "disconnected": "Microsoft-Konto getrennt",
+      "processing": "Verarbeitung...",
+      "successTitle": "Erfolgreich verbunden",
+      "errorTitle": "Verbindung fehlgeschlagen",
+      "connectedAs": "Verbunden als {email}",
+      "closingWindow": "Dieses Fenster wird automatisch geschlossen...",
+      "closeNow": "Jetzt schließen",
+      "invalidCallback": "Ungültiger OAuth-Callback",
+      "popupBlocked": "Popup blockiert. Bitte erlauben Sie Popups für diese Seite.",
+      "connectError": "Microsoft-Konto konnte nicht verbunden werden",
+      "disconnectError": "Microsoft-Konto konnte nicht getrennt werden"
+    }
   },
   "publicBooking": {
     "title": "Termin buchen",

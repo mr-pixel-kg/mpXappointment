@@ -1,5 +1,6 @@
 import type { PaginationQueryDto, SortOrder } from './api.types';
 import type { MediaResponse } from './media.types';
+import type { IANATimezone } from './timezone.types';
 import type { User } from './user.types';
 
 export const CalendarRole = {
@@ -36,6 +37,7 @@ export interface CalendarResponseDto {
   color: string | null;
   visibility: CalendarVisibility;
   isActive: boolean;
+  timezone: IANATimezone;
   organizationId: string;
   role: CalendarRole | null;
   members?: CalendarMemberPreview[];
@@ -51,6 +53,7 @@ export interface CreateCalendarDto {
   color?: string;
   visibility?: CalendarVisibility;
   isActive?: boolean;
+  timezone?: IANATimezone;
 }
 
 export interface UpdateCalendarDto {
@@ -60,6 +63,7 @@ export interface UpdateCalendarDto {
   color?: string;
   visibility?: CalendarVisibility;
   isActive?: boolean;
+  timezone?: IANATimezone;
 }
 
 export const CalendarSortField = {

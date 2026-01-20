@@ -5,19 +5,21 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import sharp from 'sharp';
 import { Repository } from 'typeorm';
 
+import { StorageConfig } from '../../config/storage.config';
+import { AVATAR_VALIDATION, StoragePaths } from '../../storage/constants/storage.constants';
+import { ImageService } from '../../storage/image.service';
+import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { SessionsService } from '../sessions/sessions.service';
-import { StorageService } from '../../storage/storage.service';
-import { AVATAR_BUCKET, AVATAR_OUTPUT_SIZE } from './constants/avatar.constants';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -30,6 +32,7 @@ const PASSWORD_RESET_TOKEN_EXPIRY_HOURS = 1;
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
+  private readonly storageBucket: string;
 
   constructor(
     @InjectRepository(User)
@@ -38,7 +41,12 @@ export class UsersService {
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
     private readonly auditService: AuditService,
-  ) {}
+    private readonly imageService: ImageService,
+    private readonly configService: ConfigService,
+  ) {
+    const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
+    this.storageBucket = storageConfig.API_STORAGE_BUCKET;
+  }
 
   async create(dto: CreateUserDto): Promise<User> {
     const existingUser = await this.userRepository.findOne({
@@ -125,14 +133,12 @@ export class UsersService {
   }
 
   async findByVerificationToken(token: string): Promise<User | null> {
-    const user = await this.userRepository
+    return await this.userRepository
       .createQueryBuilder('user')
       .addSelect('user.emailVerificationToken')
       .where('user.emailVerificationToken = :token', { token })
       .andWhere('user.emailVerificationTokenExpiresAt > :now', { now: new Date() })
       .getOne();
-
-    return user;
   }
 
   async verifyEmail(token: string): Promise<User> {
@@ -170,14 +176,12 @@ export class UsersService {
   }
 
   async findByPasswordResetToken(token: string): Promise<User | null> {
-    const user = await this.userRepository
+    return await this.userRepository
       .createQueryBuilder('user')
       .addSelect('user.passwordResetToken')
       .where('user.passwordResetToken = :token', { token })
       .andWhere('user.passwordResetTokenExpiresAt > :now', { now: new Date() })
       .getOne();
-
-    return user;
   }
 
   async resetPassword(token: string, newPassword: string): Promise<User> {
@@ -317,33 +321,33 @@ export class UsersService {
     const user = await this.findById(userId);
     const oldAvatar = user.avatar;
 
-    const processedImage = await this.processAvatar(file.buffer);
-    const objectKey = `${userId}/${Date.now()}.webp`;
-
-    await this.storageService.ensureBucket(AVATAR_BUCKET, true);
+    const processedImage = await this.imageService.processSquareImage(
+      file.buffer,
+      AVATAR_VALIDATION,
+    );
+    const filename = StoragePaths.generateTimestampedFilename(processedImage.extension);
+    const objectKey = StoragePaths.userAvatar(userId, filename);
 
     const uploadResult = await this.storageService.uploadFile(
-      AVATAR_BUCKET,
+      this.storageBucket,
       objectKey,
-      processedImage,
+      processedImage.buffer,
       {
-        contentType: 'image/webp',
-        size: processedImage.length,
+        contentType: processedImage.mimeType,
+        size: processedImage.buffer.length,
       },
     );
 
     const mediaInput: CreateMediaInput = {
-      bucket: AVATAR_BUCKET,
+      bucket: this.storageBucket,
       key: objectKey,
       originalName: file.originalname,
-      mimeType: 'image/webp',
-      size: processedImage.length,
+      mimeType: processedImage.mimeType,
+      size: processedImage.buffer.length,
       etag: uploadResult.etag,
     };
 
-    const newMedia = await this.mediaService.create(mediaInput);
-
-    user.avatar = newMedia;
+    user.avatar = await this.mediaService.create(mediaInput);
     const updatedUser = await this.userRepository.save(user);
 
     if (oldAvatar) {
@@ -352,26 +356,6 @@ export class UsersService {
 
     this.logger.debug(`Avatar updated for user ${userId}`);
     return updatedUser;
-  }
-
-  private async processAvatar(buffer: Buffer): Promise<Buffer> {
-    const image = sharp(buffer);
-    const metadata = await image.metadata();
-
-    const width = metadata.width || AVATAR_OUTPUT_SIZE;
-    const height = metadata.height || AVATAR_OUTPUT_SIZE;
-    const size = Math.min(width, height);
-
-    return image
-      .extract({
-        left: Math.floor((width - size) / 2),
-        top: Math.floor((height - size) / 2),
-        width: size,
-        height: size,
-      })
-      .resize(AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE)
-      .webp({ quality: 85 })
-      .toBuffer();
   }
 
   async deleteAvatar(userId: string): Promise<User> {

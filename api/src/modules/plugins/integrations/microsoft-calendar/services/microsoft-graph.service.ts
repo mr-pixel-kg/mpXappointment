@@ -1,0 +1,333 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { Client } from '@microsoft/microsoft-graph-client';
+
+import type { BusySlot } from '../../../infrastructure/interfaces/data-provider.interface';
+import { PluginIdEnum } from '../../../constants/plugin.constants';
+import { CalendarPluginsService } from '../../../services/calendar-plugins.service';
+import type {
+  MicrosoftCalendarInfo,
+  MicrosoftEventData,
+  MicrosoftEventResponse,
+  OAuthStatusData,
+} from '../types/microsoft-calendar.types';
+import { MsalService } from './msal.service';
+
+interface MicrosoftCalendarRaw {
+  id: string;
+  name: string;
+  isDefaultCalendar: boolean;
+}
+
+interface MicrosoftCalendarListResponse {
+  value: MicrosoftCalendarRaw[];
+}
+
+interface MicrosoftEventRaw {
+  id: string;
+  webLink?: string;
+}
+
+interface MicrosoftScheduleItem {
+  status: string;
+  start: { dateTime: string; timeZone: string };
+  end: { dateTime: string; timeZone: string };
+}
+
+interface MicrosoftScheduleInfo {
+  scheduleItems?: MicrosoftScheduleItem[];
+}
+
+interface MicrosoftScheduleResponse {
+  value?: MicrosoftScheduleInfo[];
+}
+
+@Injectable()
+export class MicrosoftGraphService {
+  private readonly logger = new Logger(MicrosoftGraphService.name);
+
+  constructor(
+    private readonly calendarPluginsService: CalendarPluginsService,
+    private readonly msalService: MsalService,
+  ) {}
+
+  private async getClient(calendarId: string): Promise<Client> {
+    const internalData = await this.calendarPluginsService.getInternalData(
+      calendarId,
+      PluginIdEnum.MICROSOFT_CALENDAR,
+    );
+    const msalCache = internalData.msalCache as string | undefined;
+
+    if (!msalCache) {
+      throw new Error('No Microsoft account connected for this calendar');
+    }
+
+    const tokenResult = await this.msalService.acquireTokenSilent(msalCache);
+
+    if (tokenResult.cache !== msalCache) {
+      await this.calendarPluginsService.updateInternalData(
+        calendarId,
+        PluginIdEnum.MICROSOFT_CALENDAR,
+        { msalCache: tokenResult.cache },
+      );
+    }
+
+    return Client.init({
+      authProvider: (done) => {
+        done(null, tokenResult.accessToken);
+      },
+    });
+  }
+
+  async isConnected(calendarId: string): Promise<boolean> {
+    try {
+      const internalData = await this.calendarPluginsService.getInternalData(
+        calendarId,
+        PluginIdEnum.MICROSOFT_CALENDAR,
+      );
+      return !!internalData.msalCache;
+    } catch {
+      return false;
+    }
+  }
+
+  async getOAuthStatus(calendarId: string): Promise<{
+    connected: boolean;
+    email?: string;
+    connectedAt?: string;
+  }> {
+    try {
+      const internalData = await this.calendarPluginsService.getInternalData(
+        calendarId,
+        PluginIdEnum.MICROSOFT_CALENDAR,
+      );
+
+      if (!internalData.msalCache) {
+        return { connected: false };
+      }
+
+      const pluginConfig = await this.calendarPluginsService.getPluginConfig(
+        calendarId,
+        PluginIdEnum.MICROSOFT_CALENDAR,
+      );
+      const oauthStatus = pluginConfig.config.oauthStatus as OAuthStatusData | undefined;
+
+      return {
+        connected: true,
+        email: oauthStatus?.email,
+        connectedAt: oauthStatus?.connectedAt,
+      };
+    } catch {
+      return { connected: false };
+    }
+  }
+
+  async listCalendars(calendarId: string): Promise<MicrosoftCalendarInfo[]> {
+    const client = await this.getClient(calendarId);
+
+    try {
+      const response = (await client.api('/me/calendars').get()) as MicrosoftCalendarListResponse;
+
+      return (response.value || []).map((cal) => ({
+        id: cal.id,
+        name: cal.name,
+        isDefault: cal.isDefaultCalendar,
+      }));
+    } catch (error) {
+      this.logger.error('Failed to list calendars from Microsoft Graph', error);
+      throw error;
+    }
+  }
+
+  async createEvent(
+    calendarId: string,
+    msCalendarId: string | undefined,
+    eventData: MicrosoftEventData,
+  ): Promise<MicrosoftEventResponse> {
+    const client = await this.getClient(calendarId);
+
+    const timeZone = eventData.timeZone || 'UTC';
+
+    const event = {
+      subject: eventData.subject,
+      body: eventData.body
+        ? {
+            contentType: 'Text',
+            content: eventData.body,
+          }
+        : undefined,
+      start: {
+        dateTime: eventData.start.toISOString(),
+        timeZone,
+      },
+      end: {
+        dateTime: eventData.end.toISOString(),
+        timeZone,
+      },
+      location: eventData.location
+        ? {
+            displayName: eventData.location,
+          }
+        : undefined,
+    };
+
+    try {
+      const endpoint = msCalendarId
+        ? `/me/calendars/${msCalendarId}/events`
+        : '/me/calendar/events';
+
+      const response = (await client.api(endpoint).post(event)) as MicrosoftEventRaw;
+
+      this.logger.debug(`Created MS Calendar event: ${response.id}`);
+
+      return {
+        id: response.id,
+        webLink: response.webLink,
+      };
+    } catch (error) {
+      this.logger.error('Failed to create event in Microsoft Calendar', error);
+      throw error;
+    }
+  }
+
+  async updateEvent(
+    calendarId: string,
+    eventId: string,
+    eventData: Partial<MicrosoftEventData>,
+  ): Promise<MicrosoftEventResponse> {
+    const client = await this.getClient(calendarId);
+
+    const timeZone = eventData.timeZone || 'UTC';
+
+    const update: Record<string, unknown> = {};
+
+    if (eventData.subject !== undefined) {
+      update.subject = eventData.subject;
+    }
+
+    if (eventData.body !== undefined) {
+      update.body = {
+        contentType: 'Text',
+        content: eventData.body,
+      };
+    }
+
+    if (eventData.start !== undefined) {
+      update.start = {
+        dateTime: eventData.start.toISOString(),
+        timeZone,
+      };
+    }
+
+    if (eventData.end !== undefined) {
+      update.end = {
+        dateTime: eventData.end.toISOString(),
+        timeZone,
+      };
+    }
+
+    if (eventData.location !== undefined) {
+      update.location = {
+        displayName: eventData.location,
+      };
+    }
+
+    try {
+      const response = (await client
+        .api(`/me/events/${eventId}`)
+        .patch(update)) as MicrosoftEventRaw;
+
+      this.logger.debug(`Updated MS Calendar event: ${eventId}`);
+
+      return {
+        id: response.id,
+        webLink: response.webLink,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to update event ${eventId} in Microsoft Calendar`, error);
+      throw error;
+    }
+  }
+
+  async deleteEvent(calendarId: string, eventId: string): Promise<void> {
+    const client = await this.getClient(calendarId);
+
+    try {
+      await client.api(`/me/events/${eventId}`).delete();
+      this.logger.debug(`Deleted MS Calendar event: ${eventId}`);
+    } catch (error) {
+      this.logger.error(`Failed to delete event ${eventId} from Microsoft Calendar`, error);
+      throw error;
+    }
+  }
+
+  async getBusySlots(calendarId: string, start: Date, end: Date): Promise<BusySlot[]> {
+    const client = await this.getClient(calendarId);
+
+    try {
+      const accountEmail = await this.getAccountEmail(calendarId);
+      if (!accountEmail) {
+        throw new Error('Could not determine account email for busy slots query');
+      }
+
+      const response = (await client.api('/me/calendar/getSchedule').post({
+        schedules: [accountEmail],
+        startTime: {
+          dateTime: start.toISOString(),
+          timeZone: 'UTC',
+        },
+        endTime: {
+          dateTime: end.toISOString(),
+          timeZone: 'UTC',
+        },
+        availabilityViewInterval: 15,
+      })) as MicrosoftScheduleResponse;
+
+      const busySlots: BusySlot[] = [];
+
+      if (response.value && response.value.length > 0) {
+        const scheduleInfo = response.value[0];
+
+        if (scheduleInfo?.scheduleItems) {
+          for (const item of scheduleInfo.scheduleItems) {
+            if (item.status === 'busy' || item.status === 'tentative') {
+              const startDateTime = item.start.dateTime.endsWith('Z')
+                ? item.start.dateTime
+                : item.start.dateTime + 'Z';
+              const endDateTime = item.end.dateTime.endsWith('Z')
+                ? item.end.dateTime
+                : item.end.dateTime + 'Z';
+
+              busySlots.push({
+                start: new Date(startDateTime),
+                end: new Date(endDateTime),
+                source: PluginIdEnum.MICROSOFT_CALENDAR,
+              });
+            }
+          }
+        }
+      }
+
+      this.logger.debug(
+        `Fetched ${busySlots.length} busy slots from MS Calendar for ${accountEmail}`,
+      );
+
+      return busySlots;
+    } catch (error) {
+      this.logger.error('Failed to fetch busy slots from Microsoft Calendar', error);
+      throw error;
+    }
+  }
+
+  private async getAccountEmail(calendarId: string): Promise<string | null> {
+    try {
+      const pluginConfig = await this.calendarPluginsService.getPluginConfig(
+        calendarId,
+        PluginIdEnum.MICROSOFT_CALENDAR,
+      );
+      const oauthStatus = pluginConfig.config.oauthStatus as OAuthStatusData | undefined;
+      return oauthStatus?.email || null;
+    } catch {
+      return null;
+    }
+  }
+}

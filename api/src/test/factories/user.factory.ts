@@ -11,7 +11,7 @@ export const createMockUser = (overrides: Partial<User> = {}): User => {
   const id = overrides.id ?? `user-${++userIdCounter}`;
   const now = new Date();
 
-  const user = {
+  return {
     id,
     username: overrides.username ?? `testuser${userIdCounter}`,
     email: overrides.email ?? `test${userIdCounter}@example.com`,
@@ -42,8 +42,6 @@ export const createMockUser = (overrides: Partial<User> = {}): User => {
       return !!this.emailVerifiedAt;
     },
   } as User;
-
-  return user;
 };
 
 export const createUnverifiedUser = (overrides: Partial<User> = {}): User => {

@@ -6,21 +6,23 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { paginate } from 'nestjs-typeorm-paginate';
-import sharp from 'sharp';
 import { Repository } from 'typeorm';
 
 import { CalendarRole } from '../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../common/enums/calendar-visibility.enum';
 import { SortOrder } from '../../common/enums/sort-order.enum';
+import { StorageConfig } from '../../config/storage.config';
+import { AVATAR_VALIDATION, StoragePaths } from '../../storage/constants/storage.constants';
+import { ImageService } from '../../storage/image.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
-import { AVATAR_BUCKET, AVATAR_OUTPUT_SIZE } from './constants/avatar.constants';
 import { CalendarMemberPreviewDto } from './dto/calendar-member-preview.dto';
 import { CalendarQueryDto, CalendarSortField } from './dto/calendar-query.dto';
 import { CalendarResponseDto } from './dto/calendar-response.dto';
@@ -33,6 +35,7 @@ import { CalendarMember } from './entities/calendar-member.entity';
 @Injectable()
 export class CalendarsService {
   private readonly logger = new Logger(CalendarsService.name);
+  private readonly storageBucket: string;
 
   constructor(
     @InjectRepository(Calendar)
@@ -44,7 +47,12 @@ export class CalendarsService {
     private readonly auditService: AuditService,
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
-  ) {}
+    private readonly imageService: ImageService,
+    private readonly configService: ConfigService,
+  ) {
+    const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
+    this.storageBucket = storageConfig.API_STORAGE_BUCKET;
+  }
 
   toCalendarResponse(calendar: Calendar, role: CalendarRole | null): CalendarResponseDto {
     return {
@@ -55,6 +63,7 @@ export class CalendarsService {
       color: calendar.color,
       visibility: calendar.visibility,
       isActive: calendar.isActive,
+      timezone: calendar.timezone,
       organizationId: calendar.organization?.id ?? '',
       role,
       avatar: calendar.avatar
@@ -108,6 +117,8 @@ export class CalendarsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    let savedCalendar: Calendar;
+
     try {
       const calendar = queryRunner.manager.create(Calendar, {
         name: dto.name,
@@ -116,9 +127,10 @@ export class CalendarsService {
         color: dto.color || null,
         visibility: dto.visibility || CalendarVisibility.PRIVATE,
         isActive: dto.isActive ?? true,
+        timezone: dto.timezone || 'UTC',
         organization: { id: organizationId },
       });
-      const savedCalendar = await queryRunner.manager.save(calendar);
+      savedCalendar = await queryRunner.manager.save(calendar);
 
       const calendarMember = queryRunner.manager.create(CalendarMember, {
         calendar: { id: savedCalendar.id },
@@ -128,43 +140,44 @@ export class CalendarsService {
       await queryRunner.manager.save(calendarMember);
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(`Calendar created: ${savedCalendar.id} in org: ${organizationId}`);
-
-      this.auditService.log({
-        actorId: userId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.CALENDAR.CREATED,
-        resourceType: 'calendar',
-        resourceId: savedCalendar.id,
-        resourceName: savedCalendar.name,
-        status: AuditStatus.SUCCESS,
-        metadata: {
-          organizationId,
-          visibility: savedCalendar.visibility,
-        },
-      });
-
-      return {
-        id: savedCalendar.id,
-        name: savedCalendar.name,
-        slug: savedCalendar.slug,
-        description: savedCalendar.description,
-        color: savedCalendar.color,
-        visibility: savedCalendar.visibility,
-        isActive: savedCalendar.isActive,
-        organizationId,
-        role: CalendarRole.OWNER,
-        avatar: null,
-        createdAt: savedCalendar.createdAt,
-        updatedAt: savedCalendar.updatedAt,
-      };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(`Calendar created: ${savedCalendar.id} in org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.CREATED,
+      resourceType: 'calendar',
+      resourceId: savedCalendar.id,
+      resourceName: savedCalendar.name,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        visibility: savedCalendar.visibility,
+      },
+    });
+
+    return {
+      id: savedCalendar.id,
+      name: savedCalendar.name,
+      slug: savedCalendar.slug,
+      description: savedCalendar.description,
+      color: savedCalendar.color,
+      visibility: savedCalendar.visibility,
+      isActive: savedCalendar.isActive,
+      timezone: savedCalendar.timezone,
+      organizationId,
+      role: CalendarRole.OWNER,
+      avatar: null,
+      createdAt: savedCalendar.createdAt,
+      updatedAt: savedCalendar.updatedAt,
+    };
   }
 
   async findById(calendarId: string): Promise<Calendar> {
@@ -308,6 +321,7 @@ export class CalendarsService {
       color: calendar.color,
       visibility: calendar.visibility,
       isActive: calendar.isActive,
+      timezone: calendar.timezone,
       organizationId,
       role: (roleMap.get(calendar.id) as CalendarRole) || null,
       members: membersByCalendar.get(calendar.id) || [],
@@ -367,6 +381,9 @@ export class CalendarsService {
       }
       changes.visibility = { old: calendar.visibility, new: dto.visibility };
     }
+    if (dto.timezone && dto.timezone !== calendar.timezone) {
+      changes.timezone = { old: calendar.timezone, new: dto.timezone };
+    }
 
     await this.calendarRepository.update(calendar.id, dto);
     this.logger.debug(`Calendar updated: ${calendar.id}`);
@@ -398,25 +415,25 @@ export class CalendarsService {
       await queryRunner.manager.softDelete(Calendar, calendar.id);
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(`Calendar deleted: ${calendar.id}`);
-
-      this.auditService.log({
-        actorId: userId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.CALENDAR.DELETED,
-        resourceType: 'calendar',
-        resourceId: calendar.id,
-        resourceName: calendar.name,
-        status: AuditStatus.SUCCESS,
-        metadata: { organizationId: calendar.organization?.id },
-      });
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(`Calendar deleted: ${calendar.id}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.DELETED,
+      resourceType: 'calendar',
+      resourceId: calendar.id,
+      resourceName: calendar.name,
+      status: AuditStatus.SUCCESS,
+      metadata: { organizationId: calendar.organization?.id },
+    });
   }
 
   private getSortField(sort: CalendarSortField): string {
@@ -439,33 +456,33 @@ export class CalendarsService {
     const calendar = await this.findById(calendarId);
     const oldAvatar = calendar.avatar;
 
-    const processedImage = await this.processAvatar(file.buffer);
-    const objectKey = `calendars/${calendarId}/${Date.now()}.webp`;
-
-    await this.storageService.ensureBucket(AVATAR_BUCKET, true);
+    const processedImage = await this.imageService.processSquareImage(
+      file.buffer,
+      AVATAR_VALIDATION,
+    );
+    const filename = StoragePaths.generateTimestampedFilename(processedImage.extension);
+    const objectKey = StoragePaths.calendarAvatar(calendarId, filename);
 
     const uploadResult = await this.storageService.uploadFile(
-      AVATAR_BUCKET,
+      this.storageBucket,
       objectKey,
-      processedImage,
+      processedImage.buffer,
       {
-        contentType: 'image/webp',
-        size: processedImage.length,
+        contentType: processedImage.mimeType,
+        size: processedImage.buffer.length,
       },
     );
 
     const mediaInput: CreateMediaInput = {
-      bucket: AVATAR_BUCKET,
+      bucket: this.storageBucket,
       key: objectKey,
       originalName: file.originalname,
-      mimeType: 'image/webp',
-      size: processedImage.length,
+      mimeType: processedImage.mimeType,
+      size: processedImage.buffer.length,
       etag: uploadResult.etag,
     };
 
-    const newMedia = await this.mediaService.create(mediaInput);
-
-    calendar.avatar = newMedia;
+    calendar.avatar = await this.mediaService.create(mediaInput);
     const updatedCalendar = await this.calendarRepository.save(calendar);
 
     if (oldAvatar) {
@@ -497,26 +514,6 @@ export class CalendarsService {
     this.logger.debug(`Avatar deleted for calendar ${calendarId}`);
 
     return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
-  }
-
-  private async processAvatar(buffer: Buffer): Promise<Buffer> {
-    const image = sharp(buffer);
-    const metadata = await image.metadata();
-
-    const width = metadata.width || AVATAR_OUTPUT_SIZE;
-    const height = metadata.height || AVATAR_OUTPUT_SIZE;
-    const size = Math.min(width, height);
-
-    return image
-      .extract({
-        left: Math.floor((width - size) / 2),
-        top: Math.floor((height - size) / 2),
-        width: size,
-        height: size,
-      })
-      .resize(AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE)
-      .webp({ quality: 85 })
-      .toBuffer();
   }
 
   private async deleteAvatarMedia(media: Media): Promise<void> {

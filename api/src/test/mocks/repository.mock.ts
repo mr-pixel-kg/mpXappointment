@@ -31,7 +31,7 @@ export const createMockRepository = <
 export const createMockQueryBuilder = <
   T extends ObjectLiteral = ObjectLiteral,
 >(): MockQueryBuilder<T> => {
-  const qb: MockQueryBuilder<T> = {
+  return {
     select: jest.fn().mockReturnThis(),
     addSelect: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
@@ -59,5 +59,4 @@ export const createMockQueryBuilder = <
     clone: jest.fn().mockReturnThis(),
     cache: jest.fn().mockReturnThis(),
   };
-  return qb;
 };

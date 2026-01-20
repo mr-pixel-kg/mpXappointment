@@ -13,7 +13,7 @@ async function bootstrap(): Promise<void> {
   const pinia = createPinia();
   app.use(pinia);
 
-  await initializeI18n();
+  initializeI18n();
   app.use(i18n);
 
   const authStore = useAuthStore();

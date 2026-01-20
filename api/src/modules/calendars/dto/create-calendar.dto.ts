@@ -13,6 +13,8 @@ import {
 } from 'class-validator';
 
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { DEFAULT_TIMEZONE } from '../../../common/types/timezone.type';
+import { IsTimezone } from '../../../common/validators/is-timezone.validator';
 
 export class CreateCalendarDto {
   @ApiProperty({ example: 'Team Meetings', minLength: 1, maxLength: 100 })
@@ -64,4 +66,13 @@ export class CreateCalendarDto {
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'Europe/Berlin',
+    default: DEFAULT_TIMEZONE,
+    description: 'IANA timezone identifier for this calendar',
+  })
+  @IsTimezone()
+  @IsOptional()
+  timezone?: string = DEFAULT_TIMEZONE;
 }

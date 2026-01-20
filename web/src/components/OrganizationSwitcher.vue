@@ -110,7 +110,11 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
                 {{ displayName }}
               </span>
               <span v-if="hasOrganizations" class="text-muted-foreground truncate text-xs">
-                {{ t('organizations.plan.enterprise') }}
+                {{
+                  currentOrganization?.paid
+                    ? t('organizations.plan.paid')
+                    : t('organizations.plan.free')
+                }}
               </span>
               <span v-else class="text-muted-foreground truncate text-xs">
                 {{ t('organizations.createFirst') }}

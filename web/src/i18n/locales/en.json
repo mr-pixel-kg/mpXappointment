@@ -7,6 +7,7 @@
       "save": "Save",
       "saveChanges": "Save Changes",
       "cancel": "Cancel",
+      "create": "Create",
       "delete": "Delete",
       "edit": "Edit",
       "search": "Search",
@@ -26,7 +27,9 @@
       "yes": "Yes",
       "no": "No",
       "ok": "OK",
-      "update": "Update"
+      "update": "Update",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "status": {
       "loading": "Loading...",
@@ -292,7 +295,9 @@
       "create": "Create Organization"
     },
     "plan": {
-      "enterprise": "Enterprise"
+      "enterprise": "Enterprise",
+      "free": "Free",
+      "paid": "Paid"
     },
     "dialog": {
       "title": "Organization",
@@ -345,6 +350,7 @@
       "logo": "Logo",
       "members": "Members",
       "invitations": "Invitations",
+      "plugins": "Plugins",
       "generalForm": {
         "title": "General Information",
         "description": "Update your organization's name and URL slug.",
@@ -406,6 +412,43 @@
         "roleDescription": "The role determines what permissions the member will have.",
         "send": "Send Invitation"
       },
+      "pluginsManager": {
+        "title": "Plugins",
+        "description": "Manage plugins for your organization.",
+        "searchPlaceholder": "Search plugins...",
+        "filters": {
+          "status": "Status",
+          "installation": "Installation",
+          "allStatuses": "All Statuses",
+          "active": "Provisioned",
+          "inactive": "Not Provisioned",
+          "allInstallation": "All",
+          "installed": "Installed",
+          "notInstalled": "Not Installed"
+        },
+        "status": {
+          "installed": "Installed",
+          "available": "Available",
+          "unavailable": "Unavailable"
+        },
+        "empty": {
+          "title": "No Plugins Found",
+          "description": "There are no plugins available yet.",
+          "noResults": "No plugins match your search criteria."
+        },
+        "available": "Available to Install",
+        "installed": "Installed Plugins",
+        "notAvailable": "Not Available",
+        "notAvailableDescription": "These plugins must be enabled by your system administrator before you can install them.",
+        "name": "Name",
+        "version": "Version",
+        "enabled": "Active",
+        "install": "Install",
+        "uninstall": "Uninstall",
+        "contactAdmin": "Contact Admin",
+        "uninstallConfirmTitle": "Uninstall Plugin?",
+        "uninstallConfirmDescription": "Are you sure you want to uninstall {name}? You can reinstall it later."
+      },
       "dangerZone": {
         "title": "Danger Zone",
         "description": "Irreversible and destructive actions.",
@@ -436,7 +479,12 @@
         "invitationRevoked": "Invitation revoked",
         "invitationRevokeError": "Failed to revoke invitation",
         "deleted": "Organization deleted successfully",
-        "deleteError": "Failed to delete organization"
+        "deleteError": "Failed to delete organization",
+        "pluginsLoadError": "Failed to load plugins",
+        "pluginInstalled": "Plugin installed successfully",
+        "pluginInstallError": "Failed to install plugin",
+        "pluginUninstalled": "Plugin uninstalled successfully",
+        "pluginUninstallError": "Failed to uninstall plugin"
       }
     }
   },
@@ -506,7 +554,8 @@
         "general": "General",
         "availability": "Availability",
         "members": "Members",
-        "forms": "Forms"
+        "forms": "Forms",
+        "plugins": "Plugins"
       },
       "avatar": {
         "title": "Calendar Avatar",
@@ -533,11 +582,17 @@
         "visibilityPrivate": "Private - Only members can see",
         "visibilityOrganization": "Organization - All org members can see",
         "isActive": "Active",
-        "isActiveDescription": "Active calendars accept new appointments."
+        "isActiveDescription": "Active calendars accept new appointments.",
+        "timezone": "Timezone",
+        "timezoneDescription": "All availability schedules use this timezone."
       },
       "availability": {
-        "title": "Weekly Schedule",
-        "description": "Configure when this calendar is available.",
+        "title": "Availability",
+        "description": "Configure when this calendar is available for bookings.",
+        "tabs": {
+          "weekly": "Weekly Schedule",
+          "overrides": "Date Exceptions"
+        },
         "monday": "Monday",
         "tuesday": "Tuesday",
         "wednesday": "Wednesday",
@@ -554,8 +609,43 @@
         "unsavedChanges": "You have unsaved changes",
         "messages": {
           "loadError": "Failed to load availability schedule",
+          "loadOverridesError": "Failed to load date exceptions",
           "schedulesSaved": "Availability schedule saved",
-          "schedulesSaveError": "Failed to save availability schedule"
+          "schedulesSaveError": "Failed to save availability schedule",
+          "scheduleCreateError": "Failed to create schedule",
+          "scheduleDeleteError": "Failed to delete schedule",
+          "overrideCreated": "Date exception created",
+          "overrideCreateError": "Failed to create date exception",
+          "overrideUpdated": "Date exception updated",
+          "overrideUpdateError": "Failed to update date exception",
+          "overrideDeleted": "Date exception deleted",
+          "overrideDeleteError": "Failed to delete date exception"
+        },
+        "overrides": {
+          "title": "Date Exceptions",
+          "description": "Add exceptions to your regular schedule for specific dates. Use this for holidays, vacations, or special hours.",
+          "addOverride": "Add Exception",
+          "addFirstOverride": "Add Your First Exception",
+          "noOverrides": "No date exceptions",
+          "noOverridesDescription": "Add exceptions for holidays, vacations, or days with special hours.",
+          "extraAvailability": "Extra Availability",
+          "blocked": "Blocked Time",
+          "available": "Available",
+          "unavailable": "Blocked",
+          "createTitle": "Add Date Exception",
+          "createDescription": "Create an exception to your regular weekly schedule.",
+          "editTitle": "Edit Date Exception",
+          "editDescription": "Update this date exception.",
+          "deleteTitle": "Delete Exception?",
+          "deleteDescription": "This date exception will be permanently deleted.",
+          "labelTitle": "Title (optional)",
+          "titlePlaceholder": "e.g., Holiday, Vacation, Special Hours",
+          "startDate": "Start Date",
+          "startTime": "Start Time",
+          "endDate": "End Date",
+          "endTime": "End Time",
+          "markAsAvailable": "Mark as available (extra hours)",
+          "markAsBlocked": "Mark as blocked (unavailable)"
         }
       },
       "membersManager": {
@@ -672,7 +762,17 @@
         "formUpdateError": "Failed to update form settings",
         "formDetached": "Form detached successfully",
         "formDetachError": "Failed to detach form",
-        "formsLoadError": "Failed to load forms"
+        "formsLoadError": "Failed to load forms",
+        "pluginsLoadError": "Failed to load plugins",
+        "pluginInstalled": "Plugin installed successfully",
+        "pluginInstallError": "Failed to install plugin",
+        "pluginUninstalled": "Plugin uninstalled successfully",
+        "pluginUninstallError": "Failed to uninstall plugin"
+      },
+      "pluginsManager": {
+        "title": "Calendar Plugins",
+        "description": "Manage plugins for this calendar.",
+        "noPlugins": "No plugins available for this calendar."
       }
     }
   },
@@ -855,6 +955,12 @@
         "minPlaceholder": "Min value",
         "max": "Maximum",
         "maxPlaceholder": "Max value",
+        "minItems": "Min Selections",
+        "minItemsPlaceholder": "Min",
+        "maxItems": "Max Selections",
+        "maxItemsPlaceholder": "Max",
+        "minDate": "Earliest Date",
+        "maxDate": "Latest Date",
         "pattern": "Pattern (Regex)",
         "patternPlaceholder": "e.g., ^[A-Z].*",
         "patternDescription": "Regular expression pattern for validation.",
@@ -1018,7 +1124,12 @@
         "max": "Value must be at most {max}",
         "pattern": "Please enter a valid value",
         "email": "Please enter a valid email address",
-        "invalidOption": "Please select a valid option"
+        "invalidOption": "Please select a valid option",
+        "ratingRange": "Rating must be between {min} and {max}",
+        "minItems": "Please select at least {min} option(s)",
+        "maxItems": "Please select at most {max} option(s)",
+        "minDate": "Date must not be before the minimum allowed date",
+        "maxDate": "Date must not be after the maximum allowed date"
       },
       "fields": {
         "text": {
@@ -1090,6 +1201,10 @@
       }
     }
   },
+  "timezone": {
+    "selectPlaceholder": "Select timezone...",
+    "detectButton": "Detect my timezone"
+  },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "Network error. Please check your connection.",
@@ -1112,6 +1227,47 @@
     "daysAgo": "{count} days ago",
     "weekAgo": "{count} week ago",
     "weeksAgo": "{count} weeks ago"
+  },
+  "plugins": {
+    "config": {
+      "title": "Configure {name}",
+      "configure": "Configure",
+      "saved": "Configuration saved",
+      "saveError": "Failed to save configuration",
+      "loadError": "Failed to load configuration",
+      "noSchema": "This plugin has no configurable options",
+      "inheritedFromOrg": "Inherited from organization",
+      "secretPlaceholder": "Enter value or leave empty to keep current",
+      "fields": {
+        "select": {
+          "placeholder": "Select an option",
+          "fillDependencies": "Please fill in required fields first",
+          "enterCustom": "Enter custom",
+          "customPlaceholder": "Enter custom value...",
+          "noOptions": "No options available"
+        }
+      }
+    },
+    "oauth": {
+      "microsoftAccount": "Microsoft Account",
+      "connectMicrosoft": "Connect Microsoft Account",
+      "disconnect": "Disconnect",
+      "connected": "Connected",
+      "connectedSince": "Connected since {date}",
+      "disconnectTitle": "Disconnect Microsoft Account?",
+      "disconnectConfirm": "Are you sure you want to disconnect this Microsoft account? Calendar sync will stop working until you reconnect.",
+      "disconnected": "Microsoft account disconnected",
+      "processing": "Processing...",
+      "successTitle": "Successfully Connected",
+      "errorTitle": "Connection Failed",
+      "connectedAs": "Connected as {email}",
+      "closingWindow": "This window will close automatically...",
+      "closeNow": "Close now",
+      "invalidCallback": "Invalid OAuth callback",
+      "popupBlocked": "Popup blocked. Please allow popups for this site.",
+      "connectError": "Failed to connect Microsoft account",
+      "disconnectError": "Failed to disconnect Microsoft account"
+    }
   },
   "publicBooking": {
     "title": "Book an Appointment",

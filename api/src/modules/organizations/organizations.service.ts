@@ -1,37 +1,37 @@
 import {
-  BadRequestException,
   ConflictException,
+  forwardRef,
   Inject,
   Injectable,
   Logger,
   NotFoundException,
-  forwardRef,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Pagination } from 'nestjs-typeorm-paginate';
-import sharp from 'sharp';
 import { Repository } from 'typeorm';
 
+import { OrganizationRole } from '../../common/enums/organization-role.enum';
+import { StorageConfig } from '../../config/storage.config';
+import { LOGO_VALIDATION, StoragePaths } from '../../storage/constants/storage.constants';
+import { ImageService } from '../../storage/image.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { OrganizationInvitation } from '../invitations/entities/organization-invitation.entity';
 import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
-import { OrganizationInvitation } from '../invitations/entities/organization-invitation.entity';
-import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { OrganizationQueryDto } from './dto/organization-query.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 
-const ORGANIZATIONS_BUCKET = 'organizations';
-const LOGO_OUTPUT_SIZE = 256;
-
 @Injectable()
 export class OrganizationsService {
   private readonly logger = new Logger(OrganizationsService.name);
+  private readonly storageBucket: string;
 
   constructor(
     @InjectRepository(Organization)
@@ -41,7 +41,12 @@ export class OrganizationsService {
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
     private readonly auditService: AuditService,
-  ) {}
+    private readonly imageService: ImageService,
+    private readonly configService: ConfigService,
+  ) {
+    const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
+    this.storageBucket = storageConfig.API_STORAGE_BUCKET;
+  }
 
   async create(userId: string, dto: CreateOrganizationDto): Promise<Organization> {
     const slug = await this.generateUniqueSlug(dto.name);
@@ -50,12 +55,14 @@ export class OrganizationsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    let savedOrganization: Organization;
+
     try {
       const organization = queryRunner.manager.create(Organization, {
         name: dto.name,
         slug,
       });
-      const savedOrganization = await queryRunner.manager.save(organization);
+      savedOrganization = await queryRunner.manager.save(organization);
 
       const membership = queryRunner.manager.create(Membership, {
         organizationId: savedOrganization.id,
@@ -65,27 +72,27 @@ export class OrganizationsService {
       await queryRunner.manager.save(membership);
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(`Organization created: ${savedOrganization.id} by user: ${userId}`);
-
-      this.auditService.log({
-        actorId: userId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.ORGANIZATION.CREATED,
-        resourceType: 'organization',
-        resourceId: savedOrganization.id,
-        resourceName: savedOrganization.name,
-        status: AuditStatus.SUCCESS,
-        metadata: { slug: savedOrganization.slug },
-      });
-
-      return savedOrganization;
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(`Organization created: ${savedOrganization.id} by user: ${userId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.ORGANIZATION.CREATED,
+      resourceType: 'organization',
+      resourceId: savedOrganization.id,
+      resourceName: savedOrganization.name,
+      status: AuditStatus.SUCCESS,
+      metadata: { slug: savedOrganization.slug },
+    });
+
+    return savedOrganization;
   }
 
   async findById(id: string): Promise<Organization> {
@@ -100,27 +107,16 @@ export class OrganizationsService {
     return organization;
   }
 
-  async findUserOrganizations(
-    userId: string,
-  ): Promise<(Organization & { role: OrganizationRole })[]> {
-    const memberships = await this.membershipsService.findByUser(userId);
-
-    return memberships.map((membership) => ({
-      ...membership.organization,
-      role: membership.role,
-    }));
-  }
-
   async findUserOrganizationsPaginated(
     userId: string,
     query: OrganizationQueryDto,
   ): Promise<Pagination<Organization & { role: OrganizationRole }>> {
     const paginatedMemberships = await this.membershipsService.findByUserPaginated(userId, query);
 
-    const items = paginatedMemberships.items.map((membership) => ({
-      ...membership.organization,
-      role: membership.role,
-    }));
+    const items = paginatedMemberships.items.map((membership) => {
+      const org = membership.organization;
+      return Object.assign(org, { role: membership.role });
+    });
 
     return {
       items,
@@ -180,58 +176,55 @@ export class OrganizationsService {
       await queryRunner.manager.softDelete(Organization, organizationId);
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(
-        `Organization soft deleted with cascaded memberships and invitations: ${organizationId}`,
-      );
-
-      this.auditService.log({
-        actorType: ActorType.USER,
-        eventType: EventTypes.ORGANIZATION.DELETED,
-        resourceType: 'organization',
-        resourceId: organizationId,
-        resourceName: organization.name,
-        status: AuditStatus.SUCCESS,
-      });
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(
+      `Organization soft deleted with cascaded memberships and invitations: ${organizationId}`,
+    );
+
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.ORGANIZATION.DELETED,
+      resourceType: 'organization',
+      resourceId: organizationId,
+      resourceName: organization.name,
+      status: AuditStatus.SUCCESS,
+    });
   }
 
   async uploadLogo(organizationId: string, file: Express.Multer.File): Promise<Organization> {
     const organization = await this.findById(organizationId);
     const oldLogo = organization.logo;
 
-    const processedImage = await this.processLogo(file.buffer);
-    const objectKey = `${organizationId}/logo/${Date.now()}.webp`;
-
-    await this.storageService.ensureBucket(ORGANIZATIONS_BUCKET, true);
+    const processedImage = await this.imageService.processSquareImage(file.buffer, LOGO_VALIDATION);
+    const filename = StoragePaths.generateTimestampedFilename(processedImage.extension);
+    const objectKey = StoragePaths.organizationLogo(organizationId, filename);
 
     const uploadResult = await this.storageService.uploadFile(
-      ORGANIZATIONS_BUCKET,
+      this.storageBucket,
       objectKey,
-      processedImage,
+      processedImage.buffer,
       {
-        contentType: 'image/webp',
-        size: processedImage.length,
+        contentType: processedImage.mimeType,
+        size: processedImage.buffer.length,
       },
     );
 
     const mediaInput: CreateMediaInput = {
-      bucket: ORGANIZATIONS_BUCKET,
+      bucket: this.storageBucket,
       key: objectKey,
       originalName: file.originalname,
-      mimeType: 'image/webp',
-      size: processedImage.length,
+      mimeType: processedImage.mimeType,
+      size: processedImage.buffer.length,
       etag: uploadResult.etag,
     };
 
-    const newMedia = await this.mediaService.create(mediaInput);
-
-    organization.logo = newMedia;
+    organization.logo = await this.mediaService.create(mediaInput);
     const updatedOrganization = await this.organizationRepository.save(organization);
 
     if (oldLogo) {
@@ -258,34 +251,6 @@ export class OrganizationsService {
 
     this.logger.debug(`Logo deleted for organization: ${organizationId}`);
     return updatedOrganization;
-  }
-
-  private async processLogo(buffer: Buffer): Promise<Buffer> {
-    try {
-      const image = sharp(buffer);
-      const metadata = await image.metadata();
-
-      const width = metadata.width || LOGO_OUTPUT_SIZE;
-      const height = metadata.height || LOGO_OUTPUT_SIZE;
-      const size = Math.min(width, height);
-
-      return await image
-        .extract({
-          left: Math.floor((width - size) / 2),
-          top: Math.floor((height - size) / 2),
-          width: size,
-          height: size,
-        })
-        .resize(LOGO_OUTPUT_SIZE, LOGO_OUTPUT_SIZE)
-        .webp({ quality: 85 })
-        .toBuffer();
-    } catch (error) {
-      this.logger.error(
-        `Failed to process logo image: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        error instanceof Error ? error.stack : undefined,
-      );
-      throw new BadRequestException('Invalid or corrupted image file');
-    }
   }
 
   private async deleteLogoMedia(media: Media): Promise<void> {

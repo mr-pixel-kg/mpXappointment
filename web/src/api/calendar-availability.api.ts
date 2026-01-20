@@ -1,9 +1,12 @@
 import { apiClient } from './index';
 import type {
   AvailabilitySchedule,
-  CreateAvailabilitySchedule,
-  UpdateAvailabilitySchedule,
-  BulkSetAvailabilitySchedules,
+  AvailabilityOverride,
+  CreateScheduleDto,
+  BulkSetSchedulesDto,
+  CreateOverrideDto,
+  UpdateOverrideDto,
+  GetOverridesQueryDto,
 } from '@/types';
 
 const basePath = (organizationId: string, calendarId: string) =>
@@ -23,7 +26,7 @@ export const calendarAvailabilityApi = {
   createSchedule: async (
     organizationId: string,
     calendarId: string,
-    payload: CreateAvailabilitySchedule,
+    payload: CreateScheduleDto,
   ): Promise<AvailabilitySchedule> => {
     const { data } = await apiClient.post<AvailabilitySchedule>(
       `${basePath(organizationId, calendarId)}/schedules`,
@@ -35,23 +38,10 @@ export const calendarAvailabilityApi = {
   bulkSetSchedules: async (
     organizationId: string,
     calendarId: string,
-    payload: BulkSetAvailabilitySchedules,
+    payload: BulkSetSchedulesDto,
   ): Promise<AvailabilitySchedule[]> => {
     const { data } = await apiClient.put<AvailabilitySchedule[]>(
       `${basePath(organizationId, calendarId)}/schedules/bulk`,
-      payload,
-    );
-    return data;
-  },
-
-  updateSchedule: async (
-    organizationId: string,
-    calendarId: string,
-    scheduleId: string,
-    payload: UpdateAvailabilitySchedule,
-  ): Promise<AvailabilitySchedule> => {
-    const { data } = await apiClient.patch<AvailabilitySchedule>(
-      `${basePath(organizationId, calendarId)}/schedules/${scheduleId}`,
       payload,
     );
     return data;
@@ -63,5 +53,54 @@ export const calendarAvailabilityApi = {
     scheduleId: string,
   ): Promise<void> => {
     await apiClient.delete(`${basePath(organizationId, calendarId)}/schedules/${scheduleId}`);
+  },
+
+  getOverrides: async (
+    organizationId: string,
+    calendarId: string,
+    query?: GetOverridesQueryDto,
+  ): Promise<AvailabilityOverride[]> => {
+    const params = new URLSearchParams();
+    if (query?.startDate) params.append('startDate', query.startDate);
+    if (query?.endDate) params.append('endDate', query.endDate);
+
+    const queryString = params.toString();
+    const url = `${basePath(organizationId, calendarId)}/overrides${queryString ? `?${queryString}` : ''}`;
+
+    const { data } = await apiClient.get<AvailabilityOverride[]>(url);
+    return data;
+  },
+
+  createOverride: async (
+    organizationId: string,
+    calendarId: string,
+    payload: CreateOverrideDto,
+  ): Promise<AvailabilityOverride> => {
+    const { data } = await apiClient.post<AvailabilityOverride>(
+      `${basePath(organizationId, calendarId)}/overrides`,
+      payload,
+    );
+    return data;
+  },
+
+  updateOverride: async (
+    organizationId: string,
+    calendarId: string,
+    overrideId: string,
+    payload: UpdateOverrideDto,
+  ): Promise<AvailabilityOverride> => {
+    const { data } = await apiClient.patch<AvailabilityOverride>(
+      `${basePath(organizationId, calendarId)}/overrides/${overrideId}`,
+      payload,
+    );
+    return data;
+  },
+
+  deleteOverride: async (
+    organizationId: string,
+    calendarId: string,
+    overrideId: string,
+  ): Promise<void> => {
+    await apiClient.delete(`${basePath(organizationId, calendarId)}/overrides/${overrideId}`);
   },
 };

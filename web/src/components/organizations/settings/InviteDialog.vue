@@ -39,7 +39,7 @@ const emit = defineEmits<{
 
 const schema = computed(() =>
   z.object({
-    email: z.string().email(t('organizations.settings.inviteDialog.invalidEmail')),
+    email: z.email(t('organizations.settings.inviteDialog.invalidEmail')),
     role: z.enum(['admin', 'member'] as const),
   }),
 );

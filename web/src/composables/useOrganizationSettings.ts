@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner';
 import { storeToRefs } from 'pinia';
 import { useDebounceFn } from '@vueuse/core';
 import { organizationsApi } from '@/api/organizations.api';
+import { organizationPluginsApi } from '@/api/plugins.api';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useAuthStore } from '@/stores/auth.store';
 import { getApiErrorMessage } from '@/utils/error';
@@ -17,6 +18,7 @@ import type {
   PaginationMeta,
   MembershipQueryDto,
   InvitationQueryDto,
+  PluginListItemDto,
 } from '@/types';
 
 export function useOrganizationSettings() {
@@ -46,6 +48,9 @@ export function useOrganizationSettings() {
     search: '',
   });
   const invitationsSearchInput = ref('');
+
+  const registryPlugins = ref<PluginListItemDto[]>([]);
+  const pluginsLoading = ref(false);
 
   const updateLoading = ref(false);
   const logoLoading = ref(false);
@@ -283,6 +288,53 @@ export function useOrganizationSettings() {
     }
   }
 
+  async function fetchRegistryPlugins() {
+    if (!currentOrganizationId.value) return;
+
+    pluginsLoading.value = true;
+    try {
+      registryPlugins.value = await organizationPluginsApi.getAll(currentOrganizationId.value);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('organizations.settings.messages.pluginsLoadError')));
+    } finally {
+      pluginsLoading.value = false;
+    }
+  }
+
+  async function handleInstallPlugin(pluginId: string) {
+    if (!currentOrganizationId.value) return;
+
+    pluginsLoading.value = true;
+    try {
+      await organizationPluginsApi.install(currentOrganizationId.value, pluginId);
+      await fetchRegistryPlugins();
+      toast.success(t('organizations.settings.messages.pluginInstalled'));
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, t('organizations.settings.messages.pluginInstallError')),
+      );
+    } finally {
+      pluginsLoading.value = false;
+    }
+  }
+
+  async function handleUninstallPlugin(pluginId: string) {
+    if (!currentOrganizationId.value) return;
+
+    pluginsLoading.value = true;
+    try {
+      await organizationPluginsApi.uninstall(currentOrganizationId.value, pluginId);
+      await fetchRegistryPlugins();
+      toast.success(t('organizations.settings.messages.pluginUninstalled'));
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, t('organizations.settings.messages.pluginUninstallError')),
+      );
+    } finally {
+      pluginsLoading.value = false;
+    }
+  }
+
   return {
     currentOrganization,
     currentOrganizationId,
@@ -324,5 +376,11 @@ export function useOrganizationSettings() {
     handleCreateInvitation,
     handleRevokeInvitation,
     handleDeleteOrganization,
+
+    registryPlugins,
+    pluginsLoading,
+    fetchRegistryPlugins,
+    handleInstallPlugin,
+    handleUninstallPlugin,
   };
 }

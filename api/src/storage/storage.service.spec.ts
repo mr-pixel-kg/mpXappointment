@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { createMockStorageProvider } from '../test/mocks/storage-provider.mock';
+import { createMockStorageProvider } from '../test/mocks';
 import { STORAGE_PROVIDER_TOKEN } from './constants/storage.constants';
 import { StorageService } from './storage.service';
 

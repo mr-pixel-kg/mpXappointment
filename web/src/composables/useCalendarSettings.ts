@@ -70,6 +70,7 @@ export function useCalendarSettings() {
     color: currentCalendar.value?.color ?? '',
     visibility: currentCalendar.value?.visibility ?? 'private',
     isActive: currentCalendar.value?.isActive ?? true,
+    timezone: currentCalendar.value?.timezone ?? 'UTC',
   }));
 
   const debouncedMembersSearch = useDebounceFn((value: string) => {

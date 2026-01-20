@@ -146,6 +146,12 @@ const routes: RouteRecordRaw[] = [
                     component: () =>
                       import('@/views/dashboard/organizations/calendars/settings/CalendarFormsView.vue'),
                   },
+                  {
+                    path: 'plugins',
+                    name: 'calendar-settings-plugins',
+                    component: () =>
+                      import('@/views/dashboard/organizations/calendars/settings/CalendarPluginsView.vue'),
+                  },
                 ],
               },
             ],
@@ -233,6 +239,12 @@ const routes: RouteRecordRaw[] = [
                 meta: { breadcrumb: { labelKey: 'organizations.settings.invitations' } },
               },
               {
+                path: 'plugins',
+                name: 'organization-settings-plugins',
+                component: () => import('@/views/dashboard/organizations/settings/PluginsView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.plugins' } },
+              },
+              {
                 path: 'danger',
                 name: 'organization-settings-danger',
                 component: () => import('@/views/dashboard/organizations/settings/DangerView.vue'),
@@ -264,6 +276,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/public/PublicBookingCancelView.vue'),
       },
     ],
+  },
+  {
+    path: '/oauth/callback',
+    name: 'oauth-callback',
+    component: () => import('@/views/OAuthCallbackView.vue'),
+    meta: { public: true },
   },
   {
     path: '/auth/login',

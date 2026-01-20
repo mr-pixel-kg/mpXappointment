@@ -158,7 +158,7 @@ export class FormMembersService {
     this.logger.debug(`Form member added: ${dto.userId} to form: ${form.id}`);
 
     this.auditService.log({
-      actorId: actorMember?.user?.id ?? '',
+      actorId: actorMember?.user?.id,
       actorType: ActorType.USER,
       eventType: EventTypes.FORM.MEMBER_ADDED,
       resourceType: 'form_member',

@@ -15,24 +15,43 @@ export interface AvailabilitySchedule {
   dayOfWeek: DayOfWeek;
   startTime: string;
   endTime: string;
-  isActive: boolean;
   createdAt: string;
-  updatedAt: string;
 }
 
-export interface CreateAvailabilitySchedule {
+export interface CreateScheduleDto {
   dayOfWeek: DayOfWeek;
   startTime: string;
   endTime: string;
-  isActive?: boolean;
 }
 
-export interface UpdateAvailabilitySchedule {
-  startTime?: string;
-  endTime?: string;
-  isActive?: boolean;
+export interface BulkSetSchedulesDto {
+  schedules: CreateScheduleDto[];
 }
 
-export interface BulkSetAvailabilitySchedules {
-  schedules: CreateAvailabilitySchedule[];
+export interface AvailabilityOverride {
+  id: string;
+  startAt: string;
+  endAt: string;
+  isAvailable: boolean;
+  title: string | null;
+  createdAt: string;
+}
+
+export interface CreateOverrideDto {
+  startAt: string;
+  endAt: string;
+  isAvailable: boolean;
+  title?: string;
+}
+
+export interface UpdateOverrideDto {
+  startAt?: string;
+  endAt?: string;
+  isAvailable?: boolean;
+  title?: string;
+}
+
+export interface GetOverridesQueryDto {
+  startDate?: string;
+  endDate?: string;
 }

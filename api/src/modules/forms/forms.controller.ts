@@ -44,7 +44,7 @@ import { FormMember } from './entities/form-member.entity';
 
 @ApiTags('Forms')
 @ApiBearerAuth('access_token')
-@Controller('organizations/:id/forms')
+@Controller('organizations/:organizationId/forms')
 export class FormsController {
   constructor(
     private readonly formsService: FormsService,
@@ -54,7 +54,7 @@ export class FormsController {
   @Post()
   @RequirePermissions(['organization:forms.create'])
   @ApiOperation({ summary: 'Create Form' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({ status: 201, description: 'Form created', type: FormResponseDto })
   async create(
     @ActiveOrganization('organization') organization: Organization,
@@ -67,7 +67,7 @@ export class FormsController {
   @Get()
   @RequirePermissions(['organization:forms.read'])
   @ApiOperation({ summary: 'List Forms' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
     description: 'Paginated list of accessible forms',
@@ -84,7 +84,7 @@ export class FormsController {
   @Get('by-slug/:slug')
   @RequirePermissions(['organization:forms.read'])
   @ApiOperation({ summary: 'Get Form by Slug' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'slug', description: 'Form slug' })
   @ApiResponse({ status: 200, description: 'Form details', type: FormResponseDto })
   @ApiResponse({ status: 404, description: 'Form not found' })
@@ -101,7 +101,7 @@ export class FormsController {
   @Get(':formId')
   @RequirePermissions(['form:form.read'])
   @ApiOperation({ summary: 'Get Form' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Form details', type: FormResponseDto })
   @ApiResponse({ status: 403, description: 'No access to this form' })
@@ -116,7 +116,7 @@ export class FormsController {
   @Patch(':formId')
   @RequirePermissions(['form:form.update'])
   @ApiOperation({ summary: 'Update Form' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiBody({ type: UpdateFormDto })
   @ApiResponse({ status: 200, description: 'Form updated', type: FormResponseDto })
@@ -135,7 +135,7 @@ export class FormsController {
   @RequirePermissions(['form:form.delete'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete Form' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Form deleted' })
   @ApiResponse({ status: 403, description: 'Only owner can delete' })
@@ -150,7 +150,7 @@ export class FormsController {
   @Get(':formId/schema')
   @RequirePermissions(['form:form.read'])
   @ApiOperation({ summary: 'Get Form Schema' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Form schema' })
   @ApiResponse({ status: 404, description: 'Form not found' })
@@ -165,7 +165,7 @@ export class FormsController {
   @Patch(':formId/schema')
   @RequirePermissions(['form:form.update'])
   @ApiOperation({ summary: 'Update Form Schema' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiBody({ type: UpdateFormSchemaDto })
   @ApiResponse({ status: 200, description: 'Form schema updated' })
@@ -187,7 +187,7 @@ export class FormsController {
   @Get(':formId/members')
   @RequirePermissions(['form:members.read'])
   @ApiOperation({ summary: 'List Form Members' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -204,7 +204,7 @@ export class FormsController {
   @Post(':formId/members')
   @RequirePermissions(['form:members.add'])
   @ApiOperation({ summary: 'Add Form Member' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiBody({ type: AddFormMemberDto })
   @ApiResponse({ status: 201, description: 'Member added', type: FormMemberResponseDto })
@@ -220,8 +220,8 @@ export class FormsController {
 
   @Patch(':formId/members/:memberId')
   @RequirePermissions(['form:members.update'])
-  @ApiOperation({ summary: 'Update Form Member Role' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiOperation({ summary: 'Update member role' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiParam({ name: 'memberId', description: 'Form Member ID', format: 'uuid' })
   @ApiBody({ type: UpdateFormMemberDto })
@@ -249,7 +249,7 @@ export class FormsController {
   @RequirePermissions(['form:members.remove'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove Form Member' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiParam({ name: 'memberId', description: 'Form Member ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Member removed' })
@@ -268,7 +268,7 @@ export class FormsController {
   @RequirePermissions(['form:form.read'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Leave Form' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Left form' })
   @ApiResponse({ status: 403, description: 'Owner cannot leave' })

@@ -2,9 +2,9 @@ import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { createMockConfigService } from '../../../test/mocks/config.mock';
-import { createMockSession, resetSessionFactory } from '../../../test/factories/session.factory';
-import { createMockUser, resetUserFactory } from '../../../test/factories/user.factory';
+import { createMockConfigService } from '../../../test/mocks';
+import { createMockSession, resetSessionFactory } from '../../../test/factories';
+import { createMockUser, resetUserFactory } from '../../../test/factories';
 import { SessionsService } from '../../sessions/sessions.service';
 import { JwtRefreshStrategy } from './jwt-refresh.strategy';
 

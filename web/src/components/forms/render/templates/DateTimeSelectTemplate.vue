@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Clock } from 'lucide-vue-next';
-import { getLocalTimeZone, today, parseDate } from '@internationalized/date';
+import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
 import type { DateValue } from 'reka-ui';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
-import type { FormStep, FieldOption, AvailabilitySlotDto } from '@/types';
+import type { AvailabilitySlotDto, FieldOption, FormStep } from '@/types';
 import { publicBookingApi } from '@/api/public-booking.api';
 import { DEFAULT_DURATION_OPTIONS } from '@/lib/form-templates';
 
@@ -29,13 +29,19 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-// State
 const isLoadingSlots = ref(false);
 const fetchError = ref<string | null>(null);
 const availableSlots = ref<AvailabilitySlotDto[]>([]);
-const selectedCalendarDate = ref<string>(''); // Local state for calendar date selection (YYYY-MM-DD)
+const selectedCalendarDate = ref<string>('');
 
-// Field config from step
+function utcToLocalDateString(utcIsoString: string): string {
+  const date = new Date(utcIsoString);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 const startTimeField = computed(() => props.step.fields?.find((f) => f.id === 'start_time'));
 const endTimeField = computed(() => props.step.fields?.find((f) => f.id === 'end_time'));
 const durationField = computed(() => props.step.fields?.find((f) => f.id === 'duration'));
@@ -58,28 +64,26 @@ const defaultDuration = computed(() => {
   return 30;
 });
 
-// Selected values
 const selectedDuration = computed(() => props.modelValue?.duration ?? defaultDuration.value);
 const selectedDate = computed(() => {
-  // If we have a selected time slot, derive date from start_time
   if (props.modelValue?.start_time) {
-    return props.modelValue.start_time.split('T')[0];
+    return utcToLocalDateString(props.modelValue.start_time);
   }
-  // Otherwise use the local calendar date selection
   return selectedCalendarDate.value;
 });
 
 const needsDurationSelection = computed(() => durationOptions.value.length > 1);
 
-// Derived data
 const slotsForSelectedDate = computed(() => {
   if (!selectedDate.value) return [];
-  return availableSlots.value.filter((slot) => slot.date === selectedDate.value);
+  return availableSlots.value.filter(
+    (slot) => utcToLocalDateString(slot.start) === selectedDate.value,
+  );
 });
 
 const datesWithSlots = computed(() => {
   const dates = new Set<string>();
-  availableSlots.value.forEach((slot) => dates.add(slot.date));
+  availableSlots.value.forEach((slot) => dates.add(utcToLocalDateString(slot.start)));
   return dates;
 });
 
@@ -94,12 +98,10 @@ const selectedTimeSlot = computed(() => {
   });
 });
 
-// Errors
 const durationErrors = computed(() => (props.errors?.duration ? [props.errors.duration] : []));
 const dateErrors = computed(() => (props.errors?.start_time ? [props.errors.start_time] : []));
 const timeSlotErrors = computed(() => (props.errors?.end_time ? [props.errors.end_time] : []));
 
-// Helpers
 function calendarDateFromValue(dateStr: string): DateValue | undefined {
   if (!dateStr) return undefined;
   try {
@@ -140,18 +142,13 @@ function isDateDisabled(date: DateValue): boolean {
   return !datesWithSlots.value.has(dateStr);
 }
 
-// Event handlers
 function handleDateChange(newDate: DateValue | undefined) {
   if (!newDate) return;
-  const dateStr = `${newDate.year}-${String(newDate.month).padStart(2, '0')}-${String(newDate.day).padStart(2, '0')}`;
-  // Update local calendar date selection
-  selectedCalendarDate.value = dateStr;
-  // Clear start_time and end_time when date changes (user needs to select a time slot)
+  selectedCalendarDate.value = `${newDate.year}-${String(newDate.month).padStart(2, '0')}-${String(newDate.day).padStart(2, '0')}`;
   emit('update:modelValue', { ...props.modelValue, start_time: '', end_time: '' });
 }
 
 function updateDuration(value: string) {
-  // Clear selection when duration changes (slots will reload)
   selectedCalendarDate.value = '';
   emit('update:modelValue', {
     ...props.modelValue,
@@ -162,11 +159,9 @@ function updateDuration(value: string) {
 }
 
 function selectTimeSlot(slot: AvailabilitySlotDto) {
-  // Emit the ISO datetime strings directly from the slot
   emit('update:modelValue', { ...props.modelValue, start_time: slot.start, end_time: slot.end });
 }
 
-// API
 async function fetchAvailability() {
   if (!props.calendarFormId || props.previewMode) return;
 
@@ -194,7 +189,6 @@ async function fetchAvailability() {
   }
 }
 
-// Watchers
 watch(
   () => selectedDuration.value,
   () => {
@@ -205,7 +199,6 @@ watch(
   },
 );
 
-// Lifecycle
 onMounted(() => {
   if (!props.previewMode && props.calendarFormId) {
     if (!props.modelValue?.duration) {

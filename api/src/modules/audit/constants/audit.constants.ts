@@ -57,9 +57,11 @@ export const EventTypes = {
   },
   CALENDAR_AVAILABILITY: {
     SCHEDULE_CREATED: 'calendar_availability.schedule_created',
-    SCHEDULE_UPDATED: 'calendar_availability.schedule_updated',
     SCHEDULE_DELETED: 'calendar_availability.schedule_deleted',
     SCHEDULES_BULK_SET: 'calendar_availability.schedules_bulk_set',
+    OVERRIDE_CREATED: 'calendar_availability.override_created',
+    OVERRIDE_UPDATED: 'calendar_availability.override_updated',
+    OVERRIDE_DELETED: 'calendar_availability.override_deleted',
   },
   FORM: {
     CREATED: 'form.created',
@@ -85,6 +87,21 @@ export const EventTypes = {
     CONFIRMED: 'appointment.confirmed',
     CANCELLED: 'appointment.cancelled',
     UPDATED: 'appointment.updated',
+  },
+  PLUGIN: {
+    EXECUTED: 'plugin.executed',
+    FAILED: 'plugin.failed',
+    CONFIGURED: 'plugin.configured',
+    ADDED_TO_CALENDAR: 'plugin.added_to_calendar',
+    REMOVED_FROM_CALENDAR: 'plugin.removed_from_calendar',
+  },
+  QUOTA: {
+    CREATED: 'quota.created',
+    UPDATED: 'quota.updated',
+    DELETED: 'quota.deleted',
+    PLUGIN_ADDED: 'quota.plugin_added',
+    PLUGIN_UPDATED: 'quota.plugin_updated',
+    PLUGIN_REMOVED: 'quota.plugin_removed',
   },
 } as const;
 

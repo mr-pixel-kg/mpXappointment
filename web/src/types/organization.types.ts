@@ -1,5 +1,6 @@
 import type { MediaResponse } from '@/types/media.types.ts';
 import type { PaginationQueryDto, SortOrder } from './api.types';
+import type { PluginId } from './plugin.types';
 
 export const OrganizationRole = {
   OWNER: 'owner',
@@ -14,6 +15,7 @@ export interface Organization {
   name: string;
   slug: string;
   logo?: MediaResponse | null;
+  paid: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,6 +30,7 @@ export interface MemberOrganizationResponseDto {
   slug: string;
   logo?: MediaResponse | null;
   role: OrganizationRole;
+  paid: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -54,4 +57,45 @@ export type OrganizationSortField =
 export interface OrganizationQueryDto extends PaginationQueryDto {
   sort?: OrganizationSortField;
   order?: SortOrder;
+}
+
+export interface PluginQuotaResponseDto {
+  id: string;
+  pluginId: PluginId;
+  isEnabled: boolean;
+  provisionedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuotaResponseDto {
+  id: string;
+  organizationId: string;
+  maxUsers: number;
+  maxCalendars: number;
+  isActive: boolean;
+  plugins: PluginQuotaResponseDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateQuotaDto {
+  maxUsers?: number;
+  maxCalendars?: number;
+  isActive?: boolean;
+}
+
+export interface UpdateQuotaDto {
+  maxUsers?: number;
+  maxCalendars?: number;
+  isActive?: boolean;
+}
+
+export interface AddPluginQuotaDto {
+  pluginId: PluginId;
+  isEnabled?: boolean;
+}
+
+export interface UpdatePluginQuotaDto {
+  isEnabled?: boolean;
 }

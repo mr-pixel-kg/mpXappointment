@@ -50,12 +50,12 @@ import { UpdateCalendarMemberDto } from './dto/update-calendar-member.dto';
 import { Calendar } from './entities/calendar.entity';
 import { CalendarMember } from './entities/calendar-member.entity';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { AVATAR_ALLOWED_MIME_TYPES, AVATAR_MAX_SIZE } from './constants/avatar.constants';
-import { AvatarValidationPipe } from '../users/pipes/avatar-validation.pipe';
+import { AVATAR_VALIDATION } from '../../storage/constants/storage.constants';
+import { AvatarValidationPipe } from '../../storage/file-validation.pipe';
 
 @ApiTags('Calendars')
 @ApiBearerAuth('access_token')
-@Controller('organizations/:id/calendars')
+@Controller('organizations/:organizationId/calendars')
 export class CalendarsController {
   constructor(
     private readonly calendarsService: CalendarsService,
@@ -66,7 +66,7 @@ export class CalendarsController {
   @Post()
   @RequirePermissions(['organization:calendars.create'])
   @ApiOperation({ summary: 'Create Calendar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({ status: 201, description: 'Calendar created', type: CalendarResponseDto })
   async create(
     @ActiveOrganization('organization') organization: Organization,
@@ -79,7 +79,7 @@ export class CalendarsController {
   @Get()
   @RequirePermissions(['organization:calendars.read'])
   @ApiOperation({ summary: 'List Calendars' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
     description: 'Paginated list of accessible calendars',
@@ -100,7 +100,7 @@ export class CalendarsController {
   @Get('by-slug/:slug')
   @RequirePermissions(['organization:calendars.read'])
   @ApiOperation({ summary: 'Get Calendar by Slug' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'slug', description: 'Calendar slug' })
   @ApiResponse({ status: 200, description: 'Calendar details', type: CalendarResponseDto })
   @ApiResponse({ status: 404, description: 'Calendar not found' })
@@ -120,7 +120,7 @@ export class CalendarsController {
   @Get(':calendarId')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'Get Calendar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Calendar details', type: CalendarResponseDto })
   @ApiResponse({ status: 403, description: 'No access to this calendar' })
@@ -135,7 +135,7 @@ export class CalendarsController {
   @Patch(':calendarId')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Update Calendar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiBody({ type: UpdateCalendarDto })
   @ApiResponse({ status: 200, description: 'Calendar updated', type: CalendarResponseDto })
@@ -154,7 +154,7 @@ export class CalendarsController {
   @RequirePermissions(['calendar:calendar.delete'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete Calendar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Calendar deleted' })
   @ApiResponse({ status: 403, description: 'Only owner can delete' })
@@ -169,7 +169,7 @@ export class CalendarsController {
   @Get(':calendarId/members')
   @RequirePermissions(['calendar:members.read'])
   @ApiOperation({ summary: 'List Calendar Members' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -186,7 +186,7 @@ export class CalendarsController {
   @Post(':calendarId/members')
   @RequirePermissions(['calendar:members.add'])
   @ApiOperation({ summary: 'Add Calendar Member' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiBody({ type: AddCalendarMemberDto })
   @ApiResponse({ status: 201, description: 'Member added', type: CalendarMemberResponseDto })
@@ -202,8 +202,8 @@ export class CalendarsController {
 
   @Patch(':calendarId/members/:memberId')
   @RequirePermissions(['calendar:members.update'])
-  @ApiOperation({ summary: 'Update Calendar Member Role' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiOperation({ summary: 'Update member role' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'memberId', description: 'Calendar Member ID', format: 'uuid' })
   @ApiBody({ type: UpdateCalendarMemberDto })
@@ -231,7 +231,7 @@ export class CalendarsController {
   @RequirePermissions(['calendar:members.remove'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove Calendar Member' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'memberId', description: 'Calendar Member ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Member removed' })
@@ -250,7 +250,7 @@ export class CalendarsController {
   @RequirePermissions(['calendar:calendar.read'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Leave Calendar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Left calendar' })
   @ApiResponse({ status: 403, description: 'Owner cannot leave' })
@@ -265,13 +265,11 @@ export class CalendarsController {
   @RequirePermissions(['calendar:calendar.update'])
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: {
-        fileSize: AVATAR_MAX_SIZE,
-      },
+      limits: { fileSize: AVATAR_VALIDATION.maxSize },
     }),
   )
   @ApiOperation({ summary: 'Upload Calendar Avatar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -282,7 +280,7 @@ export class CalendarsController {
         file: {
           type: 'string',
           format: 'binary',
-          description: `Avatar image (max ${AVATAR_MAX_SIZE / (1024 * 1024)}MB, allowed: ${AVATAR_ALLOWED_MIME_TYPES.join(', ')})`,
+          description: `Avatar image (max ${AVATAR_VALIDATION.maxSize / (1024 * 1024)}MB, allowed: ${AVATAR_VALIDATION.allowedMimeTypes.join(', ')})`,
         },
       },
     },
@@ -307,7 +305,7 @@ export class CalendarsController {
   @Delete(':calendarId/avatar')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Delete Calendar Avatar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -326,7 +324,7 @@ export class CalendarsController {
   @Get(':calendarId/forms')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'List Calendar Forms' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -343,7 +341,7 @@ export class CalendarsController {
   @Post(':calendarId/forms')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Attach Form to Calendar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiBody({ type: AttachFormDto })
   @ApiResponse({ status: 201, description: 'Form attached', type: CalendarFormResponseDto })
@@ -359,7 +357,7 @@ export class CalendarsController {
   @Get(':calendarId/forms/:calendarFormId')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'Get Calendar Form' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Calendar form details', type: CalendarFormResponseDto })
@@ -374,7 +372,7 @@ export class CalendarsController {
   @Patch(':calendarId/forms/:calendarFormId')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Update Calendar Form' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
   @ApiBody({ type: UpdateCalendarFormDto })
@@ -393,7 +391,7 @@ export class CalendarsController {
   @RequirePermissions(['calendar:calendar.update'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Detach Form from Calendar' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Form detached' })

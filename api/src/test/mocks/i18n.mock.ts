@@ -10,10 +10,6 @@ const translations: Record<string, TranslationRecord> = {
   de: { mail: deMail },
 };
 
-/**
- * Gets a nested value from an object using dot notation.
- * e.g., getNestedValue({ mail: { welcome: { subject: 'Hi' } } }, 'mail.welcome.subject') => 'Hi'
- */
 function getNestedValue(obj: TranslationRecord, path: string): string | undefined {
   const parts = path.split('.');
   let current: unknown = obj;
@@ -28,9 +24,6 @@ function getNestedValue(obj: TranslationRecord, path: string): string | undefine
   return typeof current === 'string' ? current : undefined;
 }
 
-/**
- * Converts a value to a string for interpolation.
- */
 function valueToString(value: unknown): string {
   if (value === null || value === undefined) return '';
   if (typeof value === 'string') return value;
@@ -38,10 +31,6 @@ function valueToString(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/**
- * Interpolates variables in a string.
- * e.g., interpolate('Welcome to {appName}!', { appName: 'MyApp' }) => 'Welcome to MyApp!'
- */
 function interpolate(str: string, args?: Record<string, unknown>): string {
   if (!args) return str;
   return str.replace(/\{(\w+)}/g, (_, key: string) => {
@@ -50,13 +39,6 @@ function interpolate(str: string, args?: Record<string, unknown>): string {
   });
 }
 
-/**
- * Creates a mock I18nService that uses real translation files.
- * Supports nested key lookup and parameter interpolation.
- *
- * @param defaultLang - Default language to use (defaults to 'en')
- * @returns A mock I18nService with real translations
- */
 export function createMockI18nService(defaultLang = 'en'): jest.Mocked<I18nService> {
   return {
     t: jest

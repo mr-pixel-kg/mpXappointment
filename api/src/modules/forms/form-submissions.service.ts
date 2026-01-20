@@ -134,7 +134,6 @@ export class FormSubmissionsService {
     this.logger.debug(`Form submission created: ${saved.id} for calendar form ${calendarFormId}`);
 
     this.auditService.log({
-      actorId: 'system',
       actorType: ActorType.SYSTEM,
       eventType: EventTypes.FORM_SUBMISSION.CREATED,
       resourceType: 'form_submission',
@@ -204,7 +203,7 @@ export class FormSubmissionsService {
     const updated = await this.submissionRepository.save(submission);
 
     this.auditService.log({
-      actorId: userId || 'system',
+      actorId: userId,
       actorType: userId ? ActorType.USER : ActorType.SYSTEM,
       eventType: EventTypes.FORM_SUBMISSION.STATUS_UPDATED,
       resourceType: 'form_submission',

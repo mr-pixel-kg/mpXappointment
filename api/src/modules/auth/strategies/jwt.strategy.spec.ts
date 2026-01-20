@@ -3,13 +3,13 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ClsService } from 'nestjs-cls';
 
-import { createMockClsService } from '../../../test/mocks/cls.mock';
-import { createMockConfigService } from '../../../test/mocks/config.mock';
+import { createMockClsService } from '../../../test/mocks';
+import { createMockConfigService } from '../../../test/mocks';
 import {
   createExpiredSession,
   createMockSession,
   resetSessionFactory,
-} from '../../../test/factories/session.factory';
+} from '../../../test/factories';
 import { SessionsService } from '../../sessions/sessions.service';
 import { JwtStrategy } from './jwt.strategy';
 

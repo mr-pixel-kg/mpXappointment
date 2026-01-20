@@ -13,3 +13,5 @@ export * from './form.types';
 export * from './form-submission.types';
 export * from './appointment.types';
 export * from './public-booking.types';
+export * from './plugin.types';
+export * from './timezone.types';

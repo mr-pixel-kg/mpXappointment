@@ -5,13 +5,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
-import { createMockConfigService } from '../../test/mocks/config.mock';
-import { createMockSession, resetSessionFactory } from '../../test/factories/session.factory';
-import {
-  createMockUser,
-  createUnverifiedUser,
-  resetUserFactory,
-} from '../../test/factories/user.factory';
+import { createMockConfigService } from '../../test/mocks';
+import { createMockSession, resetSessionFactory } from '../../test/factories';
+import { createMockUser, createUnverifiedUser, resetUserFactory } from '../../test/factories';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { AuditService } from '../audit/audit.service';
 import { MailService } from '../mail/mail.service';

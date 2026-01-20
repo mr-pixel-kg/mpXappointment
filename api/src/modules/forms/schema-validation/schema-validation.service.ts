@@ -166,8 +166,7 @@ export class SchemaValidationService {
 
   private isEmpty(value: unknown): boolean {
     if (value === undefined || value === null || value === '') return true;
-    if (Array.isArray(value) && value.length === 0) return true;
-    return false;
+    return Array.isArray(value) && value.length === 0;
   }
 
   private isValidEmail(email: string): boolean {

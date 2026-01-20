@@ -38,10 +38,10 @@ import { InvitationsService } from './invitations.service';
 export class InvitationsController {
   constructor(private readonly invitationsService: InvitationsService) {}
 
-  @Post('organizations/:id/invitations')
+  @Post('organizations/:organizationId/invitations')
   @RequirePermissions(['organization:invitations.manage'])
   @ApiOperation({ summary: 'Create Invitation' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiBody({ type: CreateInvitationDto })
   @ApiResponse({ status: 201, description: 'Invitation created', type: InvitationResponseDto })
   @ApiResponse({ status: 409, description: 'User already member or invitation pending' })
@@ -53,10 +53,10 @@ export class InvitationsController {
     return this.invitationsService.create(organization.id, activeUser.userId, organization, dto);
   }
 
-  @Get('organizations/:id/invitations')
+  @Get('organizations/:organizationId/invitations')
   @RequirePermissions(['organization:invitations.read'])
-  @ApiOperation({ summary: 'List Pending Invitations' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiOperation({ summary: 'List invitations' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
     description: 'Paginated list of pending invitations',
@@ -69,11 +69,11 @@ export class InvitationsController {
     return this.invitationsService.findPendingByOrgPaginated(organization.id, query);
   }
 
-  @Delete('organizations/:id/invitations/:invitationId')
+  @Delete('organizations/:organizationId/invitations/:invitationId')
   @RequirePermissions(['organization:invitations.manage'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Revoke Invitation' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'invitationId', description: 'Invitation ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Invitation revoked' })
   @ApiResponse({ status: 404, description: 'Invitation not found' })
@@ -99,7 +99,7 @@ export class InvitationsController {
   }
 
   @Post('invitations/accept-by-code')
-  @ApiOperation({ summary: 'Accept Invitation by Code' })
+  @ApiOperation({ summary: 'Accept invitation' })
   @ApiBody({ type: AcceptByCodeDto })
   @ApiResponse({ status: 200, description: 'Invitation accepted', type: MemberResponseDto })
   @ApiResponse({ status: 400, description: 'Invitation expired' })

@@ -55,7 +55,7 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
           id: 'duration',
           type: FormFieldType.SELECT,
           label: 'Duration',
-          required: false, // Duration is used to configure slots, not submitted
+          required: false,
           options: DEFAULT_DURATION_OPTIONS,
           defaultValue: '30',
         },

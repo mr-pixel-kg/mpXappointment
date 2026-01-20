@@ -21,7 +21,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function syncUserLanguage(userLanguage: string): Promise<void> {
     if (userLanguage in SUPPORTED_LOCALES) {
-      await setLocale(userLanguage as SupportedLocale);
+      setLocale(userLanguage as SupportedLocale);
     }
   }
 

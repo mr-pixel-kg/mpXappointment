@@ -1,22 +1,27 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { StorageModule } from '../../storage/storage.module';
-import { MediaModule } from '../media/media.module';
+import { CalendarsModule } from '../calendars/calendars.module';
 import { MembershipsModule } from '../memberships/memberships.module';
+import { MediaModule } from '../media/media.module';
+import { StorageModule } from '../../storage/storage.module';
 import { Organization } from './entities/organization.entity';
+import { OrganizationQuota } from './entities/organization-quota.entity';
+import { OrganizationQuotaPlugin } from './entities/organization-quota-plugin.entity';
 import { OrganizationsController } from './organizations.controller';
 import { OrganizationsService } from './organizations.service';
+import { OrganizationQuotaService } from './services/organization-quota.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Organization]),
+    TypeOrmModule.forFeature([Organization, OrganizationQuota, OrganizationQuotaPlugin]),
     forwardRef(() => MembershipsModule),
+    forwardRef(() => CalendarsModule),
     MediaModule,
     StorageModule,
   ],
   controllers: [OrganizationsController],
-  providers: [OrganizationsService],
-  exports: [OrganizationsService, TypeOrmModule],
+  providers: [OrganizationsService, OrganizationQuotaService],
+  exports: [OrganizationsService, OrganizationQuotaService, TypeOrmModule],
 })
 export class OrganizationsModule {}

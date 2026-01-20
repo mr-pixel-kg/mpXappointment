@@ -191,8 +191,10 @@ export class InvitationsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    let membership: Membership;
+
     try {
-      const membership = await this.membershipsService.create(
+      membership = await this.membershipsService.create(
         invitation.organizationId,
         userId,
         invitation.role,
@@ -205,25 +207,6 @@ export class InvitationsService {
       });
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(
-        `Invitation accepted: ${invitation.id} by user: ${userId} for org: ${invitation.organizationId}`,
-      );
-
-      this.auditService.log({
-        actorId: userId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.INVITATION.ACCEPTED,
-        resourceType: 'invitation',
-        resourceId: invitation.id,
-        status: AuditStatus.SUCCESS,
-        metadata: {
-          organizationId: invitation.organizationId,
-          role: invitation.role,
-        },
-      });
-
-      return this.membershipsService.findById(membership.id);
     } catch (error) {
       await queryRunner.rollbackTransaction();
       this.logger.error(
@@ -234,6 +217,25 @@ export class InvitationsService {
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(
+      `Invitation accepted: ${invitation.id} by user: ${userId} for org: ${invitation.organizationId}`,
+    );
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.INVITATION.ACCEPTED,
+      resourceType: 'invitation',
+      resourceId: invitation.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId: invitation.organizationId,
+        role: invitation.role,
+      },
+    });
+
+    return this.membershipsService.findById(membership.id);
   }
 
   async acceptByCode(code: string, userId: string): Promise<Membership> {

@@ -2,9 +2,9 @@ import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CalendarAvailabilityModule } from '../calendar-availability/calendar-availability.module';
-import { CalendarAvailabilitySchedule } from '../calendar-availability/entities/calendar-availability-schedule.entity';
 import { CalendarsModule } from '../calendars/calendars.module';
 import { FormSubmission } from '../forms/entities/form-submission.entity';
+import { PluginsModule } from '../plugins/plugins.module';
 import { AppointmentsController } from './appointments.controller';
 import { AppointmentsService } from './appointments.service';
 import { Appointment } from './entities/appointment.entity';
@@ -17,11 +17,11 @@ import { AppointmentConfirmationToken } from './entities/appointment-confirmatio
       Appointment,
       AppointmentConfirmationToken,
       AppointmentCancellationToken,
-      CalendarAvailabilitySchedule,
       FormSubmission,
     ]),
     forwardRef(() => CalendarAvailabilityModule),
     forwardRef(() => CalendarsModule),
+    forwardRef(() => PluginsModule),
   ],
   controllers: [AppointmentsController],
   providers: [AppointmentsService],

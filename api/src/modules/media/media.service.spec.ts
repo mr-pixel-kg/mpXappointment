@@ -6,8 +6,8 @@ import {
   createMockQueryBuilder,
   createMockRepository,
   type MockRepository,
-} from '../../test/mocks/repository.mock';
-import { createMockMedia, resetMediaFactory } from '../../test/factories/media.factory';
+} from '../../test/mocks';
+import { createMockMedia, resetMediaFactory } from '../../test/factories';
 import { StorageService } from '../../storage/storage.service';
 import { Media } from './entities/media.entity';
 import { MediaService } from './media.service';

@@ -25,7 +25,7 @@ import { Appointment } from './entities/appointment.entity';
 
 @ApiTags('Appointments')
 @ApiBearerAuth('access_token')
-@Controller('organizations/:id/calendars/:calendarId/appointments')
+@Controller('organizations/:organizationId/calendars/:calendarId/appointments')
 export class AppointmentsController {
   constructor(private readonly appointmentsService: AppointmentsService) {}
 
@@ -49,7 +49,7 @@ export class AppointmentsController {
   @Get()
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'List Appointments' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -71,7 +71,7 @@ export class AppointmentsController {
   @Get(':appointmentId')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'Get Appointment' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'appointmentId', description: 'Appointment ID', format: 'uuid' })
   @ApiResponse({
@@ -91,7 +91,7 @@ export class AppointmentsController {
   @RequirePermissions(['calendar:calendar.update'])
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Confirm Appointment' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'appointmentId', description: 'Appointment ID', format: 'uuid' })
   @ApiResponse({
@@ -113,7 +113,7 @@ export class AppointmentsController {
   @RequirePermissions(['calendar:calendar.update'])
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancel Appointment' })
-  @ApiParam({ name: 'id', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiParam({ name: 'appointmentId', description: 'Appointment ID', format: 'uuid' })
   @ApiResponse({

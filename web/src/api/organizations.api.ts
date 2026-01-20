@@ -12,6 +12,12 @@ import type {
   InvitationResponseDto,
   InvitationQueryDto,
   PaginatedResponse,
+  QuotaResponseDto,
+  CreateQuotaDto,
+  UpdateQuotaDto,
+  AddPluginQuotaDto,
+  UpdatePluginQuotaDto,
+  PluginQuotaResponseDto,
 } from '@/types';
 
 export const organizationsApi = {
@@ -30,29 +36,34 @@ export const organizationsApi = {
     return data;
   },
 
-  findOne: async (id: string): Promise<OrganizationResponseDto> => {
-    const { data } = await apiClient.get<OrganizationResponseDto>(`/organizations/${id}`);
+  findOne: async (organizationId: string): Promise<OrganizationResponseDto> => {
+    const { data } = await apiClient.get<OrganizationResponseDto>(
+      `/organizations/${organizationId}`,
+    );
     return data;
   },
 
-  update: async (id: string, payload: UpdateOrganizationDto): Promise<OrganizationResponseDto> => {
+  update: async (
+    organizationId: string,
+    payload: UpdateOrganizationDto,
+  ): Promise<OrganizationResponseDto> => {
     const { data } = await apiClient.patch<OrganizationResponseDto>(
-      `/organizations/${id}`,
+      `/organizations/${organizationId}`,
       payload,
     );
     return data;
   },
 
-  delete: async (id: string): Promise<void> => {
-    await apiClient.delete(`/organizations/${id}`);
+  delete: async (organizationId: string): Promise<void> => {
+    await apiClient.delete(`/organizations/${organizationId}`);
   },
 
-  uploadLogo: async (id: string, file: File): Promise<OrganizationResponseDto> => {
+  uploadLogo: async (organizationId: string, file: File): Promise<OrganizationResponseDto> => {
     const formData = new FormData();
     formData.append('file', file);
 
     const { data } = await apiClient.patch<OrganizationResponseDto>(
-      `/organizations/${id}/logo`,
+      `/organizations/${organizationId}/logo`,
       formData,
       {
         headers: {
@@ -64,65 +75,127 @@ export const organizationsApi = {
     return data;
   },
 
-  deleteLogo: async (id: string): Promise<OrganizationResponseDto> => {
-    const { data } = await apiClient.delete<OrganizationResponseDto>(`/organizations/${id}/logo`);
+  deleteLogo: async (organizationId: string): Promise<OrganizationResponseDto> => {
+    const { data } = await apiClient.delete<OrganizationResponseDto>(
+      `/organizations/${organizationId}/logo`,
+    );
     return data;
   },
 
   listMembers: async (
-    id: string,
+    organizationId: string,
     query?: MembershipQueryDto,
   ): Promise<PaginatedResponse<MemberResponseDto>> => {
     const { data } = await apiClient.get<PaginatedResponse<MemberResponseDto>>(
-      `/organizations/${id}/members`,
+      `/organizations/${organizationId}/members`,
       { params: query },
     );
     return data;
   },
 
-  leave: async (id: string): Promise<void> => {
-    await apiClient.delete(`/organizations/${id}/members/me`);
+  leave: async (organizationId: string): Promise<void> => {
+    await apiClient.delete(`/organizations/${organizationId}/members/me`);
   },
 
   updateMemberRole: async (
-    id: string,
+    organizationId: string,
     memberId: string,
     payload: UpdateMemberRoleDto,
   ): Promise<MemberResponseDto> => {
     const { data } = await apiClient.patch<MemberResponseDto>(
-      `/organizations/${id}/members/${memberId}`,
+      `/organizations/${organizationId}/members/${memberId}`,
       payload,
     );
     return data;
   },
 
-  removeMember: async (id: string, memberId: string): Promise<void> => {
-    await apiClient.delete(`/organizations/${id}/members/${memberId}`);
+  removeMember: async (organizationId: string, memberId: string): Promise<void> => {
+    await apiClient.delete(`/organizations/${organizationId}/members/${memberId}`);
   },
 
   createInvitation: async (
-    id: string,
+    organizationId: string,
     payload: CreateInvitationDto,
   ): Promise<InvitationResponseDto> => {
     const { data } = await apiClient.post<InvitationResponseDto>(
-      `/organizations/${id}/invitations`,
+      `/organizations/${organizationId}/invitations`,
       payload,
     );
     return data;
   },
 
   listInvitations: async (
-    id: string,
+    organizationId: string,
     query?: InvitationQueryDto,
   ): Promise<PaginatedResponse<InvitationResponseDto>> => {
     const { data } = await apiClient.get<PaginatedResponse<InvitationResponseDto>>(
-      `/organizations/${id}/invitations`,
+      `/organizations/${organizationId}/invitations`,
       { params: query },
     );
     return data;
   },
 
-  revokeInvitation: async (id: string, invitationId: string): Promise<void> => {
-    await apiClient.delete(`/organizations/${id}/invitations/${invitationId}`);
+  revokeInvitation: async (organizationId: string, invitationId: string): Promise<void> => {
+    await apiClient.delete(`/organizations/${organizationId}/invitations/${invitationId}`);
+  },
+
+  getQuota: async (organizationId: string): Promise<QuotaResponseDto | null> => {
+    const { data } = await apiClient.get<QuotaResponseDto | null>(
+      `/organizations/${organizationId}/quota`,
+    );
+    return data;
+  },
+
+  createQuota: async (
+    organizationId: string,
+    payload: CreateQuotaDto,
+  ): Promise<QuotaResponseDto> => {
+    const { data } = await apiClient.post<QuotaResponseDto>(
+      `/organizations/${organizationId}/quota`,
+      payload,
+    );
+    return data;
+  },
+
+  updateQuota: async (
+    organizationId: string,
+    payload: UpdateQuotaDto,
+  ): Promise<QuotaResponseDto> => {
+    const { data } = await apiClient.patch<QuotaResponseDto>(
+      `/organizations/${organizationId}/quota`,
+      payload,
+    );
+    return data;
+  },
+
+  deleteQuota: async (organizationId: string): Promise<void> => {
+    await apiClient.delete(`/organizations/${organizationId}/quota`);
+  },
+
+  addPluginQuota: async (
+    organizationId: string,
+    payload: AddPluginQuotaDto,
+  ): Promise<PluginQuotaResponseDto> => {
+    const { data } = await apiClient.post<PluginQuotaResponseDto>(
+      `/organizations/${organizationId}/quota/plugins`,
+      payload,
+    );
+    return data;
+  },
+
+  updatePluginQuota: async (
+    organizationId: string,
+    pluginQuotaId: string,
+    payload: UpdatePluginQuotaDto,
+  ): Promise<PluginQuotaResponseDto> => {
+    const { data } = await apiClient.patch<PluginQuotaResponseDto>(
+      `/organizations/${organizationId}/quota/plugins/${pluginQuotaId}`,
+      payload,
+    );
+    return data;
+  },
+
+  removePluginQuota: async (organizationId: string, pluginQuotaId: string): Promise<void> => {
+    await apiClient.delete(`/organizations/${organizationId}/quota/plugins/${pluginQuotaId}`);
   },
 };

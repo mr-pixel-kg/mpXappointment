@@ -182,6 +182,10 @@ export interface FieldValidation {
   max?: number;
   pattern?: string;
   customError?: string;
+  minDate?: string;
+  maxDate?: string;
+  minItems?: number;
+  maxItems?: number;
 }
 
 export interface ConditionRule {
@@ -348,7 +352,7 @@ export const FIELD_TYPE_CONFIG: Record<FormFieldType, FieldTypeConfig> = {
     category: 'choice',
     hasPlaceholder: true,
     hasOptions: true,
-    hasValidation: false,
+    hasValidation: true,
     isLayoutElement: false,
   },
   [FormFieldType.RADIO]: {
@@ -368,7 +372,7 @@ export const FIELD_TYPE_CONFIG: Record<FormFieldType, FieldTypeConfig> = {
     category: 'choice',
     hasPlaceholder: false,
     hasOptions: true,
-    hasValidation: false,
+    hasValidation: true,
     isLayoutElement: false,
   },
   [FormFieldType.RATING]: {
@@ -388,7 +392,7 @@ export const FIELD_TYPE_CONFIG: Record<FormFieldType, FieldTypeConfig> = {
     category: 'datetime',
     hasPlaceholder: true,
     hasOptions: false,
-    hasValidation: false,
+    hasValidation: true,
     isLayoutElement: false,
   },
   [FormFieldType.TIME]: {
@@ -398,7 +402,7 @@ export const FIELD_TYPE_CONFIG: Record<FormFieldType, FieldTypeConfig> = {
     category: 'datetime',
     hasPlaceholder: true,
     hasOptions: false,
-    hasValidation: false,
+    hasValidation: true,
     isLayoutElement: false,
   },
   [FormFieldType.DATETIME]: {
@@ -408,7 +412,7 @@ export const FIELD_TYPE_CONFIG: Record<FormFieldType, FieldTypeConfig> = {
     category: 'datetime',
     hasPlaceholder: true,
     hasOptions: false,
-    hasValidation: false,
+    hasValidation: true,
     isLayoutElement: false,
   },
   [FormFieldType.HEADING]: {

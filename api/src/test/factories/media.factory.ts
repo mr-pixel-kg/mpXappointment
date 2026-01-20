@@ -10,7 +10,7 @@ export const createMockMedia = (overrides: Partial<Media> = {}): Media => {
   const id = overrides.id ?? `media-${++mediaIdCounter}`;
   const now = new Date();
 
-  const media = {
+  return {
     id,
     bucket: overrides.bucket ?? 'avatars',
     key: overrides.key ?? `user-1/${Date.now()}.webp`,
@@ -25,6 +25,4 @@ export const createMockMedia = (overrides: Partial<Media> = {}): Media => {
       return `http://localhost:3000/storage/${this.bucket}/${this.key}`;
     },
   } as Media;
-
-  return media;
 };

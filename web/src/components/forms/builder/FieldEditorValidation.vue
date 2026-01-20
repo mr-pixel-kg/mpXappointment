@@ -22,9 +22,18 @@ const TEXT_FIELD_TYPES: FormFieldType[] = [
   FormFieldType.TEXTAREA,
 ];
 
-const isTextType = TEXT_FIELD_TYPES.includes(props.fieldType);
+const ARRAY_FIELD_TYPES: FormFieldType[] = [FormFieldType.MULTISELECT, FormFieldType.CHECKBOX];
 
+const DATE_FIELD_TYPES: FormFieldType[] = [
+  FormFieldType.DATE,
+  FormFieldType.TIME,
+  FormFieldType.DATETIME,
+];
+
+const isTextType = TEXT_FIELD_TYPES.includes(props.fieldType);
 const isNumberType = props.fieldType === FormFieldType.NUMBER;
+const isArrayType = ARRAY_FIELD_TYPES.includes(props.fieldType);
+const isDateType = DATE_FIELD_TYPES.includes(props.fieldType);
 
 function updateValidation(updates: Partial<FieldValidation>) {
   const newValidation = { ...props.validation, ...updates };
@@ -46,6 +55,18 @@ function updateValidation(updates: Partial<FieldValidation>) {
   }
   if (!newValidation.customError) {
     delete newValidation.customError;
+  }
+  if (newValidation.minItems === undefined || newValidation.minItems === null) {
+    delete newValidation.minItems;
+  }
+  if (newValidation.maxItems === undefined || newValidation.maxItems === null) {
+    delete newValidation.maxItems;
+  }
+  if (!newValidation.minDate) {
+    delete newValidation.minDate;
+  }
+  if (!newValidation.maxDate) {
+    delete newValidation.maxDate;
   }
 
   if (Object.keys(newValidation).length === 0) {
@@ -107,6 +128,52 @@ function parseNumber(value: string): number | undefined {
             :model-value="validation?.max ?? ''"
             :placeholder="t('forms.builder.validation.maxPlaceholder')"
             @update:model-value="updateValidation({ max: parseNumber($event as string) })"
+          />
+        </Field>
+      </div>
+    </template>
+
+    <template v-if="isArrayType">
+      <div class="grid grid-cols-2 gap-4">
+        <Field>
+          <FieldLabel>{{ t('forms.builder.validation.minItems') }}</FieldLabel>
+          <Input
+            type="number"
+            :model-value="validation?.minItems ?? ''"
+            min="0"
+            :placeholder="t('forms.builder.validation.minItemsPlaceholder')"
+            @update:model-value="updateValidation({ minItems: parseNumber($event as string) })"
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{{ t('forms.builder.validation.maxItems') }}</FieldLabel>
+          <Input
+            type="number"
+            :model-value="validation?.maxItems ?? ''"
+            min="0"
+            :placeholder="t('forms.builder.validation.maxItemsPlaceholder')"
+            @update:model-value="updateValidation({ maxItems: parseNumber($event as string) })"
+          />
+        </Field>
+      </div>
+    </template>
+
+    <template v-if="isDateType">
+      <div class="grid grid-cols-2 gap-4">
+        <Field>
+          <FieldLabel>{{ t('forms.builder.validation.minDate') }}</FieldLabel>
+          <Input
+            type="date"
+            :model-value="validation?.minDate ?? ''"
+            @update:model-value="updateValidation({ minDate: ($event as string) || undefined })"
+          />
+        </Field>
+        <Field>
+          <FieldLabel>{{ t('forms.builder.validation.maxDate') }}</FieldLabel>
+          <Input
+            type="date"
+            :model-value="validation?.maxDate ?? ''"
+            @update:model-value="updateValidation({ maxDate: ($event as string) || undefined })"
           />
         </Field>
       </div>

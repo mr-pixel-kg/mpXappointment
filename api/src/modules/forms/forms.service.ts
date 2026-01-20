@@ -86,6 +86,8 @@ export class FormsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    let savedForm: Form;
+
     try {
       const form = queryRunner.manager.create(Form, {
         name: dto.name,
@@ -95,7 +97,7 @@ export class FormsService {
         isActive: dto.isActive ?? true,
         organization: { id: organizationId },
       });
-      const savedForm = await queryRunner.manager.save(form);
+      savedForm = await queryRunner.manager.save(form);
 
       const formMember = queryRunner.manager.create(FormMember, {
         form: { id: savedForm.id },
@@ -105,41 +107,41 @@ export class FormsService {
       await queryRunner.manager.save(formMember);
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(`Form created: ${savedForm.id} in org: ${organizationId}`);
-
-      this.auditService.log({
-        actorId: userId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.FORM.CREATED,
-        resourceType: 'form',
-        resourceId: savedForm.id,
-        resourceName: savedForm.name,
-        status: AuditStatus.SUCCESS,
-        metadata: {
-          organizationId,
-          visibility: savedForm.visibility,
-        },
-      });
-
-      return {
-        id: savedForm.id,
-        name: savedForm.name,
-        slug: savedForm.slug,
-        description: savedForm.description,
-        visibility: savedForm.visibility,
-        isActive: savedForm.isActive,
-        organizationId,
-        role: FormRole.OWNER,
-        createdAt: savedForm.createdAt,
-        updatedAt: savedForm.updatedAt,
-      };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(`Form created: ${savedForm.id} in org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.CREATED,
+      resourceType: 'form',
+      resourceId: savedForm.id,
+      resourceName: savedForm.name,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        visibility: savedForm.visibility,
+      },
+    });
+
+    return {
+      id: savedForm.id,
+      name: savedForm.name,
+      slug: savedForm.slug,
+      description: savedForm.description,
+      visibility: savedForm.visibility,
+      isActive: savedForm.isActive,
+      organizationId,
+      role: FormRole.OWNER,
+      createdAt: savedForm.createdAt,
+      updatedAt: savedForm.updatedAt,
+    };
   }
 
   async findById(formId: string): Promise<Form> {
@@ -371,25 +373,25 @@ export class FormsService {
       await queryRunner.manager.softDelete(Form, form.id);
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(`Form deleted: ${form.id}`);
-
-      this.auditService.log({
-        actorId: userId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.FORM.DELETED,
-        resourceType: 'form',
-        resourceId: form.id,
-        resourceName: form.name,
-        status: AuditStatus.SUCCESS,
-        metadata: { organizationId: form.organization?.id },
-      });
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(`Form deleted: ${form.id}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.DELETED,
+      resourceType: 'form',
+      resourceId: form.id,
+      resourceName: form.name,
+      status: AuditStatus.SUCCESS,
+      metadata: { organizationId: form.organization?.id },
+    });
   }
 
   private getSortField(sort: FormSortField): string {

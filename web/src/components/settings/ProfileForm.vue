@@ -16,7 +16,7 @@ const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
 
 const schema = computed(() =>
   z.object({
-    email: optionalField(z.string().email()),
+    email: optionalField(z.email()),
     username: optionalField(
       z
         .string()

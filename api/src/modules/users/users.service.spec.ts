@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
@@ -8,19 +9,18 @@ import {
   createMockQueryBuilder,
   createMockRepository,
   type MockRepository,
-} from '../../test/mocks/repository.mock';
-import {
-  createMockUser,
-  createUnverifiedUser,
-  resetUserFactory,
-} from '../../test/factories/user.factory';
-import { createMockMedia } from '../../test/factories/media.factory';
+} from '../../test/mocks';
+import { createMockUser, createUnverifiedUser, resetUserFactory } from '../../test/factories';
+import { createMockMedia } from '../../test/factories';
+import { ImageService } from '../../storage/image.service';
 import { AuditService } from '../audit/audit.service';
 import { SessionsService } from '../sessions/sessions.service';
 import { StorageService } from '../../storage/storage.service';
 import { MediaService } from '../media/media.service';
 import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
+
+const TEST_STORAGE_BUCKET = 'mpxappointment';
 
 jest.mock('bcrypt', () => ({
   hash: jest.fn().mockResolvedValue('$2b$12$mockedhashedpassword'),
@@ -36,14 +36,13 @@ jest.mock('crypto', () => ({
 }));
 
 jest.mock('sharp', () => {
-  const mockSharp = jest.fn(() => ({
+  return jest.fn(() => ({
     metadata: jest.fn().mockResolvedValue({ width: 512, height: 512 }),
     resize: jest.fn().mockReturnThis(),
     extract: jest.fn().mockReturnThis(),
     webp: jest.fn().mockReturnThis(),
     toBuffer: jest.fn().mockResolvedValue(Buffer.from('processed-image')),
   }));
-  return mockSharp;
 });
 
 describe('UsersService', () => {
@@ -53,6 +52,8 @@ describe('UsersService', () => {
   let mockStorageService: jest.Mocked<StorageService>;
   let mockMediaService: jest.Mocked<MediaService>;
   let mockAuditService: jest.Mocked<AuditService>;
+  let mockImageService: jest.Mocked<ImageService>;
+  let mockConfigService: jest.Mocked<ConfigService>;
 
   beforeEach(async () => {
     resetUserFactory();
@@ -74,6 +75,16 @@ describe('UsersService', () => {
       log: jest.fn(),
       logSync: jest.fn(),
     } as unknown as jest.Mocked<AuditService>;
+    mockImageService = {
+      processSquareImage: jest.fn().mockResolvedValue({
+        buffer: Buffer.from('processed-image'),
+        mimeType: 'image/webp',
+        extension: 'webp',
+      }),
+    } as unknown as jest.Mocked<ImageService>;
+    mockConfigService = {
+      getOrThrow: jest.fn().mockReturnValue({ API_STORAGE_BUCKET: TEST_STORAGE_BUCKET }),
+    } as unknown as jest.Mocked<ConfigService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -83,6 +94,8 @@ describe('UsersService', () => {
         { provide: StorageService, useValue: mockStorageService },
         { provide: MediaService, useValue: mockMediaService },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: ImageService, useValue: mockImageService },
+        { provide: ConfigService, useValue: mockConfigService },
       ],
     }).compile();
 
@@ -632,8 +645,13 @@ describe('UsersService', () => {
 
       const result = await service.uploadAvatar('user-1', mockFile);
 
-      expect(mockStorageService.ensureBucket).toHaveBeenCalledWith('avatars', true);
-      expect(mockStorageService.uploadFile).toHaveBeenCalled();
+      expect(mockImageService.processSquareImage).toHaveBeenCalled();
+      expect(mockStorageService.uploadFile).toHaveBeenCalledWith(
+        TEST_STORAGE_BUCKET,
+        expect.stringMatching(/^users\/user-1\/avatar\/\d+\.webp$/),
+        expect.any(Buffer),
+        expect.objectContaining({ contentType: 'image/webp' }),
+      );
       expect(mockMediaService.create).toHaveBeenCalled();
       expect(result.avatar).toEqual(mockMedia);
     });

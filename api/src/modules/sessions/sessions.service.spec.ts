@@ -3,17 +3,13 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { createMockConfigService } from '../../test/mocks/config.mock';
+import { createMockConfigService } from '../../test/mocks';
 import {
   createMockQueryBuilder,
   createMockRepository,
   type MockRepository,
-} from '../../test/mocks/repository.mock';
-import {
-  createExpiredSession,
-  createMockSession,
-  resetSessionFactory,
-} from '../../test/factories/session.factory';
+} from '../../test/mocks';
+import { createExpiredSession, createMockSession, resetSessionFactory } from '../../test/factories';
 import { paginate } from 'nestjs-typeorm-paginate';
 
 import { Session } from './entities/session.entity';

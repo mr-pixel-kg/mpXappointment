@@ -20,14 +20,14 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
+import { AVATAR_VALIDATION } from '../../storage/constants/storage.constants';
+import { AvatarValidationPipe } from '../../storage/file-validation.pipe';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
-import { AVATAR_ALLOWED_MIME_TYPES, AVATAR_MAX_SIZE } from './constants/avatar.constants';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { DeleteUserDto } from './dto/delete-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserResponseDto } from './dto/user-response.dto';
-import { AvatarValidationPipe } from './pipes/avatar-validation.pipe';
 import { UsersService } from './users.service';
 
 @ApiTags('Users')
@@ -83,9 +83,7 @@ export class UsersController {
   @Post('me/avatar')
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: {
-        fileSize: AVATAR_MAX_SIZE,
-      },
+      limits: { fileSize: AVATAR_VALIDATION.maxSize },
     }),
   )
   @ApiOperation({ summary: 'Upload Avatar' })
@@ -98,7 +96,7 @@ export class UsersController {
         file: {
           type: 'string',
           format: 'binary',
-          description: `Avatar image (max ${AVATAR_MAX_SIZE / (1024 * 1024)}MB, allowed: ${AVATAR_ALLOWED_MIME_TYPES.join(', ')})`,
+          description: `Avatar image (max ${AVATAR_VALIDATION.maxSize / (1024 * 1024)}MB, allowed: ${AVATAR_VALIDATION.allowedMimeTypes.join(', ')})`,
         },
       },
     },

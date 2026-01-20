@@ -5,8 +5,8 @@ import { ClsService } from 'nestjs-cls';
 
 jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
-import { createMockClsService } from '../../test/mocks/cls.mock';
-import { createMockRepository, type MockRepository } from '../../test/mocks/repository.mock';
+import { createMockClsService } from '../../test/mocks';
+import { createMockRepository, type MockRepository } from '../../test/mocks';
 import { AuditService } from './audit.service';
 import { ActorType, AuditStatus } from './constants/audit.constants';
 import { AuditLog } from './entities/audit-log.entity';

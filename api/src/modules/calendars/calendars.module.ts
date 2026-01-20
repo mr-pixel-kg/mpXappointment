@@ -9,7 +9,6 @@ import { CalendarFormsService } from './calendar-forms.service';
 import { CalendarMembersService } from './calendar-members.service';
 import { CalendarsController } from './calendars.controller';
 import { CalendarsService } from './calendars.service';
-import { PublicAvailabilityService } from './public-availability.service';
 import { PublicBookingController } from './public-booking.controller';
 import { Calendar } from './entities/calendar.entity';
 import { CalendarForm } from './entities/calendar-form.entity';
@@ -24,18 +23,7 @@ import { CalendarMember } from './entities/calendar-member.entity';
     forwardRef(() => CalendarAvailabilityModule),
   ],
   controllers: [CalendarsController, PublicBookingController],
-  providers: [
-    CalendarsService,
-    CalendarMembersService,
-    CalendarFormsService,
-    PublicAvailabilityService,
-  ],
-  exports: [
-    CalendarsService,
-    CalendarMembersService,
-    CalendarFormsService,
-    PublicAvailabilityService,
-    TypeOrmModule,
-  ],
+  providers: [CalendarsService, CalendarMembersService, CalendarFormsService],
+  exports: [CalendarsService, CalendarMembersService, CalendarFormsService, TypeOrmModule],
 })
 export class CalendarsModule {}

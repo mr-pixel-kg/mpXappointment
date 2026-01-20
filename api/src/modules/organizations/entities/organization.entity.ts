@@ -14,6 +14,8 @@ import {
 import { OrganizationInvitation } from '../../invitations/entities/organization-invitation.entity';
 import { Media } from '../../media/entities/media.entity';
 import { Membership } from '../../memberships/entities/membership.entity';
+import { OrganizationPluginConfig } from '../../plugins/entities/organization-plugin-config.entity';
+import { OrganizationQuota } from './organization-quota.entity';
 
 @Entity('organizations')
 @Index(['slug'], { unique: true, where: '"deletedAt" IS NULL' })
@@ -36,6 +38,16 @@ export class Organization {
 
   @OneToMany(() => OrganizationInvitation, (invitation) => invitation.organization)
   invitations: OrganizationInvitation[];
+
+  @OneToMany(() => OrganizationPluginConfig, (config) => config.organization)
+  pluginConfigs: OrganizationPluginConfig[];
+
+  @OneToOne(() => OrganizationQuota, (quota) => quota.organization)
+  quota?: OrganizationQuota | null;
+
+  get paid(): boolean {
+    return !!this.quota;
+  }
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

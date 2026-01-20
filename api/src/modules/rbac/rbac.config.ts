@@ -1,7 +1,9 @@
 export const rbacConfig = {
   scopes: {
     global: {
-      permissions: {},
+      permissions: {
+        admin: ['provision', 'revoke'],
+      },
       roles: {
         admin: ['*'],
         user: [],
@@ -14,10 +16,19 @@ export const rbacConfig = {
         invitations: ['read', 'manage'],
         calendars: ['read', 'create'],
         forms: ['read', 'create'],
+        plugins: ['read', 'manage'],
       },
       roles: {
         owner: ['*'],
-        admin: ['org.read', 'org.update', 'members.*', 'invitations.*', 'calendars.*', 'forms.*'],
+        admin: [
+          'org.read',
+          'org.update',
+          'members.*',
+          'invitations.*',
+          'calendars.*',
+          'forms.*',
+          'plugins.*',
+        ],
         member: [
           'org.read',
           'members.read',
@@ -26,6 +37,7 @@ export const rbacConfig = {
           'calendars.create',
           'forms.read',
           'forms.create',
+          'plugins.read',
         ],
       },
     },
@@ -34,11 +46,12 @@ export const rbacConfig = {
         calendar: ['read', 'update', 'delete'],
         members: ['read', 'add', 'update', 'remove'],
         availability: ['read', 'manage'],
+        plugins: ['read', 'manage'],
       },
       roles: {
         owner: ['*'],
-        editor: ['calendar.read', 'calendar.update', 'members.*', 'availability.*'],
-        viewer: ['calendar.read', 'members.read', 'availability.read'],
+        editor: ['calendar.read', 'calendar.update', 'members.*', 'availability.*', 'plugins.*'],
+        viewer: ['calendar.read', 'members.read', 'availability.read', 'plugins.read'],
       },
     },
     form: {

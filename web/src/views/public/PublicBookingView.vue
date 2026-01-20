@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { AlertCircle, CheckCircle2, Clock, Mail } from 'lucide-vue-next';
 import { publicBookingApi } from '@/api/public-booking.api';
 import { FormRenderer } from '@/components/forms/render';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type {
+  FormSchema,
   PublicBookingFormResponseDto,
   PublicBookingSubmissionResponseDto,
-  FormSchema,
 } from '@/types';
 import { AppointmentStatus } from '@/types';
 
@@ -59,7 +59,7 @@ async function handleSubmit(data: Record<string, unknown>) {
   error.value = null;
 
   try {
-    const result = await publicBookingApi.submit(formData.value.id, {
+    submissionResult.value = await publicBookingApi.submit(formData.value.id, {
       data,
       metadata: {
         locale: navigator.language,
@@ -67,7 +67,6 @@ async function handleSubmit(data: Record<string, unknown>) {
         referrer: document.referrer || undefined,
       },
     });
-    submissionResult.value = result;
   } catch (e) {
     error.value = t('publicBooking.submitError');
   } finally {

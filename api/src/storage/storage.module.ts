@@ -4,6 +4,8 @@ import { join } from 'path';
 
 import { StorageConfig, StorageProvider } from '../config/storage.config';
 import { STORAGE_PROVIDER_TOKEN } from './constants/storage.constants';
+import { AvatarValidationPipe, LogoValidationPipe } from './file-validation.pipe';
+import { ImageService } from './image.service';
 import { LocalStorageProvider } from './providers/local.provider';
 import { MinioStorageProvider } from './providers/minio.provider';
 import type { StorageProvider as IStorageProvider } from './providers/storage-provider.interface';
@@ -46,18 +48,29 @@ export function createStorageProvider(configService: ConfigService): IStoragePro
       inject: [ConfigService],
     },
     StorageService,
+    ImageService,
+    AvatarValidationPipe,
+    LogoValidationPipe,
   ],
-  exports: [StorageService],
+  exports: [StorageService, ImageService, AvatarValidationPipe, LogoValidationPipe],
 })
 export class StorageModule implements OnModuleInit {
   private readonly logger = new Logger(StorageModule.name);
 
-  constructor(private readonly storageService: StorageService) {}
+  constructor(
+    private readonly storageService: StorageService,
+    private readonly configService: ConfigService,
+  ) {}
 
   async onModuleInit() {
     const verified = await this.storageService.verifyConnection();
     if (verified) {
       this.logger.debug('Storage module initialized successfully');
+
+      const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
+      const bucket = storageConfig.API_STORAGE_BUCKET;
+      await this.storageService.ensureBucket(bucket, true);
+      this.logger.debug(`Ensured storage bucket exists: ${bucket}`);
     } else {
       this.logger.warn('Storage connection verification failed');
     }

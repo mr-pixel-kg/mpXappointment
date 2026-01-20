@@ -37,10 +37,13 @@ export class MembershipsService {
   }
 
   async findByUser(userId: string): Promise<Membership[]> {
-    return this.membershipRepository.find({
-      where: { userId },
-      relations: ['organization'],
-    });
+    return this.membershipRepository
+      .createQueryBuilder('membership')
+      .leftJoinAndSelect('membership.organization', 'organization')
+      .leftJoinAndSelect('organization.logo', 'logo')
+      .leftJoinAndSelect('organization.quota', 'quota')
+      .where('membership.userId = :userId', { userId })
+      .getMany();
   }
 
   async findByOrganization(organizationId: string): Promise<Membership[]> {
@@ -229,29 +232,29 @@ export class MembershipsService {
       );
 
       await queryRunner.commitTransaction();
-
-      this.logger.debug(
-        `Ownership transferred: ${fromUserId} -> ${toUserId} in org: ${organizationId}`,
-      );
-
-      this.auditService.log({
-        actorId: fromUserId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.ORGANIZATION.OWNERSHIP_TRANSFERRED,
-        resourceType: 'organization',
-        resourceId: organizationId,
-        status: AuditStatus.SUCCESS,
-        metadata: {
-          previousOwnerId: fromUserId,
-          newOwnerId: toUserId,
-        },
-      });
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
+
+    this.logger.debug(
+      `Ownership transferred: ${fromUserId} -> ${toUserId} in org: ${organizationId}`,
+    );
+
+    this.auditService.log({
+      actorId: fromUserId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.ORGANIZATION.OWNERSHIP_TRANSFERRED,
+      resourceType: 'organization',
+      resourceId: organizationId,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        previousOwnerId: fromUserId,
+        newOwnerId: toUserId,
+      },
+    });
   }
 
   async findByOrganizationAndEmail(
@@ -319,6 +322,7 @@ export class MembershipsService {
       .createQueryBuilder('membership')
       .leftJoinAndSelect('membership.organization', 'organization')
       .leftJoinAndSelect('organization.logo', 'logo')
+      .leftJoinAndSelect('organization.quota', 'quota')
       .where('membership.userId = :userId', { userId });
 
     const sortField = this.getOrganizationSortField(sort);

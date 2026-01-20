@@ -154,7 +154,7 @@ export class RbacGuard implements CanActivate {
         throw new ForbiddenException('You do not have access to this form');
       }
     } else if (hasOrgPermission) {
-      const orgId = request.params.id;
+      const orgId = request.params.organizationId;
       if (!orgId) {
         throw new ForbiddenException('Organization context required');
       }

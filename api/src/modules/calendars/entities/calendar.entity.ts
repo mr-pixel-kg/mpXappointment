@@ -14,9 +14,11 @@ import {
 
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
 import { Appointment } from '../../appointments/entities/appointment.entity';
-import { CalendarAvailabilitySchedule } from '../../calendar-availability/entities/calendar-availability-schedule.entity';
+import { AvailabilityOverride } from '../../calendar-availability/entities/availability-override.entity';
+import { AvailabilitySchedule } from '../../calendar-availability/entities/availability-schedule.entity';
 import { Media } from '../../media/entities/media.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
+import { CalendarPluginConfig } from '../../plugins/entities/calendar-plugin-config.entity';
 import { CalendarForm } from './calendar-form.entity';
 import { CalendarMember } from './calendar-member.entity';
 
@@ -45,6 +47,9 @@ export class Calendar {
   })
   visibility: CalendarVisibility;
 
+  @Column({ type: 'varchar', length: 100, default: 'UTC' })
+  timezone: string;
+
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
@@ -55,8 +60,11 @@ export class Calendar {
   @OneToMany(() => CalendarMember, (member) => member.calendar)
   members: CalendarMember[];
 
-  @OneToMany(() => CalendarAvailabilitySchedule, (schedule) => schedule.calendar)
-  availabilitySchedules: CalendarAvailabilitySchedule[];
+  @OneToMany(() => AvailabilitySchedule, (schedule) => schedule.calendar)
+  availabilitySchedules: AvailabilitySchedule[];
+
+  @OneToMany(() => AvailabilityOverride, (override) => override.calendar)
+  availabilityOverrides: AvailabilityOverride[];
 
   @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'avatar_id' })
@@ -67,6 +75,9 @@ export class Calendar {
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
   appointments: Appointment[];
+
+  @OneToMany(() => CalendarPluginConfig, (config) => config.calendar)
+  pluginConfigs: CalendarPluginConfig[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
