@@ -34,4 +34,8 @@ export class MemberOrganizationResponseDto {
   @ApiProperty({ example: '2024-01-15T10:30:00.000Z' })
   @Expose()
   updatedAt: Date;
+
+  @ApiProperty({ example: false, description: 'Whether the organization has a paid quota' })
+  @Expose()
+  paid: boolean;
 }
