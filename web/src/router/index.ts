@@ -80,7 +80,7 @@ const routes: RouteRecordRaw[] = [
           {
             path: 'danger',
             name: 'settings-danger',
-            component: () => import('@/views/dashboard/settings/DangerView.vue'),
+            component: () => import('@/views/dashboard/settings/UserDangerView.vue'),
             meta: { breadcrumb: { labelKey: 'navigation.dangerZone' } },
           },
         ],
@@ -216,38 +216,43 @@ const routes: RouteRecordRaw[] = [
               {
                 path: 'general',
                 name: 'organization-settings-general',
-                component: () => import('@/views/dashboard/organizations/settings/GeneralView.vue'),
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationGeneralView.vue'),
                 meta: { breadcrumb: { labelKey: 'organizations.settings.general' } },
               },
               {
                 path: 'logo',
                 name: 'organization-settings-logo',
-                component: () => import('@/views/dashboard/organizations/settings/LogoView.vue'),
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationLogoView.vue'),
                 meta: { breadcrumb: { labelKey: 'organizations.settings.logo' } },
               },
               {
                 path: 'members',
                 name: 'organization-settings-members',
-                component: () => import('@/views/dashboard/organizations/settings/MembersView.vue'),
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationMembersView.vue'),
                 meta: { breadcrumb: { labelKey: 'organizations.settings.members' } },
               },
               {
                 path: 'invitations',
                 name: 'organization-settings-invitations',
                 component: () =>
-                  import('@/views/dashboard/organizations/settings/InvitationsView.vue'),
+                  import('@/views/dashboard/organizations/settings/OrganizationInvitationsView.vue'),
                 meta: { breadcrumb: { labelKey: 'organizations.settings.invitations' } },
               },
               {
                 path: 'plugins',
                 name: 'organization-settings-plugins',
-                component: () => import('@/views/dashboard/organizations/settings/PluginsView.vue'),
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationPluginsView.vue'),
                 meta: { breadcrumb: { labelKey: 'organizations.settings.plugins' } },
               },
               {
                 path: 'danger',
                 name: 'organization-settings-danger',
-                component: () => import('@/views/dashboard/organizations/settings/DangerView.vue'),
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationDangerView.vue'),
                 meta: { breadcrumb: { labelKey: 'navigation.dangerZone' } },
               },
             ],
