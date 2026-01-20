@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Column,
   CreateDateColumn,
@@ -45,6 +46,7 @@ export class Organization {
   @OneToOne(() => OrganizationQuota, (quota) => quota.organization)
   quota?: OrganizationQuota | null;
 
+  @Expose()
   get paid(): boolean {
     return !!this.quota;
   }
