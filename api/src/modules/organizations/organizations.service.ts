@@ -8,8 +8,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Pagination } from 'nestjs-typeorm-paginate';
+import { paginate, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
+
+import { SortOrder } from '../../common/enums/sort-order.enum';
 
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { StorageConfig } from '../../config/storage.config';
@@ -24,6 +26,11 @@ import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
+import {
+  AdminOrganizationQueryDto,
+  AdminOrganizationSortField,
+} from './dto/admin-organization-query.dto';
+import { AdminOrganizationResponseDto } from './dto/admin-organization-response.dto';
 import { OrganizationQueryDto } from './dto/organization-query.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
@@ -122,6 +129,161 @@ export class OrganizationsService {
       items,
       meta: paginatedMemberships.meta,
       links: paginatedMemberships.links,
+    };
+  }
+
+  async findAllPaginated(
+    query: AdminOrganizationQueryDto,
+  ): Promise<Pagination<AdminOrganizationResponseDto>> {
+    const {
+      page = 1,
+      limit = 20,
+      search,
+      hasQuota,
+      quotaActive,
+      createdFrom,
+      createdTo,
+      sortBy = AdminOrganizationSortField.CREATED_AT,
+      sortOrder = SortOrder.DESC,
+    } = query;
+
+    const queryBuilder = this.organizationRepository
+      .createQueryBuilder('organization')
+      .leftJoinAndSelect('organization.logo', 'logo')
+      .leftJoin('organization.quota', 'quota')
+      .addSelect(['quota.id', 'quota.maxUsers', 'quota.maxCalendars', 'quota.isActive'])
+      .leftJoin('quota.plugins', 'quotaPlugins')
+      .loadRelationCountAndMap('organization.memberCount', 'organization.memberships')
+      .loadRelationCountAndMap(
+        'organization.calendarCount',
+        'organization.memberships',
+        'calendarMembership',
+        (qb) =>
+          qb
+            .innerJoin('calendars', 'calendar', 'calendar.organizationId = organization.id')
+            .andWhere('calendar.deletedAt IS NULL'),
+      );
+
+    queryBuilder
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT calendar.id)', 'count')
+          .from('calendars', 'calendar')
+          .where('calendar.organizationId = organization.id')
+          .andWhere('calendar.deletedAt IS NULL');
+      }, 'calendarCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT form.id)', 'count')
+          .from('forms', 'form')
+          .where('form.organizationId = organization.id')
+          .andWhere('form.deletedAt IS NULL');
+      }, 'formCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT appointment.id)', 'count')
+          .from('appointments', 'appointment')
+          .innerJoin('calendars', 'cal', 'cal.id = appointment.calendarId')
+          .where('cal.organizationId = organization.id')
+          .andWhere('appointment.deletedAt IS NULL');
+      }, 'appointmentCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT membership.id)', 'count')
+          .from('memberships', 'membership')
+          .where('membership.organizationId = organization.id')
+          .andWhere('membership.deletedAt IS NULL');
+      }, 'memberCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT qp.id)', 'count')
+          .from('organization_quota_plugins', 'qp')
+          .where('qp.quotaId = quota.id');
+      }, 'pluginCount');
+
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere(
+        '(LOWER(organization.name) LIKE :search OR LOWER(organization.slug) LIKE :search)',
+        { search: searchTerm },
+      );
+    }
+
+    if (hasQuota !== undefined) {
+      if (hasQuota) {
+        queryBuilder.andWhere('quota.id IS NOT NULL');
+      } else {
+        queryBuilder.andWhere('quota.id IS NULL');
+      }
+    }
+
+    if (quotaActive !== undefined) {
+      queryBuilder.andWhere('quota.isActive = :quotaActive', { quotaActive });
+    }
+
+    if (createdFrom) {
+      queryBuilder.andWhere('organization.createdAt >= :createdFrom', {
+        createdFrom: new Date(createdFrom),
+      });
+    }
+
+    if (createdTo) {
+      queryBuilder.andWhere('organization.createdAt <= :createdTo', {
+        createdTo: new Date(createdTo),
+      });
+    }
+
+    const sortOrderValue = sortOrder === SortOrder.ASC ? 'ASC' : 'DESC';
+    switch (sortBy) {
+      case AdminOrganizationSortField.NAME:
+        queryBuilder.orderBy('organization.name', sortOrderValue);
+        break;
+      case AdminOrganizationSortField.MEMBER_COUNT:
+        queryBuilder.orderBy('memberCount', sortOrderValue);
+        break;
+      case AdminOrganizationSortField.CREATED_AT:
+      default:
+        queryBuilder.orderBy('organization.createdAt', sortOrderValue);
+        break;
+    }
+
+    const result = await paginate<Organization>(queryBuilder, { page, limit });
+
+    const items = result.items.map((org: Organization & Record<string, unknown>) => {
+      const rawOrg = org as unknown as Record<string, unknown>;
+      const quota = (
+        org as unknown as {
+          quota?: { id: string; maxUsers: number; maxCalendars: number; isActive: boolean };
+        }
+      ).quota;
+
+      return {
+        id: org.id,
+        name: org.name,
+        slug: org.slug,
+        logo: org.logo,
+        memberCount: Number(rawOrg.memberCount) || 0,
+        calendarCount: Number(rawOrg.calendarCount) || 0,
+        formCount: Number(rawOrg.formCount) || 0,
+        appointmentCount: Number(rawOrg.appointmentCount) || 0,
+        quota: quota
+          ? {
+              id: quota.id,
+              maxUsers: quota.maxUsers,
+              maxCalendars: quota.maxCalendars,
+              isActive: quota.isActive,
+              pluginCount: Number(rawOrg.pluginCount) || 0,
+            }
+          : null,
+        createdAt: org.createdAt,
+        updatedAt: org.updatedAt,
+      } as AdminOrganizationResponseDto;
+    });
+
+    return {
+      items,
+      meta: result.meta,
+      links: result.links,
     };
   }
 

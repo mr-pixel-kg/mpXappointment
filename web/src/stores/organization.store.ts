@@ -46,7 +46,7 @@ export const useOrganizationStore = defineStore('organization', () => {
 
     isLoading.value = true;
     try {
-      const response = await organizationsApi.findAll({ limit: 100 });
+      const response = await organizationsApi.findMyOrganizations({ limit: 100 });
       organizations.value = response.items;
     } catch (error) {
       console.error('Failed to initialize organizations:', error);
@@ -107,7 +107,7 @@ export const useOrganizationStore = defineStore('organization', () => {
   }
 
   async function refreshOrganizations(): Promise<void> {
-    const response = await organizationsApi.findAll({ limit: 100 });
+    const response = await organizationsApi.findMyOrganizations({ limit: 100 });
     organizations.value = response.items;
     if (currentOrganization.value) {
       const membership = organizations.value.find((o) => o.id === currentOrganization.value?.id);

@@ -5,6 +5,7 @@ import type { Request } from 'express';
 import type { ClsService } from 'nestjs-cls';
 import { ClsModule } from 'nestjs-cls';
 
+import { AuditController } from './audit.controller';
 import { AuditInterceptor } from './audit.interceptor';
 import { AuditService } from './audit.service';
 import { AuditLog } from './entities/audit-log.entity';
@@ -30,6 +31,7 @@ import type { AuditContext } from './interfaces/audit.interface';
     }),
     TypeOrmModule.forFeature([AuditLog]),
   ],
+  controllers: [AuditController],
   providers: [
     AuditService,
     {

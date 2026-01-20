@@ -15,3 +15,4 @@ export * from './appointment.types';
 export * from './public-booking.types';
 export * from './plugin.types';
 export * from './timezone.types';
+export * from './audit.types';

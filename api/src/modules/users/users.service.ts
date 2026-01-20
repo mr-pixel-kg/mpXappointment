@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -9,7 +10,11 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import { paginate, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
+
+import { OrganizationRole } from '../../common/enums/organization-role.enum';
+import { SortOrder } from '../../common/enums/sort-order.enum';
 
 import { StorageConfig } from '../../config/storage.config';
 import { AVATAR_VALIDATION, StoragePaths } from '../../storage/constants/storage.constants';
@@ -19,7 +24,18 @@ import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
+import { Membership } from '../memberships/entities/membership.entity';
+import { Session } from '../sessions/entities/session.entity';
 import { SessionsService } from '../sessions/sessions.service';
+import { AdminUpdateUserDto } from './dto/admin-update-user.dto';
+import { AdminUserQueryDto, AdminUserSortField } from './dto/admin-user-query.dto';
+import {
+  AdminUserDetailResponseDto,
+  AdminUserResponseDto,
+  AdminUserStatsDto,
+  UserMembershipDto,
+  UserSessionDto,
+} from './dto/admin-user-response.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -374,6 +390,306 @@ export class UsersService {
 
     this.logger.debug(`Avatar deleted for user ${userId}`);
     return updatedUser;
+  }
+
+  async findAllPaginated(query: AdminUserQueryDto): Promise<Pagination<AdminUserResponseDto>> {
+    const {
+      page = 1,
+      limit = 20,
+      search,
+      role,
+      emailVerified,
+      createdFrom,
+      createdTo,
+      sortBy = AdminUserSortField.CREATED_AT,
+      sortOrder = SortOrder.DESC,
+    } = query;
+
+    const queryBuilder = this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.avatar', 'avatar')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT membership.id)', 'count')
+          .from('memberships', 'membership')
+          .where('membership.userId = user.id')
+          .andWhere('membership.deletedAt IS NULL');
+      }, 'organizationCount');
+
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere(
+        '(LOWER(user.email) LIKE :search OR LOWER(user.username) LIKE :search OR LOWER(user.firstName) LIKE :search OR LOWER(user.lastName) LIKE :search)',
+        { search: searchTerm },
+      );
+    }
+
+    if (role) {
+      queryBuilder.andWhere('user.role = :role', { role });
+    }
+
+    if (emailVerified !== undefined) {
+      if (emailVerified) {
+        queryBuilder.andWhere('user.emailVerifiedAt IS NOT NULL');
+      } else {
+        queryBuilder.andWhere('user.emailVerifiedAt IS NULL');
+      }
+    }
+
+    if (createdFrom) {
+      queryBuilder.andWhere('user.createdAt >= :createdFrom', {
+        createdFrom: new Date(createdFrom),
+      });
+    }
+
+    if (createdTo) {
+      queryBuilder.andWhere('user.createdAt <= :createdTo', {
+        createdTo: new Date(createdTo),
+      });
+    }
+
+    const sortOrderValue = sortOrder === SortOrder.ASC ? 'ASC' : 'DESC';
+    switch (sortBy) {
+      case AdminUserSortField.USERNAME:
+        queryBuilder.orderBy('user.username', sortOrderValue);
+        break;
+      case AdminUserSortField.EMAIL:
+        queryBuilder.orderBy('user.email', sortOrderValue);
+        break;
+      case AdminUserSortField.ORGANIZATION_COUNT:
+        queryBuilder.orderBy('organizationCount', sortOrderValue);
+        break;
+      case AdminUserSortField.CREATED_AT:
+      default:
+        queryBuilder.orderBy('user.createdAt', sortOrderValue);
+        break;
+    }
+
+    const result = await paginate<User>(queryBuilder, { page, limit });
+
+    const items = result.items.map((user: User & { organizationCount?: number }) => ({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      firstName: user.firstName ?? null,
+      lastName: user.lastName ?? null,
+      role: user.role,
+      avatar: user.avatar,
+      emailVerifiedAt: user.emailVerifiedAt ?? null,
+      organizationCount: Number(user.organizationCount) || 0,
+      createdAt: user.createdAt,
+    }));
+
+    return {
+      items,
+      meta: result.meta,
+      links: result.links,
+    };
+  }
+
+  async findByIdWithDetails(userId: string): Promise<AdminUserDetailResponseDto> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const memberships = await this.userRepository.manager
+      .getRepository(Membership)
+      .createQueryBuilder('membership')
+      .innerJoinAndSelect('membership.organization', 'organization')
+      .where('membership.userId = :userId', { userId })
+      .andWhere('membership.deletedAt IS NULL')
+      .andWhere('organization.deletedAt IS NULL')
+      .orderBy('membership.createdAt', 'DESC')
+      .getMany();
+
+    const membershipDtos: UserMembershipDto[] = memberships.map((m) => ({
+      organizationId: m.organization.id,
+      organizationName: m.organization.name,
+      organizationSlug: m.organization.slug,
+      role: m.role,
+      joinedAt: m.createdAt,
+    }));
+
+    const sessions = await this.userRepository.manager
+      .getRepository(Session)
+      .createQueryBuilder('session')
+      .where('session.userId = :userId', { userId })
+      .andWhere('session.isValid = :isValid', { isValid: true })
+      .orderBy('session.createdAt', 'DESC')
+      .getMany();
+
+    const sessionDtos: UserSessionDto[] = sessions.map((s) => ({
+      id: s.id,
+      browser: s.browser,
+      os: s.os,
+      device: s.device,
+      ipAddress: s.ipAddress,
+      createdAt: s.createdAt,
+      expiresAt: s.expiresAt,
+    }));
+
+    const stats = await this.getUserStats(userId, memberships);
+
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      firstName: user.firstName ?? null,
+      lastName: user.lastName ?? null,
+      role: user.role,
+      avatar: user.avatar,
+      emailVerifiedAt: user.emailVerifiedAt ?? null,
+      organizationCount: memberships.length,
+      createdAt: user.createdAt,
+      memberships: membershipDtos,
+      sessions: sessionDtos,
+      stats,
+    };
+  }
+
+  private async getUserStats(
+    userId: string,
+    memberships: Membership[],
+  ): Promise<AdminUserStatsDto> {
+    const ownedOrganizations = memberships.filter((m) => m.role === OrganizationRole.OWNER).length;
+
+    const calendarCount = await this.userRepository.manager
+      .createQueryBuilder()
+      .select('COUNT(DISTINCT cm.id)', 'count')
+      .from('calendar_members', 'cm')
+      .where('cm.userId = :userId', { userId })
+      .andWhere('cm.deletedAt IS NULL')
+      .getRawOne<{ count: string }>();
+
+    const appointmentCount = await this.userRepository.manager
+      .createQueryBuilder()
+      .select('COUNT(DISTINCT a.id)', 'count')
+      .from('appointments', 'a')
+      .innerJoin('calendar_members', 'cm', 'cm.calendarId = a.calendarId')
+      .where('cm.userId = :userId', { userId })
+      .andWhere('a.deletedAt IS NULL')
+      .andWhere('cm.deletedAt IS NULL')
+      .getRawOne<{ count: string }>();
+
+    return {
+      totalOrganizations: memberships.length,
+      ownedOrganizations,
+      totalCalendars: Number(calendarCount?.count) || 0,
+      totalAppointments: Number(appointmentCount?.count) || 0,
+    };
+  }
+
+  async adminUpdateUser(
+    userId: string,
+    dto: AdminUpdateUserDto,
+    adminUserId: string,
+  ): Promise<User> {
+    const user = await this.findById(userId);
+
+    if (userId === adminUserId && dto.role && dto.role !== user.role) {
+      throw new BadRequestException('Cannot change your own role');
+    }
+
+    const changes: Record<string, { old: unknown; new: unknown }> = {};
+
+    if (dto.role && dto.role !== user.role) {
+      changes.role = { old: user.role, new: dto.role };
+    }
+
+    if (Object.keys(changes).length > 0) {
+      await this.userRepository.update(userId, dto);
+      this.logger.debug(`Admin updated user ${userId}: ${JSON.stringify(changes)}`);
+
+      this.auditService.log({
+        actorId: adminUserId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.USER.ADMIN_UPDATED,
+        resourceType: 'user',
+        resourceId: userId,
+        resourceName: user.email,
+        status: AuditStatus.SUCCESS,
+        changes,
+      });
+    }
+
+    return this.findById(userId);
+  }
+
+  async adminDeleteUser(userId: string, adminUserId: string): Promise<void> {
+    const user = await this.findById(userId);
+
+    if (userId === adminUserId) {
+      throw new BadRequestException('Cannot delete your own account via admin endpoint');
+    }
+
+    await this.sessionsService.invalidateAllUserSessions(userId);
+    await this.userRepository.softDelete(userId);
+    this.logger.debug(`Admin deleted user: ${userId}`);
+
+    this.auditService.log({
+      actorId: adminUserId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.ADMIN_DELETED,
+      resourceType: 'user',
+      resourceId: userId,
+      resourceName: user.email,
+      status: AuditStatus.SUCCESS,
+    });
+  }
+
+  async adminSendPasswordReset(userId: string, adminUserId: string): Promise<void> {
+    const user = await this.findById(userId);
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiry = new Date();
+    expiry.setHours(expiry.getHours() + PASSWORD_RESET_TOKEN_EXPIRY_HOURS);
+
+    await this.userRepository.update(userId, {
+      passwordResetToken: token,
+      passwordResetTokenExpiresAt: expiry,
+    });
+
+    this.logger.debug(`Admin initiated password reset for user: ${userId}`);
+
+    this.auditService.log({
+      actorId: adminUserId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.ADMIN_PASSWORD_RESET,
+      resourceType: 'user',
+      resourceId: userId,
+      resourceName: user.email,
+      status: AuditStatus.SUCCESS,
+    });
+  }
+
+  async adminInvalidateSessions(
+    userId: string,
+    adminUserId: string,
+  ): Promise<{ invalidatedCount: number }> {
+    const user = await this.findById(userId);
+
+    const sessions = await this.sessionsService.findUserSessions(userId);
+    const invalidatedCount = sessions.length;
+
+    await this.sessionsService.invalidateAllUserSessions(userId);
+    this.logger.debug(`Admin invalidated ${invalidatedCount} sessions for user: ${userId}`);
+
+    this.auditService.log({
+      actorId: adminUserId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.ADMIN_SESSIONS_INVALIDATED,
+      resourceType: 'user',
+      resourceId: userId,
+      resourceName: user.email,
+      status: AuditStatus.SUCCESS,
+      metadata: { invalidatedCount },
+    });
+
+    return { invalidatedCount };
   }
 
   private async deleteAvatarMedia(media: Media): Promise<void> {

@@ -3,6 +3,9 @@ export const rbacConfig = {
     global: {
       permissions: {
         admin: ['provision', 'revoke'],
+        users: ['read', 'manage'],
+        organizations: ['read'],
+        audit: ['read', 'export'],
       },
       roles: {
         admin: ['*'],

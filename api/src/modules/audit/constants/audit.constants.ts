@@ -23,6 +23,10 @@ export const EventTypes = {
     EMAIL_VERIFIED: 'user.email_verified',
     PROFILE_UPDATED: 'user.profile_updated',
     DELETED: 'user.deleted',
+    ADMIN_UPDATED: 'user.admin_updated',
+    ADMIN_DELETED: 'user.admin_deleted',
+    ADMIN_PASSWORD_RESET: 'user.admin_password_reset',
+    ADMIN_SESSIONS_INVALIDATED: 'user.admin_sessions_invalidated',
   },
   SESSION: {
     CREATED: 'session.created',

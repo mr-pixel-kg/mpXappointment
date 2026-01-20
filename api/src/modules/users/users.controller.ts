@@ -5,8 +5,11 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -16,6 +19,7 @@ import {
   ApiBody,
   ApiConsumes,
   ApiOperation,
+  ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -24,6 +28,13 @@ import { AVATAR_VALIDATION } from '../../storage/constants/storage.constants';
 import { AvatarValidationPipe } from '../../storage/file-validation.pipe';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
+import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { AdminUpdateUserDto } from './dto/admin-update-user.dto';
+import { AdminUserQueryDto } from './dto/admin-user-query.dto';
+import {
+  AdminUserDetailResponseDto,
+  PaginatedAdminUserResponseDto,
+} from './dto/admin-user-response.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { DeleteUserDto } from './dto/delete-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -126,5 +137,119 @@ export class UsersController {
   @ApiResponse({ status: 404, description: 'No avatar to delete' })
   async deleteAvatar(@ActiveUser() activeUser: ActiveUserData): Promise<UserResponseDto> {
     return this.usersService.deleteAvatar(activeUser.userId);
+  }
+
+  @Get()
+  @RequirePermissions(['global:users.read'])
+  @ApiOperation({ summary: 'List All Users (Admin)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Paginated list of all users',
+    type: PaginatedAdminUserResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  async findAll(@Query() query: AdminUserQueryDto): Promise<PaginatedAdminUserResponseDto> {
+    return this.usersService.findAllPaginated(query);
+  }
+
+  @Get(':userId')
+  @RequirePermissions(['global:users.read'])
+  @ApiOperation({ summary: 'Get User Details (Admin)' })
+  @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'User details with memberships and sessions',
+    type: AdminUserDetailResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async findOne(
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ): Promise<AdminUserDetailResponseDto> {
+    return this.usersService.findByIdWithDetails(userId);
+  }
+
+  @Patch(':userId')
+  @RequirePermissions(['global:users.manage'])
+  @ApiOperation({ summary: 'Update User (Admin)' })
+  @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'User updated successfully',
+    type: UserResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Cannot change your own role' })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async updateUser(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: AdminUpdateUserDto,
+  ): Promise<UserResponseDto> {
+    return this.usersService.adminUpdateUser(userId, dto, activeUser.userId);
+  }
+
+  @Delete(':userId')
+  @RequirePermissions(['global:users.manage'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete User (Admin)' })
+  @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'User deleted successfully' })
+  @ApiResponse({ status: 400, description: 'Cannot delete your own account' })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async deleteUser(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<void> {
+    await this.usersService.adminDeleteUser(userId, activeUser.userId);
+  }
+
+  @Post(':userId/send-password-reset')
+  @RequirePermissions(['global:users.manage'])
+  @ApiOperation({ summary: 'Send Password Reset Email (Admin)' })
+  @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Password reset initiated',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: 'Password reset email sent' },
+      },
+    },
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async sendPasswordReset(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<{ success: boolean; message: string }> {
+    await this.usersService.adminSendPasswordReset(userId, activeUser.userId);
+    return { success: true, message: 'Password reset initiated' };
+  }
+
+  @Post(':userId/invalidate-sessions')
+  @RequirePermissions(['global:users.manage'])
+  @ApiOperation({ summary: 'Invalidate User Sessions (Admin)' })
+  @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Sessions invalidated',
+    schema: {
+      type: 'object',
+      properties: {
+        invalidatedCount: { type: 'number', example: 3 },
+      },
+    },
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async invalidateSessions(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<{ invalidatedCount: number }> {
+    return this.usersService.adminInvalidateSessions(userId, activeUser.userId);
   }
 }

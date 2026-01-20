@@ -99,3 +99,43 @@ export interface AddPluginQuotaDto {
 export interface UpdatePluginQuotaDto {
   isEnabled?: boolean;
 }
+
+export const AdminOrganizationSortField = {
+  NAME: 'name',
+  CREATED_AT: 'createdAt',
+  MEMBER_COUNT: 'memberCount',
+} as const;
+
+export type AdminOrganizationSortField =
+  (typeof AdminOrganizationSortField)[keyof typeof AdminOrganizationSortField];
+
+export interface AdminOrganizationQueryDto extends PaginationQueryDto {
+  hasQuota?: boolean;
+  quotaActive?: boolean;
+  createdFrom?: string;
+  createdTo?: string;
+  sortBy?: AdminOrganizationSortField;
+  sortOrder?: SortOrder;
+}
+
+export interface AdminQuotaSummaryDto {
+  id: string;
+  maxUsers: number;
+  maxCalendars: number;
+  isActive: boolean;
+  pluginCount: number;
+}
+
+export interface AdminOrganizationResponseDto {
+  id: string;
+  name: string;
+  slug: string;
+  logo?: MediaResponse | null;
+  memberCount: number;
+  calendarCount: number;
+  formCount: number;
+  appointmentCount: number;
+  quota?: AdminQuotaSummaryDto | null;
+  createdAt: string;
+  updatedAt: string;
+}

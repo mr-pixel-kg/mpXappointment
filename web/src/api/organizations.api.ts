@@ -18,6 +18,8 @@ import type {
   AddPluginQuotaDto,
   UpdatePluginQuotaDto,
   PluginQuotaResponseDto,
+  AdminOrganizationQueryDto,
+  AdminOrganizationResponseDto,
 } from '@/types';
 
 export const organizationsApi = {
@@ -26,10 +28,20 @@ export const organizationsApi = {
     return data;
   },
 
-  findAll: async (
+  findMyOrganizations: async (
     query?: OrganizationQueryDto,
   ): Promise<PaginatedResponse<MemberOrganizationResponseDto>> => {
     const { data } = await apiClient.get<PaginatedResponse<MemberOrganizationResponseDto>>(
+      '/organizations/me',
+      { params: query },
+    );
+    return data;
+  },
+
+  findAll: async (
+    query?: AdminOrganizationQueryDto,
+  ): Promise<PaginatedResponse<AdminOrganizationResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<AdminOrganizationResponseDto>>(
       '/organizations',
       { params: query },
     );

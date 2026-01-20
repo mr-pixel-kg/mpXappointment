@@ -37,6 +37,8 @@ import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { AddPluginQuotaDto } from './dto/add-plugin-quota.dto';
+import { AdminOrganizationQueryDto } from './dto/admin-organization-query.dto';
+import { PaginatedAdminOrganizationResponseDto } from './dto/admin-organization-response.dto';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { CreateQuotaDto } from './dto/create-quota.dto';
 import { OrganizationQueryDto } from './dto/organization-query.dto';
@@ -61,6 +63,21 @@ export class OrganizationsController {
     private readonly quotaService: OrganizationQuotaService,
   ) {}
 
+  @Get()
+  @RequirePermissions(['global:organizations.read'])
+  @ApiOperation({ summary: 'List All Organizations (Admin)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Paginated list of all organizations with stats',
+    type: PaginatedAdminOrganizationResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  async findAll(
+    @Query() query: AdminOrganizationQueryDto,
+  ): Promise<PaginatedAdminOrganizationResponseDto> {
+    return this.organizationsService.findAllPaginated(query);
+  }
+
   @Post()
   @ApiOperation({ summary: 'Create Organization' })
   @ApiResponse({ status: 201, description: 'Organization created', type: OrganizationResponseDto })
@@ -72,14 +89,14 @@ export class OrganizationsController {
     return this.organizationsService.create(activeUser.userId, dto);
   }
 
-  @Get()
+  @Get('me')
   @ApiOperation({ summary: 'List My Organizations' })
   @ApiResponse({
     status: 200,
     description: 'Paginated list of user organizations with roles',
     type: PaginatedOrganizationResponseDto,
   })
-  async findAll(
+  async findMyOrganizations(
     @ActiveUser() activeUser: ActiveUserData,
     @Query() query: OrganizationQueryDto,
   ): Promise<PaginatedOrganizationResponseDto> {
