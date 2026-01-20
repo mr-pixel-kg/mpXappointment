@@ -368,7 +368,7 @@ export class OrganizationQuotaService {
     });
 
     if (!quota || !quota.isActive) {
-      return true;
+      return false;
     }
 
     const memberCount = await this.membershipRepo.count({
@@ -384,7 +384,7 @@ export class OrganizationQuotaService {
     });
 
     if (!quota || !quota.isActive) {
-      return true;
+      return false;
     }
 
     const calendarCount = await this.calendarRepo.count({
