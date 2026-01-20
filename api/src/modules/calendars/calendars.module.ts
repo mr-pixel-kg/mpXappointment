@@ -5,6 +5,7 @@ import { AppointmentsModule } from '../appointments/appointments.module';
 import { CalendarAvailabilityModule } from '../calendar-availability/calendar-availability.module';
 import { FormsModule } from '../forms/forms.module';
 import { MembershipsModule } from '../memberships/memberships.module';
+import { OrganizationsModule } from '../organizations/organizations.module';
 import { CalendarFormsService } from './calendar-forms.service';
 import { CalendarMembersService } from './calendar-members.service';
 import { CalendarsController } from './calendars.controller';
@@ -21,6 +22,7 @@ import { CalendarMember } from './entities/calendar-member.entity';
     forwardRef(() => FormsModule),
     forwardRef(() => AppointmentsModule),
     forwardRef(() => CalendarAvailabilityModule),
+    forwardRef(() => OrganizationsModule),
   ],
   controllers: [CalendarsController, PublicBookingController],
   providers: [CalendarsService, CalendarMembersService, CalendarFormsService],

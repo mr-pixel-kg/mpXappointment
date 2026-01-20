@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ForbiddenException,
+  forwardRef,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -19,6 +21,7 @@ import {
   OrganizationQueryDto,
   OrganizationSortField,
 } from '../organizations/dto/organization-query.dto';
+import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 
 @Injectable()
 export class MembershipsService {
@@ -27,6 +30,8 @@ export class MembershipsService {
   constructor(
     @InjectRepository(Membership)
     private readonly membershipRepository: Repository<Membership>,
+    @Inject(forwardRef(() => OrganizationQuotaService))
+    private readonly organizationQuotaService: OrganizationQuotaService,
     private readonly auditService: AuditService,
   ) {}
 
@@ -281,6 +286,11 @@ export class MembershipsService {
     userId: string,
     role: OrganizationRole,
   ): Promise<Membership> {
+    const canAddUser = await this.organizationQuotaService.canAddUser(organizationId);
+    if (!canAddUser) {
+      throw new ForbiddenException('User quota exceeded');
+    }
+
     const membership = this.membershipRepository.create({
       organizationId,
       userId,

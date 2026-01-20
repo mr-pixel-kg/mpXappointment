@@ -23,6 +23,7 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
+import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { CalendarMemberPreviewDto } from './dto/calendar-member-preview.dto';
 import { CalendarQueryDto, CalendarSortField } from './dto/calendar-query.dto';
 import { CalendarResponseDto } from './dto/calendar-response.dto';
@@ -44,6 +45,8 @@ export class CalendarsService {
     private readonly calendarMemberRepository: Repository<CalendarMember>,
     @Inject(forwardRef(() => MembershipsService))
     private readonly membershipsService: MembershipsService,
+    @Inject(forwardRef(() => OrganizationQuotaService))
+    private readonly organizationQuotaService: OrganizationQuotaService,
     private readonly auditService: AuditService,
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
@@ -111,6 +114,11 @@ export class CalendarsService {
     userId: string,
     dto: CreateCalendarDto,
   ): Promise<CalendarResponseDto> {
+    const canAdd = await this.organizationQuotaService.canAddCalendar(organizationId);
+    if (!canAdd) {
+      throw new ForbiddenException('Calendar quota exceeded');
+    }
+
     const slug = dto.slug || (await this.generateUniqueSlug(organizationId, dto.name));
 
     const queryRunner = this.calendarRepository.manager.connection.createQueryRunner();

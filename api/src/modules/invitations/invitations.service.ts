@@ -21,6 +21,7 @@ import { MailService } from '../mail/mail.service';
 import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
 import { Organization } from '../organizations/entities/organization.entity';
+import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { UsersService } from '../users/users.service';
 import {
   INVITATION_EXPIRY_DAYS,
@@ -43,6 +44,8 @@ export class InvitationsService {
     private readonly invitationRepository: Repository<OrganizationInvitation>,
     @Inject(forwardRef(() => MembershipsService))
     private readonly membershipsService: MembershipsService,
+    @Inject(forwardRef(() => OrganizationQuotaService))
+    private readonly organizationQuotaService: OrganizationQuotaService,
     private readonly mailService: MailService,
     private readonly usersService: UsersService,
     private readonly auditService: AuditService,
@@ -54,6 +57,11 @@ export class InvitationsService {
     organization: Organization,
     dto: CreateInvitationDto,
   ): Promise<OrganizationInvitation> {
+    const canAddUser = await this.organizationQuotaService.canAddUser(organizationId);
+    if (!canAddUser) {
+      throw new ForbiddenException('User quota exceeded');
+    }
+
     const existingMembership = await this.membershipsService.findByOrganizationAndEmail(
       organizationId,
       dto.email,
@@ -185,6 +193,11 @@ export class InvitationsService {
 
     if (existingMembership) {
       throw new ConflictException('You are already a member of this organization');
+    }
+
+    const canAddUser = await this.organizationQuotaService.canAddUser(invitation.organizationId);
+    if (!canAddUser) {
+      throw new ForbiddenException('User quota exceeded');
     }
 
     const queryRunner = this.invitationRepository.manager.connection.createQueryRunner();
