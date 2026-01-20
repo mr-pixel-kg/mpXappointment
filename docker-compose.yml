@@ -139,6 +139,10 @@ services:
       API_SMTP_USER: ${API_SMTP_USER:-}
       API_SMTP_PASS: ${API_SMTP_PASS:-}
       API_RESEND_API_KEY: ${API_RESEND_API_KEY:-}
+      API_STORAGE_BUCKET: ${API_STORAGE_BUCKET}
+      API_MICROSOFT_CLIENT_ID: ${API_MICROSOFT_CLIENT_ID}
+      API_MICROSOFT_CLIENT_SECRET: ${API_MICROSOFT_CLIENT_SECRET}
+      API_MICROSOFT_REDIRECT_URI: ${API_MICROSOFT_REDIRECT_URI}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
       interval: 10s
