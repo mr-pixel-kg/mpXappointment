@@ -376,7 +376,10 @@ function confirmRemove() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction class="bg-destructive hover:bg-destructive/90" @click="confirmRemove">
+          <AlertDialogAction
+            class="bg-destructive hover:bg-destructive/90 text-white"
+            @click="confirmRemove"
+          >
             {{ t('organizations.settings.membersManager.removeMember') }}
           </AlertDialogAction>
         </AlertDialogFooter>

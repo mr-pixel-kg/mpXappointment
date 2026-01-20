@@ -251,7 +251,7 @@ function confirmUninstall() {
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
           <AlertDialogAction
-            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            class="bg-destructive hover:bg-destructive/90 text-white"
             @click="confirmUninstall"
           >
             {{ t('organizations.settings.pluginsManager.uninstall') }}

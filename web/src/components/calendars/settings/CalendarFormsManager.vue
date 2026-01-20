@@ -394,7 +394,10 @@ function goToFormSettings(formSlug: string) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction class="bg-destructive hover:bg-destructive/90" @click="confirmDetach">
+          <AlertDialogAction
+            class="bg-destructive hover:bg-destructive/90 text-white"
+            @click="confirmDetach"
+          >
             {{ t('calendars.settings.formsManager.detachForm') }}
           </AlertDialogAction>
         </AlertDialogFooter>
