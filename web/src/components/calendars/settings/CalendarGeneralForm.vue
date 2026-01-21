@@ -162,8 +162,8 @@ function generateSlug(name: string): string {
 watch(
   () => values.name,
   (newName) => {
-    if (!slugTouched.value && newName && typeof newName === 'string') {
-      setFieldValue('slug', generateSlug(newName));
+    if (!slugTouched.value && newName) {
+      setFieldValue('slug', generateSlug(newName as string));
     }
   },
 );

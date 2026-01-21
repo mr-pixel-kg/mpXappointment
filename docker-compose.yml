@@ -195,7 +195,4 @@ services:
 
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.rule=Host(`${WEB_BOOK_DOMAIN:-book.localhost}`)"
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.entrypoints=web"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.service=${APP_STACK_NAME:-mpx}-web-book"
-        - "traefik.http.services.${APP_STACK_NAME:-mpx}-web-book.loadbalancer.server.port=80"
-        - "traefik.http.middlewares.${APP_STACK_NAME:-mpx}-web-book-addprefix.addPrefix.prefix=/book"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.middlewares=${APP_STACK_NAME:-mpx}-web-book-addprefix"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.service=${APP_STACK_NAME:-mpx}-web"

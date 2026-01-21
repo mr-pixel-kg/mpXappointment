@@ -145,8 +145,8 @@ async function handleTogglePluginQuota(plugin: PluginQuotaResponseDto) {
     await organizationsApi.updatePluginQuota(organizationId, plugin.id, {
       isEnabled: !plugin.isEnabled,
     });
-    const quotaData = await organizationsApi.getQuota(organizationId);
-    quota.value = quotaData;
+
+    quota.value = await organizationsApi.getQuota(organizationId);
     toast.success('Plugin quota updated successfully');
   } catch {
     toast.error('Failed to update plugin quota');
@@ -161,8 +161,8 @@ async function handleDeletePluginQuota() {
   isUpdating.value = true;
   try {
     await organizationsApi.removePluginQuota(organizationId, pluginToDelete.value.id);
-    const quotaData = await organizationsApi.getQuota(organizationId);
-    quota.value = quotaData;
+
+    quota.value = await organizationsApi.getQuota(organizationId);
     toast.success('Plugin quota removed successfully');
     showDeletePluginDialog.value = false;
     pluginToDelete.value = null;

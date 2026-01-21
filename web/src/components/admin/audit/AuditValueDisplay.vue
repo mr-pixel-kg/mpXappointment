@@ -48,8 +48,7 @@ function isEmpty(val: unknown): boolean {
   if (val === null || val === undefined) return true;
   if (typeof val === 'string' && val === '') return true;
   if (isObject(val) && Object.keys(val).length === 0) return true;
-  if (isArray(val) && val.length === 0) return true;
-  return false;
+  return isArray(val) && val.length === 0;
 }
 
 const currentDepth = props.depth ?? 0;

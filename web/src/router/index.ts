@@ -1,47 +1,5 @@
-import {
-  createRouter,
-  createWebHistory,
-  type NavigationGuardNext,
-  type RouteLocationNormalized,
-  type RouteRecordRaw,
-} from 'vue-router';
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { setupGuards } from './guards';
-
-function isBookingDomain(): boolean {
-  const bookUrl = import.meta.env.WEB_BOOK_URL;
-  if (!bookUrl) return false;
-
-  try {
-    const bookHost = new URL(bookUrl.startsWith('http') ? bookUrl : `https://${bookUrl}`).host;
-    return window.location.host === bookHost;
-  } catch {
-    return false;
-  }
-}
-
-function bookingOnlyGuard(
-  _to: RouteLocationNormalized,
-  _from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
-  if (isBookingDomain()) {
-    next();
-  } else {
-    next('/');
-  }
-}
-
-function mainAppOnlyGuard(
-  _to: RouteLocationNormalized,
-  _from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-) {
-  if (isBookingDomain()) {
-    next('/book');
-  } else {
-    next();
-  }
-}
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -61,7 +19,6 @@ const routes: RouteRecordRaw[] = [
     name: 'home',
     component: () => import('@/layouts/DashboardLayout.vue'),
     meta: { requiresAuth: true },
-    beforeEnter: mainAppOnlyGuard,
     children: [
       {
         path: '',
@@ -338,7 +295,6 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/book',
     component: () => import('@/layouts/PublicLayout.vue'),
-    beforeEnter: bookingOnlyGuard,
     children: [
       {
         path: '',
@@ -378,20 +334,17 @@ const routes: RouteRecordRaw[] = [
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),
     meta: { guest: true },
-    beforeEnter: mainAppOnlyGuard,
   },
   {
     path: '/auth/register',
     name: 'register',
     component: () => import('@/views/auth/RegisterView.vue'),
     meta: { guest: true },
-    beforeEnter: mainAppOnlyGuard,
   },
   {
     path: '/auth/verify',
     name: 'verify',
     component: () => import('@/views/auth/VerifyEmailView.vue'),
-    beforeEnter: mainAppOnlyGuard,
   },
   {
     path: '/:pathMatch(.*)*',
