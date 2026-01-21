@@ -71,7 +71,6 @@ const handleLogout = async () => {
             <div class="grid flex-1 overflow-hidden text-left text-sm leading-tight">
               <div class="flex items-center gap-1.5">
                 <span class="truncate font-medium">{{ displayName }}</span>
-                <RoleBadge v-if="user?.role" :role="user.role" />
               </div>
               <span class="text-muted-foreground truncate text-xs">{{ user?.username }}</span>
             </div>
