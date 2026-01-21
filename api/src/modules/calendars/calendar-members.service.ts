@@ -261,7 +261,7 @@ export class CalendarMembersService {
       throw new BadRequestException('Cannot remove yourself. Use the leave endpoint.');
     }
 
-    await this.calendarMemberRepository.softDelete(memberId);
+    await this.calendarMemberRepository.delete(memberId);
 
     this.logger.debug(`Calendar member removed: ${memberId} from calendar: ${calendarId}`);
 
@@ -305,7 +305,7 @@ export class CalendarMembersService {
       metadata: { calendarId, role: membership.role },
     });
 
-    await this.calendarMemberRepository.softDelete(membership.id);
+    await this.calendarMemberRepository.delete(membership.id);
 
     this.logger.debug(`User ${userId} left calendar: ${calendarId}`);
   }

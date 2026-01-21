@@ -261,7 +261,7 @@ export class FormMembersService {
       throw new BadRequestException('Cannot remove yourself. Use the leave endpoint.');
     }
 
-    await this.formMemberRepository.softDelete(memberId);
+    await this.formMemberRepository.delete(memberId);
 
     this.logger.debug(`Form member removed: ${memberId} from form: ${formId}`);
 
@@ -305,7 +305,7 @@ export class FormMembersService {
       metadata: { formId, role: membership.role },
     });
 
-    await this.formMemberRepository.softDelete(membership.id);
+    await this.formMemberRepository.delete(membership.id);
 
     this.logger.debug(`User ${userId} left form: ${formId}`);
   }

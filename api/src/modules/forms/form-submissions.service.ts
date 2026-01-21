@@ -220,7 +220,7 @@ export class FormSubmissionsService {
   async delete(submissionId: string, userId: string): Promise<void> {
     const submission = await this.findById(submissionId);
 
-    await this.submissionRepository.softDelete(submissionId);
+    await this.submissionRepository.delete(submissionId);
 
     this.logger.debug(`Form submission deleted: ${submissionId}`);
 

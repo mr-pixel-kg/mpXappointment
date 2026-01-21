@@ -596,7 +596,6 @@ export class UsersService {
       .select('COUNT(DISTINCT cm.id)', 'count')
       .from('calendar_members', 'cm')
       .where('cm.userId = :userId', { userId })
-      .andWhere('cm.deletedAt IS NULL')
       .getRawOne<{ count: string }>();
 
     const appointmentCount = await this.userRepository.manager
@@ -605,8 +604,6 @@ export class UsersService {
       .from('appointments', 'a')
       .innerJoin('calendar_members', 'cm', 'cm.calendarId = a.calendarId')
       .where('cm.userId = :userId', { userId })
-      .andWhere('a.deletedAt IS NULL')
-      .andWhere('cm.deletedAt IS NULL')
       .getRawOne<{ count: string }>();
 
     return {
