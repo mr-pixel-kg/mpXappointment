@@ -1,7 +1,6 @@
 import {
   Column,
   CreateDateColumn,
-  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -15,7 +14,7 @@ import { User } from '../../users/entities/user.entity';
 import { Calendar } from './calendar.entity';
 
 @Entity('calendar_members')
-@Index(['calendar', 'user'], { unique: true, where: '"deletedAt" IS NULL' })
+@Index(['calendar', 'user'], { unique: true })
 @Index(['user'])
 @Index(['calendar', 'role'])
 export class CalendarMember {
@@ -38,7 +37,4 @@ export class CalendarMember {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
-
-  @DeleteDateColumn({ type: 'timestamptz' })
-  deletedAt?: Date;
 }

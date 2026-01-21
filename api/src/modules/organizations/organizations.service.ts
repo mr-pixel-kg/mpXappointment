@@ -14,6 +14,8 @@ import { Repository } from 'typeorm';
 import { SortOrder } from '../../common/enums/sort-order.enum';
 
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
+import { Calendar } from '../calendars/entities/calendar.entity';
+import { Form } from '../forms/entities/form.entity';
 import { StorageConfig } from '../../config/storage.config';
 import { LOGO_VALIDATION, StoragePaths } from '../../storage/constants/storage.constants';
 import { ImageService } from '../../storage/image.service';
@@ -278,6 +280,10 @@ export class OrganizationsService {
     await queryRunner.startTransaction();
 
     try {
+      await queryRunner.manager.delete(Calendar, { organization: { id: organizationId } });
+
+      await queryRunner.manager.delete(Form, { organization: { id: organizationId } });
+
       await queryRunner.manager.softDelete(Membership, { organizationId });
       await queryRunner.manager.softDelete(OrganizationInvitation, { organizationId });
       await queryRunner.manager.softDelete(Organization, organizationId);
@@ -291,7 +297,7 @@ export class OrganizationsService {
     }
 
     this.logger.debug(
-      `Organization soft deleted with cascaded memberships and invitations: ${organizationId}`,
+      `Organization soft deleted with hard-deleted calendars/forms and soft-deleted memberships/invitations: ${organizationId}`,
     );
 
     this.auditService.log({
@@ -410,23 +416,20 @@ export class OrganizationsService {
         return subQuery
           .select('COUNT(DISTINCT calendar.id)', 'count')
           .from('calendars', 'calendar')
-          .where('calendar.organizationId = organization.id')
-          .andWhere('calendar.deletedAt IS NULL');
+          .where('calendar.organizationId = organization.id');
       }, 'calendarCount')
       .addSelect((subQuery) => {
         return subQuery
           .select('COUNT(DISTINCT form.id)', 'count')
           .from('forms', 'form')
-          .where('form.organizationId = organization.id')
-          .andWhere('form.deletedAt IS NULL');
+          .where('form.organizationId = organization.id');
       }, 'formCount')
       .addSelect((subQuery) => {
         return subQuery
           .select('COUNT(DISTINCT appointment.id)', 'count')
           .from('appointments', 'appointment')
           .innerJoin('calendars', 'cal', 'cal.id = appointment.calendarId')
-          .where('cal.organizationId = organization.id')
-          .andWhere('appointment.deletedAt IS NULL');
+          .where('cal.organizationId = organization.id');
       }, 'appointmentCount')
       .where('organization.id = :organizationId', { organizationId })
       .getRawOne<{

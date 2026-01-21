@@ -1,7 +1,6 @@
 import {
   Column,
   CreateDateColumn,
-  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -15,7 +14,7 @@ import { User } from '../../users/entities/user.entity';
 import { Form } from './form.entity';
 
 @Entity('form_members')
-@Index(['form', 'user'], { unique: true, where: '"deletedAt" IS NULL' })
+@Index(['form', 'user'], { unique: true })
 @Index(['user'])
 @Index(['form', 'role'])
 export class FormMember {
@@ -38,7 +37,4 @@ export class FormMember {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
-
-  @DeleteDateColumn({ type: 'timestamptz' })
-  deletedAt?: Date;
 }

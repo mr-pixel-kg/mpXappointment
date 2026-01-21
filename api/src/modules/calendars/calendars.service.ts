@@ -261,7 +261,7 @@ export class CalendarsService {
       queryBuilder.andWhere(
         `calendar.id IN (
           SELECT cm2."calendarId" FROM calendar_members cm2
-          WHERE cm2."userId" = :userId AND cm2.role = :role AND cm2."deletedAt" IS NULL
+          WHERE cm2."userId" = :userId AND cm2.role = :role
         )`,
         { role },
       );
@@ -413,21 +413,7 @@ export class CalendarsService {
   }
 
   async delete(calendar: Calendar, userId: string): Promise<void> {
-    const queryRunner = this.calendarRepository.manager.connection.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      await queryRunner.manager.softDelete(CalendarMember, { calendar: { id: calendar.id } });
-      await queryRunner.manager.softDelete(Calendar, calendar.id);
-
-      await queryRunner.commitTransaction();
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      throw error;
-    } finally {
-      await queryRunner.release();
-    }
+    await this.calendarRepository.delete(calendar.id);
 
     this.logger.debug(`Calendar deleted: ${calendar.id}`);
 

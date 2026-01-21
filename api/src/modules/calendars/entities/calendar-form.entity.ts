@@ -1,7 +1,6 @@
 import {
   Column,
   CreateDateColumn,
-  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -16,8 +15,8 @@ import { FormSubmission } from '../../forms/entities/form-submission.entity';
 import { Calendar } from './calendar.entity';
 
 @Entity('calendar_forms')
-@Index(['calendar', 'form'], { unique: true, where: '"deletedAt" IS NULL' })
-@Index(['slug'], { where: '"deletedAt" IS NULL' })
+@Index(['calendar', 'form'], { unique: true })
+@Index(['slug'])
 export class CalendarForm {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -49,7 +48,4 @@ export class CalendarForm {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
-
-  @DeleteDateColumn({ type: 'timestamptz' })
-  deletedAt?: Date;
 }

@@ -230,7 +230,7 @@ export class CalendarFormsService {
   async detach(calendarFormId: string, userId: string): Promise<void> {
     const calendarForm = await this.findById(calendarFormId);
 
-    await this.calendarFormRepository.softDelete(calendarFormId);
+    await this.calendarFormRepository.delete(calendarFormId);
 
     this.logger.debug(`Form detached from calendar: ${calendarFormId}`);
 

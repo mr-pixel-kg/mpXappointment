@@ -217,7 +217,7 @@ export class FormsService {
       queryBuilder.andWhere(
         `form.id IN (
           SELECT fm2."formId" FROM form_members fm2
-          WHERE fm2."userId" = :userId AND fm2.role = :role AND fm2."deletedAt" IS NULL
+          WHERE fm2."userId" = :userId AND fm2.role = :role
         )`,
         { role },
       );
@@ -364,21 +364,7 @@ export class FormsService {
   }
 
   async delete(form: Form, userId: string): Promise<void> {
-    const queryRunner = this.formRepository.manager.connection.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      await queryRunner.manager.softDelete(FormMember, { form: { id: form.id } });
-      await queryRunner.manager.softDelete(Form, form.id);
-
-      await queryRunner.commitTransaction();
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      throw error;
-    } finally {
-      await queryRunner.release();
-    }
+    await this.formRepository.delete(form.id);
 
     this.logger.debug(`Form deleted: ${form.id}`);
 
