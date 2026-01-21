@@ -1550,6 +1550,14 @@
       "owned": "{count} besitzt"
     }
   },
+  "invitations": {
+    "messages": {
+      "invalidToken": "Ungultiger oder abgelaufener Einladungslink.",
+      "processing": "Ihre Einladung wird verarbeitet...",
+      "acceptSuccess": "Sie sind der Organisation erfolgreich beigetreten!",
+      "acceptError": "Die Einladung konnte nicht angenommen werden. Der Link ist moglicherweise abgelaufen."
+    }
+  },
   "publicBooking": {
     "title": "Termin buchen",
     "loading": "Buchungsformular wird geladen...",

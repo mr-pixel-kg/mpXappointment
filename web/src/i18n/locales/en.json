@@ -1554,6 +1554,14 @@
       "owned": "{count} owned"
     }
   },
+  "invitations": {
+    "messages": {
+      "invalidToken": "Invalid or expired invitation link.",
+      "processing": "Processing your invitation...",
+      "acceptSuccess": "You have successfully joined the organization!",
+      "acceptError": "Failed to accept invitation. The link may have expired."
+    }
+  },
   "publicBooking": {
     "title": "Book an Appointment",
     "loading": "Loading booking form...",

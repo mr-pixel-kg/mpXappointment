@@ -347,6 +347,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/auth/VerifyEmailView.vue'),
   },
   {
+    path: '/invitations/accept',
+    name: 'invitation-accept',
+    component: () => import('@/views/invitations/InvitationAcceptView.vue'),
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFound.vue'),
