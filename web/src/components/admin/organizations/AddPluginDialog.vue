@@ -160,7 +160,7 @@ const canSubmit = computed(() => !!selectedPlugin.value && !props.isLoading);
                       {{ plugin.manifest.version }}
                     </Badge>
                   </div>
-                  <p class="text-muted-foreground mt-0.5 truncate text-sm">
+                  <p class="text-muted-foreground mt-0.5 line-clamp-2 text-sm">
                     {{ plugin.manifest.description }}
                   </p>
                 </div>
