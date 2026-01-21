@@ -8,7 +8,7 @@ import {
 import { setupGuards } from './guards';
 
 function isBookSubdomain(): boolean {
-  return window.location.hostname.startsWith('book.');
+  return window.location.hostname.includes(import.meta.env.WEB_BOOK_URL);
 }
 
 function bookSubdomainGuard(
