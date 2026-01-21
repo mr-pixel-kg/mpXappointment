@@ -311,7 +311,7 @@ async function fetchAvailability() {
     const response = await publicBookingApi.getAvailability(props.calendarFormId, {
       startDate,
       endDate,
-      slotDuration: selectedDuration.value,
+      slotDuration: selectedDuration.value ?? undefined,
     });
 
     availableSlots.value = response.availableSlots;
