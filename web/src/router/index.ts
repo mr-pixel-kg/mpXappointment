@@ -8,7 +8,14 @@ import {
 import { setupGuards } from './guards';
 
 function isBookSubdomain(): boolean {
-  return window.location.hostname.includes(import.meta.env.WEB_BOOK_URL);
+  const normalize = (url: string) =>
+    new URL(url).origin + new URL(url).pathname.replace(/\/+$/, '');
+
+  try {
+    return normalize(window.location.href).startsWith(normalize(import.meta.env.WEB_BOOK_URL));
+  } catch {
+    return false;
+  }
 }
 
 function bookSubdomainGuard(
