@@ -14,6 +14,8 @@ import { createMockUser, createUnverifiedUser, resetUserFactory } from '../../te
 import { createMockMedia } from '../../test/factories';
 import { ImageService } from '../../storage/image.service';
 import { AuditService } from '../audit/audit.service';
+import { Membership } from '../memberships/entities/membership.entity';
+import { MembershipsService } from '../memberships/memberships.service';
 import { SessionsService } from '../sessions/sessions.service';
 import { StorageService } from '../../storage/storage.service';
 import { MediaService } from '../media/media.service';
@@ -48,7 +50,9 @@ jest.mock('sharp', () => {
 describe('UsersService', () => {
   let service: UsersService;
   let userRepository: MockRepository<User>;
+  let membershipRepository: MockRepository<Membership>;
   let mockSessionsService: jest.Mocked<SessionsService>;
+  let mockMembershipsService: jest.Mocked<MembershipsService>;
   let mockStorageService: jest.Mocked<StorageService>;
   let mockMediaService: jest.Mocked<MediaService>;
   let mockAuditService: jest.Mocked<AuditService>;
@@ -59,9 +63,13 @@ describe('UsersService', () => {
     resetUserFactory();
 
     userRepository = createMockRepository<User>();
+    membershipRepository = createMockRepository<Membership>();
     mockSessionsService = {
       invalidateAllUserSessions: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<SessionsService>;
+    mockMembershipsService = {
+      findByUser: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<MembershipsService>;
     mockStorageService = {
       ensureBucket: jest.fn().mockResolvedValue(undefined),
       uploadFile: jest.fn().mockResolvedValue({ etag: 'test-etag' }),
@@ -92,7 +100,9 @@ describe('UsersService', () => {
       providers: [
         UsersService,
         { provide: getRepositoryToken(User), useValue: userRepository },
+        { provide: getRepositoryToken(Membership), useValue: membershipRepository },
         { provide: SessionsService, useValue: mockSessionsService },
+        { provide: MembershipsService, useValue: mockMembershipsService },
         { provide: StorageService, useValue: mockStorageService },
         { provide: MediaService, useValue: mockMediaService },
         { provide: AuditService, useValue: mockAuditService },

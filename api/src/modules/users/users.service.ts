@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  forwardRef,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -24,6 +26,7 @@ import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
+import { MembershipsService } from '../memberships/memberships.service';
 import { Session } from '../sessions/entities/session.entity';
 import { SessionsService } from '../sessions/sessions.service';
 import { AdminUpdateUserDto } from './dto/admin-update-user.dto';
@@ -52,7 +55,11 @@ export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Membership)
+    private readonly membershipRepository: Repository<Membership>,
     private readonly sessionsService: SessionsService,
+    @Inject(forwardRef(() => MembershipsService))
+    private readonly membershipsService: MembershipsService,
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
     private readonly auditService: AuditService,
@@ -302,6 +309,15 @@ export class UsersService {
     this.logger.debug(`User soft deleted: ${userId}`);
   }
 
+  private async softDeleteUserMemberships(userId: string): Promise<void> {
+    const memberships = await this.membershipsService.findByUser(userId);
+    if (memberships.length > 0) {
+      const membershipIds = memberships.map((m) => m.id);
+      await this.membershipRepository.softDelete(membershipIds);
+      this.logger.debug(`Soft deleted ${memberships.length} memberships for user: ${userId}`);
+    }
+  }
+
   async deleteAccount(userId: string, password: string): Promise<void> {
     const user = await this.userRepository
       .createQueryBuilder('user')
@@ -319,6 +335,7 @@ export class UsersService {
     }
 
     await this.sessionsService.invalidateAllUserSessions(userId);
+    await this.softDeleteUserMemberships(userId);
     await this.userRepository.softDelete(userId);
     this.logger.debug(`User account deleted: ${userId}`);
 
@@ -658,6 +675,7 @@ export class UsersService {
     }
 
     await this.sessionsService.invalidateAllUserSessions(userId);
+    await this.softDeleteUserMemberships(userId);
     await this.userRepository.softDelete(userId);
     this.logger.debug(`Admin deleted user: ${userId}`);
 

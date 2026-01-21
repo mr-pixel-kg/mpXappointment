@@ -543,26 +543,30 @@ export class AppointmentsService {
 
   async confirmByToken(token: string): Promise<Appointment> {
     return this.dataSource.transaction(async (manager: EntityManager) => {
-      const tokenRecord = await manager.findOne(AppointmentConfirmationToken, {
+      const lockedToken = await manager.findOne(AppointmentConfirmationToken, {
         where: { token },
-        relations: ['appointment'],
         lock: { mode: 'pessimistic_write' },
       });
 
-      if (!tokenRecord) {
+      if (!lockedToken) {
         throw new NotFoundException('Invalid confirmation token');
       }
 
-      if (tokenRecord.isUsed) {
+      if (lockedToken.isUsed) {
         throw new BadRequestException('Token has already been used');
       }
 
-      if (new Date() > tokenRecord.expiresAt) {
+      if (new Date() > lockedToken.expiresAt) {
         throw new BadRequestException('Confirmation token has expired');
       }
 
+      const tokenWithRelation = await manager.findOne(AppointmentConfirmationToken, {
+        where: { id: lockedToken.id },
+        relations: ['appointment'],
+      });
+
       const appointment = await manager.findOne(Appointment, {
-        where: { id: tokenRecord.appointment.id },
+        where: { id: tokenWithRelation!.appointment.id },
         relations: [
           'calendar',
           'calendar.organization',
@@ -586,9 +590,9 @@ export class AppointmentsService {
       appointment.confirmedAt = new Date();
       const updated = await manager.save(Appointment, appointment);
 
-      tokenRecord.isUsed = true;
-      tokenRecord.usedAt = new Date();
-      await manager.save(AppointmentConfirmationToken, tokenRecord);
+      lockedToken.isUsed = true;
+      lockedToken.usedAt = new Date();
+      await manager.save(AppointmentConfirmationToken, lockedToken);
 
       this.auditService.log({
         actorType: ActorType.SYSTEM,
@@ -656,26 +660,30 @@ export class AppointmentsService {
 
   async cancelByToken(token: string, reason?: string): Promise<void> {
     await this.dataSource.transaction(async (manager: EntityManager) => {
-      const tokenRecord = await manager.findOne(AppointmentCancellationToken, {
+      const lockedToken = await manager.findOne(AppointmentCancellationToken, {
         where: { token },
-        relations: ['appointment'],
         lock: { mode: 'pessimistic_write' },
       });
 
-      if (!tokenRecord) {
+      if (!lockedToken) {
         throw new NotFoundException('Invalid cancellation token');
       }
 
-      if (tokenRecord.isUsed) {
+      if (lockedToken.isUsed) {
         throw new BadRequestException('Token has already been used');
       }
 
-      if (tokenRecord.expiresAt && new Date() > tokenRecord.expiresAt) {
+      if (lockedToken.expiresAt && new Date() > lockedToken.expiresAt) {
         throw new BadRequestException('Cancellation token has expired');
       }
 
+      const tokenWithRelation = await manager.findOne(AppointmentCancellationToken, {
+        where: { id: lockedToken.id },
+        relations: ['appointment'],
+      });
+
       const appointment = await manager.findOne(Appointment, {
-        where: { id: tokenRecord.appointment.id },
+        where: { id: tokenWithRelation!.appointment.id },
         relations: [
           'calendar',
           'calendar.organization',
@@ -698,10 +706,10 @@ export class AppointmentsService {
       appointment.cancellationReason = reason || null;
       const updated = await manager.save(Appointment, appointment);
 
-      tokenRecord.isUsed = true;
-      tokenRecord.usedAt = new Date();
-      tokenRecord.reason = reason || null;
-      await manager.save(AppointmentCancellationToken, tokenRecord);
+      lockedToken.isUsed = true;
+      lockedToken.usedAt = new Date();
+      lockedToken.reason = reason || null;
+      await manager.save(AppointmentCancellationToken, lockedToken);
 
       this.auditService.log({
         actorType: ActorType.SYSTEM,
