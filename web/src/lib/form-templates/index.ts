@@ -26,9 +26,9 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
     fields: [
       {
         field: {
-          id: 'start_time',
-          type: FormFieldType.DATETIME,
-          label: 'Start Time',
+          id: 'date',
+          type: FormFieldType.DATE,
+          label: 'Date',
           required: true,
         },
         editPermissions: {
@@ -39,9 +39,9 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
       },
       {
         field: {
-          id: 'end_time',
-          type: FormFieldType.DATETIME,
-          label: 'End Time',
+          id: 'time',
+          type: FormFieldType.TIME,
+          label: 'Time',
           required: true,
         },
         editPermissions: {
@@ -55,7 +55,7 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
           id: 'duration',
           type: FormFieldType.SELECT,
           label: 'Duration',
-          required: false,
+          required: true,
           options: DEFAULT_DURATION_OPTIONS,
           defaultValue: '30',
         },
@@ -66,6 +66,26 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
           options: true,
           defaultValue: true,
         },
+      },
+      {
+        field: {
+          id: 'start_time',
+          type: FormFieldType.DATETIME,
+          label: 'Start Time',
+          required: true,
+        },
+        editPermissions: {},
+        isInternal: true,
+      },
+      {
+        field: {
+          id: 'end_time',
+          type: FormFieldType.DATETIME,
+          label: 'End Time',
+          required: true,
+        },
+        editPermissions: {},
+        isInternal: true,
       },
     ],
     defaultConfig: {},

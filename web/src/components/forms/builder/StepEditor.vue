@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Field, FieldLabel, FieldDescription } from '@/components/ui/field';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Separator } from '@/components/ui/separator';
 import FieldPalette from './FieldPalette.vue';
 import FieldList from './FieldList.vue';
@@ -53,12 +53,8 @@ function updateDescription(value: string) {
         <Input
           :model-value="step.title"
           :placeholder="t('forms.builder.stepTitlePlaceholder')"
-          :disabled="!isCustomStep"
           @update:model-value="updateTitle($event as string)"
         />
-        <FieldDescription v-if="!isCustomStep">
-          {{ t('forms.builder.templateTitleLocked') }}
-        </FieldDescription>
       </Field>
 
       <Field>

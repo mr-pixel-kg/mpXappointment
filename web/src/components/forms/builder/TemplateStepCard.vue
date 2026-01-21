@@ -58,6 +58,11 @@ const definition = computed(() =>
   templateType.value ? TEMPLATE_DEFINITIONS[templateType.value] : undefined,
 );
 
+const visibleFields = computed(() => {
+  if (!definition.value) return [];
+  return definition.value.fields.filter((fd) => !fd.isInternal);
+});
+
 function getTemplateIcon(type: TemplateStepType) {
   switch (type) {
     case TemplateStepType.DATE_TIME_SELECT:
@@ -73,8 +78,8 @@ function getTemplateIcon(type: TemplateStepType) {
 
 function getFieldIcon(fieldId: string) {
   const icons: Record<string, typeof Calendar> = {
-    start_time: Calendar,
-    end_time: Clock,
+    date: Calendar,
+    time: Clock,
     duration: Timer,
     first_name: User,
     last_name: User,
@@ -166,13 +171,13 @@ function hasEditableProperties(fieldId: string): boolean {
         </AlertDescription>
       </Alert>
 
-      <div v-if="definition.fields.length > 0" class="space-y-2">
+      <div v-if="visibleFields.length > 0" class="space-y-2">
         <div class="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           {{ t('forms.builder.templateFields') }}
         </div>
         <div class="space-y-2">
           <div
-            v-for="fieldDef in definition.fields"
+            v-for="fieldDef in visibleFields"
             :key="fieldDef.field.id"
             class="bg-background rounded-md border"
           >
@@ -193,7 +198,10 @@ function hasEditableProperties(fieldId: string): boolean {
                     {{ t(FIELD_TYPE_CONFIG[fieldDef.field.type].labelKey) }}
                   </Badge>
                   <Badge
-                    v-if="fieldDef.field.required"
+                    v-if="
+                      step.fields?.find((f) => f.id === fieldDef.field.id)?.required ??
+                      fieldDef.field.required
+                    "
                     variant="secondary"
                     class="text-destructive text-xs"
                   >

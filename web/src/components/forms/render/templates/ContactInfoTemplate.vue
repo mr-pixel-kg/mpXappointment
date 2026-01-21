@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { User, Mail, Phone } from 'lucide-vue-next';
+import { Mail, Phone } from 'lucide-vue-next';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { FormStep } from '@/types';
 
 const props = defineProps<{
@@ -95,20 +94,20 @@ const phone = computed({
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardTitle class="flex items-center gap-2">
-        <User class="h-5 w-5" />
+  <div class="space-y-6">
+    <header class="text-center">
+      <h2 class="text-2xl font-semibold">
         {{ step.title || t('forms.render.templates.contactInfo.title') }}
-      </CardTitle>
-      <CardDescription v-if="step.description">
+      </h2>
+      <p v-if="step.description" class="text-muted-foreground">
         {{ step.description }}
-      </CardDescription>
-    </CardHeader>
-    <CardContent class="space-y-4">
+      </p>
+    </header>
+
+    <div class="space-y-4">
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="space-y-2">
-          <Label for="first_name" class="flex items-center gap-1">
+          <Label for="first_name" class="text-base font-medium">
             {{ firstNameLabel }}
             <span v-if="isFirstNameRequired" class="text-destructive">*</span>
           </Label>
@@ -129,7 +128,7 @@ const phone = computed({
         </div>
 
         <div class="space-y-2">
-          <Label for="last_name" class="flex items-center gap-1">
+          <Label for="last_name" class="text-base font-medium">
             {{ lastNameLabel }}
             <span v-if="isLastNameRequired" class="text-destructive">*</span>
           </Label>
@@ -151,7 +150,7 @@ const phone = computed({
       </div>
 
       <div class="space-y-2">
-        <Label for="email" class="flex items-center gap-2">
+        <Label for="email" class="flex items-center gap-2 text-base font-medium">
           <Mail class="text-muted-foreground h-4 w-4" />
           {{ emailLabel }}
           <span v-if="isEmailRequired" class="text-destructive">*</span>
@@ -173,7 +172,7 @@ const phone = computed({
       </div>
 
       <div v-if="showPhone" class="space-y-2">
-        <Label for="phone" class="flex items-center gap-2">
+        <Label for="phone" class="flex items-center gap-2 text-base font-medium">
           <Phone class="text-muted-foreground h-4 w-4" />
           {{ phoneLabel }}
           <span v-if="isPhoneRequired" class="text-destructive">*</span>
@@ -193,6 +192,6 @@ const phone = computed({
           {{ errors.phone }}
         </p>
       </div>
-    </CardContent>
-  </Card>
+    </div>
+  </div>
 </template>

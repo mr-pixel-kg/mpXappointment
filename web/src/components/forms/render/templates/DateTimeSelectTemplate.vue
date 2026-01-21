@@ -13,9 +13,11 @@ import { DEFAULT_DURATION_OPTIONS } from '@/lib/form-templates';
 const props = defineProps<{
   step: FormStep;
   modelValue: {
+    date: string;
+    time: string;
     start_time: string;
     end_time: string;
-    duration: number;
+    duration: number | null;
   };
   errors?: Record<string, string>;
   disabled?: boolean;
@@ -24,10 +26,18 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  'update:modelValue': [value: { start_time: string; end_time: string; duration: number }];
+  'update:modelValue': [
+    value: {
+      date: string;
+      time: string;
+      start_time: string;
+      end_time: string;
+      duration: number | null;
+    },
+  ];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const isLoadingSlots = ref(false);
 const fetchError = ref<string | null>(null);
@@ -35,22 +45,29 @@ const availableSlots = ref<AvailabilitySlotDto[]>([]);
 const selectedCalendarDate = ref<string>('');
 
 function utcToLocalDateString(utcIsoString: string): string {
-  const date = new Date(utcIsoString);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  try {
+    const date = new Date(utcIsoString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  } catch {
+    return '';
+  }
 }
 
-const startTimeField = computed(() => props.step.fields?.find((f) => f.id === 'start_time'));
-const endTimeField = computed(() => props.step.fields?.find((f) => f.id === 'end_time'));
+const dateField = computed(() => props.step.fields?.find((f) => f.id === 'date'));
+const timeField = computed(() => props.step.fields?.find((f) => f.id === 'time'));
 const durationField = computed(() => props.step.fields?.find((f) => f.id === 'duration'));
 
 const dateLabel = computed(
-  () => startTimeField.value?.label ?? t('forms.render.templates.dateTimeSelect.dateLabel'),
+  () => dateField.value?.label ?? t('forms.render.templates.dateTimeSelect.dateLabel'),
 );
 const timeSlotsLabel = computed(
-  () => endTimeField.value?.label ?? t('forms.render.templates.dateTimeSelect.timeLabel'),
+  () => timeField.value?.label ?? t('forms.render.templates.dateTimeSelect.timeLabel'),
+);
+const durationLabel = computed(
+  () => durationField.value?.label ?? t('forms.render.templates.dateTimeSelect.durationLabel'),
 );
 
 const durationOptions = computed<FieldOption[]>(
@@ -61,10 +78,12 @@ const defaultDuration = computed(() => {
   const defaultVal = durationField.value?.defaultValue;
   if (typeof defaultVal === 'string') return Number(defaultVal);
   if (typeof defaultVal === 'number') return defaultVal;
-  return 30;
+  return undefined;
 });
 
-const selectedDuration = computed(() => props.modelValue?.duration ?? defaultDuration.value);
+const selectedDuration = computed(
+  () => props.modelValue?.duration ?? defaultDuration.value ?? null,
+);
 const selectedDate = computed(() => {
   if (props.modelValue?.start_time) {
     return utcToLocalDateString(props.modelValue.start_time);
@@ -98,9 +117,29 @@ const selectedTimeSlot = computed(() => {
   });
 });
 
-const durationErrors = computed(() => (props.errors?.duration ? [props.errors.duration] : []));
-const dateErrors = computed(() => (props.errors?.start_time ? [props.errors.start_time] : []));
-const timeSlotErrors = computed(() => (props.errors?.end_time ? [props.errors.end_time] : []));
+const durationErrors = computed(() => {
+  if (props.errors?.duration) return [props.errors.duration];
+  if (needsDurationSelection.value && !selectedDuration.value && props.errors?.start_time) {
+    return [props.errors.start_time];
+  }
+  return [];
+});
+
+const dateErrors = computed(() => {
+  const durationOk = !needsDurationSelection.value || selectedDuration.value;
+  if (durationOk && !selectedDate.value && props.errors?.start_time) {
+    return [props.errors.start_time];
+  }
+  return [];
+});
+
+const timeSlotErrors = computed(() => {
+  if (selectedDate.value) {
+    if (props.errors?.start_time) return [props.errors.start_time];
+    if (props.errors?.end_time) return [props.errors.end_time];
+  }
+  return [];
+});
 
 function calendarDateFromValue(dateStr: string): DateValue | undefined {
   if (!dateStr) return undefined;
@@ -112,19 +151,23 @@ function calendarDateFromValue(dateStr: string): DateValue | undefined {
 }
 
 function formatTime(isoString: string): string {
-  const date = new Date(isoString);
-  return date.toLocaleTimeString('de-DE', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
+  try {
+    const date = new Date(isoString);
+    return date.toLocaleTimeString(locale.value, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  } catch {
+    return isoString;
+  }
 }
 
 function formatDateValue(dateStr: string): string {
   if (!dateStr) return '';
   try {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('de-DE', {
+    return date.toLocaleDateString(locale.value, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -143,23 +186,114 @@ function isDateDisabled(date: DateValue): boolean {
 }
 
 function handleDateChange(newDate: DateValue | undefined) {
-  if (!newDate) return;
-  selectedCalendarDate.value = `${newDate.year}-${String(newDate.month).padStart(2, '0')}-${String(newDate.day).padStart(2, '0')}`;
-  emit('update:modelValue', { ...props.modelValue, start_time: '', end_time: '' });
+  if (!newDate) {
+    selectedCalendarDate.value = '';
+    if (props.previewMode) {
+      availableSlots.value = [];
+    }
+    emit('update:modelValue', {
+      ...props.modelValue,
+      date: '',
+      time: '',
+      start_time: '',
+      end_time: '',
+    });
+    return;
+  }
+
+  const dateStr = `${newDate.year}-${String(newDate.month).padStart(2, '0')}-${String(newDate.day).padStart(2, '0')}`;
+
+  if (dateStr === selectedCalendarDate.value || dateStr === selectedDate.value) {
+    selectedCalendarDate.value = '';
+    if (props.previewMode) {
+      availableSlots.value = [];
+    }
+    emit('update:modelValue', {
+      ...props.modelValue,
+      date: '',
+      time: '',
+      start_time: '',
+      end_time: '',
+    });
+    return;
+  }
+
+  selectedCalendarDate.value = dateStr;
+  emit('update:modelValue', {
+    ...props.modelValue,
+    date: dateStr,
+    time: '',
+    start_time: '',
+    end_time: '',
+  });
+
+  if (props.previewMode && selectedDuration.value) {
+    availableSlots.value = generatePreviewSlots(dateStr, selectedDuration.value);
+  }
 }
 
 function updateDuration(value: string) {
+  const numValue = Number(value);
+
+  if (selectedDuration.value === numValue) {
+    selectedCalendarDate.value = '';
+    if (props.previewMode) {
+      availableSlots.value = [];
+    }
+    emit('update:modelValue', {
+      ...props.modelValue,
+      duration: null,
+      date: '',
+      time: '',
+      start_time: '',
+      end_time: '',
+    });
+    return;
+  }
+
   selectedCalendarDate.value = '';
   emit('update:modelValue', {
     ...props.modelValue,
-    duration: Number(value),
+    duration: numValue,
+    date: '',
+    time: '',
     start_time: '',
     end_time: '',
   });
 }
 
 function selectTimeSlot(slot: AvailabilitySlotDto) {
-  emit('update:modelValue', { ...props.modelValue, start_time: slot.start, end_time: slot.end });
+  const dateStr = utcToLocalDateString(slot.start);
+  const timeStr = formatTime(slot.start);
+  emit('update:modelValue', {
+    ...props.modelValue,
+    date: dateStr,
+    time: timeStr,
+    start_time: slot.start,
+    end_time: slot.end,
+  });
+}
+
+function generatePreviewSlots(dateStr: string, duration: number): AvailabilitySlotDto[] {
+  const slots: AvailabilitySlotDto[] = [];
+  const baseDate = new Date(dateStr);
+
+  for (let hour = 9; hour < 17; hour++) {
+    const start = new Date(baseDate);
+    start.setHours(hour, 0, 0, 0);
+
+    const end = new Date(start);
+    end.setMinutes(start.getMinutes() + duration);
+
+    if (end.getHours() <= 17) {
+      slots.push({
+        date: dateStr,
+        start: start.toISOString(),
+        end: end.toISOString(),
+      });
+    }
+  }
+  return slots;
 }
 
 async function fetchAvailability() {
@@ -192,7 +326,14 @@ async function fetchAvailability() {
 watch(
   () => selectedDuration.value,
   () => {
-    if (!props.previewMode) {
+    if (props.previewMode) {
+      if (selectedCalendarDate.value && selectedDuration.value) {
+        availableSlots.value = generatePreviewSlots(
+          selectedCalendarDate.value,
+          selectedDuration.value,
+        );
+      }
+    } else {
       availableSlots.value = [];
       fetchAvailability();
     }
@@ -200,13 +341,14 @@ watch(
 );
 
 onMounted(() => {
+  if (props.modelValue?.duration === null && defaultDuration.value !== undefined) {
+    emit('update:modelValue', {
+      ...props.modelValue,
+      duration: defaultDuration.value,
+    });
+  }
+
   if (!props.previewMode && props.calendarFormId) {
-    if (!props.modelValue?.duration) {
-      emit('update:modelValue', {
-        ...props.modelValue,
-        duration: defaultDuration.value,
-      });
-    }
     fetchAvailability();
   }
 });
@@ -225,35 +367,39 @@ onMounted(() => {
 
     <form @submit.prevent>
       <div class="space-y-6">
-        <div v-if="durationOptions.length > 1">
-          <div>
-            <label class="text-base font-medium">
-              {{ t('forms.render.templates.dateTimeSelect.durationLabel') }}
-            </label>
-            <div class="mt-2 flex w-full flex-row gap-2 overflow-x-auto">
-              <Button
-                v-for="option in durationOptions"
-                :key="option.value"
-                :variant="selectedDuration === Number(option.value) ? 'default' : 'outline'"
-                type="button"
-                class="flex-1 justify-center"
-                :disabled="disabled"
-                @click="updateDuration(option.value)"
-              >
-                {{ option.label }}
-              </Button>
-            </div>
-            <div v-if="durationErrors.length > 0" class="text-destructive mt-1 text-sm font-medium">
-              {{ durationErrors[0] }}
-            </div>
+        <div v-if="durationOptions.length > 1" class="space-y-2">
+          <label class="text-base font-medium">
+            {{ durationLabel }}
+          </label>
+          <div
+            class="flex w-full flex-row gap-2 overflow-x-auto rounded-lg border p-2"
+            :class="{ 'border-destructive': durationErrors.length > 0 }"
+          >
+            <Button
+              v-for="option in durationOptions"
+              :key="option.value"
+              :variant="selectedDuration === Number(option.value) ? 'default' : 'outline'"
+              type="button"
+              class="flex-1 justify-center"
+              :disabled="disabled"
+              @click="updateDuration(option.value)"
+            >
+              {{ option.label }}
+            </Button>
           </div>
+          <p v-if="durationErrors.length > 0" class="text-destructive text-sm">
+            {{ durationErrors[0] }}
+          </p>
         </div>
 
         <div class="flex flex-col gap-3 md:flex-row md:items-start">
           <div class="flex flex-1">
-            <div class="flex w-full flex-col">
+            <div class="flex w-full flex-col space-y-2">
               <label class="text-base font-medium">{{ dateLabel }}</label>
-              <div class="mt-2 rounded-lg border">
+              <div
+                class="rounded-lg border"
+                :class="{ 'border-destructive': dateErrors.length > 0 }"
+              >
                 <Calendar
                   :default-placeholder="today(getLocalTimeZone())"
                   :model-value="calendarDateFromValue(selectedDate || '')"
@@ -266,9 +412,9 @@ onMounted(() => {
                   @update:model-value="handleDateChange"
                 />
               </div>
-              <div v-if="dateErrors.length > 0" class="text-destructive mt-1 text-sm font-medium">
+              <p v-if="dateErrors.length > 0" class="text-destructive text-sm">
                 {{ dateErrors[0] }}
-              </div>
+              </p>
             </div>
           </div>
 
@@ -320,8 +466,11 @@ onMounted(() => {
                   class="text-muted-foreground absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
                 >
                   <Clock class="mb-3 h-12 w-12 opacity-50" />
-                  <p v-if="previewMode">
-                    {{ t('forms.render.templates.dateTimeSelect.previewNote') }}
+                  <p v-if="previewMode && needsDurationSelection && !selectedDuration">
+                    {{ t('forms.render.templates.dateTimeSelect.selectDuration') }}
+                  </p>
+                  <p v-else-if="previewMode && !selectedDate">
+                    {{ t('forms.render.templates.dateTimeSelect.selectDate') }}
                   </p>
                   <p v-else-if="canShowNoSlotsMessage">
                     {{ t('forms.render.templates.dateTimeSelect.noSlotsAvailable') }}
@@ -337,12 +486,9 @@ onMounted(() => {
                   </p>
                 </div>
               </div>
-              <div
-                v-if="timeSlotErrors.length > 0"
-                class="text-destructive mt-1 text-sm font-medium"
-              >
+              <p v-if="timeSlotErrors.length > 0" class="text-destructive mt-2 text-sm">
                 {{ timeSlotErrors[0] }}
-              </div>
+              </p>
             </div>
           </div>
         </div>

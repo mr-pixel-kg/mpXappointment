@@ -40,12 +40,21 @@ function handleFieldUpdate(fieldId: string, value: unknown) {
 }
 
 const dateTimeSelectValue = computed({
-  get: () => ({
-    start_time: (props.values.start_time as string) ?? '',
-    end_time: (props.values.end_time as string) ?? '',
-    duration: (props.values.duration as number) ?? 30,
-  }),
+  get: () => {
+    const durationField = props.step.fields?.find((f) => f.id === 'duration');
+    const defaultDuration = durationField?.defaultValue ? Number(durationField.defaultValue) : null;
+
+    return {
+      date: (props.values.date as string) ?? '',
+      time: (props.values.time as string) ?? '',
+      start_time: (props.values.start_time as string) ?? '',
+      end_time: (props.values.end_time as string) ?? '',
+      duration: (props.values.duration as number | null) ?? defaultDuration,
+    };
+  },
   set: (val) => {
+    emit('update:value', 'date', val.date);
+    emit('update:value', 'time', val.time);
     emit('update:value', 'start_time', val.start_time);
     emit('update:value', 'end_time', val.end_time);
     emit('update:value', 'duration', val.duration);

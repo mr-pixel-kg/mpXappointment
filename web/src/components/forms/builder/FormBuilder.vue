@@ -29,17 +29,31 @@ const steps = ref<FormStep[]>([]);
 const selectedStepIndex = ref<number>(0);
 const selectedFieldId = ref<string | null>(null);
 const addStepDialogOpen = ref(false);
+const lastSavedSchema = ref<string | null>(null);
 
 watch(
   () => props.schema,
   (newSchema) => {
+    const newSchemaJson = newSchema?.steps ? JSON.stringify(newSchema.steps) : null;
+
+    const isNewSchema = lastSavedSchema.value !== newSchemaJson;
+
     if (newSchema?.steps) {
       steps.value = JSON.parse(JSON.stringify(newSchema.steps));
     } else {
       steps.value = [];
     }
-    selectedStepIndex.value = 0;
-    selectedFieldId.value = null;
+
+    if (isNewSchema) {
+      selectedStepIndex.value = 0;
+      selectedFieldId.value = null;
+    } else {
+      if (selectedStepIndex.value >= steps.value.length) {
+        selectedStepIndex.value = Math.max(0, steps.value.length - 1);
+      }
+    }
+
+    lastSavedSchema.value = null;
   },
   { immediate: true },
 );
@@ -177,6 +191,7 @@ function handleSave() {
       allowStepNavigation: false,
     },
   };
+  lastSavedSchema.value = JSON.stringify(schema.steps);
   emit('save', schema);
 }
 </script>

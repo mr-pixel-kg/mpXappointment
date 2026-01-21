@@ -249,6 +249,7 @@ export interface TemplateFieldDefinition {
   field: FormField;
   editPermissions: TemplateFieldEditPermissions;
   isOptional?: boolean;
+  isInternal?: boolean;
 }
 
 export interface TemplateStepDefinition {

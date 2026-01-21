@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { ClipboardCheck, Calendar, Clock, Timer, User, Mail, Phone } from 'lucide-vue-next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Calendar, Clock, Timer, User, Mail, Phone } from 'lucide-vue-next';
 import { Separator } from '@/components/ui/separator';
 import type { FormStep, FormSchema } from '@/types';
 import { FormStepType } from '@/types';
@@ -12,13 +11,13 @@ const props = defineProps<{
   allValues: Record<string, unknown>;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 function formatDate(dateStr: string): string {
   if (!dateStr) return '-';
   try {
     const date = new Date(dateStr);
-    return date.toLocaleDateString(undefined, {
+    return date.toLocaleDateString(locale.value, {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -33,7 +32,7 @@ function formatTime(isoStr: string): string {
   if (!isoStr) return '-';
   try {
     const date = new Date(isoStr);
-    return date.toLocaleTimeString(undefined, {
+    return date.toLocaleTimeString(locale.value, {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
@@ -61,8 +60,9 @@ function formatValue(value: unknown): string {
 
 function getCustomFieldEntries(): { label: string; value: string }[] {
   const entries: { label: string; value: string }[] = [];
+  const steps = props.schema?.steps ?? [];
 
-  for (const step of props.schema.steps) {
+  for (const step of steps) {
     if (step.type === FormStepType.CUSTOM && step.fields) {
       for (const field of step.fields) {
         if (['heading', 'paragraph', 'divider'].includes(field.type)) continue;
@@ -96,17 +96,20 @@ const hasContactData = () => {
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardTitle class="flex items-center gap-2">
-        <ClipboardCheck class="h-5 w-5" />
+  <div class="space-y-6">
+    <header class="text-center">
+      <h2 class="text-2xl font-semibold">
         {{ step.title || t('forms.render.templates.summary.title') }}
-      </CardTitle>
-      <CardDescription>
-        {{ step.description || t('forms.render.templates.summary.description') }}
-      </CardDescription>
-    </CardHeader>
-    <CardContent class="space-y-6">
+      </h2>
+      <p v-if="step.description" class="text-muted-foreground">
+        {{ step.description }}
+      </p>
+      <p v-else class="text-muted-foreground">
+        {{ t('forms.render.templates.summary.description') }}
+      </p>
+    </header>
+
+    <div class="space-y-6">
       <div v-if="hasDateTimeData()">
         <h4 class="mb-3 text-sm font-medium">
           {{ t('forms.render.templates.summary.appointmentDetails') }}
@@ -163,16 +166,16 @@ const hasContactData = () => {
           {{ t('forms.render.templates.summary.additionalInfo') }}
         </h4>
         <div class="bg-muted/50 rounded-lg p-4">
-          <dl class="space-y-2">
+          <dl class="grid gap-2 sm:grid-cols-2 sm:gap-4">
             <div
               v-for="entry in getCustomFieldEntries()"
               :key="entry.label"
-              class="flex justify-between gap-4"
+              class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4"
             >
               <dt class="text-muted-foreground text-sm">
                 {{ entry.label }}
               </dt>
-              <dd class="text-right text-sm font-medium">
+              <dd class="text-sm font-medium sm:text-right">
                 {{ entry.value }}
               </dd>
             </div>
@@ -186,6 +189,6 @@ const hasContactData = () => {
       >
         {{ t('forms.render.templates.summary.noData') }}
       </div>
-    </CardContent>
-  </Card>
+    </div>
+  </div>
 </template>
