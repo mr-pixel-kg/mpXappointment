@@ -80,7 +80,8 @@ export class RbacGuard implements CanActivate {
     const hasOrgPermission = permissions.some((p) => (p as string).startsWith('organization:'));
 
     if (hasCalendarPermission) {
-      const calendarId = request.params.calendarId;
+      const calendarIdParam = request.params.calendarId;
+      const calendarId = Array.isArray(calendarIdParam) ? calendarIdParam[0] : calendarIdParam;
       if (!calendarId) {
         throw new ForbiddenException('Calendar context required');
       }
@@ -117,7 +118,8 @@ export class RbacGuard implements CanActivate {
         throw new ForbiddenException('You do not have access to this calendar');
       }
     } else if (hasFormPermission) {
-      const formId = request.params.formId;
+      const formIdParam = request.params.formId;
+      const formId = Array.isArray(formIdParam) ? formIdParam[0] : formIdParam;
       if (!formId) {
         throw new ForbiddenException('Form context required');
       }
@@ -154,7 +156,8 @@ export class RbacGuard implements CanActivate {
         throw new ForbiddenException('You do not have access to this form');
       }
     } else if (hasOrgPermission) {
-      const orgId = request.params.organizationId;
+      const orgIdParam = request.params.organizationId;
+      const orgId = Array.isArray(orgIdParam) ? orgIdParam[0] : orgIdParam;
       if (!orgId) {
         throw new ForbiddenException('Organization context required');
       }

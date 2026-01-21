@@ -76,7 +76,6 @@ export class AppointmentsService {
       .andWhere('appointment.status != :cancelled', {
         cancelled: AppointmentStatus.CANCELLED,
       })
-      .andWhere('appointment.deletedAt IS NULL')
       .andWhere('appointment.start < :end', { end })
       .andWhere('appointment.end > :start', { start });
 

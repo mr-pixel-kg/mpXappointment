@@ -1199,7 +1199,21 @@
   },
   "timezone": {
     "selectPlaceholder": "Zeitzone auswählen...",
-    "detectButton": "Meine Zeitzone erkennen"
+    "detectButton": "Meine Zeitzone erkennen",
+    "searchPlaceholder": "Zeitzonen suchen...",
+    "noResults": "Keine Zeitzone gefunden.",
+    "regions": {
+      "Africa": "Afrika",
+      "America": "Amerika",
+      "Antarctica": "Antarktis",
+      "Arctic": "Arktis",
+      "Asia": "Asien",
+      "Atlantic": "Atlantik",
+      "Australia": "Australien",
+      "Europe": "Europa",
+      "Indian": "Indischer Ozean",
+      "Pacific": "Pazifik"
+    }
   },
   "errors": {
     "generic": "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.",

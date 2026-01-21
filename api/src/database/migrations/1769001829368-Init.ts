@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class Init1768996304919 implements MigrationInterface {
-  name = 'Init1768996304919';
+export class Init1769001829368 implements MigrationInterface {
+  name = 'Init1769001829368';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
@@ -28,13 +28,19 @@ export class Init1768996304919 implements MigrationInterface {
       `CREATE UNIQUE INDEX "IDX_262d8d714a42e664d987714a75" ON "users" ("email") WHERE "deletedAt" IS NULL`,
     );
     await queryRunner.query(
-      `CREATE TABLE "sessions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "userId" uuid NOT NULL, "hash" character varying(64) NOT NULL, "isValid" boolean NOT NULL DEFAULT true, "expiresAt" TIMESTAMP WITH TIME ZONE NOT NULL, "ipAddress" character varying(45), "userAgent" text, "device" character varying(100), "browser" character varying(100), "os" character varying(100), "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_3238ef96f18b355b671619111bc" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "availability_overrides" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "start_at" TIMESTAMP NOT NULL, "end_at" TIMESTAMP NOT NULL, "is_available" boolean NOT NULL DEFAULT false, "title" character varying(255), "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendar_id" uuid, CONSTRAINT "CHK_eaf4891952f75cd3292732d089" CHECK (end_at > start_at), CONSTRAINT "PK_6538072d7a05f95e5c1444a10ba" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
-      `CREATE INDEX "IDX_31be0a69981767c841026c309e" ON "sessions" ("hash") `,
+      `CREATE INDEX "IDX_0406c467feb9dad728209ffa11" ON "availability_overrides" ("calendar_id", "start_at", "end_at") `,
     );
     await queryRunner.query(
-      `CREATE INDEX "IDX_8b77dd9b97421563f7cdccfea1" ON "sessions" ("userId", "isValid") `,
+      `CREATE TYPE "public"."availability_schedules_day_of_week_enum" AS ENUM('sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday')`,
+    );
+    await queryRunner.query(
+      `CREATE TABLE "availability_schedules" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "day_of_week" "public"."availability_schedules_day_of_week_enum" NOT NULL, "start_time" TIME NOT NULL, "end_time" TIME NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendar_id" uuid, CONSTRAINT "CHK_e5e2ea8b8c1c2cf659ad14fe71" CHECK (end_time > start_time), CONSTRAINT "PK_cfb5fcd683ea4ea6bec3183a216" PRIMARY KEY ("id"))`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_2929acf6dbafa3d9bb90e6372d" ON "availability_schedules" ("calendar_id", "day_of_week") `,
     );
     await queryRunner.query(
       `CREATE TYPE "public"."organization_invitations_role_enum" AS ENUM('owner', 'admin', 'member')`,
@@ -71,6 +77,24 @@ export class Init1768996304919 implements MigrationInterface {
     );
     await queryRunner.query(
       `CREATE UNIQUE INDEX "IDX_a18660374aea00d370552d61c6" ON "memberships" ("userId", "organizationId") WHERE "deletedAt" IS NULL`,
+    );
+    await queryRunner.query(
+      `CREATE TYPE "public"."calendar_plugin_configs_pluginid_enum" AS ENUM('microsoft-calendar')`,
+    );
+    await queryRunner.query(
+      `CREATE TABLE "calendar_plugin_configs" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "pluginId" "public"."calendar_plugin_configs_pluginid_enum" NOT NULL, "isEnabled" boolean NOT NULL DEFAULT true, "config" jsonb NOT NULL DEFAULT '{}', "internalData" jsonb NOT NULL DEFAULT '{}', "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendarId" uuid, "organizationPluginConfigId" uuid, CONSTRAINT "PK_3426681e98f31e8e42573fb3139" PRIMARY KEY ("id"))`,
+    );
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "IDX_d68c21cb3263d596ee08ab6b8c" ON "calendar_plugin_configs" ("calendarId", "pluginId") `,
+    );
+    await queryRunner.query(
+      `CREATE TYPE "public"."organization_plugin_configs_pluginid_enum" AS ENUM('microsoft-calendar')`,
+    );
+    await queryRunner.query(
+      `CREATE TABLE "organization_plugin_configs" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "pluginId" "public"."organization_plugin_configs_pluginid_enum" NOT NULL, "isEnabled" boolean NOT NULL DEFAULT false, "config" jsonb NOT NULL DEFAULT '{}', "internalData" jsonb NOT NULL DEFAULT '{}', "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "organizationId" uuid, CONSTRAINT "PK_27681cf50f804860e8f995b44ee" PRIMARY KEY ("id"))`,
+    );
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "IDX_24a28aba9c4f003b08d686f0b0" ON "organization_plugin_configs" ("organizationId", "pluginId") `,
     );
     await queryRunner.query(
       `CREATE TYPE "public"."organization_quota_plugins_pluginid_enum" AS ENUM('microsoft-calendar')`,
@@ -118,15 +142,6 @@ export class Init1768996304919 implements MigrationInterface {
       `CREATE UNIQUE INDEX "IDX_96d56ed67f0fcd0f40c88605a7" ON "forms" ("organizationId", "slug") `,
     );
     await queryRunner.query(
-      `CREATE TABLE "calendar_forms" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "slug" character varying(100) NOT NULL, "isActive" boolean NOT NULL DEFAULT true, "confirmationRequired" boolean NOT NULL DEFAULT false, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendarId" uuid, "formId" uuid, CONSTRAINT "PK_1119b3f745087defa4bcb8aaff1" PRIMARY KEY ("id"))`,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_cf3a35234a7daff8e65717b523" ON "calendar_forms" ("slug") `,
-    );
-    await queryRunner.query(
-      `CREATE UNIQUE INDEX "IDX_2e5fb8011fca1ba8c9b26025fe" ON "calendar_forms" ("calendarId", "formId") `,
-    );
-    await queryRunner.query(
       `CREATE TYPE "public"."form_submissions_status_enum" AS ENUM('submitted', 'processing', 'completed', 'failed')`,
     );
     await queryRunner.query(
@@ -142,34 +157,13 @@ export class Init1768996304919 implements MigrationInterface {
       `CREATE INDEX "IDX_96af1eadb8d3f90ce2399fe551" ON "form_submissions" ("status") `,
     );
     await queryRunner.query(
-      `CREATE TYPE "public"."appointments_status_enum" AS ENUM('pending', 'confirmed', 'cancelled')`,
+      `CREATE TABLE "calendar_forms" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "slug" character varying(100) NOT NULL, "isActive" boolean NOT NULL DEFAULT true, "confirmationRequired" boolean NOT NULL DEFAULT false, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendarId" uuid, "formId" uuid, CONSTRAINT "PK_1119b3f745087defa4bcb8aaff1" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
-      `CREATE TABLE "appointments" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "start" TIMESTAMP WITH TIME ZONE NOT NULL, "end" TIMESTAMP WITH TIME ZONE NOT NULL, "status" "public"."appointments_status_enum" NOT NULL DEFAULT 'pending', "attendeeInfo" jsonb, "cancellationReason" text, "cancelledAt" TIMESTAMP WITH TIME ZONE, "confirmedAt" TIMESTAMP WITH TIME ZONE, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendarId" uuid, "formSubmissionId" uuid, CONSTRAINT "REL_163b830e01b7deb21cc3932f15" UNIQUE ("formSubmissionId"), CONSTRAINT "PK_4a437a9a27e948726b8bb3e36ad" PRIMARY KEY ("id"))`,
+      `CREATE INDEX "IDX_cf3a35234a7daff8e65717b523" ON "calendar_forms" ("slug") `,
     );
     await queryRunner.query(
-      `CREATE INDEX "IDX_80160c35d0bd89ed3d6484e578" ON "appointments" ("calendarId", "start") `,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_3007a47d97a542e63b3308a69b" ON "appointments" ("status") `,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_0ea00dd1da0048ae6f62e8ea56" ON "appointments" ("start", "end") `,
-    );
-    await queryRunner.query(
-      `CREATE TABLE "availability_overrides" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "start_at" TIMESTAMP NOT NULL, "end_at" TIMESTAMP NOT NULL, "is_available" boolean NOT NULL DEFAULT false, "title" character varying(255), "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendar_id" uuid, CONSTRAINT "CHK_eaf4891952f75cd3292732d089" CHECK (end_at > start_at), CONSTRAINT "PK_6538072d7a05f95e5c1444a10ba" PRIMARY KEY ("id"))`,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_0406c467feb9dad728209ffa11" ON "availability_overrides" ("calendar_id", "start_at", "end_at") `,
-    );
-    await queryRunner.query(
-      `CREATE TYPE "public"."availability_schedules_day_of_week_enum" AS ENUM('sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday')`,
-    );
-    await queryRunner.query(
-      `CREATE TABLE "availability_schedules" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "day_of_week" "public"."availability_schedules_day_of_week_enum" NOT NULL, "start_time" TIME NOT NULL, "end_time" TIME NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendar_id" uuid, CONSTRAINT "CHK_e5e2ea8b8c1c2cf659ad14fe71" CHECK (end_time > start_time), CONSTRAINT "PK_cfb5fcd683ea4ea6bec3183a216" PRIMARY KEY ("id"))`,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_2929acf6dbafa3d9bb90e6372d" ON "availability_schedules" ("calendar_id", "day_of_week") `,
+      `CREATE UNIQUE INDEX "IDX_2e5fb8011fca1ba8c9b26025fe" ON "calendar_forms" ("calendarId", "formId") `,
     );
     await queryRunner.query(
       `CREATE TYPE "public"."calendar_members_role_enum" AS ENUM('owner', 'editor', 'viewer')`,
@@ -196,22 +190,31 @@ export class Init1768996304919 implements MigrationInterface {
       `CREATE UNIQUE INDEX "IDX_0cc1d4f0b73245718c151f2046" ON "calendars" ("organizationId", "slug") `,
     );
     await queryRunner.query(
-      `CREATE TYPE "public"."calendar_plugin_configs_pluginid_enum" AS ENUM('microsoft-calendar')`,
+      `CREATE TYPE "public"."appointments_status_enum" AS ENUM('pending', 'confirmed', 'cancelled')`,
     );
     await queryRunner.query(
-      `CREATE TABLE "calendar_plugin_configs" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "pluginId" "public"."calendar_plugin_configs_pluginid_enum" NOT NULL, "isEnabled" boolean NOT NULL DEFAULT true, "config" jsonb NOT NULL DEFAULT '{}', "internalData" jsonb NOT NULL DEFAULT '{}', "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendarId" uuid, "organizationPluginConfigId" uuid, CONSTRAINT "PK_3426681e98f31e8e42573fb3139" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "appointments" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "start" TIMESTAMP WITH TIME ZONE NOT NULL, "end" TIMESTAMP WITH TIME ZONE NOT NULL, "status" "public"."appointments_status_enum" NOT NULL DEFAULT 'pending', "attendeeInfo" jsonb, "cancellationReason" text, "cancelledAt" TIMESTAMP WITH TIME ZONE, "confirmedAt" TIMESTAMP WITH TIME ZONE, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "calendarId" uuid, "formSubmissionId" uuid, CONSTRAINT "REL_163b830e01b7deb21cc3932f15" UNIQUE ("formSubmissionId"), CONSTRAINT "PK_4a437a9a27e948726b8bb3e36ad" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
-      `CREATE UNIQUE INDEX "IDX_d68c21cb3263d596ee08ab6b8c" ON "calendar_plugin_configs" ("calendarId", "pluginId") `,
+      `CREATE INDEX "IDX_80160c35d0bd89ed3d6484e578" ON "appointments" ("calendarId", "start") `,
     );
     await queryRunner.query(
-      `CREATE TYPE "public"."organization_plugin_configs_pluginid_enum" AS ENUM('microsoft-calendar')`,
+      `CREATE INDEX "IDX_3007a47d97a542e63b3308a69b" ON "appointments" ("status") `,
     );
     await queryRunner.query(
-      `CREATE TABLE "organization_plugin_configs" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "pluginId" "public"."organization_plugin_configs_pluginid_enum" NOT NULL, "isEnabled" boolean NOT NULL DEFAULT false, "config" jsonb NOT NULL DEFAULT '{}', "internalData" jsonb NOT NULL DEFAULT '{}', "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "organizationId" uuid, CONSTRAINT "PK_27681cf50f804860e8f995b44ee" PRIMARY KEY ("id"))`,
+      `CREATE INDEX "IDX_0ea00dd1da0048ae6f62e8ea56" ON "appointments" ("start", "end") `,
     );
     await queryRunner.query(
-      `CREATE UNIQUE INDEX "IDX_24a28aba9c4f003b08d686f0b0" ON "organization_plugin_configs" ("organizationId", "pluginId") `,
+      `CREATE TABLE "appointment_confirmation_tokens" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "token" character varying(64) NOT NULL, "expiresAt" TIMESTAMP WITH TIME ZONE NOT NULL, "isUsed" boolean NOT NULL DEFAULT false, "usedAt" TIMESTAMP WITH TIME ZONE, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "appointmentId" uuid, CONSTRAINT "UQ_5ce0232f6127d6372d94f29c2a0" UNIQUE ("token"), CONSTRAINT "REL_e23fa10ad3e3271b3bb1810087" UNIQUE ("appointmentId"), CONSTRAINT "PK_4845994ff6f5ae1ab34a30a5c9a" PRIMARY KEY ("id"))`,
+    );
+    await queryRunner.query(
+      `CREATE TABLE "sessions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "userId" uuid NOT NULL, "hash" character varying(64) NOT NULL, "isValid" boolean NOT NULL DEFAULT true, "expiresAt" TIMESTAMP WITH TIME ZONE NOT NULL, "ipAddress" character varying(45), "userAgent" text, "device" character varying(100), "browser" character varying(100), "os" character varying(100), "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_3238ef96f18b355b671619111bc" PRIMARY KEY ("id"))`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_31be0a69981767c841026c309e" ON "sessions" ("hash") `,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_8b77dd9b97421563f7cdccfea1" ON "sessions" ("userId", "isValid") `,
     );
     await queryRunner.query(
       `CREATE TYPE "public"."actor_type_enum" AS ENUM('user', 'system', 'service')`,
@@ -241,13 +244,13 @@ export class Init1768996304919 implements MigrationInterface {
       `CREATE TABLE "appointment_cancellation_tokens" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "token" character varying(64) NOT NULL, "expiresAt" TIMESTAMP WITH TIME ZONE, "isUsed" boolean NOT NULL DEFAULT false, "usedAt" TIMESTAMP WITH TIME ZONE, "reason" text, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "appointmentId" uuid, CONSTRAINT "UQ_8171dd086dd53a2615175cc9ac5" UNIQUE ("token"), CONSTRAINT "REL_23a3e2feb7da6d2aa62cc970d2" UNIQUE ("appointmentId"), CONSTRAINT "PK_70d0a37a9050ab3c8826e52fccd" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
-      `CREATE TABLE "appointment_confirmation_tokens" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "token" character varying(64) NOT NULL, "expiresAt" TIMESTAMP WITH TIME ZONE NOT NULL, "isUsed" boolean NOT NULL DEFAULT false, "usedAt" TIMESTAMP WITH TIME ZONE, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "appointmentId" uuid, CONSTRAINT "UQ_5ce0232f6127d6372d94f29c2a0" UNIQUE ("token"), CONSTRAINT "REL_e23fa10ad3e3271b3bb1810087" UNIQUE ("appointmentId"), CONSTRAINT "PK_4845994ff6f5ae1ab34a30a5c9a" PRIMARY KEY ("id"))`,
-    );
-    await queryRunner.query(
       `ALTER TABLE "users" ADD CONSTRAINT "FK_c3401836efedec3bec459c8f818" FOREIGN KEY ("avatar_id") REFERENCES "media"("id") ON DELETE SET NULL ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
-      `ALTER TABLE "sessions" ADD CONSTRAINT "FK_57de40bc620f456c7311aa3a1e6" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `ALTER TABLE "availability_overrides" ADD CONSTRAINT "FK_e2baf00b1549d11fece37d7de76" FOREIGN KEY ("calendar_id") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "availability_schedules" ADD CONSTRAINT "FK_c8e2f8635a878d6ed56f5790822" FOREIGN KEY ("calendar_id") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
       `ALTER TABLE "organization_invitations" ADD CONSTRAINT "FK_a36b0344f658384839d0ca39483" FOREIGN KEY ("organizationId") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
@@ -263,6 +266,15 @@ export class Init1768996304919 implements MigrationInterface {
     );
     await queryRunner.query(
       `ALTER TABLE "memberships" ADD CONSTRAINT "FK_98d23786d647f0ccf477b3b2867" FOREIGN KEY ("organizationId") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "calendar_plugin_configs" ADD CONSTRAINT "FK_c3e19396824f25d0c568cecf985" FOREIGN KEY ("calendarId") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "calendar_plugin_configs" ADD CONSTRAINT "FK_97878bee1b81885a7ef42896c25" FOREIGN KEY ("organizationPluginConfigId") REFERENCES "organization_plugin_configs"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "organization_plugin_configs" ADD CONSTRAINT "FK_5a528cd003a34f24d6afa3b4fb3" FOREIGN KEY ("organizationId") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
       `ALTER TABLE "organization_quota_plugins" ADD CONSTRAINT "FK_a2a2800c498dbc596cf63337a43" FOREIGN KEY ("organization_quota_id") REFERENCES "organization_quotas"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
@@ -283,25 +295,13 @@ export class Init1768996304919 implements MigrationInterface {
       `ALTER TABLE "forms" ADD CONSTRAINT "FK_a87d8b0a565a009db5ae5a6bd3a" FOREIGN KEY ("organizationId") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
+      `ALTER TABLE "form_submissions" ADD CONSTRAINT "FK_dd20469e1bae6936a70bb499d23" FOREIGN KEY ("calendarFormId") REFERENCES "calendar_forms"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
+    await queryRunner.query(
       `ALTER TABLE "calendar_forms" ADD CONSTRAINT "FK_67e127e190111ba539e1d19347c" FOREIGN KEY ("calendarId") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
       `ALTER TABLE "calendar_forms" ADD CONSTRAINT "FK_d7b977be475dca630b17ee2d61e" FOREIGN KEY ("formId") REFERENCES "forms"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "form_submissions" ADD CONSTRAINT "FK_dd20469e1bae6936a70bb499d23" FOREIGN KEY ("calendarFormId") REFERENCES "calendar_forms"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "appointments" ADD CONSTRAINT "FK_d3ff65ff81f9694b328cf9e9a8c" FOREIGN KEY ("calendarId") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "appointments" ADD CONSTRAINT "FK_163b830e01b7deb21cc3932f158" FOREIGN KEY ("formSubmissionId") REFERENCES "form_submissions"("id") ON DELETE SET NULL ON UPDATE NO ACTION`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "availability_overrides" ADD CONSTRAINT "FK_e2baf00b1549d11fece37d7de76" FOREIGN KEY ("calendar_id") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "availability_schedules" ADD CONSTRAINT "FK_c8e2f8635a878d6ed56f5790822" FOREIGN KEY ("calendar_id") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
       `ALTER TABLE "calendar_members" ADD CONSTRAINT "FK_29b52714aaf03d00bcab451263b" FOREIGN KEY ("calendarId") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
@@ -316,13 +316,16 @@ export class Init1768996304919 implements MigrationInterface {
       `ALTER TABLE "calendars" ADD CONSTRAINT "FK_a77aeaab6c51976b17b4fa0e498" FOREIGN KEY ("avatar_id") REFERENCES "media"("id") ON DELETE SET NULL ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_plugin_configs" ADD CONSTRAINT "FK_c3e19396824f25d0c568cecf985" FOREIGN KEY ("calendarId") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `ALTER TABLE "appointments" ADD CONSTRAINT "FK_d3ff65ff81f9694b328cf9e9a8c" FOREIGN KEY ("calendarId") REFERENCES "calendars"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_plugin_configs" ADD CONSTRAINT "FK_97878bee1b81885a7ef42896c25" FOREIGN KEY ("organizationPluginConfigId") REFERENCES "organization_plugin_configs"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `ALTER TABLE "appointments" ADD CONSTRAINT "FK_163b830e01b7deb21cc3932f158" FOREIGN KEY ("formSubmissionId") REFERENCES "form_submissions"("id") ON DELETE SET NULL ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
-      `ALTER TABLE "organization_plugin_configs" ADD CONSTRAINT "FK_5a528cd003a34f24d6afa3b4fb3" FOREIGN KEY ("organizationId") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `ALTER TABLE "appointment_confirmation_tokens" ADD CONSTRAINT "FK_e23fa10ad3e3271b3bb18100873" FOREIGN KEY ("appointmentId") REFERENCES "appointments"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "sessions" ADD CONSTRAINT "FK_57de40bc620f456c7311aa3a1e6" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
       `ALTER TABLE "audit_logs" ADD CONSTRAINT "FK_2dc33f7f3c22e2e7badafca1d12" FOREIGN KEY ("actorId") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE NO ACTION`,
@@ -330,15 +333,9 @@ export class Init1768996304919 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "appointment_cancellation_tokens" ADD CONSTRAINT "FK_23a3e2feb7da6d2aa62cc970d22" FOREIGN KEY ("appointmentId") REFERENCES "appointments"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "appointment_confirmation_tokens" ADD CONSTRAINT "FK_e23fa10ad3e3271b3bb18100873" FOREIGN KEY ("appointmentId") REFERENCES "appointments"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
-    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `ALTER TABLE "appointment_confirmation_tokens" DROP CONSTRAINT "FK_e23fa10ad3e3271b3bb18100873"`,
-    );
     await queryRunner.query(
       `ALTER TABLE "appointment_cancellation_tokens" DROP CONSTRAINT "FK_23a3e2feb7da6d2aa62cc970d22"`,
     );
@@ -346,13 +343,16 @@ export class Init1768996304919 implements MigrationInterface {
       `ALTER TABLE "audit_logs" DROP CONSTRAINT "FK_2dc33f7f3c22e2e7badafca1d12"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "organization_plugin_configs" DROP CONSTRAINT "FK_5a528cd003a34f24d6afa3b4fb3"`,
+      `ALTER TABLE "sessions" DROP CONSTRAINT "FK_57de40bc620f456c7311aa3a1e6"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_plugin_configs" DROP CONSTRAINT "FK_97878bee1b81885a7ef42896c25"`,
+      `ALTER TABLE "appointment_confirmation_tokens" DROP CONSTRAINT "FK_e23fa10ad3e3271b3bb18100873"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_plugin_configs" DROP CONSTRAINT "FK_c3e19396824f25d0c568cecf985"`,
+      `ALTER TABLE "appointments" DROP CONSTRAINT "FK_163b830e01b7deb21cc3932f158"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "appointments" DROP CONSTRAINT "FK_d3ff65ff81f9694b328cf9e9a8c"`,
     );
     await queryRunner.query(
       `ALTER TABLE "calendars" DROP CONSTRAINT "FK_a77aeaab6c51976b17b4fa0e498"`,
@@ -367,25 +367,13 @@ export class Init1768996304919 implements MigrationInterface {
       `ALTER TABLE "calendar_members" DROP CONSTRAINT "FK_29b52714aaf03d00bcab451263b"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "availability_schedules" DROP CONSTRAINT "FK_c8e2f8635a878d6ed56f5790822"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "availability_overrides" DROP CONSTRAINT "FK_e2baf00b1549d11fece37d7de76"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "appointments" DROP CONSTRAINT "FK_163b830e01b7deb21cc3932f158"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "appointments" DROP CONSTRAINT "FK_d3ff65ff81f9694b328cf9e9a8c"`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE "form_submissions" DROP CONSTRAINT "FK_dd20469e1bae6936a70bb499d23"`,
-    );
-    await queryRunner.query(
       `ALTER TABLE "calendar_forms" DROP CONSTRAINT "FK_d7b977be475dca630b17ee2d61e"`,
     );
     await queryRunner.query(
       `ALTER TABLE "calendar_forms" DROP CONSTRAINT "FK_67e127e190111ba539e1d19347c"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "form_submissions" DROP CONSTRAINT "FK_dd20469e1bae6936a70bb499d23"`,
     );
     await queryRunner.query(`ALTER TABLE "forms" DROP CONSTRAINT "FK_a87d8b0a565a009db5ae5a6bd3a"`);
     await queryRunner.query(
@@ -404,6 +392,15 @@ export class Init1768996304919 implements MigrationInterface {
       `ALTER TABLE "organization_quota_plugins" DROP CONSTRAINT "FK_a2a2800c498dbc596cf63337a43"`,
     );
     await queryRunner.query(
+      `ALTER TABLE "organization_plugin_configs" DROP CONSTRAINT "FK_5a528cd003a34f24d6afa3b4fb3"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "calendar_plugin_configs" DROP CONSTRAINT "FK_97878bee1b81885a7ef42896c25"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "calendar_plugin_configs" DROP CONSTRAINT "FK_c3e19396824f25d0c568cecf985"`,
+    );
+    await queryRunner.query(
       `ALTER TABLE "memberships" DROP CONSTRAINT "FK_98d23786d647f0ccf477b3b2867"`,
     );
     await queryRunner.query(
@@ -419,10 +416,12 @@ export class Init1768996304919 implements MigrationInterface {
       `ALTER TABLE "organization_invitations" DROP CONSTRAINT "FK_a36b0344f658384839d0ca39483"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "sessions" DROP CONSTRAINT "FK_57de40bc620f456c7311aa3a1e6"`,
+      `ALTER TABLE "availability_schedules" DROP CONSTRAINT "FK_c8e2f8635a878d6ed56f5790822"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "availability_overrides" DROP CONSTRAINT "FK_e2baf00b1549d11fece37d7de76"`,
     );
     await queryRunner.query(`ALTER TABLE "users" DROP CONSTRAINT "FK_c3401836efedec3bec459c8f818"`);
-    await queryRunner.query(`DROP TABLE "appointment_confirmation_tokens"`);
     await queryRunner.query(`DROP TABLE "appointment_cancellation_tokens"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_678217ebecd415a0db47435d15"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_8e229d453b21312155c6ab8cfd"`);
@@ -432,12 +431,15 @@ export class Init1768996304919 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE "audit_logs"`);
     await queryRunner.query(`DROP TYPE "public"."audit_status_enum"`);
     await queryRunner.query(`DROP TYPE "public"."actor_type_enum"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_24a28aba9c4f003b08d686f0b0"`);
-    await queryRunner.query(`DROP TABLE "organization_plugin_configs"`);
-    await queryRunner.query(`DROP TYPE "public"."organization_plugin_configs_pluginid_enum"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_d68c21cb3263d596ee08ab6b8c"`);
-    await queryRunner.query(`DROP TABLE "calendar_plugin_configs"`);
-    await queryRunner.query(`DROP TYPE "public"."calendar_plugin_configs_pluginid_enum"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_8b77dd9b97421563f7cdccfea1"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_31be0a69981767c841026c309e"`);
+    await queryRunner.query(`DROP TABLE "sessions"`);
+    await queryRunner.query(`DROP TABLE "appointment_confirmation_tokens"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_0ea00dd1da0048ae6f62e8ea56"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_3007a47d97a542e63b3308a69b"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_80160c35d0bd89ed3d6484e578"`);
+    await queryRunner.query(`DROP TABLE "appointments"`);
+    await queryRunner.query(`DROP TYPE "public"."appointments_status_enum"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_0cc1d4f0b73245718c151f2046"`);
     await queryRunner.query(`DROP TABLE "calendars"`);
     await queryRunner.query(`DROP TYPE "public"."calendars_visibility_enum"`);
@@ -446,24 +448,14 @@ export class Init1768996304919 implements MigrationInterface {
     await queryRunner.query(`DROP INDEX "public"."IDX_d2659a7939ab3a8ec7a37b764b"`);
     await queryRunner.query(`DROP TABLE "calendar_members"`);
     await queryRunner.query(`DROP TYPE "public"."calendar_members_role_enum"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_2929acf6dbafa3d9bb90e6372d"`);
-    await queryRunner.query(`DROP TABLE "availability_schedules"`);
-    await queryRunner.query(`DROP TYPE "public"."availability_schedules_day_of_week_enum"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_0406c467feb9dad728209ffa11"`);
-    await queryRunner.query(`DROP TABLE "availability_overrides"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_0ea00dd1da0048ae6f62e8ea56"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_3007a47d97a542e63b3308a69b"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_80160c35d0bd89ed3d6484e578"`);
-    await queryRunner.query(`DROP TABLE "appointments"`);
-    await queryRunner.query(`DROP TYPE "public"."appointments_status_enum"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_2e5fb8011fca1ba8c9b26025fe"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_cf3a35234a7daff8e65717b523"`);
+    await queryRunner.query(`DROP TABLE "calendar_forms"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_96af1eadb8d3f90ce2399fe551"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_0c94c06a816cf713ff0ab1495e"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_dd20469e1bae6936a70bb499d2"`);
     await queryRunner.query(`DROP TABLE "form_submissions"`);
     await queryRunner.query(`DROP TYPE "public"."form_submissions_status_enum"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_2e5fb8011fca1ba8c9b26025fe"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_cf3a35234a7daff8e65717b523"`);
-    await queryRunner.query(`DROP TABLE "calendar_forms"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_96d56ed67f0fcd0f40c88605a7"`);
     await queryRunner.query(`DROP TABLE "forms"`);
     await queryRunner.query(`DROP TYPE "public"."forms_visibility_enum"`);
@@ -479,6 +471,12 @@ export class Init1768996304919 implements MigrationInterface {
     await queryRunner.query(`DROP INDEX "public"."IDX_e6180e8c8ff195474b1506d6a7"`);
     await queryRunner.query(`DROP TABLE "organization_quota_plugins"`);
     await queryRunner.query(`DROP TYPE "public"."organization_quota_plugins_pluginid_enum"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_24a28aba9c4f003b08d686f0b0"`);
+    await queryRunner.query(`DROP TABLE "organization_plugin_configs"`);
+    await queryRunner.query(`DROP TYPE "public"."organization_plugin_configs_pluginid_enum"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_d68c21cb3263d596ee08ab6b8c"`);
+    await queryRunner.query(`DROP TABLE "calendar_plugin_configs"`);
+    await queryRunner.query(`DROP TYPE "public"."calendar_plugin_configs_pluginid_enum"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_a18660374aea00d370552d61c6"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_858ed5f8122cc5cb37e1feeff0"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_187d573e43b2c2aa3960df20b7"`);
@@ -491,9 +489,11 @@ export class Init1768996304919 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE "organization_invitations"`);
     await queryRunner.query(`DROP TYPE "public"."organization_invitations_status_enum"`);
     await queryRunner.query(`DROP TYPE "public"."organization_invitations_role_enum"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_8b77dd9b97421563f7cdccfea1"`);
-    await queryRunner.query(`DROP INDEX "public"."IDX_31be0a69981767c841026c309e"`);
-    await queryRunner.query(`DROP TABLE "sessions"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_2929acf6dbafa3d9bb90e6372d"`);
+    await queryRunner.query(`DROP TABLE "availability_schedules"`);
+    await queryRunner.query(`DROP TYPE "public"."availability_schedules_day_of_week_enum"`);
+    await queryRunner.query(`DROP INDEX "public"."IDX_0406c467feb9dad728209ffa11"`);
+    await queryRunner.query(`DROP TABLE "availability_overrides"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_262d8d714a42e664d987714a75"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_bfcfa74a1bc4575ba39ee66e59"`);
     await queryRunner.query(`DROP TABLE "users"`);

@@ -4,7 +4,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
-import { Loader2, Pipette, Globe, MapPin } from 'lucide-vue-next';
+import { Loader2, Pipette, Globe, MapPin, Check, ChevronsUpDown } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -12,12 +12,19 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import {
@@ -29,6 +36,7 @@ import {
   getGroupedTimezones,
   formatTimezoneLabel,
   detectUserTimezone,
+  isIANATimezone,
 } from '@/types';
 
 const { t } = useI18n();
@@ -97,6 +105,7 @@ const selectedColor = ref<string>(props.currentValues.color || PRESET_COLORS[5] 
 const selectedVisibility = ref(props.currentValues.visibility);
 const isActive = ref(props.currentValues.isActive);
 const selectedTimezone = ref<IANATimezone>(props.currentValues.timezone);
+const timezoneOpen = ref(false);
 
 const isCustomColor = computed(() => !PRESET_COLORS.includes(selectedColor.value));
 
@@ -111,18 +120,16 @@ const timezoneDisplayValue = computed(() => {
   return formatTimezoneLabel(selectedTimezone.value);
 });
 
-const timezoneRegionLabels: Record<TimezoneRegion, string> = {
-  Africa: 'Africa',
-  America: 'Americas',
-  Antarctica: 'Antarctica',
-  Arctic: 'Arctic',
-  Asia: 'Asia',
-  Atlantic: 'Atlantic',
-  Australia: 'Australia',
-  Europe: 'Europe',
-  Indian: 'Indian Ocean',
-  Pacific: 'Pacific',
+const getRegionLabel = (region: TimezoneRegion): string => {
+  return t(`timezone.regions.${region}`);
 };
+
+function handleTimezoneSelect(value: string) {
+  if (isIANATimezone(value)) {
+    selectedTimezone.value = value;
+    timezoneOpen.value = false;
+  }
+}
 
 function handleDetectTimezone() {
   selectedTimezone.value = detectUserTimezone();
@@ -345,32 +352,52 @@ defineExpose({ reset: resetForm });
           {{ t('calendars.settings.generalForm.timezone') }}
         </FieldLabel>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Select
-            :model-value="selectedTimezone"
-            :disabled="props.isLoading"
-            @update:model-value="(val) => (selectedTimezone = val as IANATimezone)"
-          >
-            <SelectTrigger id="calendar-timezone" class="w-full sm:w-72">
-              <Globe class="mr-2 h-4 w-4 shrink-0 opacity-50" />
-              <SelectValue :placeholder="t('timezone.selectPlaceholder')">
-                {{ timezoneDisplayValue }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent class="max-h-80">
-              <SelectGroup v-for="region in TIMEZONE_REGIONS" :key="region">
-                <SelectLabel class="font-semibold">
-                  {{ timezoneRegionLabels[region] }}
-                </SelectLabel>
-                <SelectItem
-                  v-for="tz in groupedTimezones[region]"
-                  :key="tz.value"
-                  :value="tz.value"
-                >
-                  {{ tz.label }}
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <Popover v-model:open="timezoneOpen">
+            <PopoverTrigger as-child>
+              <Button
+                id="calendar-timezone"
+                variant="outline"
+                role="combobox"
+                :aria-expanded="timezoneOpen"
+                :disabled="props.isLoading"
+                class="w-full justify-between sm:w-72"
+              >
+                <span class="flex items-center gap-2 truncate">
+                  <Globe class="h-4 w-4 shrink-0 opacity-50" />
+                  <span class="truncate">
+                    {{ selectedTimezone ? timezoneDisplayValue : t('timezone.selectPlaceholder') }}
+                  </span>
+                </span>
+                <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent class="w-full p-0 sm:w-80" align="start">
+              <Command>
+                <CommandInput :placeholder="t('timezone.searchPlaceholder')" />
+                <CommandList class="max-h-80">
+                  <CommandEmpty>{{ t('timezone.noResults') }}</CommandEmpty>
+                  <CommandGroup
+                    v-for="region in TIMEZONE_REGIONS"
+                    :key="region"
+                    :heading="getRegionLabel(region)"
+                  >
+                    <CommandItem
+                      v-for="tz in groupedTimezones[region]"
+                      :key="tz.value"
+                      :value="tz.value"
+                      @select="handleTimezoneSelect(tz.value)"
+                    >
+                      <Check
+                        class="mr-2 h-4 w-4"
+                        :class="selectedTimezone === tz.value ? 'opacity-100' : 'opacity-0'"
+                      />
+                      {{ tz.label }}
+                    </CommandItem>
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
           <Button
             type="button"
             variant="outline"

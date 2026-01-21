@@ -1203,7 +1203,21 @@
   },
   "timezone": {
     "selectPlaceholder": "Select timezone...",
-    "detectButton": "Detect my timezone"
+    "detectButton": "Detect my timezone",
+    "searchPlaceholder": "Search timezones...",
+    "noResults": "No timezone found.",
+    "regions": {
+      "Africa": "Africa",
+      "America": "Americas",
+      "Antarctica": "Antarctica",
+      "Arctic": "Arctic",
+      "Asia": "Asia",
+      "Atlantic": "Atlantic",
+      "Australia": "Australia",
+      "Europe": "Europe",
+      "Indian": "Indian Ocean",
+      "Pacific": "Pacific"
+    }
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

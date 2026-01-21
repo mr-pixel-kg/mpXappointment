@@ -374,7 +374,6 @@ export class CalendarAvailabilityService {
       .andWhere('appointment.status != :cancelled', {
         cancelled: AppointmentStatus.CANCELLED,
       })
-      .andWhere('appointment.deletedAt IS NULL')
       .andWhere('appointment.start < :rangeEnd', { rangeEnd })
       .andWhere('appointment.end > :rangeStart', { rangeStart })
       .select(['appointment.id', 'appointment.start', 'appointment.end']);
@@ -415,7 +414,6 @@ export class CalendarAvailabilityService {
       .andWhere('appointment.status != :cancelled', {
         cancelled: AppointmentStatus.CANCELLED,
       })
-      .andWhere('appointment.deletedAt IS NULL')
       .andWhere('appointment.start < :end', { end })
       .andWhere('appointment.end > :start', { start });
 
