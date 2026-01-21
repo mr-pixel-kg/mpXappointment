@@ -7,26 +7,39 @@ import {
 } from 'vue-router';
 import { setupGuards } from './guards';
 
-function isBookSubdomain(): boolean {
-  const normalize = (url: string) =>
-    new URL(url).origin + new URL(url).pathname.replace(/\/+$/, '');
+function isBookingDomain(): boolean {
+  const bookUrl = import.meta.env.WEB_BOOK_URL;
+  if (!bookUrl) return false;
 
   try {
-    return normalize(window.location.href).startsWith(normalize(import.meta.env.WEB_BOOK_URL));
+    const bookHost = new URL(bookUrl.startsWith('http') ? bookUrl : `https://${bookUrl}`).host;
+    return window.location.host === bookHost;
   } catch {
     return false;
   }
 }
 
-function bookSubdomainGuard(
+function bookingOnlyGuard(
   _to: RouteLocationNormalized,
   _from: RouteLocationNormalized,
   next: NavigationGuardNext,
 ) {
-  if (isBookSubdomain()) {
+  if (isBookingDomain()) {
     next();
   } else {
     next('/');
+  }
+}
+
+function mainAppOnlyGuard(
+  _to: RouteLocationNormalized,
+  _from: RouteLocationNormalized,
+  next: NavigationGuardNext,
+) {
+  if (isBookingDomain()) {
+    next('/book');
+  } else {
+    next();
   }
 }
 
@@ -48,6 +61,7 @@ const routes: RouteRecordRaw[] = [
     name: 'home',
     component: () => import('@/layouts/DashboardLayout.vue'),
     meta: { requiresAuth: true },
+    beforeEnter: mainAppOnlyGuard,
     children: [
       {
         path: '',
@@ -324,7 +338,13 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/book',
     component: () => import('@/layouts/PublicLayout.vue'),
+    beforeEnter: bookingOnlyGuard,
     children: [
+      {
+        path: '',
+        name: 'public-booking-home',
+        redirect: '/book/not-found',
+      },
       {
         path: ':orgSlug/:calendarSlug/:calendarFormSlug',
         name: 'public-booking',
@@ -340,6 +360,11 @@ const routes: RouteRecordRaw[] = [
         name: 'public-booking-cancel',
         component: () => import('@/views/public/PublicBookingCancelView.vue'),
       },
+      {
+        path: ':pathMatch(.*)*',
+        name: 'public-booking-not-found',
+        component: () => import('@/views/NotFound.vue'),
+      },
     ],
   },
   {
@@ -353,35 +378,20 @@ const routes: RouteRecordRaw[] = [
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),
     meta: { guest: true },
+    beforeEnter: mainAppOnlyGuard,
   },
   {
     path: '/auth/register',
     name: 'register',
     component: () => import('@/views/auth/RegisterView.vue'),
     meta: { guest: true },
+    beforeEnter: mainAppOnlyGuard,
   },
   {
     path: '/auth/verify',
     name: 'verify',
     component: () => import('@/views/auth/VerifyEmailView.vue'),
-  },
-  {
-    path: '/confirm/:token',
-    name: 'public-booking-confirm-subdomain',
-    component: () => import('@/views/public/PublicBookingConfirmView.vue'),
-    beforeEnter: bookSubdomainGuard,
-  },
-  {
-    path: '/cancel/:token',
-    name: 'public-booking-cancel-subdomain',
-    component: () => import('@/views/public/PublicBookingCancelView.vue'),
-    beforeEnter: bookSubdomainGuard,
-  },
-  {
-    path: '/:orgSlug/:calendarSlug/:calendarFormSlug',
-    name: 'public-booking-subdomain',
-    component: () => import('@/views/public/PublicBookingView.vue'),
-    beforeEnter: bookSubdomainGuard,
+    beforeEnter: mainAppOnlyGuard,
   },
   {
     path: '/:pathMatch(.*)*',

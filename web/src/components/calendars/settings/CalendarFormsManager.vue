@@ -166,19 +166,14 @@ function confirmDetach() {
 }
 
 function getBookingUrl(calendarFormSlug: string): string {
-  let baseUrl = import.meta.env.WEB_BOOK_URL;
-  if (baseUrl && !baseUrl.startsWith('http://') && !baseUrl.startsWith('https://')) {
+  let baseUrl = import.meta.env.WEB_BOOK_URL || window.location.origin;
+  if (!baseUrl.startsWith('http://') && !baseUrl.startsWith('https://')) {
     baseUrl = `https://${baseUrl}`;
   }
-  return `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
+  return `${baseUrl.replace(/\/+$/, '')}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
 }
 
 function openBookingLink(calendarFormSlug: string) {
-  const baseUrl = import.meta.env.WEB_BOOK_URL;
-  if (!baseUrl) {
-    console.warn('WEB_BOOK_URL is not configured');
-    return;
-  }
   const url = getBookingUrl(calendarFormSlug);
   window.open(url, '_blank', 'noopener,noreferrer');
 }
