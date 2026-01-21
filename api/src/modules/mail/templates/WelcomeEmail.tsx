@@ -13,6 +13,7 @@ import {
 import * as React from 'react';
 
 import type { WelcomeEmailTranslations } from '../interfaces/mail.interface';
+import en from '../../../i18n/en/mail.json';
 
 interface WelcomeEmailProps {
   translations: WelcomeEmailTranslations;
@@ -30,17 +31,17 @@ export const WelcomeEmail = ({ translations }: WelcomeEmailProps) => {
         <Body className="mx-auto my-auto bg-white px-2 font-sans">
           <Preview>{translations.preview}</Preview>
           <Container className="mx-auto my-10 max-w-140 p-5">
-            <Heading className="mx-0 my-4 p-0 text-[24px] font-semibold text-black">
+            <Heading className="mx-0 my-4 p-0 text-24 font-semibold text-black">
               {translations.heading}
             </Heading>
 
-            <Text className="text-[15px] text-black leading-6">{translations.greeting}</Text>
+            <Text className="text-15 leading-6 text-black">{translations.greeting}</Text>
 
-            <Text className="text-[15px] text-black leading-6">{translations.body1}</Text>
+            <Text className="text-15 leading-6 text-black">{translations.body1}</Text>
 
-            <Text className="text-[15px] text-black leading-6">{translations.body2}</Text>
+            <Text className="text-15 leading-6 text-black">{translations.body2}</Text>
 
-            <Text className="text-[15px] text-black leading-6">
+            <Text className="text-15 leading-6 text-black">
               {translations.signature}
               <br />
               {translations.team}
@@ -48,11 +49,11 @@ export const WelcomeEmail = ({ translations }: WelcomeEmailProps) => {
 
             <Hr className="mx-0 my-8 w-full border border-[#e5e5e5] border-solid" />
 
-            <Text className="text-[#666666] text-[12px] leading-6 text-center">
+            <Text className="text-center text-12 leading-6 text-[#666666]">
               {translations.footer.automated}
             </Text>
 
-            <Text className="text-[#666666] text-[12px] leading-6 text-center">
+            <Text className="text-center text-12 leading-6 text-[#666666]">
               {translations.footer.copyright}
             </Text>
           </Container>
@@ -61,3 +62,12 @@ export const WelcomeEmail = ({ translations }: WelcomeEmailProps) => {
     </Html>
   );
 };
+
+WelcomeEmail.PreviewProps = {
+  translations: {
+    ...en.welcome,
+    footer: en.footer,
+  },
+} as WelcomeEmailProps;
+
+export default WelcomeEmail;

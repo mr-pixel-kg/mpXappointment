@@ -151,7 +151,7 @@ export class MicrosoftGraphService {
       subject: eventData.subject,
       body: eventData.body
         ? {
-            contentType: 'Text',
+            contentType: eventData.isHtml ? 'HTML' : 'Text',
             content: eventData.body,
           }
         : undefined,
@@ -206,7 +206,7 @@ export class MicrosoftGraphService {
 
     if (eventData.body !== undefined) {
       update.body = {
-        contentType: 'Text',
+        contentType: eventData.isHtml ? 'HTML' : 'Text',
         content: eventData.body,
       };
     }

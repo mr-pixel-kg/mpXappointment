@@ -37,11 +37,13 @@
     "heading": "Neue Anmeldung erkannt",
     "greeting": "Hallo {userName},",
     "body": "Wir haben eine neue Anmeldung bei deinem {appName}-Konto festgestellt. Hier sind die Details:",
-    "time": "Zeit",
-    "device": "Gerät",
-    "browser": "Browser",
-    "location": "Standort",
-    "ip": "IP-Adresse",
+    "labels": {
+      "time": "Zeit",
+      "device": "Gerät",
+      "browser": "Browser",
+      "location": "Standort",
+      "ip": "IP-Adresse"
+    },
     "notYou": "Falls das nicht du warst, sichere bitte sofort dein Konto, indem du dein Passwort änderst."
   },
   "invitation": {
@@ -60,5 +62,89 @@
   "footer": {
     "automated": "Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese E-Mail.",
     "copyright": "{year} {appName}. Alle Rechte vorbehalten."
+  },
+  "appointmentCreated": {
+    "subject": "Dein Termin bei {calendarName}",
+    "subjectPending": "Bitte bestätige deinen Termin bei {calendarName}",
+    "preview": "Dein Termin wurde bestätigt",
+    "previewPending": "Bitte bestätige deinen Termin",
+    "heading": "Termin gebucht!",
+    "headingPending": "Termin bestätigen",
+    "greeting": "Hallo {userName},",
+    "bodyConfirmed": "Dein Termin wurde bestätigt. Hier sind die Details:",
+    "bodyPending": "Deine Terminanfrage wurde empfangen. Bitte klicke auf den Button unten, um deine Buchung zu bestätigen.",
+    "details": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "confirmButton": "Termin bestätigen",
+    "cancelButton": "Termin absagen",
+    "confirmNote": "Bitte bestätige innerhalb von 24 Stunden, sonst verfällt deine Buchung.",
+    "cancelNote": "Möchtest du absagen? Klicke auf den Button oben."
+  },
+  "appointmentConfirmed": {
+    "subject": "Termin bestätigt - {calendarName}",
+    "preview": "Dein Termin wurde bestätigt",
+    "heading": "Termin bestätigt!",
+    "greeting": "Hallo {userName},",
+    "body": "Gute Neuigkeiten! Dein Termin wurde bestätigt. Hier sind die Details:",
+    "details": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "cancelButton": "Termin absagen",
+    "cancelNote": "Möchtest du absagen? Klicke auf den Button oben."
+  },
+  "appointmentCancelled": {
+    "subject": "Termin abgesagt - {calendarName}",
+    "preview": "Dein Termin wurde abgesagt",
+    "heading": "Termin abgesagt",
+    "greeting": "Hallo {userName},",
+    "body": "Dein Termin wurde abgesagt.",
+    "details": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "reasonLabel": "Grund",
+    "rebookText": "Möchtest du erneut buchen? Besuche unsere Buchungsseite."
+  },
+  "appointmentOwnerNotification": {
+    "created": {
+      "subject": "Neuer Termin: {attendeeName}",
+      "preview": "Ein neuer Termin wurde gebucht",
+      "heading": "Neuer Termin",
+      "body": "Ein neuer Termin wurde auf {calendarName} gebucht."
+    },
+    "confirmed": {
+      "subject": "Termin bestätigt: {attendeeName}",
+      "preview": "Ein Termin wurde bestätigt",
+      "heading": "Termin bestätigt",
+      "body": "Ein Termin auf {calendarName} wurde bestätigt."
+    },
+    "cancelled": {
+      "subject": "Termin abgesagt: {attendeeName}",
+      "preview": "Ein Termin wurde abgesagt",
+      "heading": "Termin abgesagt",
+      "body": "Ein Termin auf {calendarName} wurde abgesagt."
+    },
+    "greeting": "Hallo {userName},",
+    "cancelledByLabel": "Abgesagt von",
+    "cancelledByAttendee": "Teilnehmer",
+    "cancelledByAdmin": "Administrator",
+    "reasonLabel": "Grund",
+    "attendeeDetails": {
+      "label": "Teilnehmer",
+      "emailLabel": "E-Mail",
+      "phoneLabel": "Telefon"
+    },
+    "appointmentDetails": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "viewButton": "Im Dashboard anzeigen"
   }
 }

@@ -5,17 +5,22 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes } from 'crypto';
 import { paginate } from 'nestjs-typeorm-paginate';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 
+import { AppConfig } from '../../config/app.config';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
+import { CalendarMembersService } from '../calendars/calendar-members.service';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { SubmissionStatus } from '../forms/enums/submission-status.enum';
+import type { AppointmentEmailData, AttendeeEmailData } from '../mail/interfaces/mail.interface';
+import { MailService } from '../mail/mail.service';
 import { PluginEventType } from '../plugins/constants/plugin.constants';
 import type { AppointmentEventData } from '../plugins/infrastructure/interfaces/event-handler.interface';
 import { EventDispatcherService } from '../plugins/infrastructure/services/event-dispatcher.service';
@@ -44,6 +49,7 @@ export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
   private readonly CONFIRMATION_TOKEN_EXPIRY_HOURS = 24;
   private readonly CANCELLATION_TOKEN_EXPIRY_DAYS = 30;
+  private readonly appConfig: AppConfig;
 
   constructor(
     @InjectRepository(Appointment)
@@ -58,7 +64,12 @@ export class AppointmentsService {
     private readonly auditService: AuditService,
     private readonly eventDispatcher: EventDispatcherService,
     private readonly availabilityService: CalendarAvailabilityService,
-  ) {}
+    private readonly mailService: MailService,
+    private readonly calendarMembersService: CalendarMembersService,
+    private readonly configService: ConfigService,
+  ) {
+    this.appConfig = this.configService.getOrThrow<AppConfig>('app');
+  }
 
   private generateSecureToken(): string {
     return randomBytes(32).toString('hex');
@@ -218,11 +229,50 @@ export class AppointmentsService {
       },
     });
 
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+
     this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CREATED, {
       organizationId: calendar.organization.id,
       calendarId: calendar.id,
-      data: { appointment: savedAppointment, calendar },
+      data: {
+        appointment: savedAppointment,
+        calendar,
+        formSubmission: {
+          id: submission.id,
+          data: submission.data,
+          extractedFields: submission.extractedFields,
+          metadata: submission.metadata,
+        },
+        calendarForm: {
+          id: calendarForm.id,
+          name: calendarForm.form?.name || calendarForm.slug,
+          slotDuration: Math.round((end.getTime() - start.getTime()) / (60 * 1000)),
+        },
+        organization: {
+          id: calendar.organization.id,
+          name: calendar.organization.name,
+        },
+        urls: {
+          confirmationUrl: confirmationToken
+            ? `${baseUrl}/book/confirm/${confirmationToken}`
+            : undefined,
+          cancellationUrl: `${baseUrl}/book/cancel/${cancellationToken}`,
+          dashboardUrl: `${baseUrl}/calendars/${calendar.id}/appointments`,
+        },
+      },
       actor: { type: 'system' },
+    });
+
+    this.sendAppointmentCreatedEmails(
+      savedAppointment,
+      calendar,
+      attendeeInfo,
+      status,
+      confirmationToken,
+      cancellationToken,
+    ).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to send appointment created emails: ${message}`);
     });
 
     const message =
@@ -236,6 +286,80 @@ export class AppointmentsService {
       confirmationToken,
       cancellationToken,
     };
+  }
+
+  private async sendAppointmentCreatedEmails(
+    appointment: Appointment,
+    calendar: { id: string; name: string; timezone: string },
+    attendeeInfo: AttendeeInfo,
+    status: AppointmentStatus,
+    confirmationToken?: string,
+    cancellationToken?: string,
+  ): Promise<void> {
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const confirmationUrl = confirmationToken
+      ? `${baseUrl}/book/confirm/${confirmationToken}`
+      : undefined;
+    const cancellationUrl = cancellationToken
+      ? `${baseUrl}/book/cancel/${cancellationToken}`
+      : undefined;
+
+    const attendeeEmailData: AttendeeEmailData = {
+      firstName: attendeeInfo.firstName,
+      lastName: attendeeInfo.lastName,
+      email: attendeeInfo.email || '',
+      phone: attendeeInfo.phone,
+    };
+
+    const appointmentEmailData: AppointmentEmailData = {
+      appointmentId: appointment.id,
+      calendarName: calendar.name,
+      start: appointment.start,
+      end: appointment.end,
+      timezone: calendar.timezone,
+      status: status === AppointmentStatus.PENDING ? 'pending' : 'confirmed',
+    };
+
+    if (attendeeEmailData.email) {
+      try {
+        await this.mailService.sendAppointmentCreatedEmail(
+          attendeeEmailData,
+          appointmentEmailData,
+          confirmationUrl,
+          cancellationUrl,
+        );
+        this.logger.debug(`Appointment created email sent to attendee: ${attendeeInfo.email}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment created email to attendee: ${message}`);
+      }
+    }
+
+    try {
+      const owners = await this.calendarMembersService.getCalendarOwners(calendar.id);
+      const dashboardUrl = `${baseUrl}/calendars/${calendar.id}/appointments`;
+
+      for (const owner of owners) {
+        try {
+          await this.mailService.sendAppointmentOwnerNotification(
+            owner,
+            attendeeEmailData,
+            appointmentEmailData,
+            'created',
+            dashboardUrl,
+          );
+          this.logger.debug(`Appointment notification sent to owner: ${owner.email}`);
+        } catch (err: unknown) {
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          this.logger.error(
+            `Failed to send appointment notification to owner ${owner.email}: ${message}`,
+          );
+        }
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to get calendar owners for notification: ${message}`);
+    }
   }
 
   async findById(appointmentId: string): Promise<Appointment> {
@@ -316,11 +440,42 @@ export class AppointmentsService {
       status: AuditStatus.SUCCESS,
     });
 
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const formSubmission = appointment.formSubmission;
+
+    const cancelToken = await this.cancellationTokenRepository.findOne({
+      where: { appointment: { id: appointment.id }, isUsed: false },
+    });
+
     this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
       organizationId: appointment.calendar.organization.id,
       calendarId: appointment.calendar.id,
-      data: { appointment: updated, calendar: appointment.calendar },
+      data: {
+        appointment: updated,
+        calendar: appointment.calendar,
+        formSubmission: formSubmission
+          ? {
+              id: formSubmission.id,
+              data: formSubmission.data,
+              extractedFields: formSubmission.extractedFields,
+              metadata: formSubmission.metadata,
+            }
+          : undefined,
+        organization: {
+          id: appointment.calendar.organization.id,
+          name: appointment.calendar.organization.name,
+        },
+        urls: {
+          cancellationUrl: cancelToken ? `${baseUrl}/book/cancel/${cancelToken.token}` : undefined,
+          dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+        },
+      },
       actor: { type: 'user', userId },
+    });
+
+    this.sendAppointmentConfirmedEmails(updated).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to send appointment confirmed emails: ${message}`);
     });
 
     return updated;
@@ -349,11 +504,38 @@ export class AppointmentsService {
       metadata: { reason },
     });
 
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const formSubmission = appointment.formSubmission;
+
     this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
       organizationId: appointment.calendar.organization.id,
       calendarId: appointment.calendar.id,
-      data: { appointment: updated, calendar: appointment.calendar, reason },
+      data: {
+        appointment: updated,
+        calendar: appointment.calendar,
+        reason,
+        formSubmission: formSubmission
+          ? {
+              id: formSubmission.id,
+              data: formSubmission.data,
+              extractedFields: formSubmission.extractedFields,
+              metadata: formSubmission.metadata,
+            }
+          : undefined,
+        organization: {
+          id: appointment.calendar.organization.id,
+          name: appointment.calendar.organization.name,
+        },
+        urls: {
+          dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+        },
+      },
       actor: { type: 'user', userId },
+    });
+
+    this.sendAppointmentCancelledEmails(updated, 'admin', reason).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to send appointment cancelled emails: ${message}`);
     });
 
     return updated;
@@ -381,7 +563,13 @@ export class AppointmentsService {
 
       const appointment = await manager.findOne(Appointment, {
         where: { id: tokenRecord.appointment.id },
-        relations: ['calendar', 'calendar.organization', 'formSubmission'],
+        relations: [
+          'calendar',
+          'calendar.organization',
+          'formSubmission',
+          'formSubmission.calendarForm',
+          'formSubmission.calendarForm.form',
+        ],
       });
 
       if (!appointment) {
@@ -411,11 +599,55 @@ export class AppointmentsService {
         metadata: { via: 'token' },
       });
 
+      const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+      const formSubmission = appointment.formSubmission;
+      const calendarForm = formSubmission?.calendarForm;
+      const slotDuration = Math.round(
+        (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
+      );
+
+      const cancelToken = await manager.findOne(AppointmentCancellationToken, {
+        where: { appointment: { id: appointment.id }, isUsed: false },
+      });
+
       this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
         organizationId: appointment.calendar.organization.id,
         calendarId: appointment.calendar.id,
-        data: { appointment: updated, calendar: appointment.calendar },
+        data: {
+          appointment: updated,
+          calendar: appointment.calendar,
+          formSubmission: formSubmission
+            ? {
+                id: formSubmission.id,
+                data: formSubmission.data,
+                extractedFields: formSubmission.extractedFields,
+                metadata: formSubmission.metadata,
+              }
+            : undefined,
+          calendarForm: calendarForm
+            ? {
+                id: calendarForm.id,
+                name: calendarForm.form?.name || calendarForm.slug,
+                slotDuration,
+              }
+            : undefined,
+          organization: {
+            id: appointment.calendar.organization.id,
+            name: appointment.calendar.organization.name,
+          },
+          urls: {
+            cancellationUrl: cancelToken
+              ? `${baseUrl}/book/cancel/${cancelToken.token}`
+              : undefined,
+            dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+          },
+        },
         actor: { type: 'token' },
+      });
+
+      this.sendAppointmentConfirmedEmails(updated).catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment confirmed emails: ${message}`);
       });
 
       return updated;
@@ -444,7 +676,13 @@ export class AppointmentsService {
 
       const appointment = await manager.findOne(Appointment, {
         where: { id: tokenRecord.appointment.id },
-        relations: ['calendar', 'calendar.organization'],
+        relations: [
+          'calendar',
+          'calendar.organization',
+          'formSubmission',
+          'formSubmission.calendarForm',
+          'formSubmission.calendarForm.form',
+        ],
       });
 
       if (!appointment) {
@@ -474,11 +712,49 @@ export class AppointmentsService {
         metadata: { via: 'token', reason },
       });
 
+      const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+      const formSubmission = appointment.formSubmission;
+      const calendarForm = formSubmission?.calendarForm;
+      const slotDuration = Math.round(
+        (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
+      );
+
       this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
         organizationId: appointment.calendar.organization.id,
         calendarId: appointment.calendar.id,
-        data: { appointment: updated, calendar: appointment.calendar, reason },
+        data: {
+          appointment: updated,
+          calendar: appointment.calendar,
+          reason,
+          formSubmission: formSubmission
+            ? {
+                id: formSubmission.id,
+                data: formSubmission.data,
+                extractedFields: formSubmission.extractedFields,
+                metadata: formSubmission.metadata,
+              }
+            : undefined,
+          calendarForm: calendarForm
+            ? {
+                id: calendarForm.id,
+                name: calendarForm.form?.name || calendarForm.slug,
+                slotDuration,
+              }
+            : undefined,
+          organization: {
+            id: appointment.calendar.organization.id,
+            name: appointment.calendar.organization.name,
+          },
+          urls: {
+            dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+          },
+        },
         actor: { type: 'token' },
+      });
+
+      this.sendAppointmentCancelledEmails(updated, 'attendee', reason).catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment cancelled emails: ${message}`);
       });
     });
   }
@@ -507,5 +783,144 @@ export class AppointmentsService {
     }
 
     return this.findById(tokenRecord.appointment.id);
+  }
+
+  private async sendAppointmentConfirmedEmails(appointment: Appointment): Promise<void> {
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+
+    const cancelToken = await this.cancellationTokenRepository.findOne({
+      where: { appointment: { id: appointment.id }, isUsed: false },
+    });
+    const cancellationUrl = cancelToken ? `${baseUrl}/book/cancel/${cancelToken.token}` : '';
+
+    const attendeeEmailData: AttendeeEmailData = {
+      firstName: appointment.attendeeInfo?.firstName,
+      lastName: appointment.attendeeInfo?.lastName,
+      email: appointment.attendeeInfo?.email || '',
+      phone: appointment.attendeeInfo?.phone,
+    };
+
+    const appointmentEmailData: AppointmentEmailData = {
+      appointmentId: appointment.id,
+      calendarName: appointment.calendar?.name || 'Calendar',
+      start: appointment.start,
+      end: appointment.end,
+      timezone: appointment.calendar?.timezone || 'UTC',
+      status: 'confirmed',
+    };
+
+    if (attendeeEmailData.email) {
+      try {
+        await this.mailService.sendAppointmentConfirmedEmail(
+          attendeeEmailData,
+          appointmentEmailData,
+          cancellationUrl,
+        );
+        this.logger.debug(
+          `Appointment confirmed email sent to attendee: ${attendeeEmailData.email}`,
+        );
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment confirmed email to attendee: ${message}`);
+      }
+    }
+
+    if (appointment.calendar?.id) {
+      try {
+        const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
+        const dashboardUrl = `${baseUrl}/calendars/${appointment.calendar.id}/appointments`;
+
+        for (const owner of owners) {
+          try {
+            await this.mailService.sendAppointmentOwnerNotification(
+              owner,
+              attendeeEmailData,
+              appointmentEmailData,
+              'confirmed',
+              dashboardUrl,
+            );
+            this.logger.debug(`Appointment confirmed notification sent to owner: ${owner.email}`);
+          } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Unknown error';
+            this.logger.error(
+              `Failed to send appointment confirmed notification to owner ${owner.email}: ${message}`,
+            );
+          }
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to get calendar owners for notification: ${message}`);
+      }
+    }
+  }
+
+  private async sendAppointmentCancelledEmails(
+    appointment: Appointment,
+    cancelledBy: 'attendee' | 'admin',
+    reason?: string,
+  ): Promise<void> {
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+
+    const attendeeEmailData: AttendeeEmailData = {
+      firstName: appointment.attendeeInfo?.firstName,
+      lastName: appointment.attendeeInfo?.lastName,
+      email: appointment.attendeeInfo?.email || '',
+      phone: appointment.attendeeInfo?.phone,
+    };
+
+    const appointmentEmailData: AppointmentEmailData = {
+      appointmentId: appointment.id,
+      calendarName: appointment.calendar?.name || 'Calendar',
+      start: appointment.start,
+      end: appointment.end,
+      timezone: appointment.calendar?.timezone || 'UTC',
+      status: 'cancelled',
+    };
+
+    if (attendeeEmailData.email) {
+      try {
+        await this.mailService.sendAppointmentCancelledEmail(
+          attendeeEmailData,
+          appointmentEmailData,
+          reason,
+        );
+        this.logger.debug(
+          `Appointment cancelled email sent to attendee: ${attendeeEmailData.email}`,
+        );
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment cancelled email to attendee: ${message}`);
+      }
+    }
+
+    if (appointment.calendar?.id) {
+      try {
+        const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
+        const dashboardUrl = `${baseUrl}/calendars/${appointment.calendar.id}/appointments`;
+
+        for (const owner of owners) {
+          try {
+            await this.mailService.sendAppointmentOwnerNotification(
+              owner,
+              attendeeEmailData,
+              appointmentEmailData,
+              'cancelled',
+              dashboardUrl,
+              cancelledBy,
+              reason,
+            );
+            this.logger.debug(`Appointment cancelled notification sent to owner: ${owner.email}`);
+          } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Unknown error';
+            this.logger.error(
+              `Failed to send appointment cancelled notification to owner ${owner.email}: ${message}`,
+            );
+          }
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to get calendar owners for notification: ${message}`);
+      }
+    }
   }
 }

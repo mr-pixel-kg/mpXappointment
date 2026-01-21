@@ -16,6 +16,7 @@ export interface MicrosoftEventData {
   start: Date;
   end: Date;
   body?: string;
+  isHtml?: boolean;
   location?: string;
   timeZone?: string;
 }

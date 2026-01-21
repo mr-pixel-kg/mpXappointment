@@ -9,8 +9,12 @@ import type {
   IPluginEventHandler,
   PluginEventPayload,
 } from '../../../infrastructure/interfaces/event-handler.interface';
-import type { MicrosoftCalendarPluginConfig } from '../types/microsoft-calendar.types';
 import { MicrosoftGraphService } from '../services/microsoft-graph.service';
+import type { MicrosoftCalendarPluginConfig } from '../types/microsoft-calendar.types';
+import {
+  generateAppointmentHtmlBody,
+  generateAppointmentSubject,
+} from '../utils/event-body-generator';
 
 @Injectable()
 @PluginEventHandler({
@@ -77,17 +81,20 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     calendarId: string,
     config: MicrosoftCalendarPluginConfig,
   ): Promise<EventHandlerResult> {
-    const { appointment } = data;
+    const { appointment, calendar } = data;
 
-    const attendeeName = appointment.attendeeInfo?.firstName
-      ? `${appointment.attendeeInfo.firstName} ${appointment.attendeeInfo.lastName || ''}`
-      : 'Unknown';
+    const htmlBody = generateAppointmentHtmlBody(data);
+    const subject = generateAppointmentSubject(data);
+    const location = data.formSubmission?.extractedFields?.location;
 
     const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
-      subject: `Appointment: ${attendeeName}`,
+      subject,
       start: appointment.start,
       end: appointment.end,
-      body: `Booked via appointment system.`,
+      body: htmlBody,
+      isHtml: true,
+      location: location ? String(location) : undefined,
+      timeZone: calendar.timezone,
     });
 
     this.logger.debug(`Created MS Calendar event: ${msEvent.id}`);

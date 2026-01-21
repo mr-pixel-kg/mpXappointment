@@ -52,6 +52,72 @@ export class PublicBookingController {
     };
   }
 
+  @Get('appointment/confirm/:token')
+  @ApiOperation({ summary: 'Get appointment' })
+  @ApiParam({ name: 'token', description: 'Confirmation token' })
+  @ApiResponse({
+    status: 200,
+    description: 'Appointment details',
+    type: PublicAppointmentResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Invalid token' })
+  async getByConfirmationToken(
+    @Param('token') token: string,
+  ): Promise<PublicAppointmentResponseDto> {
+    const appointment = await this.appointmentsService.getByConfirmationToken(token);
+    return this.toPublicAppointmentResponse(appointment);
+  }
+
+  @Post('appointment/confirm/:token')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Confirm appointment' })
+  @ApiParam({ name: 'token', description: 'Confirmation token' })
+  @ApiResponse({
+    status: 200,
+    description: 'Appointment confirmed',
+    type: PublicAppointmentResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Token expired or already used' })
+  @ApiResponse({ status: 404, description: 'Invalid token' })
+  async confirmByToken(@Param('token') token: string): Promise<PublicAppointmentResponseDto> {
+    const appointment = await this.appointmentsService.confirmByToken(token);
+    return this.toPublicAppointmentResponse(appointment);
+  }
+
+  @Get('appointment/cancel/:token')
+  @ApiOperation({ summary: 'Get appointment' })
+  @ApiParam({ name: 'token', description: 'Cancellation token' })
+  @ApiResponse({
+    status: 200,
+    description: 'Appointment details',
+    type: PublicAppointmentResponseDto,
+  })
+  @ApiResponse({ status: 404, description: 'Invalid token' })
+  async getByCancellationToken(
+    @Param('token') token: string,
+  ): Promise<PublicAppointmentResponseDto> {
+    const appointment = await this.appointmentsService.getByCancellationToken(token);
+    return this.toPublicAppointmentResponse(appointment);
+  }
+
+  @Post('appointment/cancel/:token')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Cancel appointment' })
+  @ApiParam({ name: 'token', description: 'Cancellation token' })
+  @ApiBody({ type: CancelAppointmentDto, required: false })
+  @ApiResponse({
+    status: 200,
+    description: 'Appointment cancelled',
+  })
+  @ApiResponse({ status: 400, description: 'Token expired or already used' })
+  @ApiResponse({ status: 404, description: 'Invalid token' })
+  async cancelByToken(
+    @Param('token') token: string,
+    @Body() dto: CancelAppointmentDto,
+  ): Promise<void> {
+    await this.appointmentsService.cancelByToken(token, dto.reason);
+  }
+
   @Get(':orgSlug/:calendarSlug/:calendarFormSlug')
   @ApiOperation({ summary: 'Get booking form' })
   @ApiParam({ name: 'orgSlug', description: 'Organization slug' })
@@ -190,71 +256,5 @@ export class PublicBookingController {
       confirmationToken: result.confirmationToken,
       cancellationToken: result.cancellationToken,
     };
-  }
-
-  @Get('appointment/confirm/:token')
-  @ApiOperation({ summary: 'Get appointment' })
-  @ApiParam({ name: 'token', description: 'Confirmation token' })
-  @ApiResponse({
-    status: 200,
-    description: 'Appointment details',
-    type: PublicAppointmentResponseDto,
-  })
-  @ApiResponse({ status: 404, description: 'Invalid token' })
-  async getByConfirmationToken(
-    @Param('token') token: string,
-  ): Promise<PublicAppointmentResponseDto> {
-    const appointment = await this.appointmentsService.getByConfirmationToken(token);
-    return this.toPublicAppointmentResponse(appointment);
-  }
-
-  @Post('appointment/confirm/:token')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Confirm appointment' })
-  @ApiParam({ name: 'token', description: 'Confirmation token' })
-  @ApiResponse({
-    status: 200,
-    description: 'Appointment confirmed',
-    type: PublicAppointmentResponseDto,
-  })
-  @ApiResponse({ status: 400, description: 'Token expired or already used' })
-  @ApiResponse({ status: 404, description: 'Invalid token' })
-  async confirmByToken(@Param('token') token: string): Promise<PublicAppointmentResponseDto> {
-    const appointment = await this.appointmentsService.confirmByToken(token);
-    return this.toPublicAppointmentResponse(appointment);
-  }
-
-  @Get('appointment/cancel/:token')
-  @ApiOperation({ summary: 'Get appointment' })
-  @ApiParam({ name: 'token', description: 'Cancellation token' })
-  @ApiResponse({
-    status: 200,
-    description: 'Appointment details',
-    type: PublicAppointmentResponseDto,
-  })
-  @ApiResponse({ status: 404, description: 'Invalid token' })
-  async getByCancellationToken(
-    @Param('token') token: string,
-  ): Promise<PublicAppointmentResponseDto> {
-    const appointment = await this.appointmentsService.getByCancellationToken(token);
-    return this.toPublicAppointmentResponse(appointment);
-  }
-
-  @Post('appointment/cancel/:token')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Cancel appointment' })
-  @ApiParam({ name: 'token', description: 'Cancellation token' })
-  @ApiBody({ type: CancelAppointmentDto, required: false })
-  @ApiResponse({
-    status: 200,
-    description: 'Appointment cancelled',
-  })
-  @ApiResponse({ status: 400, description: 'Token expired or already used' })
-  @ApiResponse({ status: 404, description: 'Invalid token' })
-  async cancelByToken(
-    @Param('token') token: string,
-    @Body() dto: CancelAppointmentDto,
-  ): Promise<void> {
-    await this.appointmentsService.cancelByToken(token, dto.reason);
   }
 }

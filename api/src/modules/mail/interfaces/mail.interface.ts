@@ -94,3 +94,85 @@ export interface OrganizationInvitationEmailTranslations {
   codeInstruction: string;
   footer: FooterTranslations;
 }
+
+export interface AppointmentEmailData {
+  appointmentId: string;
+  calendarName: string;
+  start: Date;
+  end: Date;
+  timezone: string;
+  status: 'pending' | 'confirmed' | 'cancelled';
+}
+
+export interface AttendeeEmailData {
+  firstName?: string;
+  lastName?: string;
+  email: string;
+  phone?: string;
+  language?: string;
+}
+
+export interface AppointmentDetailsLabels {
+  dateLabel: string;
+  timeLabel: string;
+  calendarLabel: string;
+}
+
+export interface AppointmentCreatedEmailTranslations {
+  preview: string;
+  previewPending: string;
+  heading: string;
+  headingPending: string;
+  greeting: string;
+  bodyConfirmed: string;
+  bodyPending: string;
+  details: AppointmentDetailsLabels;
+  confirmButton: string;
+  cancelButton: string;
+  confirmNote: string;
+  cancelNote: string;
+  footer: FooterTranslations;
+}
+
+export interface AppointmentConfirmedEmailTranslations {
+  preview: string;
+  heading: string;
+  greeting: string;
+  body: string;
+  details: AppointmentDetailsLabels;
+  cancelButton: string;
+  cancelNote: string;
+  footer: FooterTranslations;
+}
+
+export interface AppointmentCancelledEmailTranslations {
+  preview: string;
+  heading: string;
+  greeting: string;
+  body: string;
+  details: AppointmentDetailsLabels;
+  reasonLabel: string;
+  rebookText: string;
+  footer: FooterTranslations;
+}
+
+export interface AttendeeDetailsLabels {
+  label: string;
+  emailLabel: string;
+  phoneLabel: string;
+}
+
+export interface AppointmentOwnerNotificationTranslations {
+  preview: string;
+  heading: string;
+  greeting: string;
+  body: string;
+  cancelledByLabel: string;
+  cancelledByAttendee: string;
+  cancelledByAdmin: string;
+  reasonLabel: string;
+  attendeeDetails: AttendeeDetailsLabels;
+  appointmentDetails: AppointmentDetailsLabels;
+  viewButton: string;
+  footer: FooterTranslations;
+}

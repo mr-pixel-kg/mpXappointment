@@ -37,11 +37,13 @@
     "heading": "New Login Detected",
     "greeting": "Hi {userName},",
     "body": "We noticed a new login to your {appName} account. Here are the details:",
-    "time": "Time",
-    "device": "Device",
-    "browser": "Browser",
-    "location": "Location",
-    "ip": "IP Address",
+    "labels": {
+      "time": "Time",
+      "device": "Device",
+      "browser": "Browser",
+      "location": "Location",
+      "ip": "IP Address"
+    },
     "notYou": "If this wasn't you, please secure your account immediately by changing your password."
   },
   "invitation": {
@@ -60,5 +62,89 @@
   "footer": {
     "automated": "This is an automated message. Please do not reply to this email.",
     "copyright": "{year} {appName}. All rights reserved."
+  },
+  "appointmentCreated": {
+    "subject": "Your appointment with {calendarName}",
+    "subjectPending": "Please confirm your appointment with {calendarName}",
+    "preview": "Your appointment has been confirmed",
+    "previewPending": "Please confirm your appointment",
+    "heading": "Appointment Booked!",
+    "headingPending": "Confirm Your Appointment",
+    "greeting": "Hi {userName},",
+    "bodyConfirmed": "Your appointment has been confirmed. Here are the details:",
+    "bodyPending": "Your appointment request has been received. Please click the button below to confirm your booking.",
+    "details": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "confirmButton": "Confirm Appointment",
+    "cancelButton": "Cancel Appointment",
+    "confirmNote": "Please confirm within 24 hours or your booking will expire.",
+    "cancelNote": "Need to cancel? Click the button above."
+  },
+  "appointmentConfirmed": {
+    "subject": "Appointment Confirmed - {calendarName}",
+    "preview": "Your appointment has been confirmed",
+    "heading": "Appointment Confirmed!",
+    "greeting": "Hi {userName},",
+    "body": "Great news! Your appointment has been confirmed. Here are the details:",
+    "details": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "cancelButton": "Cancel Appointment",
+    "cancelNote": "Need to cancel? Click the button above."
+  },
+  "appointmentCancelled": {
+    "subject": "Appointment Cancelled - {calendarName}",
+    "preview": "Your appointment has been cancelled",
+    "heading": "Appointment Cancelled",
+    "greeting": "Hi {userName},",
+    "body": "Your appointment has been cancelled.",
+    "details": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "reasonLabel": "Reason",
+    "rebookText": "Want to book again? Visit our booking page."
+  },
+  "appointmentOwnerNotification": {
+    "created": {
+      "subject": "New appointment: {attendeeName}",
+      "preview": "A new appointment has been booked",
+      "heading": "New Appointment",
+      "body": "A new appointment has been booked on {calendarName}."
+    },
+    "confirmed": {
+      "subject": "Appointment confirmed: {attendeeName}",
+      "preview": "An appointment has been confirmed",
+      "heading": "Appointment Confirmed",
+      "body": "An appointment on {calendarName} has been confirmed."
+    },
+    "cancelled": {
+      "subject": "Appointment cancelled: {attendeeName}",
+      "preview": "An appointment has been cancelled",
+      "heading": "Appointment Cancelled",
+      "body": "An appointment on {calendarName} has been cancelled."
+    },
+    "greeting": "Hi {userName},",
+    "cancelledByLabel": "Cancelled by",
+    "cancelledByAttendee": "Attendee",
+    "cancelledByAdmin": "Administrator",
+    "reasonLabel": "Reason",
+    "attendeeDetails": {
+      "label": "Attendee",
+      "emailLabel": "Email",
+      "phoneLabel": "Phone"
+    },
+    "appointmentDetails": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "viewButton": "View in Dashboard"
   }
 }

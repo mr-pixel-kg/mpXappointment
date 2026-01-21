@@ -318,6 +318,17 @@ export class CalendarMembersService {
       .getOne();
   }
 
+  async getCalendarOwners(calendarId: string): Promise<User[]> {
+    const members = await this.calendarMemberRepository.find({
+      where: {
+        calendar: { id: calendarId },
+        role: CalendarRole.OWNER,
+      },
+      relations: ['user'],
+    });
+    return members.map((m) => m.user);
+  }
+
   private async findByIdWithRelations(id: string): Promise<CalendarMember> {
     const member = await this.calendarMemberRepository.findOne({
       where: { id },

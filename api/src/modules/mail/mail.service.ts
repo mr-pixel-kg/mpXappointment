@@ -11,6 +11,12 @@ import { AppConfig } from '../../config/app.config';
 import { MailConfig } from '../../config/mail.config';
 import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';
 import type {
+  AppointmentCancelledEmailTranslations,
+  AppointmentConfirmedEmailTranslations,
+  AppointmentCreatedEmailTranslations,
+  AppointmentEmailData,
+  AppointmentOwnerNotificationTranslations,
+  AttendeeEmailData,
   EmailUser,
   LoginMetadata,
   LoginNotificationEmailTranslations,
@@ -21,6 +27,13 @@ import type {
   WelcomeEmailTranslations,
 } from './interfaces/mail.interface';
 import type { MailProvider } from './providers/mail-provider.interface';
+import { AppointmentCancelledEmail } from './templates/AppointmentCancelledEmail';
+import { AppointmentConfirmedEmail } from './templates/AppointmentConfirmedEmail';
+import { AppointmentCreatedEmail } from './templates/AppointmentCreatedEmail';
+import {
+  AppointmentOwnerNotificationEmail,
+  OwnerNotificationEventType,
+} from './templates/AppointmentOwnerNotificationEmail';
 import { LoginNotificationEmail } from './templates/LoginNotificationEmail';
 import { OrganizationInvitationEmail } from './templates/OrganizationInvitationEmail';
 import { PasswordResetEmail } from './templates/PasswordResetEmail';
@@ -245,11 +258,11 @@ export class MailService {
       greeting: this.translate('mail.loginNotification.greeting', lang, { userName }),
       body: this.translate('mail.loginNotification.body', lang, { appName }),
       labels: {
-        time: this.translate('mail.loginNotification.time', lang),
-        device: this.translate('mail.loginNotification.device', lang),
-        browser: this.translate('mail.loginNotification.browser', lang),
-        location: this.translate('mail.loginNotification.location', lang),
-        ip: this.translate('mail.loginNotification.ip', lang),
+        time: this.translate('mail.loginNotification.labels.time', lang),
+        device: this.translate('mail.loginNotification.labels.device', lang),
+        browser: this.translate('mail.loginNotification.labels.browser', lang),
+        location: this.translate('mail.loginNotification.labels.location', lang),
+        ip: this.translate('mail.loginNotification.labels.ip', lang),
       },
       notYou: this.translate('mail.loginNotification.notYou', lang),
       footer: {
@@ -319,6 +332,342 @@ export class MailService {
 
     await this.sendEmail({
       to: user.email,
+      subject,
+      html,
+      text,
+    });
+  }
+
+  private getAttendeeName(attendee: AttendeeEmailData): string {
+    if (attendee.firstName && attendee.lastName) {
+      return `${attendee.firstName} ${attendee.lastName}`;
+    }
+    if (attendee.firstName) {
+      return attendee.firstName;
+    }
+    return attendee.email.split('@')[0];
+  }
+
+  private formatAppointmentDate(date: Date, timezone: string, lang: string): string {
+    return date.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: timezone,
+    });
+  }
+
+  private formatAppointmentTime(start: Date, end: Date, timezone: string, lang: string): string {
+    const startTime = start.toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: timezone,
+    });
+    const endTime = end.toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: timezone,
+    });
+    return `${startTime} - ${endTime}`;
+  }
+
+  async sendAppointmentCreatedEmail(
+    attendee: AttendeeEmailData,
+    appointment: AppointmentEmailData,
+    confirmationUrl?: string,
+    cancellationUrl?: string,
+  ): Promise<void> {
+    const lang = attendee.language || 'en';
+    const userName = this.getAttendeeName(attendee);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+    const isPending = appointment.status === 'pending';
+
+    const appointmentDate = this.formatAppointmentDate(
+      appointment.start,
+      appointment.timezone,
+      lang,
+    );
+    const appointmentTime = this.formatAppointmentTime(
+      appointment.start,
+      appointment.end,
+      appointment.timezone,
+      lang,
+    );
+
+    const translations: AppointmentCreatedEmailTranslations = {
+      preview: this.translate('mail.appointmentCreated.preview', lang),
+      previewPending: this.translate('mail.appointmentCreated.previewPending', lang),
+      heading: this.translate('mail.appointmentCreated.heading', lang),
+      headingPending: this.translate('mail.appointmentCreated.headingPending', lang),
+      greeting: this.translate('mail.appointmentCreated.greeting', lang, { userName }),
+      bodyConfirmed: this.translate('mail.appointmentCreated.bodyConfirmed', lang),
+      bodyPending: this.translate('mail.appointmentCreated.bodyPending', lang),
+      details: {
+        dateLabel: this.translate('mail.appointmentCreated.details.dateLabel', lang),
+        timeLabel: this.translate('mail.appointmentCreated.details.timeLabel', lang),
+        calendarLabel: this.translate('mail.appointmentCreated.details.calendarLabel', lang),
+      },
+      confirmButton: this.translate('mail.appointmentCreated.confirmButton', lang),
+      cancelButton: this.translate('mail.appointmentCreated.cancelButton', lang),
+      confirmNote: this.translate('mail.appointmentCreated.confirmNote', lang),
+      cancelNote: this.translate('mail.appointmentCreated.cancelNote', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = isPending
+      ? this.translate('mail.appointmentCreated.subjectPending', lang, {
+          calendarName: appointment.calendarName,
+        })
+      : this.translate('mail.appointmentCreated.subject', lang, {
+          calendarName: appointment.calendarName,
+        });
+
+    const { html, text } = await this.renderTemplate(
+      createElement(AppointmentCreatedEmail, {
+        translations,
+        isPending,
+        appointmentDate,
+        appointmentTime,
+        calendarName: appointment.calendarName,
+        confirmationUrl,
+        cancellationUrl: cancellationUrl || '',
+      }),
+    );
+
+    await this.sendEmail({
+      to: attendee.email,
+      subject,
+      html,
+      text,
+    });
+  }
+
+  async sendAppointmentConfirmedEmail(
+    attendee: AttendeeEmailData,
+    appointment: AppointmentEmailData,
+    cancellationUrl: string,
+  ): Promise<void> {
+    const lang = attendee.language || 'en';
+    const userName = this.getAttendeeName(attendee);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+
+    const appointmentDate = this.formatAppointmentDate(
+      appointment.start,
+      appointment.timezone,
+      lang,
+    );
+    const appointmentTime = this.formatAppointmentTime(
+      appointment.start,
+      appointment.end,
+      appointment.timezone,
+      lang,
+    );
+
+    const translations: AppointmentConfirmedEmailTranslations = {
+      preview: this.translate('mail.appointmentConfirmed.preview', lang),
+      heading: this.translate('mail.appointmentConfirmed.heading', lang),
+      greeting: this.translate('mail.appointmentConfirmed.greeting', lang, { userName }),
+      body: this.translate('mail.appointmentConfirmed.body', lang),
+      details: {
+        dateLabel: this.translate('mail.appointmentConfirmed.details.dateLabel', lang),
+        timeLabel: this.translate('mail.appointmentConfirmed.details.timeLabel', lang),
+        calendarLabel: this.translate('mail.appointmentConfirmed.details.calendarLabel', lang),
+      },
+      cancelButton: this.translate('mail.appointmentConfirmed.cancelButton', lang),
+      cancelNote: this.translate('mail.appointmentConfirmed.cancelNote', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.appointmentConfirmed.subject', lang, {
+      calendarName: appointment.calendarName,
+    });
+
+    const { html, text } = await this.renderTemplate(
+      createElement(AppointmentConfirmedEmail, {
+        translations,
+        appointmentDate,
+        appointmentTime,
+        calendarName: appointment.calendarName,
+        cancellationUrl,
+      }),
+    );
+
+    await this.sendEmail({
+      to: attendee.email,
+      subject,
+      html,
+      text,
+    });
+  }
+
+  async sendAppointmentCancelledEmail(
+    attendee: AttendeeEmailData,
+    appointment: AppointmentEmailData,
+    reason?: string,
+  ): Promise<void> {
+    const lang = attendee.language || 'en';
+    const userName = this.getAttendeeName(attendee);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+
+    const appointmentDate = this.formatAppointmentDate(
+      appointment.start,
+      appointment.timezone,
+      lang,
+    );
+    const appointmentTime = this.formatAppointmentTime(
+      appointment.start,
+      appointment.end,
+      appointment.timezone,
+      lang,
+    );
+
+    const translations: AppointmentCancelledEmailTranslations = {
+      preview: this.translate('mail.appointmentCancelled.preview', lang),
+      heading: this.translate('mail.appointmentCancelled.heading', lang),
+      greeting: this.translate('mail.appointmentCancelled.greeting', lang, { userName }),
+      body: this.translate('mail.appointmentCancelled.body', lang),
+      details: {
+        dateLabel: this.translate('mail.appointmentCancelled.details.dateLabel', lang),
+        timeLabel: this.translate('mail.appointmentCancelled.details.timeLabel', lang),
+        calendarLabel: this.translate('mail.appointmentCancelled.details.calendarLabel', lang),
+      },
+      reasonLabel: this.translate('mail.appointmentCancelled.reasonLabel', lang),
+      rebookText: this.translate('mail.appointmentCancelled.rebookText', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.appointmentCancelled.subject', lang, {
+      calendarName: appointment.calendarName,
+    });
+
+    const { html, text } = await this.renderTemplate(
+      createElement(AppointmentCancelledEmail, {
+        translations,
+        appointmentDate,
+        appointmentTime,
+        calendarName: appointment.calendarName,
+        reason,
+      }),
+    );
+
+    await this.sendEmail({
+      to: attendee.email,
+      subject,
+      html,
+      text,
+    });
+  }
+
+  async sendAppointmentOwnerNotification(
+    owner: EmailUser,
+    attendee: AttendeeEmailData,
+    appointment: AppointmentEmailData,
+    eventType: OwnerNotificationEventType,
+    dashboardUrl: string,
+    cancelledBy?: 'attendee' | 'admin',
+    reason?: string,
+  ): Promise<void> {
+    const lang = this.getLanguage(owner);
+    const ownerName = this.getUserName(owner);
+    const attendeeName = this.getAttendeeName(attendee);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+
+    const appointmentDate = this.formatAppointmentDate(
+      appointment.start,
+      appointment.timezone,
+      lang,
+    );
+    const appointmentTime = this.formatAppointmentTime(
+      appointment.start,
+      appointment.end,
+      appointment.timezone,
+      lang,
+    );
+
+    const eventTypeKey = `mail.appointmentOwnerNotification.${eventType}`;
+
+    const translations: AppointmentOwnerNotificationTranslations = {
+      preview: this.translate(`${eventTypeKey}.preview`, lang),
+      heading: this.translate(`${eventTypeKey}.heading`, lang),
+      greeting: this.translate('mail.appointmentOwnerNotification.greeting', lang, {
+        userName: ownerName,
+      }),
+      body: this.translate(`${eventTypeKey}.body`, lang, {
+        calendarName: appointment.calendarName,
+      }),
+      cancelledByLabel: this.translate('mail.appointmentOwnerNotification.cancelledByLabel', lang),
+      cancelledByAttendee: this.translate(
+        'mail.appointmentOwnerNotification.cancelledByAttendee',
+        lang,
+      ),
+      cancelledByAdmin: this.translate('mail.appointmentOwnerNotification.cancelledByAdmin', lang),
+      reasonLabel: this.translate('mail.appointmentOwnerNotification.reasonLabel', lang),
+      attendeeDetails: {
+        label: this.translate('mail.appointmentOwnerNotification.attendeeDetails.label', lang),
+        emailLabel: this.translate(
+          'mail.appointmentOwnerNotification.attendeeDetails.emailLabel',
+          lang,
+        ),
+        phoneLabel: this.translate(
+          'mail.appointmentOwnerNotification.attendeeDetails.phoneLabel',
+          lang,
+        ),
+      },
+      appointmentDetails: {
+        dateLabel: this.translate(
+          'mail.appointmentOwnerNotification.appointmentDetails.dateLabel',
+          lang,
+        ),
+        timeLabel: this.translate(
+          'mail.appointmentOwnerNotification.appointmentDetails.timeLabel',
+          lang,
+        ),
+        calendarLabel: this.translate(
+          'mail.appointmentOwnerNotification.appointmentDetails.calendarLabel',
+          lang,
+        ),
+      },
+      viewButton: this.translate('mail.appointmentOwnerNotification.viewButton', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate(`${eventTypeKey}.subject`, lang, { attendeeName });
+
+    const { html, text } = await this.renderTemplate(
+      createElement(AppointmentOwnerNotificationEmail, {
+        translations,
+        eventType,
+        attendeeName,
+        attendeeEmail: attendee.email,
+        attendeePhone: attendee.phone,
+        appointmentDate,
+        appointmentTime,
+        calendarName: appointment.calendarName,
+        dashboardUrl,
+        cancelledBy,
+        reason,
+      }),
+    );
+
+    await this.sendEmail({
+      to: owner.email,
       subject,
       html,
       text,
