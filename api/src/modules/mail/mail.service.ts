@@ -294,23 +294,26 @@ export class MailService {
   }
 
   async sendOrganizationInvitationEmail(
-    user: { email: string; language?: string },
+    user: { email: string; firstName?: string; language?: string },
     organizationName: string,
     token: string,
     inviteCode: string,
   ): Promise<void> {
     const lang = user.language || 'en';
-    const userName = user.email.split('@')[0];
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
     const invitationUrl = `${baseUrl}/invitations/accept?token=${token}`;
     const expiresIn = lang === 'de' ? '7 Tage' : '7 days';
 
+    const greetingKey = user.firstName
+      ? 'mail.invitation.greetingWithName'
+      : 'mail.invitation.greeting';
+
     const translations: OrganizationInvitationEmailTranslations = {
       preview: this.translate('mail.invitation.preview', lang, { organizationName, appName }),
       heading: this.translate('mail.invitation.heading', lang),
-      greeting: this.translate('mail.invitation.greeting', lang, { userName }),
+      greeting: this.translate(greetingKey, lang, { userName: user.firstName }),
       body: this.translate('mail.invitation.body', lang, { organizationName, appName }),
       button: this.translate('mail.invitation.button', lang),
       expires: this.translate('mail.invitation.expires', lang, { expiresIn }),

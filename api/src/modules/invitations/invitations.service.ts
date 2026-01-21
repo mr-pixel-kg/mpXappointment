@@ -100,8 +100,15 @@ export class InvitationsService {
 
     const savedInvitation = await this.invitationRepository.save(invitation);
 
+    const existingUser = await this.usersService.findByEmail(dto.email).catch(() => null);
+
     this.mailService
-      .sendOrganizationInvitationEmail({ email: dto.email }, organization.name, token, code)
+      .sendOrganizationInvitationEmail(
+        { email: dto.email, firstName: existingUser?.firstName },
+        organization.name,
+        token,
+        code,
+      )
       .catch((error: Error) => {
         this.logger.error(`Failed to send invitation email: ${error.message}`, error.stack);
       });
