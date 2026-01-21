@@ -1,1 +1,11 @@
+dist
+node_modules
+coverage
+.nuxt
+.output
+public
+*.min.js
+src/auto-imports.d.ts
+src/components.d.ts
 src/vite-env.d.ts
+src/i18n.d.ts

@@ -84,19 +84,16 @@ onMounted(loadAppointment);
 
 <template>
   <div class="mx-auto max-w-lg">
-    <!-- Loading State -->
     <div v-if="isLoading" class="flex items-center justify-center py-12">
       <div class="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
     </div>
 
-    <!-- Error State -->
     <Alert v-else-if="error && !appointment" variant="destructive">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>{{ t('publicBooking.errorTitle') }}</AlertTitle>
       <AlertDescription>{{ error }}</AlertDescription>
     </Alert>
 
-    <!-- Appointment View -->
     <Card v-else-if="appointment">
       <CardHeader class="text-center">
         <div
@@ -135,7 +132,6 @@ onMounted(loadAppointment);
         </CardDescription>
       </CardHeader>
       <CardContent class="space-y-4">
-        <!-- Appointment Details -->
         <div class="space-y-3 rounded-lg border p-4">
           <div class="flex items-center gap-2">
             <Calendar class="text-muted-foreground h-4 w-4" />
@@ -152,13 +148,11 @@ onMounted(loadAppointment);
           </div>
         </div>
 
-        <!-- Error Alert -->
         <Alert v-if="error" variant="destructive">
           <AlertCircle class="h-4 w-4" />
           <AlertDescription>{{ error }}</AlertDescription>
         </Alert>
 
-        <!-- Confirm Button -->
         <Button
           v-if="!isConfirmed && !alreadyConfirmed && !isCancelled"
           class="w-full"

@@ -1,6 +1,5 @@
 import type { MediaResponse } from '@/types/media.types.ts';
 import type { PaginationQueryDto, SortOrder } from './api.types';
-import type { PluginId } from './plugin.types';
 
 export const OrganizationRole = {
   OWNER: 'owner',
@@ -61,7 +60,7 @@ export interface OrganizationQueryDto extends PaginationQueryDto {
 
 export interface PluginQuotaResponseDto {
   id: string;
-  pluginId: PluginId;
+  pluginId: string;
   isEnabled: boolean;
   provisionedAt: string | null;
   createdAt: string;
@@ -92,7 +91,7 @@ export interface UpdateQuotaDto {
 }
 
 export interface AddPluginQuotaDto {
-  pluginId: PluginId;
+  pluginId: string;
   isEnabled?: boolean;
 }
 
@@ -103,7 +102,6 @@ export interface UpdatePluginQuotaDto {
 export const AdminOrganizationSortField = {
   NAME: 'name',
   CREATED_AT: 'createdAt',
-  MEMBER_COUNT: 'memberCount',
 } as const;
 
 export type AdminOrganizationSortField =
@@ -131,11 +129,14 @@ export interface AdminOrganizationResponseDto {
   name: string;
   slug: string;
   logo?: MediaResponse | null;
+  quota?: AdminQuotaSummaryDto | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrganizationStatsResponseDto {
   memberCount: number;
   calendarCount: number;
   formCount: number;
   appointmentCount: number;
-  quota?: AdminQuotaSummaryDto | null;
-  createdAt: string;
-  updatedAt: string;
 }

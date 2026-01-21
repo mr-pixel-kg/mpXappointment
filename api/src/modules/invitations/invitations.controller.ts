@@ -78,10 +78,11 @@ export class InvitationsController {
   @ApiResponse({ status: 204, description: 'Invitation revoked' })
   @ApiResponse({ status: 404, description: 'Invitation not found' })
   async revoke(
+    @ActiveUser() activeUser: ActiveUserData,
     @ActiveOrganization('organization') organization: Organization,
     @Param('invitationId', ParseUUIDPipe) invitationId: string,
   ): Promise<void> {
-    await this.invitationsService.revoke(invitationId, organization.id);
+    await this.invitationsService.revoke(invitationId, organization.id, activeUser.userId);
   }
 
   @Post('invitations/:token/accept')

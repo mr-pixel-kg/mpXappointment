@@ -1269,6 +1269,291 @@
       "disconnectError": "Failed to disconnect Microsoft account"
     }
   },
+  "admin": {
+    "navigation": {
+      "title": "Administration",
+      "overview": "Overview",
+      "users": "Users",
+      "organizations": "Organizations",
+      "auditLogs": "Audit Logs"
+    },
+    "overview": {
+      "title": "Admin Dashboard",
+      "description": "System overview and metrics",
+      "totalUsers": "Total Users",
+      "totalOrganizations": "Total Organizations",
+      "todayEvents": "Today's Events",
+      "successRate": "Success Rate",
+      "recentActivity": "Recent Activity",
+      "recentActivityDescription": "Latest audit events across the system",
+      "viewAll": "View All",
+      "noActivity": "No recent activity",
+      "noActivityHint": "Activity will appear here as events occur",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "users": {
+      "title": "Users",
+      "description": "Manage all users in the system",
+      "info": {
+        "title": "User Information",
+        "description": "Basic user profile information"
+      },
+      "stats": {
+        "title": "Overview Stats",
+        "description": "User activity statistics",
+        "organizations": "Organizations",
+        "calendars": "Calendars",
+        "appointments": "Appointments",
+        "activeSessions": "Active Sessions",
+        "owned": "{count} owned"
+      },
+      "memberships": {
+        "title": "Memberships",
+        "description": "Organizations this user belongs to",
+        "noMemberships": "User is not a member of any organizations",
+        "organization": "Organization",
+        "joined": "Joined"
+      },
+      "sessions": {
+        "title": "Sessions",
+        "description": "Active sessions for this user",
+        "noSessions": "No active sessions",
+        "device": "Device",
+        "ipAddress": "IP Address",
+        "created": "Created",
+        "expires": "Expires"
+      },
+      "actionsCard": {
+        "title": "Actions",
+        "description": "Administrative actions for this user",
+        "sendPasswordReset": "Send Password Reset",
+        "invalidateSessions": "Invalidate All Sessions",
+        "dangerZone": "Danger Zone",
+        "deleteUser": "Delete User"
+      },
+      "deleteDialog": {
+        "title": "Delete User?",
+        "description": "This action cannot be undone. This will permanently delete the user account and all associated data.",
+        "confirm": "Delete User"
+      },
+      "invalidateSessionsDialog": {
+        "title": "Invalidate All Sessions?",
+        "description": "All active sessions for this user will be terminated. They will need to log in again.",
+        "confirm": "Invalidate Sessions"
+      },
+      "passwordResetDialog": {
+        "title": "Send Password Reset Email?",
+        "descriptionPrefix": "A password reset email will be sent to ",
+        "descriptionSuffix": ". The user will be able to set a new password.",
+        "confirm": "Send Reset Email"
+      }
+    },
+    "organizations": {
+      "title": "Organizations",
+      "description": "Manage all organizations in the system",
+      "info": {
+        "title": "Organization Information",
+        "description": "Basic organization details"
+      },
+      "stats": {
+        "title": "Overview Stats",
+        "description": "Organization statistics",
+        "members": "Members",
+        "calendars": "Calendars",
+        "forms": "Forms",
+        "appointments": "Appointments"
+      },
+      "quota": {
+        "title": "Quota Information",
+        "description": "Resource usage and limits",
+        "editQuota": "Edit Quota",
+        "createQuota": "Create Quota",
+        "deleteQuota": "Delete",
+        "noQuota": "No quota configured for this organization",
+        "status": "Status",
+        "maxUsers": "Max Users",
+        "maxCalendars": "Max Calendars",
+        "max": "Max: {count}",
+        "noLimit": "No limit",
+        "pluginQuotas": "Plugin Quotas",
+        "addPlugin": "Add Plugin",
+        "noPlugins": "No plugin quotas configured",
+        "noPluginsHint": "Click \"Add Plugin\" to enable plugins for this organization",
+        "plugin": "Plugin",
+        "enabled": "Enabled",
+        "provisioned": "Provisioned"
+      },
+      "quotaForm": {
+        "createTitle": "Create Quota",
+        "editTitle": "Edit Quota",
+        "createDescription": "Set resource limits for this organization",
+        "editDescription": "Update resource limits for this organization"
+      },
+      "deleteQuotaDialog": {
+        "title": "Delete Quota?",
+        "description": "This will remove all quota limits for this organization. This action cannot be undone.",
+        "confirm": "Delete Quota"
+      },
+      "addPluginDialog": {
+        "title": "Add Plugin Quota",
+        "description": "Enable a plugin for this organization to extend functionality",
+        "searchLabel": "Search Plugins",
+        "searchPlaceholder": "Search by name or description...",
+        "allProvisioned": "All available plugins have been provisioned",
+        "noResults": "No plugins match your search",
+        "selectedPlugin": "Selected Plugin",
+        "enablePlugin": "Enable Plugin",
+        "enableDescription": "When enabled, the plugin will be active for this organization",
+        "submit": "Add Plugin",
+        "adding": "Adding..."
+      },
+      "deletePluginDialog": {
+        "title": "Remove Plugin Quota?",
+        "descriptionPrefix": "This will remove the ",
+        "descriptionSuffix": " plugin quota from this organization.",
+        "confirm": "Remove Plugin"
+      }
+    },
+    "audit": {
+      "title": "Audit Logs",
+      "description": "View system audit trail and activity logs",
+      "searchPlaceholder": "Search by resource ID...",
+      "export": "Export",
+      "exportCsv": "Export as CSV",
+      "exportJson": "Export as JSON",
+      "exportSuccess": "Export completed",
+      "exportError": "Failed to export logs",
+      "eventTypes": "Event Types",
+      "statusSuccess": "Success",
+      "statusFailure": "Failure",
+      "actorUser": "User",
+      "actorSystem": "System",
+      "actorService": "Service",
+      "actorUnknown": "Unknown",
+      "actorInfo": {
+        "title": "Actor Information",
+        "description": "Who performed this action",
+        "actorType": "Actor Type",
+        "actor": "Actor",
+        "actorId": "Actor ID"
+      },
+      "requestDetails": {
+        "title": "Request Details",
+        "ipAddress": "IP Address:",
+        "userAgent": "User Agent:",
+        "requestId": "Request ID:",
+        "correlationId": "Correlation ID:",
+        "duration": "Duration:",
+        "ms": "ms",
+        "noDetails": "No request details available"
+      },
+      "changes": {
+        "title": "Changes",
+        "description": "What was modified in this operation",
+        "field": "Field",
+        "oldValue": "Old Value",
+        "newValue": "New Value",
+        "more": "more",
+        "less": "less"
+      },
+      "event": {
+        "title": "Event Information",
+        "description": "Details about the audit event",
+        "eventType": "Event Type",
+        "logId": "Log ID",
+        "resourceType": "Resource Type",
+        "resourceId": "Resource ID",
+        "resourceName": "Resource Name"
+      },
+      "metadata": {
+        "errorDetails": "Error Details",
+        "errorDescription": "Information about the failure",
+        "additionalMetadata": "Additional Metadata",
+        "metadataDescription": "Extra information about this event"
+      },
+      "relatedEvents": {
+        "title": "Related Events",
+        "description": "Other events related to this action",
+        "resource": "Resource"
+      }
+    },
+    "filters": {
+      "allRoles": "All Roles",
+      "allVerification": "All Verification",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "allQuota": "All Quota",
+      "hasQuota": "Has Quota",
+      "noQuota": "No Quota",
+      "allStatus": "All Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "allActors": "All Actors",
+      "allUsers": "All Users",
+      "allOrganizations": "All Organizations",
+      "searchUsers": "Search users...",
+      "searchOrganizations": "Search organizations...",
+      "pickDateRange": "Pick date range",
+      "createdDate": "Created Date",
+      "dateRange": "Date Range",
+      "from": "From",
+      "to": "To"
+    },
+    "table": {
+      "user": "User",
+      "email": "Email",
+      "role": "Role",
+      "organizations": "Organizations",
+      "verified": "Verified",
+      "created": "Created",
+      "organization": "Organization",
+      "members": "Members",
+      "calendars": "Calendars",
+      "forms": "Forms",
+      "quota": "Quota",
+      "users": "Users",
+      "event": "Event",
+      "actor": "Actor",
+      "resource": "Resource",
+      "status": "Status",
+      "timestamp": "Timestamp"
+    },
+    "actions": {
+      "viewDetails": "View Details"
+    },
+    "common": {
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "inactive": "Inactive",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "id": "ID",
+      "ownerId": "Owner ID",
+      "paid": "Paid"
+    },
+    "labels": {
+      "id": "ID",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "created": "Created",
+      "timestamp": "Timestamp",
+      "device": "Device",
+      "ipAddress": "IP Address",
+      "expires": "Expires",
+      "joined": "Joined",
+      "ownerId": "Owner ID",
+      "paid": "Paid",
+      "maxUsers": "Max Users",
+      "maxCalendars": "Max Calendars",
+      "max": "Max: {count}",
+      "noLimit": "No limit",
+      "owned": "{count} owned"
+    }
+  },
   "publicBooking": {
     "title": "Book an Appointment",
     "loading": "Loading booking form...",

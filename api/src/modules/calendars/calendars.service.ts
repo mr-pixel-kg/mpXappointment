@@ -20,7 +20,6 @@ import { ImageService } from '../../storage/image.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
-import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
@@ -494,10 +493,26 @@ export class CalendarsService {
     const updatedCalendar = await this.calendarRepository.save(calendar);
 
     if (oldAvatar) {
-      await this.deleteAvatarMedia(oldAvatar);
+      await this.mediaService.softDelete(oldAvatar.id);
     }
 
     this.logger.debug(`Avatar updated for calendar ${calendarId}`);
+
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.AVATAR_UPLOADED,
+      resourceType: 'calendar',
+      resourceId: calendarId,
+      resourceName: calendar.name,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        avatarId: { old: oldAvatar?.id ?? null, new: calendar.avatar.id },
+        avatarUrl: {
+          old: oldAvatar ? this.mediaService.getUrl(oldAvatar) : null,
+          new: this.mediaService.getUrl(calendar.avatar),
+        },
+      },
+    });
 
     return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
   }
@@ -512,20 +527,29 @@ export class CalendarsService {
       throw new NotFoundException('Calendar does not have an avatar');
     }
 
-    const avatarToDelete = calendar.avatar;
+    const oldAvatar = calendar.avatar;
+    const oldAvatarUrl = this.mediaService.getUrl(oldAvatar);
 
     calendar.avatar = null;
     const updatedCalendar = await this.calendarRepository.save(calendar);
 
-    await this.deleteAvatarMedia(avatarToDelete);
+    await this.mediaService.softDelete(oldAvatar.id);
 
     this.logger.debug(`Avatar deleted for calendar ${calendarId}`);
 
-    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
-  }
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.AVATAR_DELETED,
+      resourceType: 'calendar',
+      resourceId: calendarId,
+      resourceName: calendar.name,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        avatarId: { old: oldAvatar.id, new: null },
+        avatarUrl: { old: oldAvatarUrl, new: null },
+      },
+    });
 
-  private async deleteAvatarMedia(media: Media): Promise<void> {
-    await this.storageService.delete(media.bucket, media.key);
-    await this.mediaService.hardDelete(media.id);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
   }
 }

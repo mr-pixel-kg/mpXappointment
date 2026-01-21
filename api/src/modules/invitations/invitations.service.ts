@@ -261,7 +261,7 @@ export class InvitationsService {
     return this.accept(invitation.token, userId);
   }
 
-  async revoke(invitationId: string, organizationId: string): Promise<void> {
+  async revoke(invitationId: string, organizationId: string, actorId: string): Promise<void> {
     const invitation = await this.invitationRepository.findOne({
       where: {
         id: invitationId,
@@ -281,6 +281,7 @@ export class InvitationsService {
     this.logger.debug(`Invitation revoked: ${invitationId}`);
 
     this.auditService.log({
+      actorId,
       actorType: ActorType.USER,
       eventType: EventTypes.INVITATION.REVOKED,
       resourceType: 'invitation',

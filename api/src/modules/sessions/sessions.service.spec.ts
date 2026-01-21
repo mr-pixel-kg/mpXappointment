@@ -12,6 +12,7 @@ import {
 import { createExpiredSession, createMockSession, resetSessionFactory } from '../../test/factories';
 import { paginate } from 'nestjs-typeorm-paginate';
 
+import { AuditService } from '../audit/audit.service';
 import { Session } from './entities/session.entity';
 import { SessionsService } from './sessions.service';
 
@@ -39,17 +40,23 @@ jest.mock('nestjs-typeorm-paginate', () => ({
 describe('SessionsService', () => {
   let service: SessionsService;
   let sessionRepository: MockRepository<Session>;
+  let mockAuditService: jest.Mocked<AuditService>;
 
   beforeEach(async () => {
     resetSessionFactory();
 
     sessionRepository = createMockRepository<Session>();
+    mockAuditService = {
+      log: jest.fn(),
+      logSync: jest.fn(),
+    } as unknown as jest.Mocked<AuditService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SessionsService,
         { provide: getRepositoryToken(Session), useValue: sessionRepository },
         { provide: ConfigService, useValue: createMockConfigService() },
+        { provide: AuditService, useValue: mockAuditService },
       ],
     }).compile();
 

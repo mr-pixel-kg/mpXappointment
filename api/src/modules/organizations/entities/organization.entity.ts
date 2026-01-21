@@ -43,7 +43,7 @@ export class Organization {
   @OneToMany(() => OrganizationPluginConfig, (config) => config.organization)
   pluginConfigs: OrganizationPluginConfig[];
 
-  @OneToOne(() => OrganizationQuota, (quota) => quota.organization)
+  @OneToOne(() => OrganizationQuota, (quota) => quota.organization, { eager: true })
   quota?: OrganizationQuota | null;
 
   @Expose()

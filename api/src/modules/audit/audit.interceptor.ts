@@ -3,9 +3,14 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { Observable, catchError, tap, throwError } from 'rxjs';
 
+import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
 import { AuditService } from './audit.service';
 import { ActorType, AUDIT_METADATA_KEY, AuditStatus } from './constants/audit.constants';
 import type { AuditMetadata } from './interfaces/audit.interface';
+
+interface AuthenticatedRequest extends Request {
+  user?: ActiveUserData;
+}
 
 interface AuditResponse {
   id?: string;
@@ -25,8 +30,9 @@ export class AuditInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const startTime = Date.now();
+    const actorId = request.user?.userId;
 
     return next.handle().pipe(
       tap((response: unknown) => {
@@ -39,6 +45,7 @@ export class AuditInterceptor implements NestInterceptor {
           eventType: auditConfig.eventType,
           resourceType: auditConfig.resourceType,
           resourceId,
+          actorId,
           actorType: ActorType.USER,
           status: AuditStatus.SUCCESS,
           durationMs: Date.now() - startTime,
@@ -56,6 +63,7 @@ export class AuditInterceptor implements NestInterceptor {
           eventType: auditConfig.eventType,
           resourceType: auditConfig.resourceType,
           resourceId,
+          actorId,
           actorType: ActorType.USER,
           status: AuditStatus.FAILURE,
           errorMessage: error.message,

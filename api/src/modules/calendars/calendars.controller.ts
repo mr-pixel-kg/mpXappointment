@@ -195,9 +195,10 @@ export class CalendarsController {
   async addMember(
     @ActiveCalendar('calendar') calendar: Calendar,
     @ActiveCalendar('calendarMember') actorMember: CalendarMember | null,
+    @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: AddCalendarMemberDto,
   ): Promise<CalendarMemberResponseDto> {
-    return this.calendarMembersService.addMember(calendar, actorMember, dto);
+    return this.calendarMembersService.addMember(calendar, actorMember, activeUser.userId, dto);
   }
 
   @Patch(':calendarId/members/:memberId')

@@ -8,7 +8,6 @@ import { SortOrder } from '../../../common/enums/sort-order.enum';
 export enum AdminOrganizationSortField {
   NAME = 'name',
   CREATED_AT = 'createdAt',
-  MEMBER_COUNT = 'memberCount',
 }
 
 export class AdminOrganizationQueryDto extends PaginationQueryDto {

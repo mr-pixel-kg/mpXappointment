@@ -21,7 +21,6 @@ import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { OrganizationInvitation } from '../invitations/entities/organization-invitation.entity';
-import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
@@ -32,6 +31,7 @@ import {
 } from './dto/admin-organization-query.dto';
 import { AdminOrganizationResponseDto } from './dto/admin-organization-response.dto';
 import { OrganizationQueryDto } from './dto/organization-query.dto';
+import { OrganizationStatsResponseDto } from './dto/organization-stats-response.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
 
@@ -150,56 +150,8 @@ export class OrganizationsService {
     const queryBuilder = this.organizationRepository
       .createQueryBuilder('organization')
       .leftJoinAndSelect('organization.logo', 'logo')
-      .leftJoin('organization.quota', 'quota')
-      .addSelect(['quota.id', 'quota.maxUsers', 'quota.maxCalendars', 'quota.isActive'])
-      .leftJoin('quota.plugins', 'quotaPlugins')
-      .loadRelationCountAndMap('organization.memberCount', 'organization.memberships')
-      .loadRelationCountAndMap(
-        'organization.calendarCount',
-        'organization.memberships',
-        'calendarMembership',
-        (qb) =>
-          qb
-            .innerJoin('calendars', 'calendar', 'calendar.organizationId = organization.id')
-            .andWhere('calendar.deletedAt IS NULL'),
-      );
-
-    queryBuilder
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(DISTINCT calendar.id)', 'count')
-          .from('calendars', 'calendar')
-          .where('calendar.organizationId = organization.id')
-          .andWhere('calendar.deletedAt IS NULL');
-      }, 'calendarCount')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(DISTINCT form.id)', 'count')
-          .from('forms', 'form')
-          .where('form.organizationId = organization.id')
-          .andWhere('form.deletedAt IS NULL');
-      }, 'formCount')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(DISTINCT appointment.id)', 'count')
-          .from('appointments', 'appointment')
-          .innerJoin('calendars', 'cal', 'cal.id = appointment.calendarId')
-          .where('cal.organizationId = organization.id')
-          .andWhere('appointment.deletedAt IS NULL');
-      }, 'appointmentCount')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(DISTINCT membership.id)', 'count')
-          .from('memberships', 'membership')
-          .where('membership.organizationId = organization.id')
-          .andWhere('membership.deletedAt IS NULL');
-      }, 'memberCount')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(DISTINCT qp.id)', 'count')
-          .from('organization_quota_plugins', 'qp')
-          .where('qp.quotaId = quota.id');
-      }, 'pluginCount');
+      .leftJoinAndSelect('organization.quota', 'quota')
+      .leftJoinAndSelect('quota.plugins', 'quotaPlugins');
 
     if (search && search.trim()) {
       const searchTerm = `%${search.trim().toLowerCase()}%`;
@@ -238,9 +190,6 @@ export class OrganizationsService {
       case AdminOrganizationSortField.NAME:
         queryBuilder.orderBy('organization.name', sortOrderValue);
         break;
-      case AdminOrganizationSortField.MEMBER_COUNT:
-        queryBuilder.orderBy('memberCount', sortOrderValue);
-        break;
       case AdminOrganizationSortField.CREATED_AT:
       default:
         queryBuilder.orderBy('organization.createdAt', sortOrderValue);
@@ -249,35 +198,26 @@ export class OrganizationsService {
 
     const result = await paginate<Organization>(queryBuilder, { page, limit });
 
-    const items = result.items.map((org: Organization & Record<string, unknown>) => {
-      const rawOrg = org as unknown as Record<string, unknown>;
-      const quota = (
-        org as unknown as {
-          quota?: { id: string; maxUsers: number; maxCalendars: number; isActive: boolean };
-        }
-      ).quota;
+    const items: AdminOrganizationResponseDto[] = result.items.map((org) => {
+      const quota = org.quota;
 
       return {
         id: org.id,
         name: org.name,
         slug: org.slug,
         logo: org.logo,
-        memberCount: Number(rawOrg.memberCount) || 0,
-        calendarCount: Number(rawOrg.calendarCount) || 0,
-        formCount: Number(rawOrg.formCount) || 0,
-        appointmentCount: Number(rawOrg.appointmentCount) || 0,
         quota: quota
           ? {
               id: quota.id,
               maxUsers: quota.maxUsers,
               maxCalendars: quota.maxCalendars,
               isActive: quota.isActive,
-              pluginCount: Number(rawOrg.pluginCount) || 0,
+              pluginCount: quota.plugins?.length ?? 0,
             }
           : null,
         createdAt: org.createdAt,
         updatedAt: org.updatedAt,
-      } as AdminOrganizationResponseDto;
+      };
     });
 
     return {
@@ -287,7 +227,11 @@ export class OrganizationsService {
     };
   }
 
-  async update(organizationId: string, dto: UpdateOrganizationDto): Promise<Organization> {
+  async update(
+    organizationId: string,
+    dto: UpdateOrganizationDto,
+    actorId: string,
+  ): Promise<Organization> {
     const organization = await this.findById(organizationId);
 
     if (dto.slug && dto.slug !== organization.slug) {
@@ -313,6 +257,7 @@ export class OrganizationsService {
 
     if (Object.keys(changes).length > 0) {
       this.auditService.log({
+        actorId,
         actorType: ActorType.USER,
         eventType: EventTypes.ORGANIZATION.UPDATED,
         resourceType: 'organization',
@@ -326,7 +271,7 @@ export class OrganizationsService {
     return this.findById(organizationId);
   }
 
-  async delete(organizationId: string): Promise<void> {
+  async delete(organizationId: string, actorId: string): Promise<void> {
     const organization = await this.findById(organizationId);
     const queryRunner = this.organizationRepository.manager.connection.createQueryRunner();
     await queryRunner.connect();
@@ -350,6 +295,7 @@ export class OrganizationsService {
     );
 
     this.auditService.log({
+      actorId,
       actorType: ActorType.USER,
       eventType: EventTypes.ORGANIZATION.DELETED,
       resourceType: 'organization',
@@ -390,10 +336,27 @@ export class OrganizationsService {
     const updatedOrganization = await this.organizationRepository.save(organization);
 
     if (oldLogo) {
-      await this.deleteLogoMedia(oldLogo);
+      await this.mediaService.softDelete(oldLogo.id);
     }
 
     this.logger.debug(`Logo updated for organization: ${organizationId}`);
+
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.ORGANIZATION.LOGO_UPLOADED,
+      resourceType: 'organization',
+      resourceId: organizationId,
+      resourceName: organization.name,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        logoId: { old: oldLogo?.id ?? null, new: organization.logo.id },
+        logoUrl: {
+          old: oldLogo ? this.mediaService.getUrl(oldLogo) : null,
+          new: this.mediaService.getUrl(organization.logo),
+        },
+      },
+    });
+
     return updatedOrganization;
   }
 
@@ -404,20 +367,81 @@ export class OrganizationsService {
       throw new NotFoundException('Organization does not have a logo');
     }
 
-    const logoToDelete = organization.logo;
+    const oldLogo = organization.logo;
+    const oldLogoUrl = this.mediaService.getUrl(oldLogo);
 
     organization.logo = null;
     const updatedOrganization = await this.organizationRepository.save(organization);
 
-    await this.deleteLogoMedia(logoToDelete);
+    await this.mediaService.softDelete(oldLogo.id);
 
     this.logger.debug(`Logo deleted for organization: ${organizationId}`);
+
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.ORGANIZATION.LOGO_DELETED,
+      resourceType: 'organization',
+      resourceId: organizationId,
+      resourceName: organization.name,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        logoId: { old: oldLogo.id, new: null },
+        logoUrl: { old: oldLogoUrl, new: null },
+      },
+    });
+
     return updatedOrganization;
   }
 
-  private async deleteLogoMedia(media: Media): Promise<void> {
-    await this.storageService.delete(media.bucket, media.key);
-    await this.mediaService.hardDelete(media.id);
+  async getOrganizationStats(organizationId: string): Promise<OrganizationStatsResponseDto> {
+    await this.findById(organizationId);
+
+    const stats = await this.organizationRepository
+      .createQueryBuilder('organization')
+      .select([])
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT membership.id)', 'count')
+          .from('memberships', 'membership')
+          .where('membership.organizationId = organization.id')
+          .andWhere('membership.deletedAt IS NULL');
+      }, 'memberCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT calendar.id)', 'count')
+          .from('calendars', 'calendar')
+          .where('calendar.organizationId = organization.id')
+          .andWhere('calendar.deletedAt IS NULL');
+      }, 'calendarCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT form.id)', 'count')
+          .from('forms', 'form')
+          .where('form.organizationId = organization.id')
+          .andWhere('form.deletedAt IS NULL');
+      }, 'formCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT appointment.id)', 'count')
+          .from('appointments', 'appointment')
+          .innerJoin('calendars', 'cal', 'cal.id = appointment.calendarId')
+          .where('cal.organizationId = organization.id')
+          .andWhere('appointment.deletedAt IS NULL');
+      }, 'appointmentCount')
+      .where('organization.id = :organizationId', { organizationId })
+      .getRawOne<{
+        memberCount: string | null;
+        calendarCount: string | null;
+        formCount: string | null;
+        appointmentCount: string | null;
+      }>();
+
+    return {
+      memberCount: Number(stats?.memberCount) || 0,
+      calendarCount: Number(stats?.calendarCount) || 0,
+      formCount: Number(stats?.formCount) || 0,
+      appointmentCount: Number(stats?.appointmentCount) || 0,
+    };
   }
 
   private async generateUniqueSlug(name: string): Promise<string> {

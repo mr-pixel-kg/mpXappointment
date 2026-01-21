@@ -1265,6 +1265,291 @@
       "disconnectError": "Microsoft-Konto konnte nicht getrennt werden"
     }
   },
+  "admin": {
+    "navigation": {
+      "title": "Administration",
+      "overview": "Übersicht",
+      "users": "Benutzer",
+      "organizations": "Organisationen",
+      "auditLogs": "Audit-Protokolle"
+    },
+    "overview": {
+      "title": "Admin-Dashboard",
+      "description": "Systemübersicht und Metriken",
+      "totalUsers": "Gesamtbenutzer",
+      "totalOrganizations": "Gesamtorganisationen",
+      "todayEvents": "Heutige Ereignisse",
+      "successRate": "Erfolgsrate",
+      "recentActivity": "Letzte Aktivität",
+      "recentActivityDescription": "Neueste Audit-Ereignisse im gesamten System",
+      "viewAll": "Alle anzeigen",
+      "noActivity": "Keine aktuellen Aktivitäten",
+      "noActivityHint": "Aktivitäten werden hier angezeigt, sobald Ereignisse auftreten",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "earlier": "Früher"
+    },
+    "users": {
+      "title": "Benutzer",
+      "description": "Alle Benutzer im System verwalten",
+      "info": {
+        "title": "Benutzerinformationen",
+        "description": "Grundlegende Benutzerprofilinformationen"
+      },
+      "stats": {
+        "title": "Übersichtsstatistiken",
+        "description": "Benutzeraktivitätsstatistiken",
+        "organizations": "Organisationen",
+        "calendars": "Kalender",
+        "appointments": "Termine",
+        "activeSessions": "Aktive Sitzungen",
+        "owned": "{count} besitzt"
+      },
+      "memberships": {
+        "title": "Mitgliedschaften",
+        "description": "Organisationen, denen dieser Benutzer angehört",
+        "noMemberships": "Benutzer ist kein Mitglied einer Organisation",
+        "organization": "Organisation",
+        "joined": "Beigetreten"
+      },
+      "sessions": {
+        "title": "Sitzungen",
+        "description": "Aktive Sitzungen für diesen Benutzer",
+        "noSessions": "Keine aktiven Sitzungen",
+        "device": "Gerät",
+        "ipAddress": "IP-Adresse",
+        "created": "Erstellt",
+        "expires": "Läuft ab"
+      },
+      "actionsCard": {
+        "title": "Aktionen",
+        "description": "Administrative Aktionen für diesen Benutzer",
+        "sendPasswordReset": "Passwort-Reset senden",
+        "invalidateSessions": "Alle Sitzungen ungültig machen",
+        "dangerZone": "Gefahrenzone",
+        "deleteUser": "Benutzer löschen"
+      },
+      "deleteDialog": {
+        "title": "Benutzer löschen?",
+        "description": "Diese Aktion kann nicht rückgängig gemacht werden. Das Benutzerkonto und alle zugehörigen Daten werden dauerhaft gelöscht.",
+        "confirm": "Benutzer löschen"
+      },
+      "invalidateSessionsDialog": {
+        "title": "Alle Sitzungen ungültig machen?",
+        "description": "Alle aktiven Sitzungen für diesen Benutzer werden beendet. Der Benutzer muss sich erneut anmelden.",
+        "confirm": "Sitzungen ungültig machen"
+      },
+      "passwordResetDialog": {
+        "title": "Passwort-Reset-E-Mail senden?",
+        "descriptionPrefix": "Eine Passwort-Reset-E-Mail wird an ",
+        "descriptionSuffix": " gesendet. Der Benutzer kann dann ein neues Passwort festlegen.",
+        "confirm": "Reset-E-Mail senden"
+      }
+    },
+    "organizations": {
+      "title": "Organisationen",
+      "description": "Alle Organisationen im System verwalten",
+      "info": {
+        "title": "Organisationsinformationen",
+        "description": "Grundlegende Organisationsdetails"
+      },
+      "stats": {
+        "title": "Übersichtsstatistiken",
+        "description": "Organisationsstatistiken",
+        "members": "Mitglieder",
+        "calendars": "Kalender",
+        "forms": "Formulare",
+        "appointments": "Termine"
+      },
+      "quota": {
+        "title": "Kontingentinformationen",
+        "description": "Ressourcennutzung und Limits",
+        "editQuota": "Kontingent bearbeiten",
+        "createQuota": "Kontingent erstellen",
+        "deleteQuota": "Löschen",
+        "noQuota": "Kein Kontingent für diese Organisation konfiguriert",
+        "status": "Status",
+        "maxUsers": "Max. Benutzer",
+        "maxCalendars": "Max. Kalender",
+        "max": "Max: {count}",
+        "noLimit": "Kein Limit",
+        "pluginQuotas": "Plugin-Kontingente",
+        "addPlugin": "Plugin hinzufügen",
+        "noPlugins": "Keine Plugin-Kontingente konfiguriert",
+        "noPluginsHint": "Klicken Sie auf \"Plugin hinzufügen\", um Plugins für diese Organisation zu aktivieren",
+        "plugin": "Plugin",
+        "enabled": "Aktiviert",
+        "provisioned": "Bereitgestellt"
+      },
+      "quotaForm": {
+        "createTitle": "Kontingent erstellen",
+        "editTitle": "Kontingent bearbeiten",
+        "createDescription": "Ressourcenlimits für diese Organisation festlegen",
+        "editDescription": "Ressourcenlimits für diese Organisation aktualisieren"
+      },
+      "deleteQuotaDialog": {
+        "title": "Kontingent löschen?",
+        "description": "Alle Kontingentlimits für diese Organisation werden entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+        "confirm": "Kontingent löschen"
+      },
+      "addPluginDialog": {
+        "title": "Plugin-Kontingent hinzufügen",
+        "description": "Ein Plugin für diese Organisation aktivieren, um die Funktionalität zu erweitern",
+        "searchLabel": "Plugins suchen",
+        "searchPlaceholder": "Nach Name oder Beschreibung suchen...",
+        "allProvisioned": "Alle verfügbaren Plugins wurden bereitgestellt",
+        "noResults": "Keine Plugins entsprechen Ihrer Suche",
+        "selectedPlugin": "Ausgewähltes Plugin",
+        "enablePlugin": "Plugin aktivieren",
+        "enableDescription": "Wenn aktiviert, ist das Plugin für diese Organisation aktiv",
+        "submit": "Plugin hinzufügen",
+        "adding": "Wird hinzugefügt..."
+      },
+      "deletePluginDialog": {
+        "title": "Plugin-Kontingent entfernen?",
+        "descriptionPrefix": "Das ",
+        "descriptionSuffix": "-Plugin-Kontingent wird von dieser Organisation entfernt.",
+        "confirm": "Plugin entfernen"
+      }
+    },
+    "audit": {
+      "title": "Audit-Protokolle",
+      "description": "Systemprüfpfad und Aktivitätsprotokolle anzeigen",
+      "searchPlaceholder": "Nach Ressourcen-ID suchen...",
+      "export": "Exportieren",
+      "exportCsv": "Als CSV exportieren",
+      "exportJson": "Als JSON exportieren",
+      "exportSuccess": "Export abgeschlossen",
+      "exportError": "Protokolle konnten nicht exportiert werden",
+      "eventTypes": "Ereignistypen",
+      "statusSuccess": "Erfolgreich",
+      "statusFailure": "Fehlgeschlagen",
+      "actorUser": "Benutzer",
+      "actorSystem": "System",
+      "actorService": "Dienst",
+      "actorUnknown": "Unbekannt",
+      "actorInfo": {
+        "title": "Akteurinformationen",
+        "description": "Wer diese Aktion durchgeführt hat",
+        "actorType": "Akteurtyp",
+        "actor": "Akteur",
+        "actorId": "Akteur-ID"
+      },
+      "requestDetails": {
+        "title": "Anforderungsdetails",
+        "ipAddress": "IP-Adresse:",
+        "userAgent": "User Agent:",
+        "requestId": "Anfrage-ID:",
+        "correlationId": "Korrelations-ID:",
+        "duration": "Dauer:",
+        "ms": "ms",
+        "noDetails": "Keine Anforderungsdetails verfügbar"
+      },
+      "changes": {
+        "title": "Änderungen",
+        "description": "Was in dieser Operation geändert wurde",
+        "field": "Feld",
+        "oldValue": "Alter Wert",
+        "newValue": "Neuer Wert",
+        "more": "mehr",
+        "less": "weniger"
+      },
+      "event": {
+        "title": "Ereignisinformationen",
+        "description": "Details zum Audit-Ereignis",
+        "eventType": "Ereignistyp",
+        "logId": "Protokoll-ID",
+        "resourceType": "Ressourcentyp",
+        "resourceId": "Ressourcen-ID",
+        "resourceName": "Ressourcenname"
+      },
+      "metadata": {
+        "errorDetails": "Fehlerdetails",
+        "errorDescription": "Informationen über den Fehler",
+        "additionalMetadata": "Zusätzliche Metadaten",
+        "metadataDescription": "Zusätzliche Informationen zu diesem Ereignis"
+      },
+      "relatedEvents": {
+        "title": "Verwandte Ereignisse",
+        "description": "Andere Ereignisse im Zusammenhang mit dieser Aktion",
+        "resource": "Ressource"
+      }
+    },
+    "filters": {
+      "allRoles": "Alle Rollen",
+      "allVerification": "Alle Verifizierung",
+      "verified": "Verifiziert",
+      "unverified": "Nicht verifiziert",
+      "allQuota": "Alle Kontingente",
+      "hasQuota": "Hat Kontingent",
+      "noQuota": "Kein Kontingent",
+      "allStatus": "Alle Status",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "allActors": "Alle Akteure",
+      "allUsers": "Alle Benutzer",
+      "allOrganizations": "Alle Organisationen",
+      "searchUsers": "Benutzer suchen...",
+      "searchOrganizations": "Organisationen suchen...",
+      "pickDateRange": "Datumsbereich wählen",
+      "createdDate": "Erstellungsdatum",
+      "dateRange": "Datumsbereich",
+      "from": "Von",
+      "to": "Bis"
+    },
+    "table": {
+      "user": "Benutzer",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "organizations": "Organisationen",
+      "verified": "Verifiziert",
+      "created": "Erstellt",
+      "organization": "Organisation",
+      "members": "Mitglieder",
+      "calendars": "Kalender",
+      "forms": "Formulare",
+      "quota": "Kontingent",
+      "users": "Benutzer",
+      "event": "Ereignis",
+      "actor": "Akteur",
+      "resource": "Ressource",
+      "status": "Status",
+      "timestamp": "Zeitstempel"
+    },
+    "actions": {
+      "viewDetails": "Details anzeigen"
+    },
+    "common": {
+      "yes": "Ja",
+      "no": "Nein",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "verified": "Verifiziert",
+      "unverified": "Nicht verifiziert",
+      "id": "ID",
+      "ownerId": "Eigentümer-ID",
+      "paid": "Bezahlt"
+    },
+    "labels": {
+      "id": "ID",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "status": "Status",
+      "created": "Erstellt",
+      "timestamp": "Zeitstempel",
+      "device": "Gerät",
+      "ipAddress": "IP-Adresse",
+      "expires": "Läuft ab",
+      "joined": "Beigetreten",
+      "ownerId": "Eigentümer-ID",
+      "paid": "Bezahlt",
+      "maxUsers": "Max. Benutzer",
+      "maxCalendars": "Max. Kalender",
+      "max": "Max: {count}",
+      "noLimit": "Kein Limit",
+      "owned": "{count} besitzt"
+    }
+  },
   "publicBooking": {
     "title": "Termin buchen",
     "loading": "Buchungsformular wird geladen...",

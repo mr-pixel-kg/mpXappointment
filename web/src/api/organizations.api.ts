@@ -20,6 +20,7 @@ import type {
   PluginQuotaResponseDto,
   AdminOrganizationQueryDto,
   AdminOrganizationResponseDto,
+  OrganizationStatsResponseDto,
 } from '@/types';
 
 export const organizationsApi = {
@@ -90,6 +91,13 @@ export const organizationsApi = {
   deleteLogo: async (organizationId: string): Promise<OrganizationResponseDto> => {
     const { data } = await apiClient.delete<OrganizationResponseDto>(
       `/organizations/${organizationId}/logo`,
+    );
+    return data;
+  },
+
+  getStats: async (organizationId: string): Promise<OrganizationStatsResponseDto> => {
+    const { data } = await apiClient.get<OrganizationStatsResponseDto>(
+      `/organizations/${organizationId}/stats`,
     );
     return data;
   },

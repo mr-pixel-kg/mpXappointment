@@ -123,6 +123,7 @@ export class FormMembersService {
   async addMember(
     form: Form,
     actorMember: FormMember | null,
+    actorUserId: string,
     dto: AddFormMemberDto,
   ): Promise<FormMemberResponseDto> {
     if (dto.role === FormRole.OWNER && actorMember?.role !== FormRole.OWNER) {
@@ -158,7 +159,7 @@ export class FormMembersService {
     this.logger.debug(`Form member added: ${dto.userId} to form: ${form.id}`);
 
     this.auditService.log({
-      actorId: actorMember?.user?.id,
+      actorId: actorUserId,
       actorType: ActorType.USER,
       eventType: EventTypes.FORM.MEMBER_ADDED,
       resourceType: 'form_member',
@@ -293,6 +294,16 @@ export class FormMembersService {
     if (membership.role === FormRole.OWNER) {
       throw new ForbiddenException('Owner cannot leave the form. Transfer ownership first.');
     }
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.MEMBER_LEFT,
+      resourceType: 'form_member',
+      resourceId: membership.id,
+      status: AuditStatus.SUCCESS,
+      metadata: { formId, role: membership.role },
+    });
 
     await this.formMemberRepository.softDelete(membership.id);
 

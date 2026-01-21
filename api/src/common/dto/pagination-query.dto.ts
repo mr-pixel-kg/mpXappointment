@@ -20,12 +20,12 @@ export class PaginationQueryDto {
     example: 20,
     default: 20,
     minimum: 1,
-    maximum: 100,
+    maximum: 250,
   })
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
+  @Max(250)
   @IsOptional()
   limit?: number = 20;
 

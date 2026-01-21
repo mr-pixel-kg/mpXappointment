@@ -18,6 +18,10 @@ export function setupGuards(router: Router): void {
       return { name: 'login' };
     }
 
+    if (to.meta.requiresAdmin && authStore.user?.role !== 'admin') {
+      return { name: 'home' };
+    }
+
     if (to.meta.requiresAuth && authStore.isAuthenticated) {
       const organizationStore = useOrganizationStore();
 

@@ -225,7 +225,6 @@ onMounted(() => {
 
     <form @submit.prevent>
       <div class="space-y-6">
-        <!-- Duration Selection -->
         <div v-if="durationOptions.length > 1">
           <div>
             <label class="text-base font-medium">
@@ -251,7 +250,6 @@ onMounted(() => {
         </div>
 
         <div class="flex flex-col gap-3 md:flex-row md:items-start">
-          <!-- Date Selection -->
           <div class="flex flex-1">
             <div class="flex w-full flex-col">
               <label class="text-base font-medium">{{ dateLabel }}</label>
@@ -274,7 +272,6 @@ onMounted(() => {
             </div>
           </div>
 
-          <!-- Time Slot Selection -->
           <div class="flex min-h-80 flex-1 md:min-h-0 md:self-stretch">
             <div class="flex w-full flex-col">
               <label class="text-base font-medium">
@@ -287,12 +284,10 @@ onMounted(() => {
                 class="relative mt-2 flex min-h-0 flex-1 flex-col rounded-lg border p-4"
                 :class="{ 'border-destructive': timeSlotErrors.length > 0 }"
               >
-                <!-- Loading State -->
                 <div v-if="isLoadingSlots" class="flex h-full items-center justify-center">
                   <div class="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
                 </div>
 
-                <!-- Error State -->
                 <div
                   v-else-if="fetchError"
                   class="text-destructive absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
@@ -303,7 +298,6 @@ onMounted(() => {
                   </Button>
                 </div>
 
-                <!-- Available Slots -->
                 <div
                   v-else-if="slotsForSelectedDate.length > 0"
                   class="absolute inset-4 space-y-2 overflow-y-auto"
@@ -321,7 +315,6 @@ onMounted(() => {
                   </Button>
                 </div>
 
-                <!-- No Slots Available -->
                 <div
                   v-else
                   class="text-muted-foreground absolute inset-0 flex flex-col items-center justify-center px-4 text-center"

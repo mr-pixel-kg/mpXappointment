@@ -5,14 +5,19 @@ import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { Settings, Home, Calendars, ClipboardList } from 'lucide-vue-next';
 import NavMain, { type NavItem, type NavSubItem } from '@/components/NavMain.vue';
+import NavAdmin from '@/components/NavAdmin.vue';
 import NavUser from '@/components/NavUser.vue';
 import OrganizationSwitcher from '@/components/OrganizationSwitcher.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
 import { useOrganizationStore } from '@/stores/organization.store';
+import { useAuthStore } from '@/stores/auth.store';
 
 const { t } = useI18n();
 const organizationStore = useOrganizationStore();
+const authStore = useAuthStore();
 const { currentOrganizationSlug, organizations } = storeToRefs(organizationStore);
+
+const isGlobalAdmin = computed(() => authStore.user?.role === 'admin');
 
 const props = withDefaults(defineProps<SidebarProps>(), {
   variant: 'inset',
@@ -98,6 +103,7 @@ const navMain = computed<NavItem[]>(() => [
     </SidebarHeader>
     <SidebarContent>
       <NavMain :items="navMain" />
+      <NavAdmin v-if="isGlobalAdmin" />
     </SidebarContent>
     <SidebarFooter>
       <NavUser />

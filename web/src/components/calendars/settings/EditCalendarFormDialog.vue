@@ -92,7 +92,6 @@ const canSubmit = computed(() => {
       </DialogHeader>
 
       <div v-if="props.calendarForm" class="space-y-4 py-4">
-        <!-- Show selected form info -->
         <div class="bg-muted/50 rounded-lg border p-3">
           <p class="truncate font-medium">{{ props.calendarForm.form.name }}</p>
           <p
@@ -103,7 +102,6 @@ const canSubmit = computed(() => {
           </p>
         </div>
 
-        <!-- Configuration Options -->
         <div class="space-y-4">
           <div class="space-y-2">
             <Label for="edit-booking-slug">{{

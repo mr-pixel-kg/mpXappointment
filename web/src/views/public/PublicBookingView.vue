@@ -79,19 +79,16 @@ onMounted(loadForm);
 
 <template>
   <div class="mx-auto max-w-3xl">
-    <!-- Loading State -->
     <div v-if="isLoading" class="flex items-center justify-center py-12">
       <div class="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
     </div>
 
-    <!-- Error State -->
     <Alert v-else-if="error && !submissionResult" variant="destructive" class="mb-6">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>{{ t('publicBooking.errorTitle') }}</AlertTitle>
       <AlertDescription>{{ error }}</AlertDescription>
     </Alert>
 
-    <!-- Success State -->
     <template v-else-if="submissionResult">
       <Card>
         <CardHeader class="text-center">
@@ -137,7 +134,6 @@ onMounted(loadForm);
       </Card>
     </template>
 
-    <!-- Form View -->
     <template v-else-if="formData">
       <div class="mb-6 text-center">
         <h1 class="text-2xl font-bold">{{ formData.calendar.name }}</h1>

@@ -48,6 +48,6 @@ const showInheritedBadge = computed(
         {{ error }}
       </p>
     </div>
-    <Switch :id="fieldKey" v-model:checked="value" :disabled="disabled" />
+    <Switch :id="fieldKey" v-model:model-value="value" :disabled="disabled" />
   </div>
 </template>

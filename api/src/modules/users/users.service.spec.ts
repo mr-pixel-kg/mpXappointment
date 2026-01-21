@@ -70,6 +70,8 @@ describe('UsersService', () => {
     mockMediaService = {
       create: jest.fn(),
       hardDelete: jest.fn().mockResolvedValue(undefined),
+      getUrl: jest.fn().mockReturnValue('http://localhost:3000/test-url'),
+      softDelete: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<MediaService>;
     mockAuditService = {
       log: jest.fn(),
@@ -677,8 +679,7 @@ describe('UsersService', () => {
 
       await service.uploadAvatar('user-1', mockFile);
 
-      expect(mockStorageService.delete).toHaveBeenCalledWith(oldMedia.bucket, oldMedia.key);
-      expect(mockMediaService.hardDelete).toHaveBeenCalledWith('old-media');
+      expect(mockMediaService.softDelete).toHaveBeenCalledWith('old-media');
     });
   });
 
@@ -693,8 +694,7 @@ describe('UsersService', () => {
 
       const result = await service.deleteAvatar('user-1');
 
-      expect(mockStorageService.delete).toHaveBeenCalledWith(mockMedia.bucket, mockMedia.key);
-      expect(mockMediaService.hardDelete).toHaveBeenCalledWith(mockMedia.id);
+      expect(mockMediaService.softDelete).toHaveBeenCalledWith(mockMedia.id);
       expect(result.avatar).toBeNull();
     });
 

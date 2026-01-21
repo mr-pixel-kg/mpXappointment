@@ -35,18 +35,6 @@ export class AdminOrganizationResponseDto {
   @Type(() => MediaResponseDto)
   logo?: MediaResponseDto | null;
 
-  @ApiProperty({ example: 5, description: 'Number of members in the organization' })
-  memberCount: number;
-
-  @ApiProperty({ example: 3, description: 'Number of calendars in the organization' })
-  calendarCount: number;
-
-  @ApiProperty({ example: 2, description: 'Number of forms in the organization' })
-  formCount: number;
-
-  @ApiProperty({ example: 150, description: 'Number of appointments in the organization' })
-  appointmentCount: number;
-
   @ApiPropertyOptional({
     type: () => AdminQuotaSummaryDto,
     nullable: true,

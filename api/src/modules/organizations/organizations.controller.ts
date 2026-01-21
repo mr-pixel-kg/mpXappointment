@@ -43,6 +43,7 @@ import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { CreateQuotaDto } from './dto/create-quota.dto';
 import { OrganizationQueryDto } from './dto/organization-query.dto';
 import { OrganizationResponseDto } from './dto/organization-response.dto';
+import { OrganizationStatsResponseDto } from './dto/organization-stats-response.dto';
 import { PaginatedOrganizationResponseDto } from './dto/paginated-organization-response.dto';
 import { PluginQuotaResponseDto, QuotaResponseDto } from './dto/quota-response.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
@@ -65,7 +66,7 @@ export class OrganizationsController {
 
   @Get()
   @RequirePermissions(['global:organizations.read'])
-  @ApiOperation({ summary: 'List All Organizations (Admin)' })
+  @ApiOperation({ summary: 'List All Organizations' })
   @ApiResponse({
     status: 200,
     description: 'Paginated list of all organizations with stats',
@@ -126,6 +127,7 @@ export class OrganizationsController {
   @ApiResponse({ status: 404, description: 'Target user not a member (for ownership transfer)' })
   @ApiResponse({ status: 409, description: 'Slug already exists' })
   async update(
+    @ActiveUser() activeUser: ActiveUserData,
     @ActiveOrganization('organization') organization: Organization,
     @ActiveOrganization('membership') membership: Membership,
     @Body() dto: UpdateOrganizationDto,
@@ -140,7 +142,7 @@ export class OrganizationsController {
         dto.ownerId,
       );
     }
-    return this.organizationsService.update(organization.id, dto);
+    return this.organizationsService.update(organization.id, dto, activeUser.userId);
   }
 
   @Delete(':organizationId')
@@ -150,8 +152,11 @@ export class OrganizationsController {
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Organization deleted' })
   @ApiResponse({ status: 403, description: 'Only owner can delete' })
-  async delete(@ActiveOrganization('organization') organization: Organization): Promise<void> {
-    await this.organizationsService.delete(organization.id);
+  async delete(
+    @ActiveUser() activeUser: ActiveUserData,
+    @ActiveOrganization('organization') organization: Organization,
+  ): Promise<void> {
+    await this.organizationsService.delete(organization.id, activeUser.userId);
   }
 
   @Patch(':organizationId/logo')
@@ -205,6 +210,23 @@ export class OrganizationsController {
     @ActiveOrganization('organization') organization: Organization,
   ): Promise<OrganizationResponseDto> {
     return this.organizationsService.deleteLogo(organization.id);
+  }
+
+  @Get(':organizationId/stats')
+  @RequirePermissions(['global:organizations.read'])
+  @ApiOperation({ summary: 'Get Organization Stats' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Organization statistics',
+    type: OrganizationStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getOrganizationStats(
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+  ): Promise<OrganizationStatsResponseDto> {
+    return this.organizationsService.getOrganizationStats(organizationId);
   }
 
   @Get(':organizationId/quota')

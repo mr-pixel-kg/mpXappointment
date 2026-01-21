@@ -4,6 +4,8 @@ import type { Readable } from 'stream';
 import { Repository } from 'typeorm';
 
 import { StorageService } from '../../storage/storage.service';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { Media } from './entities/media.entity';
 import { MediaUrlHolder } from './media-url.holder';
 
@@ -34,6 +36,7 @@ export class MediaService {
     @InjectRepository(Media)
     private readonly mediaRepository: Repository<Media>,
     private readonly storageService: StorageService,
+    private readonly auditService: AuditService,
   ) {}
 
   async create(input: CreateMediaInput): Promise<Media> {
@@ -94,6 +97,20 @@ export class MediaService {
       `Media uploaded and created: ${savedMedia.id} at ${options.bucket}/${options.key}`,
     );
 
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.UPLOADED,
+      resourceType: 'media',
+      resourceId: savedMedia.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        bucket: options.bucket,
+        key: options.key,
+        mimeType: options.mimeType,
+        size,
+      },
+    });
+
     return savedMedia;
   }
 
@@ -132,6 +149,15 @@ export class MediaService {
     await this.mediaRepository.softDelete(id);
 
     this.logger.debug(`Media soft deleted: ${id}`);
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.DELETED,
+      resourceType: 'media',
+      resourceId: id,
+      status: AuditStatus.SUCCESS,
+      metadata: { bucket: media.bucket, key: media.key },
+    });
   }
 
   async hardDelete(id: string): Promise<void> {
@@ -141,6 +167,32 @@ export class MediaService {
     await this.mediaRepository.delete(id);
 
     this.logger.debug(`Media hard deleted: ${id}`);
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.DELETED,
+      resourceType: 'media',
+      resourceId: id,
+      status: AuditStatus.SUCCESS,
+      metadata: { bucket: media.bucket, key: media.key, hardDelete: true },
+    });
+  }
+
+  async softDelete(id: string): Promise<void> {
+    const media = await this.findById(id);
+
+    await this.mediaRepository.softDelete(id);
+
+    this.logger.debug(`Media soft deleted (file preserved): ${id}`);
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.DELETED,
+      resourceType: 'media',
+      resourceId: id,
+      status: AuditStatus.SUCCESS,
+      metadata: { bucket: media.bucket, key: media.key, preservedInStorage: true },
+    });
   }
 
   getUrl(media: Media): string {

@@ -221,7 +221,6 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
           </p>
         </div>
 
-        <!-- Selected Form -->
         <div v-else class="space-y-4">
           <Label>{{ t('calendars.settings.attachFormDialog.selectedForm') }}</Label>
           <div class="bg-muted/50 flex items-center gap-3 rounded-lg border p-3">
@@ -236,7 +235,6 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
             </Button>
           </div>
 
-          <!-- Configuration Options -->
           <div class="space-y-4 pt-2">
             <div class="space-y-2">
               <Label for="booking-slug">{{

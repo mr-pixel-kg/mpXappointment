@@ -10,7 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import { paginate, Pagination } from 'nestjs-typeorm-paginate';
+import { paginateRawAndEntities, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
@@ -22,7 +22,6 @@ import { ImageService } from '../../storage/image.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
-import type { Media } from '../media/entities/media.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
 import { Session } from '../sessions/entities/session.entity';
@@ -367,10 +366,27 @@ export class UsersService {
     const updatedUser = await this.userRepository.save(user);
 
     if (oldAvatar) {
-      await this.deleteAvatarMedia(oldAvatar);
+      await this.mediaService.softDelete(oldAvatar.id);
     }
 
     this.logger.debug(`Avatar updated for user ${userId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.AVATAR_UPLOADED,
+      resourceType: 'user',
+      resourceId: userId,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        avatarId: { old: oldAvatar?.id ?? null, new: user.avatar.id },
+        avatarUrl: {
+          old: oldAvatar ? this.mediaService.getUrl(oldAvatar) : null,
+          new: this.mediaService.getUrl(user.avatar),
+        },
+      },
+    });
+
     return updatedUser;
   }
 
@@ -381,14 +397,29 @@ export class UsersService {
       throw new NotFoundException('User does not have an avatar');
     }
 
-    const avatarToDelete = user.avatar;
+    const oldAvatar = user.avatar;
+    const oldAvatarUrl = this.mediaService.getUrl(oldAvatar);
 
     user.avatar = null;
     const updatedUser = await this.userRepository.save(user);
 
-    await this.deleteAvatarMedia(avatarToDelete);
+    await this.mediaService.softDelete(oldAvatar.id);
 
     this.logger.debug(`Avatar deleted for user ${userId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.AVATAR_DELETED,
+      resourceType: 'user',
+      resourceId: userId,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        avatarId: { old: oldAvatar.id, new: null },
+        avatarUrl: { old: oldAvatarUrl, new: null },
+      },
+    });
+
     return updatedUser;
   }
 
@@ -465,20 +496,23 @@ export class UsersService {
         break;
     }
 
-    const result = await paginate<User>(queryBuilder, { page, limit });
+    const [result, raw] = await paginateRawAndEntities<User>(queryBuilder, { page, limit });
 
-    const items = result.items.map((user: User & { organizationCount?: number }) => ({
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      firstName: user.firstName ?? null,
-      lastName: user.lastName ?? null,
-      role: user.role,
-      avatar: user.avatar,
-      emailVerifiedAt: user.emailVerifiedAt ?? null,
-      organizationCount: Number(user.organizationCount) || 0,
-      createdAt: user.createdAt,
-    }));
+    const items = result.items.map((user, index) => {
+      const rawRow = raw[index] as Record<string, unknown>;
+      return {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        firstName: user.firstName ?? null,
+        lastName: user.lastName ?? null,
+        role: user.role,
+        avatar: user.avatar,
+        emailVerifiedAt: user.emailVerifiedAt ?? null,
+        organizationCount: Number(rawRow?.organizationCount) || 0,
+        createdAt: user.createdAt,
+      };
+    });
 
     return {
       items,
@@ -690,10 +724,5 @@ export class UsersService {
     });
 
     return { invalidatedCount };
-  }
-
-  private async deleteAvatarMedia(media: Media): Promise<void> {
-    await this.storageService.delete(media.bucket, media.key);
-    await this.mediaService.hardDelete(media.id);
   }
 }

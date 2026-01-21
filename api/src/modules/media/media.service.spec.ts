@@ -9,6 +9,7 @@ import {
 } from '../../test/mocks';
 import { createMockMedia, resetMediaFactory } from '../../test/factories';
 import { StorageService } from '../../storage/storage.service';
+import { AuditService } from '../audit/audit.service';
 import { Media } from './entities/media.entity';
 import { MediaService } from './media.service';
 
@@ -16,6 +17,7 @@ describe('MediaService', () => {
   let service: MediaService;
   let mediaRepository: MockRepository<Media>;
   let mockStorageService: jest.Mocked<StorageService>;
+  let mockAuditService: jest.Mocked<AuditService>;
 
   beforeEach(async () => {
     resetMediaFactory();
@@ -27,12 +29,17 @@ describe('MediaService', () => {
       getMetadata: jest.fn().mockResolvedValue({ size: 1024 }),
       getPresignedUrl: jest.fn().mockResolvedValue('https://storage.test/url'),
     } as unknown as jest.Mocked<StorageService>;
+    mockAuditService = {
+      log: jest.fn(),
+      logSync: jest.fn(),
+    } as unknown as jest.Mocked<AuditService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MediaService,
         { provide: getRepositoryToken(Media), useValue: mediaRepository },
         { provide: StorageService, useValue: mockStorageService },
+        { provide: AuditService, useValue: mockAuditService },
       ],
     }).compile();
 

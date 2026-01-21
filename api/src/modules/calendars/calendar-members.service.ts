@@ -123,6 +123,7 @@ export class CalendarMembersService {
   async addMember(
     calendar: Calendar,
     actorMember: CalendarMember | null,
+    actorUserId: string,
     dto: AddCalendarMemberDto,
   ): Promise<CalendarMemberResponseDto> {
     if (dto.role === CalendarRole.OWNER && actorMember?.role !== CalendarRole.OWNER) {
@@ -158,7 +159,7 @@ export class CalendarMembersService {
     this.logger.debug(`Calendar member added: ${dto.userId} to calendar: ${calendar.id}`);
 
     this.auditService.log({
-      actorId: actorMember?.user?.id,
+      actorId: actorUserId,
       actorType: ActorType.USER,
       eventType: EventTypes.CALENDAR.MEMBER_ADDED,
       resourceType: 'calendar_member',
@@ -293,6 +294,16 @@ export class CalendarMembersService {
     if (membership.role === CalendarRole.OWNER) {
       throw new ForbiddenException('Owner cannot leave the calendar. Transfer ownership first.');
     }
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.MEMBER_LEFT,
+      resourceType: 'calendar_member',
+      resourceId: membership.id,
+      status: AuditStatus.SUCCESS,
+      metadata: { calendarId, role: membership.role },
+    });
 
     await this.calendarMemberRepository.softDelete(membership.id);
 

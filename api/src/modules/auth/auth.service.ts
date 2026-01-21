@@ -127,6 +127,16 @@ export class AuthService {
     }
 
     const newHash = await this.sessionsService.updateHash(sessionId);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.SESSION.REFRESHED,
+      resourceType: 'session',
+      resourceId: sessionId,
+      status: AuditStatus.SUCCESS,
+    });
+
     return this.generateTokens(session.user, session, newHash);
   }
 

@@ -141,7 +141,7 @@ export class UsersController {
 
   @Get()
   @RequirePermissions(['global:users.read'])
-  @ApiOperation({ summary: 'List All Users (Admin)' })
+  @ApiOperation({ summary: 'List All Users' })
   @ApiResponse({
     status: 200,
     description: 'Paginated list of all users',
@@ -154,7 +154,7 @@ export class UsersController {
 
   @Get(':userId')
   @RequirePermissions(['global:users.read'])
-  @ApiOperation({ summary: 'Get User Details (Admin)' })
+  @ApiOperation({ summary: 'Get User Details' })
   @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -171,7 +171,7 @@ export class UsersController {
 
   @Patch(':userId')
   @RequirePermissions(['global:users.manage'])
-  @ApiOperation({ summary: 'Update User (Admin)' })
+  @ApiOperation({ summary: 'Update User' })
   @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -192,7 +192,7 @@ export class UsersController {
   @Delete(':userId')
   @RequirePermissions(['global:users.manage'])
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete User (Admin)' })
+  @ApiOperation({ summary: 'Delete User' })
   @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
   @ApiResponse({ status: 204, description: 'User deleted successfully' })
   @ApiResponse({ status: 400, description: 'Cannot delete your own account' })
@@ -207,7 +207,7 @@ export class UsersController {
 
   @Post(':userId/send-password-reset')
   @RequirePermissions(['global:users.manage'])
-  @ApiOperation({ summary: 'Send Password Reset Email (Admin)' })
+  @ApiOperation({ summary: 'Send Password Reset Email' })
   @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
@@ -232,7 +232,7 @@ export class UsersController {
 
   @Post(':userId/invalidate-sessions')
   @RequirePermissions(['global:users.manage'])
-  @ApiOperation({ summary: 'Invalidate User Sessions (Admin)' })
+  @ApiOperation({ summary: 'Invalidate User Sessions' })
   @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
   @ApiResponse({
     status: 200,

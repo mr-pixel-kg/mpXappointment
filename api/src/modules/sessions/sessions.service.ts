@@ -8,6 +8,8 @@ import { LessThan, Not, Repository } from 'typeorm';
 
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { AuthConfig } from '../../config/auth.config';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { SessionQueryDto, SessionSortField } from './dto/session-query.dto';
 import { Session } from './entities/session.entity';
 import { RequestMetadata } from './interfaces/request-metadata.interface';
@@ -30,6 +32,7 @@ export class SessionsService {
     @InjectRepository(Session)
     private readonly sessionRepository: Repository<Session>,
     private readonly configService: ConfigService,
+    private readonly auditService: AuditService,
   ) {
     this.authConfig = this.configService.getOrThrow<AuthConfig>('auth');
     this.logger.debug('SessionsService initialized');
@@ -130,6 +133,15 @@ export class SessionsService {
       throw new ForbiddenException('Not authorized to revoke this session');
     }
     await this.invalidate(sessionId);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.SESSION.REVOKED,
+      resourceType: 'session',
+      resourceId: sessionId,
+      status: AuditStatus.SUCCESS,
+    });
   }
 
   async invalidateAllUserSessions(userId: string): Promise<void> {
@@ -137,7 +149,7 @@ export class SessionsService {
     this.logger.debug(`All sessions invalidated for user: ${userId}`);
   }
 
-  async invalidateAllExcept(userId: string, sessionId: string): Promise<void> {
+  async invalidateAllExcept(userId: string, sessionId: string, actorId?: string): Promise<void> {
     await this.sessionRepository.update(
       {
         userId,
@@ -147,6 +159,16 @@ export class SessionsService {
       { isValid: false },
     );
     this.logger.debug(`All sessions except ${sessionId} invalidated for user: ${userId}`);
+
+    this.auditService.log({
+      actorId: actorId ?? userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.SESSION.OTHERS_REVOKED,
+      resourceType: 'user',
+      resourceId: userId,
+      status: AuditStatus.SUCCESS,
+      metadata: { keptSessionId: sessionId },
+    });
   }
 
   async findUserSessions(userId: string): Promise<Session[]> {

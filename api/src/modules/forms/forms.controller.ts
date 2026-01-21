@@ -213,9 +213,10 @@ export class FormsController {
   async addMember(
     @ActiveForm('form') form: Form,
     @ActiveForm('formMember') actorMember: FormMember | null,
+    @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: AddFormMemberDto,
   ): Promise<FormMemberResponseDto> {
-    return this.formMembersService.addMember(form, actorMember, dto);
+    return this.formMembersService.addMember(form, actorMember, activeUser.userId, dto);
   }
 
   @Patch(':formId/members/:memberId')
