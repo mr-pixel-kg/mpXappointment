@@ -93,6 +93,8 @@ updates:
           - "vee-validate"
           - "@vee-validate/*"
           - "zod"
+    ignore:
+      - dependency-name: "@types/node"
     labels:
       - "dependencies"
     open-pull-requests-limit: 10
