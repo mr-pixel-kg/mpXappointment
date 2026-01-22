@@ -132,7 +132,9 @@ services:
       - public
       - internal
     environment:
-      REDIS_HOSTS: local:redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: ${API_REDIS_PORT:-6379}
+      REDIS_DB: ${API_REDIS_DB:-0}
       HTTP_USER: ${REDIS_COMMANDER_USER:-admin}
       HTTP_PASSWORD: ${REDIS_COMMANDER_PASSWORD:-admin}
     healthcheck:
