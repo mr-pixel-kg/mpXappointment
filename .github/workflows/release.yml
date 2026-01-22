@@ -38,9 +38,46 @@ jobs:
             exit 1
           fi
 
+  generate-changelog:
+    name: Generate Changelog
+    needs: validate-version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build Changelog
+        id: changelog
+        uses: mikepenz/release-changelog-builder-action@v5
+        with:
+          mode: "COMMIT"
+          toTag: ${{ github.event.release.tag_name }}
+          configuration: ".github/changelog-config.json"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          body: |
+            ${{ github.event.release.body }}
+
+            ---
+
+            ## What's Changed
+
+            ${{ steps.changelog.outputs.changelog }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   test-api:
     name: Test API
-    needs: validate-version
+    needs: [validate-version, generate-changelog]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -80,7 +117,7 @@ jobs:
 
   test-web:
     name: Test Web
-    needs: validate-version
+    needs: [validate-version, generate-changelog]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

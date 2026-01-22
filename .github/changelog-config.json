@@ -1,0 +1,71 @@
+{
+  "template": "#{{CHANGELOG}}\n\n**Full Changelog**: https://github.com/mr-pixel-kg/mpXappointment/compare/#{{FROM_TAG}}...#{{TO_TAG}}",
+  "commit_template": "- #{{TITLE}} ([`#{{SHORT_MERGE_SHA}}`](https://github.com/mr-pixel-kg/mpXappointment/commit/#{{MERGE_SHA}}))",
+  "empty_template": "- No notable changes",
+  "categories": [
+    {
+      "title": "## BREAKING CHANGES",
+      "labels": ["breaking"]
+    },
+    {
+      "title": "## Features",
+      "labels": ["feat"]
+    },
+    {
+      "title": "## Bug Fixes",
+      "labels": ["fix"]
+    },
+    {
+      "title": "## Performance Improvements",
+      "labels": ["perf"]
+    },
+    {
+      "title": "## Refactoring",
+      "labels": ["refactor"]
+    },
+    {
+      "title": "## Documentation",
+      "labels": ["docs"]
+    },
+    {
+      "title": "## Tests",
+      "labels": ["test"]
+    },
+    {
+      "title": "## Build & CI",
+      "labels": ["build", "ci"]
+    },
+    {
+      "title": "## Other Changes",
+      "labels": ["chore", "style", "revert"]
+    }
+  ],
+  "label_extractor": [
+    {
+      "pattern": "^[a-z]+(?:\\([\\w\\-\\.]+\\))?!: .+",
+      "target": "breaking",
+      "on_property": "title"
+    },
+    {
+      "pattern": "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\\([\\w\\-\\.]+\\))?: .+",
+      "target": "$1",
+      "on_property": "title"
+    }
+  ],
+  "transformers": [
+    {
+      "pattern": "^chore: bump version.*$",
+      "target": ""
+    },
+    {
+      "pattern": "^Merge (pull request|branch).*$",
+      "target": ""
+    }
+  ],
+  "sort": {
+    "order": "ASC",
+    "on_property": "mergedAt"
+  },
+  "max_tags_to_fetch": 200,
+  "max_back_track_time_days": 365
+}
