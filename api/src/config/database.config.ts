@@ -1,16 +1,48 @@
-import { ConfigService, registerAs } from '@nestjs/config';
+import { Transform } from 'class-transformer';
+import {
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  MinLength,
+} from 'class-validator';
 
-export default registerAs('database', () => {
-  const configService = new ConfigService();
+import { toBoolean, toInt } from './transforms';
 
-  return {
-    port: configService.get<number>('DATABASE_PORT'),
-    host: configService.get<string>('DATABASE_HOST'),
-    url: `postgres://${configService.get<string>('DATABASE_USERNAME')}:${configService.get<string>('DATABASE_PASSWORD')}@${configService.get<string>('DATABASE_HOST')}:${configService.get<number>('DATABASE_PORT')}/${configService.get<string>('DATABASE_NAME')}`,
-    username: configService.get<string>('DATABASE_USERNAME'),
-    password: configService.get<string>('DATABASE_PASSWORD'),
-    name: configService.get<string>('DATABASE_NAME'),
-    synchronize: configService.get<string>('API_DATABASE_SYNC') === 'true',
-    logging: configService.get<string>('API_DATABASE_LOGGING') === 'true',
-  };
-});
+export class DatabaseConfig {
+  @IsString()
+  @IsNotEmpty()
+  API_DATABASE_HOST: string;
+
+  @IsInt()
+  @Min(0)
+  @Max(65_535)
+  @Transform(({ value }) => toInt(value, 5432))
+  API_DATABASE_PORT = 5432;
+
+  @IsString()
+  @IsNotEmpty()
+  API_DATABASE_NAME: string;
+
+  @IsString()
+  @IsNotEmpty()
+  API_DATABASE_USER: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(8)
+  API_DATABASE_PASSWORD: string;
+
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }) => toBoolean(value, false))
+  API_DATABASE_SYNCHRONIZE = false;
+
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }) => toBoolean(value, false))
+  API_DATABASE_LOGGING = false;
+}

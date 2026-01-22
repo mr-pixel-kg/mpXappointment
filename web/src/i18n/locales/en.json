@@ -1,122 +1,1673 @@
 {
-  "external": {
-    "common": {
-      "loading": "Loading...",
-      "error": "Error",
-      "success": "Success!",
-      "date": "Date",
-      "time": "Time",
-      "calendar": "Calendar",
+  "app": {
+    "name": "mpXappointment"
+  },
+  "common": {
+    "actions": {
+      "save": "Save",
+      "saveChanges": "Save Changes",
       "cancel": "Cancel",
+      "create": "Create",
+      "delete": "Delete",
+      "edit": "Edit",
+      "search": "Search",
       "confirm": "Confirm",
-      "previous": "Previous",
+      "back": "Back",
       "next": "Next",
-      "status": "Status"
+      "previous": "Previous",
+      "close": "Close",
+      "submit": "Submit",
+      "reset": "Reset",
+      "clear": "Clear",
+      "change": "Change",
+      "apply": "Apply",
+      "terminate": "Terminate",
+      "terminateAll": "Terminate All",
+      "openMenu": "Open menu",
+      "yes": "Yes",
+      "no": "No",
+      "ok": "OK",
+      "update": "Update",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
-    "booking": {
-      "calendarDeactivated": "Calendar Deactivated",
-      "calendarDeactivatedMessage": "This calendar is currently deactivated and not accepting bookings. Please contact the organization for more information.",
-      "loadingForm": "Loading booking form...",
-      "readyToComplete": "Ready to complete your booking!",
-      "noAdditionalInfoRequired": "This booking form doesn't require any additional information. Click the button below to confirm your appointment.",
-      "noFormAssigned": "No form has been assigned to this calendar.",
-      "booking": "Booking...",
-      "completeBooking": "Complete Booking",
-      "bookingSubmitted": "Booking Submitted!",
-      "bookingConfirmed": "Booking Confirmed!",
-      "defaultSuccessMessage": "Your appointment has been successfully booked.",
-      "pendingConfirmation": "Pending confirmation",
-      "bookAnother": "Book Another"
+    "status": {
+      "loading": "Loading...",
+      "saving": "Saving...",
+      "processing": "Processing...",
+      "uploading": "Uploading...",
+      "deleting": "Deleting...",
+      "creating": "Creating...",
+      "updating": "Updating...",
+      "sending": "Sending...",
+      "joining": "Joining...",
+      "leaving": "Leaving...",
+      "adding": "Adding..."
     },
-    "cancellation": {
-      "loadingDetails": "Loading appointment details...",
-      "cancelledDetails": "Cancelled Appointment Details",
-      "alreadyCancelled": "Already Cancelled",
-      "alreadyCancelledMessage": "This appointment has already been cancelled.",
-      "cancelAppointment": "Cancel Appointment",
-      "confirmCancelMessage": "Are you sure you want to cancel this appointment?",
+    "labels": {
+      "required": "Required",
+      "noResults": "No results found",
+      "rowsPerPage": "Rows per page:",
+      "pageOf": "Page {current} of {total}",
+      "success": "Success",
+      "error": "Error",
+      "warning": "Warning",
+      "info": "Info"
+    }
+  },
+  "roles": {
+    "admin": "Admin",
+    "user": "User",
+    "organization": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "calendar": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "form": {
+      "owner": "Owner",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "description": "Enter your credentials to sign in to your account",
+      "email": "Email",
+      "emailPlaceholder": "you{'@'}example.com",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "noAccount": "Don't have an account?",
+      "signUp": "Sign up",
+      "forgotPassword": "Forgot password?"
+    },
+    "register": {
+      "title": "Create your account",
+      "description": "Fill in the form below to create your account",
+      "firstName": "First Name",
+      "firstNamePlaceholder": "John",
+      "lastName": "Last Name",
+      "lastNamePlaceholder": "Doe",
+      "username": "Username",
+      "usernamePlaceholder": "johndoe",
+      "usernameDescription": "3-50 characters, letters, numbers, underscores, and dashes.",
+      "email": "Email",
+      "emailPlaceholder": "you{'@'}example.com",
+      "emailDescription": "We'll send a verification email to this address.",
+      "password": "Password",
+      "passwordDescription": "Must be at least 8 characters.",
+      "confirmPassword": "Confirm Password",
+      "submit": "Create Account",
+      "submitting": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "verify": {
+      "title": "Verify your email",
+      "description": "Please check your email for verification instructions.",
+      "verifying": "Verifying your email...",
+      "verifyingDescription": "Please wait while we verify your email address.",
+      "verified": "Email verified!",
+      "verifiedDescription": "Your email has been successfully verified.",
+      "failed": "Verification failed",
+      "invalidLink": "Invalid verification link",
+      "signInLink": "Sign in to your account",
+      "backToLogin": "Back to sign in"
+    },
+    "messages": {
+      "loginSuccess": "Welcome back!",
+      "loginError": "Unable to sign in. Please try again.",
+      "registrationSuccess": "Account created!",
+      "registrationSuccessDescription": "Check your email to verify your account.",
+      "registrationError": "Unable to create account. Please try again.",
+      "verifySuccess": "Email verified!",
+      "verifySuccessDescription": "You can now sign in to your account"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid": "Invalid input",
+    "invalidType": "Expected {expected}, received {received}",
+    "invalidValue": "Invalid value",
+    "invalidUnion": "Invalid input",
+    "invalidKey": "Invalid key",
+    "invalidElement": "Invalid element",
+    "unrecognizedKeys": "Unrecognized keys in object",
+    "notMultipleOf": "Number must be a multiple of the specified value",
+    "minLength": "Must be at least {min} characters",
+    "maxLength": "Must be at most {max} characters",
+    "exactLength": "Must be exactly {length} characters",
+    "minItems": "Must have at least {min} items",
+    "maxItems": "Must have at most {max} items",
+    "minValue": "Must be at least {min}",
+    "maxValue": "Must be at most {max}",
+    "minDate": "Date must be after the minimum",
+    "maxDate": "Date must be before the maximum",
+    "maxFileSize": "File size must be at most {max} bytes",
+    "passwordMatch": "Passwords do not match",
+    "usernameFormat": "Can only contain letters, numbers, underscores, and hyphens",
+    "invalidCredentials": "Invalid email or password",
+    "format": {
+      "email": "Invalid email address",
+      "url": "Invalid URL",
+      "uuid": "Invalid UUID",
+      "regex": "Invalid format",
+      "datetime": "Invalid date/time",
+      "date": "Invalid date",
+      "time": "Invalid time",
+      "ipv4": "Invalid IPv4 address",
+      "ipv6": "Invalid IPv6 address"
+    }
+  },
+  "navigation": {
+    "organization": "Organization",
+    "calendars": "Calendars",
+    "forms": "Forms",
+    "dashboard": "Dashboard",
+    "settings": "Settings",
+    "profile": "Profile",
+    "avatar": "Avatar",
+    "security": "Security",
+    "sessions": "Sessions",
+    "dangerZone": "Danger Zone",
+    "logout": "Log out"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back, {name}",
+    "statsCard1": "Stats Card 1",
+    "statsCard2": "Stats Card 2",
+    "statsCard3": "Stats Card 3",
+    "mainContent": "Main Content Area"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your account settings and preferences.",
+    "profile": {
+      "title": "Profile Information",
+      "description": "Update your account profile information and email address.",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "username": "Username",
+      "usernameDescription": "3-50 characters, letters, numbers, underscores, and dashes.",
+      "email": "Email"
+    },
+    "avatar": {
+      "title": "Avatar",
+      "description": "Upload a new avatar or remove your current one.",
+      "upload": "Upload new avatar",
+      "remove": "Remove",
+      "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512.",
+      "fileTooLarge": "File size must be less than 5MB",
+      "invalidType": "File must be PNG, JPEG, or WebP",
+      "cropTitle": "Crop Image",
+      "cropDescriptionMobile": "Pinch to zoom, drag image to reposition",
+      "cropDescriptionDesktop": "Drag to reposition, scroll to zoom"
+    },
+    "password": {
+      "title": "Change Password",
+      "description": "Ensure your account is using a secure password.",
+      "current": "Current Password",
+      "new": "New Password",
+      "newDescription": "Must be at least 8 characters.",
+      "confirm": "Confirm New Password",
+      "updateButton": "Update Password"
+    },
+    "sessions": {
+      "title": "Active Sessions",
+      "description": "Manage your active sessions across all devices. You can terminate sessions you don't recognize.",
+      "device": "Device",
+      "ipAddress": "IP Address",
+      "lastActive": "Last Active",
+      "current": "Current",
+      "terminateSession": "Terminate session",
+      "terminateAll": "Terminate All Other Sessions",
+      "searchPlaceholder": "Search by device or location...",
+      "empty": "No sessions found.",
+      "viewDetails": "View details",
+      "detailsTitle": "Session Details",
+      "detailsDescription": "Detailed information about this session.",
+      "deviceType": "Device Type",
+      "browser": "Browser",
+      "os": "Operating System",
+      "created": "Created",
+      "currentSession": "This is your current session",
+      "terminateConfirmTitle": "Terminate Session?",
+      "terminateConfirmDescription": "This will immediately log out the device from your account. The session from {browser} on {os} will be terminated.",
+      "terminateAllConfirmTitle": "Terminate All Other Sessions?",
+      "terminateAllConfirmDescription": "This will immediately log out all other devices from your account. {count} session(s) will be terminated. Your current session will remain active."
+    },
+    "danger": {
+      "title": "Danger Zone",
+      "description": "Irreversible and destructive actions.",
+      "deleteAccount": "Delete Account",
+      "deleteAccountWarning": "Once you delete your account, there is no going back. This action is permanent and will remove all your data, including your profile, contributions, and settings.",
+      "confirmTitle": "Are you absolutely sure?",
+      "confirmDescription": "This action cannot be undone. This will permanently delete your account and remove all your data from our servers.",
+      "passwordLabel": "Enter your password to confirm",
+      "passwordPlaceholder": "Your password",
+      "deleteButton": "Delete Account"
+    },
+    "language": {
+      "title": "Language",
+      "description": "Select your preferred language for the application.",
+      "label": "Display Language",
+      "options": {
+        "en": "English",
+        "de": "German"
+      },
+      "success": "Language updated successfully",
+      "updateError": "Failed to update language"
+    },
+    "messages": {
+      "profileUpdated": "Profile updated successfully",
+      "profileUpdateError": "Failed to update profile",
+      "passwordChanged": "Password changed successfully",
+      "passwordChangeError": "Failed to change password",
+      "accountDeleted": "Account deleted successfully",
+      "accountDeleteError": "Failed to delete account",
+      "sessionTerminated": "Session terminated successfully",
+      "sessionTerminateError": "Failed to terminate session",
+      "allSessionsTerminated": "All other sessions terminated",
+      "allSessionsTerminateError": "Failed to terminate sessions",
+      "avatarUpdated": "Avatar updated successfully",
+      "avatarUpdateError": "Failed to upload avatar",
+      "avatarRemoved": "Avatar removed successfully",
+      "avatarRemoveError": "Failed to remove avatar",
+      "sessionsLoadError": "Failed to load sessions"
+    }
+  },
+  "organizations": {
+    "label": "Organizations",
+    "add": "Add organization",
+    "noOrganization": "No Organization",
+    "createFirst": "Create your first organization",
+    "empty": {
+      "title": "No Organization Found",
+      "description": "You are not part of any organization yet. Join an existing organization or create a new one to get started.",
+      "join": "Join Organization",
+      "create": "Create Organization"
+    },
+    "plan": {
+      "enterprise": "Enterprise",
+      "free": "Free",
+      "paid": "Paid"
+    },
+    "dialog": {
+      "title": "Organization",
+      "description": "Create a new organization or join an existing one with an invite code."
+    },
+    "tabs": {
+      "create": "Create",
+      "join": "Join"
+    },
+    "create": {
+      "title": "Create Organization",
+      "description": "Create a new organization to collaborate with your team.",
+      "nameLabel": "Organization Name",
+      "namePlaceholder": "My Organization",
+      "nameDescription": "This is your organization's display name.",
+      "slugLabel": "URL Slug",
+      "slugPlaceholder": "my-organization",
+      "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
+      "submit": "Create Organization"
+    },
+    "join": {
+      "title": "Join Organization",
+      "description": "Enter an invite code to join an existing organization.",
+      "inviteCodeLabel": "Invite Code",
+      "inviteCodePlaceholder": "ABC123-XYZ789",
+      "inviteCodeDescription": "Enter the invite code you received from your organization.",
+      "submit": "Join Organization"
+    },
+    "validation": {
+      "nameMinLength": "Name must be at least 2 characters",
+      "nameMaxLength": "Name must be at most 100 characters",
+      "slugMinLength": "Slug must be at least 2 characters",
+      "slugMaxLength": "Slug must be at most 100 characters",
+      "slugFormat": "Only lowercase letters, numbers, and hyphens allowed",
+      "inviteCodeMinLength": "Invite code must be at least 6 characters",
+      "inviteCodeMaxLength": "Invite code must be at most 50 characters",
+      "inviteCodeFormat": "Invite code can only contain uppercase letters, numbers, and hyphens"
+    },
+    "messages": {
+      "createSuccess": "Organization created successfully",
+      "createError": "Failed to create organization",
+      "joinSuccess": "Successfully joined organization",
+      "joinError": "Failed to join organization",
+      "invalidInviteCode": "Invalid or expired invite code"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Manage your organization settings and team members.",
+      "general": "General",
+      "logo": "Logo",
+      "members": "Members",
+      "invitations": "Invitations",
+      "plugins": "Plugins",
+      "generalForm": {
+        "title": "General Information",
+        "description": "Update your organization's name and URL slug.",
+        "name": "Organization Name",
+        "slug": "URL Slug",
+        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens."
+      },
+      "logoForm": {
+        "title": "Organization Logo",
+        "description": "Upload a logo for your organization.",
+        "upload": "Upload new logo",
+        "remove": "Remove",
+        "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512."
+      },
+      "membersManager": {
+        "title": "Team Members",
+        "description": "Manage members and their roles within your organization.",
+        "searchPlaceholder": "Search by name or email...",
+        "empty": "No members found.",
+        "you": "You",
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "actions": "Actions",
+        "changeRole": "Change role",
+        "removeMember": "Remove member",
+        "removeConfirmTitle": "Remove Member?",
+        "removeConfirmDescription": "Are you sure you want to remove {name} from this organization? They will lose access immediately."
+      },
+      "invitationsManager": {
+        "title": "Pending Invitations",
+        "description": "Manage team invitations. Invitations expire after 7 days.",
+        "invite": "Invite Member",
+        "searchPlaceholder": "Search by email...",
+        "empty": "No pending invitations.",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "expiresAt": "Expires",
+        "invitedBy": "Invited By",
+        "actions": "Actions",
+        "statusPending": "Pending",
+        "statusAccepted": "Accepted",
+        "statusExpired": "Expired",
+        "statusRevoked": "Revoked",
+        "revoke": "Revoke",
+        "revokeConfirmTitle": "Revoke Invitation?",
+        "revokeConfirmDescription": "Are you sure you want to revoke the invitation sent to {email}?",
+        "pendingCount": "{count} pending"
+      },
+      "inviteDialog": {
+        "title": "Invite Team Member",
+        "description": "Send an invitation email to add a new member to your organization.",
+        "emailLabel": "Email Address",
+        "emailPlaceholder": "colleague{'@'}example.com",
+        "invalidEmail": "Please enter a valid email address",
+        "roleLabel": "Role",
+        "roleDescription": "The role determines what permissions the member will have.",
+        "send": "Send Invitation"
+      },
+      "pluginsManager": {
+        "title": "Plugins",
+        "description": "Manage plugins for your organization.",
+        "searchPlaceholder": "Search plugins...",
+        "filters": {
+          "status": "Status",
+          "installation": "Installation",
+          "allStatuses": "All Statuses",
+          "active": "Provisioned",
+          "inactive": "Not Provisioned",
+          "allInstallation": "All",
+          "installed": "Installed",
+          "notInstalled": "Not Installed"
+        },
+        "status": {
+          "installed": "Installed",
+          "available": "Available",
+          "unavailable": "Unavailable"
+        },
+        "empty": {
+          "title": "No Plugins Found",
+          "description": "There are no plugins available yet.",
+          "noResults": "No plugins match your search criteria."
+        },
+        "available": "Available to Install",
+        "installed": "Installed Plugins",
+        "notAvailable": "Not Available",
+        "notAvailableDescription": "These plugins must be enabled by your system administrator before you can install them.",
+        "name": "Name",
+        "version": "Version",
+        "enabled": "Active",
+        "install": "Install",
+        "uninstall": "Uninstall",
+        "contactAdmin": "Contact Admin",
+        "uninstallConfirmTitle": "Uninstall Plugin?",
+        "uninstallConfirmDescription": "Are you sure you want to uninstall {name}? You can reinstall it later."
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "description": "Irreversible and destructive actions.",
+        "delete": "Delete Organization",
+        "warning": "Once you delete this organization, there is no going back. All data, including members and settings, will be permanently removed.",
+        "confirmTitle": "Are you absolutely sure?",
+        "confirmDescription": "This action cannot be undone. This will permanently delete the \"{name}\" organization and all associated data.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "deleteButton": "Delete Organization",
+        "nameMismatch": "Organization name does not match"
+      },
+      "messages": {
+        "loadError": "Failed to load organization",
+        "updated": "Organization updated successfully",
+        "updateError": "Failed to update organization",
+        "logoUpdated": "Logo updated successfully",
+        "logoUpdateError": "Failed to upload logo",
+        "logoRemoved": "Logo removed successfully",
+        "logoRemoveError": "Failed to remove logo",
+        "membersLoadError": "Failed to load members",
+        "roleUpdated": "Member role updated",
+        "roleUpdateError": "Failed to update role",
+        "memberRemoved": "Member removed successfully",
+        "memberRemoveError": "Failed to remove member",
+        "invitationsLoadError": "Failed to load invitations",
+        "invitationCreated": "Invitation sent successfully",
+        "invitationCreateError": "Failed to send invitation",
+        "invitationRevoked": "Invitation revoked",
+        "invitationRevokeError": "Failed to revoke invitation",
+        "deleted": "Organization deleted successfully",
+        "deleteError": "Failed to delete organization",
+        "pluginsLoadError": "Failed to load plugins",
+        "pluginInstalled": "Plugin installed successfully",
+        "pluginInstallError": "Failed to install plugin",
+        "pluginUninstalled": "Plugin uninstalled successfully",
+        "pluginUninstallError": "Failed to uninstall plugin"
+      }
+    }
+  },
+  "calendars": {
+    "title": "Calendars",
+    "description": "View and manage all calendars in this organization.",
+    "createButton": "Create Calendar",
+    "searchPlaceholder": "Search calendars...",
+    "noDescription": "No description",
+    "visibility": {
+      "private": "Private",
+      "organization": "Organization"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Visibility",
+      "role": "My Role",
+      "allStatuses": "All Statuses",
+      "allVisibilities": "All Visibilities",
+      "allRoles": "All Roles",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "empty": {
+      "title": "No Calendars Found",
+      "description": "You don't have any calendars yet. Create one to get started.",
+      "noResults": "No calendars match your search."
+    },
+    "validation": {
+      "nameRequired": "Calendar name is required",
+      "nameMaxLength": "Calendar name must be at most 100 characters",
+      "slugMinLength": "Slug must be at least 2 characters",
+      "slugMaxLength": "Slug must be at most 100 characters",
+      "slugFormat": "Only lowercase letters, numbers, and hyphens allowed",
+      "descriptionMaxLength": "Description must be at most 500 characters"
+    },
+    "create": {
+      "title": "Create Calendar",
+      "description": "Create a new calendar to organize your events.",
+      "nameLabel": "Calendar Name",
+      "namePlaceholder": "My Calendar",
+      "nameDescription": "Give your calendar a descriptive name.",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What is this calendar for?",
+      "descriptionDescription": "Optional description for your calendar.",
+      "colorLabel": "Color",
+      "colorDescription": "Choose a color to identify this calendar.",
+      "visibilityLabel": "Visibility",
+      "visibilityPlaceholder": "Select visibility",
+      "visibilityDescription": "Private calendars are only visible to members. Organization calendars are visible to all organization members.",
+      "submit": "Create Calendar"
+    },
+    "messages": {
+      "loadError": "Failed to load calendars",
+      "created": "Calendar created successfully",
+      "createError": "Failed to create calendar"
+    },
+    "settings": {
+      "title": "Calendar Settings",
+      "description": "Configure your calendar settings.",
+      "backToCalendars": "Back to calendars",
+      "tabs": {
+        "general": "General",
+        "availability": "Availability",
+        "appointments": "Appointments",
+        "members": "Members",
+        "forms": "Forms",
+        "plugins": "Plugins"
+      },
+      "appointments": {
+        "title": "Appointments",
+        "description": "View and manage all appointments for this calendar.",
+        "empty": {
+          "title": "No Appointments",
+          "description": "There are no appointments in the selected date range."
+        },
+        "error": {
+          "title": "Failed to Load Appointments"
+        },
+        "status": {
+          "all": "All Statuses",
+          "pending": "Pending",
+          "confirmed": "Confirmed",
+          "cancelled": "Cancelled"
+        },
+        "views": {
+          "day": "Day",
+          "week": "Week",
+          "month": "Month",
+          "list": "List"
+        },
+        "today": "Today",
+        "details": {
+          "title": "Appointment Details",
+          "attendee": "Attendee",
+          "noAttendee": "No attendee information",
+          "dateTime": "Date & Time",
+          "createdAt": "Created",
+          "confirmedAt": "Confirmed",
+          "cancelledAt": "Cancelled",
+          "cancellationReason": "Reason"
+        },
+        "actions": {
+          "confirm": "Confirm",
+          "cancel": "Cancel Appointment"
+        },
+        "cancelDialog": {
+          "title": "Cancel Appointment",
+          "description": "Are you sure you want to cancel this appointment?",
+          "reasonLabel": "Reason (optional)",
+          "reasonPlaceholder": "Enter cancellation reason..."
+        },
+        "messages": {
+          "confirmed": "Appointment confirmed",
+          "confirmError": "Failed to confirm appointment",
+          "cancelled": "Appointment cancelled",
+          "cancelError": "Failed to cancel appointment",
+          "loadError": "Failed to load appointments"
+        }
+      },
+      "avatar": {
+        "title": "Calendar Avatar",
+        "description": "Upload an image to represent this calendar.",
+        "upload": "Upload image",
+        "remove": "Remove",
+        "hint": "PNG, JPEG or WebP. Max 5MB."
+      },
+      "generalForm": {
+        "title": "General Settings",
+        "cardDescription": "Update your calendar's general information.",
+        "name": "Name",
+        "nameDescription": "The display name of your calendar.",
+        "slug": "URL Slug",
+        "slugDescription": "URL-friendly identifier for your calendar. Only lowercase letters, numbers, and hyphens.",
+        "description": "Description",
+        "descriptionDescription": "A brief description of this calendar.",
+        "descriptionPlaceholder": "What is this calendar for?",
+        "color": "Color",
+        "colorDescription": "Choose a color to identify this calendar.",
+        "visibility": "Visibility",
+        "visibilityDescription": "Control who can see this calendar.",
+        "visibilityPlaceholder": "Select visibility",
+        "visibilityPrivate": "Private - Only members can see",
+        "visibilityOrganization": "Organization - All org members can see",
+        "isActive": "Active",
+        "isActiveDescription": "Active calendars accept new appointments.",
+        "timezone": "Timezone",
+        "timezoneDescription": "All availability schedules use this timezone."
+      },
+      "availability": {
+        "title": "Availability",
+        "description": "Configure when this calendar is available for bookings.",
+        "tabs": {
+          "weekly": "Weekly Schedule",
+          "overrides": "Date Exceptions"
+        },
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday",
+        "addSlot": "Add slot",
+        "removeSlot": "Remove",
+        "lastSlotHint": "At least one time slot is required. Disable the day to remove all slots.",
+        "to": "to",
+        "dayDisabled": "Not available on this day",
+        "invalidTime": "End time must be after start time",
+        "unsavedChanges": "You have unsaved changes",
+        "messages": {
+          "loadError": "Failed to load availability schedule",
+          "loadOverridesError": "Failed to load date exceptions",
+          "schedulesSaved": "Availability schedule saved",
+          "schedulesSaveError": "Failed to save availability schedule",
+          "scheduleCreateError": "Failed to create schedule",
+          "scheduleDeleteError": "Failed to delete schedule",
+          "overrideCreated": "Date exception created",
+          "overrideCreateError": "Failed to create date exception",
+          "overrideUpdated": "Date exception updated",
+          "overrideUpdateError": "Failed to update date exception",
+          "overrideDeleted": "Date exception deleted",
+          "overrideDeleteError": "Failed to delete date exception"
+        },
+        "overrides": {
+          "title": "Date Exceptions",
+          "description": "Add exceptions to your regular schedule for specific dates. Use this for holidays, vacations, or special hours.",
+          "addOverride": "Add Exception",
+          "addFirstOverride": "Add Your First Exception",
+          "noOverrides": "No date exceptions",
+          "noOverridesDescription": "Add exceptions for holidays, vacations, or days with special hours.",
+          "extraAvailability": "Extra Availability",
+          "blocked": "Blocked Time",
+          "available": "Available",
+          "unavailable": "Blocked",
+          "createTitle": "Add Date Exception",
+          "createDescription": "Create an exception to your regular weekly schedule.",
+          "editTitle": "Edit Date Exception",
+          "editDescription": "Update this date exception.",
+          "deleteTitle": "Delete Exception?",
+          "deleteDescription": "This date exception will be permanently deleted.",
+          "labelTitle": "Title (optional)",
+          "titlePlaceholder": "e.g., Holiday, Vacation, Special Hours",
+          "startDate": "Start Date",
+          "startTime": "Start Time",
+          "endDate": "End Date",
+          "endTime": "End Time",
+          "markAsAvailable": "Mark as available (extra hours)",
+          "markAsBlocked": "Mark as blocked (unavailable)"
+        }
+      },
+      "membersManager": {
+        "title": "Calendar Members",
+        "description": "Manage who has access to this calendar and their permissions.",
+        "searchPlaceholder": "Search by name or email...",
+        "empty": "No members found.",
+        "you": "You",
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "actions": "Actions",
+        "changeRole": "Change role",
+        "removeMember": "Remove member",
+        "removeConfirmTitle": "Remove Member?",
+        "removeConfirmDescription": "Are you sure you want to remove {name} from this calendar? They will lose access immediately.",
+        "addMember": "Add Member"
+      },
+      "addMemberDialog": {
+        "title": "Add Calendar Member",
+        "description": "Search for organization members to add to this calendar.",
+        "searchLabel": "Search Members",
+        "searchPlaceholder": "Search by name or email...",
+        "noResults": "No members found matching your search.",
+        "selectedUser": "Selected User",
+        "roleLabel": "Role",
+        "roleDescription": "Choose the role for this member. Editors can modify calendar settings, viewers can only view.",
+        "add": "Add Member"
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "warning": "Destructive Actions",
+        "deleteDescription": "Once you delete this calendar, there is no going back. All data will be permanently removed.",
+        "leaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
+        "deleteCalendar": "Delete Calendar",
+        "leaveCalendar": "Leave Calendar",
+        "confirmDeleteTitle": "Delete Calendar?",
+        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
+        "confirmLeaveTitle": "Leave Calendar?",
+        "confirmLeaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "nameMismatch": "Calendar name does not match",
+        "deleteButton": "Delete Calendar",
+        "leaveButton": "Leave Calendar"
+      },
+      "formsManager": {
+        "title": "Calendar Forms",
+        "description": "Manage forms attached to this calendar for public booking.",
+        "searchPlaceholder": "Search attached forms...",
+        "empty": "No forms attached to this calendar.",
+        "emptyDescription": "Attach forms to allow users to book appointments through them.",
+        "formName": "Form",
+        "slug": "Slug",
+        "status": "Status",
+        "confirmation": "Confirmation",
+        "actions": "Actions",
+        "active": "Active",
+        "inactive": "Inactive",
+        "confirmationRequired": "Required",
+        "confirmationOptional": "Optional",
+        "attachForm": "Attach Form",
+        "editForm": "Edit Settings",
+        "goToFormSettings": "Go to Form",
+        "detachForm": "Detach Form",
+        "toggleActive": "Toggle Active",
+        "openBookingLink": "Open booking link",
+        "detachConfirmTitle": "Detach Form?",
+        "detachConfirmDescription": "Are you sure you want to detach \"{name}\" from this calendar? Existing bookings will not be affected."
+      },
+      "attachFormDialog": {
+        "title": "Attach Form to Calendar",
+        "description": "Search for forms in your organization to attach to this calendar.",
+        "searchLabel": "Search Forms",
+        "searchPlaceholder": "Search by form name...",
+        "noResults": "No forms found.",
+        "noFormsAvailable": "All organization forms are already attached to this calendar.",
+        "selectedForm": "Selected Form",
+        "slugLabel": "Booking Slug",
+        "slugDescription": "URL-friendly identifier for this form on this calendar.",
+        "slugPlaceholder": "custom-slug",
+        "isActiveLabel": "Active",
+        "isActiveDescription": "Active forms are available for public booking.",
+        "confirmationLabel": "Confirmation Required",
+        "confirmationDescription": "Require manual confirmation for appointments.",
+        "attach": "Attach Form"
+      },
+      "editFormDialog": {
+        "title": "Edit Form Settings",
+        "description": "Update settings for this form on this calendar.",
+        "save": "Save Changes"
+      },
+      "messages": {
+        "updated": "Calendar updated successfully",
+        "updateError": "Failed to update calendar",
+        "deleted": "Calendar deleted successfully",
+        "deleteError": "Failed to delete calendar",
+        "left": "You have left the calendar",
+        "leaveError": "Failed to leave calendar",
+        "membersLoadError": "Failed to load members",
+        "roleUpdated": "Member role updated",
+        "roleUpdateError": "Failed to update role",
+        "memberRemoved": "Member removed successfully",
+        "memberRemoveError": "Failed to remove member",
+        "memberAdded": "Member added successfully",
+        "memberAddError": "Failed to add member",
+        "avatarUploaded": "Calendar avatar updated",
+        "avatarUploadError": "Failed to upload avatar",
+        "avatarDeleted": "Calendar avatar removed",
+        "avatarDeleteError": "Failed to remove avatar",
+        "formAttached": "Form attached successfully",
+        "formAttachError": "Failed to attach form",
+        "formUpdated": "Form settings updated",
+        "formUpdateError": "Failed to update form settings",
+        "formDetached": "Form detached successfully",
+        "formDetachError": "Failed to detach form",
+        "formsLoadError": "Failed to load forms",
+        "pluginsLoadError": "Failed to load plugins",
+        "pluginInstalled": "Plugin installed successfully",
+        "pluginInstallError": "Failed to install plugin",
+        "pluginUninstalled": "Plugin uninstalled successfully",
+        "pluginUninstallError": "Failed to uninstall plugin"
+      },
+      "pluginsManager": {
+        "title": "Calendar Plugins",
+        "description": "Manage plugins for this calendar.",
+        "noPlugins": "No plugins available for this calendar."
+      }
+    }
+  },
+  "forms": {
+    "title": "Forms",
+    "description": "View and manage all forms in this organization.",
+    "createButton": "Create Form",
+    "searchPlaceholder": "Search forms...",
+    "noDescription": "No description",
+    "visibility": {
+      "private": "Private",
+      "organization": "Organization"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Visibility",
+      "role": "My Role",
+      "allStatuses": "All Statuses",
+      "allVisibilities": "All Visibilities",
+      "allRoles": "All Roles",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "empty": {
+      "title": "No Forms Found",
+      "description": "You don't have any forms yet. Create one to get started.",
+      "noResults": "No forms match your search."
+    },
+    "validation": {
+      "nameRequired": "Form name is required",
+      "nameMaxLength": "Form name must be at most 100 characters",
+      "descriptionMaxLength": "Description must be at most 500 characters"
+    },
+    "create": {
+      "title": "Create Form",
+      "description": "Create a new form to collect information.",
+      "nameLabel": "Form Name",
+      "namePlaceholder": "My Form",
+      "nameDescription": "Give your form a descriptive name.",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What is this form for?",
+      "descriptionDescription": "Optional description for your form.",
+      "visibilityLabel": "Visibility",
+      "visibilityPlaceholder": "Select visibility",
+      "visibilityDescription": "Private forms are only visible to members. Organization forms are visible to all organization members.",
+      "submit": "Create Form"
+    },
+    "messages": {
+      "loadError": "Failed to load forms",
+      "created": "Form created successfully",
+      "createError": "Failed to create form"
+    },
+    "builder": {
+      "title": "Builder",
+      "description": "Create simple forms to collect information before booking a calendar event.",
+      "tabs": {
+        "editor": "Editor",
+        "preview": "Preview"
+      },
+      "stepCount": "{count} step(s)",
+      "steps": "Steps",
+      "fields": "Fields",
+      "addStep": "Add Step",
+      "addField": "Add Field",
+      "fieldCount": "{count} field(s)",
+      "untitledStep": "Untitled Step",
+      "untitledField": "Untitled Field",
+      "noStepSelected": "Select a step to edit",
+      "noFields": "No fields yet",
+      "noFieldsDescription": "Add fields using the buttons above",
+      "required": "Required",
+      "optionCount": "{count} option(s)",
+      "stepNumber": "Step {n}",
+      "stepTitle": "Step Title",
+      "stepTitlePlaceholder": "Enter step title",
+      "stepDescription": "Step Description",
+      "stepDescriptionPlaceholder": "Optional description for this step",
+      "templateTitleLocked": "Template step titles are automatically set",
+      "templateBadge": "Template",
+      "templateLockedInfo": "This is a template step. Its fields are pre-configured and cannot be modified.",
+      "templateConfigInfo": "Configure the template fields below. Some properties may be locked.",
+      "templateFields": "Template Fields",
+      "configure": "Configure",
+      "collectedFields": "Collected Fields",
+      "fieldConfig": "Field Settings",
+      "generalSettings": "General",
+      "optionsSection": "Options",
+      "validationSection": "Validation",
+      "conditionsSection": "Conditions",
+      "addStepDialog": {
+        "title": "Add Step",
+        "description": "Add a custom step with your own fields, or use a pre-built template.",
+        "customTab": "Custom Step",
+        "templateTab": "Template Step",
+        "stepTitle": "Step Title",
+        "stepTitlePlaceholder": "e.g., Personal Information",
+        "stepTitleDescription": "Give your step a descriptive title.",
+        "addCustom": "Add Custom Step",
+        "addTemplate": "Add Template Step"
+      },
+      "categories": {
+        "text": "Text",
+        "choice": "Choice",
+        "datetime": "Date & Time",
+        "layout": "Layout"
+      },
+      "fieldTypes": {
+        "text": "Text",
+        "email": "Email",
+        "phone": "Phone",
+        "number": "Number",
+        "textarea": "Text Area",
+        "select": "Dropdown",
+        "multiselect": "Multi-Select",
+        "checkbox": "Checkbox",
+        "radio": "Radio Buttons",
+        "rating": "Rating",
+        "date": "Date",
+        "time": "Time",
+        "datetime": "Date & Time",
+        "heading": "Heading",
+        "paragraph": "Paragraph",
+        "divider": "Divider"
+      },
+      "fieldLabel": "Label",
+      "fieldLabelPlaceholder": "Enter field label",
+      "fieldDescription": "Description",
+      "fieldDescriptionPlaceholder": "Help text for this field",
+      "fieldDescriptionHelp": "Optional text shown below the field to help users.",
+      "fieldPlaceholder": "Placeholder",
+      "fieldPlaceholderPlaceholder": "Enter placeholder text",
+      "fieldContent": "Content",
+      "fieldContentPlaceholder": "Enter heading or paragraph text",
+      "fieldOptions": "Options",
+      "optionPlaceholder": "Option {n}",
+      "optionValue": "Value",
+      "addOption": "Add Option",
+      "optionColumns": "Columns",
+      "optionColumnsDescription": "Number of columns for displaying options.",
+      "columns": {
+        "one": "1 Column",
+        "two": "2 Columns",
+        "three": "3 Columns",
+        "four": "4 Columns"
+      },
+      "allowOther": "Allow Other",
+      "allowOtherDescription": "Let users enter a custom value.",
+      "defaultValue": "Default Value",
+      "selectDefaultValue": "Select default value",
+      "noDefault": "No default",
+      "defaultValueDescription": "The value that will be pre-selected when the form loads.",
+      "templateField": {
+        "fieldId": "Field ID",
+        "locked": "Locked",
+        "fieldType": "Field Type",
+        "configureField": "Configure Field",
+        "configureFieldDescription": "Edit the allowed properties for this template field.",
+        "alwaysRequired": "Always required"
+      },
+      "fieldRequired": "Required",
+      "fieldRequiredDescription": "Users must fill in this field.",
+      "ratingMin": "Min Value",
+      "ratingMax": "Max Value",
+      "ratingType": "Display Type",
+      "ratingTypes": {
+        "stars": "Stars",
+        "numbers": "Numbers",
+        "smileys": "Smileys"
+      },
+      "validation": {
+        "minLength": "Min Length",
+        "minLengthPlaceholder": "Min",
+        "maxLength": "Max Length",
+        "maxLengthPlaceholder": "Max",
+        "min": "Minimum",
+        "minPlaceholder": "Min value",
+        "max": "Maximum",
+        "maxPlaceholder": "Max value",
+        "minItems": "Min Selections",
+        "minItemsPlaceholder": "Min",
+        "maxItems": "Max Selections",
+        "maxItemsPlaceholder": "Max",
+        "minDate": "Earliest Date",
+        "maxDate": "Latest Date",
+        "pattern": "Pattern (Regex)",
+        "patternPlaceholder": "e.g., ^[A-Z].*",
+        "patternDescription": "Regular expression pattern for validation.",
+        "customError": "Custom Error Message",
+        "customErrorPlaceholder": "e.g., Please enter a valid value",
+        "customErrorDescription": "Message shown when validation fails."
+      },
+      "conditions": {
+        "visibleIf": "Show If",
+        "visibleIfDescription": "Only show this field when conditions are met.",
+        "requiredIf": "Required If",
+        "requiredIfDescription": "Make this field required when conditions are met.",
+        "and": "AND",
+        "or": "OR",
+        "addCondition": "Add Condition",
+        "clearAll": "Clear All",
+        "selectValue": "Select value",
+        "enterValue": "Enter value",
+        "operators": {
+          "equals": "equals",
+          "notEquals": "not equals",
+          "greaterThan": "greater than",
+          "lessThan": "less than",
+          "greaterOrEqual": "at least",
+          "lessOrEqual": "at most",
+          "empty": "is empty",
+          "notEmpty": "is not empty",
+          "contains": "contains",
+          "notContains": "does not contain"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "label": "Date & Time Selection",
+          "description": "Let users select an available date and time slot from your calendar.",
+          "integrationNote": "This step integrates with your calendar's availability settings to show only available time slots."
+        },
+        "contactInfo": {
+          "label": "Contact Information",
+          "description": "Collect basic contact details: name, email, and phone number.",
+          "fields": {
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "email": "Email",
+            "phone": "Phone"
+          }
+        },
+        "summary": {
+          "label": "Summary",
+          "description": "Display a summary of all entered information for review before submission.",
+          "displayNote": "This step displays all data collected in previous steps for user review."
+        }
+      }
+    },
+    "settings": {
+      "title": "Form Settings",
+      "description": "Configure your form settings.",
+      "backToForms": "Back to forms",
+      "tabs": {
+        "general": "General",
+        "builder": "Builder",
+        "members": "Members"
+      },
+      "generalForm": {
+        "title": "General Settings",
+        "cardDescription": "Update your form's general information.",
+        "name": "Name",
+        "nameDescription": "The display name of your form.",
+        "slug": "URL Slug",
+        "slugDescription": "URL-friendly identifier for your form. Only lowercase letters, numbers, and hyphens.",
+        "description": "Description",
+        "descriptionDescription": "A brief description of this form.",
+        "descriptionPlaceholder": "What is this form for?",
+        "visibility": "Visibility",
+        "visibilityDescription": "Control who can see this form.",
+        "visibilityPlaceholder": "Select visibility",
+        "visibilityPrivate": "Private - Only members can see",
+        "visibilityOrganization": "Organization - All org members can see",
+        "isActive": "Active",
+        "isActiveDescription": "Active forms accept new submissions."
+      },
+      "membersManager": {
+        "title": "Form Members",
+        "description": "Manage who has access to this form and their permissions.",
+        "searchPlaceholder": "Search by name or email...",
+        "empty": "No members found.",
+        "you": "You",
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "actions": "Actions",
+        "changeRole": "Change role",
+        "removeMember": "Remove member",
+        "removeConfirmTitle": "Remove Member?",
+        "removeConfirmDescription": "Are you sure you want to remove {name} from this form? They will lose access immediately.",
+        "addMember": "Add Member"
+      },
+      "addMemberDialog": {
+        "title": "Add Form Member",
+        "description": "Search for organization members to add to this form.",
+        "searchLabel": "Search Members",
+        "searchPlaceholder": "Search by name or email...",
+        "noResults": "No members found matching your search.",
+        "selectedUser": "Selected User",
+        "roleLabel": "Role",
+        "roleDescription": "Choose the role for this member. Editors can modify form settings, viewers can only view.",
+        "add": "Add Member"
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "warning": "Destructive Actions",
+        "deleteDescription": "Once you delete this form, there is no going back. All data will be permanently removed.",
+        "leaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
+        "deleteForm": "Delete Form",
+        "leaveForm": "Leave Form",
+        "confirmDeleteTitle": "Delete Form?",
+        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
+        "confirmLeaveTitle": "Leave Form?",
+        "confirmLeaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "nameMismatch": "Form name does not match",
+        "deleteButton": "Delete Form",
+        "leaveButton": "Leave Form"
+      },
+      "messages": {
+        "updated": "Form updated successfully",
+        "updateError": "Failed to update form",
+        "deleted": "Form deleted successfully",
+        "deleteError": "Failed to delete form",
+        "left": "You have left the form",
+        "leaveError": "Failed to leave form",
+        "membersLoadError": "Failed to load members",
+        "roleUpdated": "Member role updated",
+        "roleUpdateError": "Failed to update role",
+        "memberRemoved": "Member removed successfully",
+        "memberRemoveError": "Failed to remove member",
+        "memberAdded": "Member added successfully",
+        "memberAddError": "Failed to add member"
+      },
+      "builder": {
+        "loadError": "Failed to load form schema",
+        "saveSuccess": "Form schema saved successfully",
+        "saveError": "Failed to save form schema"
+      }
+    },
+    "render": {
+      "previewModeBanner": "This is a preview. Form submission is disabled.",
+      "noSteps": "This form has no steps configured yet.",
+      "navigation": {
+        "previous": "Previous",
+        "next": "Next",
+        "submit": "Submit",
+        "submitPreview": "Submit (Preview)"
+      },
+      "validation": {
+        "required": "This field is required",
+        "minLength": "Minimum {min} characters required",
+        "maxLength": "Maximum {max} characters allowed",
+        "min": "Value must be at least {min}",
+        "max": "Value must be at most {max}",
+        "pattern": "Please enter a valid value",
+        "email": "Please enter a valid email address",
+        "invalidOption": "Please select a valid option",
+        "ratingRange": "Rating must be between {min} and {max}",
+        "minItems": "Please select at least {min} option(s)",
+        "maxItems": "Please select at most {max} option(s)",
+        "minDate": "Date must not be before the minimum allowed date",
+        "maxDate": "Date must not be after the maximum allowed date"
+      },
+      "fields": {
+        "text": {
+          "placeholder": "Enter text"
+        },
+        "email": {
+          "placeholder": "Enter email address"
+        },
+        "phone": {
+          "placeholder": "Enter phone number"
+        },
+        "number": {
+          "placeholder": "Enter number"
+        },
+        "textarea": {
+          "placeholder": "Enter your text here"
+        },
+        "select": {
+          "placeholder": "Select an option"
+        },
+        "multiselect": {
+          "placeholder": "Select options"
+        },
+        "date": {
+          "placeholder": "Select date"
+        },
+        "time": {
+          "placeholder": "Select time"
+        },
+        "datetime": {
+          "datePlaceholder": "Select date",
+          "timePlaceholder": "Select time"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "title": "Select Date & Time",
+          "dateLabel": "Date",
+          "timeLabel": "Time",
+          "durationLabel": "Duration",
+          "durationPlaceholder": "Select duration",
+          "previewNote": "In live mode, available time slots will be shown based on calendar availability.",
+          "noSlotsAvailable": "No time slots available for this date",
+          "fetchError": "Failed to load available time slots. Please try again.",
+          "selectDate": "Select a date to see available time slots",
+          "selectDuration": "Select a duration first",
+          "selectDateAndDuration": "Select a date and duration to see available time slots",
+          "retry": "Retry"
+        },
+        "contactInfo": {
+          "title": "Contact Information",
+          "firstNameLabel": "First Name",
+          "firstNamePlaceholder": "John",
+          "lastNameLabel": "Last Name",
+          "lastNamePlaceholder": "Doe",
+          "emailLabel": "Email",
+          "emailPlaceholder": "john.doe{'@'}example.com",
+          "phoneLabel": "Phone (Optional)",
+          "phonePlaceholder": "+1 234 567 890"
+        },
+        "summary": {
+          "title": "Review Your Information",
+          "description": "Please review your information before submitting.",
+          "appointmentDetails": "Appointment Details",
+          "contactDetails": "Contact Details",
+          "additionalInfo": "Additional Information",
+          "noData": "No information to display"
+        }
+      }
+    }
+  },
+  "timezone": {
+    "selectPlaceholder": "Select timezone...",
+    "detectButton": "Detect my timezone",
+    "searchPlaceholder": "Search timezones...",
+    "noResults": "No timezone found.",
+    "regions": {
+      "Africa": "Africa",
+      "America": "Americas",
+      "Antarctica": "Antarctica",
+      "Arctic": "Arctic",
+      "Asia": "Asia",
+      "Atlantic": "Atlantic",
+      "Australia": "Australia",
+      "Europe": "Europe",
+      "Indian": "Indian Ocean",
+      "Pacific": "Pacific"
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Network error. Please check your connection.",
+    "unauthorized": "You are not authorized to perform this action.",
+    "notFound": "The requested resource was not found.",
+    "serverError": "Server error. Please try again later.",
+    "notFoundPage": {
+      "code": "404",
+      "title": "Page not found",
+      "backHome": "Go back home"
+    }
+  },
+  "time": {
+    "justNow": "Just now",
+    "minuteAgo": "{count} minute ago",
+    "minutesAgo": "{count} minutes ago",
+    "hourAgo": "{count} hour ago",
+    "hoursAgo": "{count} hours ago",
+    "dayAgo": "{count} day ago",
+    "daysAgo": "{count} days ago",
+    "weekAgo": "{count} week ago",
+    "weeksAgo": "{count} weeks ago"
+  },
+  "plugins": {
+    "config": {
+      "title": "Configure {name}",
+      "configure": "Configure",
+      "saved": "Configuration saved",
+      "saveError": "Failed to save configuration",
+      "loadError": "Failed to load configuration",
+      "noSchema": "This plugin has no configurable options",
+      "inheritedFromOrg": "Inherited from organization",
+      "secretPlaceholder": "Enter value or leave empty to keep current",
+      "fields": {
+        "select": {
+          "placeholder": "Select an option",
+          "fillDependencies": "Please fill in required fields first",
+          "enterCustom": "Enter custom",
+          "customPlaceholder": "Enter custom value...",
+          "noOptions": "No options available"
+        }
+      }
+    },
+    "oauth": {
+      "microsoftAccount": "Microsoft Account",
+      "connectMicrosoft": "Connect Microsoft Account",
+      "disconnect": "Disconnect",
+      "connected": "Connected",
+      "connectedSince": "Connected since {date}",
+      "disconnectTitle": "Disconnect Microsoft Account?",
+      "disconnectConfirm": "Are you sure you want to disconnect this Microsoft account? Calendar sync will stop working until you reconnect.",
+      "disconnected": "Microsoft account disconnected",
+      "processing": "Processing...",
+      "successTitle": "Successfully Connected",
+      "errorTitle": "Connection Failed",
+      "connectedAs": "Connected as {email}",
+      "closingWindow": "This window will close automatically...",
+      "closeNow": "Close now",
+      "invalidCallback": "Invalid OAuth callback",
+      "popupBlocked": "Popup blocked. Please allow popups for this site.",
+      "connectError": "Failed to connect Microsoft account",
+      "disconnectError": "Failed to disconnect Microsoft account"
+    }
+  },
+  "admin": {
+    "navigation": {
+      "title": "Administration",
+      "overview": "Overview",
+      "users": "Users",
+      "organizations": "Organizations",
+      "auditLogs": "Audit Logs"
+    },
+    "overview": {
+      "title": "Admin Dashboard",
+      "description": "System overview and metrics",
+      "totalUsers": "Total Users",
+      "totalOrganizations": "Total Organizations",
+      "todayEvents": "Today's Events",
+      "successRate": "Success Rate",
+      "recentActivity": "Recent Activity",
+      "recentActivityDescription": "Latest audit events across the system",
+      "viewAll": "View All",
+      "noActivity": "No recent activity",
+      "noActivityHint": "Activity will appear here as events occur",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "users": {
+      "title": "Users",
+      "description": "Manage all users in the system",
+      "info": {
+        "title": "User Information",
+        "description": "Basic user profile information"
+      },
+      "stats": {
+        "title": "Overview Stats",
+        "description": "User activity statistics",
+        "organizations": "Organizations",
+        "calendars": "Calendars",
+        "appointments": "Appointments",
+        "activeSessions": "Active Sessions",
+        "owned": "{count} owned"
+      },
+      "memberships": {
+        "title": "Memberships",
+        "description": "Organizations this user belongs to",
+        "noMemberships": "User is not a member of any organizations",
+        "organization": "Organization",
+        "joined": "Joined"
+      },
+      "sessions": {
+        "title": "Sessions",
+        "description": "Active sessions for this user",
+        "noSessions": "No active sessions",
+        "device": "Device",
+        "ipAddress": "IP Address",
+        "created": "Created",
+        "expires": "Expires"
+      },
+      "actionsCard": {
+        "title": "Actions",
+        "description": "Administrative actions for this user",
+        "sendPasswordReset": "Send Password Reset",
+        "invalidateSessions": "Invalidate All Sessions",
+        "dangerZone": "Danger Zone",
+        "deleteUser": "Delete User"
+      },
+      "deleteDialog": {
+        "title": "Delete User?",
+        "description": "This action cannot be undone. This will permanently delete the user account and all associated data.",
+        "confirm": "Delete User"
+      },
+      "invalidateSessionsDialog": {
+        "title": "Invalidate All Sessions?",
+        "description": "All active sessions for this user will be terminated. They will need to log in again.",
+        "confirm": "Invalidate Sessions"
+      },
+      "passwordResetDialog": {
+        "title": "Send Password Reset Email?",
+        "descriptionPrefix": "A password reset email will be sent to ",
+        "descriptionSuffix": ". The user will be able to set a new password.",
+        "confirm": "Send Reset Email"
+      }
+    },
+    "organizations": {
+      "title": "Organizations",
+      "description": "Manage all organizations in the system",
+      "info": {
+        "title": "Organization Information",
+        "description": "Basic organization details"
+      },
+      "stats": {
+        "title": "Overview Stats",
+        "description": "Organization statistics",
+        "members": "Members",
+        "calendars": "Calendars",
+        "forms": "Forms",
+        "appointments": "Appointments"
+      },
+      "quota": {
+        "title": "Quota Information",
+        "description": "Resource usage and limits",
+        "editQuota": "Edit Quota",
+        "createQuota": "Create Quota",
+        "deleteQuota": "Delete",
+        "noQuota": "No quota configured for this organization",
+        "status": "Status",
+        "maxUsers": "Max Users",
+        "maxCalendars": "Max Calendars",
+        "max": "Max: {count}",
+        "noLimit": "No limit",
+        "pluginQuotas": "Plugin Quotas",
+        "addPlugin": "Add Plugin",
+        "noPlugins": "No plugin quotas configured",
+        "noPluginsHint": "Click \"Add Plugin\" to enable plugins for this organization",
+        "plugin": "Plugin",
+        "enabled": "Enabled",
+        "provisioned": "Provisioned"
+      },
+      "quotaForm": {
+        "createTitle": "Create Quota",
+        "editTitle": "Edit Quota",
+        "createDescription": "Set resource limits for this organization",
+        "editDescription": "Update resource limits for this organization"
+      },
+      "deleteQuotaDialog": {
+        "title": "Delete Quota?",
+        "description": "This will remove all quota limits for this organization. This action cannot be undone.",
+        "confirm": "Delete Quota"
+      },
+      "addPluginDialog": {
+        "title": "Add Plugin Quota",
+        "description": "Enable a plugin for this organization to extend functionality",
+        "searchLabel": "Search Plugins",
+        "searchPlaceholder": "Search by name or description...",
+        "allProvisioned": "All available plugins have been provisioned",
+        "noResults": "No plugins match your search",
+        "selectedPlugin": "Selected Plugin",
+        "enablePlugin": "Enable Plugin",
+        "enableDescription": "When enabled, the plugin will be active for this organization",
+        "submit": "Add Plugin",
+        "adding": "Adding..."
+      },
+      "deletePluginDialog": {
+        "title": "Remove Plugin Quota?",
+        "descriptionPrefix": "This will remove the ",
+        "descriptionSuffix": " plugin quota from this organization.",
+        "confirm": "Remove Plugin"
+      }
+    },
+    "audit": {
+      "title": "Audit Logs",
+      "description": "View system audit trail and activity logs",
+      "searchPlaceholder": "Search by resource ID...",
+      "export": "Export",
+      "exportCsv": "Export as CSV",
+      "exportJson": "Export as JSON",
+      "exportSuccess": "Export completed",
+      "exportError": "Failed to export logs",
+      "eventTypes": "Event Types",
+      "statusSuccess": "Success",
+      "statusFailure": "Failure",
+      "actorUser": "User",
+      "actorSystem": "System",
+      "actorService": "Service",
+      "actorUnknown": "Unknown",
+      "actorInfo": {
+        "title": "Actor Information",
+        "description": "Who performed this action",
+        "actorType": "Actor Type",
+        "actor": "Actor",
+        "actorId": "Actor ID"
+      },
+      "requestDetails": {
+        "title": "Request Details",
+        "ipAddress": "IP Address:",
+        "userAgent": "User Agent:",
+        "requestId": "Request ID:",
+        "correlationId": "Correlation ID:",
+        "duration": "Duration:",
+        "ms": "ms",
+        "noDetails": "No request details available"
+      },
+      "changes": {
+        "title": "Changes",
+        "description": "What was modified in this operation",
+        "field": "Field",
+        "oldValue": "Old Value",
+        "newValue": "New Value",
+        "more": "more",
+        "less": "less"
+      },
+      "event": {
+        "title": "Event Information",
+        "description": "Details about the audit event",
+        "eventType": "Event Type",
+        "logId": "Log ID",
+        "resourceType": "Resource Type",
+        "resourceId": "Resource ID",
+        "resourceName": "Resource Name"
+      },
+      "metadata": {
+        "errorDetails": "Error Details",
+        "errorDescription": "Information about the failure",
+        "additionalMetadata": "Additional Metadata",
+        "metadataDescription": "Extra information about this event"
+      },
+      "relatedEvents": {
+        "title": "Related Events",
+        "description": "Other events related to this action",
+        "resource": "Resource"
+      }
+    },
+    "filters": {
+      "allRoles": "All Roles",
+      "allVerification": "All Verification",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "allQuota": "All Quota",
+      "hasQuota": "Has Quota",
+      "noQuota": "No Quota",
+      "allStatus": "All Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "allActors": "All Actors",
+      "allUsers": "All Users",
+      "allOrganizations": "All Organizations",
+      "searchUsers": "Search users...",
+      "searchOrganizations": "Search organizations...",
+      "pickDateRange": "Pick date range",
+      "createdDate": "Created Date",
+      "dateRange": "Date Range",
+      "from": "From",
+      "to": "To"
+    },
+    "table": {
+      "user": "User",
+      "email": "Email",
+      "role": "Role",
+      "organizations": "Organizations",
+      "verified": "Verified",
+      "created": "Created",
+      "organization": "Organization",
+      "members": "Members",
+      "calendars": "Calendars",
+      "forms": "Forms",
+      "quota": "Quota",
+      "users": "Users",
+      "event": "Event",
+      "actor": "Actor",
+      "resource": "Resource",
+      "status": "Status",
+      "timestamp": "Timestamp"
+    },
+    "actions": {
+      "viewDetails": "View Details"
+    },
+    "common": {
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "inactive": "Inactive",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "id": "ID",
+      "ownerId": "Owner ID",
+      "paid": "Paid"
+    },
+    "labels": {
+      "id": "ID",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "created": "Created",
+      "timestamp": "Timestamp",
+      "device": "Device",
+      "ipAddress": "IP Address",
+      "expires": "Expires",
+      "joined": "Joined",
+      "ownerId": "Owner ID",
+      "paid": "Paid",
+      "maxUsers": "Max Users",
+      "maxCalendars": "Max Calendars",
+      "max": "Max: {count}",
+      "noLimit": "No limit",
+      "owned": "{count} owned"
+    }
+  },
+  "invitations": {
+    "messages": {
+      "invalidToken": "Invalid or expired invitation link.",
+      "processing": "Processing your invitation...",
+      "acceptSuccess": "You have successfully joined the organization!",
+      "acceptError": "Failed to accept invitation. The link may have expired."
+    }
+  },
+  "publicBooking": {
+    "title": "Book an Appointment",
+    "loading": "Loading booking form...",
+    "notFound": "Booking form not found",
+    "inactive": "This booking form is currently unavailable",
+    "submitError": "Failed to submit booking. Please try again.",
+    "errorTitle": "Error",
+    "success": {
+      "title": "Booking Submitted",
+      "confirmed": "Your appointment has been confirmed!",
+      "pending": "Your booking has been submitted. Please check your email to confirm your appointment.",
+      "checkEmail": "A confirmation email has been sent to your email address.",
       "appointmentDetails": "Appointment Details",
-      "cancellationReason": "Cancellation Reason (Optional)",
-      "cancellationReasonPlaceholder": "Please provide a reason for cancelling (optional)...",
-      "cancelling": "Cancelling...",
-      "invalidLink": "Invalid Link",
-      "invalidLinkMessage": "This cancellation link is no longer valid. Please contact the appointment organizer if you need assistance.",
-      "invalidAppointmentId": "Invalid appointment ID.",
-      "invalidCancellationLink": "This cancellation link is not valid.",
-      "loadFailed": "Failed to load appointment details.",
-      "cancelFailed": "Failed to cancel appointment."
+      "calendar": "Calendar",
+      "dateTime": "Date & Time"
     },
-    "confirmation": {
-      "loadingDetails": "Loading appointment details...",
-      "appointmentDetails": "Appointment Details",
-      "confirmAppointment": "Confirm Appointment",
-      "declineAppointment": "Decline Appointment",
-      "confirmMessage": "Please review and confirm your appointment details below.",
-      "declineMessage": "Are you sure you want to decline this appointment?",
+    "confirm": {
+      "title": "Confirm Your Appointment",
+      "description": "Please confirm your appointment by clicking the button below.",
+      "button": "Confirm Appointment",
       "confirming": "Confirming...",
-      "declining": "Declining...",
-      "decline": "Decline",
-      "invalidOrExpiredLink": "Invalid or Expired Link",
-      "invalidOrExpiredMessage": "This confirmation link is no longer valid or has expired. Please contact the appointment organizer if you need assistance.",
-      "invalidToken": "Invalid confirmation token.",
-      "invalidConfirmationLink": "This confirmation link is not valid.",
-      "linkExpired": "This confirmation link has expired.",
-      "loadFailed": "Failed to load confirmation details.",
-      "confirmFailed": "Failed to confirm appointment.",
-      "declineFailed": "Failed to decline appointment."
+      "success": "Your appointment has been confirmed!",
+      "alreadyConfirmed": "This appointment is already confirmed.",
+      "cancelled": "This appointment has been cancelled.",
+      "expired": "This confirmation link has expired or is invalid.",
+      "invalidToken": "Invalid confirmation link.",
+      "error": "Failed to confirm appointment. Please try again."
     },
-    "steps": {
-      "personalInfo": {
-        "firstNamePlaceholder": "John",
-        "lastNamePlaceholder": "Doe",
-        "emailPlaceholder": "john.doe{'@'}example.com",
-        "phonePlaceholder": "+1 (555) 123-4567",
-        "notesPlaceholder": "Any additional information or special requests...",
-        "required": "Required",
-        "optional": "Optional",
-        "notesHelpText": "Share any specific requirements or preferences for your appointment."
-      },
-      "dateTime": {
-        "duration": "Duration",
-        "noSlotsAvailable": "No time slots available for the selected date",
-        "selectDateAndDuration": "Select a date and duration to view available time slots",
-        "selectDuration": "Select a duration to view available time slots",
-        "selectDate": "Select a date to view available time slots"
-      },
-      "dynamic": {
-        "additionalInformation": "Additional Information",
-        "selectPlaceholder": "Select an option"
-      },
-      "attendees": {
-        "title": "Manage Attendees",
-        "description": "Add additional attendees to this appointment",
-        "mainContact": "Main Contact",
-        "addAnother": "Add Another Attendee",
-        "addNew": "Add New Attendee",
-        "firstName": "First Name",
-        "lastName": "Last Name",
-        "emailAddress": "Email Address",
-        "phoneNumber": "Phone Number",
-        "addAttendee": "Add Attendee"
-      }
-    },
-    "dialogs": {
-      "continueBooking": {
-        "title": "Continue Previous Booking?",
-        "description": "We found data from a previous booking session. Would you like to continue where you left off or start fresh?",
-        "savedInfo": "Saved Information:",
-        "progressSaved": "Progress saved up to step {step}",
-        "formDataSaved": "Form data saved",
-        "localStorageInfo": "This data is stored locally on your device and will be removed if you choose to start fresh.",
-        "startFresh": "Start Fresh",
-        "continue": "Continue"
-      }
-    },
-    "footer": {
-      "craftedWith": "was crafted with love by",
-      "inBavaria": "in Bavaria.",
-      "imprint": "Imprint",
-      "privacy": "Privacy"
+    "cancel": {
+      "title": "Cancel Your Appointment",
+      "warning": "Are you sure you want to cancel this appointment? This action cannot be undone.",
+      "reasonLabel": "Reason for cancellation (optional)",
+      "reasonPlaceholder": "Let us know why you're cancelling...",
+      "button": "Cancel Appointment",
+      "cancelling": "Cancelling...",
+      "success": "Your appointment has been cancelled.",
+      "alreadyCancelled": "This appointment has already been cancelled.",
+      "expired": "This cancellation link has expired or is invalid.",
+      "invalidToken": "Invalid cancellation link.",
+      "error": "Failed to cancel appointment. Please try again."
     }
   }
 }

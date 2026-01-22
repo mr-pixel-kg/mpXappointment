@@ -1,558 +1,399 @@
 import {
   BadRequestException,
-  ConflictException,
+  ForbiddenException,
+  forwardRef,
+  Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, QueryRunner, Repository } from 'typeorm';
+import { paginate, Pagination } from 'nestjs-typeorm-paginate';
+import { Repository } from 'typeorm';
+
+import { SortOrder } from '../../common/enums/sort-order.enum';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { Membership } from './entities/membership.entity';
-import { User } from '@/modules/users/entities/user.entity';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { MembershipRole } from './enums/membership-role.enum';
-import { MembershipStatus } from './enums/membership-status.enum';
-import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import { NotificationsService } from '@/modules/notifications/notifications.service';
-import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
+import { OrganizationRole } from '../../common/enums/organization-role.enum';
+import { MembershipQueryDto, MembershipSortField } from './dto/membership-query.dto';
 import {
-  NotificationPriority,
-  NotificationType,
-} from '@/modules/notifications/entities/notification.entity';
-import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
-import { MailService } from '@/mail/mail.service';
-import { ConfigService } from '@nestjs/config';
-import { UsersService } from '@/modules/users/users.service';
+  OrganizationQueryDto,
+  OrganizationSortField,
+} from '../organizations/dto/organization-query.dto';
+import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 
 @Injectable()
 export class MembershipsService {
+  private readonly logger = new Logger(MembershipsService.name);
+
   constructor(
-    @InjectPinoLogger(MembershipsService.name)
-    private readonly logger: PinoLogger,
     @InjectRepository(Membership)
-    private readonly membershipRepo: Repository<Membership>,
-    @InjectRepository(InviteToken)
-    private readonly inviteTokenRepo: Repository<InviteToken>,
-    private readonly configService: ConfigService,
-    private readonly notificationsService: NotificationsService,
-    private readonly mailService: MailService,
-    private readonly dataSource: DataSource,
-    private readonly usersService: UsersService,
+    private readonly membershipRepository: Repository<Membership>,
+    @Inject(forwardRef(() => OrganizationQuotaService))
+    private readonly organizationQuotaService: OrganizationQuotaService,
+    private readonly auditService: AuditService,
   ) {}
 
-  async findOne(id: string): Promise<Membership> {
-    return this.membershipRepo.findOneOrFail({
-      where: { id },
-      relations: ['user', 'organization', 'invitedBy'],
+  async findByUserAndOrg(userId: string, organizationId: string): Promise<Membership | null> {
+    return this.membershipRepository.findOne({
+      where: { userId, organizationId },
     });
   }
 
-  async validateInviteIdentifier(
-    userId: string,
-    identifier: string,
-  ): Promise<{
-    valid: boolean;
-    organizationId?: string;
-    organizationName?: string;
-    membershipId?: string;
-    role?: MembershipRole;
-    error?: string;
-  }> {
-    try {
-      const membership = await this.membershipRepo.findOne({
-        where: {
-          id: identifier,
-          user: { id: userId },
-          status: MembershipStatus.PENDING,
-        },
-        relations: ['organization'],
-      });
-
-      if (membership) {
-        return {
-          valid: true,
-          membershipId: membership.id,
-          organizationId: membership.organization.id,
-          organizationName: membership.organization.name,
-          role: membership.role,
-        };
-      }
-
-      const inviteToken = await this.inviteTokenRepo.findOne({
-        where: { token: identifier },
-        relations: ['membership', 'membership.organization'],
-      });
-
-      if (!inviteToken) {
-        return { valid: false, error: 'No pending invitation found' };
-      }
-
-      if (inviteToken.isExpired) {
-        return { valid: false, error: 'Invitation token has expired' };
-      }
-
-      return {
-        valid: true,
-        organizationId: inviteToken.membership.organization.id,
-        organizationName: inviteToken.membership.organization.name,
-      };
-    } catch {
-      return { valid: false, error: 'Failed to validate invitation' };
-    }
-  }
-
-  private async checkExistingMembership(
-    email: string,
-    organizationId: string,
-    user: User | null,
-  ): Promise<void> {
-    if (user) {
-      const membership = await this.membershipRepo.findOne({
-        where: {
-          user: { id: user.id },
-          organization: { id: organizationId },
-        },
-      });
-
-      if (membership?.isActive) {
-        throw new ConflictException(
-          'User is already a member of this organization',
-        );
-      }
-      if (membership?.isPending) {
-        throw new ConflictException('User already has a pending invitation');
-      }
-    } else {
-      const existingInvite = await this.inviteTokenRepo.findOne({
-        where: {
-          email,
-          membership: { organization: { id: organizationId } },
-        },
-        relations: ['membership'],
-      });
-
-      if (existingInvite) {
-        throw new ConflictException(
-          'An invitation has already been sent to this email',
-        );
-      }
-    }
-  }
-
-  async inviteMember(
-    email: string,
-    organization: Organization,
-    role: MembershipRole,
-    invitedBy: User,
-  ): Promise<Membership> {
-    if (role === MembershipRole.OWNER) {
-      throw new BadRequestException('Cannot invite users as owners');
-    }
-
-    const existingUser = await this.usersService.findByEmail(email);
-    await this.checkExistingMembership(email, organization.id, existingUser);
-
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      const membership = queryRunner.manager.create(Membership, {
-        user: existingUser || null,
-        organization,
-        role,
-        status: MembershipStatus.PENDING,
-        invitedBy,
-      });
-
-      await queryRunner.manager.save(membership);
-
-      if (existingUser) {
-        await this.sendInvite(
-          email,
-          organization,
-          role,
-          invitedBy,
-          membership.id,
-          existingUser,
-        );
-      } else {
-        const inviteToken = queryRunner.manager.create(InviteToken, {
-          email,
-          membership,
-        });
-        await queryRunner.manager.save(inviteToken);
-        await this.sendInvite(
-          email,
-          organization,
-          role,
-          invitedBy,
-          inviteToken.token,
-        );
-      }
-
-      await queryRunner.commitTransaction();
-      return membership;
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      throw error;
-    } finally {
-      await queryRunner.release();
-    }
-  }
-
-  async acceptInvitation(
-    user: User,
-    organizationId: string,
-    identifier: string,
-  ): Promise<Membership> {
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      let membership: Membership | null = null;
-      let tokenToRemove: InviteToken | null = null;
-
-      if (identifier) {
-        membership = await queryRunner.manager.findOne(Membership, {
-          where: {
-            id: identifier,
-            user: { id: user.id },
-            organization: { id: organizationId },
-            status: MembershipStatus.PENDING,
-          },
-        });
-
-        if (!membership) {
-          const inviteToken = await queryRunner.manager.findOne(InviteToken, {
-            where: { token: identifier },
-            relations: ['membership', 'membership.organization'],
-          });
-
-          if (!inviteToken) {
-            throw new NotFoundException('No pending invitation found');
-          }
-
-          if (inviteToken.isExpired) {
-            throw new BadRequestException('Invitation token has expired');
-          }
-
-          if (inviteToken.email !== user.email) {
-            throw new BadRequestException(
-              'This invitation was sent to a different email address',
-            );
-          }
-
-          if (inviteToken.membership.organization.id !== organizationId) {
-            throw new BadRequestException(
-              'Token does not match the organization',
-            );
-          }
-
-          membership = inviteToken.membership;
-          tokenToRemove = inviteToken;
-        }
-      } else {
-        membership = await queryRunner.manager.findOne(Membership, {
-          where: {
-            user: { id: user.id },
-            organization: { id: organizationId },
-            status: MembershipStatus.PENDING,
-          },
-        });
-      }
-
-      if (!membership) {
-        throw new NotFoundException('No pending invitation found');
-      }
-
-      if (tokenToRemove) {
-        membership.user = user;
-      }
-
-      membership.status = MembershipStatus.ACTIVE;
-      membership.acceptedAt = new Date();
-
-      await queryRunner.manager.save(membership);
-
-      if (tokenToRemove) {
-        await queryRunner.manager.remove(tokenToRemove);
-      }
-
-      await queryRunner.commitTransaction();
-
-      this.logger.info(
-        `User ${user.id} accepted invitation for organization ${organizationId}`,
-      );
-
-      return membership;
-    } catch (error) {
-      await queryRunner.rollbackTransaction();
-      throw error;
-    } finally {
-      await queryRunner.release();
-    }
-  }
-
-  async rejectInvitation(
-    userId: string,
-    organizationId: string,
-    identifier?: string,
-  ): Promise<void> {
-    let membership: Membership | null = null;
-
-    if (identifier) {
-      membership = await this.membershipRepo.findOne({
-        where: {
-          id: identifier,
-          user: { id: userId },
-          organization: { id: organizationId },
-          status: MembershipStatus.PENDING,
-        },
-      });
-
-      if (!membership) {
-        const inviteToken = await this.inviteTokenRepo.findOne({
-          where: { token: identifier },
-          relations: ['membership', 'membership.organization'],
-        });
-
-        if (
-          inviteToken &&
-          inviteToken.membership.organization.id === organizationId
-        ) {
-          membership = inviteToken.membership;
-        }
-      }
-    } else {
-      membership = await this.membershipRepo.findOne({
-        where: {
-          user: { id: userId },
-          organization: { id: organizationId },
-          status: MembershipStatus.PENDING,
-        },
-      });
-    }
-
-    if (!membership) {
-      throw new NotFoundException('No pending invitation found');
-    }
-
-    membership.status = MembershipStatus.REJECTED;
-    await this.membershipRepo.save(membership);
-
-    this.logger.info(
-      `User ${userId} rejected invitation for organization ${organizationId}`,
-    );
-  }
-
-  async removeMember(
-    membershipId: string,
-    currentUserId: string,
-    organizationId: string,
-  ): Promise<void> {
-    const membership = await this.membershipRepo.findOne({
-      where: {
-        id: membershipId,
-        organization: { id: organizationId },
-      },
-      relations: ['user', 'organization', 'inviteToken'],
-    });
-
-    if (!membership) {
-      throw new NotFoundException('Membership not found');
-    }
-
-    if (membership.user && membership.user.id === currentUserId) {
-      throw new BadRequestException('You cannot remove yourself');
-    }
-
-    const { affected } = await this.membershipRepo.delete({
-      id: membershipId,
-      organization: { id: organizationId },
-    });
-
-    if (!affected) {
-      throw new NotFoundException('Membership not found');
-    }
-
-    const memberInfo = membership.user
-      ? `user ${membership.user.id}`
-      : `invited member ${membership.inviteToken?.email || 'unknown'}`;
-
-    this.logger.info(
-      `Removed ${memberInfo} from organization ${organizationId} (membership ID: ${membershipId})`,
-    );
-  }
-
-  async updateMemberRole(
-    userId: string,
-    organizationId: string,
-    newRole: MembershipRole,
-  ): Promise<Membership> {
-    if (newRole === MembershipRole.OWNER) {
-      throw new BadRequestException('Cannot assign owner role directly');
-    }
-
-    const membership = await this.findActiveMembership(userId, organizationId);
-    if (!membership) {
-      throw new NotFoundException('Active membership not found');
-    }
-
-    if (membership.role === MembershipRole.OWNER) {
-      throw new BadRequestException('Cannot update role of an owner');
-    }
-
-    membership.role = newRole;
-
-    this.logger.info(
-      `Updated user ${userId} role to ${newRole} in organization ${organizationId}`,
-    );
-
-    return this.membershipRepo.save(membership);
-  }
-
-  async transferOwnership(
-    currentOwnerId: string,
-    newOwnerId: string,
-    organizationId: string,
-    queryRunner?: QueryRunner,
-  ): Promise<void> {
-    const repo =
-      queryRunner?.manager.getRepository(Membership) || this.membershipRepo;
-
-    const [currentOwner, newOwner] = await Promise.all([
-      repo.findOneBy({
-        user: { id: currentOwnerId },
-        organization: { id: organizationId },
-        status: MembershipStatus.ACTIVE,
-      }),
-      repo.findOneBy({
-        user: { id: newOwnerId },
-        organization: { id: organizationId },
-        status: MembershipStatus.ACTIVE,
-      }),
-    ]);
-
-    if (!currentOwner || currentOwner.role !== MembershipRole.OWNER) {
-      throw new NotFoundException('Current owner membership not found');
-    }
-
-    if (!newOwner) {
-      throw new NotFoundException('New owner membership not found');
-    }
-
-    currentOwner.role = MembershipRole.ADMIN;
-    newOwner.role = MembershipRole.OWNER;
-
-    await repo.save([currentOwner, newOwner]);
-  }
-
-  async getMembersForOrganization(
-    organizationId: string,
-    query: PaginateQuery,
-  ): Promise<Paginated<Membership>> {
-    const qb = this.membershipRepo
+  async findByUser(userId: string): Promise<Membership[]> {
+    return this.membershipRepository
       .createQueryBuilder('membership')
-      .leftJoinAndSelect('membership.user', 'user')
-      .leftJoinAndSelect('user.profilePicture', 'profilePicture')
       .leftJoinAndSelect('membership.organization', 'organization')
-      .leftJoinAndSelect('membership.invitedBy', 'invitedBy')
-      .leftJoinAndSelect('membership.inviteToken', 'inviteToken')
-      .where('organization.id = :organizationId', { organizationId });
-
-    return paginate(query, qb, {
-      sortableColumns: ['createdAt', 'role', 'status'],
-      searchableColumns: [
-        'user.firstName',
-        'user.lastName',
-        'user.email',
-        'inviteToken.email',
-      ],
-      defaultSortBy: [
-        ['role', 'ASC'],
-        ['createdAt', 'ASC'],
-      ],
-    });
+      .leftJoinAndSelect('organization.logo', 'logo')
+      .leftJoinAndSelect('organization.quota', 'quota')
+      .where('membership.userId = :userId', { userId })
+      .getMany();
   }
 
-  async getPrivilegedMembers(organizationId: string): Promise<Membership[]> {
-    const memberships = await this.membershipRepo.find({
-      where: {
-        organization: { id: organizationId },
-        status: MembershipStatus.ACTIVE,
-        role: In([MembershipRole.OWNER, MembershipRole.ADMIN]),
-      },
+  async findByOrganization(organizationId: string): Promise<Membership[]> {
+    return this.membershipRepository.find({
+      where: { organizationId },
       relations: ['user'],
       order: {
         role: 'ASC',
         createdAt: 'ASC',
       },
     });
-
-    return memberships.filter((membership) => membership.user !== null);
   }
 
-  async findActiveMembership(
-    userId: string,
-    organizationId: string,
-  ): Promise<Membership | null> {
-    const membership = await this.membershipRepo.findOne({
-      where: {
-        user: { id: userId },
-        organization: { id: organizationId },
-        status: MembershipStatus.ACTIVE,
-      },
-      relations: ['user', 'organization'],
+  async findById(membershipId: string): Promise<Membership> {
+    const membership = await this.membershipRepository.findOne({
+      where: { id: membershipId },
+      relations: ['user'],
     });
 
-    return membership && membership.user ? membership : null;
+    if (!membership) {
+      throw new NotFoundException('Membership not found');
+    }
+
+    return membership;
   }
 
-  private async sendInvite(
-    email: string,
-    organization: Organization,
-    role: MembershipRole,
-    inviter: User,
-    identifier: string,
-    user?: User,
-  ): Promise<void> {
-    if (user) {
-      const notificationDto = new CreateNotificationDto();
-      notificationDto.title = `You got invited to Organization ${organization.name}`;
-      notificationDto.message = `You have been invited to join ${organization.name} with the role ${role}`;
-      notificationDto.type = NotificationType.INVITE;
-      notificationDto.payload = { organizationId: organization.id };
-      notificationDto.priority = NotificationPriority.NORMAL;
+  async updateRole(
+    organizationId: string,
+    membershipId: string,
+    newRole: OrganizationRole,
+    actorMembership: Membership,
+  ): Promise<Membership> {
+    const targetMembership = await this.membershipRepository.findOne({
+      where: { id: membershipId, organizationId },
+      relations: ['user'],
+    });
 
-      await this.notificationsService.createNotification(notificationDto, user);
+    if (!targetMembership) {
+      throw new NotFoundException('Member not found in this organization');
     }
 
-    const webUrl = this.configService.getOrThrow<string>('api.web_url');
-    const inviteUrl = `${webUrl}/invite/${identifier}`;
-
-    let expiresAt: Date | undefined;
-    if (!user) {
-      const inviteToken = await this.inviteTokenRepo.findOne({
-        where: { token: identifier },
-      });
-      expiresAt = inviteToken?.expiresAt;
+    if (targetMembership.role === OrganizationRole.OWNER) {
+      throw new ForbiddenException('Cannot change the role of the organization owner');
     }
 
-    await this.mailService.sendMemberInvited(
-      user ? { name: `${user.firstName} ${user.lastName}`, email } : { email },
-      {
-        firstName: inviter.firstName,
-        lastName: inviter.lastName,
-        email: inviter.email,
-      },
-      {
-        name: organization.name,
-      },
-      role,
-      inviteUrl,
-      expiresAt,
+    if (newRole === OrganizationRole.OWNER) {
+      throw new BadRequestException(
+        'Cannot promote to owner. Use the transfer ownership endpoint.',
+      );
+    }
+
+    if (targetMembership.userId === actorMembership.userId) {
+      throw new BadRequestException('Cannot change your own role');
+    }
+
+    const oldRole = targetMembership.role;
+    targetMembership.role = newRole;
+    const updatedMembership = await this.membershipRepository.save(targetMembership);
+
+    this.logger.debug(
+      `Member role updated: ${targetMembership.userId} to ${newRole} in org: ${organizationId}`,
     );
+
+    this.auditService.log({
+      actorId: actorMembership.userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.UPDATED,
+      resourceType: 'membership',
+      resourceId: membershipId,
+      status: AuditStatus.SUCCESS,
+      changes: { role: { old: oldRole, new: newRole } },
+      metadata: {
+        organizationId,
+        targetUserId: targetMembership.userId,
+      },
+    });
+
+    return updatedMembership;
+  }
+
+  async removeById(
+    organizationId: string,
+    membershipId: string,
+    actorMembership: Membership,
+  ): Promise<void> {
+    const targetMembership = await this.membershipRepository.findOne({
+      where: { id: membershipId, organizationId },
+    });
+
+    if (!targetMembership) {
+      throw new NotFoundException('Member not found in this organization');
+    }
+
+    if (targetMembership.role === OrganizationRole.OWNER) {
+      throw new ForbiddenException('Cannot remove the organization owner');
+    }
+
+    if (targetMembership.userId === actorMembership.userId) {
+      throw new BadRequestException('Cannot remove yourself. Use the leave endpoint.');
+    }
+
+    await this.membershipRepository.softDelete(targetMembership.id);
+
+    this.logger.debug(`Member removed: ${targetMembership.userId} from org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: actorMembership.userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.REMOVED,
+      resourceType: 'membership',
+      resourceId: membershipId,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        removedUserId: targetMembership.userId,
+        removedRole: targetMembership.role,
+      },
+    });
+  }
+
+  async leave(membership: Membership): Promise<void> {
+    if (membership.role === OrganizationRole.OWNER) {
+      throw new ForbiddenException(
+        'Owner cannot leave the organization. Transfer ownership first.',
+      );
+    }
+
+    await this.membershipRepository.softDelete(membership.id);
+
+    this.logger.debug(`Member left: ${membership.userId} from org: ${membership.organizationId}`);
+
+    this.auditService.log({
+      actorId: membership.userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.LEFT,
+      resourceType: 'membership',
+      resourceId: membership.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId: membership.organizationId,
+        role: membership.role,
+      },
+    });
+  }
+
+  async transferOwnership(
+    organizationId: string,
+    fromUserId: string,
+    toUserId: string,
+  ): Promise<void> {
+    const currentOwner = await this.membershipRepository.findOne({
+      where: { organizationId, userId: fromUserId },
+    });
+
+    if (!currentOwner || currentOwner.role !== OrganizationRole.OWNER) {
+      throw new ForbiddenException('Only the owner can transfer ownership');
+    }
+
+    const newOwner = await this.membershipRepository.findOne({
+      where: { organizationId, userId: toUserId },
+    });
+
+    if (!newOwner) {
+      throw new NotFoundException('Target user is not a member of this organization');
+    }
+
+    if (fromUserId === toUserId) {
+      throw new BadRequestException('Cannot transfer ownership to yourself');
+    }
+
+    const queryRunner = this.membershipRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      await queryRunner.manager.update(
+        Membership,
+        { organizationId, userId: fromUserId },
+        { role: OrganizationRole.ADMIN },
+      );
+
+      await queryRunner.manager.update(
+        Membership,
+        { organizationId, userId: toUserId },
+        { role: OrganizationRole.OWNER },
+      );
+
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+
+    this.logger.debug(
+      `Ownership transferred: ${fromUserId} -> ${toUserId} in org: ${organizationId}`,
+    );
+
+    this.auditService.log({
+      actorId: fromUserId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.ORGANIZATION.OWNERSHIP_TRANSFERRED,
+      resourceType: 'organization',
+      resourceId: organizationId,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        previousOwnerId: fromUserId,
+        newOwnerId: toUserId,
+      },
+    });
+  }
+
+  async findByOrganizationAndEmail(
+    organizationId: string,
+    email: string,
+  ): Promise<Membership | null> {
+    return this.membershipRepository
+      .createQueryBuilder('membership')
+      .innerJoin('membership.user', 'user')
+      .where('membership.organizationId = :organizationId', { organizationId })
+      .andWhere('LOWER(user.email) = LOWER(:email)', { email })
+      .getOne();
+  }
+
+  async existsForUserInOrg(userId: string, organizationId: string): Promise<boolean> {
+    const count = await this.membershipRepository.count({
+      where: { userId, organizationId },
+    });
+    return count > 0;
+  }
+
+  async create(
+    organizationId: string,
+    userId: string,
+    role: OrganizationRole,
+  ): Promise<Membership> {
+    const canAddUser = await this.organizationQuotaService.canAddUser(organizationId);
+    if (!canAddUser) {
+      throw new ForbiddenException('User quota exceeded');
+    }
+
+    const membership = this.membershipRepository.create({
+      organizationId,
+      userId,
+      role,
+    });
+
+    const savedMembership = await this.membershipRepository.save(membership);
+
+    this.logger.debug(`Membership created: ${userId} as ${role} in org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.MEMBERSHIP.CREATED,
+      resourceType: 'membership',
+      resourceId: savedMembership.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        role,
+      },
+    });
+
+    return savedMembership;
+  }
+
+  async findByUserPaginated(
+    userId: string,
+    query: OrganizationQueryDto,
+  ): Promise<Pagination<Membership>> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = OrganizationSortField.NAME,
+      order = SortOrder.ASC,
+    } = query;
+
+    const queryBuilder = this.membershipRepository
+      .createQueryBuilder('membership')
+      .leftJoinAndSelect('membership.organization', 'organization')
+      .leftJoinAndSelect('organization.logo', 'logo')
+      .leftJoinAndSelect('organization.quota', 'quota')
+      .where('membership.userId = :userId', { userId });
+
+    const sortField = this.getOrganizationSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    return paginate<Membership>(queryBuilder, { page, limit });
+  }
+
+  private getOrganizationSortField(sort: OrganizationSortField): string {
+    switch (sort) {
+      case OrganizationSortField.CREATED_AT:
+        return 'organization.createdAt';
+      case OrganizationSortField.NAME:
+      default:
+        return 'organization.name';
+    }
+  }
+
+  async findByOrganizationPaginated(
+    organizationId: string,
+    query: MembershipQueryDto,
+  ): Promise<Pagination<Membership>> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = MembershipSortField.ROLE,
+      order = SortOrder.ASC,
+      search,
+    } = query;
+
+    const queryBuilder = this.membershipRepository
+      .createQueryBuilder('membership')
+      .leftJoinAndSelect('membership.user', 'user')
+      .leftJoinAndSelect('user.avatar', 'avatar')
+      .where('membership.organizationId = :organizationId', { organizationId });
+
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere(
+        '(LOWER(user.username) LIKE :search OR LOWER(user.email) LIKE :search)',
+        { search: searchTerm },
+      );
+    }
+
+    const sortField = this.getMembershipSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    return paginate<Membership>(queryBuilder, { page, limit });
+  }
+
+  private getMembershipSortField(sort: MembershipSortField): string {
+    switch (sort) {
+      case MembershipSortField.CREATED_AT:
+        return 'membership.createdAt';
+      case MembershipSortField.NAME:
+        return 'user.name';
+      case MembershipSortField.ROLE:
+      default:
+        return 'membership.role';
+    }
   }
 }

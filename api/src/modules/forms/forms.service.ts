@@ -1,0 +1,394 @@
+import {
+  ForbiddenException,
+  forwardRef,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { paginate } from 'nestjs-typeorm-paginate';
+import { Repository } from 'typeorm';
+
+import { FormRole } from '../../common/enums/form-role.enum';
+import { FormVisibility } from '../../common/enums/form-visibility.enum';
+import { SortOrder } from '../../common/enums/sort-order.enum';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { MembershipsService } from '../memberships/memberships.service';
+import { CreateFormDto } from './dto/create-form.dto';
+import { FormMemberPreviewDto } from './dto/form-member-preview.dto';
+import { FormQueryDto, FormSortField } from './dto/form-query.dto';
+import { FormResponseDto } from './dto/form-response.dto';
+import { PaginatedFormResponseDto } from './dto/paginated-form-response.dto';
+import { UpdateFormDto } from './dto/update-form.dto';
+import { Form } from './entities/form.entity';
+import { FormMember } from './entities/form-member.entity';
+
+@Injectable()
+export class FormsService {
+  private readonly logger = new Logger(FormsService.name);
+
+  constructor(
+    @InjectRepository(Form)
+    private readonly formRepository: Repository<Form>,
+    @InjectRepository(FormMember)
+    private readonly formMemberRepository: Repository<FormMember>,
+    @Inject(forwardRef(() => MembershipsService))
+    private readonly membershipsService: MembershipsService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  toFormResponse(form: Form, role: FormRole | null): FormResponseDto {
+    return {
+      id: form.id,
+      name: form.name,
+      slug: form.slug,
+      description: form.description,
+      visibility: form.visibility,
+      isActive: form.isActive,
+      organizationId: form.organization?.id ?? '',
+      role,
+      createdAt: form.createdAt,
+      updatedAt: form.updatedAt,
+    };
+  }
+
+  private async generateUniqueSlug(organizationId: string, name: string): Promise<string> {
+    const baseSlug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    let slug = baseSlug || 'form';
+    let counter = 1;
+
+    while (
+      await this.formRepository.findOne({
+        where: { organization: { id: organizationId }, slug },
+      })
+    ) {
+      slug = `${baseSlug || 'form'}-${counter}`;
+      counter++;
+    }
+
+    return slug;
+  }
+
+  async create(
+    organizationId: string,
+    userId: string,
+    dto: CreateFormDto,
+  ): Promise<FormResponseDto> {
+    const slug = dto.slug || (await this.generateUniqueSlug(organizationId, dto.name));
+
+    const queryRunner = this.formRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    let savedForm: Form;
+
+    try {
+      const form = queryRunner.manager.create(Form, {
+        name: dto.name,
+        slug,
+        description: dto.description || null,
+        visibility: dto.visibility || FormVisibility.PRIVATE,
+        isActive: dto.isActive ?? true,
+        organization: { id: organizationId },
+      });
+      savedForm = await queryRunner.manager.save(form);
+
+      const formMember = queryRunner.manager.create(FormMember, {
+        form: { id: savedForm.id },
+        user: { id: userId },
+        role: FormRole.OWNER,
+      });
+      await queryRunner.manager.save(formMember);
+
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+
+    this.logger.debug(`Form created: ${savedForm.id} in org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.CREATED,
+      resourceType: 'form',
+      resourceId: savedForm.id,
+      resourceName: savedForm.name,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        visibility: savedForm.visibility,
+      },
+    });
+
+    return {
+      id: savedForm.id,
+      name: savedForm.name,
+      slug: savedForm.slug,
+      description: savedForm.description,
+      visibility: savedForm.visibility,
+      isActive: savedForm.isActive,
+      organizationId,
+      role: FormRole.OWNER,
+      createdAt: savedForm.createdAt,
+      updatedAt: savedForm.updatedAt,
+    };
+  }
+
+  async findById(formId: string): Promise<Form> {
+    const form = await this.formRepository.findOne({
+      where: { id: formId },
+      relations: ['organization'],
+    });
+
+    if (!form) {
+      throw new NotFoundException('Form not found');
+    }
+
+    return form;
+  }
+
+  async findBySlug(organizationId: string, slug: string): Promise<Form> {
+    const form = await this.formRepository.findOne({
+      where: { organization: { id: organizationId }, slug },
+      relations: ['organization'],
+    });
+
+    if (!form) {
+      throw new NotFoundException('Form not found');
+    }
+
+    return form;
+  }
+
+  async findByOrganizationPaginated(
+    organizationId: string,
+    userId: string,
+    query: FormQueryDto,
+  ): Promise<PaginatedFormResponseDto> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = FormSortField.NAME,
+      order = SortOrder.ASC,
+      search,
+      visibility,
+      isActive,
+      role,
+    } = query;
+
+    const memberFormsSubquery = this.formMemberRepository
+      .createQueryBuilder('fm')
+      .select('fm.formId')
+      .where('fm.userId = :userId');
+
+    const queryBuilder = this.formRepository
+      .createQueryBuilder('form')
+      .where('form.organizationId = :organizationId', { organizationId })
+      .andWhere(
+        `(form.id IN (${memberFormsSubquery.getQuery()}) OR form.visibility = :orgVisibility)`,
+        { userId, orgVisibility: FormVisibility.ORGANIZATION },
+      )
+      .setParameter('userId', userId);
+
+    if (visibility) {
+      queryBuilder.andWhere('form.visibility = :visibility', { visibility });
+    }
+
+    if (search?.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere('LOWER(form.name) LIKE :search', { search: searchTerm });
+    }
+
+    if (isActive !== undefined) {
+      queryBuilder.andWhere('form.isActive = :isActive', { isActive });
+    }
+
+    if (role) {
+      queryBuilder.andWhere(
+        `form.id IN (
+          SELECT fm2."formId" FROM form_members fm2
+          WHERE fm2."userId" = :userId AND fm2.role = :role
+        )`,
+        { role },
+      );
+    }
+
+    const sortField = this.getSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    const result = await paginate<Form>(queryBuilder, { page, limit });
+
+    const formIds = result.items.map((f) => f.id);
+
+    const membershipsWithFormId = formIds.length
+      ? await this.formMemberRepository
+          .createQueryBuilder('member')
+          .select(['member.id', 'member.role', 'member.formId'])
+          .where('member.userId = :userId', { userId })
+          .andWhere('member.formId IN (:...formIds)', { formIds })
+          .getRawMany<{ member_formId: string; member_role: FormRole }>()
+      : [];
+
+    const roleMap = new Map(membershipsWithFormId.map((m) => [m.member_formId, m.member_role]));
+
+    const allMembers = formIds.length
+      ? await this.formMemberRepository
+          .createQueryBuilder('member')
+          .leftJoinAndSelect('member.form', 'form')
+          .leftJoinAndSelect('member.user', 'user')
+          .leftJoinAndSelect('user.avatar', 'avatar')
+          .where('member.formId IN (:...formIds)', { formIds })
+          .orderBy('member.createdAt', 'ASC')
+          .getMany()
+      : [];
+
+    const membersByForm = new Map<string, FormMemberPreviewDto[]>();
+    for (const member of allMembers) {
+      const formId = member.form?.id;
+      if (!formId) continue;
+
+      const list = membersByForm.get(formId) || [];
+      if (list.length < 5) {
+        list.push({
+          id: member.id,
+          role: member.role,
+          user: {
+            id: member.user.id,
+            firstName: member.user.firstName || '',
+            lastName: member.user.lastName || '',
+            avatar: member.user.avatar ? { url: member.user.avatar.url } : null,
+          },
+        });
+        membersByForm.set(formId, list);
+      }
+    }
+
+    const items: FormResponseDto[] = result.items.map((form) => ({
+      id: form.id,
+      name: form.name,
+      slug: form.slug,
+      description: form.description,
+      visibility: form.visibility,
+      isActive: form.isActive,
+      organizationId,
+      role: (roleMap.get(form.id) as FormRole) || null,
+      members: membersByForm.get(form.id) || [],
+      createdAt: form.createdAt,
+      updatedAt: form.updatedAt,
+    }));
+
+    return {
+      items,
+      meta: {
+        itemCount: result.meta.itemCount,
+        totalItems: result.meta.totalItems,
+        itemsPerPage: result.meta.itemsPerPage,
+        totalPages: result.meta.totalPages,
+        currentPage: result.meta.currentPage,
+      },
+    };
+  }
+
+  async update(
+    form: Form,
+    formMember: FormMember | null,
+    userId: string,
+    dto: UpdateFormDto,
+  ): Promise<FormResponseDto> {
+    const changes: Record<string, { old: unknown; new: unknown }> = {};
+
+    if (dto.name && dto.name !== form.name) {
+      changes.name = { old: form.name, new: dto.name };
+    }
+    if (dto.slug && dto.slug !== form.slug) {
+      changes.slug = { old: form.slug, new: dto.slug };
+    }
+    if (dto.description !== undefined && dto.description !== form.description) {
+      changes.description = { old: form.description, new: dto.description };
+    }
+    if (dto.visibility && dto.visibility !== form.visibility) {
+      if (formMember?.role !== FormRole.OWNER) {
+        throw new ForbiddenException('Only the form owner can change visibility');
+      }
+      changes.visibility = { old: form.visibility, new: dto.visibility };
+    }
+
+    await this.formRepository.update(form.id, dto);
+    this.logger.debug(`Form updated: ${form.id}`);
+
+    if (Object.keys(changes).length > 0) {
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.FORM.UPDATED,
+        resourceType: 'form',
+        resourceId: form.id,
+        resourceName: form.name,
+        status: AuditStatus.SUCCESS,
+        changes,
+      });
+    }
+
+    const updatedForm = await this.findById(form.id);
+    return this.toFormResponse(updatedForm, formMember?.role ?? null);
+  }
+
+  async updateSchema(form: Form, userId: string, schema: Record<string, unknown>): Promise<Form> {
+    form.schema = schema;
+    await this.formRepository.save(form);
+
+    this.logger.debug(`Form schema updated: ${form.id}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.SCHEMA_UPDATED,
+      resourceType: 'form',
+      resourceId: form.id,
+      resourceName: form.name,
+      status: AuditStatus.SUCCESS,
+    });
+
+    return this.findById(form.id);
+  }
+
+  async delete(form: Form, userId: string): Promise<void> {
+    await this.formRepository.delete(form.id);
+
+    this.logger.debug(`Form deleted: ${form.id}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.DELETED,
+      resourceType: 'form',
+      resourceId: form.id,
+      resourceName: form.name,
+      status: AuditStatus.SUCCESS,
+      metadata: { organizationId: form.organization?.id },
+    });
+  }
+
+  private getSortField(sort: FormSortField): string {
+    switch (sort) {
+      case FormSortField.CREATED_AT:
+        return 'form.createdAt';
+      case FormSortField.UPDATED_AT:
+        return 'form.updatedAt';
+      case FormSortField.NAME:
+      default:
+        return 'form.name';
+    }
+  }
+}

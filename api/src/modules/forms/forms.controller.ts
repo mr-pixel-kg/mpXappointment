@@ -3,278 +3,280 @@ import {
   Controller,
   Delete,
   Get,
-  Param,
-  Post,
-  Put,
-  HttpStatus,
   HttpCode,
-  ForbiddenException,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
 } from '@nestjs/common';
 import {
-  ApiTags,
+  ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiParam,
-  ApiBody,
   ApiResponse,
+  ApiTags,
 } from '@nestjs/swagger';
-import { FormsService } from './services/forms.service';
-import { FormSubmissionService } from './services/form-submission.service';
-import { TemplateService } from './services/template.service';
-import { CreateFormDto } from './dto/create-form.dto';
-import { UpdateFormDto } from './dto/update-form.dto';
 
+import { ActiveForm } from '../../common/decorators/active-form.decorator';
+import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
+import { ActiveUser } from '../auth/decorators/active-user.decorator';
+import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
+import { Organization } from '../organizations/entities/organization.entity';
+import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { FormsService } from './forms.service';
+import { FormMembersService } from './form-members.service';
+import { AddFormMemberDto } from './dto/add-form-member.dto';
+import { FormMemberQueryDto } from './dto/form-member-query.dto';
+import { FormMemberResponseDto } from './dto/form-member-response.dto';
+import { FormQueryDto } from './dto/form-query.dto';
+import { FormResponseDto } from './dto/form-response.dto';
+import { CreateFormDto } from './dto/create-form.dto';
+import { PaginatedFormMemberResponseDto } from './dto/paginated-form-member-response.dto';
+import { PaginatedFormResponseDto } from './dto/paginated-form-response.dto';
+import { UpdateFormDto } from './dto/update-form.dto';
+import { UpdateFormMemberDto } from './dto/update-form-member.dto';
+import { UpdateFormSchemaDto } from './dto/update-form-schema.dto';
 import { Form } from './entities/form.entity';
-import { FormSubmission } from './entities/form-submission.entity';
-import { Auth } from '@/modules/auth/decorators/auth.decorator';
-import { AuthType } from '@/modules/auth/enums/auth-type.enum';
-import { CurrentOrganization } from '@/modules/organizations/decorators/current-organization.decorator';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { RequiredMembershipRole } from '@/modules/memberships/decorators/membership-role.decorator';
-import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
-import { TemplateInfo } from './templates/template.interface';
+import { FormMember } from './entities/form-member.entity';
 
 @ApiTags('Forms')
-@Controller()
+@ApiBearerAuth('access_token')
+@Controller('organizations/:organizationId/forms')
 export class FormsController {
   constructor(
     private readonly formsService: FormsService,
-    private readonly submissionService: FormSubmissionService,
-    private readonly templateService: TemplateService,
+    private readonly formMembersService: FormMembersService,
   ) {}
 
-  @Get('templates')
-  @Auth(AuthType.None)
-  @ApiOperation({ summary: 'Get all available form templates' })
+  @Post()
+  @RequirePermissions(['organization:forms.create'])
+  @ApiOperation({ summary: 'Create Form' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({ status: 201, description: 'Form created', type: FormResponseDto })
+  async create(
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: CreateFormDto,
+  ): Promise<FormResponseDto> {
+    return this.formsService.create(organization.id, activeUser.userId, dto);
+  }
+
+  @Get()
+  @RequirePermissions(['organization:forms.read'])
+  @ApiOperation({ summary: 'List Forms' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
-    description: 'Available templates retrieved',
-    type: [Object],
+    description: 'Paginated list of accessible forms',
+    type: PaginatedFormResponseDto,
   })
-  getTemplates(): TemplateInfo[] {
-    return this.templateService.getAvailableTemplates();
+  async findAll(
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Query() query: FormQueryDto,
+  ): Promise<PaginatedFormResponseDto> {
+    return this.formsService.findByOrganizationPaginated(organization.id, activeUser.userId, query);
   }
 
-  @Post('organizations/:organizationId/forms')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({
-    summary: 'Create a new form',
-    description:
-      'Create a new form with steps. Each step can either use a predefined template OR custom fields, but not both. Template steps use the "template" property with optional "config". Custom steps use the "fields" array.',
-  })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiBody({
-    type: CreateFormDto,
-    examples: {
-      'Template Step': {
-        value: {
-          name: 'Appointment Booking Form',
-          description: 'Book your appointment',
-          steps: [
-            {
-              title: 'Select Date & Time',
-              description: 'Choose your preferred appointment slot',
-              template: 'dateTimeSelect',
-              config: {
-                allowedDays: ['monday', 'tuesday', 'wednesday'],
-                durations: [
-                  {
-                    label: '20min',
-                    value: '20',
-                  },
-                  {
-                    label: '40min',
-                    value: '40',
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      },
-      'Custom Fields Step': {
-        value: {
-          name: 'Contact Form',
-          description: 'Get in touch with us',
-          steps: [
-            {
-              title: 'Your Information',
-              description: 'Please provide your details',
-              fields: [
-                {
-                  name: 'firstName',
-                  label: 'First Name',
-                  type: 'text',
-                  required: true,
-                },
-                {
-                  name: 'email',
-                  label: 'Email',
-                  type: 'email',
-                  required: true,
-                },
-              ],
-            },
-          ],
-        },
-      },
-    },
-  })
-  @ApiResponse({
-    status: 201,
-    description: 'Form created successfully',
-    type: Form,
-  })
-  async createForm(
-    @Body() createFormDto: CreateFormDto,
-    @CurrentOrganization() organization: Organization,
-  ): Promise<Form> {
-    return await this.formsService.create(organization.id, createFormDto);
+  @Get('by-slug/:slug')
+  @RequirePermissions(['organization:forms.read'])
+  @ApiOperation({ summary: 'Get Form by Slug' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'slug', description: 'Form slug' })
+  @ApiResponse({ status: 200, description: 'Form details', type: FormResponseDto })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  async findBySlug(
+    @ActiveOrganization('organization') organization: Organization,
+    @Param('slug') slug: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<FormResponseDto> {
+    const form = await this.formsService.findBySlug(organization.id, slug);
+    const formMember = await this.formMembersService.findMemberByUserId(form.id, activeUser.userId);
+    return this.formsService.toFormResponse(form, formMember?.role ?? null);
   }
 
-  @Get('organizations/:organizationId/forms')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({ summary: 'Get all forms for organization' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiResponse({ status: 200, description: 'Forms retrieved', type: [Form] })
-  async getForms(
-    @CurrentOrganization() organization: Organization,
-  ): Promise<Form[]> {
-    return await this.formsService.findByOrganization(organization.id);
+  @Get(':formId')
+  @RequirePermissions(['form:form.read'])
+  @ApiOperation({ summary: 'Get Form' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Form details', type: FormResponseDto })
+  @ApiResponse({ status: 403, description: 'No access to this form' })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  findOne(
+    @ActiveForm('form') form: Form,
+    @ActiveForm('formMember') formMember: FormMember | null,
+  ): FormResponseDto {
+    return this.formsService.toFormResponse(form, formMember?.role ?? null);
   }
 
-  @Get('organizations/:organizationId/forms/:formId')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({ summary: 'Get form by ID' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiParam({ name: 'formId', description: 'Form UUID' })
-  @ApiResponse({
-    status: 200,
-    description: 'Form retrieved',
-    type: Form,
-  })
-  async getFormById(
-    @Param('formId') formId: string,
-    @CurrentOrganization() organization: Organization,
-  ): Promise<Form> {
-    const form = await this.formsService.findById(formId);
-    if (form.organization.id !== organization.id) {
-      throw new ForbiddenException(
-        'You do not have permission to access this form',
-      );
-    }
-    return form;
-  }
-
-  @Put('organizations/:organizationId/forms/:formId')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({ summary: 'Update form' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiParam({ name: 'formId', description: 'Form UUID' })
+  @Patch(':formId')
+  @RequirePermissions(['form:form.update'])
+  @ApiOperation({ summary: 'Update Form' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiBody({ type: UpdateFormDto })
-  @ApiResponse({
-    status: 200,
-    description: 'Form updated successfully',
-    type: Form,
-  })
-  async updateForm(
-    @Param('formId') formId: string,
-    @Body() updateFormDto: UpdateFormDto,
-    @CurrentOrganization() organization: Organization,
-  ): Promise<Form> {
-    const form = await this.formsService.findById(formId);
-    if (form.organization.id !== organization.id) {
-      throw new ForbiddenException(
-        'You do not have permission to update this form',
-      );
-    }
-    return await this.formsService.update(formId, updateFormDto);
+  @ApiResponse({ status: 200, description: 'Form updated', type: FormResponseDto })
+  @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  async update(
+    @ActiveForm('form') form: Form,
+    @ActiveForm('formMember') formMember: FormMember | null,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: UpdateFormDto,
+  ): Promise<FormResponseDto> {
+    return this.formsService.update(form, formMember, activeUser.userId, dto);
   }
 
-  @Delete('organizations/:organizationId/forms/:formId')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
+  @Delete(':formId')
+  @RequirePermissions(['form:form.delete'])
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete form' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiParam({ name: 'formId', description: 'Form UUID' })
-  @ApiResponse({ status: 204, description: 'Form deleted successfully' })
-  async deleteForm(
-    @Param('formId') formId: string,
-    @CurrentOrganization() organization: Organization,
+  @ApiOperation({ summary: 'Delete Form' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Form deleted' })
+  @ApiResponse({ status: 403, description: 'Only owner can delete' })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  async delete(
+    @ActiveForm('form') form: Form,
+    @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
-    const form = await this.formsService.findById(formId);
-    if (form.organization.id !== organization.id) {
-      throw new ForbiddenException(
-        'You do not have permission to delete this form',
-      );
-    }
-    await this.formsService.delete(formId);
+    await this.formsService.delete(form, activeUser.userId);
   }
 
-  @Get('organizations/:organizationId/forms/:formId/submissions')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({ summary: 'Get form submissions' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiParam({ name: 'formId', description: 'Form UUID' })
-  @ApiResponse({
-    status: 200,
-    description: 'Form submissions retrieved',
-    type: [FormSubmission],
-  })
-  async getSubmissions(
-    @Param('formId') formId: string,
-    @CurrentOrganization() organization: Organization,
-  ): Promise<FormSubmission[]> {
-    const form = await this.formsService.findById(formId);
-    if (form.organization.id !== organization.id) {
-      throw new ForbiddenException(
-        'You do not have permission to view submissions for this form',
-      );
-    }
-    return await this.submissionService.findSubmissionsByForm(formId);
+  @Get(':formId/schema')
+  @RequirePermissions(['form:form.read'])
+  @ApiOperation({ summary: 'Get Form Schema' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Form schema' })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  getSchema(@ActiveForm('form') form: Form) {
+    return {
+      id: form.id,
+      schema: form.schema,
+      updatedAt: form.updatedAt,
+    };
   }
 
-  @Get('organizations/:organizationId/forms/:formId/stats')
-  @Auth(AuthType.Bearer)
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  @ApiOperation({ summary: 'Get form submission statistics' })
-  @ApiParam({ name: 'organizationId', description: 'Organization UUID' })
-  @ApiParam({ name: 'formId', description: 'Form UUID' })
+  @Patch(':formId/schema')
+  @RequirePermissions(['form:form.update'])
+  @ApiOperation({ summary: 'Update Form Schema' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiBody({ type: UpdateFormSchemaDto })
+  @ApiResponse({ status: 200, description: 'Form schema updated' })
+  @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
+  @ApiResponse({ status: 404, description: 'Form not found' })
+  async updateSchema(
+    @ActiveForm('form') form: Form,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: UpdateFormSchemaDto,
+  ) {
+    const updated = await this.formsService.updateSchema(form, activeUser.userId, dto.schema);
+    return {
+      id: updated.id,
+      schema: updated.schema,
+      updatedAt: updated.updatedAt,
+    };
+  }
+
+  @Get(':formId/members')
+  @RequirePermissions(['form:members.read'])
+  @ApiOperation({ summary: 'List Form Members' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
   @ApiResponse({
     status: 200,
-    description: 'Submission statistics retrieved',
-    schema: {
-      type: 'object',
-      properties: {
-        total: { type: 'number' },
-        submitted: { type: 'number' },
-        completed: { type: 'number' },
-        failed: { type: 'number' },
-        calendarAssignments: { type: 'number' },
-      },
-    },
+    description: 'Paginated list of form members',
+    type: PaginatedFormMemberResponseDto,
   })
-  async getSubmissionStats(
-    @Param('formId') formId: string,
-    @CurrentOrganization() organization: Organization,
-  ): Promise<{
-    total: number;
-    submitted: number;
-    completed: number;
-    failed: number;
-    calendarAssignments: number;
-  }> {
-    const form = await this.formsService.findById(formId);
-    if (form.organization.id !== organization.id) {
-      throw new ForbiddenException(
-        'You do not have permission to view statistics for this form',
-      );
-    }
-    return await this.submissionService.getSubmissionStats(formId);
+  async findMembers(
+    @ActiveForm('form') form: Form,
+    @Query() query: FormMemberQueryDto,
+  ): Promise<PaginatedFormMemberResponseDto> {
+    return this.formMembersService.findByFormPaginated(form.id, query);
+  }
+
+  @Post(':formId/members')
+  @RequirePermissions(['form:members.add'])
+  @ApiOperation({ summary: 'Add Form Member' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiBody({ type: AddFormMemberDto })
+  @ApiResponse({ status: 201, description: 'Member added', type: FormMemberResponseDto })
+  @ApiResponse({ status: 400, description: 'User not in organization or already a member' })
+  @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
+  async addMember(
+    @ActiveForm('form') form: Form,
+    @ActiveForm('formMember') actorMember: FormMember | null,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: AddFormMemberDto,
+  ): Promise<FormMemberResponseDto> {
+    return this.formMembersService.addMember(form, actorMember, activeUser.userId, dto);
+  }
+
+  @Patch(':formId/members/:memberId')
+  @RequirePermissions(['form:members.update'])
+  @ApiOperation({ summary: 'Update member role' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Form Member ID', format: 'uuid' })
+  @ApiBody({ type: UpdateFormMemberDto })
+  @ApiResponse({ status: 200, description: 'Member role updated', type: FormMemberResponseDto })
+  @ApiResponse({ status: 400, description: 'Cannot change your own role' })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Member not found' })
+  async updateMemberRole(
+    @ActiveForm('form') form: Form,
+    @ActiveForm('formMember') actorMember: FormMember | null,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Body() dto: UpdateFormMemberDto,
+  ): Promise<FormMemberResponseDto> {
+    return this.formMembersService.updateMemberRole(
+      form.id,
+      memberId,
+      actorMember,
+      activeUser.userId,
+      dto,
+    );
+  }
+
+  @Delete(':formId/members/:memberId')
+  @RequirePermissions(['form:members.remove'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove Form Member' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Form Member ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Member removed' })
+  @ApiResponse({ status: 400, description: 'Cannot remove yourself' })
+  @ApiResponse({ status: 403, description: 'Cannot remove owner' })
+  @ApiResponse({ status: 404, description: 'Member not found' })
+  async removeMember(
+    @ActiveForm('form') form: Form,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<void> {
+    await this.formMembersService.removeMember(form.id, memberId, activeUser.userId);
+  }
+
+  @Delete(':formId/members/me')
+  @RequirePermissions(['form:form.read'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Leave Form' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Left form' })
+  @ApiResponse({ status: 403, description: 'Owner cannot leave' })
+  async leave(
+    @ActiveForm('form') form: Form,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<void> {
+    await this.formMembersService.leave(form.id, activeUser.userId);
   }
 }

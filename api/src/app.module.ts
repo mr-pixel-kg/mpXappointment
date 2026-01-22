@@ -1,58 +1,77 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { ClassSerializerInterceptor, Module } from '@nestjs/common';
+import { APP_FILTER, APP_INTERCEPTOR, DiscoveryModule } from '@nestjs/core';
+import { AcceptLanguageResolver, HeaderResolver, I18nModule, QueryResolver } from 'nestjs-i18n';
+import * as path from 'path';
+
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+
+import { AppointmentsModule } from './modules/appointments/appointments.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
+import { CalendarsModule } from './modules/calendars/calendars.module';
+import { FormsModule } from './modules/forms/forms.module';
+import { PluginsModule } from './modules/plugins/plugins.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
-import { SeedModule } from './database/seeds/seed.module';
-import { UsersModule } from '@/modules/users/users.module';
-import { AuthModule } from '@/modules/auth/auth.module';
-import { OrganizationsModule } from '@/modules/organizations/organizations.module';
-import { CalendarsModule } from '@/modules/calendars/calendars.module';
-import { FileStorageModule } from '@/file-storage/file-storage.module';
-import { MembershipsModule } from '@/modules/memberships/memberships.module';
-import { TimeSegmentsModule } from './modules/time-segments/time-segments.module';
-import { AppointmentsModule } from './modules/appointments/appointments.module';
-import { NotificationsModule } from './modules/notifications/notifications.module';
-import { NotificationSeeder } from '@/database/seeds/notification.seed';
-import { ExternalModule } from './modules/external/external.module';
-import { PluginModule } from '@/plugin-system';
-import { KerioExchangePlugin } from '@/plugin-system/plugins/kerio-exchange';
-import { I18nModule } from '@/i18n/i18n.module';
-import { MailModule } from '@/mail/mail.module';
-import { FormsModule } from './modules/forms/forms.module';
-import { VersionMiddleware } from '@/middleware/version.middleware';
-import { MetricsModule } from '@/metrics/metrics.module';
-import { LoggerModule } from '@/common/logger/logger.module';
-import { MediaModule } from '@/modules/media/media.module';
+import { RedisModule } from './redis/redis.module';
+import { HealthModule } from './health/health.module';
+import { MailModule } from './modules/mail/mail.module';
+import { MediaModule } from './modules/media/media.module';
+import { InvitationsModule } from './modules/invitations/invitations.module';
+import { MembershipsModule } from './modules/memberships/memberships.module';
+import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { RbacModule } from './modules/rbac/rbac.module';
+import { SessionsModule } from './modules/sessions/sessions.module';
+import { StorageModule } from './storage/storage.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
-  providers: [NotificationSeeder],
   imports: [
-    LoggerModule,
+    DiscoveryModule,
     ConfigModule,
     DatabaseModule,
-    SeedModule,
-    FileStorageModule,
+    RedisModule,
+    I18nModule.forRoot({
+      fallbackLanguage: 'en',
+      loaderOptions: {
+        path: path.join(__dirname, '../i18n/'),
+        watch: true,
+      },
+      resolvers: [
+        new HeaderResolver(['x-lang', 'x-language']),
+        AcceptLanguageResolver,
+        new QueryResolver(['lang']),
+      ],
+      typesOutputPath: path.join(__dirname, '../../src/generated/i18n.generated.ts'),
+    }),
+    AuditModule,
+    StorageModule,
     MediaModule,
-    I18nModule.forRoot(),
-    MailModule.forRoot(),
+    MailModule,
+    HealthModule,
     UsersModule,
+    SessionsModule,
     AuthModule,
+    RbacModule,
     OrganizationsModule,
     MembershipsModule,
+    InvitationsModule,
     CalendarsModule,
-    TimeSegmentsModule,
-    AppointmentsModule,
-    NotificationsModule,
-    MetricsModule,
-    ExternalModule,
-    PluginModule.forRoot({
-      plugins: [KerioExchangePlugin],
-    }),
+    CalendarAvailabilityModule,
     FormsModule,
+    AppointmentsModule,
+    PluginsModule,
   ],
-  controllers: [],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ClassSerializerInterceptor,
+    },
+  ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer.apply(VersionMiddleware).forRoutes('*');
-  }
-}
+export class AppModule {}

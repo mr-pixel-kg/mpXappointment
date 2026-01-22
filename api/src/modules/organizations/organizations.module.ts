@@ -1,39 +1,27 @@
-import { Module } from '@nestjs/common';
-import { OrganizationsService } from './organizations.service';
-import { OrganizationsController } from './organizations.controller';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { OrganizationSubscription } from '@/modules/organizations/entities/organization-subscription.entity';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { MembershipsService } from '@/modules/memberships/memberships.service';
-import { APP_GUARD } from '@nestjs/core';
-import { OrganizationGuard } from '@/modules/organizations/guards/organization.guard';
-import { NotificationsModule } from '@/modules/notifications/notifications.module';
-import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
-import { UsersModule } from '@/modules/users/users.module';
-import { MediaModule } from '@/modules/media/media.module';
-import { AppointmentPluginSync } from '@/modules/appointments/entities/appointment-plugin-sync.entity';
+import { CalendarsModule } from '../calendars/calendars.module';
+import { MembershipsModule } from '../memberships/memberships.module';
+import { MediaModule } from '../media/media.module';
+import { StorageModule } from '../../storage/storage.module';
+import { Organization } from './entities/organization.entity';
+import { OrganizationQuota } from './entities/organization-quota.entity';
+import { OrganizationQuotaPlugin } from './entities/organization-quota-plugin.entity';
+import { OrganizationsController } from './organizations.controller';
+import { OrganizationsService } from './organizations.service';
+import { OrganizationQuotaService } from './services/organization-quota.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      Organization,
-      OrganizationSubscription,
-      InviteToken,
-      Membership,
-      AppointmentPluginSync,
-    ]),
+    TypeOrmModule.forFeature([Organization, OrganizationQuota, OrganizationQuotaPlugin]),
+    forwardRef(() => MembershipsModule),
+    forwardRef(() => CalendarsModule),
     MediaModule,
-    NotificationsModule,
-    UsersModule,
-  ],
-  providers: [
-    MembershipsService,
-    OrganizationsService,
-    { provide: APP_GUARD, useClass: OrganizationGuard },
+    StorageModule,
   ],
   controllers: [OrganizationsController],
-  exports: [OrganizationsService],
+  providers: [OrganizationsService, OrganizationQuotaService],
+  exports: [OrganizationsService, OrganizationQuotaService, TypeOrmModule],
 })
 export class OrganizationsModule {}

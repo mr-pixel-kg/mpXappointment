@@ -1,0 +1,266 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import { AppointmentStatusBadge } from '@/components/calendars/settings';
+import { getAttendeeDisplayName } from '@/composables/useCalendarAppointments';
+import { User, Mail, Phone, Calendar, Loader2, Ban } from 'lucide-vue-next';
+import { AppointmentStatus, type AppointmentResponseDto } from '@/types';
+
+const props = defineProps<{
+  open: boolean;
+  appointment: AppointmentResponseDto | null;
+  isConfirming: boolean;
+  isCancelling: boolean;
+}>();
+
+const emit = defineEmits<{
+  'update:open': [value: boolean];
+  confirm: [];
+  cancel: [reason?: string];
+}>();
+
+const { t } = useI18n();
+
+const cancelDialogOpen = ref(false);
+const cancellationReason = ref('');
+
+const attendeeName = computed(() => {
+  if (!props.appointment?.attendeeInfo) return null;
+  const name = getAttendeeDisplayName(props.appointment.attendeeInfo, '');
+  if (name && name !== props.appointment.attendeeInfo.email) {
+    return name;
+  }
+  return null;
+});
+
+const attendeeEmail = computed(() => props.appointment?.attendeeInfo?.email ?? null);
+const attendeePhone = computed(() => props.appointment?.attendeeInfo?.phone ?? null);
+
+const formattedDateTime = computed(() => {
+  if (!props.appointment) return '';
+  const start = new Date(props.appointment.start);
+  const end = new Date(props.appointment.end);
+  const dateStr = start.toLocaleDateString(undefined, { dateStyle: 'medium' });
+  const startTimeStr = start.toLocaleTimeString(undefined, { timeStyle: 'short' });
+  const endTimeStr = end.toLocaleTimeString(undefined, { timeStyle: 'short' });
+  return `${dateStr}, ${startTimeStr} - ${endTimeStr}`;
+});
+
+const formattedCreatedAt = computed(() => {
+  if (!props.appointment) return '';
+  return new Date(props.appointment.createdAt).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+});
+
+const formattedConfirmedAt = computed(() => {
+  if (!props.appointment?.confirmedAt) return null;
+  return new Date(props.appointment.confirmedAt).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+});
+
+const formattedCancelledAt = computed(() => {
+  if (!props.appointment?.cancelledAt) return null;
+  return new Date(props.appointment.cancelledAt).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+});
+
+const isPending = computed(() => props.appointment?.status === AppointmentStatus.PENDING);
+const isCancelled = computed(() => props.appointment?.status === AppointmentStatus.CANCELLED);
+const canConfirm = computed(() => isPending.value && !props.isConfirming);
+const canCancel = computed(() => !isCancelled.value && !props.isCancelling);
+
+function openCancelDialog() {
+  cancellationReason.value = '';
+  cancelDialogOpen.value = true;
+}
+
+function handleCancelConfirm() {
+  emit('cancel', cancellationReason.value || undefined);
+  cancelDialogOpen.value = false;
+}
+</script>
+
+<template>
+  <Sheet :open="open" @update:open="(value) => emit('update:open', value)">
+    <SheetContent side="right" class="flex flex-col overflow-y-auto sm:max-w-md">
+      <SheetHeader>
+        <SheetTitle>{{ t('calendars.settings.appointments.details.title') }}</SheetTitle>
+        <SheetDescription v-if="appointment" as="div">
+          <AppointmentStatusBadge :status="appointment.status" />
+        </SheetDescription>
+      </SheetHeader>
+
+      <div v-if="appointment" class="flex-1 space-y-6 px-4">
+        <div class="space-y-4">
+          <h4 class="text-sm font-medium">
+            {{ t('calendars.settings.appointments.details.attendee') }}
+          </h4>
+
+          <div v-if="attendeeName || attendeeEmail || attendeePhone" class="space-y-3">
+            <div v-if="attendeeName" class="flex items-center gap-3">
+              <User class="text-muted-foreground h-4 w-4 shrink-0" />
+              <span class="text-sm">{{ attendeeName }}</span>
+            </div>
+
+            <div v-if="attendeeEmail" class="flex items-center gap-3">
+              <Mail class="text-muted-foreground h-4 w-4 shrink-0" />
+              <a :href="`mailto:${attendeeEmail}`" class="text-primary text-sm hover:underline">
+                {{ attendeeEmail }}
+              </a>
+            </div>
+
+            <div v-if="attendeePhone" class="flex items-center gap-3">
+              <Phone class="text-muted-foreground h-4 w-4 shrink-0" />
+              <a :href="`tel:${attendeePhone}`" class="text-primary text-sm hover:underline">
+                {{ attendeePhone }}
+              </a>
+            </div>
+          </div>
+
+          <p v-else class="text-muted-foreground text-sm">
+            {{ t('calendars.settings.appointments.details.noAttendee') }}
+          </p>
+        </div>
+
+        <Separator />
+
+        <div class="space-y-4">
+          <h4 class="text-sm font-medium">
+            {{ t('calendars.settings.appointments.details.dateTime') }}
+          </h4>
+          <div class="flex items-center gap-3">
+            <Calendar class="text-muted-foreground h-4 w-4 shrink-0" />
+            <span class="text-sm">{{ formattedDateTime }}</span>
+          </div>
+        </div>
+
+        <Separator />
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-muted-foreground text-sm">
+              {{ t('calendars.settings.appointments.details.createdAt') }}
+            </span>
+            <span class="text-sm">{{ formattedCreatedAt }}</span>
+          </div>
+
+          <div v-if="formattedConfirmedAt" class="flex items-center justify-between">
+            <span class="text-muted-foreground text-sm">
+              {{ t('calendars.settings.appointments.details.confirmedAt') }}
+            </span>
+            <span class="text-sm">{{ formattedConfirmedAt }}</span>
+          </div>
+
+          <div v-if="formattedCancelledAt" class="flex items-center justify-between">
+            <span class="text-muted-foreground text-sm">
+              {{ t('calendars.settings.appointments.details.cancelledAt') }}
+            </span>
+            <span class="text-sm">{{ formattedCancelledAt }}</span>
+          </div>
+        </div>
+
+        <template v-if="isCancelled && appointment.cancellationReason">
+          <Separator />
+          <div class="space-y-2">
+            <h4 class="text-sm font-medium">
+              {{ t('calendars.settings.appointments.details.cancellationReason') }}
+            </h4>
+            <div class="bg-muted/50 flex items-start gap-3 rounded-md p-3">
+              <Ban class="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
+              <p class="text-muted-foreground text-sm">{{ appointment.cancellationReason }}</p>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <SheetFooter class="flex-col gap-2 sm:flex-col">
+        <Button v-if="canConfirm" class="w-full" :disabled="isConfirming" @click="emit('confirm')">
+          <Loader2 v-if="isConfirming" class="mr-2 h-4 w-4 animate-spin" />
+          {{
+            isConfirming
+              ? t('common.status.processing')
+              : t('calendars.settings.appointments.actions.confirm')
+          }}
+        </Button>
+
+        <Button
+          v-if="canCancel"
+          variant="destructive"
+          class="w-full"
+          :disabled="isCancelling"
+          @click="openCancelDialog"
+        >
+          {{ t('calendars.settings.appointments.actions.cancel') }}
+        </Button>
+      </SheetFooter>
+    </SheetContent>
+  </Sheet>
+
+  <AlertDialog v-model:open="cancelDialogOpen">
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>
+          {{ t('calendars.settings.appointments.cancelDialog.title') }}
+        </AlertDialogTitle>
+        <AlertDialogDescription>
+          {{ t('calendars.settings.appointments.cancelDialog.description') }}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+
+      <div class="space-y-2 py-4">
+        <Label for="cancellation-reason">
+          {{ t('calendars.settings.appointments.cancelDialog.reasonLabel') }}
+        </Label>
+        <Textarea
+          id="cancellation-reason"
+          v-model="cancellationReason"
+          :placeholder="t('calendars.settings.appointments.cancelDialog.reasonPlaceholder')"
+          rows="3"
+        />
+      </div>
+
+      <AlertDialogFooter>
+        <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
+        <AlertDialogAction
+          class="bg-destructive hover:bg-destructive/90 text-white"
+          :disabled="isCancelling"
+          @click="handleCancelConfirm"
+        >
+          {{
+            isCancelling
+              ? t('common.status.processing')
+              : t('calendars.settings.appointments.actions.cancel')
+          }}
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+</template>

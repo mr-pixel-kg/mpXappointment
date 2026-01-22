@@ -1,49 +1,54 @@
+import { Expose } from 'class-transformer';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  ManyToOne,
   CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
   UpdateDateColumn,
-  JoinColumn,
 } from 'typeorm';
-import { User } from '@/modules/users/entities/user.entity';
-import { Exclude, Expose } from 'class-transformer';
+
+import { MediaUrlHolder } from '../media-url.holder';
 
 @Entity('media')
+@Index(['bucket', 'key'], { unique: true, where: '"deletedAt" IS NULL' })
+@Index(['bucket'])
+@Index(['mimeType'])
+@Index(['createdAt'])
 export class Media {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'file_path' })
-  @Exclude()
-  filePath: string;
+  @Column({ type: 'varchar', length: 100 })
+  bucket: string;
 
-  @Column({ name: 'file_name' })
-  fileName: string;
+  @Column({ type: 'varchar', length: 500 })
+  key: string;
 
-  @Column({ name: 'mime_type' })
+  @Column({ type: 'varchar', length: 255 })
+  originalName: string;
+
+  @Column({ type: 'varchar', length: 127 })
   mimeType: string;
 
-  @Column({ name: 'file_size' })
-  fileSize: number;
+  @Column({ type: 'bigint' })
+  size: number;
 
-  @ManyToOne(() => User, { eager: false, onDelete: 'SET NULL', nullable: true })
-  @JoinColumn({ name: 'uploaded_by_id' })
-  @Exclude()
-  uploadedBy?: User;
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  etag?: string;
 
-  @CreateDateColumn({ name: 'created_at' })
-  @Exclude()
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
-  @Exclude()
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
+
+  @DeleteDateColumn({ type: 'timestamptz' })
+  deletedAt?: Date;
 
   @Expose()
   get url(): string {
-    const baseUrl = process.env.API_URL?.replace(/\/$/, '') || '';
-    return `${baseUrl}/media/${this.id}`;
+    return MediaUrlHolder.getUrlFromMedia(this);
   }
 }

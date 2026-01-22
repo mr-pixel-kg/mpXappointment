@@ -1,731 +1,369 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
-  ForbiddenException,
-  Inject,
 } from '@nestjs/common';
-import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThan, MoreThan, Repository } from 'typeorm';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Appointment, AppointmentStatus } from './entities/appointment.entity';
-import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
+import { randomBytes } from 'crypto';
+import { paginate } from 'nestjs-typeorm-paginate';
+import { DataSource, EntityManager, Repository } from 'typeorm';
+
+import { AppConfig } from '../../config/app.config';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
+import { CalendarMembersService } from '../calendars/calendar-members.service';
+import { CalendarForm } from '../calendars/entities/calendar-form.entity';
+import { FormSubmission } from '../forms/entities/form-submission.entity';
+import { SubmissionStatus } from '../forms/enums/submission-status.enum';
+import type { AppointmentEmailData, AttendeeEmailData } from '../mail/interfaces/mail.interface';
+import { MailService } from '../mail/mail.service';
+import { PluginEventType } from '../plugins/constants/plugin.constants';
+import type { AppointmentEventData } from '../plugins/infrastructure/interfaces/event-handler.interface';
+import { EventDispatcherService } from '../plugins/infrastructure/services/event-dispatcher.service';
+import { Appointment, AttendeeInfo } from './entities/appointment.entity';
 import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
-import { AppointmentBookingMetadata } from './entities/appointment-booking-metadata.entity';
-import { Calendar } from '@/modules/calendars/entities/calendar.entity';
-import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
-import { Contributor } from '@/modules/calendars/entities/contributor.entity';
-import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { CreateAppointmentDto } from './dto/create-appointment.dto';
-import { rrulestr, RRule } from 'rrule';
-import { DateTime } from 'luxon';
-import { paginate, Paginated, PaginateQuery } from 'nestjs-paginate';
-import * as crypto from 'crypto';
-import { MailService } from '@/mail/mail.service';
-import { FormSubmissionService } from '@/modules/forms/services/form-submission.service';
-import { AppointmentPluginSyncService } from './services/appointment-plugin-sync.service';
-import { PluginQueryService } from '@/plugin-system/core/services/plugin-query.service';
-import {
-  PluginDataType,
-  ExternalAppointment,
-} from '@/plugin-system/core/interfaces/plugin.interface';
+import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
+import { AppointmentStatus } from './enums/appointment-status.enum';
+
+export interface CreateAppointmentResult {
+  appointment: Appointment | null;
+  message: string;
+  confirmationToken?: string;
+  cancellationToken?: string;
+}
+
+export interface AppointmentQueryDto {
+  page?: number;
+  limit?: number;
+  status?: AppointmentStatus;
+  startDate?: string;
+  endDate?: string;
+}
 
 @Injectable()
 export class AppointmentsService {
-  private static readonly CONFIRMATION_TOKEN_BYTES = 32;
-  private static readonly CONFIRMATION_EXPIRY_HOURS = 24;
+  private readonly logger = new Logger(AppointmentsService.name);
+  private readonly CONFIRMATION_TOKEN_EXPIRY_HOURS = 24;
+  private readonly CANCELLATION_TOKEN_EXPIRY_DAYS = 30;
+  private readonly appConfig: AppConfig;
 
   constructor(
-    @InjectPinoLogger(AppointmentsService.name)
-    private readonly logger: PinoLogger,
     @InjectRepository(Appointment)
-    private readonly appointmentRepo: Repository<Appointment>,
-
+    private readonly appointmentRepository: Repository<Appointment>,
     @InjectRepository(AppointmentConfirmationToken)
-    private readonly confirmationTokenRepo: Repository<AppointmentConfirmationToken>,
-
+    private readonly confirmationTokenRepository: Repository<AppointmentConfirmationToken>,
     @InjectRepository(AppointmentCancellationToken)
-    private readonly cancellationTokenRepo: Repository<AppointmentCancellationToken>,
-
-    @InjectRepository(AppointmentBookingMetadata)
-    private readonly bookingMetadataRepo: Repository<AppointmentBookingMetadata>,
-
-    @InjectRepository(Calendar)
-    private readonly calendarRepo: Repository<Calendar>,
-
-    @InjectRepository(TimeSegment)
-    private readonly timeSegmentRepo: Repository<TimeSegment>,
-
-    @InjectRepository(Contributor)
-    private readonly contributorRepo: Repository<Contributor>,
-
-    @InjectRepository(Membership)
-    private readonly membershipRepo: Repository<Membership>,
-
+    private readonly cancellationTokenRepository: Repository<AppointmentCancellationToken>,
+    @InjectRepository(FormSubmission)
+    private readonly submissionRepository: Repository<FormSubmission>,
+    private readonly dataSource: DataSource,
+    private readonly auditService: AuditService,
+    private readonly eventDispatcher: EventDispatcherService,
+    private readonly availabilityService: CalendarAvailabilityService,
     private readonly mailService: MailService,
-    private readonly formSubmissionService: FormSubmissionService,
-    private readonly eventEmitter: EventEmitter2,
-    private readonly appointmentSyncService: AppointmentPluginSyncService,
-    @Inject(PluginQueryService)
-    private readonly pluginQueryService: PluginQueryService,
-  ) {}
-
-  async create(calendarId: string, dto: CreateAppointmentDto) {
-    const calendar = await this.calendarRepo.findOne({
-      where: { id: calendarId },
-      relations: ['icon', 'organization'],
-    });
-
-    if (!calendar) {
-      throw new NotFoundException('Calendar not found');
-    }
-
-    const start = DateTime.fromISO(dto.start, { zone: 'utc' });
-    const end = DateTime.fromISO(dto.end, { zone: 'utc' });
-
-    if (!start.isValid || !end.isValid || start >= end) {
-      throw new BadRequestException('Invalid appointment time range');
-    }
-
-    const hasConflict = await this.checkForConflicts(
-      calendarId,
-      start.toJSDate(),
-      end.toJSDate(),
-    );
-
-    if (hasConflict) {
-      throw new BadRequestException(
-        'Appointment conflicts with existing appointment',
-      );
-    }
-
-    const requiresConfirmation = calendar.confirmationRequired;
-    const status = requiresConfirmation
-      ? AppointmentStatus.PENDING
-      : AppointmentStatus.CONFIRMED;
-
-    const startJS = start.toJSDate();
-    const endJS = end.toJSDate();
-
-    const segments = await this.timeSegmentRepo.find({
-      where: { calendar: { id: calendarId } },
-    });
-
-    const isInsideTimeSegments = segments.some((segment) => {
-      let rruleObj: RRule;
-      try {
-        rruleObj = rrulestr(segment.rrule) as RRule;
-      } catch {
-        return false;
-      }
-
-      const dayStart = start.startOf('day').toJSDate();
-      const dayEnd = start.endOf('day').toJSDate();
-      const occurrences = rruleObj.between(dayStart, dayEnd, true);
-
-      const [startHour, startMinute] = segment.startTime.split(':').map(Number);
-      const [endHour, endMinute] = segment.endTime.split(':').map(Number);
-
-      return occurrences.some((occurrence) => {
-        const segmentStart = DateTime.fromJSDate(occurrence)
-          .setZone('utc')
-          .set({
-            hour: startHour,
-            minute: startMinute,
-            second: 0,
-            millisecond: 0,
-          })
-          .toJSDate();
-
-        const segmentEnd = DateTime.fromJSDate(occurrence)
-          .setZone('utc')
-          .set({ hour: endHour, minute: endMinute, second: 0, millisecond: 0 })
-          .toJSDate();
-
-        return startJS >= segmentStart && endJS <= segmentEnd;
-      });
-    });
-
-    if (!isInsideTimeSegments) {
-      throw new BadRequestException(
-        'Appointment time is outside available hours',
-      );
-    }
-
-    const overlapping = await this.appointmentRepo.findOne({
-      where: {
-        calendar: { id: calendarId },
-        start: LessThan(endJS),
-        end: MoreThan(startJS),
-      },
-    });
-
-    if (overlapping) {
-      throw new BadRequestException('Time slot is already booked');
-    }
-
-    await this.checkExternalConflicts(calendar, startJS, endJS);
-
-    const appointment = this.appointmentRepo.create({
-      calendar,
-      start: startJS,
-      end: endJS,
-      formSubmission: dto.formSubmissionId
-        ? { id: dto.formSubmissionId }
-        : undefined,
-      status,
-    });
-
-    const savedAppointment = await this.appointmentRepo.save(appointment);
-
-    if (requiresConfirmation) {
-      const confirmationToken = this.confirmationTokenRepo.create({
-        appointment: savedAppointment,
-        token: this.generateSecureToken(),
-        expiresAt: new Date(
-          Date.now() +
-            AppointmentsService.CONFIRMATION_EXPIRY_HOURS * 60 * 60 * 1000,
-        ),
-      });
-      await this.confirmationTokenRepo.save(confirmationToken);
-    }
-
-    const cancellationToken = this.cancellationTokenRepo.create({
-      appointment: savedAppointment,
-      token: this.generateSecureToken(),
-    });
-    await this.cancellationTokenRepo.save(cancellationToken);
-
-    if (dto.metadata) {
-      const bookingMetadata = this.bookingMetadataRepo.create({
-        appointment: savedAppointment,
-        ipAddress: dto.metadata.ip,
-        userAgent: dto.metadata.userAgent,
-        deviceType: dto.metadata.deviceType,
-        source: dto.metadata.source,
-        referrer: dto.metadata.referrer,
-        utmSource: dto.metadata.utmSource,
-        utmMedium: dto.metadata.utmMedium,
-        utmCampaign: dto.metadata.utmCampaign,
-        locale: dto.metadata.locale,
-        timezone: dto.metadata.timezone,
-      });
-      await this.bookingMetadataRepo.save(bookingMetadata);
-    }
-
-    const isConfirmed = status === AppointmentStatus.CONFIRMED;
-
-    await this.emitAppointmentEvent('created', savedAppointment, calendar, {
-      externalId: null,
-    });
-
-    if (isConfirmed) {
-      await this.sendConfirmationEmail(savedAppointment, calendar);
-    } else {
-      await this.sendPendingConfirmationEmail(savedAppointment, calendar);
-    }
-
-    return savedAppointment;
-  }
-
-  async list(
-    calendarId: string,
-    query: PaginateQuery,
-  ): Promise<Paginated<Appointment>> {
-    const qb = this.appointmentRepo
-      .createQueryBuilder('appointment')
-      .leftJoinAndSelect('appointment.formSubmission', 'formSubmission')
-      .where('appointment.calendar_id = :calendarId', { calendarId });
-
-    return paginate(query, qb, {
-      sortableColumns: ['start', 'end', 'createdAt', 'updatedAt'],
-      searchableColumns: [],
-      defaultSortBy: [['start', 'DESC']],
-    });
-  }
-
-  private async checkExternalConflicts(
-    calendar: Calendar,
-    start: Date,
-    end: Date,
-  ): Promise<void> {
-    if (!calendar.organization?.id) {
-      return;
-    }
-
-    try {
-      const externalAppointments =
-        await this.pluginQueryService.queryData<ExternalAppointment>(
-          PluginDataType.APPOINTMENTS,
-          {
-            calendarId: calendar.id,
-            organizationId: calendar.organization.id,
-            fromDate: start,
-            toDate: end,
-          },
-        );
-
-      const hasConflict = externalAppointments.some(
-        (extAppt) => !(end <= extAppt.start || start >= extAppt.end),
-      );
-
-      if (hasConflict) {
-        this.logger.warn(
-          `External conflict detected for calendar ${calendar.id} in time range ${start.toISOString()} to ${end.toISOString()}`,
-        );
-        throw new BadRequestException(
-          'Appointment conflicts with external calendar events',
-        );
-      }
-    } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-      this.logger.error(
-        `Failed to check external conflicts: ${error.message}`,
-        error.stack,
-      );
-    }
-  }
-
-  async confirmAppointment(
-    token: string,
-    ipAddress?: string,
-  ): Promise<Appointment> {
-    const confirmationToken = await this.confirmationTokenRepo.findOne({
-      where: {
-        token,
-      },
-      relations: [
-        'appointment',
-        'appointment.calendar',
-        'appointment.calendar.organization',
-        'appointment.formSubmission',
-      ],
-    });
-
-    if (!confirmationToken) {
-      throw new NotFoundException('Invalid confirmation token');
-    }
-
-    if (confirmationToken.appointment.status !== AppointmentStatus.PENDING) {
-      throw new BadRequestException('Appointment is not pending confirmation');
-    }
-
-    if (confirmationToken.isExpired) {
-      throw new BadRequestException('Confirmation token has expired');
-    }
-
-    if (confirmationToken.isConfirmed) {
-      throw new BadRequestException('Confirmation token has already been used');
-    }
-
-    const appointment = confirmationToken.appointment;
-    appointment.status = AppointmentStatus.CONFIRMED;
-
-    const savedAppointment = await this.appointmentRepo.save(appointment);
-
-    confirmationToken.isConfirmed = true;
-    confirmationToken.confirmedAt = new Date();
-    confirmationToken.confirmedIp = ipAddress;
-    confirmationToken.confirmationAttempts += 1;
-    await this.confirmationTokenRepo.save(confirmationToken);
-
-    await this.emitAppointmentEvent(
-      'updated',
-      savedAppointment,
-      appointment.calendar,
-    );
-
-    await this.sendConfirmationEmail(savedAppointment, appointment.calendar);
-
-    return savedAppointment;
-  }
-
-  async declineAppointment(token: string): Promise<void> {
-    const confirmationToken = await this.confirmationTokenRepo.findOne({
-      where: {
-        token,
-      },
-      relations: [
-        'appointment',
-        'appointment.calendar',
-        'appointment.calendar.organization',
-        'appointment.formSubmission',
-      ],
-    });
-
-    if (!confirmationToken) {
-      throw new NotFoundException('Invalid confirmation token');
-    }
-
-    const appointment = confirmationToken.appointment;
-
-    if (appointment.status !== AppointmentStatus.PENDING) {
-      throw new BadRequestException('Appointment is not pending confirmation');
-    }
-
-    await this.emitAppointmentEvent(
-      'deleted',
-      appointment,
-      appointment.calendar,
-    );
-
-    await this.sendDeclineEmail(appointment);
-
-    await this.appointmentRepo.remove(appointment);
-  }
-
-  async getConfirmationStatus(token: string) {
-    const confirmationToken = await this.confirmationTokenRepo.findOne({
-      where: {
-        token,
-      },
-      relations: ['appointment', 'appointment.calendar'],
-    });
-
-    if (!confirmationToken) {
-      throw new NotFoundException('Invalid confirmation token');
-    }
-
-    const appointment = confirmationToken.appointment;
-
-    if (appointment.status !== AppointmentStatus.PENDING) {
-      throw new BadRequestException('Appointment is not pending confirmation');
-    }
-
-    return {
-      appointment: {
-        id: appointment.id,
-        start: appointment.start,
-        end: appointment.end,
-        calendar: {
-          id: appointment.calendar.id,
-          name: appointment.calendar.name,
-        },
-        title: await this.getAppointmentTitle(appointment),
-      },
-      expired: confirmationToken.isExpired,
-    };
-  }
-
-  private async sendConfirmationEmail(
-    appointment: Appointment,
-    calendar: Calendar,
-  ): Promise<void> {
-    try {
-      const emailData = await this.buildAppointmentEmailData(
-        appointment,
-        calendar,
-      );
-
-      if (emailData) {
-        const cancellationToken = await this.cancellationTokenRepo.findOne({
-          where: { appointment: { id: appointment.id } },
-          select: ['id', 'token', 'createdAt'],
-        });
-
-        if (cancellationToken) {
-          const bookedAt = DateTime.fromJSDate(
-            appointment.createdAt,
-          ).toLocaleString({
-            ...DateTime.DATETIME_MED,
-            timeZoneName: undefined,
-          });
-
-          await this.mailService.sendAppointmentConfirmation(
-            { firstName: emailData.firstName, email: emailData.email },
-            {
-              title: emailData.title,
-              date: emailData.date,
-              time: emailData.time,
-              location: emailData.location,
-              bookedAt: bookedAt,
-              attendees: emailData.attendees,
-            },
-            { name: calendar.name },
-            appointment.id,
-            cancellationToken.token,
-            appointment.calendar.id,
-            calendar.organization?.id,
-          );
-        }
-      }
-    } catch (error) {
-      this.logger.error(`Confirmation email failed: ${error.message}`);
-    }
-  }
-
-  private async sendPendingConfirmationEmail(
-    appointment: Appointment,
-    calendar: Calendar,
-  ): Promise<void> {
-    try {
-      const emailData = await this.buildAppointmentEmailData(
-        appointment,
-        calendar,
-      );
-
-      if (emailData) {
-        const confirmationToken = await this.confirmationTokenRepo.findOne({
-          where: { appointment: { id: appointment.id } },
-          select: ['id', 'token', 'expiresAt', 'createdAt'],
-        });
-
-        if (confirmationToken) {
-          const webUrl = process.env.WEB_URL || 'http://localhost:3000';
-          const confirmationUrl = `${webUrl}/appointments/confirm/${confirmationToken.token}?action=confirm`;
-          const declineUrl = `${webUrl}/appointments/confirm/${confirmationToken.token}?action=decline`;
-
-          await this.mailService.sendAppointmentPendingConfirmation(
-            { firstName: emailData.firstName, email: emailData.email },
-            {
-              title: emailData.title,
-              date: emailData.date,
-              time: emailData.time,
-              location: emailData.location,
-            },
-            { name: calendar.name },
-            confirmationUrl,
-            declineUrl,
-            confirmationToken.expiresAt,
-          );
-        }
-      }
-    } catch (error) {
-      this.logger.error(`Pending confirmation email failed: ${error.message}`);
-    }
-  }
-
-  private async sendDeclineEmail(appointment: Appointment): Promise<void> {
-    try {
-      const emailData = await this.buildAppointmentEmailData(
-        appointment,
-        appointment.calendar,
-      );
-      if (emailData) {
-        await this.mailService.sendAppointmentDeclined(
-          { firstName: emailData.firstName, email: emailData.email },
-          {
-            title: emailData.title,
-            date: emailData.date,
-            time: emailData.time,
-            location: emailData.location,
-          },
-        );
-      }
-    } catch (error) {
-      this.logger.error(`Decline email failed: ${error.message}`);
-    }
+    private readonly calendarMembersService: CalendarMembersService,
+    private readonly configService: ConfigService,
+  ) {
+    this.appConfig = this.configService.getOrThrow<AppConfig>('app');
   }
 
   private generateSecureToken(): string {
-    return crypto
-      .randomBytes(AppointmentsService.CONFIRMATION_TOKEN_BYTES)
-      .toString('hex');
+    return randomBytes(32).toString('hex');
   }
 
-  private async getAppointmentTitle(appointment: Appointment): Promise<string> {
-    if (appointment.formSubmission?.id) {
-      try {
-        const formSubmission = await this.formSubmissionService.findById(
-          appointment.formSubmission.id,
-        );
-        if (formSubmission) {
-          return this.formSubmissionService.generateAppointmentTitle(
-            formSubmission,
-            appointment.calendar.name,
-          );
-        }
-      } catch (error) {
-        this.logger.warn(
-          `Failed to load form submission for title: ${error.message}`,
-        );
-      }
-    }
-    return 'Appointment';
-  }
-
-  private async buildAppointmentSyncData(
-    formSubmissionId: string | undefined,
-    calendarName: string,
-  ): Promise<{
-    title: string;
-    organizerEmail: string;
-    attendees: Array<{
-      email: string;
-      name: string;
-      type: 'required' | 'optional' | 'resource';
-    }>;
-    location: string;
-    phone?: string;
-    notes?: string;
-    appointmentType?: string;
-    firstName?: string;
-    lastName?: string;
-  }> {
-    const defaults = {
-      title: 'Appointment',
-      organizerEmail: '',
-      attendees: [] as Array<{
-        email: string;
-        name: string;
-        type: 'required' | 'optional' | 'resource';
-      }>,
-      location: '',
-      phone: undefined as string | undefined,
-      notes: undefined as string | undefined,
-      appointmentType: undefined as string | undefined,
-      firstName: undefined as string | undefined,
-      lastName: undefined as string | undefined,
-    };
-
-    if (!formSubmissionId) {
-      return defaults;
-    }
-
-    try {
-      const formSubmission =
-        await this.formSubmissionService.findById(formSubmissionId);
-      if (!formSubmission) {
-        return defaults;
-      }
-
-      const extractedData =
-        this.formSubmissionService.extractAppointmentData(formSubmission);
-      const title = this.formSubmissionService.generateAppointmentTitle(
-        formSubmission,
-        calendarName,
-      );
-
-      const attendees: Array<{
-        email: string;
-        name: string;
-        type: 'required' | 'optional' | 'resource';
-      }> = [];
-      if (extractedData.email) {
-        attendees.push({
-          email: extractedData.email,
-          name:
-            `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim() ||
-            'Attendee',
-          type: 'required' as const,
-        });
-      }
-
-      return {
-        title,
-        organizerEmail: '',
-        attendees,
-        location: extractedData.location || '',
-        phone: extractedData.phone || undefined,
-        notes: extractedData.notes || extractedData.message || undefined,
-        appointmentType: extractedData.appointmentType || undefined,
-        firstName: extractedData.firstName || undefined,
-        lastName: extractedData.lastName || undefined,
-      };
-    } catch (error) {
-      this.logger.warn(
-        `Failed to load form submission ${formSubmissionId}: ${error.message}`,
-      );
-      return defaults;
-    }
-  }
-
-  async checkForConflicts(
+  async checkConflicts(
     calendarId: string,
     start: Date,
     end: Date,
-    excludeAppointmentId?: string,
+    excludeId?: string,
   ): Promise<boolean> {
-    const query = this.appointmentRepo
+    const queryBuilder = this.appointmentRepository
       .createQueryBuilder('appointment')
-      .innerJoin('appointment.calendar', 'calendar')
-      .where('calendar.id = :calendarId', { calendarId })
+      .where('appointment.calendarId = :calendarId', { calendarId })
       .andWhere('appointment.status != :cancelled', {
         cancelled: AppointmentStatus.CANCELLED,
       })
-      .andWhere('((appointment.start < :end AND appointment.end > :start))', {
-        start,
-        end,
-      });
+      .andWhere('appointment.start < :end', { end })
+      .andWhere('appointment.end > :start', { start });
 
-    if (excludeAppointmentId) {
-      query.andWhere('appointment.id != :excludeId', {
-        excludeId: excludeAppointmentId,
-      });
+    if (excludeId) {
+      queryBuilder.andWhere('appointment.id != :excludeId', { excludeId });
     }
 
-    const count = await query.getCount();
+    const count = await queryBuilder.getCount();
     return count > 0;
   }
 
-  async getAppointmentForCancellation(
-    appointmentId: string,
-    cancellationToken?: string,
-    userId?: string,
-  ) {
-    const appointment = await this.appointmentRepo.findOne({
-      where: { id: appointmentId },
-      relations: ['calendar', 'calendar.organization', 'formSubmission'],
+  async createFromSubmission(
+    calendarForm: CalendarForm,
+    submission: FormSubmission,
+  ): Promise<CreateAppointmentResult> {
+    const calendar = calendarForm.calendar;
+    const extractedFields = submission.extractedFields;
+
+    if (!extractedFields?.startTime || !extractedFields?.endTime) {
+      submission.status = SubmissionStatus.FAILED;
+      await this.submissionRepository.save(submission);
+
+      throw new BadRequestException('Submission missing required start/end time fields');
+    }
+
+    const start = new Date(extractedFields.startTime);
+    const end = new Date(extractedFields.endTime);
+
+    const availabilityResult = await this.availabilityService.isSlotAvailable({
+      calendarId: calendar.id,
+      organizationId: calendar.organization.id,
+      timezone: calendar.timezone,
+      start,
+      end,
     });
 
-    if (!appointment) {
-      throw new NotFoundException('Appointment not found');
+    if (!availabilityResult.available) {
+      submission.status = SubmissionStatus.FAILED;
+      await this.submissionRepository.save(submission);
+
+      switch (availabilityResult.reason) {
+        case 'outside_schedule':
+          throw new BadRequestException('Selected time is outside calendar availability hours');
+        case 'blocked_by_override':
+          throw new BadRequestException('Selected time is blocked by a calendar override');
+        case 'existing_appointment':
+          throw new ConflictException('Time slot is already booked');
+        case 'external_conflict':
+          throw new ConflictException('Time slot is blocked by an external calendar event');
+        default:
+          throw new BadRequestException('Selected time is not available');
+      }
     }
 
-    if (cancellationToken) {
-      const tokenEntity = await this.cancellationTokenRepo.findOne({
-        where: {
-          token: cancellationToken,
-          appointment: { id: appointmentId },
-        },
+    const attendeeInfo: AttendeeInfo = {
+      firstName: extractedFields.firstName,
+      lastName: extractedFields.lastName,
+      email: extractedFields.email,
+      phone: extractedFields.phone,
+    };
+
+    const status = calendarForm.confirmationRequired
+      ? AppointmentStatus.PENDING
+      : AppointmentStatus.CONFIRMED;
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    let savedAppointment: Appointment;
+    let confirmationToken: string | undefined;
+    let cancellationToken: string;
+
+    try {
+      const appointment = queryRunner.manager.create(Appointment, {
+        calendar: { id: calendar.id },
+        formSubmission: { id: submission.id },
+        start,
+        end,
+        status,
+        attendeeInfo,
+        confirmedAt: status === AppointmentStatus.CONFIRMED ? new Date() : null,
       });
 
-      if (!tokenEntity) {
-        throw new BadRequestException('Invalid cancellation token');
+      savedAppointment = await queryRunner.manager.save(Appointment, appointment);
+
+      submission.status = SubmissionStatus.COMPLETED;
+      await queryRunner.manager.save(FormSubmission, submission);
+
+      if (status === AppointmentStatus.PENDING) {
+        const confToken = queryRunner.manager.create(AppointmentConfirmationToken, {
+          appointment: { id: savedAppointment.id },
+          token: this.generateSecureToken(),
+          expiresAt: new Date(Date.now() + this.CONFIRMATION_TOKEN_EXPIRY_HOURS * 60 * 60 * 1000),
+        });
+        const savedConfToken = await queryRunner.manager.save(
+          AppointmentConfirmationToken,
+          confToken,
+        );
+        confirmationToken = savedConfToken.token;
       }
-    } else if (userId) {
-      await this.validateUserAccessToAppointment(userId, appointment);
-    } else {
-      throw new ForbiddenException(
-        'Either cancellation token or user authentication is required',
+
+      const cancelToken = queryRunner.manager.create(AppointmentCancellationToken, {
+        appointment: { id: savedAppointment.id },
+        token: this.generateSecureToken(),
+        expiresAt: new Date(
+          end.getTime() + this.CANCELLATION_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+        ),
+      });
+      const savedCancelToken = await queryRunner.manager.save(
+        AppointmentCancellationToken,
+        cancelToken,
       );
+      cancellationToken = savedCancelToken.token;
+
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
     }
 
-    if (appointment.status === AppointmentStatus.CANCELLED) {
-      return {
-        appointment: null,
-        alreadyCancelled: true,
-        message: 'This appointment has already been cancelled',
-      };
-    }
+    this.logger.debug(
+      `Appointment created: ${savedAppointment.id} (${status}) from submission ${submission.id}`,
+    );
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.APPOINTMENT.CREATED,
+      resourceType: 'appointment',
+      resourceId: savedAppointment.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        calendarId: calendar.id,
+        submissionId: submission.id,
+        appointmentStatus: status,
+        start: start.toISOString(),
+        end: end.toISOString(),
+      },
+    });
+
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+
+    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CREATED, {
+      organizationId: calendar.organization.id,
+      calendarId: calendar.id,
+      data: {
+        appointment: savedAppointment,
+        calendar,
+        formSubmission: {
+          id: submission.id,
+          data: submission.data,
+          extractedFields: submission.extractedFields,
+          metadata: submission.metadata,
+        },
+        calendarForm: {
+          id: calendarForm.id,
+          name: calendarForm.form?.name || calendarForm.slug,
+          slotDuration: Math.round((end.getTime() - start.getTime()) / (60 * 1000)),
+        },
+        organization: {
+          id: calendar.organization.id,
+          name: calendar.organization.name,
+        },
+        urls: {
+          confirmationUrl: confirmationToken
+            ? `${baseUrl}/book/confirm/${confirmationToken}`
+            : undefined,
+          cancellationUrl: `${baseUrl}/book/cancel/${cancellationToken}`,
+          dashboardUrl: `${baseUrl}/calendars/${calendar.id}/appointments`,
+        },
+      },
+      actor: { type: 'system' },
+    });
+
+    this.sendAppointmentCreatedEmails(
+      savedAppointment,
+      calendar,
+      attendeeInfo,
+      status,
+      confirmationToken,
+      cancellationToken,
+    ).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to send appointment created emails: ${message}`);
+    });
+
+    const message =
+      status === AppointmentStatus.PENDING
+        ? 'Booking submitted. Awaiting confirmation.'
+        : 'Booking confirmed.';
 
     return {
-      appointment: {
-        id: appointment.id,
-        title:
-          appointment.formSubmission?.data?.['appointmentTitle'] ||
-          'Appointment',
-        start: appointment.start,
-        end: appointment.end,
-        status: appointment.status,
-        calendar: appointment.calendar
-          ? { name: appointment.calendar.name }
-          : undefined,
-      },
-      alreadyCancelled: false,
+      appointment: savedAppointment,
+      message,
+      confirmationToken,
+      cancellationToken,
     };
   }
 
-  async cancelAppointment(
-    appointmentId: string,
+  private async sendAppointmentCreatedEmails(
+    appointment: Appointment,
+    calendar: { id: string; name: string; timezone: string },
+    attendeeInfo: AttendeeInfo,
+    status: AppointmentStatus,
+    confirmationToken?: string,
     cancellationToken?: string,
-    cancellationReason?: string,
-    userId?: string,
   ): Promise<void> {
-    const appointment = await this.appointmentRepo.findOne({
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const confirmationUrl = confirmationToken
+      ? `${baseUrl}/book/confirm/${confirmationToken}`
+      : undefined;
+    const cancellationUrl = cancellationToken
+      ? `${baseUrl}/book/cancel/${cancellationToken}`
+      : undefined;
+
+    const attendeeEmailData: AttendeeEmailData = {
+      firstName: attendeeInfo.firstName,
+      lastName: attendeeInfo.lastName,
+      email: attendeeInfo.email || '',
+      phone: attendeeInfo.phone,
+    };
+
+    const appointmentEmailData: AppointmentEmailData = {
+      appointmentId: appointment.id,
+      calendarName: calendar.name,
+      start: appointment.start,
+      end: appointment.end,
+      timezone: calendar.timezone,
+      status: status === AppointmentStatus.PENDING ? 'pending' : 'confirmed',
+    };
+
+    if (attendeeEmailData.email) {
+      try {
+        await this.mailService.sendAppointmentCreatedEmail(
+          attendeeEmailData,
+          appointmentEmailData,
+          confirmationUrl,
+          cancellationUrl,
+        );
+        this.logger.debug(`Appointment created email sent to attendee: ${attendeeInfo.email}`);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment created email to attendee: ${message}`);
+      }
+    }
+
+    try {
+      const owners = await this.calendarMembersService.getCalendarOwners(calendar.id);
+      const dashboardUrl = `${baseUrl}/calendars/${calendar.id}/appointments`;
+
+      for (const owner of owners) {
+        try {
+          await this.mailService.sendAppointmentOwnerNotification(
+            owner,
+            attendeeEmailData,
+            appointmentEmailData,
+            'created',
+            dashboardUrl,
+          );
+          this.logger.debug(`Appointment notification sent to owner: ${owner.email}`);
+        } catch (err: unknown) {
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          this.logger.error(
+            `Failed to send appointment notification to owner ${owner.email}: ${message}`,
+          );
+        }
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to get calendar owners for notification: ${message}`);
+    }
+  }
+
+  async findById(appointmentId: string): Promise<Appointment> {
+    const appointment = await this.appointmentRepository.findOne({
       where: { id: appointmentId },
       relations: ['calendar', 'calendar.organization', 'formSubmission'],
     });
@@ -733,265 +371,569 @@ export class AppointmentsService {
     if (!appointment) {
       throw new NotFoundException('Appointment not found');
     }
+
+    return appointment;
+  }
+
+  async findByCalendarPaginated(calendarId: string, query: AppointmentQueryDto) {
+    const { page = 1, limit = 20, status, startDate, endDate } = query;
+
+    const queryBuilder = this.appointmentRepository
+      .createQueryBuilder('appointment')
+      .leftJoinAndSelect('appointment.formSubmission', 'submission')
+      .where('appointment.calendarId = :calendarId', { calendarId });
+
+    if (status) {
+      queryBuilder.andWhere('appointment.status = :status', { status });
+    }
+
+    if (startDate && endDate) {
+      queryBuilder.andWhere('appointment.start < :endDate', {
+        endDate: new Date(endDate),
+      });
+      queryBuilder.andWhere('appointment.end > :startDate', {
+        startDate: new Date(startDate),
+      });
+    } else if (startDate) {
+      queryBuilder.andWhere('appointment.end > :startDate', {
+        startDate: new Date(startDate),
+      });
+    } else if (endDate) {
+      queryBuilder.andWhere('appointment.start < :endDate', {
+        endDate: new Date(endDate),
+      });
+    }
+
+    queryBuilder.orderBy('appointment.start', 'ASC');
+
+    const result = await paginate<Appointment>(queryBuilder, { page, limit });
+
+    return {
+      items: result.items,
+      meta: {
+        itemCount: result.meta.itemCount,
+        totalItems: result.meta.totalItems,
+        itemsPerPage: result.meta.itemsPerPage,
+        totalPages: result.meta.totalPages,
+        currentPage: result.meta.currentPage,
+      },
+    };
+  }
+
+  async confirm(appointmentId: string, userId: string): Promise<Appointment> {
+    const appointment = await this.findById(appointmentId);
+
+    if (appointment.status === AppointmentStatus.CONFIRMED) {
+      throw new BadRequestException('Appointment is already confirmed');
+    }
+
+    if (appointment.status === AppointmentStatus.CANCELLED) {
+      throw new BadRequestException('Cannot confirm a cancelled appointment');
+    }
+
+    appointment.status = AppointmentStatus.CONFIRMED;
+    appointment.confirmedAt = new Date();
+
+    const updated = await this.appointmentRepository.save(appointment);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.APPOINTMENT.CONFIRMED,
+      resourceType: 'appointment',
+      resourceId: appointmentId,
+      status: AuditStatus.SUCCESS,
+    });
+
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const formSubmission = appointment.formSubmission;
+
+    const cancelToken = await this.cancellationTokenRepository.findOne({
+      where: { appointment: { id: appointment.id }, isUsed: false },
+    });
+
+    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
+      organizationId: appointment.calendar.organization.id,
+      calendarId: appointment.calendar.id,
+      data: {
+        appointment: updated,
+        calendar: appointment.calendar,
+        formSubmission: formSubmission
+          ? {
+              id: formSubmission.id,
+              data: formSubmission.data,
+              extractedFields: formSubmission.extractedFields,
+              metadata: formSubmission.metadata,
+            }
+          : undefined,
+        organization: {
+          id: appointment.calendar.organization.id,
+          name: appointment.calendar.organization.name,
+        },
+        urls: {
+          cancellationUrl: cancelToken ? `${baseUrl}/book/cancel/${cancelToken.token}` : undefined,
+          dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+        },
+      },
+      actor: { type: 'user', userId },
+    });
+
+    this.sendAppointmentConfirmedEmails(updated).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to send appointment confirmed emails: ${message}`);
+    });
+
+    return updated;
+  }
+
+  async cancel(appointmentId: string, userId: string, reason?: string): Promise<Appointment> {
+    const appointment = await this.findById(appointmentId);
 
     if (appointment.status === AppointmentStatus.CANCELLED) {
       throw new BadRequestException('Appointment is already cancelled');
     }
 
-    let tokenEntity: AppointmentCancellationToken | null = null;
-    const cancelledByUser = !!userId;
-
-    if (cancellationToken) {
-      tokenEntity = await this.cancellationTokenRepo.findOne({
-        where: {
-          token: cancellationToken,
-          appointment: { id: appointmentId },
-        },
-      });
-
-      if (!tokenEntity) {
-        throw new BadRequestException('Invalid cancellation token');
-      }
-    } else if (userId) {
-      await this.validateUserAccessToAppointment(userId, appointment);
-
-      tokenEntity = await this.cancellationTokenRepo.findOne({
-        where: { appointment: { id: appointmentId } },
-      });
-    } else {
-      throw new ForbiddenException(
-        'Either cancellation token or user authentication is required',
-      );
-    }
-
     appointment.status = AppointmentStatus.CANCELLED;
-    await this.appointmentRepo.save(appointment);
+    appointment.cancelledAt = new Date();
+    appointment.cancellationReason = reason || null;
 
-    if (tokenEntity) {
-      tokenEntity.isCancelled = true;
-      tokenEntity.cancelledAt = new Date();
-      tokenEntity.cancelledByUser = cancelledByUser;
-      tokenEntity.cancellationReason = cancellationReason;
-      await this.cancellationTokenRepo.save(tokenEntity);
-    }
+    const updated = await this.appointmentRepository.save(appointment);
 
-    await this.emitAppointmentEvent(
-      'deleted',
-      appointment,
-      appointment.calendar,
-    );
-
-    try {
-      const emailData = await this.buildAppointmentEmailData(
-        appointment,
-        appointment.calendar,
-      );
-      if (emailData) {
-        await this.mailService.sendAppointmentCancellation(
-          { firstName: emailData.firstName, email: emailData.email },
-          {
-            title: emailData.title,
-            date: emailData.date,
-            time: emailData.time,
-          },
-          {
-            name: appointment.calendar.name,
-            slug: appointment.calendar.slug,
-            organizationSlug: appointment.calendar.organization?.slug,
-          },
-          cancellationReason,
-          appointment.id,
-          appointment.calendar.id,
-          appointment.calendar.organization?.id,
-        );
-      }
-    } catch (error) {
-      this.logger.error(`Cancellation email failed: ${error.message}`);
-    }
-  }
-
-  private async validateUserAccessToAppointment(
-    userId: string,
-    appointment: Appointment,
-  ): Promise<void> {
-    const membership = await this.membershipRepo.findOne({
-      where: {
-        user: { id: userId },
-        organization: { id: appointment.calendar.organization.id },
-      },
-      relations: ['user', 'organization'],
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.APPOINTMENT.CANCELLED,
+      resourceType: 'appointment',
+      resourceId: appointmentId,
+      status: AuditStatus.SUCCESS,
+      metadata: { reason },
     });
 
-    if (!membership) {
-      throw new ForbiddenException(
-        'No membership found for this calendar organization',
-      );
-    }
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const formSubmission = appointment.formSubmission;
 
-    const contributor = await this.contributorRepo.findOne({
-      where: {
-        calendar: { id: appointment.calendar.id },
-        membership: { id: membership.id },
+    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
+      organizationId: appointment.calendar.organization.id,
+      calendarId: appointment.calendar.id,
+      data: {
+        appointment: updated,
+        calendar: appointment.calendar,
+        reason,
+        formSubmission: formSubmission
+          ? {
+              id: formSubmission.id,
+              data: formSubmission.data,
+              extractedFields: formSubmission.extractedFields,
+              metadata: formSubmission.metadata,
+            }
+          : undefined,
+        organization: {
+          id: appointment.calendar.organization.id,
+          name: appointment.calendar.organization.name,
+        },
+        urls: {
+          dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+        },
       },
+      actor: { type: 'user', userId },
     });
 
-    if (!contributor) {
-      throw new ForbiddenException(
-        'User is not a contributor of this calendar',
-      );
-    }
+    this.sendAppointmentCancelledEmails(updated, 'admin', reason).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Failed to send appointment cancelled emails: ${message}`);
+    });
+
+    return updated;
   }
 
-  private async getAppointmentExternalId(
-    appointmentId: string,
-    pluginName: string = 'kerio-exchange',
-  ): Promise<string | null> {
-    const syncs =
-      await this.appointmentSyncService.getAllSyncsForAppointment(
-        appointmentId,
-      );
-    return syncs.find((s) => s.pluginName === pluginName)?.externalId || null;
-  }
-
-  private async emitAppointmentEvent(
-    eventType: 'created' | 'updated' | 'deleted',
-    appointment: Appointment,
-    calendar: Calendar,
-    additionalData?: Record<string, any>,
-  ): Promise<void> {
-    try {
-      const syncData = await this.buildAppointmentSyncData(
-        appointment.formSubmission?.id,
-        calendar.name,
-      );
-
-      const externalId =
-        additionalData?.externalId ??
-        (await this.getAppointmentExternalId(appointment.id));
-
-      this.eventEmitter.emit(`appointment.${eventType}`, {
-        event: `appointment.${eventType}`,
-        id: appointment.id,
-        calendarId: calendar.id,
-        organizationId: calendar.organization?.id,
-        title: syncData.title,
-        startTime: appointment.start,
-        endTime: appointment.end,
-        location: syncData.location,
-        confirmed: appointment.status === AppointmentStatus.CONFIRMED,
-        externalId,
-        attendees: syncData.attendees,
-        phone: syncData.phone,
-        notes: syncData.notes,
-        appointmentType: syncData.appointmentType,
-        firstName: syncData.firstName,
-        lastName: syncData.lastName,
-        ...additionalData,
+  async confirmByToken(token: string): Promise<Appointment> {
+    return this.dataSource.transaction(async (manager: EntityManager) => {
+      const lockedToken = await manager.findOne(AppointmentConfirmationToken, {
+        where: { token },
+        lock: { mode: 'pessimistic_write' },
       });
 
-      this.logger.info(
-        `Emitted appointment.${eventType} event for appointment ${appointment.id}`,
+      if (!lockedToken) {
+        throw new NotFoundException('Invalid confirmation token');
+      }
+
+      if (lockedToken.isUsed) {
+        throw new BadRequestException('Token has already been used');
+      }
+
+      if (new Date() > lockedToken.expiresAt) {
+        throw new BadRequestException('Confirmation token has expired');
+      }
+
+      const tokenWithRelation = await manager.findOne(AppointmentConfirmationToken, {
+        where: { id: lockedToken.id },
+        relations: ['appointment'],
+      });
+
+      const appointment = await manager.findOne(Appointment, {
+        where: { id: tokenWithRelation!.appointment.id },
+        relations: [
+          'calendar',
+          'calendar.organization',
+          'formSubmission',
+          'formSubmission.calendarForm',
+          'formSubmission.calendarForm.form',
+        ],
+      });
+
+      if (!appointment) {
+        throw new NotFoundException('Appointment not found');
+      }
+
+      if (appointment.status !== AppointmentStatus.PENDING) {
+        throw new BadRequestException(
+          `Cannot confirm appointment with status: ${appointment.status}`,
+        );
+      }
+
+      appointment.status = AppointmentStatus.CONFIRMED;
+      appointment.confirmedAt = new Date();
+      const updated = await manager.save(Appointment, appointment);
+
+      lockedToken.isUsed = true;
+      lockedToken.usedAt = new Date();
+      await manager.save(AppointmentConfirmationToken, lockedToken);
+
+      this.auditService.log({
+        actorType: ActorType.SYSTEM,
+        eventType: EventTypes.APPOINTMENT.CONFIRMED,
+        resourceType: 'appointment',
+        resourceId: appointment.id,
+        status: AuditStatus.SUCCESS,
+        metadata: { via: 'token' },
+      });
+
+      const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+      const formSubmission = appointment.formSubmission;
+      const calendarForm = formSubmission?.calendarForm;
+      const slotDuration = Math.round(
+        (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
       );
-    } catch (error) {
-      this.logger.error(
-        `Failed to emit appointment.${eventType} event: ${error.message}`,
+
+      const cancelToken = await manager.findOne(AppointmentCancellationToken, {
+        where: { appointment: { id: appointment.id }, isUsed: false },
+      });
+
+      this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
+        organizationId: appointment.calendar.organization.id,
+        calendarId: appointment.calendar.id,
+        data: {
+          appointment: updated,
+          calendar: appointment.calendar,
+          formSubmission: formSubmission
+            ? {
+                id: formSubmission.id,
+                data: formSubmission.data,
+                extractedFields: formSubmission.extractedFields,
+                metadata: formSubmission.metadata,
+              }
+            : undefined,
+          calendarForm: calendarForm
+            ? {
+                id: calendarForm.id,
+                name: calendarForm.form?.name || calendarForm.slug,
+                slotDuration,
+              }
+            : undefined,
+          organization: {
+            id: appointment.calendar.organization.id,
+            name: appointment.calendar.organization.name,
+          },
+          urls: {
+            cancellationUrl: cancelToken
+              ? `${baseUrl}/book/cancel/${cancelToken.token}`
+              : undefined,
+            dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+          },
+        },
+        actor: { type: 'token' },
+      });
+
+      this.sendAppointmentConfirmedEmails(updated).catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment confirmed emails: ${message}`);
+      });
+
+      return updated;
+    });
+  }
+
+  async cancelByToken(token: string, reason?: string): Promise<void> {
+    await this.dataSource.transaction(async (manager: EntityManager) => {
+      const lockedToken = await manager.findOne(AppointmentCancellationToken, {
+        where: { token },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!lockedToken) {
+        throw new NotFoundException('Invalid cancellation token');
+      }
+
+      if (lockedToken.isUsed) {
+        throw new BadRequestException('Token has already been used');
+      }
+
+      if (lockedToken.expiresAt && new Date() > lockedToken.expiresAt) {
+        throw new BadRequestException('Cancellation token has expired');
+      }
+
+      const tokenWithRelation = await manager.findOne(AppointmentCancellationToken, {
+        where: { id: lockedToken.id },
+        relations: ['appointment'],
+      });
+
+      const appointment = await manager.findOne(Appointment, {
+        where: { id: tokenWithRelation!.appointment.id },
+        relations: [
+          'calendar',
+          'calendar.organization',
+          'formSubmission',
+          'formSubmission.calendarForm',
+          'formSubmission.calendarForm.form',
+        ],
+      });
+
+      if (!appointment) {
+        throw new NotFoundException('Appointment not found');
+      }
+
+      if (appointment.status === AppointmentStatus.CANCELLED) {
+        throw new BadRequestException('Appointment is already cancelled');
+      }
+
+      appointment.status = AppointmentStatus.CANCELLED;
+      appointment.cancelledAt = new Date();
+      appointment.cancellationReason = reason || null;
+      const updated = await manager.save(Appointment, appointment);
+
+      lockedToken.isUsed = true;
+      lockedToken.usedAt = new Date();
+      lockedToken.reason = reason || null;
+      await manager.save(AppointmentCancellationToken, lockedToken);
+
+      this.auditService.log({
+        actorType: ActorType.SYSTEM,
+        eventType: EventTypes.APPOINTMENT.CANCELLED,
+        resourceType: 'appointment',
+        resourceId: appointment.id,
+        status: AuditStatus.SUCCESS,
+        metadata: { via: 'token', reason },
+      });
+
+      const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+      const formSubmission = appointment.formSubmission;
+      const calendarForm = formSubmission?.calendarForm;
+      const slotDuration = Math.round(
+        (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
       );
+
+      this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
+        organizationId: appointment.calendar.organization.id,
+        calendarId: appointment.calendar.id,
+        data: {
+          appointment: updated,
+          calendar: appointment.calendar,
+          reason,
+          formSubmission: formSubmission
+            ? {
+                id: formSubmission.id,
+                data: formSubmission.data,
+                extractedFields: formSubmission.extractedFields,
+                metadata: formSubmission.metadata,
+              }
+            : undefined,
+          calendarForm: calendarForm
+            ? {
+                id: calendarForm.id,
+                name: calendarForm.form?.name || calendarForm.slug,
+                slotDuration,
+              }
+            : undefined,
+          organization: {
+            id: appointment.calendar.organization.id,
+            name: appointment.calendar.organization.name,
+          },
+          urls: {
+            dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+          },
+        },
+        actor: { type: 'token' },
+      });
+
+      this.sendAppointmentCancelledEmails(updated, 'attendee', reason).catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment cancelled emails: ${message}`);
+      });
+    });
+  }
+
+  async getByConfirmationToken(token: string): Promise<Appointment> {
+    const tokenRecord = await this.confirmationTokenRepository.findOne({
+      where: { token },
+      relations: ['appointment', 'appointment.calendar'],
+    });
+
+    if (!tokenRecord) {
+      throw new NotFoundException('Invalid confirmation token');
+    }
+
+    return this.findById(tokenRecord.appointment.id);
+  }
+
+  async getByCancellationToken(token: string): Promise<Appointment> {
+    const tokenRecord = await this.cancellationTokenRepository.findOne({
+      where: { token },
+      relations: ['appointment', 'appointment.calendar'],
+    });
+
+    if (!tokenRecord) {
+      throw new NotFoundException('Invalid cancellation token');
+    }
+
+    return this.findById(tokenRecord.appointment.id);
+  }
+
+  private async sendAppointmentConfirmedEmails(appointment: Appointment): Promise<void> {
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+
+    const cancelToken = await this.cancellationTokenRepository.findOne({
+      where: { appointment: { id: appointment.id }, isUsed: false },
+    });
+    const cancellationUrl = cancelToken ? `${baseUrl}/book/cancel/${cancelToken.token}` : '';
+
+    const attendeeEmailData: AttendeeEmailData = {
+      firstName: appointment.attendeeInfo?.firstName,
+      lastName: appointment.attendeeInfo?.lastName,
+      email: appointment.attendeeInfo?.email || '',
+      phone: appointment.attendeeInfo?.phone,
+    };
+
+    const appointmentEmailData: AppointmentEmailData = {
+      appointmentId: appointment.id,
+      calendarName: appointment.calendar?.name || 'Calendar',
+      start: appointment.start,
+      end: appointment.end,
+      timezone: appointment.calendar?.timezone || 'UTC',
+      status: 'confirmed',
+    };
+
+    if (attendeeEmailData.email) {
+      try {
+        await this.mailService.sendAppointmentConfirmedEmail(
+          attendeeEmailData,
+          appointmentEmailData,
+          cancellationUrl,
+        );
+        this.logger.debug(
+          `Appointment confirmed email sent to attendee: ${attendeeEmailData.email}`,
+        );
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment confirmed email to attendee: ${message}`);
+      }
+    }
+
+    if (appointment.calendar?.id) {
+      try {
+        const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
+        const dashboardUrl = `${baseUrl}/calendars/${appointment.calendar.id}/appointments`;
+
+        for (const owner of owners) {
+          try {
+            await this.mailService.sendAppointmentOwnerNotification(
+              owner,
+              attendeeEmailData,
+              appointmentEmailData,
+              'confirmed',
+              dashboardUrl,
+            );
+            this.logger.debug(`Appointment confirmed notification sent to owner: ${owner.email}`);
+          } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Unknown error';
+            this.logger.error(
+              `Failed to send appointment confirmed notification to owner ${owner.email}: ${message}`,
+            );
+          }
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to get calendar owners for notification: ${message}`);
+      }
     }
   }
 
-  private async buildAppointmentEmailData(
+  private async sendAppointmentCancelledEmails(
     appointment: Appointment,
-    calendar: Calendar,
-  ): Promise<{
-    email: string;
-    firstName?: string;
-    title: string;
-    date: string;
-    time: string;
-    location?: string;
-    attendees?: Array<{ name: string; email: string; initials: string }>;
-  } | null> {
-    if (!appointment.formSubmission?.id) {
-      return null;
+    cancelledBy: 'attendee' | 'admin',
+    reason?: string,
+  ): Promise<void> {
+    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+
+    const attendeeEmailData: AttendeeEmailData = {
+      firstName: appointment.attendeeInfo?.firstName,
+      lastName: appointment.attendeeInfo?.lastName,
+      email: appointment.attendeeInfo?.email || '',
+      phone: appointment.attendeeInfo?.phone,
+    };
+
+    const appointmentEmailData: AppointmentEmailData = {
+      appointmentId: appointment.id,
+      calendarName: appointment.calendar?.name || 'Calendar',
+      start: appointment.start,
+      end: appointment.end,
+      timezone: appointment.calendar?.timezone || 'UTC',
+      status: 'cancelled',
+    };
+
+    if (attendeeEmailData.email) {
+      try {
+        await this.mailService.sendAppointmentCancelledEmail(
+          attendeeEmailData,
+          appointmentEmailData,
+          reason,
+        );
+        this.logger.debug(
+          `Appointment cancelled email sent to attendee: ${attendeeEmailData.email}`,
+        );
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment cancelled email to attendee: ${message}`);
+      }
     }
 
-    try {
-      const formSubmission = await this.formSubmissionService.findById(
-        appointment.formSubmission.id,
-      );
+    if (appointment.calendar?.id) {
+      try {
+        const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
+        const dashboardUrl = `${baseUrl}/calendars/${appointment.calendar.id}/appointments`;
 
-      if (!formSubmission) {
-        return null;
-      }
-
-      const extractedData =
-        this.formSubmissionService.extractAppointmentData(formSubmission);
-
-      if (!extractedData.email) {
-        this.logger.warn(
-          `No email found in form submission ${formSubmission.id}`,
-        );
-        return null;
-      }
-
-      const title = this.formSubmissionService.generateAppointmentTitle(
-        formSubmission,
-        calendar.name,
-      );
-
-      const startDate = DateTime.fromJSDate(appointment.start);
-      const endDate = DateTime.fromJSDate(appointment.end);
-
-      const attendees: Array<{
-        name: string;
-        email: string;
-        initials: string;
-      }> = [];
-
-      if (
-        extractedData.firstName ||
-        extractedData.lastName ||
-        extractedData.email
-      ) {
-        let name = '';
-        if (extractedData.firstName || extractedData.lastName) {
-          name =
-            `${extractedData.firstName || ''} ${extractedData.lastName || ''}`.trim();
-        } else if (extractedData.email) {
-          name = extractedData.email.split('@')[0];
+        for (const owner of owners) {
+          try {
+            await this.mailService.sendAppointmentOwnerNotification(
+              owner,
+              attendeeEmailData,
+              appointmentEmailData,
+              'cancelled',
+              dashboardUrl,
+              cancelledBy,
+              reason,
+            );
+            this.logger.debug(`Appointment cancelled notification sent to owner: ${owner.email}`);
+          } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Unknown error';
+            this.logger.error(
+              `Failed to send appointment cancelled notification to owner ${owner.email}: ${message}`,
+            );
+          }
         }
-
-        let initials = '';
-        if (extractedData.firstName && extractedData.lastName) {
-          initials =
-            `${extractedData.firstName.charAt(0)}${extractedData.lastName.charAt(0)}`.toUpperCase();
-        } else if (extractedData.firstName) {
-          initials = extractedData.firstName.substring(0, 2).toUpperCase();
-        } else if (extractedData.lastName) {
-          initials = extractedData.lastName.substring(0, 2).toUpperCase();
-        } else if (extractedData.email) {
-          initials = extractedData.email.substring(0, 2).toUpperCase();
-        }
-
-        attendees.push({
-          name,
-          email: extractedData.email || '',
-          initials,
-        });
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to get calendar owners for notification: ${message}`);
       }
-
-      return {
-        email: extractedData.email,
-        firstName: extractedData.firstName,
-        title,
-        date: startDate.toLocaleString(DateTime.DATE_FULL),
-        time: `${startDate.toLocaleString(DateTime.TIME_SIMPLE)} - ${endDate.toLocaleString(DateTime.TIME_SIMPLE)}`,
-        location: extractedData.location,
-        attendees,
-      };
-    } catch (error) {
-      this.logger.error(`Failed to build email data: ${error.message}`);
-      return null;
     }
   }
 }

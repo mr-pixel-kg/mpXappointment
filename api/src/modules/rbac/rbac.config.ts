@@ -1,0 +1,74 @@
+export const rbacConfig = {
+  scopes: {
+    global: {
+      permissions: {
+        admin: ['provision', 'revoke'],
+        users: ['read', 'manage'],
+        organizations: ['read'],
+        audit: ['read', 'export'],
+      },
+      roles: {
+        admin: ['*'],
+        user: [],
+      },
+    },
+    organization: {
+      permissions: {
+        org: ['read', 'update', 'delete'],
+        members: ['read', 'manage'],
+        invitations: ['read', 'manage'],
+        calendars: ['read', 'create'],
+        forms: ['read', 'create'],
+        plugins: ['read', 'manage'],
+      },
+      roles: {
+        owner: ['*'],
+        admin: [
+          'org.read',
+          'org.update',
+          'members.*',
+          'invitations.*',
+          'calendars.*',
+          'forms.*',
+          'plugins.*',
+        ],
+        member: [
+          'org.read',
+          'members.read',
+          'invitations.read',
+          'calendars.read',
+          'calendars.create',
+          'forms.read',
+          'forms.create',
+          'plugins.read',
+        ],
+      },
+    },
+    calendar: {
+      permissions: {
+        calendar: ['read', 'update', 'delete'],
+        members: ['read', 'add', 'update', 'remove'],
+        availability: ['read', 'manage'],
+        plugins: ['read', 'manage'],
+      },
+      roles: {
+        owner: ['*'],
+        editor: ['calendar.read', 'calendar.update', 'members.*', 'availability.*', 'plugins.*'],
+        viewer: ['calendar.read', 'members.read', 'availability.read', 'plugins.read'],
+      },
+    },
+    form: {
+      permissions: {
+        form: ['read', 'update', 'delete'],
+        members: ['read', 'add', 'update', 'remove'],
+      },
+      roles: {
+        owner: ['*'],
+        editor: ['form.read', 'form.update', 'members.*'],
+        viewer: ['form.read', 'members.read'],
+      },
+    },
+  },
+} as const;
+
+export type RbacConfig = typeof rbacConfig;

@@ -1,63 +1,35 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  OneToOne,
+  Entity,
   JoinColumn,
-  BeforeInsert,
-  Index,
+  OneToOne,
+  PrimaryGeneratedColumn,
 } from 'typeorm';
+
 import { Appointment } from './appointment.entity';
-import { randomBytes } from 'crypto';
 
 @Entity('appointment_confirmation_tokens')
-@Index(['token'], { unique: true })
-@Index(['expiresAt'])
 export class AppointmentConfirmationToken {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'token', unique: true, select: false })
-  token: string;
-
   @OneToOne(() => Appointment, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'appointment_id' })
+  @JoinColumn({ name: 'appointmentId' })
   appointment: Appointment;
 
-  @Column({ name: 'expires_at', type: 'timestamp' })
+  @Column({ type: 'varchar', length: 64, unique: true })
+  token: string;
+
+  @Column({ type: 'timestamptz' })
   expiresAt: Date;
 
-  @Column({ name: 'is_confirmed', default: false })
-  isConfirmed: boolean;
+  @Column({ type: 'boolean', default: false })
+  isUsed: boolean;
 
-  @Column({ name: 'confirmed_at', type: 'timestamp', nullable: true })
-  confirmedAt?: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  usedAt: Date | null;
 
-  @Column({ name: 'confirmed_ip', nullable: true })
-  confirmedIp?: string;
-
-  @Column({ name: 'confirmation_attempts', default: 0 })
-  confirmationAttempts: number;
-
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
-
-  @BeforeInsert()
-  generateToken() {
-    if (!this.token) {
-      this.token = randomBytes(32).toString('hex');
-    }
-    if (!this.expiresAt) {
-      this.expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
-    }
-  }
-
-  get isExpired(): boolean {
-    return Date.now() > this.expiresAt.getTime();
-  }
-
-  get isValid(): boolean {
-    return !this.isConfirmed && !this.isExpired;
-  }
 }

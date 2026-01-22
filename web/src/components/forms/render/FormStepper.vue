@@ -1,0 +1,70 @@
+<script setup lang="ts">
+import { Check } from 'lucide-vue-next';
+import type { FormStep } from '@/types';
+
+const props = defineProps<{
+  steps: FormStep[];
+  currentStep: number;
+  allowNavigation?: boolean;
+}>();
+
+const emit = defineEmits<{
+  'update:currentStep': [step: number];
+}>();
+
+function handleStepClick(stepIndex: number) {
+  if (props.allowNavigation) {
+    emit('update:currentStep', stepIndex);
+  }
+}
+
+function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
+  if (index < props.currentStep) return 'completed';
+  if (index === props.currentStep) return 'current';
+  return 'upcoming';
+}
+</script>
+
+<template>
+  <div v-if="steps.length > 1" class="flex w-full items-center gap-2">
+    <template v-for="(step, index) in steps" :key="step.id">
+      <div
+        class="flex flex-col items-center gap-2"
+        :class="{ 'cursor-pointer': allowNavigation }"
+        @click="handleStepClick(index)"
+      >
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors"
+          :class="{
+            'bg-primary border-primary text-primary-foreground':
+              getStepState(index) === 'completed' || getStepState(index) === 'current',
+            'border-muted-foreground/30 text-muted-foreground bg-background':
+              getStepState(index) === 'upcoming',
+          }"
+        >
+          <Check v-if="getStepState(index) === 'completed'" class="h-5 w-5" />
+          <span v-else class="text-sm font-medium">{{ index + 1 }}</span>
+        </div>
+
+        <span
+          class="max-w-24 truncate text-center text-sm font-medium"
+          :class="{
+            'text-foreground': getStepState(index) !== 'upcoming',
+            'text-muted-foreground': getStepState(index) === 'upcoming',
+          }"
+        >
+          {{ step.title || `Step ${index + 1}` }}
+        </span>
+      </div>
+
+      <div
+        v-if="index < steps.length - 1"
+        class="-mt-6 h-0.5 flex-1"
+        :class="{
+          'bg-primary': index < currentStep,
+          'bg-muted-foreground/30': index >= currentStep,
+        }"
+      />
+    </template>
+  </div>
+</template>

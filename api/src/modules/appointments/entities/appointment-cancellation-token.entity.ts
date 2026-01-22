@@ -1,55 +1,38 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  OneToOne,
+  Entity,
   JoinColumn,
-  BeforeInsert,
-  Index,
+  OneToOne,
+  PrimaryGeneratedColumn,
 } from 'typeorm';
+
 import { Appointment } from './appointment.entity';
-import { randomBytes } from 'crypto';
 
 @Entity('appointment_cancellation_tokens')
-@Index(['token'], { unique: true })
 export class AppointmentCancellationToken {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'token', unique: true, select: false })
-  token: string;
-
   @OneToOne(() => Appointment, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'appointment_id' })
+  @JoinColumn({ name: 'appointmentId' })
   appointment: Appointment;
 
-  @Column({ name: 'is_cancelled', default: false })
-  isCancelled: boolean;
+  @Column({ type: 'varchar', length: 64, unique: true })
+  token: string;
 
-  @Column({ name: 'cancelled_at', type: 'timestamp', nullable: true })
-  cancelledAt?: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  expiresAt: Date | null;
 
-  @Column({ name: 'cancellation_reason', type: 'text', nullable: true })
-  cancellationReason?: string;
+  @Column({ type: 'boolean', default: false })
+  isUsed: boolean;
 
-  @Column({ name: 'cancelled_ip', nullable: true })
-  cancelledIp?: string;
+  @Column({ type: 'timestamptz', nullable: true })
+  usedAt: Date | null;
 
-  @Column({ name: 'cancelled_by_user', default: true })
-  cancelledByUser: boolean;
+  @Column({ type: 'text', nullable: true })
+  reason: string | null;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
-
-  @BeforeInsert()
-  generateToken() {
-    if (!this.token) {
-      this.token = randomBytes(32).toString('hex');
-    }
-  }
-
-  get canBeCancelled(): boolean {
-    return !this.isCancelled;
-  }
 }

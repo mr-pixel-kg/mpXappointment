@@ -1,15 +1,22 @@
-import { Module } from '@nestjs/common';
+import { Global, Module, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { AuditModule } from '../audit/audit.module';
 import { Media } from './entities/media.entity';
 import { MediaService } from './media.service';
-import { MediaController } from './media.controller';
-import { MediaRepository } from './repositories/media.repository';
-import { FileStorageModule } from '@/file-storage/file-storage.module';
+import { MediaUrlHolder } from './media-url.holder';
 
+@Global()
 @Module({
-  imports: [TypeOrmModule.forFeature([Media]), FileStorageModule],
-  controllers: [MediaController],
-  providers: [MediaService, MediaRepository],
+  imports: [TypeOrmModule.forFeature([Media]), AuditModule],
+  providers: [MediaService],
   exports: [MediaService],
 })
-export class MediaModule {}
+export class MediaModule implements OnModuleInit {
+  constructor(private readonly configService: ConfigService) {}
+
+  onModuleInit() {
+    MediaUrlHolder.initialize(this.configService);
+  }
+}

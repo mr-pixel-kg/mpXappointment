@@ -1,38 +1,13 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsString,
-  IsNotEmpty,
-  IsOptional,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class CreateOrganizationDto {
-  @ApiProperty({ example: 'Acme Corporation' })
+  @ApiProperty({ example: 'Acme Corp', minLength: 2, maxLength: 100 })
   @IsString()
   @IsNotEmpty()
-  @MinLength(1)
-  @MaxLength(255)
+  @MinLength(2)
+  @MaxLength(100)
+  @Transform(({ value }: { value: string }) => value?.trim())
   name: string;
-
-  @ApiProperty({ example: 'acme-corporation' })
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(1)
-  slug: string;
-
-  @ApiPropertyOptional({ example: 'A leading technology company' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(1000)
-  description?: string;
-
-  @ApiPropertyOptional({
-    example: '#FF5733',
-    description: 'Hex color code for branding',
-  })
-  @IsOptional()
-  @IsString()
-  @MaxLength(50)
-  color?: string;
 }

@@ -1,68 +1,62 @@
+import { Expose } from 'class-transformer';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-  ManyToOne,
-  JoinColumn,
+  DeleteDateColumn,
+  Entity,
   Index,
-  BeforeInsert,
-  BeforeUpdate,
+  JoinColumn,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { Calendar } from '@/modules/calendars/entities/calendar.entity';
-import { Media } from '@/modules/media/entities/media.entity';
-import { Exclude } from 'class-transformer';
-import slugify from 'slugify';
+
+import { OrganizationInvitation } from '../../invitations/entities/organization-invitation.entity';
+import { Media } from '../../media/entities/media.entity';
+import { Membership } from '../../memberships/entities/membership.entity';
+import { OrganizationPluginConfig } from '../../plugins/entities/organization-plugin-config.entity';
+import { OrganizationQuota } from './organization-quota.entity';
 
 @Entity('organizations')
-@Index(['name'])
+@Index(['slug'], { unique: true, where: '"deletedAt" IS NULL' })
 export class Organization {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'name', length: 255 })
+  @Column({ type: 'varchar', length: 100 })
   name: string;
 
-  @Column({ name: 'slug', length: 255, unique: true })
+  @Column({ type: 'varchar', length: 100 })
   slug: string;
 
-  @Column({ name: 'description', type: 'text', nullable: true })
-  description: string | null;
+  @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'logo_id' })
+  logo: Media | null;
 
-  @Column({ name: 'is_active', default: true })
-  isActive: boolean;
-
-  @Column({ name: 'color', length: 50, nullable: true })
-  color?: string;
-
-  @OneToMany(() => Membership, (membership) => membership.organization, {
-    cascade: true,
-    onDelete: 'CASCADE',
-  })
+  @OneToMany(() => Membership, (membership) => membership.organization)
   memberships: Membership[];
 
-  @ManyToOne(() => Media, { eager: true, onDelete: 'SET NULL', nullable: true })
-  @JoinColumn({ name: 'profile_picture_id' })
-  profilePicture?: Media;
+  @OneToMany(() => OrganizationInvitation, (invitation) => invitation.organization)
+  invitations: OrganizationInvitation[];
 
-  @OneToMany(() => Calendar, (calendar) => calendar.organization)
-  @Exclude()
-  calendars: Calendar[];
+  @OneToMany(() => OrganizationPluginConfig, (config) => config.organization)
+  pluginConfigs: OrganizationPluginConfig[];
 
-  @CreateDateColumn({ name: 'created_at' })
+  @OneToOne(() => OrganizationQuota, (quota) => quota.organization, { eager: true })
+  quota?: OrganizationQuota | null;
+
+  @Expose()
+  get paid(): boolean {
+    return !!this.quota;
+  }
+
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 
-  @BeforeInsert()
-  @BeforeUpdate()
-  generateSlug() {
-    if (!this.slug && this.name) {
-      this.slug = slugify(this.name, { lower: true, strict: true });
-    }
-  }
+  @DeleteDateColumn({ type: 'timestamptz' })
+  deletedAt?: Date;
 }

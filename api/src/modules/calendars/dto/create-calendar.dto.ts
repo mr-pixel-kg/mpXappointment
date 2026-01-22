@@ -1,57 +1,78 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
-  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsHexColor,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
-  IsBoolean,
+  MinLength,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { DEFAULT_TIMEZONE } from '../../../common/types/timezone.type';
+import { IsTimezone } from '../../../common/validators/is-timezone.validator';
 
 export class CreateCalendarDto {
-  @ApiProperty({ description: 'Name of the calendar', maxLength: 255 })
-  @IsNotEmpty()
+  @ApiProperty({ example: 'Team Meetings', minLength: 1, maxLength: 100 })
   @IsString()
-  @MaxLength(255)
+  @IsNotEmpty()
+  @MinLength(1)
+  @MaxLength(100)
+  @Transform(({ value }: { value: string }) => value?.trim())
   name: string;
 
-  @ApiProperty({ description: 'Slug of the calendar' })
-  @IsNotEmpty()
+  @ApiPropertyOptional({
+    example: 'team-meetings',
+    minLength: 2,
+    maxLength: 100,
+    description: 'URL-friendly identifier (auto-generated from name if not provided)',
+  })
   @IsString()
-  slug: string;
-
-  @ApiProperty({ description: 'Name of the calendar' })
   @IsOptional()
+  @MinLength(2)
+  @MaxLength(100)
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'Slug must contain only lowercase letters, numbers, and hyphens',
+  })
+  @Transform(({ value }: { value: string }) => value?.toLowerCase().trim())
+  slug?: string;
+
+  @ApiPropertyOptional({ example: 'Weekly team sync meetings', maxLength: 500 })
   @IsString()
-  description: string;
+  @IsOptional()
+  @MaxLength(500)
+  @Transform(({ value }: { value: string }) => value?.trim())
+  description?: string;
+
+  @ApiPropertyOptional({ example: '#FF5733' })
+  @IsHexColor()
+  @IsOptional()
+  color?: string;
 
   @ApiPropertyOptional({
-    description: 'Whether appointments for this calendar require confirmation',
-    default: false,
+    enum: CalendarVisibility,
+    default: CalendarVisibility.PRIVATE,
+    description: 'Private = explicit members only, Organization = all org members can view',
   })
+  @IsEnum(CalendarVisibility)
   @IsOptional()
+  visibility?: CalendarVisibility = CalendarVisibility.PRIVATE;
+
+  @ApiPropertyOptional({ example: true, default: true })
   @IsBoolean()
-  confirmationRequired?: boolean;
+  @IsOptional()
+  isActive?: boolean;
 
   @ApiPropertyOptional({
-    description: 'Tags associated with the calendar',
-    type: [String],
-    example: ['work', 'holidays', 'events'],
+    example: 'Europe/Berlin',
+    default: DEFAULT_TIMEZONE,
+    description: 'IANA timezone identifier for this calendar',
   })
+  @IsTimezone()
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  tags?: string[];
-
-  @ApiProperty({
-    description: 'makes calendar visable for other organization members',
-  })
-  @IsBoolean()
-  @IsOptional()
-  isPublic: boolean;
-
-  @ApiProperty({ description: 'sets if its externaly available' })
-  @IsBoolean()
-  @IsOptional()
-  isActive: boolean;
+  timezone?: string = DEFAULT_TIMEZONE;
 }

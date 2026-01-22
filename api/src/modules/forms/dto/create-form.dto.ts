@@ -1,119 +1,61 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
-  IsString,
-  IsOptional,
-  IsArray,
-  ValidateNested,
   IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import { ApiProperty } from '@nestjs/swagger';
-import { FormStepDto } from './form-step.dto';
-import { FormSettingsDto } from './form-settings.dto';
+
+import { FormVisibility } from '../../../common/enums/form-visibility.enum';
 
 export class CreateFormDto {
-  @ApiProperty({
-    description: 'Form name',
-    example: 'Contact Form',
-  })
+  @ApiProperty({ example: 'Contact Form', minLength: 1, maxLength: 100 })
   @IsString()
+  @IsNotEmpty()
+  @MinLength(1)
+  @MaxLength(100)
+  @Transform(({ value }: { value: string }) => value?.trim())
   name: string;
 
-  @ApiProperty({
-    description: 'Form description',
-    example: 'A simple contact form',
-    required: false,
+  @ApiPropertyOptional({
+    example: 'contact-form',
+    minLength: 2,
+    maxLength: 100,
+    description: 'URL-friendly identifier (auto-generated from name if not provided)',
   })
-  @IsOptional()
   @IsString()
+  @IsOptional()
+  @MinLength(2)
+  @MaxLength(100)
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'Slug must contain only lowercase letters, numbers, and hyphens',
+  })
+  @Transform(({ value }: { value: string }) => value?.toLowerCase().trim())
+  slug?: string;
+
+  @ApiPropertyOptional({ example: 'A form for customer inquiries', maxLength: 500 })
+  @IsString()
+  @IsOptional()
+  @MaxLength(500)
+  @Transform(({ value }: { value: string }) => value?.trim())
   description?: string;
 
-  @ApiProperty({
-    description: 'Form settings',
-    type: FormSettingsDto,
-    required: false,
+  @ApiPropertyOptional({
+    enum: FormVisibility,
+    default: FormVisibility.PRIVATE,
+    description: 'Private = explicit members only, Organization = all org members can view',
   })
+  @IsEnum(FormVisibility)
   @IsOptional()
-  @ValidateNested()
-  @Type(() => FormSettingsDto)
-  settings?: FormSettingsDto;
+  visibility?: FormVisibility = FormVisibility.PRIVATE;
 
-  @ApiProperty({
-    description: 'Form tags',
-    type: [String],
-    example: ['contact', 'inquiry'],
-    required: false,
-  })
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  tags?: string[];
-
-  @ApiProperty({
-    description: 'Whether form is active',
-    example: true,
-    required: false,
-    default: true,
-  })
-  @IsOptional()
+  @ApiPropertyOptional({ example: true, default: true })
   @IsBoolean()
+  @IsOptional()
   isActive?: boolean;
-
-  @ApiProperty({
-    description: 'Form steps - can be template-based or custom field-based',
-    type: [FormStepDto],
-    example: [
-      {
-        title: 'Select Date & Time',
-        description: 'Choose your preferred appointment slot',
-        template: 'dateTimeSelect',
-        config: {
-          allowedDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-          durations: [
-            {
-              label: '20min',
-              value: 20,
-            },
-            {
-              label: '40min',
-              value: 40,
-            },
-          ],
-        },
-      },
-      {
-        title: 'Personal Information',
-        description: 'Please provide your contact details',
-        fields: [
-          {
-            name: 'firstName',
-            label: 'First Name',
-            type: 'text',
-            required: true,
-          },
-          {
-            name: 'lastName',
-            label: 'Last Name',
-            type: 'text',
-            required: true,
-          },
-          {
-            name: 'email',
-            label: 'Email Address',
-            type: 'email',
-            required: true,
-          },
-          {
-            name: 'phone',
-            label: 'Phone Number',
-            type: 'text',
-            required: false,
-          },
-        ],
-      },
-    ],
-  })
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => FormStepDto)
-  steps: FormStepDto[];
 }

@@ -1,54 +1,81 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  OneToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Form } from './form.entity';
+
+import { CalendarForm } from '../../calendars/entities/calendar-form.entity';
 import { SubmissionStatus } from '../enums/submission-status.enum';
-import { Appointment } from '@/modules/appointments/entities/appointment.entity';
+
+export interface ExtractedFields {
+  startTime?: string;
+  endTime?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  appointmentType?: string;
+  notes?: string;
+  location?: string;
+  company?: string;
+  title?: string;
+  [key: string]: unknown;
+}
+
+export interface SubmissionMetadata {
+  ip?: string;
+  userAgent?: string;
+  deviceType?: string;
+  referrer?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  locale?: string;
+  timezone?: string;
+  [key: string]: unknown;
+}
 
 @Entity('form_submissions')
 @Index(['status'])
 @Index(['submittedAt'])
+@Index(['calendarForm'])
 export class FormSubmission {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Form, (form) => form.submissions, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'form_id' })
-  form: Form;
+  @ManyToOne(() => CalendarForm, (calendarForm) => calendarForm.submissions, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'calendarFormId' })
+  calendarForm: CalendarForm;
 
-  @Column({ name: 'data', type: 'jsonb' })
-  data: any;
+  @Column({ type: 'jsonb' })
+  data: Record<string, unknown>;
 
-  @Column({ name: 'metadata', type: 'jsonb', nullable: true })
-  metadata?: any;
+  @Column({ type: 'jsonb', nullable: true })
+  extractedFields: ExtractedFields | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  metadata: SubmissionMetadata | null;
 
   @Column({
-    name: 'status',
     type: 'enum',
     enum: SubmissionStatus,
     default: SubmissionStatus.SUBMITTED,
   })
   status: SubmissionStatus;
 
-  @Column({ name: 'submitted_at', type: 'timestamp', nullable: true })
-  submittedAt?: Date;
+  @Column({ type: 'timestamptz', nullable: true })
+  submittedAt: Date | null;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @OneToOne(() => Appointment, (appointment) => appointment.formSubmission, {
-    nullable: true,
-  })
-  appointment?: Appointment;
-
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 }

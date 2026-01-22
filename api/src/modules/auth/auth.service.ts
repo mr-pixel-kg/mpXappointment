@@ -1,319 +1,288 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-  BadRequestException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { User } from '@/modules/users/entities/user.entity';
-import { EmailVerificationToken } from '@/modules/users/entities/email-verification-token.entity';
-import { PasswordResetToken } from '@/modules/users/entities/password-reset-token.entity';
-import {
-  UserLoginHistory,
-  LoginStatus,
-} from '@/modules/users/entities/user-login-history.entity';
-import { Repository } from 'typeorm';
-import { HashingService } from './hashing/hashing.service';
-import { SignUpDto } from './dto/sign-up.dto';
-import { SignInDto } from './dto/sign-in.dto';
-import { VerifyEmailDto } from './dto/verify-email.dto';
-import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
-import { ResetPasswordDto } from './dto/reset-password.dto';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { ConfigType } from '@nestjs/config';
-import jwtConfig from '@/config/jwt.config';
-import { MailService } from '@/mail/mail.service';
-import { CryptoService } from './crypto/crypto.service';
-import { GeolocationService } from './geolocation/geolocation.service';
-import { DeviceParserService } from './utils/device-parser.service';
+import { plainToInstance } from 'class-transformer';
+import ms from 'ms';
+
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { AuditService } from '../audit/audit.service';
+import { AuthConfig } from '../../config/auth.config';
+import { MailService } from '../mail/mail.service';
+import { RequestMetadata } from '../sessions/interfaces/request-metadata.interface';
+import { Session } from '../sessions/entities/session.entity';
+import { SessionsService } from '../sessions/sessions.service';
+import { UserResponseDto } from '../users/dto/user-response.dto';
+import { User } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
+import { AuthResponseDto } from './dto/auth-response.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  private readonly authConfig: AuthConfig;
+
   constructor(
-    @InjectRepository(User) private readonly userRepository: Repository<User>,
-    @InjectRepository(EmailVerificationToken)
-    private readonly emailVerificationTokenRepository: Repository<EmailVerificationToken>,
-    @InjectRepository(PasswordResetToken)
-    private readonly passwordResetTokenRepository: Repository<PasswordResetToken>,
-    @InjectRepository(UserLoginHistory)
-    private readonly userLoginHistoryRepository: Repository<UserLoginHistory>,
-    private readonly hashingService: HashingService,
+    private readonly usersService: UsersService,
+    private readonly sessionsService: SessionsService,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
     private readonly mailService: MailService,
-    private readonly cryptoService: CryptoService,
-    private readonly geolocationService: GeolocationService,
-    private readonly deviceParserService: DeviceParserService,
-    @Inject(jwtConfig.KEY)
-    private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
-  ) {}
-
-  async signUp(signUpDto: SignUpDto): Promise<User> {
-    const existingUser = await this.userRepository.findOne({
-      where: { email: signUpDto.email },
-    });
-
-    if (existingUser) {
-      throw new ConflictException('User already exists');
-    }
-
-    const user = {
-      ...signUpDto,
-      emailVerified: false,
-    };
-    user.password = await this.hashingService.hash(user.password);
-    const savedUser = await this.userRepository.save(user);
-
-    const verificationToken = this.cryptoService.generateVerificationToken();
-    const emailToken = this.emailVerificationTokenRepository.create({
-      user: savedUser,
-      token: this.cryptoService.hashToken(verificationToken),
-      expiresAt: this.cryptoService.generateTokenExpiry(24), // 24 hours
-    });
-    const savedToken =
-      await this.emailVerificationTokenRepository.save(emailToken);
-
-    await this.mailService.sendEmailVerification(
-      { firstName: savedUser.firstName, email: savedUser.email },
-      verificationToken,
-      savedToken.expiresAt,
-    );
-
-    return savedUser;
+    private readonly auditService: AuditService,
+  ) {
+    this.authConfig = this.configService.getOrThrow<AuthConfig>('auth');
   }
 
-  async signIn(
-    signInDto: SignInDto,
-    loginInfo?: { ip?: string; userAgent?: string },
-  ) {
-    const user = await this.userRepository.findOne({
-      where: { email: signInDto.email },
-      select: [
-        'password',
-        'email',
-        'id',
-        'firstName',
-        'lastName',
-        'emailVerified',
-      ],
+  async register(dto: RegisterDto, metadata: RequestMetadata): Promise<{ message: string }> {
+    const startTime = Date.now();
+
+    const user = await this.usersService.create({
+      username: dto.username,
+      email: dto.email,
+      password: dto.password,
+      firstName: dto.firstName,
+      lastName: dto.lastName,
     });
 
+    const verificationToken = await this.usersService.generateVerificationToken(user.id);
+
+    this.mailService.sendVerificationEmail(user, verificationToken).catch((error: Error) => {
+      this.logger.error(`Failed to send verification email: ${error.message}`, error.stack);
+    });
+
+    this.auditService.log({
+      actorId: user.id,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.REGISTERED,
+      resourceType: 'user',
+      resourceId: user.id,
+      status: AuditStatus.SUCCESS,
+      durationMs: Date.now() - startTime,
+      metadata: { ...metadata },
+    });
+
+    return { message: 'Registration successful. Please check your email to verify your account.' };
+  }
+
+  async login(dto: LoginDto, metadata: RequestMetadata): Promise<AuthResponseDto> {
+    const startTime = Date.now();
+
+    const user = await this.usersService.validateCredentials(dto.email, dto.password);
     if (!user) {
-      throw new UnauthorizedException('User does not exist');
-    }
-
-    if (!user.emailVerified) {
-      throw new UnauthorizedException(
-        'Please verify your email address before signing in',
-      );
-    }
-
-    const isPasswordValid = await this.hashingService.compare(
-      signInDto.password,
-      user.password,
-    );
-
-    if (!isPasswordValid) {
+      this.auditService.log({
+        actorType: ActorType.USER,
+        eventType: EventTypes.USER.LOGIN,
+        resourceType: 'auth',
+        resourceId: dto.email,
+        status: AuditStatus.FAILURE,
+        errorMessage: 'Invalid credentials',
+        durationMs: Date.now() - startTime,
+        metadata: { email: dto.email, ...metadata },
+      });
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const token = await this.generateAccessToken(user.id);
-
-    const location = loginInfo?.ip
-      ? await this.geolocationService.getLocationFromIp(loginInfo.ip)
-      : null;
-
-    const deviceInfo = signInDto.deviceInfo?.userAgent
-      ? this.deviceParserService.parseUserAgent(signInDto.deviceInfo.userAgent)
-      : this.deviceParserService.parseUserAgent(loginInfo?.userAgent);
-
-    const loginHistory = this.userLoginHistoryRepository.create({
-      user,
-      status: LoginStatus.SUCCESS,
-      ipAddress: loginInfo?.ip,
-      userAgent: loginInfo?.userAgent || signInDto.deviceInfo?.userAgent,
-      browser: deviceInfo.browser,
-      os: deviceInfo.os,
-      deviceType: this.deviceParserService.formatDeviceInfo(deviceInfo),
-      country: location?.country,
-      city: location?.city,
-      timezone: signInDto.deviceInfo?.timezone,
-      language: signInDto.deviceInfo?.language,
-    });
-
-    await this.userLoginHistoryRepository.save(loginHistory);
-
-    await this.mailService.sendLoginNotification(
-      {
-        firstName: user.firstName,
-        email: user.email,
-      },
-      {
-        timestamp: new Date().toLocaleString('en-US', {
-          dateStyle: 'long',
-          timeStyle: 'short',
-        }),
-        location: location
-          ? this.geolocationService.formatLocation(location)
-          : undefined,
-        device: this.deviceParserService.formatDeviceInfo(deviceInfo),
-        browser: deviceInfo.browser,
-        os: deviceInfo.os,
-        timezone: signInDto.deviceInfo?.timezone,
-        language: signInDto.deviceInfo?.language,
-        ip: loginInfo?.ip,
-      },
-    );
-
-    return { token };
-  }
-
-  private async generateAccessToken(userId: string): Promise<string> {
-    return this.jwtService.signAsync(
-      { id: userId },
-      {
-        secret: this.jwtConfiguration.secret,
-        expiresIn: this.jwtConfiguration.expiresIn,
-      },
-    );
-  }
-  async getUserFromTokenPayload(payload: { id: string }) {
-    const user = await this.userRepository.findOne({
-      where: { id: payload.id },
-      relations: ['profilePicture'],
-    });
-
-    if (!user) throw new UnauthorizedException('User not found');
-
-    return user;
-  }
-
-  async verifyEmail(
-    verifyEmailDto: VerifyEmailDto,
-  ): Promise<{ message: string }> {
-    const { token } = verifyEmailDto;
-    const hashedToken = this.cryptoService.hashToken(token);
-
-    const emailToken = await this.emailVerificationTokenRepository.findOne({
-      where: {
-        token: hashedToken,
-      },
-      relations: ['user'],
-    });
-
-    if (!emailToken) {
-      throw new BadRequestException('Invalid verification token');
+    if (!user.emailVerifiedAt) {
+      throw new UnauthorizedException('Please verify your email before logging in');
     }
 
-    if (emailToken.user.emailVerified) {
-      throw new BadRequestException('Email is already verified');
-    }
+    const { session, hash } = await this.sessionsService.create(user.id, metadata);
+    const response = await this.generateTokens(user, session, hash);
 
-    if (emailToken.isUsed) {
-      throw new BadRequestException('Verification token has already been used');
-    }
-
-    if (emailToken.isExpired) {
-      throw new BadRequestException('Verification token has expired');
-    }
-
-    emailToken.isUsed = true;
-    emailToken.usedAt = new Date();
-    await this.emailVerificationTokenRepository.save(emailToken);
-
-    await this.userRepository.update(emailToken.user.id, {
-      emailVerified: true,
+    this.auditService.log({
+      actorId: user.id,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.LOGIN,
+      resourceType: 'session',
+      resourceId: session.id,
+      status: AuditStatus.SUCCESS,
+      durationMs: Date.now() - startTime,
+      metadata: { ...metadata },
     });
 
-    await this.mailService.sendSignUpWelcome({
-      firstName: emailToken.user.firstName,
-      email: emailToken.user.email,
-    });
+    this.mailService
+      .sendLoginNotificationEmail(user, {
+        timestamp: new Date(),
+        device: metadata.device ?? 'Unknown',
+        browser: metadata.browser ?? 'Unknown',
+        location: 'Unknown',
+        ipAddress: metadata.ipAddress ?? 'Unknown',
+      })
+      .catch((error: Error) => {
+        this.logger.error(`Failed to send login notification email: ${error.message}`, error.stack);
+      });
 
-    return { message: 'Email verified successfully' };
+    return response;
   }
 
-  async requestPasswordReset(
-    requestPasswordResetDto: RequestPasswordResetDto,
-    userAgent?: string,
-  ): Promise<{ message: string }> {
-    const { email } = requestPasswordResetDto;
+  async refresh(userId: string, sessionId: string): Promise<AuthResponseDto> {
+    const session = await this.sessionsService.findByIdWithUser(sessionId);
+    if (!session || !session.user) {
+      throw new UnauthorizedException('Session not found');
+    }
 
-    const user = await this.userRepository.findOne({
-      where: { email },
-      select: ['id', 'email', 'firstName', 'lastName'],
+    const newHash = await this.sessionsService.updateHash(sessionId);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.SESSION.REFRESHED,
+      resourceType: 'session',
+      resourceId: sessionId,
+      status: AuditStatus.SUCCESS,
     });
+
+    return this.generateTokens(session.user, session, newHash);
+  }
+
+  async logout(sessionId: string): Promise<void> {
+    const session = await this.sessionsService.findByIdWithUser(sessionId);
+    if (session) {
+      await this.sessionsService.invalidate(sessionId);
+
+      this.auditService.log({
+        actorId: session.userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.USER.LOGOUT,
+        resourceType: 'session',
+        resourceId: sessionId,
+        status: AuditStatus.SUCCESS,
+      });
+    }
+  }
+
+  async logoutAll(userId: string, currentSessionId?: string): Promise<void> {
+    if (currentSessionId) {
+      await this.sessionsService.invalidateAllExcept(userId, currentSessionId);
+    } else {
+      await this.sessionsService.invalidateAllUserSessions(userId);
+    }
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.LOGOUT,
+      resourceType: 'user',
+      resourceId: userId,
+      status: AuditStatus.SUCCESS,
+      metadata: { logoutAll: true, keptSession: currentSessionId },
+    });
+  }
+
+  async verifyEmail(dto: VerifyEmailDto): Promise<{ message: string }> {
+    const user = await this.usersService.verifyEmail(dto.token);
+
+    this.auditService.log({
+      actorId: user.id,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.EMAIL_VERIFIED,
+      resourceType: 'user',
+      resourceId: user.id,
+      status: AuditStatus.SUCCESS,
+    });
+
+    this.mailService.sendWelcomeEmail(user).catch((error: Error) => {
+      this.logger.error(`Failed to send welcome email: ${error.message}`, error.stack);
+    });
+
+    return { message: 'Email verified successfully. You can now log in.' };
+  }
+
+  async resendVerification(dto: ResendVerificationDto): Promise<{ message: string }> {
+    const user = await this.usersService.findByEmail(dto.email);
 
     if (!user) {
       return {
-        message:
-          'If an account with that email exists, a password reset link has been sent',
+        message: 'If an account exists with this email, a verification email has been sent.',
       };
     }
 
-    const resetToken = this.cryptoService.generatePasswordResetToken();
+    if (user.emailVerifiedAt) {
+      return { message: 'Email is already verified. You can log in.' };
+    }
 
-    const passwordToken = this.passwordResetTokenRepository.create({
-      user,
-      token: this.cryptoService.hashToken(resetToken),
-      expiresAt: this.cryptoService.generateTokenExpiry(1), // 1 hour
-      userAgent,
+    const token = await this.usersService.generateVerificationToken(user.id);
+
+    this.mailService.sendVerificationEmail(user, token).catch((error: Error) => {
+      this.logger.error(`Failed to send verification email: ${error.message}`, error.stack);
     });
-    const savedToken =
-      await this.passwordResetTokenRepository.save(passwordToken);
 
-    await this.mailService.sendPasswordReset(
-      {
-        firstName: user.firstName,
-        email: user.email,
-      },
-      resetToken,
-      savedToken.expiresAt,
-    );
+    return { message: 'If an account exists with this email, a verification email has been sent.' };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
+    const token = await this.usersService.generatePasswordResetToken(dto.email);
+
+    if (token) {
+      const user = await this.usersService.findByEmail(dto.email);
+      if (user) {
+        this.mailService.sendPasswordResetEmail(user, token).catch((error: Error) => {
+          this.logger.error(`Failed to send password reset email: ${error.message}`, error.stack);
+        });
+      }
+    }
 
     return {
-      message:
-        'If an account with that email exists, a password reset link has been sent',
+      message: 'If an account exists with this email, a password reset link has been sent.',
     };
   }
 
-  async resetPassword(
-    resetPasswordDto: ResetPasswordDto,
-    ipAddress?: string,
-  ): Promise<{ message: string }> {
-    const { token, password } = resetPasswordDto;
-    const hashedToken = this.cryptoService.hashToken(token);
+  async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
+    const user = await this.usersService.resetPassword(dto.token, dto.newPassword);
 
-    const passwordToken = await this.passwordResetTokenRepository.findOne({
-      where: {
-        token: hashedToken,
-      },
-      relations: ['user'],
+    await this.sessionsService.invalidateAllUserSessions(user.id);
+
+    this.auditService.log({
+      actorId: user.id,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.PASSWORD_RESET,
+      resourceType: 'user',
+      resourceId: user.id,
+      status: AuditStatus.SUCCESS,
     });
 
-    if (!passwordToken) {
-      throw new BadRequestException('Invalid reset token');
-    }
+    return { message: 'Password reset successfully. Please log in with your new password.' };
+  }
 
-    if (passwordToken.isUsed) {
-      throw new BadRequestException('Reset token has already been used');
-    }
+  private async generateTokens(
+    user: User,
+    session: Session,
+    hash: string,
+  ): Promise<AuthResponseDto> {
+    const accessPayload = {
+      sub: user.id,
+      sessionId: session.id,
+    };
 
-    if (passwordToken.isExpired) {
-      throw new BadRequestException('Reset token has expired');
-    }
+    const refreshPayload = {
+      sessionId: session.id,
+      hash,
+    };
 
-    const hashedPassword = await this.hashingService.hash(password);
+    const accessExpiresIn = ms(this.authConfig.API_JWT_EXPIRES_IN as ms.StringValue);
+    const refreshExpiresIn = ms(this.authConfig.API_JWT_REFRESH_EXPIRES_IN as ms.StringValue);
 
-    passwordToken.isUsed = true;
-    passwordToken.usedAt = new Date();
-    passwordToken.ipAddress = ipAddress;
-    await this.passwordResetTokenRepository.save(passwordToken);
+    const [accessToken, refreshToken] = await Promise.all([
+      this.jwtService.signAsync(accessPayload, {
+        secret: this.authConfig.API_JWT_SECRET,
+        expiresIn: Math.floor(accessExpiresIn / 1000),
+      }),
+      this.jwtService.signAsync(refreshPayload, {
+        secret: this.authConfig.API_JWT_REFRESH_SECRET,
+        expiresIn: Math.floor(refreshExpiresIn / 1000),
+      }),
+    ]);
 
-    await this.userRepository.update(passwordToken.user.id, {
-      password: hashedPassword,
-    });
-
-    return { message: 'Password reset successfully' };
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn: accessExpiresIn,
+      user: plainToInstance(UserResponseDto, user, { excludeExtraneousValues: true }),
+    };
   }
 }

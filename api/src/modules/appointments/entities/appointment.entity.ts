@@ -1,59 +1,72 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  ManyToOne,
-  JoinColumn,
-  OneToOne,
   CreateDateColumn,
-  UpdateDateColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Calendar } from '@/modules/calendars/entities/calendar.entity';
-import { FormSubmission } from '@/modules/forms/entities/form-submission.entity';
 
-export enum AppointmentStatus {
-  PENDING = 'pending',
-  CONFIRMED = 'confirmed',
-  CANCELLED = 'cancelled',
+import { Calendar } from '../../calendars/entities/calendar.entity';
+import { FormSubmission } from '../../forms/entities/form-submission.entity';
+import { AppointmentStatus } from '../enums/appointment-status.enum';
+
+export interface AttendeeInfo {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
 }
 
 @Entity('appointments')
 @Index(['start', 'end'])
 @Index(['status'])
+@Index(['calendar', 'start'])
 export class Appointment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'start', type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   start: Date;
 
-  @Column({ name: 'end', type: 'timestamp' })
+  @Column({ type: 'timestamptz' })
   end: Date;
 
   @ManyToOne(() => Calendar, (calendar) => calendar.appointments, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'calendar_id' })
+  @JoinColumn({ name: 'calendarId' })
   calendar: Calendar;
 
   @Column({
-    name: 'status',
     type: 'enum',
     enum: AppointmentStatus,
-    default: AppointmentStatus.CONFIRMED,
+    default: AppointmentStatus.PENDING,
   })
   status: AppointmentStatus;
 
-  @OneToOne(() => FormSubmission, (submission) => submission.appointment, {
-    nullable: true,
-  })
-  @JoinColumn({ name: 'form_submission_id' })
-  formSubmission?: FormSubmission;
+  @OneToOne(() => FormSubmission, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'formSubmissionId' })
+  formSubmission: FormSubmission | null;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @Column({ type: 'jsonb', nullable: true })
+  attendeeInfo: AttendeeInfo | null;
+
+  @Column({ type: 'text', nullable: true })
+  cancellationReason: string | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  cancelledAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  confirmedAt: Date | null;
+
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 }

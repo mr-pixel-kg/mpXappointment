@@ -1,113 +1,182 @@
-import { defineStore } from "pinia";
-import { ref, watch } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import { organizationsApi } from '@/api/organizations.api';
+import router from '@/router';
+import type {
+  MemberOrganizationResponseDto,
+  OrganizationResponseDto,
+  OrganizationRole,
+} from '@/types';
 
-import OrganizationService, {
-  Organization,
-} from "@/services/organization.service";
+export const useOrganizationStore = defineStore('organization', () => {
+  const organizations = ref<MemberOrganizationResponseDto[]>([]);
+  const currentOrganization = ref<OrganizationResponseDto | null>(null);
+  const currentMembership = ref<{ role: OrganizationRole } | null>(null);
+  const isInitialized = ref(false);
+  const isLoading = ref(false);
 
-export const useOrganizationStore = defineStore(
-  "organization",
-  () => {
-    const router = useRouter();
-    const route = useRoute();
+  const currentOrganizationId = computed(() => currentOrganization.value?.id ?? null);
+  const currentOrganizationSlug = computed(() => currentOrganization.value?.slug ?? null);
+  const currentUserRole = computed(() => currentMembership.value?.role ?? null);
+  const isOwner = computed(() => currentMembership.value?.role === 'owner');
+  const isAdmin = computed(() => ['owner', 'admin'].includes(currentMembership.value?.role ?? ''));
 
-    const currentOrgId = ref<string | null>(null);
-    const currentOrganization = ref<Organization | null>(null);
-    const organizations = ref<Organization[]>([]);
-    const loading = ref(false);
-    const error = ref<string | null>(null);
+  const slugToIdMap = computed(() => {
+    const map = new Map<string, string>();
+    organizations.value.forEach((org) => map.set(org.slug, org.id));
+    return map;
+  });
 
-    async function loadOrganizations() {
-      loading.value = true;
-      error.value = null;
-      try {
-        const response = await OrganizationService.list();
-        organizations.value = response.data;
+  const idToSlugMap = computed(() => {
+    const map = new Map<string, string>();
+    organizations.value.forEach((org) => map.set(org.id, org.slug));
+    return map;
+  });
 
-        if (currentOrgId.value) {
-          const org = organizations.value.find(
-            (o) => o.id === currentOrgId.value,
-          );
-          if (org) {
-            currentOrganization.value = org;
-          } else {
-            currentOrgId.value = null;
-            currentOrganization.value = null;
-          }
-        } else if (organizations.value.length) {
-          currentOrgId.value = organizations.value[0].id;
-          currentOrganization.value = organizations.value[0];
-        }
-      } catch (e: any) {
-        error.value = e.message || "Failed to load organizations";
-        organizations.value = [];
-        currentOrgId.value = null;
-        currentOrganization.value = null;
-      } finally {
-        loading.value = false;
-      }
+  function getIdFromSlug(slug: string): string | null {
+    return slugToIdMap.value.get(slug) ?? null;
+  }
+
+  function getSlugFromId(id: string): string | null {
+    return idToSlugMap.value.get(id) ?? null;
+  }
+
+  async function initialize(): Promise<void> {
+    if (isInitialized.value) return;
+
+    isLoading.value = true;
+    try {
+      const response = await organizationsApi.findMyOrganizations({ limit: 100 });
+      organizations.value = response.items;
+    } catch (error) {
+      console.error('Failed to initialize organizations:', error);
+      organizations.value = [];
+    } finally {
+      isLoading.value = false;
+      isInitialized.value = true;
+    }
+  }
+
+  async function setCurrentBySlug(slug: string): Promise<boolean> {
+    const id = getIdFromSlug(slug);
+    if (!id) {
+      await initialize();
+      const retryId = getIdFromSlug(slug);
+      if (!retryId) return false;
+      return setCurrentById(retryId);
+    }
+    return setCurrentById(id);
+  }
+
+  async function setCurrentById(id: string): Promise<boolean> {
+    if (currentOrganization.value?.id === id) return true;
+
+    isLoading.value = true;
+    try {
+      currentOrganization.value = await organizationsApi.findOne(id);
+      const membership = organizations.value.find((o) => o.id === id);
+      currentMembership.value = membership ? { role: membership.role } : null;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function switchOrganization(orgId: string): Promise<boolean> {
+    const org = organizations.value.find((o) => o.id === orgId);
+    if (!org) return false;
+
+    const success = await setCurrentById(orgId);
+    if (!success) return false;
+
+    const currentRoute = router.currentRoute.value;
+    const currentRouteOrgSlug = currentRoute.params.orgSlug as string | undefined;
+    if (currentRouteOrgSlug && currentRouteOrgSlug !== org.slug) {
+      void router.replace({
+        name: currentRoute.name ?? undefined,
+        params: {
+          ...currentRoute.params,
+          orgSlug: org.slug,
+        },
+      });
     }
 
-    async function loadOrganization(id: string) {
-      try {
-        currentOrganization.value = await OrganizationService.getById(id);
-        currentOrgId.value = id;
-      } catch (e: any) {
-        error.value = e.message || "Failed to load organization";
-        currentOrganization.value = null;
+    return true;
+  }
+
+  async function refreshOrganizations(): Promise<void> {
+    const response = await organizationsApi.findMyOrganizations({ limit: 100 });
+    organizations.value = response.items;
+    if (currentOrganization.value) {
+      const membership = organizations.value.find((o) => o.id === currentOrganization.value?.id);
+      currentMembership.value = membership ? { role: membership.role } : null;
+    }
+  }
+
+  function updateCurrentOrganization(data: Partial<OrganizationResponseDto>): void {
+    if (currentOrganization.value) {
+      const oldSlug = currentOrganization.value.slug;
+      currentOrganization.value = { ...currentOrganization.value, ...data };
+
+      const existing = organizations.value.find((o) => o.id === currentOrganization.value?.id);
+      if (existing) {
+        existing.name = data.name ?? existing.name;
+        existing.slug = data.slug ?? existing.slug;
+        existing.logo = data.logo !== undefined ? data.logo : existing.logo;
+      }
+
+      if (data.slug && data.slug !== oldSlug) {
+        const currentRoute = router.currentRoute.value;
+        if (currentRoute.params.orgSlug) {
+          void router.replace({
+            name: currentRoute.name ?? undefined,
+            params: {
+              ...currentRoute.params,
+              orgSlug: data.slug,
+            },
+          });
+        }
       }
     }
+  }
 
-    async function switchOrganization(orgId: string) {
-      if (!orgId || orgId === currentOrgId.value) return;
+  function clearCurrent(): void {
+    currentOrganization.value = null;
+    currentMembership.value = null;
+  }
 
-      const isOnOrgRoute = route.matched.some(
-        (record) => record.name === "Organization" || record.name === "Members",
-      );
+  function reset(): void {
+    organizations.value = [];
+    currentOrganization.value = null;
+    currentMembership.value = null;
+    isInitialized.value = false;
+  }
 
-      if (isOnOrgRoute && route.params.orgId !== orgId) {
-        await router.replace({
-          name: route.name!,
-          params: { ...route.params, orgId },
-        });
-      } else {
-        await loadOrganization(orgId);
-      }
-    }
-    watch(
-      () => route.params.orgId,
-      async (newOrgId) => {
-        if (newOrgId && newOrgId !== currentOrgId.value) {
-          await loadOrganization(newOrgId as string);
-        }
-      },
-      { immediate: false },
-    );
-    watch(currentOrgId, async (id) => {
-      if (id) {
-        const org = organizations.value.find((o) => o.id === id);
-        if (org) {
-          currentOrganization.value = org;
-        } else {
-          await loadOrganization(id);
-        }
-      } else {
-        currentOrganization.value = null;
-      }
-    });
+  return {
+    organizations,
+    currentOrganization,
+    currentMembership,
+    isInitialized,
+    isLoading,
 
-    return {
-      currentOrgId,
-      currentOrganization,
-      organizations,
-      loading,
-      error,
-      loadOrganizations,
-      switchOrganization,
-    };
-  },
-  {
-    persist: { pick: ["currentOrgId"] },
-  },
-);
+    currentOrganizationId,
+    currentOrganizationSlug,
+    currentUserRole,
+    isOwner,
+    isAdmin,
+
+    getIdFromSlug,
+    getSlugFromId,
+
+    initialize,
+    setCurrentBySlug,
+    setCurrentById,
+    switchOrganization,
+    refreshOrganizations,
+    updateCurrentOrganization,
+    clearCurrent,
+    reset,
+  };
+});

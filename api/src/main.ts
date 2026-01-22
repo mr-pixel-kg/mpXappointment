@@ -1,135 +1,144 @@
-import './tracing';
+process.env.DOTENV_CONFIG_QUIET = 'true';
 
-import 'reflect-metadata';
-import { NestFactory, Reflector } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { Logger, LogLevel, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { pastel } from 'gradient-string';
-import chalk from 'chalk';
-import figlet from 'figlet';
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
-import { NestExpressApplication } from '@nestjs/platform-express';
-import { join } from 'path';
-import { Logger } from 'nestjs-pino';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder } from '@nestjs/swagger';
+import { apiReference } from '@scalar/nestjs-api-reference';
+import { useContainer } from 'class-validator';
+import type { Request, Response } from 'express';
+import { dump as yamlDump } from 'js-yaml';
 
-async function createApp() {
+import { AppModule } from './app.module';
+import { createRbacSwaggerDocument } from './common/swagger';
+import type { AppConfig, LogLevel as AppLogLevel } from './config/app.config';
+import type { SwaggerConfig } from './config/swagger.config';
+
+import * as packageJson from '../package.json';
+
+function getLogLevels(level: AppLogLevel): LogLevel[] {
+  const levels: LogLevel[] = ['error', 'warn', 'log', 'debug', 'verbose'];
+  const index = levels.indexOf(level);
+  return levels.slice(0, index + 1);
+}
+
+async function bootstrap() {
+  const logLevel = (process.env.API_LOG_LEVEL as AppLogLevel) || 'log';
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    bufferLogs: true,
-  });
-  app.useLogger(app.get(Logger));
-  const configService = app.get(ConfigService);
-
-  app.set('trust proxy', true);
-
-  app.useStaticAssets(
-    join(__dirname, '..', 'src', 'mail', 'templates', 'assets'),
-    {
-      prefix: '/assets/mail',
-    },
-  );
-
-  app.useStaticAssets(join(__dirname, 'plugin-system', 'plugins'), {
-    prefix: '/assets/plugins',
+    logger: getLogLevels(logLevel),
   });
 
-  // Global pipes and interceptors
+  useContainer(app.select(AppModule), { fallbackOnErrors: true });
+
+  app.enableShutdownHooks();
+
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
       whitelist: true,
-      forbidNonWhitelisted: true,
+      forbidUnknownValues: true,
     }),
   );
-  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
-  // cors config
-  const corsOrigin = configService.getOrThrow<string>('api.web_url');
+  const configService = app.get(ConfigService);
+  const appConfig = configService.getOrThrow<AppConfig>('app');
+
   app.enableCors({
-    origin: corsOrigin,
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    allowedHeaders:
-      'Content-Type,Authorization,Accept,Origin,X-Requested-With,Key',
+    origin: true,
+    methods: '*',
+    allowedHeaders: '*',
     credentials: true,
   });
 
-  // swagger
-  const apiUrl = configService.getOrThrow<string>('api.base_url');
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('mpXappointment API')
-    .addBearerAuth(
-      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
-      'token',
-    )
-    .addServer(apiUrl)
-    .build();
+  const swaggerConfig = configService.getOrThrow<SwaggerConfig>('swagger');
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('doc', app, document, {
-    jsonDocumentUrl: 'doc.json',
-    yamlDocumentUrl: 'doc.yaml',
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  });
+  if (swaggerConfig.API_SWAGGER_ENABLED) {
+    const config = new DocumentBuilder()
+      .setTitle('mpXappointment API')
+      .setVersion(packageJson.version)
+      .addBearerAuth(
+        {
+          description: 'Used for refreshing the access_token',
+          name: 'refresh_token',
+          type: 'http',
+        },
+        'refresh_token',
+      )
+      .addBearerAuth(
+        {
+          description: 'Used to access as user',
+          name: 'access_token',
+          type: 'http',
+        },
+        'access_token',
+      )
+      .setLicense('MIT', 'https://github.com/mr-pixel-kg/mpxappointment')
+      .setContact('Sebastian Stepper', '', 'sebastian-stepper@gmx.de')
+      .build();
 
-  return app;
-}
+    const document = createRbacSwaggerDocument(app, config, {
+      rbacOptions: {
+        includeInDescription: true,
+      },
+    });
 
-function logStartupInfo(configService: ConfigService) {
-  const baseUrl = configService.get<string>('api.base_url');
-  const env = configService.get<string>('api.env');
-  const version = configService.get<string>('api.version', 'unknown');
+    app.use(`/${swaggerConfig.API_SWAGGER_PATH}.json`, (_req: Request, res: Response) => {
+      res.json(document);
+    });
 
-  console.log(
-    pastel.multiline(
-      figlet.textSync('mpXappointment', {
-        font: 'Slant',
+    app.use(`/${swaggerConfig.API_SWAGGER_PATH}.yaml`, (_req: Request, res: Response) => {
+      res.setHeader('Content-Type', 'text/yaml');
+      res.send(yamlDump(document));
+    });
+
+    app.use(
+      `/${swaggerConfig.API_SWAGGER_PATH}`,
+      apiReference({
+        theme: 'purple',
+        layout: 'modern',
+        metaData: {
+          title: 'mpXappointment API',
+          description: 'mpXappointment API Documentation',
+        },
+        hideClientButton: true,
+        showSidebar: true,
+        operationTitleSource: 'summary',
+        persistAuth: true,
+        isEditable: true,
+        isLoading: true,
+        showDeveloperTools: 'never',
+        hideModels: true,
+        documentDownloadType: 'both',
+        hideTestRequestButton: false,
+        hideSearch: false,
+        showOperationId: false,
+        hideDarkModeToggle: false,
+        withDefaultFonts: true,
+        defaultOpenAllTags: false,
+        expandAllModelSections: false,
+        expandAllResponses: false,
+        orderSchemaPropertiesBy: 'alpha',
+        orderRequiredPropertiesFirst: true,
+        content: document,
       }),
-    ),
-  );
+    );
 
-  if (env !== 'production') {
-    console.log(
-      chalk.yellow('🚧 Warning: Server is running in development mode!'),
+    Logger.log(
+      `API documentation available at: http://localhost:${appConfig.API_PORT}/${swaggerConfig.API_SWAGGER_PATH}`,
+      'Bootstrap',
     );
   }
 
-  const semverPattern = /^\d+\.\d+\.\d+/;
-  const versionDisplay = semverPattern.test(version) ? `v${version}` : version;
+  const port = appConfig.API_PORT;
 
-  console.log();
-  console.log(chalk.grey('⚙️  API:  ') + baseUrl);
-  console.log(chalk.grey('📄  DOC:  ') + `${baseUrl}/doc`);
-  console.log(chalk.grey('🏷️  VER:  ') + versionDisplay);
-}
-async function bootstrap() {
-  const app = await createApp();
-  const configService = app.get(ConfigService);
-  const logger = app.get(Logger);
-  const port = configService.getOrThrow<number>('api.port');
+  Logger.log(`Starting mpXappointment API on port ${port}`, 'Bootstrap');
+  Logger.log(`Version: ${packageJson.version}`, 'Bootstrap');
 
-  const runSeeds = configService.get<boolean>('api.run_seeds', false);
-  if (runSeeds) {
-    try {
-      const { SeedRunnerService } = await import(
-        './database/seeds/seed-runner.service'
-      );
-      const seedRunner = app.get(SeedRunnerService);
-      await seedRunner.runAll();
-    } catch (error) {
-      logger.error('Failed to run seeds', error);
-      console.error(chalk.red('Failed to run seeds:'), error);
-    }
-  }
+  await app.listen(port, '0.0.0.0');
 
-  await app.listen(port);
-
-  logStartupInfo(configService);
-  console.log(chalk.grey('🚀 ') + chalk.green('Server startup successful!'));
+  Logger.log(`Application is running on: ${await app.getUrl()}`, 'Bootstrap');
 }
 
-bootstrap().catch((error) => {
-  console.error(chalk.red('Unexpected error during bootstrap:'), error);
-  process.exit(1);
-});
+void bootstrap();

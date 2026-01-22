@@ -1,95 +1,86 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
-  OneToMany,
-  BeforeInsert,
-  BeforeUpdate,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { Form } from '@/modules/forms/entities/form.entity';
-import { Exclude } from 'class-transformer';
-import { Contributor } from '@/modules/calendars/entities/contributor.entity';
-import { TimeSegment } from '@/modules/time-segments/entities/time-segment.entity';
-import { Appointment } from '@/modules/appointments/entities/appointment.entity';
-import { Media } from '@/modules/media/entities/media.entity';
-import slugify from 'slugify';
+
+import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { Appointment } from '../../appointments/entities/appointment.entity';
+import { AvailabilityOverride } from '../../calendar-availability/entities/availability-override.entity';
+import { AvailabilitySchedule } from '../../calendar-availability/entities/availability-schedule.entity';
+import { Media } from '../../media/entities/media.entity';
+import { Organization } from '../../organizations/entities/organization.entity';
+import { CalendarPluginConfig } from '../../plugins/entities/calendar-plugin-config.entity';
+import { CalendarForm } from './calendar-form.entity';
+import { CalendarMember } from './calendar-member.entity';
 
 @Entity('calendars')
-@Index(['organization', 'slug'], { unique: true })
-@Index(['isPublic'])
-@Index(['isActive'])
+@Index(['organization.id', 'slug'], { unique: true })
 export class Calendar {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @OneToMany(() => TimeSegment, (timeSegment) => timeSegment.calendar, {
-    cascade: true,
-  })
-  timeSegments: TimeSegment[];
-
-  @Column({ name: 'name', length: 255, unique: false })
+  @Column({ type: 'varchar', length: 100 })
   name: string;
 
-  @Column({ name: 'slug', length: 255, unique: false })
+  @Column({ type: 'varchar', length: 100 })
   slug: string;
 
-  @Column({ name: 'description', unique: false, nullable: true })
-  description: string;
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  description: string | null;
 
-  @Column({ name: 'is_public', default: false })
-  isPublic: boolean;
+  @Column({ type: 'varchar', length: 7, nullable: true })
+  color: string | null;
 
-  @Column({ name: 'is_active', default: false })
+  @Column({
+    type: 'enum',
+    enum: CalendarVisibility,
+    default: CalendarVisibility.PRIVATE,
+  })
+  visibility: CalendarVisibility;
+
+  @Column({ type: 'varchar', length: 100, default: 'UTC' })
+  timezone: string;
+
+  @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
-  @Column({ name: 'confirmation_required', default: false })
-  confirmationRequired: boolean;
-
-  @ManyToOne(() => Media, {
-    eager: true,
-    onDelete: 'SET NULL',
-    nullable: true,
-  })
-  @JoinColumn({ name: 'icon_id' })
-  icon?: Media;
-
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'organization_id' })
-  @Exclude()
+  @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
-  @ManyToOne(() => Form, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'form_id' })
-  form?: Form | null;
+  @OneToMany(() => CalendarMember, (member) => member.calendar)
+  members: CalendarMember[];
+
+  @OneToMany(() => AvailabilitySchedule, (schedule) => schedule.calendar)
+  availabilitySchedules: AvailabilitySchedule[];
+
+  @OneToMany(() => AvailabilityOverride, (override) => override.calendar)
+  availabilityOverrides: AvailabilityOverride[];
+
+  @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'avatar_id' })
+  avatar: Media | null;
+
+  @OneToMany(() => CalendarForm, (calendarForm) => calendarForm.calendar)
+  calendarForms: CalendarForm[];
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
   appointments: Appointment[];
 
-  @OneToMany(() => Contributor, (contributor) => contributor.calendar, {
-    cascade: true,
-  })
-  contributors: Contributor[];
+  @OneToMany(() => CalendarPluginConfig, (config) => config.calendar)
+  pluginConfigs: CalendarPluginConfig[];
 
-  @Column('text', { array: true, nullable: true, name: 'tags' })
-  tags?: string[];
-
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
-
-  @BeforeInsert()
-  @BeforeUpdate()
-  generateSlug() {
-    if (!this.slug && this.name) {
-      this.slug = slugify(this.name, { lower: true, strict: true });
-    }
-  }
 }

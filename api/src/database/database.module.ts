@@ -1,32 +1,36 @@
-import { Module } from '@nestjs/common';
+import { Global, Logger, Module, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { join } from 'path';
+
+import { DatabaseConfig } from '../config/database.config';
+
+import { AppDataSource } from './data-source';
+
+@Global()
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('database.host'),
-        port: parseInt(
-          configService.get<string>('database.port') || '5432',
-          10,
-        ),
-        username: configService.get<string>('database.username'),
-        password: configService.get<string>('database.password'),
-        database: configService.get<string>('database.name'),
-        synchronize: configService.get<boolean>('database.synchronize'),
-        logging: configService.get<boolean>('database.logging'),
-        autoLoadEntities: true,
-        entities: [__dirname + '/src/modules/**/*.entity{.ts,.js}'],
-        migrations: [
-          join(__dirname, '/../', 'database/migrations/**/*{.ts,.js}'),
-        ],
-        migrationsRun: !configService.get<boolean>('database.synchronize'),
-      }),
       inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const databaseConfig = configService.getOrThrow<DatabaseConfig>('database');
+
+        const synchronize = databaseConfig.API_DATABASE_SYNCHRONIZE;
+
+        return {
+          ...AppDataSource.options,
+          synchronize,
+          logging: databaseConfig.API_DATABASE_LOGGING,
+          migrationsRun: !synchronize,
+        };
+      },
     }),
   ],
+  exports: [TypeOrmModule],
 })
-export class DatabaseModule {}
+export class DatabaseModule implements OnModuleInit {
+  private readonly logger = new Logger(DatabaseModule.name);
+
+  onModuleInit() {
+    this.logger.debug('DatabaseModule initialized');
+  }
+}

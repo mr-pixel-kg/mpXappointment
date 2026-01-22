@@ -1,0 +1,56 @@
+import { forwardRef, Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { CalendarsModule } from '../calendars/calendars.module';
+import { OrganizationsModule } from '../organizations/organizations.module';
+import { CalendarPluginsController } from './controllers/calendar-plugins.controller';
+import { OrganizationPluginsController } from './controllers/organization-plugins.controller';
+import { CalendarPluginConfig } from './entities/calendar-plugin-config.entity';
+import { OrganizationPluginConfig } from './entities/organization-plugin-config.entity';
+import { DataProviderRegistryService } from './infrastructure/services/data-provider-registry.service';
+import { EventDispatcherService } from './infrastructure/services/event-dispatcher.service';
+import { PluginConfigService } from './infrastructure/services/plugin-config.service';
+import { PluginRegistryService } from './infrastructure/services/plugin-registry.service';
+import { MicrosoftCalendarPluginModule } from './integrations/microsoft-calendar/microsoft-calendar.module';
+import { CalendarPluginsService } from './services/calendar-plugins.service';
+import { OrganizationPluginsService } from './services/organization-plugins.service';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([CalendarPluginConfig, OrganizationPluginConfig]),
+    EventEmitterModule.forRoot({
+      wildcard: false,
+      delimiter: '.',
+      newListener: false,
+      removeListener: false,
+      maxListeners: 10,
+      verboseMemoryLeak: true,
+      ignoreErrors: false,
+    }),
+    DiscoveryModule,
+    forwardRef(() => CalendarsModule),
+    forwardRef(() => OrganizationsModule),
+
+    MicrosoftCalendarPluginModule,
+  ],
+  controllers: [OrganizationPluginsController, CalendarPluginsController],
+  providers: [
+    PluginRegistryService,
+    PluginConfigService,
+    EventDispatcherService,
+    DataProviderRegistryService,
+
+    OrganizationPluginsService,
+    CalendarPluginsService,
+  ],
+  exports: [
+    EventDispatcherService,
+    DataProviderRegistryService,
+    PluginRegistryService,
+    PluginConfigService,
+    CalendarPluginsService,
+  ],
+})
+export class PluginsModule {}

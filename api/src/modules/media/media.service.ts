@@ -1,98 +1,205 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
-import { Readable } from 'stream';
-import { FileStorageService } from '@/file-storage/file-storage.service';
-import { MediaRepository } from './repositories/media.repository';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import type { Readable } from 'stream';
+import { Repository } from 'typeorm';
+
+import { StorageService } from '../../storage/storage.service';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { Media } from './entities/media.entity';
+import { MediaUrlHolder } from './media-url.holder';
+
+export interface CreateMediaInput {
+  bucket: string;
+  key: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  etag?: string;
+}
+
+export interface CreateMediaOptions {
+  bucket: string;
+  key: string;
+  originalName: string;
+  mimeType: string;
+  data: Buffer | Readable;
+  size?: number;
+  metadata?: Record<string, string>;
+}
 
 @Injectable()
 export class MediaService {
+  private readonly logger = new Logger(MediaService.name);
+
   constructor(
-    @InjectPinoLogger(MediaService.name)
-    private readonly logger: PinoLogger,
-    private readonly mediaRepository: MediaRepository,
-    private readonly fileStorageService: FileStorageService,
+    @InjectRepository(Media)
+    private readonly mediaRepository: Repository<Media>,
+    private readonly storageService: StorageService,
+    private readonly auditService: AuditService,
   ) {}
 
-  async upload(
-    file: Express.Multer.File,
-    filePath: string,
-    uploadedById?: string,
-  ): Promise<Media> {
-    const fileBuffer = file.buffer;
-    const mimeType = file.mimetype;
-    const fileName = file.originalname;
+  async create(input: CreateMediaInput): Promise<Media> {
+    const existing = await this.findByBucketAndKey(input.bucket, input.key);
+    if (existing) {
+      throw new ConflictException(`Media already exists at ${input.bucket}/${input.key}`);
+    }
 
-    await this.fileStorageService.uploadFile(filePath, fileBuffer, mimeType);
-
-    const media = await this.mediaRepository.create({
-      filePath,
-      fileName,
-      mimeType,
-      fileSize: fileBuffer.length,
-      uploadedBy: uploadedById ? { id: uploadedById } : undefined,
+    const media = this.mediaRepository.create({
+      bucket: input.bucket,
+      key: input.key,
+      originalName: input.originalName,
+      mimeType: input.mimeType,
+      size: input.size,
+      etag: input.etag,
     });
 
-    this.logger.info(`Media uploaded: ${media.id} (${filePath})`);
+    const savedMedia = await this.mediaRepository.save(media);
+    this.logger.debug(`Media created: ${savedMedia.id} at ${input.bucket}/${input.key}`);
 
-    return media;
+    return savedMedia;
+  }
+
+  async uploadAndCreate(options: CreateMediaOptions): Promise<Media> {
+    const existing = await this.findByBucketAndKey(options.bucket, options.key);
+    if (existing) {
+      throw new ConflictException(`Media already exists at ${options.bucket}/${options.key}`);
+    }
+
+    const uploadResult = await this.storageService.uploadFile(
+      options.bucket,
+      options.key,
+      options.data,
+      {
+        contentType: options.mimeType,
+        metadata: options.metadata,
+        size: options.size,
+      },
+    );
+
+    let size = options.size;
+    if (!size) {
+      const metadata = await this.storageService.getMetadata(options.bucket, options.key);
+      size = metadata.size;
+    }
+
+    const media = this.mediaRepository.create({
+      bucket: options.bucket,
+      key: options.key,
+      originalName: options.originalName,
+      mimeType: options.mimeType,
+      size,
+      etag: uploadResult.etag,
+    });
+
+    const savedMedia = await this.mediaRepository.save(media);
+    this.logger.debug(
+      `Media uploaded and created: ${savedMedia.id} at ${options.bucket}/${options.key}`,
+    );
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.UPLOADED,
+      resourceType: 'media',
+      resourceId: savedMedia.id,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        bucket: options.bucket,
+        key: options.key,
+        mimeType: options.mimeType,
+        size,
+      },
+    });
+
+    return savedMedia;
   }
 
   async findById(id: string): Promise<Media> {
-    const media = await this.mediaRepository.findById(id);
+    const media = await this.mediaRepository.findOne({ where: { id } });
     if (!media) {
-      throw new NotFoundException(`Media with ID ${id} not found`);
+      throw new NotFoundException('Media not found');
     }
     return media;
   }
 
-  async getFileStream(id: string): Promise<{
-    stream: Readable;
-    mimeType: string;
-    fileName: string;
-  }> {
-    const media = await this.findById(id);
-    const stream = await this.fileStorageService.getFile(media.filePath);
+  async findByIdOrNull(id: string): Promise<Media | null> {
+    return this.mediaRepository.findOne({ where: { id } });
+  }
 
-    return {
-      stream,
-      mimeType: media.mimeType,
-      fileName: media.fileName,
-    };
+  async findByBucketAndKey(bucket: string, key: string): Promise<Media | null> {
+    return this.mediaRepository.findOne({
+      where: { bucket, key },
+    });
+  }
+
+  async findAll(bucket?: string): Promise<Media[]> {
+    const query = this.mediaRepository.createQueryBuilder('media');
+
+    if (bucket) {
+      query.where('media.bucket = :bucket', { bucket });
+    }
+
+    return query.orderBy('media.createdAt', 'DESC').getMany();
   }
 
   async delete(id: string): Promise<void> {
     const media = await this.findById(id);
 
-    try {
-      await this.fileStorageService.deleteFile(media.filePath);
-      this.logger.info(`Deleted file from storage: ${media.filePath}`);
-    } catch (error) {
-      this.logger.warn(
-        `Failed to delete file from storage: ${media.filePath} - ${error.message}`,
-      );
-    }
+    await this.storageService.delete(media.bucket, media.key);
+    await this.mediaRepository.softDelete(id);
 
-    await this.mediaRepository.remove(media);
-    this.logger.info(`Media deleted: ${id}`);
+    this.logger.debug(`Media soft deleted: ${id}`);
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.DELETED,
+      resourceType: 'media',
+      resourceId: id,
+      status: AuditStatus.SUCCESS,
+      metadata: { bucket: media.bucket, key: media.key },
+    });
   }
 
-  async deleteByPathPrefix(pathPrefix: string): Promise<number> {
-    try {
-      await this.fileStorageService.deleteDirectory(pathPrefix);
-      this.logger.info(`Deleted directory from storage: ${pathPrefix}`);
-    } catch (error) {
-      this.logger.warn(
-        `Failed to delete directory from storage: ${pathPrefix} - ${error.message}`,
-      );
-    }
+  async hardDelete(id: string): Promise<void> {
+    const media = await this.findById(id);
 
-    const deletedCount =
-      await this.mediaRepository.deleteByPathPrefix(pathPrefix);
-    this.logger.info(
-      `Deleted ${deletedCount} media records with path prefix: ${pathPrefix}`,
-    );
+    await this.storageService.delete(media.bucket, media.key);
+    await this.mediaRepository.delete(id);
 
-    return deletedCount;
+    this.logger.debug(`Media hard deleted: ${id}`);
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.DELETED,
+      resourceType: 'media',
+      resourceId: id,
+      status: AuditStatus.SUCCESS,
+      metadata: { bucket: media.bucket, key: media.key, hardDelete: true },
+    });
+  }
+
+  async softDelete(id: string): Promise<void> {
+    const media = await this.findById(id);
+
+    await this.mediaRepository.softDelete(id);
+
+    this.logger.debug(`Media soft deleted (file preserved): ${id}`);
+
+    this.auditService.log({
+      actorType: ActorType.SYSTEM,
+      eventType: EventTypes.MEDIA.DELETED,
+      resourceType: 'media',
+      resourceId: id,
+      status: AuditStatus.SUCCESS,
+      metadata: { bucket: media.bucket, key: media.key, preservedInStorage: true },
+    });
+  }
+
+  getUrl(media: Media): string {
+    return MediaUrlHolder.getUrlFromMedia(media);
+  }
+
+  async getPresignedUrl(media: Media, expirySeconds?: number): Promise<string> {
+    return this.storageService.getPresignedUrl(media.bucket, media.key, expirySeconds);
   }
 }

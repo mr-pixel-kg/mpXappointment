@@ -1,737 +1,541 @@
 import {
-  BadRequestException,
-  ConflictException,
   ForbiddenException,
+  forwardRef,
+  Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
-
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
-import { Calendar } from './entities/calendar.entity';
+import { paginate } from 'nestjs-typeorm-paginate';
+import { Repository } from 'typeorm';
+
+import { CalendarRole } from '../../common/enums/calendar-role.enum';
+import { CalendarVisibility } from '../../common/enums/calendar-visibility.enum';
+import { SortOrder } from '../../common/enums/sort-order.enum';
+import { StorageConfig } from '../../config/storage.config';
+import { AVATAR_VALIDATION, StoragePaths } from '../../storage/constants/storage.constants';
+import { ImageService } from '../../storage/image.service';
+import { StorageService } from '../../storage/storage.service';
+import { AuditService } from '../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { type CreateMediaInput, MediaService } from '../media/media.service';
+import { MembershipsService } from '../memberships/memberships.service';
+import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { CalendarMemberPreviewDto } from './dto/calendar-member-preview.dto';
+import { CalendarQueryDto, CalendarSortField } from './dto/calendar-query.dto';
+import { CalendarResponseDto } from './dto/calendar-response.dto';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
+import { PaginatedCalendarResponseDto } from './dto/paginated-calendar-response.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import {
-  paginate,
-  PaginateConfig,
-  Paginated,
-  PaginateQuery,
-} from 'nestjs-paginate';
-import {
-  Contributor,
-  ContributorRole,
-} from '@/modules/calendars/entities/contributor.entity';
-import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { MediaService } from '@/modules/media/media.service';
-import { CreateNotificationDto } from '@/modules/notifications/dto/create-notification.dto';
-import {
-  NotificationPriority,
-  NotificationType,
-} from '@/modules/notifications/entities/notification.entity';
-import { NotificationsService } from '@/modules/notifications/notifications.service';
-import { MembershipsService } from '@/modules/memberships/memberships.service';
-import { MembershipRole } from '@/modules/memberships/enums/membership-role.enum';
-import { FormsService } from '@/modules/forms/services/forms.service';
-import { MailService } from '@/mail/mail.service';
-import slugify from 'slugify';
-import sharp from 'sharp';
+import { Calendar } from './entities/calendar.entity';
+import { CalendarMember } from './entities/calendar-member.entity';
 
 @Injectable()
 export class CalendarsService {
+  private readonly logger = new Logger(CalendarsService.name);
+  private readonly storageBucket: string;
+
   constructor(
-    @InjectPinoLogger(CalendarsService.name)
-    private readonly logger: PinoLogger,
     @InjectRepository(Calendar)
     private readonly calendarRepository: Repository<Calendar>,
-
-    @InjectRepository(Contributor)
-    private readonly contributorRepository: Repository<Contributor>,
-    private readonly mediaService: MediaService,
+    @InjectRepository(CalendarMember)
+    private readonly calendarMemberRepository: Repository<CalendarMember>,
+    @Inject(forwardRef(() => MembershipsService))
     private readonly membershipsService: MembershipsService,
-    private readonly notificationsService: NotificationsService,
-    private readonly formsService: FormsService,
-    private readonly mailService: MailService,
-  ) {}
+    @Inject(forwardRef(() => OrganizationQuotaService))
+    private readonly organizationQuotaService: OrganizationQuotaService,
+    private readonly auditService: AuditService,
+    private readonly storageService: StorageService,
+    private readonly mediaService: MediaService,
+    private readonly imageService: ImageService,
+    private readonly configService: ConfigService,
+  ) {
+    const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
+    this.storageBucket = storageConfig.API_STORAGE_BUCKET;
+  }
 
-  async create(
-    createCalendarDto: CreateCalendarDto,
-    organizationId: string,
-    membership: Membership,
-  ): Promise<Calendar> {
-    if (!membership.user) {
-      throw new BadRequestException(
-        'Cannot create calendar: membership must have an active user',
-      );
-    }
-    const baseSlug =
-      createCalendarDto.slug ||
-      slugify(createCalendarDto.name, { lower: true, strict: true });
+  toCalendarResponse(calendar: Calendar, role: CalendarRole | null): CalendarResponseDto {
+    return {
+      id: calendar.id,
+      name: calendar.name,
+      slug: calendar.slug,
+      description: calendar.description,
+      color: calendar.color,
+      visibility: calendar.visibility,
+      isActive: calendar.isActive,
+      timezone: calendar.timezone,
+      organizationId: calendar.organization?.id ?? '',
+      role,
+      avatar: calendar.avatar
+        ? {
+            id: calendar.avatar.id,
+            bucket: calendar.avatar.bucket,
+            key: calendar.avatar.key,
+            originalName: calendar.avatar.originalName,
+            mimeType: calendar.avatar.mimeType,
+            size: calendar.avatar.size,
+            etag: calendar.avatar.etag,
+            url: calendar.avatar.url,
+            createdAt: calendar.avatar.createdAt,
+            updatedAt: calendar.avatar.updatedAt,
+          }
+        : null,
+      createdAt: calendar.createdAt,
+      updatedAt: calendar.updatedAt,
+    };
+  }
 
-    let uniqueSlug = baseSlug;
+  private async generateUniqueSlug(organizationId: string, name: string): Promise<string> {
+    const baseSlug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+    let slug = baseSlug || 'calendar';
     let counter = 1;
 
     while (
       await this.calendarRepository.findOne({
-        where: {
-          slug: uniqueSlug,
-          organization: { id: organizationId },
-        },
+        where: { organization: { id: organizationId }, slug },
       })
     ) {
-      uniqueSlug = `${baseSlug}-${counter}`;
+      slug = `${baseSlug || 'calendar'}-${counter}`;
       counter++;
     }
 
-    const calendar = this.calendarRepository.create({
-      ...createCalendarDto,
-      slug: uniqueSlug,
-      organization: { id: organizationId },
-    });
-
-    const savedCalendar = await this.calendarRepository.save(calendar);
-
-    const contributor = this.contributorRepository.create({
-      calendar: savedCalendar,
-      membership,
-      role: ContributorRole.CREATOR,
-    });
-
-    await this.contributorRepository.save(contributor);
-
-    const newCalendar: Calendar = await this.calendarRepository.findOneOrFail({
-      where: { id: savedCalendar.id },
-      relations: ['contributors', 'contributors.membership'],
-    });
-
-    const newCalendarNotificationDto = new CreateNotificationDto();
-    newCalendarNotificationDto.type = NotificationType.ORGANIZATION;
-    newCalendarNotificationDto.title = `A new Calendar got created named ${newCalendar.name}`;
-    newCalendarNotificationDto.message = `The Member ${membership.user.firstName} ${membership.user.lastName} created a new Calendar called ${newCalendar.name}, this can effect the monthly costs based on count of calendars`;
-    newCalendarNotificationDto.priority = NotificationPriority.HIGH;
-    newCalendarNotificationDto.payload = {
-      calendarId: newCalendar.id,
-      organizationId,
-      createdBy: {
-        firstName: membership.user.firstName,
-        lastName: membership.user.lastName,
-        userId: membership.user.id,
-        membershipId: membership.id,
-      },
-    };
-
-    const privilagedMembers =
-      await this.membershipsService.getPrivilegedMembers(
-        calendar.organization.id,
-      );
-    for (const member of privilagedMembers) {
-      await this.notificationsService.createNotification(
-        newCalendarNotificationDto,
-        member,
-      );
-    }
-    return newCalendar;
-  }
-  async getAllTagsForOrganization(organizationId: string): Promise<string[]> {
-    const rawResults = await this.calendarRepository
-      .createQueryBuilder('calendar')
-      .select('DISTINCT UNNEST(calendar.tags)', 'tag')
-      .where('calendar.organization.id = :organizationId', { organizationId })
-      .andWhere('calendar.tags IS NOT NULL')
-      .getRawMany();
-
-    return rawResults.map((row) => row.tag);
-  }
-  async findAll(
-    query: PaginateQuery,
-    organization: Organization,
-    membership: Membership,
-  ): Promise<Paginated<Calendar>> {
-    const isAdmin = [MembershipRole.ADMIN, MembershipRole.OWNER].includes(
-      membership.role,
-    );
-
-    const baseOptions: PaginateConfig<Calendar> = {
-      relations: [
-        'contributors',
-        'contributors.membership.user',
-        'contributors.membership.user.profilePicture',
-        'form',
-        'icon',
-      ],
-      sortableColumns: ['id', 'name', 'createdAt', 'updatedAt'],
-      searchableColumns: ['name'],
-      defaultSortBy: [['createdAt', 'DESC']],
-      nullSort: 'last',
-    };
-
-    let result: Paginated<Calendar>;
-
-    if (isAdmin) {
-      result = await paginate(query, this.calendarRepository, {
-        ...baseOptions,
-        where: { organization: { id: organization.id } },
-      });
-    } else {
-      const queryBuilder = this.calendarRepository
-        .createQueryBuilder('calendar')
-        .leftJoinAndSelect('calendar.contributors', 'contributors')
-        .leftJoinAndSelect('contributors.membership', 'membership')
-        .leftJoinAndSelect('membership.user', 'user')
-        .leftJoinAndSelect('user.profilePicture', 'profilePicture')
-        .leftJoinAndSelect('calendar.form', 'form')
-        .leftJoinAndSelect('calendar.icon', 'icon')
-        .where('calendar.organization.id = :organizationId', {
-          organizationId: organization.id,
-        })
-        .andWhere(
-          '(calendar.isPublic = true OR contributors.membership.id = :membershipId)',
-          { membershipId: membership.id },
-        )
-        .orderBy('calendar.createdAt', 'DESC');
-
-      result = await paginate(query, queryBuilder, baseOptions);
-    }
-
-    return result;
+    return slug;
   }
 
-  async findOneWithOrganization(calendarId: string): Promise<Calendar | null> {
-    return this.calendarRepository.findOne({
-      where: { id: calendarId },
-      relations: ['organization'],
-    });
-  }
-
-  async findById(id: string): Promise<Calendar> {
-    const calendar = await this.calendarRepository.findOne({
-      where: {
-        id,
-      },
-      relations: {
-        organization: true,
-        form: true,
-        icon: true,
-        contributors: {
-          membership: {
-            user: {
-              profilePicture: true,
-            },
-          },
-        },
-      },
-    });
-
-    if (!calendar) {
-      throw new NotFoundException('Calendar not found');
+  async create(
+    organizationId: string,
+    userId: string,
+    dto: CreateCalendarDto,
+  ): Promise<CalendarResponseDto> {
+    const canAdd = await this.organizationQuotaService.canAddCalendar(organizationId);
+    if (!canAdd) {
+      throw new ForbiddenException('Calendar quota exceeded');
     }
 
-    return calendar;
-  }
-  async findOne(id: string, organization: Organization): Promise<Calendar> {
-    const calendar = await this.calendarRepository.findOne({
-      where: {
-        id,
-        organization: { id: organization.id },
-      },
-      relations: [
-        'contributors',
-        'organization',
-        'contributors.membership',
-        'contributors.membership.user',
-        'form',
-        'icon',
-      ],
-    });
-    if (!calendar) {
-      throw new NotFoundException('Calendar not found');
-    }
+    const slug = dto.slug || (await this.generateUniqueSlug(organizationId, dto.name));
 
-    return calendar;
-  }
-  async addContributor(
-    calendarId: string,
-    membershipId: string,
-    role: ContributorRole = ContributorRole.CONTRIBUTOR,
-    invitee: Contributor,
-  ): Promise<Contributor> {
-    if (!invitee.membership.user) {
-      throw new BadRequestException(
-        'Cannot add contributor: invitee membership must have an active user',
-      );
-    }
-    const calendar = await this.calendarRepository.findOne({
-      where: { id: calendarId },
-      relations: ['contributors'],
-    });
-    if (!calendar) throw new NotFoundException('Calendar not found');
+    const queryRunner = this.calendarRepository.manager.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
-    const existing = await this.contributorRepository.findOne({
-      where: {
-        calendar: { id: calendarId },
-        membership: { id: membershipId },
-      },
-    });
-
-    if (existing) {
-      throw new ConflictException('This membership is already a contributor');
-    }
-
-    const contributor = this.contributorRepository.create({
-      calendar,
-      membership: { id: membershipId },
-      role,
-    });
-
-    let newContributor = await this.contributorRepository.save(contributor);
-    newContributor = await this.contributorRepository.findOneOrFail({
-      where: { id: newContributor.id },
-      relations: ['calendar', 'membership', 'membership.user'],
-    });
-
-    if (!newContributor.membership.user) {
-      throw new BadRequestException(
-        'Cannot create notification: contributor membership must have an active user',
-      );
-    }
-
-    const newContributorNotificationDto = new CreateNotificationDto();
-    newContributorNotificationDto.type = NotificationType.ORGANIZATION;
-    newContributorNotificationDto.title = `A new contributor ${newContributor.membership.user.firstName} ${newContributor.membership.user.lastName}`;
-    newContributorNotificationDto.message = `${newContributor.membership.user.firstName} ${newContributor.membership.user.lastName} got added to your maintained calendar named ${newContributor.calendar.name} by ${invitee.membership.user.firstName} ${invitee.membership.user.lastName} and got the role ${newContributor.role}`;
-    newContributorNotificationDto.priority = NotificationPriority.HIGH;
-    newContributorNotificationDto.payload = {
-      contributorId: newContributor.id,
-      contributorMembershipId: newContributor.membership.id,
-      contributorUser: {
-        id: newContributor.membership.user.id,
-        firstName: newContributor.membership.user.firstName,
-        lastName: newContributor.membership.user.lastName,
-        profilePicture: newContributor.membership.user.profilePicture,
-      },
-      createdBy: {
-        firstName: invitee.membership.user.firstName,
-        lastName: invitee.membership.user.lastName,
-        userId: invitee.membership.user.id,
-        membershipId: invitee.membership.id,
-      },
-    };
-
-    const privilegedContributor = await this.getPrivilegedContributorsCalendar(
-      calendar.id,
-    );
-    for (const contributor of privilegedContributor) {
-      await this.notificationsService.createNotification(
-        newContributorNotificationDto,
-        contributor.membership,
-      );
-    }
+    let savedCalendar: Calendar;
 
     try {
-      await this.mailService.sendCalendarShared(
-        {
-          firstName: newContributor.membership.user.firstName,
-          email: newContributor.membership.user.email,
-        },
-        {
-          firstName: invitee.membership.user.firstName,
-          lastName: invitee.membership.user.lastName,
-          email: invitee.membership.user.email,
-        },
-        {
-          name: calendar.name,
-          description: calendar.description,
-        },
-        newContributor.role || ContributorRole.CONTRIBUTOR,
-      );
+      const calendar = queryRunner.manager.create(Calendar, {
+        name: dto.name,
+        slug,
+        description: dto.description || null,
+        color: dto.color || null,
+        visibility: dto.visibility || CalendarVisibility.PRIVATE,
+        isActive: dto.isActive ?? true,
+        timezone: dto.timezone || 'UTC',
+        organization: { id: organizationId },
+      });
+      savedCalendar = await queryRunner.manager.save(calendar);
+
+      const calendarMember = queryRunner.manager.create(CalendarMember, {
+        calendar: { id: savedCalendar.id },
+        user: { id: userId },
+        role: CalendarRole.OWNER,
+      });
+      await queryRunner.manager.save(calendarMember);
+
+      await queryRunner.commitTransaction();
     } catch (error) {
-      this.logger.error(
-        `Failed to send calendar shared email: ${error.message}`,
-      );
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
     }
 
-    return newContributor;
+    this.logger.debug(`Calendar created: ${savedCalendar.id} in org: ${organizationId}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.CREATED,
+      resourceType: 'calendar',
+      resourceId: savedCalendar.id,
+      resourceName: savedCalendar.name,
+      status: AuditStatus.SUCCESS,
+      metadata: {
+        organizationId,
+        visibility: savedCalendar.visibility,
+      },
+    });
+
+    return {
+      id: savedCalendar.id,
+      name: savedCalendar.name,
+      slug: savedCalendar.slug,
+      description: savedCalendar.description,
+      color: savedCalendar.color,
+      visibility: savedCalendar.visibility,
+      isActive: savedCalendar.isActive,
+      timezone: savedCalendar.timezone,
+      organizationId,
+      role: CalendarRole.OWNER,
+      avatar: null,
+      createdAt: savedCalendar.createdAt,
+      updatedAt: savedCalendar.updatedAt,
+    };
   }
 
-  async updateContributorRole(
-    calendarId: string,
-    targetMembershipId: string,
-    requester: Membership,
-    newRole: ContributorRole,
-  ): Promise<Contributor> {
-    if (!requester.user) {
-      throw new BadRequestException(
-        'Cannot update contributor role: requester membership must have an active user',
-      );
-    }
-    const requesterContributor = await this.contributorRepository.findOne({
-      where: {
-        calendar: { id: calendarId },
-        membership: { id: requester.id },
-      },
+  async findById(calendarId: string): Promise<Calendar> {
+    const calendar = await this.calendarRepository.findOne({
+      where: { id: calendarId },
+      relations: ['organization', 'avatar'],
     });
-    if (!requesterContributor)
-      throw new ForbiddenException(
-        'You are not a contributor of this calendar',
-      );
 
-    const targetContributor = await this.contributorRepository.findOne({
-      where: {
-        calendar: { id: calendarId },
-        membership: { id: targetMembershipId },
-      },
-      relations: ['membership', 'membership.user', 'calendar'],
-    });
-    if (!targetContributor)
-      throw new NotFoundException('Target contributor not found');
-
-    if (!targetContributor.membership.user) {
-      throw new BadRequestException(
-        'Cannot update contributor role: target membership must have an active user',
-      );
+    if (!calendar) {
+      throw new NotFoundException('Calendar not found');
     }
 
-    if (requesterContributor.role === ContributorRole.CONTRIBUTOR) {
-      throw new ForbiddenException('Contributors cannot update roles');
-    }
-
-    if (
-      requesterContributor.role === ContributorRole.MANAGER &&
-      newRole !== ContributorRole.CONTRIBUTOR
-    ) {
-      throw new ForbiddenException(
-        'Managers can only assign contributor roles',
-      );
-    }
-
-    targetContributor.role = newRole;
-    const updatedContributor =
-      await this.contributorRepository.save(targetContributor);
-
-    const notification = new CreateNotificationDto();
-    notification.type = NotificationType.ORGANIZATION;
-    notification.title = `Role updated for ${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName}`;
-    notification.message = `${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName}'s role was changed to ${newRole} by ${requester.user.firstName} ${requester.user.lastName}`;
-    notification.priority = NotificationPriority.NORMAL;
-    notification.payload = {
-      calendarId,
-      contributorId: targetContributor.id,
-      updatedBy: {
-        userId: requester.user.id,
-        firstName: requester.user.firstName,
-        lastName: requester.user.lastName,
-      },
-    };
-
-    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
-    for (const contributor of privileged) {
-      await this.notificationsService.createNotification(
-        notification,
-        contributor.membership,
-      );
-    }
-
-    return updatedContributor;
+    return calendar;
   }
 
-  async removeContributor(
-    calendarId: string,
-    targetMembershipId: string,
-    requester: Membership,
-  ): Promise<void> {
-    if (!requester.user) {
-      throw new BadRequestException(
-        'Cannot remove contributor: requester membership must have an active user',
-      );
-    }
-    const requesterContributor = await this.contributorRepository.findOne({
-      where: {
-        calendar: { id: calendarId },
-        membership: { id: requester.id },
-      },
-    });
-    if (!requesterContributor)
-      throw new ForbiddenException('You are not a contributor');
-
-    const targetContributor = await this.contributorRepository.findOne({
-      where: {
-        calendar: { id: calendarId },
-        membership: { id: targetMembershipId },
-      },
-      relations: ['membership', 'membership.user', 'calendar'],
+  async findBySlug(organizationId: string, slug: string): Promise<Calendar> {
+    const calendar = await this.calendarRepository.findOne({
+      where: { organization: { id: organizationId }, slug },
+      relations: ['organization', 'avatar'],
     });
 
-    if (!targetContributor)
-      throw new NotFoundException('Contributor not found');
+    if (!calendar) {
+      throw new NotFoundException('Calendar not found');
+    }
 
-    if (!targetContributor.membership.user) {
-      throw new BadRequestException(
-        'Cannot remove contributor: target membership must have an active user',
+    return calendar;
+  }
+
+  async findByOrganizationPaginated(
+    organizationId: string,
+    userId: string,
+    query: CalendarQueryDto,
+  ): Promise<PaginatedCalendarResponseDto> {
+    const {
+      page = 1,
+      limit = 20,
+      sort = CalendarSortField.NAME,
+      order = SortOrder.ASC,
+      search,
+      visibility,
+      isActive,
+      role,
+    } = query;
+
+    const memberCalendarsSubquery = this.calendarMemberRepository
+      .createQueryBuilder('cm')
+      .select('cm.calendarId')
+      .where('cm.userId = :userId');
+
+    const queryBuilder = this.calendarRepository
+      .createQueryBuilder('calendar')
+      .leftJoinAndSelect('calendar.avatar', 'avatar')
+      .where('calendar.organizationId = :organizationId', { organizationId })
+      .andWhere(
+        `(calendar.id IN (${memberCalendarsSubquery.getQuery()}) OR calendar.visibility = :orgVisibility)`,
+        { userId, orgVisibility: CalendarVisibility.ORGANIZATION },
+      )
+      .setParameter('userId', userId);
+
+    if (visibility) {
+      queryBuilder.andWhere('calendar.visibility = :visibility', { visibility });
+    }
+
+    if (search?.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere('LOWER(calendar.name) LIKE :search', { search: searchTerm });
+    }
+
+    if (isActive !== undefined) {
+      queryBuilder.andWhere('calendar.isActive = :isActive', { isActive });
+    }
+
+    if (role) {
+      queryBuilder.andWhere(
+        `calendar.id IN (
+          SELECT cm2."calendarId" FROM calendar_members cm2
+          WHERE cm2."userId" = :userId AND cm2.role = :role
+        )`,
+        { role },
       );
     }
 
-    if (requesterContributor.role === ContributorRole.CONTRIBUTOR) {
-      throw new ForbiddenException(
-        'You are not allowed to remove contributors',
-      );
+    const sortField = this.getSortField(sort);
+    const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
+    queryBuilder.orderBy(sortField, sortOrder);
+
+    const result = await paginate<Calendar>(queryBuilder, { page, limit });
+
+    const calendarIds = result.items.map((c) => c.id);
+
+    const membershipsWithCalendarId = calendarIds.length
+      ? await this.calendarMemberRepository
+          .createQueryBuilder('member')
+          .select(['member.id', 'member.role', 'member.calendarId'])
+          .where('member.userId = :userId', { userId })
+          .andWhere('member.calendarId IN (:...calendarIds)', { calendarIds })
+          .getRawMany<{ member_calendarId: string; member_role: CalendarRole }>()
+      : [];
+
+    const roleMap = new Map(
+      membershipsWithCalendarId.map((m) => [m.member_calendarId, m.member_role]),
+    );
+
+    const allMembers = calendarIds.length
+      ? await this.calendarMemberRepository
+          .createQueryBuilder('member')
+          .leftJoinAndSelect('member.calendar', 'calendar')
+          .leftJoinAndSelect('member.user', 'user')
+          .leftJoinAndSelect('user.avatar', 'avatar')
+          .where('member.calendarId IN (:...calendarIds)', { calendarIds })
+          .orderBy('member.createdAt', 'ASC')
+          .getMany()
+      : [];
+
+    const membersByCalendar = new Map<string, CalendarMemberPreviewDto[]>();
+    for (const member of allMembers) {
+      const calendarId = member.calendar?.id;
+      if (!calendarId) continue;
+
+      const list = membersByCalendar.get(calendarId) || [];
+      if (list.length < 5) {
+        list.push({
+          id: member.id,
+          role: member.role,
+          user: {
+            id: member.user.id,
+            firstName: member.user.firstName || '',
+            lastName: member.user.lastName || '',
+            avatar: member.user.avatar ? { url: member.user.avatar.url } : null,
+          },
+        });
+        membersByCalendar.set(calendarId, list);
+      }
     }
 
-    if (
-      requesterContributor.role === ContributorRole.MANAGER &&
-      targetContributor.role !== ContributorRole.CONTRIBUTOR
-    ) {
-      throw new ForbiddenException('Managers can only remove contributors');
-    }
+    const items: CalendarResponseDto[] = result.items.map((calendar) => ({
+      id: calendar.id,
+      name: calendar.name,
+      slug: calendar.slug,
+      description: calendar.description,
+      color: calendar.color,
+      visibility: calendar.visibility,
+      isActive: calendar.isActive,
+      timezone: calendar.timezone,
+      organizationId,
+      role: (roleMap.get(calendar.id) as CalendarRole) || null,
+      members: membersByCalendar.get(calendar.id) || [],
+      avatar: calendar.avatar
+        ? {
+            id: calendar.avatar.id,
+            bucket: calendar.avatar.bucket,
+            key: calendar.avatar.key,
+            originalName: calendar.avatar.originalName,
+            mimeType: calendar.avatar.mimeType,
+            size: calendar.avatar.size,
+            etag: calendar.avatar.etag,
+            url: calendar.avatar.url,
+            createdAt: calendar.avatar.createdAt,
+            updatedAt: calendar.avatar.updatedAt,
+          }
+        : null,
+      createdAt: calendar.createdAt,
+      updatedAt: calendar.updatedAt,
+    }));
 
-    await this.contributorRepository.remove(targetContributor);
-
-    const notification = new CreateNotificationDto();
-    notification.type = NotificationType.ORGANIZATION;
-    notification.title = `Contributor removed`;
-    notification.message = `${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName} was removed from the calendar ${targetContributor.calendar.name} by ${requester.user.firstName} ${requester.user.lastName}`;
-    notification.priority = NotificationPriority.HIGH;
-    notification.payload = {
-      calendarId,
-      removedContributor: {
-        id: targetContributor.membership.id,
-        userId: targetContributor.membership.user.id,
-        name: `${targetContributor.membership.user.firstName} ${targetContributor.membership.user.lastName}`,
+    return {
+      items,
+      meta: {
+        itemCount: result.meta.itemCount,
+        totalItems: result.meta.totalItems,
+        itemsPerPage: result.meta.itemsPerPage,
+        totalPages: result.meta.totalPages,
+        currentPage: result.meta.currentPage,
       },
     };
-
-    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
-    for (const contributor of privileged) {
-      await this.notificationsService.createNotification(
-        notification,
-        contributor.membership,
-      );
-    }
   }
 
   async update(
-    id: string,
-    updateCalendarDto: UpdateCalendarDto,
-    organization: Organization,
-  ): Promise<Calendar> {
-    const calendar = await this.findOne(id, organization);
-
-    if (updateCalendarDto.slug && updateCalendarDto.slug !== calendar.slug) {
-      const existingCalendar = await this.calendarRepository.findOne({
-        where: {
-          slug: updateCalendarDto.slug,
-          organization: { id: organization.id },
-        },
-      });
-
-      if (existingCalendar) {
-        throw new ConflictException(
-          `Calendar with slug "${updateCalendarDto.slug}" already exists in this organization`,
-        );
-      }
-    }
-
-    Object.assign(calendar, updateCalendarDto);
-    const updated = await this.calendarRepository.save(calendar);
-
-    const notification = new CreateNotificationDto();
-    notification.type = NotificationType.ORGANIZATION;
-    notification.title = `Calendar updated`;
-    notification.message = `Calendar "${calendar.name}" was updated`;
-    notification.priority = NotificationPriority.LOW;
-    notification.payload = {
-      calendarId: id,
-      updatedFields: Object.keys(updateCalendarDto),
-    };
-
-    const privileged = await this.getPrivilegedContributorsCalendar(id);
-    for (const contributor of privileged) {
-      await this.notificationsService.createNotification(
-        notification,
-        contributor.membership,
-      );
-    }
-
-    return updated;
-  }
-
-  async remove(id: string, organization: Organization): Promise<void> {
-    const calendar = await this.findOne(id, organization);
-
-    if (calendar.icon?.id) {
-      try {
-        await this.mediaService.delete(calendar.icon.id);
-        this.logger.info(
-          `Deleted icon for calendar ${id}: ${calendar.icon.id}`,
-        );
-      } catch (error) {
-        this.logger.warn(
-          `Failed to delete icon for calendar ${id}: ${error.message}`,
-        );
-      }
-    }
-
-    await this.calendarRepository.remove(calendar);
-  }
-
-  async updateCalendarIcon(
-    organizationId: string,
-    calendarId: string,
+    calendar: Calendar,
+    calendarMember: CalendarMember | null,
     userId: string,
-    file: Express.Multer.File,
-  ): Promise<Calendar> {
-    const calendar = await this.calendarRepository.findOne({
-      where: { id: calendarId, organization: { id: organizationId } },
-      relations: ['organization'],
-    });
+    dto: UpdateCalendarDto,
+  ): Promise<CalendarResponseDto> {
+    const changes: Record<string, { old: unknown; new: unknown }> = {};
 
-    if (!calendar) throw new NotFoundException('Calendar not found');
-    if (!file.mimetype.startsWith('image/')) {
-      throw new BadRequestException('Only image files are allowed');
+    if (dto.name && dto.name !== calendar.name) {
+      changes.name = { old: calendar.name, new: dto.name };
     }
-
-    if (calendar.icon?.id) {
-      try {
-        await this.mediaService.delete(calendar.icon.id);
-        this.logger.info(`Deleted old calendar icon: ${calendar.icon.id}`);
-      } catch (error) {
-        this.logger.warn(
-          `Failed to delete old calendar icon: ${error.message}`,
-        );
+    if (dto.slug && dto.slug !== calendar.slug) {
+      changes.slug = { old: calendar.slug, new: dto.slug };
+    }
+    if (dto.description !== undefined && dto.description !== calendar.description) {
+      changes.description = { old: calendar.description, new: dto.description };
+    }
+    if (dto.color !== undefined && dto.color !== calendar.color) {
+      changes.color = { old: calendar.color, new: dto.color };
+    }
+    if (dto.visibility && dto.visibility !== calendar.visibility) {
+      if (calendarMember?.role !== CalendarRole.OWNER) {
+        throw new ForbiddenException('Only the calendar owner can change visibility');
       }
+      changes.visibility = { old: calendar.visibility, new: dto.visibility };
+    }
+    if (dto.timezone && dto.timezone !== calendar.timezone) {
+      changes.timezone = { old: calendar.timezone, new: dto.timezone };
     }
 
-    const processedBuffer = await sharp(file.buffer)
-      .resize(512, 512, { fit: 'cover' })
-      .jpeg({ quality: 80 })
-      .toBuffer();
+    await this.calendarRepository.update(calendar.id, dto);
+    this.logger.debug(`Calendar updated: ${calendar.id}`);
 
-    const processedFile: Express.Multer.File = {
-      ...file,
-      buffer: processedBuffer,
-      mimetype: 'image/jpeg',
-      originalname: file.originalname.replace(/\.[^.]+$/, '.jpeg'),
-    };
+    if (Object.keys(changes).length > 0) {
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.CALENDAR.UPDATED,
+        resourceType: 'calendar',
+        resourceId: calendar.id,
+        resourceName: calendar.name,
+        status: AuditStatus.SUCCESS,
+        changes,
+      });
+    }
 
-    const filePath = `organizations/${organizationId}/calendars/${calendarId}/icon.jpeg`;
+    const updatedCalendar = await this.findById(calendar.id);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
+  }
 
-    const media = await this.mediaService.upload(
-      processedFile,
-      filePath,
-      userId,
+  async delete(calendar: Calendar, userId: string): Promise<void> {
+    await this.calendarRepository.delete(calendar.id);
+
+    this.logger.debug(`Calendar deleted: ${calendar.id}`);
+
+    this.auditService.log({
+      actorId: userId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.DELETED,
+      resourceType: 'calendar',
+      resourceId: calendar.id,
+      resourceName: calendar.name,
+      status: AuditStatus.SUCCESS,
+      metadata: { organizationId: calendar.organization?.id },
+    });
+  }
+
+  private getSortField(sort: CalendarSortField): string {
+    switch (sort) {
+      case CalendarSortField.CREATED_AT:
+        return 'calendar.createdAt';
+      case CalendarSortField.UPDATED_AT:
+        return 'calendar.updatedAt';
+      case CalendarSortField.NAME:
+      default:
+        return 'calendar.name';
+    }
+  }
+
+  async uploadAvatar(
+    calendarId: string,
+    calendarMember: CalendarMember | null,
+    file: Express.Multer.File,
+  ): Promise<CalendarResponseDto> {
+    const calendar = await this.findById(calendarId);
+    const oldAvatar = calendar.avatar;
+
+    const processedImage = await this.imageService.processSquareImage(
+      file.buffer,
+      AVATAR_VALIDATION,
+    );
+    const filename = StoragePaths.generateTimestampedFilename(processedImage.extension);
+    const objectKey = StoragePaths.calendarAvatar(calendarId, filename);
+
+    const uploadResult = await this.storageService.uploadFile(
+      this.storageBucket,
+      objectKey,
+      processedImage.buffer,
+      {
+        contentType: processedImage.mimeType,
+        size: processedImage.buffer.length,
+      },
     );
 
-    calendar.icon = media;
-    await this.calendarRepository.save(calendar);
-
-    this.logger.info(`Updated icon for calendar ${calendarId}: ${media.id}`);
-
-    const notification = new CreateNotificationDto();
-    notification.type = NotificationType.ORGANIZATION;
-    notification.title = `Calendar icon updated`;
-    notification.message = `The icon for calendar "${calendar.name}" has been updated.`;
-    notification.priority = NotificationPriority.LOW;
-    notification.payload = { calendarId: calendar.id };
-
-    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
-    for (const contributor of privileged) {
-      await this.notificationsService.createNotification(
-        notification,
-        contributor.membership,
-      );
-    }
-
-    return this.findById(calendar.id);
-  }
-
-  async getPrivilegedContributorsCalendar(
-    calendarId: string,
-  ): Promise<Contributor[]> {
-    return this.contributorRepository.find({
-      where: {
-        calendar: { id: calendarId },
-        role: In([ContributorRole.CREATOR, ContributorRole.MANAGER]),
-      },
-      relations: ['membership', 'calendar', 'membership.user'],
-      order: {
-        role: 'ASC',
-      },
-    });
-  }
-
-  async checkCalendarAccess(
-    calendar: Calendar,
-    membership: Membership,
-  ): Promise<ContributorRole | null> {
-    const contributor = await this.contributorRepository.findOne({
-      where: {
-        calendar: { id: calendar.id },
-        membership: { id: membership.id },
-      },
-    });
-
-    if (contributor) {
-      return contributor.role ?? ContributorRole.CONTRIBUTOR;
-    }
-
-    const isOwnerOrAdmin = [
-      MembershipRole.OWNER,
-      MembershipRole.ADMIN,
-    ].includes(membership.role);
-
-    if (isOwnerOrAdmin) {
-      return ContributorRole.SPECTATOR;
-    }
-
-    if (calendar.isPublic) {
-      return ContributorRole.SPECTATOR;
-    }
-
-    return null;
-  }
-
-  async assignForm(
-    calendarId: string,
-    formId: string | null | undefined,
-    organization: Organization,
-  ): Promise<Calendar> {
-    const calendar = await this.findOne(calendarId, organization);
-
-    if (formId) {
-      const form = await this.formsService.findById(formId);
-      if (form.organization.id !== organization.id) {
-        throw new ForbiddenException(
-          'Form does not belong to this organization',
-        );
-      }
-      calendar.form = form;
-    } else {
-      calendar.form = null;
-    }
-
-    const updated = await this.calendarRepository.save(calendar);
-
-    const notification = new CreateNotificationDto();
-    notification.type = NotificationType.ORGANIZATION;
-    notification.title = formId ? 'Form assigned' : 'Form removed';
-    notification.message = formId
-      ? `Form has been assigned to calendar "${calendar.name}".`
-      : `Form has been removed from calendar "${calendar.name}".`;
-    notification.priority = NotificationPriority.LOW;
-    notification.payload = {
-      calendarId,
-      formId,
-      updatedFields: ['form'],
+    const mediaInput: CreateMediaInput = {
+      bucket: this.storageBucket,
+      key: objectKey,
+      originalName: file.originalname,
+      mimeType: processedImage.mimeType,
+      size: processedImage.buffer.length,
+      etag: uploadResult.etag,
     };
 
-    const privileged = await this.getPrivilegedContributorsCalendar(calendarId);
-    for (const contributor of privileged) {
-      await this.notificationsService.createNotification(
-        notification,
-        contributor.membership,
-      );
+    calendar.avatar = await this.mediaService.create(mediaInput);
+    const updatedCalendar = await this.calendarRepository.save(calendar);
+
+    if (oldAvatar) {
+      await this.mediaService.softDelete(oldAvatar.id);
     }
 
-    return this.findById(updated.id);
+    this.logger.debug(`Avatar updated for calendar ${calendarId}`);
+
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.AVATAR_UPLOADED,
+      resourceType: 'calendar',
+      resourceId: calendarId,
+      resourceName: calendar.name,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        avatarId: { old: oldAvatar?.id ?? null, new: calendar.avatar.id },
+        avatarUrl: {
+          old: oldAvatar ? this.mediaService.getUrl(oldAvatar) : null,
+          new: this.mediaService.getUrl(calendar.avatar),
+        },
+      },
+    });
+
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
+  }
+
+  async deleteAvatar(
+    calendarId: string,
+    calendarMember: CalendarMember | null,
+  ): Promise<CalendarResponseDto> {
+    const calendar = await this.findById(calendarId);
+
+    if (!calendar.avatar) {
+      throw new NotFoundException('Calendar does not have an avatar');
+    }
+
+    const oldAvatar = calendar.avatar;
+    const oldAvatarUrl = this.mediaService.getUrl(oldAvatar);
+
+    calendar.avatar = null;
+    const updatedCalendar = await this.calendarRepository.save(calendar);
+
+    await this.mediaService.softDelete(oldAvatar.id);
+
+    this.logger.debug(`Avatar deleted for calendar ${calendarId}`);
+
+    this.auditService.log({
+      actorType: ActorType.USER,
+      eventType: EventTypes.CALENDAR.AVATAR_DELETED,
+      resourceType: 'calendar',
+      resourceId: calendarId,
+      resourceName: calendar.name,
+      status: AuditStatus.SUCCESS,
+      changes: {
+        avatarId: { old: oldAvatar.id, new: null },
+        avatarUrl: { old: oldAvatarUrl, new: null },
+      },
+    });
+
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
   }
 }

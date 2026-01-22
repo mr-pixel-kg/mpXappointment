@@ -1,12 +1,14 @@
-import { Module } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { MembershipsModule } from '../memberships/memberships.module';
+import { SessionsModule } from '../sessions/sessions.module';
 import { User } from './entities/user.entity';
-import { MediaModule } from '@/modules/media/media.module';
+import { UsersController } from './users.controller';
+import { UsersService } from './users.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User]), MediaModule],
+  imports: [TypeOrmModule.forFeature([User]), SessionsModule, forwardRef(() => MembershipsModule)],
   controllers: [UsersController],
   providers: [UsersService],
   exports: [UsersService],

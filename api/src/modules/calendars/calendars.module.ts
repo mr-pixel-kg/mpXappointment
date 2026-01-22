@@ -1,39 +1,31 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { AppointmentsModule } from '../appointments/appointments.module';
+import { CalendarAvailabilityModule } from '../calendar-availability/calendar-availability.module';
+import { FormsModule } from '../forms/forms.module';
+import { MembershipsModule } from '../memberships/memberships.module';
+import { OrganizationsModule } from '../organizations/organizations.module';
+import { CalendarFormsService } from './calendar-forms.service';
+import { CalendarMembersService } from './calendar-members.service';
 import { CalendarsController } from './calendars.controller';
 import { CalendarsService } from './calendars.service';
+import { PublicBookingController } from './public-booking.controller';
 import { Calendar } from './entities/calendar.entity';
-import { Contributor } from '@/modules/calendars/entities/contributor.entity';
-import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { TimeSegmentsModule } from '@/modules/time-segments/time-segments.module';
-import { APP_GUARD } from '@nestjs/core';
-import { ContributorAccessGuard } from '@/modules/calendars/guards/contributor-access.guard';
-import { MembershipsService } from '@/modules/memberships/memberships.service';
-import { CalendarGuard } from '@/modules/calendars/guards/calendar.guard';
-import { NotificationsModule } from '@/modules/notifications/notifications.module';
-import { FormsModule } from '@/modules/forms/forms.module';
-import { InviteToken } from '@/modules/memberships/entities/invite-token.entity';
-import { UsersModule } from '@/modules/users/users.module';
-import { MediaModule } from '@/modules/media/media.module';
-import { MailModule } from '@/mail/mail.module';
+import { CalendarForm } from './entities/calendar-form.entity';
+import { CalendarMember } from './entities/calendar-member.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Calendar, Contributor, Membership, InviteToken]),
-    MediaModule,
-    TimeSegmentsModule,
-    NotificationsModule,
-    FormsModule,
-    UsersModule,
-    MailModule,
+    TypeOrmModule.forFeature([Calendar, CalendarMember, CalendarForm]),
+    forwardRef(() => MembershipsModule),
+    forwardRef(() => FormsModule),
+    forwardRef(() => AppointmentsModule),
+    forwardRef(() => CalendarAvailabilityModule),
+    forwardRef(() => OrganizationsModule),
   ],
-  controllers: [CalendarsController],
-  providers: [
-    CalendarsService,
-    MembershipsService,
-    { provide: APP_GUARD, useClass: ContributorAccessGuard },
-    { provide: APP_GUARD, useClass: CalendarGuard },
-  ],
-  exports: [CalendarsService],
+  controllers: [CalendarsController, PublicBookingController],
+  providers: [CalendarsService, CalendarMembersService, CalendarFormsService],
+  exports: [CalendarsService, CalendarMembersService, CalendarFormsService, TypeOrmModule],
 })
 export class CalendarsModule {}

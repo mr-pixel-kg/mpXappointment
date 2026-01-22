@@ -1,251 +1,100 @@
 import {
-  Controller,
-  Post,
   Body,
-  Get,
-  Param,
+  Controller,
   Delete,
-  Patch,
-  NotFoundException,
-  ForbiddenException,
-  ParseUUIDPipe,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
   Query,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
+import { Organization } from '../organizations/entities/organization.entity';
+import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
+import { MemberResponseDto } from './dto/member-response.dto';
+import { MembershipQueryDto } from './dto/membership-query.dto';
+import { PaginatedMemberResponseDto } from './dto/paginated-member-response.dto';
+import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
+import { Membership } from './entities/membership.entity';
 import { MembershipsService } from './memberships.service';
 
-import { Auth } from '@/modules/auth/decorators/auth.decorator';
-import { AuthType } from '@/modules/auth/enums/auth-type.enum';
-import { ActiveUser } from '@/modules/auth/decorators/active-user.decorator';
-
-import { User } from '@/modules/users/entities/user.entity';
-import { InviteMemberDto } from './dto/invite-member.dto';
-import { UpdateMemberDto } from './dto/update-member.dto';
-import { MembershipRole } from './enums/membership-role.enum';
-import { TransferOwnershipDto } from '@/modules/memberships/dto/transfer-ownership.dto';
-import { Paginate, PaginateQuery } from 'nestjs-paginate';
-import { RequiredMembershipRole } from '@/modules/memberships/decorators/membership-role.decorator';
-import { CurrentOrganization } from '@/modules/organizations/decorators/current-organization.decorator';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { CurrentMembership } from '@/modules/memberships/decorators/current-membership.decorator';
-import { Membership } from '@/modules/memberships/entities/membership.entity';
-import { ApiPaginationQuery } from '@/common/decorators/api-pagination-query.decorator';
-import { UsersService } from '@/modules/users/users.service';
-
-@Controller()
-@Auth(AuthType.Bearer)
-@ApiTags('memberships')
+@ApiTags('Memberships')
+@ApiBearerAuth('access_token')
+@Controller('organizations/:organizationId/members')
 export class MembershipsController {
-  constructor(
-    private readonly membershipsService: MembershipsService,
-    private readonly usersService: UsersService,
-  ) {}
+  constructor(private readonly membershipsService: MembershipsService) {}
 
-  @Get('/invite/details')
-  @ApiOperation({
-    summary:
-      'Validate invite identifier (token or membership id) and get organization info',
+  @Get()
+  @RequirePermissions(['organization:members.read'])
+  @ApiOperation({ summary: 'List members' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Paginated list of organization members',
+    type: PaginatedMemberResponseDto,
   })
-  async validateInviteIdentifier(
-    @ActiveUser() user: User,
-    @Query('identifier') identifier: string,
-  ) {
-    return this.membershipsService.validateInviteIdentifier(
-      user.id,
-      identifier,
-    );
+  async findAll(
+    @ActiveOrganization('organization') organization: Organization,
+    @Query() query: MembershipQueryDto,
+  ): Promise<PaginatedMemberResponseDto> {
+    return this.membershipsService.findByOrganizationPaginated(organization.id, query);
   }
 
-  @Post('/organizations/:organizationId/memberships/invite')
-  @ApiOperation({ summary: 'Invite a user to join an organization' })
-  @RequiredMembershipRole(MembershipRole.ADMIN)
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  async inviteUser(
-    @ActiveUser() user: User,
-    @CurrentOrganization() organization: Organization,
-    @Body() dto: InviteMemberDto,
-  ) {
-    return this.membershipsService.inviteMember(
-      dto.email,
-      organization,
-      dto.role,
-      user,
-    );
+  @Delete('me')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Leave Organization' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Left organization' })
+  @ApiResponse({ status: 403, description: 'Owner cannot leave' })
+  async leave(@ActiveOrganization('membership') membership: Membership): Promise<void> {
+    await this.membershipsService.leave(membership);
   }
 
-  @Post('/organizations/:organizationId/memberships/accept')
-  @ApiOperation({ summary: 'Accept a pending invitation' })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  async accept(
-    @ActiveUser() user: User,
-    @CurrentOrganization() organization: Organization,
-    @Query('identifier') identifier: string,
-  ) {
-    return this.membershipsService.acceptInvitation(
-      user,
-      organization.id,
-      identifier,
-    );
-  }
-
-  @Post('/organizations/:organizationId/memberships/reject')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Reject a pending invitation' })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  async reject(
-    @ActiveUser() user: User,
-    @CurrentOrganization() organization: Organization,
-    @Query('identifier') identifier?: string,
-  ) {
-    await this.membershipsService.rejectInvitation(
-      user.id,
-      organization.id,
-      identifier,
-    );
-    return { message: 'Invitation rejected successfully' };
-  }
-
-  @Get('/organizations/:organizationId/memberships')
-  @ApiOperation({ summary: 'Get members of an organization' })
-  @ApiPaginationQuery()
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  async listMembers(
-    @Paginate() query: PaginateQuery,
-    @CurrentOrganization() organization: Organization,
-  ) {
-    return this.membershipsService.getMembersForOrganization(
-      organization.id,
-      query,
-    );
-  }
-
-  @Patch('/organizations/:organizationId/memberships/:userId/role')
-  @ApiOperation({ summary: 'Update member role' })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  @RequiredMembershipRole(MembershipRole.ADMIN)
+  @Patch(':memberId')
+  @RequirePermissions(['organization:members.manage'])
+  @ApiOperation({ summary: 'Update Member Role' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Membership ID', format: 'uuid' })
+  @ApiBody({ type: UpdateMemberRoleDto })
+  @ApiResponse({ status: 200, description: 'Member role updated', type: MemberResponseDto })
+  @ApiResponse({ status: 400, description: 'Cannot change your own role' })
+  @ApiResponse({ status: 403, description: 'Cannot change owner role' })
+  @ApiResponse({ status: 404, description: 'Member not found' })
   async updateRole(
-    @CurrentOrganization() organization: Organization,
-    @Param('userId', ParseUUIDPipe) targetId: string,
-    @Body() dto: UpdateMemberDto,
-  ) {
-    return this.membershipsService.updateMemberRole(
-      targetId,
-      organization.id,
-      dto.role,
-    );
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('membership') actorMembership: Membership,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Body() dto: UpdateMemberRoleDto,
+  ): Promise<MemberResponseDto> {
+    return this.membershipsService.updateRole(organization.id, memberId, dto.role, actorMembership);
   }
 
-  @Delete('/organizations/:organizationId/memberships/:membershipId')
+  @Delete(':memberId')
+  @RequirePermissions(['organization:members.manage'])
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  @ApiParam({
-    name: 'membershipId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Membership UUID',
-    required: true,
-  })
-  @ApiOperation({ summary: 'Remove member from organization' })
-  @RequiredMembershipRole(MembershipRole.ADMIN)
+  @ApiOperation({ summary: 'Remove Member' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Membership ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Member removed' })
+  @ApiResponse({ status: 400, description: 'Cannot remove yourself' })
+  @ApiResponse({ status: 403, description: 'Cannot remove owner' })
+  @ApiResponse({ status: 404, description: 'Member not found' })
   async remove(
-    @ActiveUser() user: User,
-    @CurrentOrganization() organization: Organization,
-    @Param('membershipId', ParseUUIDPipe) membershipId: string,
-  ) {
-    await this.membershipsService.removeMember(
-      membershipId,
-      user.id,
-      organization.id,
-    );
-  }
-
-  @Post('/organizations/:organizationId/memberships/transfer-ownership')
-  @ApiOperation({ summary: 'Transfer ownership' })
-  @ApiParam({
-    name: 'organizationId',
-    type: 'string',
-    format: 'uuid',
-    description: 'Organization UUID',
-    required: true,
-  })
-  @RequiredMembershipRole(MembershipRole.OWNER)
-  async transferOwnership(
-    @ActiveUser() user: User,
-    @CurrentOrganization() organization: Organization,
-    @Body() body: TransferOwnershipDto,
-  ) {
-    const newOwner = await this.usersService.findByEmail(body.email);
-    if (!newOwner) {
-      throw new NotFoundException('User with this email not found');
-    }
-
-    await this.membershipsService.transferOwnership(
-      user.id,
-      newOwner.id,
-      organization.id,
-    );
-    return { message: 'Ownership transferred successfully' };
-  }
-
-  @Post('/organizations/:organizationId/memberships/leave')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Leave an organization' })
-  @RequiredMembershipRole(MembershipRole.MEMBER)
-  async leave(
-    @ActiveUser() user: User,
-    @CurrentMembership() membership: Membership,
-    @CurrentOrganization() organization: Organization,
-  ) {
-    if (membership.role === MembershipRole.OWNER) {
-      throw new ForbiddenException(
-        'Owners must transfer ownership before leaving',
-      );
-    }
-
-    await this.membershipsService.removeMember(
-      membership.id,
-      user.id,
-      organization.id,
-    );
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('membership') actorMembership: Membership,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+  ): Promise<void> {
+    await this.membershipsService.removeById(organization.id, memberId, actorMembership);
   }
 }

@@ -1,0 +1,38 @@
+export const DYNAMIC_OPTIONS_CALENDARS = 'calendars';
+
+export interface OAuthInternalData {
+  msalCache: string;
+  homeAccountId: string | null;
+}
+
+export interface OAuthStatusData {
+  email: string;
+  connected: boolean;
+  connectedAt?: string;
+}
+
+export interface MicrosoftEventData {
+  subject: string;
+  start: Date;
+  end: Date;
+  body?: string;
+  isHtml?: boolean;
+  location?: string;
+  timeZone?: string;
+}
+
+export interface MicrosoftEventResponse {
+  id: string;
+  webLink?: string;
+}
+
+export interface MicrosoftCalendarInfo {
+  id: string;
+  name: string;
+  isDefault: boolean;
+}
+
+export interface MicrosoftCalendarPluginConfig {
+  calendarId?: string;
+  syncEnabled?: boolean;
+}

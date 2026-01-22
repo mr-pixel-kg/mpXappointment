@@ -1,0 +1,13 @@
+{
+  "name": "mpxappointment",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.3.0",
+    "@commitlint/config-conventional": "^20.3.0",
+    "lefthook": "^2.0.13"
+  }
+}

@@ -1,94 +1,104 @@
-import { defineStore } from "pinia";
-import { computed, ref } from "vue";
-import Cookie from "js-cookie";
-import { toast } from "vue-sonner";
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import { authApi } from '@/api/auth.api';
+import { usersApi } from '@/api/users.api';
+import { setLocale, type SupportedLocale, SUPPORTED_LOCALES } from '@/i18n';
+import {
+  getAccessToken,
+  setTokens,
+  clearTokens,
+  getRefreshToken,
+  isTokenExpired,
+} from '@/utils/storage';
+import type { User, LoginDto, RegisterDto, AuthResponse } from '@/types';
 
-import router from "@/routers";
-import AuthService, {
-  SignInPayload,
-  SignUpPayload,
-  VerifyEmailPayload,
-  RequestPasswordResetPayload,
-  ResetPasswordPayload,
-} from "@/services/auth.service";
-import { User } from "@/services/user.service.ts";
-
-interface LogoutOptions {
-  silent?: boolean;
-  type?: "success" | "error" | "info";
-  message?: string;
-}
-
-export const useAuthStore = defineStore("auth", () => {
+export const useAuthStore = defineStore('auth', () => {
+  const isInitialized = ref(false);
   const user = ref<User | null>(null);
-  const token = ref<string | null>(Cookie.get("token") || null);
+  const isLoading = ref(false);
 
-  const isAuthenticated = computed(() => !!token.value);
+  const isAuthenticated = computed(() => !!user.value);
 
-  async function login(payload: SignInPayload) {
-    const response = await AuthService.signIn(payload);
-    user.value = response.user;
-    token.value = response.token;
-    Cookie.set("token", response.token);
-    await hydrate();
-    return response;
-  }
-
-  async function register(payload: SignUpPayload) {
-    return await AuthService.signUp(payload);
-  }
-
-  function logout({
-    silent = true,
-    type = "success",
-    message = "Logged out successfully.",
-  }: LogoutOptions = {}): void {
-    Cookie.remove("token");
-    user.value = null;
-    token.value = null;
-    router
-      .push("/login")
-      .then(() => {
-        if (silent) return;
-        toast[type](message);
-      })
-      .catch(() => {
-        if (!silent) toast.error("Logout failed.");
-      });
-  }
-
-  async function verifyEmail(payload: VerifyEmailPayload) {
-    return await AuthService.verifyEmail(payload);
-  }
-
-  async function requestPasswordReset(payload: RequestPasswordResetPayload) {
-    return await AuthService.requestPasswordReset(payload);
-  }
-
-  async function resetPassword(payload: ResetPasswordPayload) {
-    return await AuthService.resetPassword(payload);
-  }
-
-  async function hydrate() {
-    if (isAuthenticated.value) {
-      try {
-        user.value = await AuthService.fetchMe();
-      } catch {
-        logout();
-      }
+  async function syncUserLanguage(userLanguage: string): Promise<void> {
+    if (userLanguage in SUPPORTED_LOCALES) {
+      setLocale(userLanguage as SupportedLocale);
     }
   }
 
+  async function initialize(): Promise<void> {
+    if (isInitialized.value) return;
+
+    try {
+      const accessToken = getAccessToken();
+      const refreshToken = getRefreshToken();
+
+      if (!accessToken || !refreshToken || isTokenExpired(accessToken)) {
+        clearTokens();
+        return;
+      }
+
+      isLoading.value = true;
+      user.value = await usersApi.getMe();
+      if (user.value?.language) {
+        await syncUserLanguage(user.value.language);
+      }
+    } catch {
+      clearTokens();
+      user.value = null;
+    } finally {
+      isLoading.value = false;
+      isInitialized.value = true;
+    }
+  }
+
+  async function login(dto: LoginDto): Promise<AuthResponse> {
+    isLoading.value = true;
+    try {
+      const response = await authApi.login(dto);
+      setTokens(response.accessToken, response.refreshToken);
+      user.value = response.user;
+      if (response.user.language) {
+        await syncUserLanguage(response.user.language);
+      }
+      return response;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function register(dto: RegisterDto): Promise<void> {
+    isLoading.value = true;
+    try {
+      await authApi.register(dto);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function logout(): Promise<void> {
+    isLoading.value = true;
+    try {
+      await authApi.logout();
+    } finally {
+      clearAuthState();
+      isLoading.value = false;
+    }
+  }
+
+  function clearAuthState(): void {
+    clearTokens();
+    user.value = null;
+  }
+
   return {
+    isInitialized,
     user,
-    token,
+    isLoading,
     isAuthenticated,
+    initialize,
     login,
     register,
-    verifyEmail,
-    requestPasswordReset,
-    resetPassword,
     logout,
-    hydrate,
+    clearAuthState,
   };
 });

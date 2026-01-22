@@ -1,163 +1,255 @@
-name: mpXappointment
-x-env: &env
-  # Port configuration
-  API_PORT: ${API_PORT:-3000}
-  WEB_PORT: ${WEB_PORT:-8080}
+networks:
+  public:
+    external: true
+  internal:
 
-  # Core API configuration
-  API_URL: ${API_URL:-localhost:3000}
-  WEB_URL: ${WEB_URL:-localhost:8080}
-
-  API_NODE_ENV: ${API_NODE_ENV:-production}
-  API_JWT_SECRET: ${API_JWT_SECRET:-testsecret}
-  API_JWT_EXPIRES_IN: ${API_JWT_EXPIRES_IN:-2d}
-  API_DATABASE_LOGGING: ${API_DATABASE_LOGGING:-false}
-  API_DATABASE_SYNC: ${API_DATABASE_SYNC:-false}
-  API_FILE_STORAGE_TYPE: ${API_FILE_STORAGE_TYPE:-minio}
-
-  # Sentry monitoring
-  API_SENTRY_DSN: ${API_SENTRY_DSN}
-  API_SENTRY_ENVIRONMENT: ${API_SENTRY_ENVIRONMENT:-production}
-  API_SENTRY_TRACES_SAMPLE_RATE: ${API_SENTRY_TRACES_SAMPLE_RATE:-1.0}
-  API_SENTRY_PROFILES_SAMPLE_RATE: ${API_SENTRY_PROFILES_SAMPLE_RATE:-1.0}
-
-  # Mail configuration
-  API_MAIL_PROVIDER: ${API_MAIL_PROVIDER:-mailgun}
-  API_MAIL_FROM_NAME: ${API_MAIL_FROM_NAME:-mpXappointment}
-  API_MAIL_FROM_ADDRESS: ${API_MAIL_FROM_ADDRESS:-info@mr-pixel.de}
-  API_MAIL_REPLY_TO: ${API_MAIL_REPLY_TO:-no-reply@system.mpxappointment.app}
-  API_MAIL_TEMPLATE_DIR: ${API_MAIL_TEMPLATE_DIR:-src/mail/templates}
-  API_MAIL_TEMPLATE_CACHING: ${API_MAIL_TEMPLATE_CACHING:-false}
-
-  # Smtp settings
-  API_SMTP_HOST: ${API_SMTP_HOST:-mailpit}
-  API_SMTP_PORT: ${API_SMTP_PORT:-1025}
-  API_SMTP_SECURE: ${API_SMTP_SECURE:-false}
-  API_SMTP_USER: ${API_SMTP_USER:-mailpituser}
-  API_SMTP_PASS: ${API_SMTP_PASS:-mailpitpass}
-  API_SMTP_TLS_REJECT_UNAUTHORIZED: ${API_SMTP_TLS_REJECT_UNAUTHORIZED:-false}
-
-  # Mailgun settings
-  API_MAILGUN_API_KEY: ${API_MAILGUN_API_KEY}
-  API_MAILGUN_DOMAIN: ${API_MAILGUN_DOMAIN}
-  API_MAILGUN_HOST: ${API_MAILGUN_HOST}
-
-  # Database configuration
-  DATABASE_HOST: ${DATABASE_HOST:-postgres}
-  DATABASE_PORT: ${DATABASE_PORT:-5432}
-  DATABASE_USERNAME: ${DATABASE_USERNAME:-mpxappointment}
-  DATABASE_PASSWORD: ${DATABASE_PASSWORD:-mpxappointment}
-  DATABASE_NAME: ${DATABASE_NAME:-mpxappointment}
-
-  LOCAL_PATH: ${LOCAL_PATH:-}
-  LOCAL_CREATE_IF_NOT_EXISTS: ${LOCAL_CREATE_IF_NOT_EXISTS:-true}
-
-  # MinIO configuration
-  MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio}
-  MINIO_PORT: ${MINIO_PORT:-9000}
-  MINIO_CONSOLE_PORT: ${MINIO_CONSOLE_PORT:-9001}
-  MINIO_ROOT_USERNAME: ${MINIO_ROOT_USERNAME:-mpxappointment}
-  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mpxappointment}
-  MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
-  MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-mpxappointment}
-
-  # PgAdmin configuration
-  PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-serviceadmin@mr-pixel.de}
-  PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-root}
-  PGADMIN_PORT: ${PGADMIN_PORT:-5050}
-
-  # Mailpit configuration
-  MAILPIT_SMTP_PORT: ${MAILPIT_SMTP_PORT:-1025}
-  MAILPIT_WEB_PORT: ${MAILPIT_WEB_PORT:-8025}
+volumes:
+  postgres_data:
+  minio_data:
+  pgadmin_data:
+  redis_data:
 
 services:
-  # --- mpXappointment ---
-  api:
-    build:
-      context: ./api
-      dockerfile: Dockerfile
-    image: ghcr.io/mr-pixel-kg/mpxappointment-api:latest
-    profiles: ["prod", "app"]                  # nur in Produktion starten
-    ports:
-      - "${API_PORT:-3000}:${API_PORT:-3000}"
-    environment:
-      <<: *env
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: unless-stopped
-
-  web:
-    build:
-      context: ./web
-      dockerfile: Dockerfile
-    image: ghcr.io/mr-pixel-kg/mpxappointment-web:latest
-    profiles: ["prod", "app"]                  # nur in Produktion starten
-    ports:
-      - "${WEB_PORT:-8080}:80"
-    environment:
-      MPXAPPOINTMENT_API_URL: ${API_URL:-/api}
-    depends_on:
-      api:
-        condition: service_started
-    restart: unless-stopped
-
-
-  # --- Infrastructure ---
   postgres:
     image: postgres:17-alpine
-    profiles: ["infra", "prod", "app"]          # läuft in beiden Profilen
-    ports:
-      - "${DATABASE_PORT:-5432}:5432"
-    env_file: [.env]
+    hostname: postgres
+    networks:
+      - internal
     environment:
-      POSTGRES_USER: ${DATABASE_USERNAME}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_DB: ${API_DATABASE_NAME:-mpxappointment}
+      POSTGRES_USER: ${API_DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${API_DATABASE_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready", "-U", "${DATABASE_USERNAME}", "-d", "${DATABASE_NAME}"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-    restart: unless-stopped
+      test: ["CMD-SHELL", "pg_isready -U ${API_DATABASE_USER:-postgres} -d ${API_DATABASE_NAME:-mpxappointment}"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 30s
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
 
   pgadmin:
-    image: dpage/pgadmin4:9.8
-    profiles: ["infra", "prod"]
-    ports:
-      - "${PGADMIN_PORT:-5050}:80"
-    env_file: [.env]
+    image: dpage/pgadmin4:latest
+    hostname: pgadmin
+    networks:
+      - public
+      - internal
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: unless-stopped
-
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: mailpit
-    profiles: [ "infra" ]
-    ports:
-      - "${MAILPIT_SMTP_PORT:-1025}:1025"
-      - "${MAILPIT_WEB_PORT:-8025}:8025"
-    restart: unless-stopped
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@localhost}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+      PGADMIN_CONFIG_SERVER_MODE: "True"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/misc/ping"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 15s
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-pgadmin.rule=Host(`${PGADMIN_DOMAIN:-database.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-pgadmin.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-pgadmin.service=${APP_STACK_NAME:-mpx}-pgadmin"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-pgadmin.loadbalancer.server.port=80"
 
   minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
-    profiles: ["infra", "prod"]
-    ports:
-      - "${MINIO_PORT:-9000}:9000"
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"
-    env_file: [.env]
+    image: minio/minio:latest
+    hostname: minio
+    networks:
+      - public
+      - internal
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USERNAME}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_ROOT_USER: ${API_MINIO_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${API_MINIO_PASSWORD:-minioadmin}
+    volumes:
+      - minio_data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-    restart: unless-stopped
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 30s
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-console.rule=Host(`${API_MINIO_DOMAIN:-minio.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-console.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-console.service=${APP_STACK_NAME:-mpx}-minio-console"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-minio-console.loadbalancer.server.port=9001"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-cdn.rule=Host(`${API_CDN_DOMAIN:-cdn.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-cdn.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-cdn.service=${APP_STACK_NAME:-mpx}-minio-cdn"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-minio-cdn.loadbalancer.server.port=9000"
+
+  redis:
+    image: redis:7-alpine
+    hostname: redis
+    networks:
+      - internal
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    hostname: redis-commander
+    networks:
+      - public
+      - internal
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: ${API_REDIS_PORT:-6379}
+      REDIS_DB: ${API_REDIS_DB:-0}
+      HTTP_USER: ${REDIS_COMMANDER_USER:-admin}
+      HTTP_PASSWORD: ${REDIS_COMMANDER_PASSWORD:-admin}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8081/favicon.ico', (r) => process.exit(r.statusCode === 200 || r.statusCode === 401 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    stop_grace_period: 15s
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-redis-commander.rule=Host(`${REDIS_COMMANDER_DOMAIN:-redis.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-redis-commander.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-redis-commander.service=${APP_STACK_NAME:-mpx}-redis-commander"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-redis-commander.loadbalancer.server.port=8081"
+
+  api:
+    image: ghcr.io/mr-pixel-kg/mpxappointment-api:${API_IMAGE_TAG:-latest}
+    hostname: api
+    networks:
+      - public
+      - internal
+    environment:
+      API_DATABASE_HOST: postgres
+      API_DATABASE_PORT: ${API_DATABASE_PORT:-5432}
+      API_DATABASE_NAME: ${API_DATABASE_NAME:-mpxappointment}
+      API_DATABASE_USER: ${API_DATABASE_USER:-postgres}
+      API_DATABASE_PASSWORD: ${API_DATABASE_PASSWORD:-postgres}
+      API_DATABASE_SYNCHRONIZE: ${API_DATABASE_SYNCHRONIZE:-false}
+      API_DATABASE_LOGGING: ${API_DATABASE_LOGGING:-false}
+      API_STORAGE_PROVIDER: ${API_STORAGE_PROVIDER:-minio}
+      API_CDN_URL: ${API_CDN_URL:-}
+      API_MINIO_HOST: minio
+      API_MINIO_PORT: ${API_MINIO_PORT:-9000}
+      API_MINIO_USER: ${API_MINIO_USER:-minioadmin}
+      API_MINIO_PASSWORD: ${API_MINIO_PASSWORD:-minioadmin}
+      API_MINIO_USE_SSL: ${API_MINIO_USE_SSL:-false}
+      API_JWT_SECRET: ${API_JWT_SECRET:-change-me}
+      API_JWT_EXPIRES_IN: ${API_JWT_EXPIRES_IN:-1h}
+      API_JWT_REFRESH_SECRET: ${API_JWT_REFRESH_SECRET:-change-me}
+      API_JWT_REFRESH_EXPIRES_IN: ${API_JWT_REFRESH_EXPIRES_IN:-7d}
+      API_WEB_URL: ${API_WEB_URL:-}
+      API_MAIL_PROVIDER: ${API_MAIL_PROVIDER:-smtp}
+      API_MAIL_FROM_NAME: ${API_MAIL_FROM_NAME:-mpXappointment}
+      API_MAIL_FROM_ADDRESS: ${API_MAIL_FROM_ADDRESS:-noreply@localhost}
+      API_MAIL_VERIFY_CONNECTION: ${API_MAIL_VERIFY_CONNECTION:-false}
+      API_SMTP_HOST: ${API_SMTP_HOST:-}
+      API_SMTP_PORT: ${API_SMTP_PORT:-587}
+      API_SMTP_SECURE: ${API_SMTP_SECURE:-false}
+      API_SMTP_USER: ${API_SMTP_USER:-}
+      API_SMTP_PASS: ${API_SMTP_PASS:-}
+      API_RESEND_API_KEY: ${API_RESEND_API_KEY:-}
+      API_STORAGE_BUCKET: ${API_STORAGE_BUCKET}
+      API_MICROSOFT_CLIENT_ID: ${API_MICROSOFT_CLIENT_ID}
+      API_MICROSOFT_CLIENT_SECRET: ${API_MICROSOFT_CLIENT_SECRET}
+      API_MICROSOFT_REDIRECT_URI: ${API_MICROSOFT_REDIRECT_URI}
+      API_REDIS_HOST: redis
+      API_REDIS_PORT: ${API_REDIS_PORT:-6379}
+      API_REDIS_DB: ${API_REDIS_DB:-0}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    stop_grace_period: 30s
+    deploy:
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api.rule=Host(`${API_DOMAIN:-api.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-api.service=${APP_STACK_NAME:-mpx}-api"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-api.loadbalancer.server.port=3000"
+
+  web:
+    image: ghcr.io/mr-pixel-kg/mpxappointment-web:${WEB_IMAGE_TAG:-latest}
+    hostname: web
+    networks:
+      - public
+      - internal
+    environment:
+      WEB_API_URL: ${WEB_API_URL:-http://api:3000}
+      WEB_BOOK_URL: ${WEB_BOOK_URL:-http://api:3000}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    stop_grace_period: 15s
+    deploy:
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.rule=Host(`${WEB_DOMAIN:-localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.service=${APP_STACK_NAME:-mpx}-web"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-web.loadbalancer.server.port=80"
+
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.rule=Host(`${WEB_BOOK_DOMAIN:-book.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.service=${APP_STACK_NAME:-mpx}-web"

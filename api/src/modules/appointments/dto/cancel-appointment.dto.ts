@@ -1,24 +1,14 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, MaxLength } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class CancelAppointmentDto {
-  @ApiProperty({
-    description: 'Cancellation token for unauthenticated cancellations',
-    example: 'abc123-def456-ghi789',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  cancellationToken?: string;
-
-  @ApiProperty({
-    description: 'Reason for cancelling the appointment',
-    example: 'Client requested cancellation',
-    required: false,
+  @ApiPropertyOptional({
+    description: 'Reason for cancellation',
+    example: 'Unable to attend due to scheduling conflict',
     maxLength: 500,
   })
-  @IsString()
   @IsOptional()
+  @IsString()
   @MaxLength(500)
-  cancellationReason?: string;
+  reason?: string;
 }

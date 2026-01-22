@@ -1,68 +1,57 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-  ManyToOne,
-  JoinColumn,
+  Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
-import { Organization } from '@/modules/organizations/entities/organization.entity';
-import { FormStep } from './form-step.entity';
-import { FormSubmission } from './form-submission.entity';
 
-export interface FormSettings {
-  submitButtonText?: string;
-  successMessage?: string;
-  theme?: FormTheme;
-}
-
-export interface FormTheme {
-  background?: string;
-  primaryColor?: string;
-  borderRadius?: string;
-  fontFamily?: string;
-}
+import { FormVisibility } from '../../../common/enums/form-visibility.enum';
+import { Organization } from '../../organizations/entities/organization.entity';
+import { FormMember } from './form-member.entity';
 
 @Entity('forms')
-@Index(['isActive'])
+@Index(['organization.id', 'slug'], { unique: true })
 export class Form {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'name', type: 'varchar', length: 255 })
+  @Column({ type: 'varchar', length: 100 })
   name: string;
 
-  @Column({ name: 'description', type: 'text', nullable: true })
-  description?: string;
+  @Column({ type: 'varchar', length: 100 })
+  slug: string;
 
-  @Column({ name: 'settings', type: 'jsonb', nullable: true })
-  settings?: FormSettings;
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  description: string | null;
 
-  @Column('text', { name: 'tags', array: true, nullable: true })
-  tags?: string[];
+  @Column({
+    type: 'enum',
+    enum: FormVisibility,
+    default: FormVisibility.PRIVATE,
+  })
+  visibility: FormVisibility;
 
-  @Column({ name: 'is_active', type: 'boolean', default: true })
+  @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
+  @Column({ type: 'jsonb', nullable: true })
+  schema: Record<string, unknown> | null;
+
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'organization_id' })
+  @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
-  @OneToMany(() => FormStep, (step) => step.form, {
-    cascade: ['insert', 'update', 'remove'],
-    eager: true,
-  })
-  steps: FormStep[];
+  @OneToMany(() => FormMember, (member) => member.form)
+  members: FormMember[];
 
-  @OneToMany(() => FormSubmission, (submission) => submission.form)
-  submissions: FormSubmission[];
-
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 }

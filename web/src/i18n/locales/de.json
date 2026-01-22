@@ -1,122 +1,1669 @@
 {
-  "external": {
-    "common": {
-      "loading": "Wird geladen...",
-      "error": "Fehler",
-      "success": "Erfolgreich!",
-      "date": "Datum",
-      "time": "Uhrzeit",
-      "calendar": "Kalender",
+  "app": {
+    "name": "mpXappointment"
+  },
+  "common": {
+    "actions": {
+      "save": "Speichern",
+      "saveChanges": "Änderungen speichern",
       "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "delete": "Löschen",
+      "edit": "Bearbeiten",
+      "search": "Suchen",
       "confirm": "Bestätigen",
-      "previous": "Zurück",
+      "back": "Zurück",
       "next": "Weiter",
-      "status": "Status"
+      "previous": "Zurück",
+      "close": "Schließen",
+      "submit": "Absenden",
+      "reset": "Zurücksetzen",
+      "clear": "Löschen",
+      "change": "Ändern",
+      "apply": "Anwenden",
+      "terminate": "Beenden",
+      "terminateAll": "Alle beenden",
+      "openMenu": "Menü öffnen",
+      "yes": "Ja",
+      "no": "Nein",
+      "ok": "OK",
+      "update": "Aktualisieren",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen"
     },
-    "booking": {
-      "calendarDeactivated": "Kalender deaktiviert",
-      "calendarDeactivatedMessage": "Dieser Kalender ist derzeit deaktiviert und nimmt keine Buchungen entgegen. Bitte kontaktieren Sie die Organisation für weitere Informationen.",
-      "loadingForm": "Buchungsformular wird geladen...",
-      "readyToComplete": "Bereit zur Buchung!",
-      "noAdditionalInfoRequired": "Dieses Buchungsformular erfordert keine zusätzlichen Angaben. Klicken Sie auf den Button unten, um Ihren Termin zu bestätigen.",
-      "noFormAssigned": "Diesem Kalender wurde kein Formular zugewiesen.",
-      "booking": "Buchen...",
-      "completeBooking": "Buchung abschließen",
-      "bookingSubmitted": "Buchung eingereicht!",
-      "bookingConfirmed": "Buchung bestätigt!",
-      "defaultSuccessMessage": "Ihr Termin wurde erfolgreich gebucht.",
-      "pendingConfirmation": "Warten auf Bestätigung",
-      "bookAnother": "Weitere Buchung"
+    "status": {
+      "loading": "Laden...",
+      "saving": "Speichern...",
+      "processing": "Verarbeitung...",
+      "uploading": "Hochladen...",
+      "deleting": "Wird gelöscht...",
+      "creating": "Wird erstellt...",
+      "updating": "Aktualisieren...",
+      "sending": "Wird gesendet...",
+      "joining": "Wird beigetreten...",
+      "leaving": "Wird verlassen...",
+      "adding": "Wird hinzugefügt..."
     },
-    "cancellation": {
-      "loadingDetails": "Termindetails werden geladen...",
-      "cancelledDetails": "Stornierter Termin",
-      "alreadyCancelled": "Bereits storniert",
-      "alreadyCancelledMessage": "Dieser Termin wurde bereits storniert.",
-      "cancelAppointment": "Termin stornieren",
-      "confirmCancelMessage": "Sind Sie sicher, dass Sie diesen Termin stornieren möchten?",
+    "labels": {
+      "required": "Erforderlich",
+      "noResults": "Keine Ergebnisse gefunden",
+      "rowsPerPage": "Zeilen pro Seite:",
+      "pageOf": "Seite {current} von {total}",
+      "success": "Erfolg",
+      "error": "Fehler",
+      "warning": "Warnung",
+      "info": "Info"
+    }
+  },
+  "roles": {
+    "admin": "Admin",
+    "user": "Benutzer",
+    "organization": {
+      "owner": "Eigentümer",
+      "admin": "Admin",
+      "member": "Mitglied"
+    },
+    "calendar": {
+      "owner": "Eigentümer",
+      "editor": "Bearbeiter",
+      "viewer": "Betrachter"
+    },
+    "form": {
+      "owner": "Eigentümer",
+      "editor": "Bearbeiter",
+      "viewer": "Betrachter"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Willkommen zurück",
+      "description": "Geben Sie Ihre Anmeldedaten ein, um sich anzumelden",
+      "email": "E-Mail",
+      "emailPlaceholder": "sie{'@'}beispiel.de",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung...",
+      "noAccount": "Noch kein Konto?",
+      "signUp": "Registrieren",
+      "forgotPassword": "Passwort vergessen?"
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "description": "Füllen Sie das Formular aus, um Ihr Konto zu erstellen",
+      "firstName": "Vorname",
+      "firstNamePlaceholder": "Max",
+      "lastName": "Nachname",
+      "lastNamePlaceholder": "Mustermann",
+      "username": "Benutzername",
+      "usernamePlaceholder": "maxmustermann",
+      "usernameDescription": "3-50 Zeichen, Buchstaben, Zahlen, Unterstriche und Bindestriche.",
+      "email": "E-Mail",
+      "emailPlaceholder": "sie{'@'}beispiel.de",
+      "emailDescription": "Wir senden eine Bestätigungs-E-Mail an diese Adresse.",
+      "password": "Passwort",
+      "passwordDescription": "Mindestens 8 Zeichen.",
+      "confirmPassword": "Passwort bestätigen",
+      "submit": "Konto erstellen",
+      "submitting": "Konto wird erstellt...",
+      "hasAccount": "Bereits ein Konto?",
+      "signIn": "Anmelden"
+    },
+    "verify": {
+      "title": "E-Mail bestätigen",
+      "description": "Bitte überprüfen Sie Ihre E-Mail für Bestätigungsanweisungen.",
+      "verifying": "E-Mail wird verifiziert...",
+      "verifyingDescription": "Bitte warten Sie, während wir Ihre E-Mail-Adresse verifizieren.",
+      "verified": "E-Mail verifiziert!",
+      "verifiedDescription": "Ihre E-Mail wurde erfolgreich verifiziert.",
+      "failed": "Verifizierung fehlgeschlagen",
+      "invalidLink": "Ungültiger Verifizierungslink",
+      "signInLink": "Bei Ihrem Konto anmelden",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "messages": {
+      "loginSuccess": "Willkommen zurück!",
+      "loginError": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "registrationSuccess": "Konto erstellt!",
+      "registrationSuccessDescription": "Überprüfen Sie Ihre E-Mail, um Ihr Konto zu verifizieren.",
+      "registrationError": "Konto konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+      "verifySuccess": "E-Mail verifiziert!",
+      "verifySuccessDescription": "Sie können sich jetzt bei Ihrem Konto anmelden"
+    }
+  },
+  "validation": {
+    "required": "Dieses Feld ist erforderlich",
+    "invalid": "Ungültige Eingabe",
+    "invalidType": "Erwartet {expected}, erhalten {received}",
+    "invalidValue": "Ungültiger Wert",
+    "invalidUnion": "Ungültige Eingabe",
+    "invalidKey": "Ungültiger Schlüssel",
+    "invalidElement": "Ungültiges Element",
+    "unrecognizedKeys": "Unbekannte Schlüssel im Objekt",
+    "notMultipleOf": "Zahl muss ein Vielfaches des angegebenen Wertes sein",
+    "minLength": "Muss mindestens {min} Zeichen haben",
+    "maxLength": "Darf maximal {max} Zeichen haben",
+    "exactLength": "Muss genau {length} Zeichen haben",
+    "minItems": "Muss mindestens {min} Elemente haben",
+    "maxItems": "Darf maximal {max} Elemente haben",
+    "minValue": "Muss mindestens {min} sein",
+    "maxValue": "Darf maximal {max} sein",
+    "minDate": "Datum muss nach dem Minimum liegen",
+    "maxDate": "Datum muss vor dem Maximum liegen",
+    "maxFileSize": "Dateigröße darf maximal {max} Bytes betragen",
+    "passwordMatch": "Passwörter stimmen nicht überein",
+    "usernameFormat": "Darf nur Buchstaben, Zahlen, Unterstriche und Bindestriche enthalten",
+    "invalidCredentials": "Ungültige E-Mail oder Passwort",
+    "format": {
+      "email": "Ungültige E-Mail-Adresse",
+      "url": "Ungültige URL",
+      "uuid": "Ungültige UUID",
+      "regex": "Ungültiges Format",
+      "datetime": "Ungültiges Datum/Uhrzeit",
+      "date": "Ungültiges Datum",
+      "time": "Ungültige Uhrzeit",
+      "ipv4": "Ungültige IPv4-Adresse",
+      "ipv6": "Ungültige IPv6-Adresse"
+    }
+  },
+  "navigation": {
+    "organization": "Organisation",
+    "calendars": "Kalender",
+    "forms": "Formulare",
+    "dashboard": "Dashboard",
+    "settings": "Einstellungen",
+    "profile": "Profil",
+    "avatar": "Avatar",
+    "security": "Sicherheit",
+    "sessions": "Sitzungen",
+    "dangerZone": "Gefahrenzone",
+    "logout": "Abmelden"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Willkommen zurück, {name}",
+    "statsCard1": "Statistikkarte 1",
+    "statsCard2": "Statistikkarte 2",
+    "statsCard3": "Statistikkarte 3",
+    "mainContent": "Hauptinhaltsbereich"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "description": "Verwalten Sie Ihre Kontoeinstellungen und Präferenzen.",
+    "profile": {
+      "title": "Profilinformationen",
+      "description": "Aktualisieren Sie Ihre Profilinformationen und E-Mail-Adresse.",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "username": "Benutzername",
+      "usernameDescription": "3-50 Zeichen, Buchstaben, Zahlen, Unterstriche und Bindestriche.",
+      "email": "E-Mail"
+    },
+    "avatar": {
+      "title": "Avatar",
+      "description": "Laden Sie einen neuen Avatar hoch oder entfernen Sie den aktuellen.",
+      "upload": "Neuen Avatar hochladen",
+      "remove": "Entfernen",
+      "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten.",
+      "fileTooLarge": "Dateigröße muss unter 5MB sein",
+      "invalidType": "Datei muss PNG, JPEG oder WebP sein",
+      "cropTitle": "Bild zuschneiden",
+      "cropDescriptionMobile": "Zum Zoomen zusammenziehen, Bild ziehen zum Neupositionieren",
+      "cropDescriptionDesktop": "Ziehen zum Neupositionieren, scrollen zum Zoomen"
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "description": "Stellen Sie sicher, dass Ihr Konto ein sicheres Passwort verwendet.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "newDescription": "Mindestens 8 Zeichen.",
+      "confirm": "Neues Passwort bestätigen",
+      "updateButton": "Passwort aktualisieren"
+    },
+    "sessions": {
+      "title": "Aktive Sitzungen",
+      "description": "Verwalten Sie Ihre aktiven Sitzungen auf allen Geräten. Sie können Sitzungen beenden, die Sie nicht erkennen.",
+      "device": "Gerät",
+      "ipAddress": "IP-Adresse",
+      "lastActive": "Zuletzt aktiv",
+      "current": "Aktuell",
+      "terminateSession": "Sitzung beenden",
+      "terminateAll": "Alle anderen Sitzungen beenden",
+      "searchPlaceholder": "Nach Gerät oder Standort suchen...",
+      "empty": "Keine Sitzungen gefunden.",
+      "viewDetails": "Details anzeigen",
+      "detailsTitle": "Sitzungsdetails",
+      "detailsDescription": "Detaillierte Informationen zu dieser Sitzung.",
+      "deviceType": "Gerätetyp",
+      "browser": "Browser",
+      "os": "Betriebssystem",
+      "created": "Erstellt",
+      "currentSession": "Dies ist Ihre aktuelle Sitzung",
+      "terminateConfirmTitle": "Sitzung beenden?",
+      "terminateConfirmDescription": "Dadurch wird das Gerät sofort von Ihrem Konto abgemeldet. Die Sitzung von {browser} auf {os} wird beendet.",
+      "terminateAllConfirmTitle": "Alle anderen Sitzungen beenden?",
+      "terminateAllConfirmDescription": "Dadurch werden alle anderen Geräte sofort von Ihrem Konto abgemeldet. {count} Sitzung(en) werden beendet. Ihre aktuelle Sitzung bleibt aktiv."
+    },
+    "danger": {
+      "title": "Gefahrenzone",
+      "description": "Irreversible und destruktive Aktionen.",
+      "deleteAccount": "Konto löschen",
+      "deleteAccountWarning": "Sobald Sie Ihr Konto löschen, gibt es kein Zurück. Diese Aktion ist dauerhaft und entfernt alle Ihre Daten, einschließlich Ihres Profils, Ihrer Beiträge und Einstellungen.",
+      "confirmTitle": "Sind Sie absolut sicher?",
+      "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto und alle Ihre Daten werden dauerhaft von unseren Servern gelöscht.",
+      "passwordLabel": "Geben Sie Ihr Passwort zur Bestätigung ein",
+      "passwordPlaceholder": "Ihr Passwort",
+      "deleteButton": "Konto löschen"
+    },
+    "language": {
+      "title": "Sprache",
+      "description": "Wählen Sie Ihre bevorzugte Sprache für die Anwendung.",
+      "label": "Anzeigesprache",
+      "options": {
+        "en": "Englisch",
+        "de": "Deutsch"
+      },
+      "success": "Sprache erfolgreich aktualisiert",
+      "updateError": "Sprache konnte nicht aktualisiert werden"
+    },
+    "messages": {
+      "profileUpdated": "Profil erfolgreich aktualisiert",
+      "profileUpdateError": "Profil konnte nicht aktualisiert werden",
+      "passwordChanged": "Passwort erfolgreich geändert",
+      "passwordChangeError": "Passwort konnte nicht geändert werden",
+      "accountDeleted": "Konto erfolgreich gelöscht",
+      "accountDeleteError": "Konto konnte nicht gelöscht werden",
+      "sessionTerminated": "Sitzung erfolgreich beendet",
+      "sessionTerminateError": "Sitzung konnte nicht beendet werden",
+      "allSessionsTerminated": "Alle anderen Sitzungen beendet",
+      "allSessionsTerminateError": "Sitzungen konnten nicht beendet werden",
+      "avatarUpdated": "Avatar erfolgreich aktualisiert",
+      "avatarUpdateError": "Avatar konnte nicht hochgeladen werden",
+      "avatarRemoved": "Avatar erfolgreich entfernt",
+      "avatarRemoveError": "Avatar konnte nicht entfernt werden",
+      "sessionsLoadError": "Sitzungen konnten nicht geladen werden"
+    }
+  },
+  "organizations": {
+    "label": "Organisationen",
+    "add": "Organisation hinzufügen",
+    "noOrganization": "Keine Organisation",
+    "createFirst": "Erstellen Sie Ihre erste Organisation",
+    "empty": {
+      "title": "Keine Organisation gefunden",
+      "description": "Sie sind noch keiner Organisation beigetreten. Treten Sie einer bestehenden Organisation bei oder erstellen Sie eine neue.",
+      "join": "Organisation beitreten",
+      "create": "Organisation erstellen"
+    },
+    "plan": {
+      "enterprise": "Enterprise",
+      "free": "Kostenlos",
+      "paid": "Bezahlt"
+    },
+    "dialog": {
+      "title": "Organisation",
+      "description": "Erstellen Sie eine neue Organisation oder treten Sie einer bestehenden mit einem Einladungscode bei."
+    },
+    "tabs": {
+      "create": "Erstellen",
+      "join": "Beitreten"
+    },
+    "create": {
+      "title": "Organisation erstellen",
+      "description": "Erstellen Sie eine neue Organisation, um mit Ihrem Team zusammenzuarbeiten.",
+      "nameLabel": "Organisationsname",
+      "namePlaceholder": "Meine Organisation",
+      "nameDescription": "Dies ist der Anzeigename Ihrer Organisation.",
+      "slugLabel": "URL-Slug",
+      "slugPlaceholder": "meine-organisation",
+      "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+      "submit": "Organisation erstellen"
+    },
+    "join": {
+      "title": "Organisation beitreten",
+      "description": "Geben Sie einen Einladungscode ein, um einer bestehenden Organisation beizutreten.",
+      "inviteCodeLabel": "Einladungscode",
+      "inviteCodePlaceholder": "ABC123-XYZ789",
+      "inviteCodeDescription": "Geben Sie den Einladungscode ein, den Sie von Ihrer Organisation erhalten haben.",
+      "submit": "Organisation beitreten"
+    },
+    "validation": {
+      "nameMinLength": "Name muss mindestens 2 Zeichen haben",
+      "nameMaxLength": "Name darf maximal 100 Zeichen haben",
+      "slugMinLength": "Slug muss mindestens 2 Zeichen haben",
+      "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
+      "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt",
+      "inviteCodeMinLength": "Einladungscode muss mindestens 6 Zeichen haben",
+      "inviteCodeMaxLength": "Einladungscode darf maximal 50 Zeichen haben",
+      "inviteCodeFormat": "Einladungscode darf nur Großbuchstaben, Zahlen und Bindestriche enthalten"
+    },
+    "messages": {
+      "createSuccess": "Organisation erfolgreich erstellt",
+      "createError": "Organisation konnte nicht erstellt werden",
+      "joinSuccess": "Organisation erfolgreich beigetreten",
+      "joinError": "Organisation konnte nicht beigetreten werden",
+      "invalidInviteCode": "Ungültiger oder abgelaufener Einladungscode"
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "description": "Verwalten Sie Ihre Organisationseinstellungen und Teammitglieder.",
+      "general": "Allgemein",
+      "logo": "Logo",
+      "members": "Mitglieder",
+      "invitations": "Einladungen",
+      "plugins": "Plugins",
+      "generalForm": {
+        "title": "Allgemeine Informationen",
+        "description": "Aktualisieren Sie den Namen und URL-Slug Ihrer Organisation.",
+        "name": "Organisationsname",
+        "slug": "URL-Slug",
+        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche."
+      },
+      "logoForm": {
+        "title": "Organisationslogo",
+        "description": "Laden Sie ein Logo für Ihre Organisation hoch.",
+        "upload": "Neues Logo hochladen",
+        "remove": "Entfernen",
+        "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten."
+      },
+      "membersManager": {
+        "title": "Teammitglieder",
+        "description": "Verwalten Sie Mitglieder und ihre Rollen innerhalb Ihrer Organisation.",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "empty": "Keine Mitglieder gefunden.",
+        "you": "Sie",
+        "name": "Name",
+        "username": "Benutzername",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "actions": "Aktionen",
+        "changeRole": "Rolle ändern",
+        "removeMember": "Mitglied entfernen",
+        "removeConfirmTitle": "Mitglied entfernen?",
+        "removeConfirmDescription": "Möchten Sie {name} wirklich aus dieser Organisation entfernen? Der Zugang wird sofort entzogen."
+      },
+      "invitationsManager": {
+        "title": "Ausstehende Einladungen",
+        "description": "Verwalten Sie Teameinladungen. Einladungen laufen nach 7 Tagen ab.",
+        "invite": "Mitglied einladen",
+        "searchPlaceholder": "Nach E-Mail suchen...",
+        "empty": "Keine ausstehenden Einladungen.",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "status": "Status",
+        "expiresAt": "Läuft ab",
+        "invitedBy": "Eingeladen von",
+        "actions": "Aktionen",
+        "statusPending": "Ausstehend",
+        "statusAccepted": "Angenommen",
+        "statusExpired": "Abgelaufen",
+        "statusRevoked": "Widerrufen",
+        "revoke": "Widerrufen",
+        "revokeConfirmTitle": "Einladung widerrufen?",
+        "revokeConfirmDescription": "Möchten Sie die Einladung an {email} wirklich widerrufen?",
+        "pendingCount": "{count} ausstehend"
+      },
+      "inviteDialog": {
+        "title": "Teammitglied einladen",
+        "description": "Senden Sie eine Einladungs-E-Mail, um ein neues Mitglied zu Ihrer Organisation hinzuzufügen.",
+        "emailLabel": "E-Mail-Adresse",
+        "emailPlaceholder": "kollege{'@'}beispiel.de",
+        "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+        "roleLabel": "Rolle",
+        "roleDescription": "Die Rolle bestimmt, welche Berechtigungen das Mitglied haben wird.",
+        "send": "Einladung senden"
+      },
+      "pluginsManager": {
+        "title": "Plugins",
+        "description": "Verwalten Sie Plugins für Ihre Organisation.",
+        "searchPlaceholder": "Plugins suchen...",
+        "filters": {
+          "status": "Status",
+          "installation": "Installation",
+          "allStatuses": "Alle Status",
+          "active": "Bereitgestellt",
+          "inactive": "Nicht bereitgestellt",
+          "allInstallation": "Alle",
+          "installed": "Installiert",
+          "notInstalled": "Nicht installiert"
+        },
+        "status": {
+          "installed": "Installiert",
+          "available": "Verfügbar",
+          "unavailable": "Nicht verfügbar"
+        },
+        "empty": {
+          "title": "Keine Plugins gefunden",
+          "description": "Es sind noch keine Plugins verfügbar.",
+          "noResults": "Keine Plugins entsprechen Ihren Suchkriterien."
+        },
+        "available": "Verfügbar zur Installation",
+        "installed": "Installierte Plugins",
+        "notAvailable": "Nicht verfügbar",
+        "notAvailableDescription": "Diese Plugins müssen von Ihrem Systemadministrator aktiviert werden, bevor Sie sie installieren können.",
+        "name": "Name",
+        "version": "Version",
+        "enabled": "Aktiv",
+        "install": "Installieren",
+        "uninstall": "Deinstallieren",
+        "contactAdmin": "Admin kontaktieren",
+        "uninstallConfirmTitle": "Plugin deinstallieren?",
+        "uninstallConfirmDescription": "Möchten Sie {name} wirklich deinstallieren? Sie können es später erneut installieren."
+      },
+      "dangerZone": {
+        "title": "Gefahrenzone",
+        "description": "Irreversible und destruktive Aktionen.",
+        "delete": "Organisation löschen",
+        "warning": "Sobald Sie diese Organisation löschen, gibt es kein Zurück. Alle Daten, einschließlich Mitglieder und Einstellungen, werden dauerhaft entfernt.",
+        "confirmTitle": "Sind Sie absolut sicher?",
+        "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Dies wird die Organisation \"{name}\" und alle zugehörigen Daten dauerhaft löschen.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "deleteButton": "Organisation löschen",
+        "nameMismatch": "Organisationsname stimmt nicht überein"
+      },
+      "messages": {
+        "loadError": "Organisation konnte nicht geladen werden",
+        "updated": "Organisation erfolgreich aktualisiert",
+        "updateError": "Organisation konnte nicht aktualisiert werden",
+        "logoUpdated": "Logo erfolgreich aktualisiert",
+        "logoUpdateError": "Logo konnte nicht hochgeladen werden",
+        "logoRemoved": "Logo erfolgreich entfernt",
+        "logoRemoveError": "Logo konnte nicht entfernt werden",
+        "membersLoadError": "Mitglieder konnten nicht geladen werden",
+        "roleUpdated": "Mitgliederrolle aktualisiert",
+        "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+        "memberRemoved": "Mitglied erfolgreich entfernt",
+        "memberRemoveError": "Mitglied konnte nicht entfernt werden",
+        "invitationsLoadError": "Einladungen konnten nicht geladen werden",
+        "invitationCreated": "Einladung erfolgreich gesendet",
+        "invitationCreateError": "Einladung konnte nicht gesendet werden",
+        "invitationRevoked": "Einladung widerrufen",
+        "invitationRevokeError": "Einladung konnte nicht widerrufen werden",
+        "deleted": "Organisation erfolgreich gelöscht",
+        "deleteError": "Organisation konnte nicht gelöscht werden",
+        "pluginsLoadError": "Plugins konnten nicht geladen werden",
+        "pluginInstalled": "Plugin erfolgreich installiert",
+        "pluginInstallError": "Plugin konnte nicht installiert werden",
+        "pluginUninstalled": "Plugin erfolgreich deinstalliert",
+        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden"
+      }
+    }
+  },
+  "calendars": {
+    "title": "Kalender",
+    "description": "Alle Kalender in dieser Organisation anzeigen und verwalten.",
+    "createButton": "Kalender erstellen",
+    "searchPlaceholder": "Kalender suchen...",
+    "noDescription": "Keine Beschreibung",
+    "visibility": {
+      "private": "Privat",
+      "organization": "Organisation"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Sichtbarkeit",
+      "role": "Meine Rolle",
+      "allStatuses": "Alle Status",
+      "allVisibilities": "Alle Sichtbarkeiten",
+      "allRoles": "Alle Rollen",
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "empty": {
+      "title": "Keine Kalender gefunden",
+      "description": "Sie haben noch keine Kalender. Erstellen Sie einen, um zu beginnen.",
+      "noResults": "Keine Kalender entsprechen Ihrer Suche."
+    },
+    "validation": {
+      "nameRequired": "Kalendername ist erforderlich",
+      "nameMaxLength": "Kalendername darf maximal 100 Zeichen lang sein",
+      "slugMinLength": "Slug muss mindestens 2 Zeichen haben",
+      "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
+      "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt",
+      "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
+    },
+    "create": {
+      "title": "Kalender erstellen",
+      "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
+      "nameLabel": "Kalendername",
+      "namePlaceholder": "Mein Kalender",
+      "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Wofür ist dieser Kalender?",
+      "descriptionDescription": "Optionale Beschreibung für Ihren Kalender.",
+      "colorLabel": "Farbe",
+      "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
+      "visibilityLabel": "Sichtbarkeit",
+      "visibilityPlaceholder": "Sichtbarkeit auswählen",
+      "visibilityDescription": "Private Kalender sind nur für Mitglieder sichtbar. Organisationskalender sind für alle Organisationsmitglieder sichtbar.",
+      "submit": "Kalender erstellen"
+    },
+    "messages": {
+      "loadError": "Kalender konnten nicht geladen werden",
+      "created": "Kalender erfolgreich erstellt",
+      "createError": "Kalender konnte nicht erstellt werden"
+    },
+    "settings": {
+      "title": "Kalendereinstellungen",
+      "description": "Konfigurieren Sie Ihre Kalendereinstellungen.",
+      "backToCalendars": "Zurück zu Kalender",
+      "tabs": {
+        "general": "Allgemein",
+        "availability": "Verfügbarkeit",
+        "appointments": "Termine",
+        "members": "Mitglieder",
+        "forms": "Formulare",
+        "plugins": "Plugins"
+      },
+      "appointments": {
+        "title": "Termine",
+        "description": "Alle Termine für diesen Kalender anzeigen und verwalten.",
+        "empty": {
+          "title": "Keine Termine",
+          "description": "Im ausgewählten Zeitraum sind keine Termine vorhanden."
+        },
+        "error": {
+          "title": "Termine konnten nicht geladen werden"
+        },
+        "status": {
+          "all": "Alle Status",
+          "pending": "Ausstehend",
+          "confirmed": "Bestätigt",
+          "cancelled": "Storniert"
+        },
+        "views": {
+          "day": "Tag",
+          "week": "Woche",
+          "month": "Monat",
+          "list": "Liste"
+        },
+        "today": "Heute",
+        "details": {
+          "title": "Termindetails",
+          "attendee": "Teilnehmer",
+          "noAttendee": "Keine Teilnehmerinformationen",
+          "dateTime": "Datum & Uhrzeit",
+          "createdAt": "Erstellt",
+          "confirmedAt": "Bestätigt",
+          "cancelledAt": "Storniert",
+          "cancellationReason": "Grund"
+        },
+        "actions": {
+          "confirm": "Bestätigen",
+          "cancel": "Termin stornieren"
+        },
+        "cancelDialog": {
+          "title": "Termin stornieren",
+          "description": "Sind Sie sicher, dass Sie diesen Termin stornieren möchten?",
+          "reasonLabel": "Grund (optional)",
+          "reasonPlaceholder": "Stornierungsgrund eingeben..."
+        },
+        "messages": {
+          "confirmed": "Termin bestätigt",
+          "confirmError": "Termin konnte nicht bestätigt werden",
+          "cancelled": "Termin storniert",
+          "cancelError": "Termin konnte nicht storniert werden",
+          "loadError": "Termine konnten nicht geladen werden"
+        }
+      },
+      "avatar": {
+        "title": "Kalender-Avatar",
+        "description": "Laden Sie ein Bild hoch, um diesen Kalender darzustellen.",
+        "upload": "Bild hochladen",
+        "remove": "Entfernen",
+        "hint": "PNG, JPEG oder WebP. Max. 5 MB."
+      },
+      "generalForm": {
+        "title": "Allgemeine Einstellungen",
+        "cardDescription": "Aktualisieren Sie die allgemeinen Informationen Ihres Kalenders.",
+        "name": "Name",
+        "nameDescription": "Der Anzeigename Ihres Kalenders.",
+        "slug": "URL-Slug",
+        "slugDescription": "URL-freundliche Kennung für Ihren Kalender. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "description": "Beschreibung",
+        "descriptionDescription": "Eine kurze Beschreibung dieses Kalenders.",
+        "descriptionPlaceholder": "Wofür ist dieser Kalender?",
+        "color": "Farbe",
+        "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
+        "visibility": "Sichtbarkeit",
+        "visibilityDescription": "Steuern Sie, wer diesen Kalender sehen kann.",
+        "visibilityPlaceholder": "Sichtbarkeit auswählen",
+        "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
+        "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
+        "isActive": "Aktiv",
+        "isActiveDescription": "Aktive Kalender nehmen neue Termine an.",
+        "timezone": "Zeitzone",
+        "timezoneDescription": "Alle Verfügbarkeitspläne verwenden diese Zeitzone."
+      },
+      "availability": {
+        "title": "Verfügbarkeit",
+        "description": "Konfigurieren Sie, wann dieser Kalender für Buchungen verfügbar ist.",
+        "tabs": {
+          "weekly": "Wochenplan",
+          "overrides": "Ausnahmen"
+        },
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag",
+        "addSlot": "Zeitfenster hinzufügen",
+        "removeSlot": "Entfernen",
+        "lastSlotHint": "Mindestens ein Zeitfenster erforderlich. Deaktivieren Sie den Tag, um alle Zeitfenster zu entfernen.",
+        "to": "bis",
+        "dayDisabled": "An diesem Tag nicht verfügbar",
+        "invalidTime": "Endzeit muss nach Startzeit liegen",
+        "unsavedChanges": "Sie haben nicht gespeicherte Änderungen",
+        "overrides": {
+          "title": "Datum-Ausnahmen",
+          "description": "Überschreiben Sie Ihre Standardverfügbarkeit für bestimmte Daten. Perfekt für Urlaub, Feiertage oder Sonderstunden.",
+          "addOverride": "Ausnahme hinzufügen",
+          "noOverrides": "Keine Ausnahmen",
+          "noOverridesDescription": "Fügen Sie Ausnahmen hinzu, um Daten zu blockieren oder zusätzliche Verfügbarkeit außerhalb Ihres regulären Zeitplans hinzuzufügen.",
+          "addFirstOverride": "Erste Ausnahme hinzufügen",
+          "available": "Verfügbar",
+          "unavailable": "Nicht verfügbar",
+          "blocked": "Blockiert",
+          "extraAvailability": "Zusätzliche Verfügbarkeit",
+          "createTitle": "Ausnahme erstellen",
+          "createDescription": "Erstellen Sie eine Datumsausnahme, um Ihren regulären Zeitplan zu überschreiben.",
+          "editTitle": "Ausnahme bearbeiten",
+          "editDescription": "Aktualisieren Sie diese Datumsausnahme.",
+          "deleteTitle": "Ausnahme löschen?",
+          "deleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Die Datumsausnahme wird dauerhaft entfernt.",
+          "labelTitle": "Titel (optional)",
+          "titlePlaceholder": "z.B. Weihnachten, Urlaub, Sonderstunden",
+          "startDate": "Startdatum",
+          "startTime": "Startzeit",
+          "endDate": "Enddatum",
+          "endTime": "Endzeit",
+          "markAsAvailable": "Als verfügbar markieren (Zusätzliche Stunden hinzufügen)",
+          "markAsBlocked": "Als blockiert markieren (Zeit nicht verfügbar machen)"
+        },
+        "messages": {
+          "loadError": "Verfügbarkeitsplan konnte nicht geladen werden",
+          "loadOverridesError": "Ausnahmen konnten nicht geladen werden",
+          "schedulesSaved": "Verfügbarkeitsplan gespeichert",
+          "schedulesSaveError": "Verfügbarkeitsplan konnte nicht gespeichert werden",
+          "scheduleCreateError": "Zeitplan konnte nicht erstellt werden",
+          "scheduleDeleteError": "Zeitplan konnte nicht gelöscht werden",
+          "overrideCreated": "Ausnahme erfolgreich erstellt",
+          "overrideCreateError": "Ausnahme konnte nicht erstellt werden",
+          "overrideUpdated": "Ausnahme erfolgreich aktualisiert",
+          "overrideUpdateError": "Ausnahme konnte nicht aktualisiert werden",
+          "overrideDeleted": "Ausnahme erfolgreich gelöscht",
+          "overrideDeleteError": "Ausnahme konnte nicht gelöscht werden"
+        }
+      },
+      "membersManager": {
+        "title": "Kalendermitglieder",
+        "description": "Verwalten Sie, wer Zugriff auf diesen Kalender hat und deren Berechtigungen.",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "empty": "Keine Mitglieder gefunden.",
+        "you": "Sie",
+        "name": "Name",
+        "username": "Benutzername",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "actions": "Aktionen",
+        "changeRole": "Rolle ändern",
+        "removeMember": "Mitglied entfernen",
+        "removeConfirmTitle": "Mitglied entfernen?",
+        "removeConfirmDescription": "Möchten Sie {name} wirklich aus diesem Kalender entfernen? Der Zugang wird sofort entzogen.",
+        "addMember": "Mitglied hinzufügen"
+      },
+      "addMemberDialog": {
+        "title": "Kalendermitglied hinzufügen",
+        "description": "Suchen Sie nach Organisationsmitgliedern, um sie diesem Kalender hinzuzufügen.",
+        "searchLabel": "Mitglieder suchen",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "noResults": "Keine Mitglieder gefunden, die Ihrer Suche entsprechen.",
+        "selectedUser": "Ausgewählter Benutzer",
+        "roleLabel": "Rolle",
+        "roleDescription": "Wählen Sie die Rolle für dieses Mitglied. Bearbeiter können Kalendereinstellungen ändern, Betrachter können nur ansehen.",
+        "add": "Mitglied hinzufügen"
+      },
+      "dangerZone": {
+        "title": "Gefahrenzone",
+        "warning": "Destruktive Aktionen",
+        "deleteDescription": "Sobald Sie diesen Kalender löschen, gibt es kein Zurück. Alle Daten werden dauerhaft entfernt.",
+        "leaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "deleteCalendar": "Kalender löschen",
+        "leaveCalendar": "Kalender verlassen",
+        "confirmDeleteTitle": "Kalender löschen?",
+        "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie \"{name}\" ein, um das Löschen zu bestätigen.",
+        "confirmLeaveTitle": "Kalender verlassen?",
+        "confirmLeaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "nameMismatch": "Kalendername stimmt nicht überein",
+        "deleteButton": "Kalender löschen",
+        "leaveButton": "Kalender verlassen"
+      },
+      "formsManager": {
+        "title": "Kalenderformulare",
+        "description": "Verwalten Sie Formulare, die diesem Kalender für öffentliche Buchungen zugeordnet sind.",
+        "searchPlaceholder": "Zugeordnete Formulare suchen...",
+        "empty": "Keine Formulare diesem Kalender zugeordnet.",
+        "emptyDescription": "Ordnen Sie Formulare zu, damit Benutzer Termine darüber buchen können.",
+        "formName": "Formular",
+        "slug": "Slug",
+        "status": "Status",
+        "confirmation": "Bestätigung",
+        "actions": "Aktionen",
+        "active": "Aktiv",
+        "inactive": "Inaktiv",
+        "confirmationRequired": "Erforderlich",
+        "confirmationOptional": "Optional",
+        "attachForm": "Formular zuordnen",
+        "editForm": "Einstellungen bearbeiten",
+        "goToFormSettings": "Zum Formular",
+        "detachForm": "Formular entfernen",
+        "toggleActive": "Status umschalten",
+        "openBookingLink": "Buchungslink öffnen",
+        "detachConfirmTitle": "Formular entfernen?",
+        "detachConfirmDescription": "Möchten Sie \"{name}\" wirklich von diesem Kalender entfernen? Bestehende Buchungen sind davon nicht betroffen."
+      },
+      "attachFormDialog": {
+        "title": "Formular zum Kalender zuordnen",
+        "description": "Suchen Sie nach Formularen in Ihrer Organisation, um sie diesem Kalender zuzuordnen.",
+        "searchLabel": "Formulare suchen",
+        "searchPlaceholder": "Nach Formularname suchen...",
+        "noResults": "Keine Formulare gefunden.",
+        "noFormsAvailable": "Alle Organisationsformulare sind bereits diesem Kalender zugeordnet.",
+        "selectedForm": "Ausgewähltes Formular",
+        "slugLabel": "Buchungs-Slug",
+        "slugDescription": "URL-freundliche Kennung für dieses Formular in diesem Kalender.",
+        "slugPlaceholder": "eigener-slug",
+        "isActiveLabel": "Aktiv",
+        "isActiveDescription": "Aktive Formulare sind für öffentliche Buchungen verfügbar.",
+        "confirmationLabel": "Bestätigung erforderlich",
+        "confirmationDescription": "Manuelle Bestätigung für Termine erforderlich.",
+        "attach": "Formular zuordnen"
+      },
+      "editFormDialog": {
+        "title": "Formulareinstellungen bearbeiten",
+        "description": "Aktualisieren Sie die Einstellungen für dieses Formular in diesem Kalender.",
+        "save": "Änderungen speichern"
+      },
+      "messages": {
+        "updated": "Kalender erfolgreich aktualisiert",
+        "updateError": "Kalender konnte nicht aktualisiert werden",
+        "deleted": "Kalender erfolgreich gelöscht",
+        "deleteError": "Kalender konnte nicht gelöscht werden",
+        "left": "Sie haben den Kalender verlassen",
+        "leaveError": "Kalender konnte nicht verlassen werden",
+        "membersLoadError": "Mitglieder konnten nicht geladen werden",
+        "roleUpdated": "Mitgliederrolle aktualisiert",
+        "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+        "memberRemoved": "Mitglied erfolgreich entfernt",
+        "memberRemoveError": "Mitglied konnte nicht entfernt werden",
+        "memberAdded": "Mitglied erfolgreich hinzugefügt",
+        "memberAddError": "Mitglied konnte nicht hinzugefügt werden",
+        "formAttached": "Formular erfolgreich zugeordnet",
+        "formAttachError": "Formular konnte nicht zugeordnet werden",
+        "formUpdated": "Formulareinstellungen aktualisiert",
+        "formUpdateError": "Formulareinstellungen konnten nicht aktualisiert werden",
+        "formDetached": "Formular erfolgreich entfernt",
+        "formDetachError": "Formular konnte nicht entfernt werden",
+        "formsLoadError": "Formulare konnten nicht geladen werden",
+        "pluginsLoadError": "Plugins konnten nicht geladen werden",
+        "pluginInstalled": "Plugin erfolgreich installiert",
+        "pluginInstallError": "Plugin konnte nicht installiert werden",
+        "pluginUninstalled": "Plugin erfolgreich deinstalliert",
+        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden"
+      },
+      "pluginsManager": {
+        "title": "Kalender-Plugins",
+        "description": "Verwalten Sie Plugins für diesen Kalender.",
+        "noPlugins": "Keine Plugins für diesen Kalender verfügbar."
+      }
+    }
+  },
+  "forms": {
+    "title": "Formulare",
+    "description": "Alle Formulare in dieser Organisation anzeigen und verwalten.",
+    "createButton": "Formular erstellen",
+    "searchPlaceholder": "Formulare suchen...",
+    "noDescription": "Keine Beschreibung",
+    "visibility": {
+      "private": "Privat",
+      "organization": "Organisation"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "filters": {
+      "status": "Status",
+      "visibility": "Sichtbarkeit",
+      "role": "Meine Rolle",
+      "allStatuses": "Alle Status",
+      "allVisibilities": "Alle Sichtbarkeiten",
+      "allRoles": "Alle Rollen",
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "empty": {
+      "title": "Keine Formulare gefunden",
+      "description": "Sie haben noch keine Formulare. Erstellen Sie eines, um zu beginnen.",
+      "noResults": "Keine Formulare entsprechen Ihrer Suche."
+    },
+    "validation": {
+      "nameRequired": "Formularname ist erforderlich",
+      "nameMaxLength": "Formularname darf maximal 100 Zeichen lang sein",
+      "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
+    },
+    "create": {
+      "title": "Formular erstellen",
+      "description": "Erstellen Sie ein neues Formular, um Informationen zu sammeln.",
+      "nameLabel": "Formularname",
+      "namePlaceholder": "Mein Formular",
+      "nameDescription": "Geben Sie Ihrem Formular einen aussagekräftigen Namen.",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Wofür ist dieses Formular?",
+      "descriptionDescription": "Optionale Beschreibung für Ihr Formular.",
+      "visibilityLabel": "Sichtbarkeit",
+      "visibilityPlaceholder": "Sichtbarkeit auswählen",
+      "visibilityDescription": "Private Formulare sind nur für Mitglieder sichtbar. Organisationsformulare sind für alle Organisationsmitglieder sichtbar.",
+      "submit": "Formular erstellen"
+    },
+    "messages": {
+      "loadError": "Formulare konnten nicht geladen werden",
+      "created": "Formular erfolgreich erstellt",
+      "createError": "Formular konnte nicht erstellt werden"
+    },
+    "builder": {
+      "title": "Builder",
+      "description": "Erstellen Sie einfache Formulare, um Informationen vor der Terminbuchung zu erfassen.",
+      "tabs": {
+        "editor": "Editor",
+        "preview": "Vorschau"
+      },
+      "stepCount": "{count} Schritt(e)",
+      "steps": "Schritte",
+      "fields": "Felder",
+      "addStep": "Schritt hinzufügen",
+      "addField": "Feld hinzufügen",
+      "fieldCount": "{count} Feld(er)",
+      "untitledStep": "Unbenannter Schritt",
+      "untitledField": "Unbenanntes Feld",
+      "noStepSelected": "Wählen Sie einen Schritt zum Bearbeiten",
+      "noFields": "Noch keine Felder",
+      "noFieldsDescription": "Fügen Sie Felder mit den Schaltflächen oben hinzu",
+      "required": "Erforderlich",
+      "optionCount": "{count} Option(en)",
+      "stepNumber": "Schritt {n}",
+      "stepTitle": "Schritttitel",
+      "stepTitlePlaceholder": "Schritttitel eingeben",
+      "stepDescription": "Schrittbeschreibung",
+      "stepDescriptionPlaceholder": "Optionale Beschreibung für diesen Schritt",
+      "templateTitleLocked": "Vorlagen-Schritttitel werden automatisch gesetzt",
+      "templateBadge": "Vorlage",
+      "templateLockedInfo": "Dies ist ein Vorlagen-Schritt. Seine Felder sind vorkonfiguriert und können nicht geändert werden.",
+      "templateConfigInfo": "Konfigurieren Sie die Vorlagenfelder unten. Einige Eigenschaften können gesperrt sein.",
+      "templateFields": "Vorlagenfelder",
+      "configure": "Konfigurieren",
+      "collectedFields": "Erfasste Felder",
+      "fieldConfig": "Feldeinstellungen",
+      "generalSettings": "Allgemein",
+      "optionsSection": "Optionen",
+      "validationSection": "Validierung",
+      "conditionsSection": "Bedingungen",
+      "addStepDialog": {
+        "title": "Schritt hinzufügen",
+        "description": "Fügen Sie einen benutzerdefinierten Schritt mit eigenen Feldern hinzu oder verwenden Sie eine vorgefertigte Vorlage.",
+        "customTab": "Benutzerdefinierter Schritt",
+        "templateTab": "Vorlagen-Schritt",
+        "stepTitle": "Schritttitel",
+        "stepTitlePlaceholder": "z.B. Persönliche Informationen",
+        "stepTitleDescription": "Geben Sie Ihrem Schritt einen aussagekräftigen Titel.",
+        "addCustom": "Benutzerdefinierten Schritt hinzufügen",
+        "addTemplate": "Vorlagen-Schritt hinzufügen"
+      },
+      "categories": {
+        "text": "Text",
+        "choice": "Auswahl",
+        "datetime": "Datum & Zeit",
+        "layout": "Layout"
+      },
+      "fieldTypes": {
+        "text": "Text",
+        "email": "E-Mail",
+        "phone": "Telefon",
+        "number": "Zahl",
+        "textarea": "Textbereich",
+        "select": "Dropdown",
+        "multiselect": "Mehrfachauswahl",
+        "checkbox": "Kontrollkästchen",
+        "radio": "Optionsfelder",
+        "rating": "Bewertung",
+        "date": "Datum",
+        "time": "Zeit",
+        "datetime": "Datum & Zeit",
+        "heading": "Überschrift",
+        "paragraph": "Absatz",
+        "divider": "Trennlinie"
+      },
+      "fieldLabel": "Bezeichnung",
+      "fieldLabelPlaceholder": "Feldbezeichnung eingeben",
+      "fieldDescription": "Beschreibung",
+      "fieldDescriptionPlaceholder": "Hilfetext für dieses Feld",
+      "fieldDescriptionHelp": "Optionaler Text, der unter dem Feld angezeigt wird, um Benutzern zu helfen.",
+      "fieldPlaceholder": "Platzhalter",
+      "fieldPlaceholderPlaceholder": "Platzhaltertext eingeben",
+      "fieldContent": "Inhalt",
+      "fieldContentPlaceholder": "Überschrift oder Absatztext eingeben",
+      "fieldOptions": "Optionen",
+      "optionPlaceholder": "Option {n}",
+      "optionValue": "Wert",
+      "addOption": "Option hinzufügen",
+      "optionColumns": "Spalten",
+      "optionColumnsDescription": "Anzahl der Spalten für die Anzeige von Optionen.",
+      "columns": {
+        "one": "1 Spalte",
+        "two": "2 Spalten",
+        "three": "3 Spalten",
+        "four": "4 Spalten"
+      },
+      "allowOther": "Sonstiges erlauben",
+      "allowOtherDescription": "Benutzern erlauben, einen benutzerdefinierten Wert einzugeben.",
+      "defaultValue": "Standardwert",
+      "selectDefaultValue": "Standardwert auswählen",
+      "noDefault": "Kein Standard",
+      "defaultValueDescription": "Der Wert, der beim Laden des Formulars vorausgewählt wird.",
+      "templateField": {
+        "fieldId": "Feld-ID",
+        "locked": "Gesperrt",
+        "fieldType": "Feldtyp",
+        "configureField": "Feld konfigurieren",
+        "configureFieldDescription": "Bearbeiten Sie die zulässigen Eigenschaften für dieses Vorlagenfeld.",
+        "alwaysRequired": "Immer erforderlich"
+      },
+      "fieldRequired": "Erforderlich",
+      "fieldRequiredDescription": "Benutzer müssen dieses Feld ausfüllen.",
+      "ratingMin": "Mindestwert",
+      "ratingMax": "Höchstwert",
+      "ratingType": "Anzeigetyp",
+      "ratingTypes": {
+        "stars": "Sterne",
+        "numbers": "Zahlen",
+        "smileys": "Smileys"
+      },
+      "validation": {
+        "minLength": "Mindestlänge",
+        "minLengthPlaceholder": "Min",
+        "maxLength": "Maximallänge",
+        "maxLengthPlaceholder": "Max",
+        "min": "Minimum",
+        "minPlaceholder": "Mindestwert",
+        "max": "Maximum",
+        "maxPlaceholder": "Höchstwert",
+        "minItems": "Min. Auswahl",
+        "minItemsPlaceholder": "Min",
+        "maxItems": "Max. Auswahl",
+        "maxItemsPlaceholder": "Max",
+        "minDate": "Frühestes Datum",
+        "maxDate": "Spätestes Datum",
+        "pattern": "Muster (Regex)",
+        "patternPlaceholder": "z.B. ^[A-Z].*",
+        "patternDescription": "Regulärer Ausdruck zur Validierung.",
+        "customError": "Benutzerdefinierte Fehlermeldung",
+        "customErrorPlaceholder": "z.B. Bitte geben Sie einen gültigen Wert ein",
+        "customErrorDescription": "Nachricht, die bei fehlgeschlagener Validierung angezeigt wird."
+      },
+      "conditions": {
+        "visibleIf": "Anzeigen wenn",
+        "visibleIfDescription": "Dieses Feld nur anzeigen, wenn Bedingungen erfüllt sind.",
+        "requiredIf": "Erforderlich wenn",
+        "requiredIfDescription": "Dieses Feld erforderlich machen, wenn Bedingungen erfüllt sind.",
+        "and": "UND",
+        "or": "ODER",
+        "addCondition": "Bedingung hinzufügen",
+        "clearAll": "Alle löschen",
+        "selectValue": "Wert auswählen",
+        "enterValue": "Wert eingeben",
+        "operators": {
+          "equals": "gleich",
+          "notEquals": "ungleich",
+          "greaterThan": "größer als",
+          "lessThan": "kleiner als",
+          "greaterOrEqual": "mindestens",
+          "lessOrEqual": "höchstens",
+          "empty": "ist leer",
+          "notEmpty": "ist nicht leer",
+          "contains": "enthält",
+          "notContains": "enthält nicht"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "label": "Datum- & Zeitauswahl",
+          "description": "Lassen Sie Benutzer ein verfügbares Datum und eine Uhrzeit aus Ihrem Kalender auswählen.",
+          "integrationNote": "Dieser Schritt integriert sich mit den Verfügbarkeitseinstellungen Ihres Kalenders, um nur verfügbare Zeitfenster anzuzeigen."
+        },
+        "contactInfo": {
+          "label": "Kontaktinformationen",
+          "description": "Erfassen Sie grundlegende Kontaktdaten: Name, E-Mail und Telefonnummer.",
+          "fields": {
+            "firstName": "Vorname",
+            "lastName": "Nachname",
+            "email": "E-Mail",
+            "phone": "Telefon"
+          }
+        },
+        "summary": {
+          "label": "Zusammenfassung",
+          "description": "Zeigen Sie eine Zusammenfassung aller eingegebenen Informationen zur Überprüfung vor dem Absenden an.",
+          "displayNote": "Dieser Schritt zeigt alle in vorherigen Schritten gesammelten Daten zur Benutzerüberprüfung an."
+        }
+      }
+    },
+    "settings": {
+      "title": "Formulareinstellungen",
+      "description": "Konfigurieren Sie Ihre Formulareinstellungen.",
+      "backToForms": "Zurück zu Formulare",
+      "tabs": {
+        "general": "Allgemein",
+        "builder": "Builder",
+        "members": "Mitglieder"
+      },
+      "generalForm": {
+        "title": "Allgemeine Einstellungen",
+        "cardDescription": "Aktualisieren Sie die allgemeinen Informationen Ihres Formulars.",
+        "name": "Name",
+        "nameDescription": "Der Anzeigename Ihres Formulars.",
+        "slug": "URL-Slug",
+        "slugDescription": "URL-freundliche Kennung für Ihr Formular. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "description": "Beschreibung",
+        "descriptionDescription": "Eine kurze Beschreibung dieses Formulars.",
+        "descriptionPlaceholder": "Wofür ist dieses Formular?",
+        "visibility": "Sichtbarkeit",
+        "visibilityDescription": "Steuern Sie, wer dieses Formular sehen kann.",
+        "visibilityPlaceholder": "Sichtbarkeit auswählen",
+        "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
+        "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
+        "isActive": "Aktiv",
+        "isActiveDescription": "Aktive Formulare nehmen neue Einsendungen an."
+      },
+      "membersManager": {
+        "title": "Formularmitglieder",
+        "description": "Verwalten Sie, wer Zugriff auf dieses Formular hat und deren Berechtigungen.",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "empty": "Keine Mitglieder gefunden.",
+        "you": "Sie",
+        "name": "Name",
+        "username": "Benutzername",
+        "email": "E-Mail",
+        "role": "Rolle",
+        "actions": "Aktionen",
+        "changeRole": "Rolle ändern",
+        "removeMember": "Mitglied entfernen",
+        "removeConfirmTitle": "Mitglied entfernen?",
+        "removeConfirmDescription": "Möchten Sie {name} wirklich aus diesem Formular entfernen? Der Zugang wird sofort entzogen.",
+        "addMember": "Mitglied hinzufügen"
+      },
+      "addMemberDialog": {
+        "title": "Formularmitglied hinzufügen",
+        "description": "Suchen Sie nach Organisationsmitgliedern, um sie diesem Formular hinzuzufügen.",
+        "searchLabel": "Mitglieder suchen",
+        "searchPlaceholder": "Nach Name oder E-Mail suchen...",
+        "noResults": "Keine Mitglieder gefunden, die Ihrer Suche entsprechen.",
+        "selectedUser": "Ausgewählter Benutzer",
+        "roleLabel": "Rolle",
+        "roleDescription": "Wählen Sie die Rolle für dieses Mitglied. Bearbeiter können Formulareinstellungen ändern, Betrachter können nur ansehen.",
+        "add": "Mitglied hinzufügen"
+      },
+      "dangerZone": {
+        "title": "Gefahrenzone",
+        "warning": "Destruktive Aktionen",
+        "deleteDescription": "Sobald Sie dieses Formular löschen, gibt es kein Zurück. Alle Daten werden dauerhaft entfernt.",
+        "leaveDescription": "Sie verlieren den Zugang zu diesem Formular. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "deleteForm": "Formular löschen",
+        "leaveForm": "Formular verlassen",
+        "confirmDeleteTitle": "Formular löschen?",
+        "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie \"{name}\" ein, um das Löschen zu bestätigen.",
+        "confirmLeaveTitle": "Formular verlassen?",
+        "confirmLeaveDescription": "Sie verlieren den Zugang zu diesem Formular. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "nameMismatch": "Formularname stimmt nicht überein",
+        "deleteButton": "Formular löschen",
+        "leaveButton": "Formular verlassen"
+      },
+      "messages": {
+        "updated": "Formular erfolgreich aktualisiert",
+        "updateError": "Formular konnte nicht aktualisiert werden",
+        "deleted": "Formular erfolgreich gelöscht",
+        "deleteError": "Formular konnte nicht gelöscht werden",
+        "left": "Sie haben das Formular verlassen",
+        "leaveError": "Formular konnte nicht verlassen werden",
+        "membersLoadError": "Mitglieder konnten nicht geladen werden",
+        "roleUpdated": "Mitgliederrolle aktualisiert",
+        "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+        "memberRemoved": "Mitglied erfolgreich entfernt",
+        "memberRemoveError": "Mitglied konnte nicht entfernt werden",
+        "memberAdded": "Mitglied erfolgreich hinzugefügt",
+        "memberAddError": "Mitglied konnte nicht hinzugefügt werden"
+      },
+      "builder": {
+        "loadError": "Formularschema konnte nicht geladen werden",
+        "saveSuccess": "Formularschema erfolgreich gespeichert",
+        "saveError": "Formularschema konnte nicht gespeichert werden"
+      }
+    },
+    "render": {
+      "previewModeBanner": "Dies ist eine Vorschau. Formularübermittlung ist deaktiviert.",
+      "noSteps": "Dieses Formular hat noch keine konfigurierten Schritte.",
+      "navigation": {
+        "previous": "Zurück",
+        "next": "Weiter",
+        "submit": "Absenden",
+        "submitPreview": "Absenden (Vorschau)"
+      },
+      "validation": {
+        "required": "Dieses Feld ist erforderlich",
+        "minLength": "Mindestens {min} Zeichen erforderlich",
+        "maxLength": "Maximal {max} Zeichen erlaubt",
+        "min": "Wert muss mindestens {min} sein",
+        "max": "Wert darf höchstens {max} sein",
+        "pattern": "Bitte geben Sie einen gültigen Wert ein",
+        "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+        "invalidOption": "Bitte wählen Sie eine gültige Option",
+        "ratingRange": "Bewertung muss zwischen {min} und {max} liegen",
+        "minItems": "Bitte wählen Sie mindestens {min} Option(en)",
+        "maxItems": "Bitte wählen Sie höchstens {max} Option(en)",
+        "minDate": "Das Datum darf nicht vor dem frühesten erlaubten Datum liegen",
+        "maxDate": "Das Datum darf nicht nach dem spätesten erlaubten Datum liegen"
+      },
+      "fields": {
+        "text": {
+          "placeholder": "Text eingeben"
+        },
+        "email": {
+          "placeholder": "E-Mail-Adresse eingeben"
+        },
+        "phone": {
+          "placeholder": "Telefonnummer eingeben"
+        },
+        "number": {
+          "placeholder": "Zahl eingeben"
+        },
+        "textarea": {
+          "placeholder": "Geben Sie Ihren Text hier ein"
+        },
+        "select": {
+          "placeholder": "Option auswählen"
+        },
+        "multiselect": {
+          "placeholder": "Optionen auswählen"
+        },
+        "date": {
+          "placeholder": "Datum auswählen"
+        },
+        "time": {
+          "placeholder": "Zeit auswählen"
+        },
+        "datetime": {
+          "datePlaceholder": "Datum auswählen",
+          "timePlaceholder": "Zeit auswählen"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "title": "Datum & Zeit auswählen",
+          "dateLabel": "Datum",
+          "timeLabel": "Zeit",
+          "durationLabel": "Dauer",
+          "durationPlaceholder": "Dauer auswählen",
+          "previewNote": "Im Live-Modus werden verfügbare Zeitfenster basierend auf der Kalenderverfügbarkeit angezeigt.",
+          "noSlotsAvailable": "Keine Zeitfenster für dieses Datum verfügbar",
+          "fetchError": "Verfügbare Zeitfenster konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+          "selectDate": "Wählen Sie ein Datum, um verfügbare Zeitfenster zu sehen",
+          "selectDuration": "Wählen Sie zuerst eine Dauer",
+          "selectDateAndDuration": "Wählen Sie Datum und Dauer, um verfügbare Zeitfenster zu sehen",
+          "retry": "Erneut versuchen"
+        },
+        "contactInfo": {
+          "title": "Kontaktinformationen",
+          "firstNameLabel": "Vorname",
+          "firstNamePlaceholder": "Max",
+          "lastNameLabel": "Nachname",
+          "lastNamePlaceholder": "Mustermann",
+          "emailLabel": "E-Mail",
+          "emailPlaceholder": "max.mustermann{'@'}beispiel.de",
+          "phoneLabel": "Telefon (Optional)",
+          "phonePlaceholder": "+49 123 456 789"
+        },
+        "summary": {
+          "title": "Ihre Informationen überprüfen",
+          "description": "Bitte überprüfen Sie Ihre Informationen vor dem Absenden.",
+          "appointmentDetails": "Termindetails",
+          "contactDetails": "Kontaktdaten",
+          "additionalInfo": "Zusätzliche Informationen",
+          "noData": "Keine Informationen zum Anzeigen"
+        }
+      }
+    }
+  },
+  "timezone": {
+    "selectPlaceholder": "Zeitzone auswählen...",
+    "detectButton": "Meine Zeitzone erkennen",
+    "searchPlaceholder": "Zeitzonen suchen...",
+    "noResults": "Keine Zeitzone gefunden.",
+    "regions": {
+      "Africa": "Afrika",
+      "America": "Amerika",
+      "Antarctica": "Antarktis",
+      "Arctic": "Arktis",
+      "Asia": "Asien",
+      "Atlantic": "Atlantik",
+      "Australia": "Australien",
+      "Europe": "Europa",
+      "Indian": "Indischer Ozean",
+      "Pacific": "Pazifik"
+    }
+  },
+  "errors": {
+    "generic": "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.",
+    "network": "Netzwerkfehler. Bitte überprüfen Sie Ihre Verbindung.",
+    "unauthorized": "Sie sind nicht berechtigt, diese Aktion auszuführen.",
+    "notFound": "Die angeforderte Ressource wurde nicht gefunden.",
+    "serverError": "Serverfehler. Bitte versuchen Sie es später erneut.",
+    "notFoundPage": {
+      "code": "404",
+      "title": "Seite nicht gefunden",
+      "backHome": "Zurück zur Startseite"
+    }
+  },
+  "time": {
+    "justNow": "Gerade eben",
+    "minuteAgo": "vor {count} Minute",
+    "minutesAgo": "vor {count} Minuten",
+    "hourAgo": "vor {count} Stunde",
+    "hoursAgo": "vor {count} Stunden",
+    "dayAgo": "vor {count} Tag",
+    "daysAgo": "vor {count} Tagen",
+    "weekAgo": "vor {count} Woche",
+    "weeksAgo": "vor {count} Wochen"
+  },
+  "plugins": {
+    "config": {
+      "title": "{name} konfigurieren",
+      "configure": "Konfigurieren",
+      "saved": "Konfiguration gespeichert",
+      "saveError": "Konfiguration konnte nicht gespeichert werden",
+      "loadError": "Konfiguration konnte nicht geladen werden",
+      "noSchema": "Dieses Plugin hat keine konfigurierbaren Optionen",
+      "inheritedFromOrg": "Von Organisation geerbt",
+      "secretPlaceholder": "Wert eingeben oder leer lassen um aktuellen Wert zu behalten",
+      "fields": {
+        "select": {
+          "placeholder": "Option auswählen",
+          "fillDependencies": "Bitte füllen Sie zuerst die erforderlichen Felder aus",
+          "enterCustom": "Eigenen Wert eingeben",
+          "customPlaceholder": "Eigenen Wert eingeben...",
+          "noOptions": "Keine Optionen verfügbar"
+        }
+      }
+    },
+    "oauth": {
+      "microsoftAccount": "Microsoft-Konto",
+      "connectMicrosoft": "Microsoft-Konto verbinden",
+      "disconnect": "Trennen",
+      "connected": "Verbunden",
+      "connectedSince": "Verbunden seit {date}",
+      "disconnectTitle": "Microsoft-Konto trennen?",
+      "disconnectConfirm": "Möchten Sie dieses Microsoft-Konto wirklich trennen? Die Kalendersynchronisierung funktioniert erst wieder, wenn Sie sich erneut verbinden.",
+      "disconnected": "Microsoft-Konto getrennt",
+      "processing": "Verarbeitung...",
+      "successTitle": "Erfolgreich verbunden",
+      "errorTitle": "Verbindung fehlgeschlagen",
+      "connectedAs": "Verbunden als {email}",
+      "closingWindow": "Dieses Fenster wird automatisch geschlossen...",
+      "closeNow": "Jetzt schließen",
+      "invalidCallback": "Ungültiger OAuth-Callback",
+      "popupBlocked": "Popup blockiert. Bitte erlauben Sie Popups für diese Seite.",
+      "connectError": "Microsoft-Konto konnte nicht verbunden werden",
+      "disconnectError": "Microsoft-Konto konnte nicht getrennt werden"
+    }
+  },
+  "admin": {
+    "navigation": {
+      "title": "Administration",
+      "overview": "Übersicht",
+      "users": "Benutzer",
+      "organizations": "Organisationen",
+      "auditLogs": "Audit-Protokolle"
+    },
+    "overview": {
+      "title": "Admin-Dashboard",
+      "description": "Systemübersicht und Metriken",
+      "totalUsers": "Gesamtbenutzer",
+      "totalOrganizations": "Gesamtorganisationen",
+      "todayEvents": "Heutige Ereignisse",
+      "successRate": "Erfolgsrate",
+      "recentActivity": "Letzte Aktivität",
+      "recentActivityDescription": "Neueste Audit-Ereignisse im gesamten System",
+      "viewAll": "Alle anzeigen",
+      "noActivity": "Keine aktuellen Aktivitäten",
+      "noActivityHint": "Aktivitäten werden hier angezeigt, sobald Ereignisse auftreten",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "earlier": "Früher"
+    },
+    "users": {
+      "title": "Benutzer",
+      "description": "Alle Benutzer im System verwalten",
+      "info": {
+        "title": "Benutzerinformationen",
+        "description": "Grundlegende Benutzerprofilinformationen"
+      },
+      "stats": {
+        "title": "Übersichtsstatistiken",
+        "description": "Benutzeraktivitätsstatistiken",
+        "organizations": "Organisationen",
+        "calendars": "Kalender",
+        "appointments": "Termine",
+        "activeSessions": "Aktive Sitzungen",
+        "owned": "{count} besitzt"
+      },
+      "memberships": {
+        "title": "Mitgliedschaften",
+        "description": "Organisationen, denen dieser Benutzer angehört",
+        "noMemberships": "Benutzer ist kein Mitglied einer Organisation",
+        "organization": "Organisation",
+        "joined": "Beigetreten"
+      },
+      "sessions": {
+        "title": "Sitzungen",
+        "description": "Aktive Sitzungen für diesen Benutzer",
+        "noSessions": "Keine aktiven Sitzungen",
+        "device": "Gerät",
+        "ipAddress": "IP-Adresse",
+        "created": "Erstellt",
+        "expires": "Läuft ab"
+      },
+      "actionsCard": {
+        "title": "Aktionen",
+        "description": "Administrative Aktionen für diesen Benutzer",
+        "sendPasswordReset": "Passwort-Reset senden",
+        "invalidateSessions": "Alle Sitzungen ungültig machen",
+        "dangerZone": "Gefahrenzone",
+        "deleteUser": "Benutzer löschen"
+      },
+      "deleteDialog": {
+        "title": "Benutzer löschen?",
+        "description": "Diese Aktion kann nicht rückgängig gemacht werden. Das Benutzerkonto und alle zugehörigen Daten werden dauerhaft gelöscht.",
+        "confirm": "Benutzer löschen"
+      },
+      "invalidateSessionsDialog": {
+        "title": "Alle Sitzungen ungültig machen?",
+        "description": "Alle aktiven Sitzungen für diesen Benutzer werden beendet. Der Benutzer muss sich erneut anmelden.",
+        "confirm": "Sitzungen ungültig machen"
+      },
+      "passwordResetDialog": {
+        "title": "Passwort-Reset-E-Mail senden?",
+        "descriptionPrefix": "Eine Passwort-Reset-E-Mail wird an ",
+        "descriptionSuffix": " gesendet. Der Benutzer kann dann ein neues Passwort festlegen.",
+        "confirm": "Reset-E-Mail senden"
+      }
+    },
+    "organizations": {
+      "title": "Organisationen",
+      "description": "Alle Organisationen im System verwalten",
+      "info": {
+        "title": "Organisationsinformationen",
+        "description": "Grundlegende Organisationsdetails"
+      },
+      "stats": {
+        "title": "Übersichtsstatistiken",
+        "description": "Organisationsstatistiken",
+        "members": "Mitglieder",
+        "calendars": "Kalender",
+        "forms": "Formulare",
+        "appointments": "Termine"
+      },
+      "quota": {
+        "title": "Kontingentinformationen",
+        "description": "Ressourcennutzung und Limits",
+        "editQuota": "Kontingent bearbeiten",
+        "createQuota": "Kontingent erstellen",
+        "deleteQuota": "Löschen",
+        "noQuota": "Kein Kontingent für diese Organisation konfiguriert",
+        "status": "Status",
+        "maxUsers": "Max. Benutzer",
+        "maxCalendars": "Max. Kalender",
+        "max": "Max: {count}",
+        "noLimit": "Kein Limit",
+        "pluginQuotas": "Plugin-Kontingente",
+        "addPlugin": "Plugin hinzufügen",
+        "noPlugins": "Keine Plugin-Kontingente konfiguriert",
+        "noPluginsHint": "Klicken Sie auf \"Plugin hinzufügen\", um Plugins für diese Organisation zu aktivieren",
+        "plugin": "Plugin",
+        "enabled": "Aktiviert",
+        "provisioned": "Bereitgestellt"
+      },
+      "quotaForm": {
+        "createTitle": "Kontingent erstellen",
+        "editTitle": "Kontingent bearbeiten",
+        "createDescription": "Ressourcenlimits für diese Organisation festlegen",
+        "editDescription": "Ressourcenlimits für diese Organisation aktualisieren"
+      },
+      "deleteQuotaDialog": {
+        "title": "Kontingent löschen?",
+        "description": "Alle Kontingentlimits für diese Organisation werden entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+        "confirm": "Kontingent löschen"
+      },
+      "addPluginDialog": {
+        "title": "Plugin-Kontingent hinzufügen",
+        "description": "Ein Plugin für diese Organisation aktivieren, um die Funktionalität zu erweitern",
+        "searchLabel": "Plugins suchen",
+        "searchPlaceholder": "Nach Name oder Beschreibung suchen...",
+        "allProvisioned": "Alle verfügbaren Plugins wurden bereitgestellt",
+        "noResults": "Keine Plugins entsprechen Ihrer Suche",
+        "selectedPlugin": "Ausgewähltes Plugin",
+        "enablePlugin": "Plugin aktivieren",
+        "enableDescription": "Wenn aktiviert, ist das Plugin für diese Organisation aktiv",
+        "submit": "Plugin hinzufügen",
+        "adding": "Wird hinzugefügt..."
+      },
+      "deletePluginDialog": {
+        "title": "Plugin-Kontingent entfernen?",
+        "descriptionPrefix": "Das ",
+        "descriptionSuffix": "-Plugin-Kontingent wird von dieser Organisation entfernt.",
+        "confirm": "Plugin entfernen"
+      }
+    },
+    "audit": {
+      "title": "Audit-Protokolle",
+      "description": "Systemprüfpfad und Aktivitätsprotokolle anzeigen",
+      "searchPlaceholder": "Nach Ressourcen-ID suchen...",
+      "export": "Exportieren",
+      "exportCsv": "Als CSV exportieren",
+      "exportJson": "Als JSON exportieren",
+      "exportSuccess": "Export abgeschlossen",
+      "exportError": "Protokolle konnten nicht exportiert werden",
+      "eventTypes": "Ereignistypen",
+      "statusSuccess": "Erfolgreich",
+      "statusFailure": "Fehlgeschlagen",
+      "actorUser": "Benutzer",
+      "actorSystem": "System",
+      "actorService": "Dienst",
+      "actorUnknown": "Unbekannt",
+      "actorInfo": {
+        "title": "Akteurinformationen",
+        "description": "Wer diese Aktion durchgeführt hat",
+        "actorType": "Akteurtyp",
+        "actor": "Akteur",
+        "actorId": "Akteur-ID"
+      },
+      "requestDetails": {
+        "title": "Anforderungsdetails",
+        "ipAddress": "IP-Adresse:",
+        "userAgent": "User Agent:",
+        "requestId": "Anfrage-ID:",
+        "correlationId": "Korrelations-ID:",
+        "duration": "Dauer:",
+        "ms": "ms",
+        "noDetails": "Keine Anforderungsdetails verfügbar"
+      },
+      "changes": {
+        "title": "Änderungen",
+        "description": "Was in dieser Operation geändert wurde",
+        "field": "Feld",
+        "oldValue": "Alter Wert",
+        "newValue": "Neuer Wert",
+        "more": "mehr",
+        "less": "weniger"
+      },
+      "event": {
+        "title": "Ereignisinformationen",
+        "description": "Details zum Audit-Ereignis",
+        "eventType": "Ereignistyp",
+        "logId": "Protokoll-ID",
+        "resourceType": "Ressourcentyp",
+        "resourceId": "Ressourcen-ID",
+        "resourceName": "Ressourcenname"
+      },
+      "metadata": {
+        "errorDetails": "Fehlerdetails",
+        "errorDescription": "Informationen über den Fehler",
+        "additionalMetadata": "Zusätzliche Metadaten",
+        "metadataDescription": "Zusätzliche Informationen zu diesem Ereignis"
+      },
+      "relatedEvents": {
+        "title": "Verwandte Ereignisse",
+        "description": "Andere Ereignisse im Zusammenhang mit dieser Aktion",
+        "resource": "Ressource"
+      }
+    },
+    "filters": {
+      "allRoles": "Alle Rollen",
+      "allVerification": "Alle Verifizierung",
+      "verified": "Verifiziert",
+      "unverified": "Nicht verifiziert",
+      "allQuota": "Alle Kontingente",
+      "hasQuota": "Hat Kontingent",
+      "noQuota": "Kein Kontingent",
+      "allStatus": "Alle Status",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "allActors": "Alle Akteure",
+      "allUsers": "Alle Benutzer",
+      "allOrganizations": "Alle Organisationen",
+      "searchUsers": "Benutzer suchen...",
+      "searchOrganizations": "Organisationen suchen...",
+      "pickDateRange": "Datumsbereich wählen",
+      "createdDate": "Erstellungsdatum",
+      "dateRange": "Datumsbereich",
+      "from": "Von",
+      "to": "Bis"
+    },
+    "table": {
+      "user": "Benutzer",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "organizations": "Organisationen",
+      "verified": "Verifiziert",
+      "created": "Erstellt",
+      "organization": "Organisation",
+      "members": "Mitglieder",
+      "calendars": "Kalender",
+      "forms": "Formulare",
+      "quota": "Kontingent",
+      "users": "Benutzer",
+      "event": "Ereignis",
+      "actor": "Akteur",
+      "resource": "Ressource",
+      "status": "Status",
+      "timestamp": "Zeitstempel"
+    },
+    "actions": {
+      "viewDetails": "Details anzeigen"
+    },
+    "common": {
+      "yes": "Ja",
+      "no": "Nein",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "verified": "Verifiziert",
+      "unverified": "Nicht verifiziert",
+      "id": "ID",
+      "ownerId": "Eigentümer-ID",
+      "paid": "Bezahlt"
+    },
+    "labels": {
+      "id": "ID",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "status": "Status",
+      "created": "Erstellt",
+      "timestamp": "Zeitstempel",
+      "device": "Gerät",
+      "ipAddress": "IP-Adresse",
+      "expires": "Läuft ab",
+      "joined": "Beigetreten",
+      "ownerId": "Eigentümer-ID",
+      "paid": "Bezahlt",
+      "maxUsers": "Max. Benutzer",
+      "maxCalendars": "Max. Kalender",
+      "max": "Max: {count}",
+      "noLimit": "Kein Limit",
+      "owned": "{count} besitzt"
+    }
+  },
+  "invitations": {
+    "messages": {
+      "invalidToken": "Ungultiger oder abgelaufener Einladungslink.",
+      "processing": "Ihre Einladung wird verarbeitet...",
+      "acceptSuccess": "Sie sind der Organisation erfolgreich beigetreten!",
+      "acceptError": "Die Einladung konnte nicht angenommen werden. Der Link ist moglicherweise abgelaufen."
+    }
+  },
+  "publicBooking": {
+    "title": "Termin buchen",
+    "loading": "Buchungsformular wird geladen...",
+    "notFound": "Buchungsformular nicht gefunden",
+    "inactive": "Dieses Buchungsformular ist derzeit nicht verfügbar",
+    "submitError": "Buchung konnte nicht übermittelt werden. Bitte versuchen Sie es erneut.",
+    "errorTitle": "Fehler",
+    "success": {
+      "title": "Buchung übermittelt",
+      "confirmed": "Ihr Termin wurde bestätigt!",
+      "pending": "Ihre Buchung wurde übermittelt. Bitte überprüfen Sie Ihre E-Mail, um Ihren Termin zu bestätigen.",
+      "checkEmail": "Eine Bestätigungs-E-Mail wurde an Ihre E-Mail-Adresse gesendet.",
       "appointmentDetails": "Termindetails",
-      "cancellationReason": "Stornierungsgrund (Optional)",
-      "cancellationReasonPlaceholder": "Bitte geben Sie einen Grund für die Stornierung an (optional)...",
-      "cancelling": "Wird storniert...",
-      "invalidLink": "Ungültiger Link",
-      "invalidLinkMessage": "Dieser Stornierungslink ist nicht mehr gültig. Bitte kontaktieren Sie den Terminveranstalter, wenn Sie Hilfe benötigen.",
-      "invalidAppointmentId": "Ungültige Termin-ID.",
-      "invalidCancellationLink": "Dieser Stornierungslink ist ungültig.",
-      "loadFailed": "Termindetails konnten nicht geladen werden.",
-      "cancelFailed": "Termin konnte nicht storniert werden."
+      "calendar": "Kalender",
+      "dateTime": "Datum & Uhrzeit"
     },
-    "confirmation": {
-      "loadingDetails": "Termindetails werden geladen...",
-      "appointmentDetails": "Termindetails",
-      "confirmAppointment": "Termin bestätigen",
-      "declineAppointment": "Termin ablehnen",
-      "confirmMessage": "Bitte überprüfen und bestätigen Sie Ihre Termindetails unten.",
-      "declineMessage": "Sind Sie sicher, dass Sie diesen Termin ablehnen möchten?",
+    "confirm": {
+      "title": "Termin bestätigen",
+      "description": "Bitte bestätigen Sie Ihren Termin, indem Sie auf die Schaltfläche unten klicken.",
+      "button": "Termin bestätigen",
       "confirming": "Wird bestätigt...",
-      "declining": "Wird abgelehnt...",
-      "decline": "Ablehnen",
-      "invalidOrExpiredLink": "Ungültiger oder abgelaufener Link",
-      "invalidOrExpiredMessage": "Dieser Bestätigungslink ist nicht mehr gültig oder abgelaufen. Bitte kontaktieren Sie den Terminveranstalter, wenn Sie Hilfe benötigen.",
-      "invalidToken": "Ungültiges Bestätigungstoken.",
-      "invalidConfirmationLink": "Dieser Bestätigungslink ist ungültig.",
-      "linkExpired": "Dieser Bestätigungslink ist abgelaufen.",
-      "loadFailed": "Bestätigungsdetails konnten nicht geladen werden.",
-      "confirmFailed": "Termin konnte nicht bestätigt werden.",
-      "declineFailed": "Termin konnte nicht abgelehnt werden."
+      "success": "Ihr Termin wurde bestätigt!",
+      "alreadyConfirmed": "Dieser Termin ist bereits bestätigt.",
+      "cancelled": "Dieser Termin wurde storniert.",
+      "expired": "Dieser Bestätigungslink ist abgelaufen oder ungültig.",
+      "invalidToken": "Ungültiger Bestätigungslink.",
+      "error": "Termin konnte nicht bestätigt werden. Bitte versuchen Sie es erneut."
     },
-    "steps": {
-      "personalInfo": {
-        "firstNamePlaceholder": "Max",
-        "lastNamePlaceholder": "Mustermann",
-        "emailPlaceholder": "max.mustermann{'@'}beispiel.de",
-        "phonePlaceholder": "+49 (123) 456-7890",
-        "notesPlaceholder": "Zusätzliche Informationen oder besondere Wünsche...",
-        "required": "Erforderlich",
-        "optional": "Optional",
-        "notesHelpText": "Teilen Sie spezifische Anforderungen oder Präferenzen für Ihren Termin mit."
-      },
-      "dateTime": {
-        "duration": "Dauer",
-        "noSlotsAvailable": "Keine Zeitfenster für das ausgewählte Datum verfügbar",
-        "selectDateAndDuration": "Wählen Sie ein Datum und eine Dauer, um verfügbare Zeitfenster anzuzeigen",
-        "selectDuration": "Wählen Sie eine Dauer, um verfügbare Zeitfenster anzuzeigen",
-        "selectDate": "Wählen Sie ein Datum, um verfügbare Zeitfenster anzuzeigen"
-      },
-      "dynamic": {
-        "additionalInformation": "Zusätzliche Informationen",
-        "selectPlaceholder": "Option auswählen"
-      },
-      "attendees": {
-        "title": "Teilnehmer verwalten",
-        "description": "Fügen Sie weitere Teilnehmer zu diesem Termin hinzu",
-        "mainContact": "Hauptkontakt",
-        "addAnother": "Weiteren Teilnehmer hinzufügen",
-        "addNew": "Neuen Teilnehmer hinzufügen",
-        "firstName": "Vorname",
-        "lastName": "Nachname",
-        "emailAddress": "E-Mail-Adresse",
-        "phoneNumber": "Telefonnummer",
-        "addAttendee": "Teilnehmer hinzufügen"
-      }
-    },
-    "dialogs": {
-      "continueBooking": {
-        "title": "Vorherige Buchung fortsetzen?",
-        "description": "Wir haben Daten aus einer vorherigen Buchungssitzung gefunden. Möchten Sie dort fortfahren, wo Sie aufgehört haben, oder neu beginnen?",
-        "savedInfo": "Gespeicherte Informationen:",
-        "progressSaved": "Fortschritt bis Schritt {step} gespeichert",
-        "formDataSaved": "Formulardaten gespeichert",
-        "localStorageInfo": "Diese Daten werden lokal auf Ihrem Gerät gespeichert und werden entfernt, wenn Sie neu beginnen.",
-        "startFresh": "Neu beginnen",
-        "continue": "Fortsetzen"
-      }
-    },
-    "footer": {
-      "craftedWith": "wurde mit Liebe erstellt von",
-      "inBavaria": "in Bayern.",
-      "imprint": "Impressum",
-      "privacy": "Datenschutz"
+    "cancel": {
+      "title": "Termin stornieren",
+      "warning": "Sind Sie sicher, dass Sie diesen Termin stornieren möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "reasonLabel": "Grund für die Stornierung (optional)",
+      "reasonPlaceholder": "Teilen Sie uns mit, warum Sie stornieren...",
+      "button": "Termin stornieren",
+      "cancelling": "Wird storniert...",
+      "success": "Ihr Termin wurde storniert.",
+      "alreadyCancelled": "Dieser Termin wurde bereits storniert.",
+      "expired": "Dieser Stornierungslink ist abgelaufen oder ungültig.",
+      "invalidToken": "Ungültiger Stornierungslink.",
+      "error": "Termin konnte nicht storniert werden. Bitte versuchen Sie es erneut."
     }
   }
 }

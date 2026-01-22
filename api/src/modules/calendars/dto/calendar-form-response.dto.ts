@@ -1,0 +1,44 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class CalendarFormFormDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiPropertyOptional()
+  description: string | null;
+
+  @ApiProperty()
+  isActive: boolean;
+}
+
+export class CalendarFormResponseDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  calendarId: string;
+
+  @ApiProperty({ type: CalendarFormFormDto })
+  form: CalendarFormFormDto;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  isActive: boolean;
+
+  @ApiProperty({ description: 'Whether appointments booked via this form require confirmation' })
+  confirmationRequired: boolean;
+
+  @ApiProperty()
+  createdAt: Date;
+
+  @ApiProperty()
+  updatedAt: Date;
+}

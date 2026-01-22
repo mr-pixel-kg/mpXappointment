@@ -1,35 +1,30 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { CalendarForm } from '../calendars/entities/calendar-form.entity';
+import { MembershipsModule } from '../memberships/memberships.module';
 import { Form } from './entities/form.entity';
-import { FormStep } from './entities/form-step.entity';
-import { FormField } from './entities/form-field.entity';
+import { FormMember } from './entities/form-member.entity';
 import { FormSubmission } from './entities/form-submission.entity';
+import { FormMembersService } from './form-members.service';
+import { FormSubmissionsService } from './form-submissions.service';
 import { FormsController } from './forms.controller';
-import { FormsService } from './services/forms.service';
-import { TemplateService } from './services/template.service';
-import { FormSubmissionService } from './services/form-submission.service';
-import { FormValidationService } from './services/form-validation.service';
-import { FormConditionService } from './services/form-condition.service';
-import { Calendar } from '@/modules/calendars/entities/calendar.entity';
+import { FormsService } from './forms.service';
+import { SchemaValidationService } from './schema-validation/schema-validation.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      Form,
-      FormStep,
-      FormField,
-      FormSubmission,
-      Calendar,
-    ]),
+    TypeOrmModule.forFeature([Form, FormMember, FormSubmission, CalendarForm]),
+    forwardRef(() => MembershipsModule),
   ],
   controllers: [FormsController],
-  providers: [
+  providers: [FormsService, FormMembersService, FormSubmissionsService, SchemaValidationService],
+  exports: [
     FormsService,
-    TemplateService,
-    FormSubmissionService,
-    FormValidationService,
-    FormConditionService,
+    FormMembersService,
+    FormSubmissionsService,
+    SchemaValidationService,
+    TypeOrmModule,
   ],
-  exports: [FormsService, FormSubmissionService],
 })
 export class FormsModule {}

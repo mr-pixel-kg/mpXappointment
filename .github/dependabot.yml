@@ -1,43 +1,105 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directory: "/api"
-    target-branch: "development"
-    reviewers:
-      - "Sebastian-Stepper"
+    directory: "/"
+    versioning-strategy: increase
     schedule:
       interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      commitlint:
+        patterns:
+          - "@commitlint/*"
     labels:
-      - dependencies
-      - javascript
-      - api
-      - automated
-    open-pull-requests-limit: 20
+      - "dependencies"
+
+  - package-ecosystem: "npm"
+    directory: "/api"
+    versioning-strategy: increase
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      nestjs:
+        patterns:
+          - "@nestjs/*"
+      testing:
+        patterns:
+          - "jest"
+          - "ts-jest"
+          - "@types/jest"
+          - "supertest"
+          - "@types/supertest"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "typescript-eslint"
+      typescript:
+        patterns:
+          - "typescript"
+          - "@types/*"
+      react-email:
+        patterns:
+          - "@react-email/*"
+          - "react"
+    labels:
+      - "dependencies"
+    open-pull-requests-limit: 10
 
   - package-ecosystem: "npm"
     directory: "/web"
-    target-branch: "development"
-    reviewers:
-      - "Sebastian-Stepper"
+    versioning-strategy: increase
     schedule:
       interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      vue:
+        patterns:
+          - "vue"
+          - "vue-router"
+          - "vue-tsc"
+          - "@vitejs/plugin-vue"
+      vite:
+        patterns:
+          - "vite"
+          - "vite-*"
+          - "@vitejs/*"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "typescript-eslint"
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+          - "tailwind-*"
+      validation:
+        patterns:
+          - "vee-validate"
+          - "@vee-validate/*"
+          - "zod"
     labels:
-      - dependencies
-      - javascript
-      - web
-      - automated
-    open-pull-requests-limit: 20
+      - "dependencies"
+    open-pull-requests-limit: 10
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    target-branch: "development"
     schedule:
-      interval: "monthly"
-    reviewers:
-      - "manuelkienlein"
-    open-pull-requests-limit: 10
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    labels:
+      - "dependencies"

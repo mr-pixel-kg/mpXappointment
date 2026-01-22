@@ -1,56 +1,54 @@
+# syntax=docker/dockerfile:1
 
-FROM node:22-alpine3.20 AS deps
-WORKDIR /usr/src/app
+ARG NODE_VERSION=22
 
-COPY package.json yarn.lock ./
+FROM node:${NODE_VERSION}-alpine AS base
 
-RUN --mount=type=cache,id=yarn,target=/root/.yarn \
-    --mount=type=cache,id=yarn-cache,target=/usr/local/share/.cache/yarn \
-    --mount=type=cache,id=node-modules,target=/usr/src/app/node_modules \
-    yarn install --frozen-lockfile --network-timeout 100000 && \
-    cp -R node_modules /tmp/node_modules_cache
+WORKDIR /app
 
-FROM node:22-alpine3.20 AS builder
-WORKDIR /usr/src/app
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
-ARG VERSION=unknown
-ENV APP_VERSION=${VERSION}
+COPY package.json pnpm-lock.yaml ./
 
-COPY --from=deps /tmp/node_modules_cache ./node_modules
+FROM base AS deps
+RUN --mount=type=cache,id=pnpm-api,target=/pnpm/store pnpm install --frozen-lockfile
 
+FROM base AS prod-deps
+RUN --mount=type=cache,id=pnpm-api,target=/pnpm/store pnpm install --frozen-lockfile --prod
+
+FROM deps AS build
 COPY . .
+RUN pnpm build
 
-RUN yarn build
+FROM node:${NODE_VERSION}-alpine AS production
 
-FROM node:22-alpine3.20 AS prod-deps
-WORKDIR /usr/src/app
+RUN apk add --no-cache tini wget
 
-COPY package.json yarn.lock ./
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nestjs
 
-RUN --mount=type=cache,id=yarn-prod,target=/root/.yarn \
-    --mount=type=cache,id=yarn-cache-prod,target=/usr/local/share/.cache/yarn \
-    yarn install --production --frozen-lockfile --ignore-scripts --network-timeout 100000
+WORKDIR /app
 
-FROM node:22-alpine3.20 AS runner
-WORKDIR /usr/src/app
+COPY --from=build --chown=nestjs:nodejs /app/dist ./dist
+COPY --from=prod-deps --chown=nestjs:nodejs /app/node_modules ./node_modules
+COPY --from=build --chown=nestjs:nodejs /app/package.json ./
 
-ARG VERSION=unknown
-ENV APP_VERSION=${VERSION}
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3000
 
-RUN apk add --no-cache tini && \
-    addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001
-
-COPY --from=prod-deps --chown=nodejs:nodejs /usr/src/app/node_modules ./node_modules
-COPY --from=builder --chown=nodejs:nodejs /usr/src/app/dist ./dist
-COPY --chown=nodejs:nodejs package.json ./
-
-USER nodejs
-
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-    CMD node -e "require('http').get('http://localhost:3000/metrics/health', (res) => process.exit(res.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+USER nestjs
 
 EXPOSE 3000
 
-ENTRYPOINT ["/sbin/tini", "-g", "--"]
-CMD ["node", "--enable-source-maps", "--max-old-space-size=512", "dist/main.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health/readiness || exit 1
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["node", "--enable-source-maps", "dist/src/main.js"]
+
+LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment"
+LABEL org.opencontainers.image.description="mpXappointment API Server"
+LABEL org.opencontainers.image.licenses="MIT"

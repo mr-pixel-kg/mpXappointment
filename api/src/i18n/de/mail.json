@@ -1,0 +1,151 @@
+{
+  "welcome": {
+    "subject": "Willkommen bei {appName}!",
+    "preview": "Willkommen bei {appName}!",
+    "heading": "Willkommen bei {appName}!",
+    "greeting": "Hallo {userName},",
+    "body1": "Vielen Dank, dass du ein Konto bei {appName} erstellt hast. Wir freuen uns, dich an Bord zu haben!",
+    "body2": "Dein Konto wurde erfolgreich erstellt und du kannst jetzt Termine buchen.",
+    "signature": "Mit freundlichen Grüßen,",
+    "team": "Das {appName} Team"
+  },
+  "verification": {
+    "subject": "Bestätige deine E-Mail-Adresse für {appName}",
+    "preview": "Bestätige deine E-Mail-Adresse, um deine Registrierung abzuschließen",
+    "heading": "E-Mail-Adresse bestätigen",
+    "greeting": "Hallo {userName},",
+    "body": "Vielen Dank für deine Anmeldung bei {appName}. Bitte klicke auf den Button unten, um deine E-Mail-Adresse zu bestätigen.",
+    "button": "E-Mail bestätigen",
+    "expires": "Dieser Link ist {expiresIn} gültig.",
+    "alternativeText": "Falls der Button nicht funktioniert, kopiere diese URL in deinen Browser:",
+    "ignore": "Falls du kein Konto erstellt hast, kannst du diese E-Mail ignorieren."
+  },
+  "passwordReset": {
+    "subject": "Passwort zurücksetzen für {appName}",
+    "preview": "Setze dein Passwort für {appName} zurück",
+    "heading": "Passwort zurücksetzen",
+    "greeting": "Hallo {userName},",
+    "body": "Wir haben eine Anfrage erhalten, das Passwort für dein {appName}-Konto zurückzusetzen. Klicke auf den Button unten, um ein neues Passwort zu wählen.",
+    "button": "Passwort zurücksetzen",
+    "expires": "Dieser Link ist {expiresIn} gültig.",
+    "alternativeText": "Falls der Button nicht funktioniert, kopiere diese URL in deinen Browser:",
+    "ignore": "Falls du keine Passwort-Zurücksetzung angefordert hast, kannst du diese E-Mail ignorieren. Dein Passwort bleibt unverändert."
+  },
+  "loginNotification": {
+    "subject": "Neue Anmeldung bei deinem {appName}-Konto",
+    "preview": "Wir haben eine neue Anmeldung bei deinem {appName}-Konto festgestellt",
+    "heading": "Neue Anmeldung erkannt",
+    "greeting": "Hallo {userName},",
+    "body": "Wir haben eine neue Anmeldung bei deinem {appName}-Konto festgestellt. Hier sind die Details:",
+    "labels": {
+      "time": "Zeit",
+      "device": "Gerät",
+      "browser": "Browser",
+      "location": "Standort",
+      "ip": "IP-Adresse"
+    },
+    "notYou": "Falls das nicht du warst, sichere bitte sofort dein Konto, indem du dein Passwort änderst."
+  },
+  "invitation": {
+    "subject": "Du wurdest eingeladen, {organizationName} beizutreten",
+    "preview": "Du wurdest eingeladen, {organizationName} auf {appName} beizutreten",
+    "heading": "Du bist eingeladen!",
+    "greeting": "Hallo,",
+    "greetingWithName": "Hallo {userName},",
+    "body": "Du wurdest eingeladen, {organizationName} auf {appName} beizutreten.",
+    "button": "Einladung annehmen",
+    "expires": "Diese Einladung ist {expiresIn} gültig.",
+    "alternativeText": "Falls der Button nicht funktioniert, kopiere diese URL in deinen Browser:",
+    "ignore": "Falls du nicht beitreten möchtest, kannst du diese E-Mail ignorieren.",
+    "codeLabel": "Oder verwende diesen Einladungscode:",
+    "codeInstruction": "Gib diesen Code in der App ein, um der Organisation beizutreten"
+  },
+  "footer": {
+    "automated": "Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese E-Mail.",
+    "copyright": "{year} {appName}. Alle Rechte vorbehalten."
+  },
+  "appointmentCreated": {
+    "subject": "Dein Termin bei {calendarName}",
+    "subjectPending": "Bitte bestätige deinen Termin bei {calendarName}",
+    "preview": "Dein Termin wurde bestätigt",
+    "previewPending": "Bitte bestätige deinen Termin",
+    "heading": "Termin gebucht!",
+    "headingPending": "Termin bestätigen",
+    "greeting": "Hallo {userName},",
+    "bodyConfirmed": "Dein Termin wurde bestätigt. Hier sind die Details:",
+    "bodyPending": "Deine Terminanfrage wurde empfangen. Bitte klicke auf den Button unten, um deine Buchung zu bestätigen.",
+    "details": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "confirmButton": "Termin bestätigen",
+    "cancelButton": "Termin absagen",
+    "confirmNote": "Bitte bestätige innerhalb von 24 Stunden, sonst verfällt deine Buchung.",
+    "cancelNote": "Möchtest du absagen? Klicke auf den Button oben."
+  },
+  "appointmentConfirmed": {
+    "subject": "Termin bestätigt - {calendarName}",
+    "preview": "Dein Termin wurde bestätigt",
+    "heading": "Termin bestätigt!",
+    "greeting": "Hallo {userName},",
+    "body": "Gute Neuigkeiten! Dein Termin wurde bestätigt. Hier sind die Details:",
+    "details": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "cancelButton": "Termin absagen",
+    "cancelNote": "Möchtest du absagen? Klicke auf den Button oben."
+  },
+  "appointmentCancelled": {
+    "subject": "Termin abgesagt - {calendarName}",
+    "preview": "Dein Termin wurde abgesagt",
+    "heading": "Termin abgesagt",
+    "greeting": "Hallo {userName},",
+    "body": "Dein Termin wurde abgesagt.",
+    "details": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "reasonLabel": "Grund",
+    "rebookText": "Möchtest du erneut buchen? Besuche unsere Buchungsseite."
+  },
+  "appointmentOwnerNotification": {
+    "created": {
+      "subject": "Neuer Termin: {attendeeName}",
+      "preview": "Ein neuer Termin wurde gebucht",
+      "heading": "Neuer Termin",
+      "body": "Ein neuer Termin wurde auf {calendarName} gebucht."
+    },
+    "confirmed": {
+      "subject": "Termin bestätigt: {attendeeName}",
+      "preview": "Ein Termin wurde bestätigt",
+      "heading": "Termin bestätigt",
+      "body": "Ein Termin auf {calendarName} wurde bestätigt."
+    },
+    "cancelled": {
+      "subject": "Termin abgesagt: {attendeeName}",
+      "preview": "Ein Termin wurde abgesagt",
+      "heading": "Termin abgesagt",
+      "body": "Ein Termin auf {calendarName} wurde abgesagt."
+    },
+    "greeting": "Hallo {userName},",
+    "cancelledByLabel": "Abgesagt von",
+    "cancelledByAttendee": "Teilnehmer",
+    "cancelledByAdmin": "Administrator",
+    "reasonLabel": "Grund",
+    "attendeeDetails": {
+      "label": "Teilnehmer",
+      "emailLabel": "E-Mail",
+      "phoneLabel": "Telefon"
+    },
+    "appointmentDetails": {
+      "dateLabel": "Datum",
+      "timeLabel": "Uhrzeit",
+      "calendarLabel": "Kalender"
+    },
+    "viewButton": "Im Dashboard anzeigen"
+  }
+}

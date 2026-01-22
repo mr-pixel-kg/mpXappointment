@@ -1,0 +1,151 @@
+{
+  "welcome": {
+    "subject": "Welcome to {appName}!",
+    "preview": "Welcome to {appName}!",
+    "heading": "Welcome to {appName}!",
+    "greeting": "Hi {userName},",
+    "body1": "Thank you for creating an account with {appName}. We're excited to have you on board!",
+    "body2": "Your account has been successfully created and you can now start booking appointments.",
+    "signature": "Best regards,",
+    "team": "The {appName} Team"
+  },
+  "verification": {
+    "subject": "Verify your email for {appName}",
+    "preview": "Verify your email address to complete your registration",
+    "heading": "Verify your email",
+    "greeting": "Hi {userName},",
+    "body": "Thank you for signing up for {appName}. Please click the button below to verify your email address.",
+    "button": "Verify Email",
+    "expires": "This link expires in {expiresIn}.",
+    "alternativeText": "If the button above doesn't work, copy and paste this URL into your browser:",
+    "ignore": "If you didn't create an account, you can safely ignore this email."
+  },
+  "passwordReset": {
+    "subject": "Reset your password for {appName}",
+    "preview": "Reset your password for {appName}",
+    "heading": "Reset your password",
+    "greeting": "Hi {userName},",
+    "body": "We received a request to reset your password for your {appName} account. Click the button below to choose a new password.",
+    "button": "Reset Password",
+    "expires": "This link expires in {expiresIn}.",
+    "alternativeText": "If the button above doesn't work, copy and paste this URL into your browser:",
+    "ignore": "If you didn't request a password reset, you can safely ignore this email. Your password will remain unchanged."
+  },
+  "loginNotification": {
+    "subject": "New Login to Your {appName} Account",
+    "preview": "We noticed a new login to your {appName} account",
+    "heading": "New Login Detected",
+    "greeting": "Hi {userName},",
+    "body": "We noticed a new login to your {appName} account. Here are the details:",
+    "labels": {
+      "time": "Time",
+      "device": "Device",
+      "browser": "Browser",
+      "location": "Location",
+      "ip": "IP Address"
+    },
+    "notYou": "If this wasn't you, please secure your account immediately by changing your password."
+  },
+  "invitation": {
+    "subject": "You've been invited to join {organizationName}",
+    "preview": "You've been invited to join {organizationName} on {appName}",
+    "heading": "You're Invited!",
+    "greeting": "Hi,",
+    "greetingWithName": "Hi {userName},",
+    "body": "You've been invited to join {organizationName} on {appName}.",
+    "button": "Accept Invitation",
+    "expires": "This invitation expires in {expiresIn}.",
+    "alternativeText": "If the button above doesn't work, copy and paste this URL into your browser:",
+    "ignore": "If you don't want to join, you can safely ignore this email.",
+    "codeLabel": "Or use this invite code:",
+    "codeInstruction": "Enter this code in the app to join the organization"
+  },
+  "footer": {
+    "automated": "This is an automated message. Please do not reply to this email.",
+    "copyright": "{year} {appName}. All rights reserved."
+  },
+  "appointmentCreated": {
+    "subject": "Your appointment with {calendarName}",
+    "subjectPending": "Please confirm your appointment with {calendarName}",
+    "preview": "Your appointment has been confirmed",
+    "previewPending": "Please confirm your appointment",
+    "heading": "Appointment Booked!",
+    "headingPending": "Confirm Your Appointment",
+    "greeting": "Hi {userName},",
+    "bodyConfirmed": "Your appointment has been confirmed. Here are the details:",
+    "bodyPending": "Your appointment request has been received. Please click the button below to confirm your booking.",
+    "details": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "confirmButton": "Confirm Appointment",
+    "cancelButton": "Cancel Appointment",
+    "confirmNote": "Please confirm within 24 hours or your booking will expire.",
+    "cancelNote": "Need to cancel? Click the button above."
+  },
+  "appointmentConfirmed": {
+    "subject": "Appointment Confirmed - {calendarName}",
+    "preview": "Your appointment has been confirmed",
+    "heading": "Appointment Confirmed!",
+    "greeting": "Hi {userName},",
+    "body": "Great news! Your appointment has been confirmed. Here are the details:",
+    "details": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "cancelButton": "Cancel Appointment",
+    "cancelNote": "Need to cancel? Click the button above."
+  },
+  "appointmentCancelled": {
+    "subject": "Appointment Cancelled - {calendarName}",
+    "preview": "Your appointment has been cancelled",
+    "heading": "Appointment Cancelled",
+    "greeting": "Hi {userName},",
+    "body": "Your appointment has been cancelled.",
+    "details": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "reasonLabel": "Reason",
+    "rebookText": "Want to book again? Visit our booking page."
+  },
+  "appointmentOwnerNotification": {
+    "created": {
+      "subject": "New appointment: {attendeeName}",
+      "preview": "A new appointment has been booked",
+      "heading": "New Appointment",
+      "body": "A new appointment has been booked on {calendarName}."
+    },
+    "confirmed": {
+      "subject": "Appointment confirmed: {attendeeName}",
+      "preview": "An appointment has been confirmed",
+      "heading": "Appointment Confirmed",
+      "body": "An appointment on {calendarName} has been confirmed."
+    },
+    "cancelled": {
+      "subject": "Appointment cancelled: {attendeeName}",
+      "preview": "An appointment has been cancelled",
+      "heading": "Appointment Cancelled",
+      "body": "An appointment on {calendarName} has been cancelled."
+    },
+    "greeting": "Hi {userName},",
+    "cancelledByLabel": "Cancelled by",
+    "cancelledByAttendee": "Attendee",
+    "cancelledByAdmin": "Administrator",
+    "reasonLabel": "Reason",
+    "attendeeDetails": {
+      "label": "Attendee",
+      "emailLabel": "Email",
+      "phoneLabel": "Phone"
+    },
+    "appointmentDetails": {
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "calendarLabel": "Calendar"
+    },
+    "viewButton": "View in Dashboard"
+  }
+}
