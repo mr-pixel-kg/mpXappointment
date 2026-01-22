@@ -11,10 +11,12 @@ import {
 } from '@/components/calendars/settings';
 import { useCalendarSettings } from '@/composables/useCalendarSettings';
 import { useCalendarStore } from '@/stores/calendar.store';
+import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
 
 const { t } = useI18n();
 const calendarStore = useCalendarStore();
-const { isOwner, currentCalendar } = storeToRefs(calendarStore);
+const { currentCalendar } = storeToRefs(calendarStore);
+const { isOwner, isMember, canEditCalendar } = useCalendarPermissions();
 const {
   generalCurrentValues,
   updateLoading,
@@ -52,6 +54,7 @@ const calendarInitials = computed(() => {
           :current-avatar="currentCalendar?.avatar"
           :calendar-initials="calendarInitials"
           :is-loading="avatarLoading"
+          :disabled="!canEditCalendar"
           @upload="handleUploadAvatar"
           @delete="handleDeleteAvatar"
         />
@@ -70,12 +73,13 @@ const calendarInitials = computed(() => {
           :current-values="generalCurrentValues"
           :is-owner="isOwner"
           :is-loading="updateLoading"
+          :disabled="!canEditCalendar"
           @submit="handleGeneralUpdate"
         />
       </CardContent>
     </Card>
 
-    <Card class="border-destructive/50">
+    <Card v-if="isOwner || isMember" class="border-destructive/50">
       <CardHeader>
         <CardTitle class="text-destructive flex items-center gap-2">
           <AlertTriangle class="h-5 w-5" />
@@ -85,6 +89,7 @@ const calendarInitials = computed(() => {
       <CardContent>
         <CalendarDangerZone
           :is-owner="isOwner"
+          :is-member="isMember"
           :is-loading="deleteLoading"
           :calendar-name="generalCurrentValues.name"
           @delete="handleDeleteCalendar"

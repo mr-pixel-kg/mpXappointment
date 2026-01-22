@@ -5,6 +5,7 @@ import { Download, Trash2, Lock, Settings } from 'lucide-vue-next';
 import type { PluginListItemDto, PluginContext } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   Card,
   CardContent,
@@ -21,6 +22,7 @@ const props = defineProps<{
   context?: PluginContext;
   isLoading?: boolean;
   showConfigButton?: boolean;
+  canManage?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -81,36 +83,75 @@ const canConfigure = computed(() => {
     </CardContent>
 
     <CardFooter class="gap-2 pt-3">
-      <Button
-        v-if="isAvailable"
-        size="sm"
-        :disabled="props.isLoading"
-        @click="emit('install', plugin.manifest.id)"
-      >
-        <Download class="mr-2 h-4 w-4" />
-        {{ t('organizations.settings.pluginsManager.install') }}
-      </Button>
+      <template v-if="isAvailable">
+        <Tooltip v-if="props.canManage === false">
+          <TooltipTrigger as-child>
+            <span>
+              <Button size="sm" disabled>
+                <Download class="mr-2 h-4 w-4" />
+                {{ t('organizations.settings.pluginsManager.install') }}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+        </Tooltip>
+        <Button
+          v-else
+          size="sm"
+          :disabled="props.isLoading"
+          @click="emit('install', plugin.manifest.id)"
+        >
+          <Download class="mr-2 h-4 w-4" />
+          {{ t('organizations.settings.pluginsManager.install') }}
+        </Button>
+      </template>
 
       <template v-else-if="isInstalled">
-        <Button
-          v-if="canConfigure"
-          variant="outline"
-          size="sm"
-          :disabled="props.isLoading"
-          @click="emit('configure', plugin.manifest.id)"
-        >
-          <Settings class="mr-2 h-4 w-4" />
-          {{ t('plugins.config.configure') }}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          :disabled="props.isLoading"
-          @click="emit('uninstall', plugin.manifest.id)"
-        >
-          <Trash2 class="mr-2 h-4 w-4" />
-          {{ t('organizations.settings.pluginsManager.uninstall') }}
-        </Button>
+        <template v-if="props.canManage === false">
+          <Tooltip v-if="canConfigure">
+            <TooltipTrigger as-child>
+              <span>
+                <Button variant="outline" size="sm" disabled>
+                  <Settings class="mr-2 h-4 w-4" />
+                  {{ t('plugins.config.configure') }}
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <span>
+                <Button variant="outline" size="sm" disabled>
+                  <Trash2 class="mr-2 h-4 w-4" />
+                  {{ t('organizations.settings.pluginsManager.uninstall') }}
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+          </Tooltip>
+        </template>
+        <template v-else>
+          <Button
+            v-if="canConfigure"
+            variant="outline"
+            size="sm"
+            :disabled="props.isLoading"
+            @click="emit('configure', plugin.manifest.id)"
+          >
+            <Settings class="mr-2 h-4 w-4" />
+            {{ t('plugins.config.configure') }}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="props.isLoading"
+            @click="emit('uninstall', plugin.manifest.id)"
+          >
+            <Trash2 class="mr-2 h-4 w-4" />
+            {{ t('organizations.settings.pluginsManager.uninstall') }}
+          </Button>
+        </template>
       </template>
 
       <Button v-else variant="outline" size="sm" disabled>

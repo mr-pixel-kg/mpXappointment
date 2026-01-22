@@ -14,6 +14,7 @@ export const useCalendarStore = defineStore('calendar', () => {
   const currentCalendarId = computed(() => currentCalendar.value?.id ?? null);
   const currentCalendarSlug = computed(() => currentCalendar.value?.slug ?? null);
   const currentUserRole = computed(() => currentCalendar.value?.role ?? null);
+  const isMember = computed(() => currentCalendar.value?.role !== null);
   const isOwner = computed(() => currentCalendar.value?.role === 'owner');
   const isEditor = computed(() => ['owner', 'editor'].includes(currentCalendar.value?.role ?? ''));
 
@@ -86,6 +87,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     currentCalendarId,
     currentCalendarSlug,
     currentUserRole,
+    isMember,
     isOwner,
     isEditor,
 

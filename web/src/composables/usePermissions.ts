@@ -1,0 +1,38 @@
+import { computed } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useOrganizationStore } from '@/stores/organization.store';
+import { useAuthStore } from '@/stores/auth.store';
+
+export function usePermissions() {
+  const organizationStore = useOrganizationStore();
+  const authStore = useAuthStore();
+  const { currentUserRole, isOwner, isAdmin } = storeToRefs(organizationStore);
+
+  const isGlobalAdmin = computed(() => authStore.user?.role === 'admin');
+
+  const canUpdateOrganization = computed(
+    () => isOwner.value || isAdmin.value || isGlobalAdmin.value,
+  );
+
+  const canDeleteOrganization = computed(() => isOwner.value || isGlobalAdmin.value);
+
+  const canManageMembers = computed(() => isOwner.value || isAdmin.value || isGlobalAdmin.value);
+
+  const canManageInvitations = computed(
+    () => isOwner.value || isAdmin.value || isGlobalAdmin.value,
+  );
+
+  const canManagePlugins = computed(() => isOwner.value || isAdmin.value || isGlobalAdmin.value);
+
+  return {
+    currentUserRole,
+    isOwner,
+    isAdmin,
+    isGlobalAdmin,
+    canUpdateOrganization,
+    canDeleteOrganization,
+    canManageMembers,
+    canManageInvitations,
+    canManagePlugins,
+  };
+}

@@ -5,10 +5,12 @@ import { storeToRefs } from 'pinia';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PluginsManager } from '@/components/organizations';
 import { useOrganizationStore } from '@/stores/organization.store';
+import { usePermissions } from '@/composables/usePermissions';
 
 const { t } = useI18n();
 const organizationStore = useOrganizationStore();
 const { currentOrganizationId } = storeToRefs(organizationStore);
+const { canManagePlugins } = usePermissions();
 
 const organizationId = computed(() => currentOrganizationId.value ?? '');
 </script>
@@ -22,7 +24,7 @@ const organizationId = computed(() => currentOrganizationId.value ?? '');
       </CardDescription>
     </CardHeader>
     <CardContent>
-      <PluginsManager :organization-id="organizationId" />
+      <PluginsManager :organization-id="organizationId" :can-manage="canManagePlugins" />
     </CardContent>
   </Card>
 </template>

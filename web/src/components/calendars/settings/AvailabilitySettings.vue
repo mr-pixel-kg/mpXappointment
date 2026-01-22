@@ -5,6 +5,10 @@ import WeeklyScheduleEditor from './WeeklyScheduleEditor.vue';
 import OverridesManager from './OverridesManager.vue';
 
 const { t } = useI18n();
+
+defineProps<{
+  disabled?: boolean;
+}>();
 </script>
 
 <template>
@@ -19,11 +23,11 @@ const { t } = useI18n();
     </TabsList>
 
     <TabsContent value="weekly" class="mt-6">
-      <WeeklyScheduleEditor />
+      <WeeklyScheduleEditor :disabled="disabled" />
     </TabsContent>
 
     <TabsContent value="overrides" class="mt-6">
-      <OverridesManager />
+      <OverridesManager :disabled="disabled" />
     </TabsContent>
   </Tabs>
 </template>

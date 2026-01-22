@@ -3,9 +3,11 @@ import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { GeneralForm } from '@/components/organizations';
 import { useOrganizationSettings } from '@/composables/useOrganizationSettings';
+import { usePermissions } from '@/composables/usePermissions';
 
 const { t } = useI18n();
 const { generalCurrentValues, updateLoading, handleGeneralUpdate } = useOrganizationSettings();
+const { canUpdateOrganization } = usePermissions();
 </script>
 
 <template>
@@ -20,6 +22,7 @@ const { generalCurrentValues, updateLoading, handleGeneralUpdate } = useOrganiza
       <GeneralForm
         :current-values="generalCurrentValues"
         :is-loading="updateLoading"
+        :disabled="!canUpdateOrganization"
         @submit="handleGeneralUpdate"
       />
     </CardContent>

@@ -6,12 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CalendarPluginsManager } from '@/components/calendars/settings';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useCalendarStore } from '@/stores/calendar.store';
+import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
 
 const { t } = useI18n();
 const organizationStore = useOrganizationStore();
 const calendarStore = useCalendarStore();
 const { currentOrganizationId } = storeToRefs(organizationStore);
 const { currentCalendarId } = storeToRefs(calendarStore);
+const { canManagePlugins } = useCalendarPermissions();
 
 const organizationId = computed(() => currentOrganizationId.value ?? '');
 const calendarId = computed(() => currentCalendarId.value ?? '');
@@ -26,7 +28,11 @@ const calendarId = computed(() => currentCalendarId.value ?? '');
       </CardDescription>
     </CardHeader>
     <CardContent>
-      <CalendarPluginsManager :organization-id="organizationId" :calendar-id="calendarId" />
+      <CalendarPluginsManager
+        :organization-id="organizationId"
+        :calendar-id="calendarId"
+        :can-manage="canManagePlugins"
+      />
     </CardContent>
   </Card>
 </template>

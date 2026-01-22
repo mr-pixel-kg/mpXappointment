@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AlertTriangle, Loader2, LogOut, Trash2 } from 'lucide-vue-next';
+import { AlertTriangle, Trash2, LogOut, Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,7 +13,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 
 const { t } = useI18n();
@@ -31,15 +30,25 @@ const emit = defineEmits<{
 
 const deleteDialogOpen = ref(false);
 const leaveDialogOpen = ref(false);
-const confirmationInput = ref('');
+const confirmName = ref('');
 const error = ref('');
 const hasAttemptedSubmit = ref(false);
 
-function handleDelete(e: Event) {
+const canSubmitDelete = computed(() => confirmName.value === props.formName);
+
+watch(deleteDialogOpen, (isOpen) => {
+  if (!isOpen) {
+    confirmName.value = '';
+    error.value = '';
+    hasAttemptedSubmit.value = false;
+  }
+});
+
+function handleDeleteSubmit(e: Event) {
   e.preventDefault();
   hasAttemptedSubmit.value = true;
 
-  if (confirmationInput.value !== props.formName) {
+  if (confirmName.value !== props.formName) {
     error.value = t('forms.settings.dangerZone.nameMismatch');
     return;
   }
@@ -48,131 +57,123 @@ function handleDelete(e: Event) {
   emit('delete');
 }
 
-function handleLeave() {
+function handleLeaveConfirm() {
   emit('leave');
 }
-
-function resetForm() {
-  confirmationInput.value = '';
-  error.value = '';
-  hasAttemptedSubmit.value = false;
-}
-
-watch(deleteDialogOpen, () => {
-  resetForm();
-});
-
-const canSubmit = computed(() => confirmationInput.value === props.formName);
 </script>
 
 <template>
   <div class="space-y-4">
-    <div
-      class="border-destructive/50 bg-destructive/5 flex items-start gap-4 rounded-lg border p-4"
-    >
-      <AlertTriangle class="text-destructive mt-0.5 h-5 w-5 shrink-0" />
-      <div class="space-y-1">
-        <h4 class="text-destructive font-medium">
-          {{ t('forms.settings.dangerZone.warning') }}
-        </h4>
-        <p class="text-muted-foreground text-sm">
-          {{
-            isOwner
-              ? t('forms.settings.dangerZone.deleteDescription')
-              : t('forms.settings.dangerZone.leaveDescription')
-          }}
-        </p>
+    <template v-if="isOwner">
+      <div
+        class="border-destructive/50 bg-destructive/5 flex items-start gap-4 rounded-lg border p-4"
+      >
+        <AlertTriangle class="text-destructive mt-0.5 h-5 w-5 shrink-0" />
+        <div class="space-y-1">
+          <h4 class="text-destructive font-medium">
+            {{ t('forms.settings.dangerZone.warning') }}
+          </h4>
+          <p class="text-muted-foreground text-sm">
+            {{ t('forms.settings.dangerZone.deleteDescription') }}
+          </p>
+        </div>
       </div>
-    </div>
 
-    <AlertDialog v-if="isOwner" v-model:open="deleteDialogOpen">
-      <AlertDialogTrigger as-child>
-        <Button variant="destructive">
-          <Trash2 class="mr-2 h-4 w-4" />
-          {{ t('forms.settings.dangerZone.deleteForm') }}
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <form @submit="handleDelete">
+      <Button variant="destructive" @click="deleteDialogOpen = true">
+        <Trash2 class="mr-2 h-4 w-4" />
+        {{ t('forms.settings.dangerZone.deleteForm') }}
+      </Button>
+
+      <AlertDialog v-model:open="deleteDialogOpen">
+        <AlertDialogContent>
+          <form @submit="handleDeleteSubmit">
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {{ t('forms.settings.dangerZone.confirmDeleteTitle') }}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {{ t('forms.settings.dangerZone.confirmDeleteDescription', { name: formName }) }}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <div class="space-y-2 py-4">
+              <Label for="confirm-form-name">
+                {{ t('forms.settings.dangerZone.confirmLabel', { name: formName }) }}
+              </Label>
+              <Input
+                id="confirm-form-name"
+                v-model="confirmName"
+                type="text"
+                :placeholder="formName"
+                :disabled="isLoading"
+                :class="{ 'border-destructive': hasAttemptedSubmit && error }"
+              />
+              <p v-if="hasAttemptedSubmit && error" class="text-destructive text-sm">
+                {{ error }}
+              </p>
+            </div>
+
+            <AlertDialogFooter>
+              <AlertDialogCancel :disabled="isLoading">
+                {{ t('common.actions.cancel') }}
+              </AlertDialogCancel>
+              <Button type="submit" variant="destructive" :disabled="!canSubmitDelete || isLoading">
+                <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+                {{
+                  isLoading
+                    ? t('common.status.deleting')
+                    : t('forms.settings.dangerZone.deleteButton')
+                }}
+              </Button>
+            </AlertDialogFooter>
+          </form>
+        </AlertDialogContent>
+      </AlertDialog>
+    </template>
+
+    <template v-else>
+      <div
+        class="border-destructive/50 bg-destructive/5 flex items-start gap-4 rounded-lg border p-4"
+      >
+        <AlertTriangle class="text-destructive mt-0.5 h-5 w-5 shrink-0" />
+        <div class="space-y-1">
+          <h4 class="text-destructive font-medium">
+            {{ t('forms.settings.dangerZone.warning') }}
+          </h4>
+          <p class="text-muted-foreground text-sm">
+            {{ t('forms.settings.dangerZone.leaveDescription') }}
+          </p>
+        </div>
+      </div>
+
+      <Button variant="destructive" @click="leaveDialogOpen = true">
+        <LogOut class="mr-2 h-4 w-4" />
+        {{ t('forms.settings.dangerZone.leaveForm') }}
+      </Button>
+
+      <AlertDialog v-model:open="leaveDialogOpen">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {{ t('forms.settings.dangerZone.confirmDeleteTitle') }}
+              {{ t('forms.settings.dangerZone.confirmLeaveTitle') }}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {{
-                t('forms.settings.dangerZone.confirmDeleteDescription', {
-                  name: props.formName,
-                })
-              }}
+              {{ t('forms.settings.dangerZone.confirmLeaveDescription') }}
             </AlertDialogDescription>
           </AlertDialogHeader>
-
-          <div class="space-y-2 py-4">
-            <Label for="delete-confirm">{{
-              t('forms.settings.dangerZone.confirmLabel', {
-                name: props.formName,
-              })
-            }}</Label>
-            <Input
-              id="delete-confirm"
-              v-model="confirmationInput"
-              type="text"
-              :placeholder="props.formName"
-              :disabled="props.isLoading"
-              :class="{ 'border-destructive': hasAttemptedSubmit && error }"
-            />
-            <p v-if="hasAttemptedSubmit && error" class="text-destructive text-sm">
-              {{ error }}
-            </p>
-          </div>
-
           <AlertDialogFooter>
-            <AlertDialogCancel :disabled="props.isLoading">
+            <AlertDialogCancel :disabled="isLoading">
               {{ t('common.actions.cancel') }}
             </AlertDialogCancel>
-            <Button type="submit" variant="destructive" :disabled="!canSubmit || props.isLoading">
-              <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
+            <Button variant="destructive" :disabled="isLoading" @click="handleLeaveConfirm">
+              <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
               {{
-                props.isLoading
-                  ? t('common.status.deleting')
-                  : t('forms.settings.dangerZone.deleteButton')
+                isLoading ? t('common.status.leaving') : t('forms.settings.dangerZone.leaveButton')
               }}
             </Button>
           </AlertDialogFooter>
-        </form>
-      </AlertDialogContent>
-    </AlertDialog>
-
-    <AlertDialog v-else v-model:open="leaveDialogOpen">
-      <AlertDialogTrigger as-child>
-        <Button variant="destructive">
-          <LogOut class="mr-2 h-4 w-4" />
-          {{ t('forms.settings.dangerZone.leaveForm') }}
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ t('forms.settings.dangerZone.confirmLeaveTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{ t('forms.settings.dangerZone.confirmLeaveDescription') }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="props.isLoading">
-            {{ t('common.actions.cancel') }}
-          </AlertDialogCancel>
-          <Button variant="destructive" :disabled="props.isLoading" @click="handleLeave">
-            <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
-            {{
-              props.isLoading
-                ? t('common.status.leaving')
-                : t('forms.settings.dangerZone.leaveButton')
-            }}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </AlertDialogContent>
+      </AlertDialog>
+    </template>
   </div>
 </template>

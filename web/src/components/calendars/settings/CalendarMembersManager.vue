@@ -45,6 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const { t } = useI18n();
 
@@ -55,6 +56,7 @@ const props = defineProps<{
   currentUserRole: CalendarRole | null;
   isLoading?: boolean;
   searchValue: string;
+  canManage?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -96,12 +98,14 @@ function getFullName(user: CalendarMemberResponseDto['user']): string {
 }
 
 function canManageRole(member: CalendarMemberResponseDto): boolean {
+  if (!props.canManage) return false;
   if (props.currentUserRole !== 'owner') return false;
   if (member.user.id === props.currentUserId) return false;
   return member.role !== 'owner';
 }
 
 function canRemoveMember(member: CalendarMemberResponseDto): boolean {
+  if (!props.canManage) return false;
   if (props.currentUserRole !== 'owner' && props.currentUserRole !== 'editor') return false;
   if (member.user.id === props.currentUserId) return false;
   if (member.role === 'owner') return false;
@@ -109,6 +113,7 @@ function canRemoveMember(member: CalendarMemberResponseDto): boolean {
 }
 
 const canAddMembers = computed(() => {
+  if (props.canManage !== undefined) return props.canManage;
   return props.currentUserRole === 'owner' || props.currentUserRole === 'editor';
 });
 
@@ -201,7 +206,22 @@ function confirmRemove() {
         class="max-w-sm"
         @update:model-value="(value) => emit('update:searchValue', String(value))"
       />
-      <Button v-if="canAddMembers" @click="emit('addMember')">
+      <TooltipProvider v-if="!canAddMembers">
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <span>
+              <Button disabled>
+                <UserPlus class="mr-2 h-4 w-4" />
+                {{ t('calendars.settings.membersManager.addMember') }}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{{ t('common.permissions.noEditPermission') }}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Button v-else @click="emit('addMember')">
         <UserPlus class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.membersManager.addMember') }}
       </Button>

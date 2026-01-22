@@ -39,6 +39,7 @@ const props = defineProps<{
   searchValue?: string;
   filters?: PluginFilters;
   showConfigButton?: boolean;
+  canManage?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -228,6 +229,7 @@ function confirmUninstall() {
         :context="context"
         :is-loading="props.isLoading"
         :show-config-button="showConfigButton"
+        :can-manage="props.canManage"
         @install="handleInstall"
         @uninstall="handleUninstallClick(plugin)"
         @configure="handleConfigure"

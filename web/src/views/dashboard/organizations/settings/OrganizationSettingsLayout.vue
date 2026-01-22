@@ -11,36 +11,22 @@ import { useOrganizationStore } from '@/stores/organization.store';
 const { t } = useI18n();
 const route = useRoute();
 const organizationStore = useOrganizationStore();
-const { currentOrganization, isOwner, isAdmin } = storeToRefs(organizationStore);
+const { currentOrganization } = storeToRefs(organizationStore);
 
 const orgSlug = computed(() => route.params.orgSlug as string);
 
-const allTabs = [
+const tabs = [
   { value: 'general', labelKey: 'organizations.settings.general', icon: Settings },
   { value: 'logo', labelKey: 'organizations.settings.logo', icon: Camera },
   { value: 'members', labelKey: 'organizations.settings.members', icon: Users },
   { value: 'invitations', labelKey: 'organizations.settings.invitations', icon: Mail },
-  { value: 'plugins', labelKey: 'organizations.settings.plugins', icon: Plug, adminOnly: true },
-  { value: 'danger', labelKey: 'navigation.dangerZone', icon: AlertTriangle, ownerOnly: true },
+  { value: 'plugins', labelKey: 'organizations.settings.plugins', icon: Plug },
+  { value: 'danger', labelKey: 'navigation.dangerZone', icon: AlertTriangle },
 ];
 
-const tabs = computed(() =>
-  allTabs.filter((tab) => {
-    if (tab.ownerOnly) return isOwner.value;
-    if (tab.adminOnly) return isAdmin.value || isOwner.value;
-    return true;
-  }),
-);
-
 const currentTab = computed(() => {
-  const tab = tabs.value.find((t) => route.path.endsWith(`/${t.value}`));
+  const tab = tabs.find((t) => route.path.endsWith(`/${t.value}`));
   return tab?.value ?? 'general';
-});
-
-const gridColsClass = computed(() => {
-  const count = tabs.value.length;
-  if (count === 6) return 'grid-cols-6';
-  return count === 5 ? 'grid-cols-5' : 'grid-cols-4';
 });
 </script>
 
@@ -52,7 +38,7 @@ const gridColsClass = computed(() => {
     />
 
     <Tabs :model-value="currentTab" class="w-full">
-      <TabsList :class="['grid w-full lg:w-fit', gridColsClass]">
+      <TabsList class="grid w-full grid-cols-6 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.value"

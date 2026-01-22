@@ -50,6 +50,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -62,6 +63,7 @@ const props = defineProps<{
   searchValue: string;
   orgSlug: string;
   calendarSlug: string;
+  canManage?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -78,6 +80,7 @@ const showDetachDialog = ref(false);
 const formToDetach = ref<CalendarFormResponseDto | null>(null);
 
 const canManageForms = computed(() => {
+  if (props.canManage !== undefined) return props.canManage;
   return props.currentUserRole === 'owner' || props.currentUserRole === 'editor';
 });
 
@@ -192,7 +195,22 @@ function goToFormSettings(formSlug: string) {
         class="max-w-sm"
         @update:model-value="(value) => emit('update:searchValue', String(value))"
       />
-      <Button v-if="canManageForms" @click="emit('attachForm')">
+      <TooltipProvider v-if="!canManageForms">
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <span>
+              <Button disabled>
+                <FileText class="mr-2 h-4 w-4" />
+                {{ t('calendars.settings.formsManager.attachForm') }}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{{ t('common.permissions.noEditPermission') }}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Button v-else @click="emit('attachForm')">
         <FileText class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.formsManager.attachForm') }}
       </Button>

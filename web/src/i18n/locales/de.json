@@ -53,6 +53,9 @@
       "error": "Fehler",
       "warning": "Warnung",
       "info": "Info"
+    },
+    "permissions": {
+      "noEditPermission": "Sie haben keine Berechtigung für diese Aktion"
     }
   },
   "roles": {
@@ -403,14 +406,21 @@
         "pendingCount": "{count} ausstehend"
       },
       "inviteDialog": {
-        "title": "Teammitglied einladen",
-        "description": "Senden Sie eine Einladungs-E-Mail, um ein neues Mitglied zu Ihrer Organisation hinzuzufügen.",
+        "title": "Teammitglieder einladen",
+        "description": "Fügen Sie E-Mail-Adressen hinzu, um neue Mitglieder zu Ihrer Organisation einzuladen.",
         "emailLabel": "E-Mail-Adresse",
         "emailPlaceholder": "kollege{'@'}beispiel.de",
         "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+        "emailsLabel": "E-Mail-Adressen",
+        "emailsPlaceholder": "E-Mails eingeben oder einfügen...",
+        "emailsHint": "E-Mails mit Enter, Komma oder Leerzeichen trennen",
+        "invalidEmailsWarning": "{count} ungültige E-Mail(s) werden übersprungen: {emails}",
+        "duplicateEmailsWarning": "{count} E-Mail(s) bereits eingeladen: {emails}",
         "roleLabel": "Rolle",
         "roleDescription": "Die Rolle bestimmt, welche Berechtigungen das Mitglied haben wird.",
-        "send": "Einladung senden"
+        "send": "Einladung senden",
+        "sendBulk": "{count} Einladung(en) senden",
+        "noValidEmails": "Mindestens eine gültige E-Mail hinzufügen"
       },
       "pluginsManager": {
         "title": "Plugins",
@@ -476,6 +486,9 @@
         "invitationsLoadError": "Einladungen konnten nicht geladen werden",
         "invitationCreated": "Einladung erfolgreich gesendet",
         "invitationCreateError": "Einladung konnte nicht gesendet werden",
+        "bulkInvitationCreated": "{count} Einladung(en) erfolgreich gesendet",
+        "bulkInvitationFailed": "{count} Einladung(en) konnten nicht gesendet werden",
+        "bulkInvitationPartial": "{success} Einladung(en) gesendet, {failed} fehlgeschlagen",
         "invitationRevoked": "Einladung widerrufen",
         "invitationRevokeError": "Einladung konnte nicht widerrufen werden",
         "deleted": "Organisation erfolgreich gelöscht",
@@ -1622,6 +1635,15 @@
       "processing": "Ihre Einladung wird verarbeitet...",
       "acceptSuccess": "Sie sind der Organisation erfolgreich beigetreten!",
       "acceptError": "Die Einladung konnte nicht angenommen werden. Der Link ist moglicherweise abgelaufen."
+    }
+  },
+  "permissions": {
+    "noAccess": {
+      "title": "Zugriff eingeschränkt",
+      "description": "Sie haben keine Berechtigung, diesen Inhalt anzuzeigen. Kontaktieren Sie einen Administrator, wenn Sie Zugriff benötigen."
+    },
+    "readOnly": {
+      "tooltip": "Sie haben keine Berechtigung, diese Aktion auszuführen"
     }
   },
   "publicBooking": {

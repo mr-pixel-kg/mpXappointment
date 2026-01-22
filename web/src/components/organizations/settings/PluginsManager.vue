@@ -7,6 +7,7 @@ import { PluginGrid, PluginConfigDialog } from '@/components/plugins';
 
 const props = defineProps<{
   organizationId: string;
+  canManage?: boolean;
 }>();
 
 const {
@@ -71,6 +72,7 @@ onMounted(() => {
       :context="PluginContext.ORGANIZATION"
       :is-loading="isLoading"
       :show-config-button="true"
+      :can-manage="props.canManage"
       @install="handleInstall"
       @uninstall="handleUninstall"
       @configure="openConfigDialog"

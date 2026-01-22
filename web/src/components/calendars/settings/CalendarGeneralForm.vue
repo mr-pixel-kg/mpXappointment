@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Loader2, Pipette, Globe, MapPin, Check, ChevronsUpDown } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -93,7 +94,10 @@ const props = defineProps<{
   };
   isOwner?: boolean;
   isLoading?: boolean;
+  disabled?: boolean;
 }>();
+
+const isFormDisabled = computed(() => props.disabled || props.isLoading);
 
 const emit = defineEmits<{
   submit: [data: UpdateCalendarDto];
@@ -225,7 +229,7 @@ defineExpose({ reset: resetForm });
             type="text"
             :model-value="value ?? ''"
             :placeholder="props.currentValues.name"
-            :disabled="props.isLoading"
+            :disabled="isFormDisabled"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
@@ -247,7 +251,7 @@ defineExpose({ reset: resetForm });
             type="text"
             :model-value="value ?? ''"
             :placeholder="props.currentValues.slug"
-            :disabled="props.isLoading"
+            :disabled="isFormDisabled"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleSlugInput(val, handleChange)"
             @blur="handleBlur"
@@ -271,7 +275,7 @@ defineExpose({ reset: resetForm });
               props.currentValues.description ||
               t('calendars.settings.generalForm.descriptionPlaceholder')
             "
-            :disabled="props.isLoading"
+            :disabled="isFormDisabled"
             :aria-invalid="!!errors.length"
             rows="3"
             @update:model-value="(val) => handleChange(val || undefined)"
@@ -296,17 +300,19 @@ defineExpose({ reset: resetForm });
               selectedColor === color
                 ? 'border-foreground scale-110'
                 : 'border-transparent hover:scale-105',
+              isFormDisabled ? 'cursor-not-allowed opacity-50' : '',
             ]"
             :style="{ backgroundColor: color }"
-            :disabled="props.isLoading"
+            :disabled="isFormDisabled"
             @click="selectedColor = color"
           />
           <label
-            class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 transition-all"
+            class="relative flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all"
             :class="[
               isCustomColor
                 ? 'border-foreground scale-110'
                 : 'border-muted-foreground/50 hover:scale-105',
+              isFormDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
             ]"
             :style="isCustomColor ? { backgroundColor: selectedColor } : {}"
           >
@@ -315,7 +321,7 @@ defineExpose({ reset: resetForm });
               type="color"
               class="absolute h-0 w-0 opacity-0"
               :value="selectedColor"
-              :disabled="props.isLoading"
+              :disabled="isFormDisabled"
               @input="handleCustomColorChange"
             />
           </label>
@@ -329,7 +335,7 @@ defineExpose({ reset: resetForm });
         <FieldLabel for="calendar-visibility">
           {{ t('calendars.settings.generalForm.visibility') }}
         </FieldLabel>
-        <Select v-model="selectedVisibility" :disabled="props.isLoading">
+        <Select v-model="selectedVisibility" :disabled="isFormDisabled">
           <SelectTrigger id="calendar-visibility" class="w-full sm:w-60">
             <SelectValue :placeholder="t('calendars.settings.generalForm.visibilityPlaceholder')" />
           </SelectTrigger>
@@ -359,7 +365,7 @@ defineExpose({ reset: resetForm });
                 variant="outline"
                 role="combobox"
                 :aria-expanded="timezoneOpen"
-                :disabled="props.isLoading"
+                :disabled="isFormDisabled"
                 class="w-full justify-between sm:w-72"
               >
                 <span class="flex items-center gap-2 truncate">
@@ -402,7 +408,7 @@ defineExpose({ reset: resetForm });
             type="button"
             variant="outline"
             size="sm"
-            :disabled="props.isLoading"
+            :disabled="isFormDisabled"
             @click="handleDetectTimezone"
           >
             <MapPin class="mr-2 h-4 w-4" />
@@ -423,10 +429,24 @@ defineExpose({ reset: resetForm });
             {{ t('calendars.settings.generalForm.isActiveDescription') }}
           </p>
         </div>
-        <Switch id="calendar-active" v-model:model-value="isActive" :disabled="props.isLoading" />
+        <Switch id="calendar-active" v-model:model-value="isActive" :disabled="isFormDisabled" />
       </div>
 
-      <Button type="submit" class="w-fit" :disabled="!hasChanges || props.isLoading">
+      <TooltipProvider v-if="props.disabled">
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <span class="w-fit">
+              <Button type="submit" class="w-fit" disabled>
+                {{ t('common.actions.saveChanges') }}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{{ t('common.permissions.noEditPermission') }}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Button v-else type="submit" class="w-fit" :disabled="!hasChanges || props.isLoading">
         <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
         {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   Table,
   TableBody,
@@ -50,6 +51,7 @@ const props = defineProps<{
   meta: PaginationMeta | null;
   isLoading?: boolean;
   searchValue: string;
+  canManage?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -157,7 +159,7 @@ function handlePageSizeChange(
 }
 
 function canRevoke(invitation: InvitationResponseDto): boolean {
-  return invitation.status === InvitationStatus.PENDING;
+  return invitation.status === InvitationStatus.PENDING && props.canManage !== false;
 }
 
 function handleRevokeClick(invitation: InvitationResponseDto) {
@@ -185,7 +187,18 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
         class="max-w-sm"
         @update:model-value="(value) => emit('update:searchValue', String(value))"
       />
-      <Button @click="emit('invite')">
+      <Tooltip v-if="props.canManage === false">
+        <TooltipTrigger as-child>
+          <span>
+            <Button disabled>
+              <UserPlus class="h-4 w-4" />
+              {{ t('organizations.settings.invitationsManager.invite') }}
+            </Button>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+      </Tooltip>
+      <Button v-else @click="emit('invite')">
         <UserPlus class="h-4 w-4" />
         {{ t('organizations.settings.invitationsManager.invite') }}
       </Button>

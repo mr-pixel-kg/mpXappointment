@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const { t } = useI18n();
 
@@ -45,6 +46,7 @@ const props = defineProps<{
     slug: string;
   };
   isLoading?: boolean;
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -109,7 +111,7 @@ defineExpose({ reset: resetForm });
             type="text"
             :model-value="value ?? ''"
             :placeholder="props.currentValues.name"
-            :disabled="props.isLoading"
+            :disabled="props.isLoading || props.disabled"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
@@ -128,7 +130,7 @@ defineExpose({ reset: resetForm });
             type="text"
             :model-value="value ?? ''"
             :placeholder="props.currentValues.slug"
-            :disabled="props.isLoading"
+            :disabled="props.isLoading || props.disabled"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleSlugInput(val, handleChange)"
             @blur="handleBlur"
@@ -140,7 +142,17 @@ defineExpose({ reset: resetForm });
         </Field>
       </VeeField>
 
-      <Button type="submit" class="w-fit" :disabled="!meta.dirty || props.isLoading">
+      <Tooltip v-if="props.disabled">
+        <TooltipTrigger as-child>
+          <span class="w-fit">
+            <Button type="submit" class="w-fit" disabled>
+              {{ t('common.actions.saveChanges') }}
+            </Button>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+      </Tooltip>
+      <Button v-else type="submit" class="w-fit" :disabled="!meta.dirty || props.isLoading">
         <Loader2 v-if="props.isLoading" class="animate-spin" />
         {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>

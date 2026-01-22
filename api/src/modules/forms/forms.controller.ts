@@ -246,6 +246,21 @@ export class FormsController {
     );
   }
 
+  @Delete(':formId/members/me')
+  @RequirePermissions(['form:form.read'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Leave Form' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Left form' })
+  @ApiResponse({ status: 403, description: 'Owner cannot leave' })
+  async leave(
+    @ActiveForm('form') form: Form,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<void> {
+    await this.formMembersService.leave(form.id, activeUser.userId);
+  }
+
   @Delete(':formId/members/:memberId')
   @RequirePermissions(['form:members.remove'])
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -263,20 +278,5 @@ export class FormsController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.formMembersService.removeMember(form.id, memberId, activeUser.userId);
-  }
-
-  @Delete(':formId/members/me')
-  @RequirePermissions(['form:form.read'])
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Leave Form' })
-  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
-  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
-  @ApiResponse({ status: 204, description: 'Left form' })
-  @ApiResponse({ status: 403, description: 'Owner cannot leave' })
-  async leave(
-    @ActiveForm('form') form: Form,
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
-    await this.formMembersService.leave(form.id, activeUser.userId);
   }
 }

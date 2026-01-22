@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
-import { toTypedSchema } from '@vee-validate/zod';
-import { useForm, Field as VeeField } from 'vee-validate';
+import { computed, watch, ref, toRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { z } from 'zod';
-import { Loader2 } from 'lucide-vue-next';
+import { Loader2, AlertTriangle } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
@@ -14,8 +11,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+  TagsInput,
+  TagsInputInput,
+  TagsInputItem,
+  TagsInputItemDelete,
+  TagsInputItemText,
+} from '@/components/ui/tags-input';
 import {
   Select,
   SelectContent,
@@ -23,63 +26,80 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { CreateInvitationDto, OrganizationRole } from '@/types';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useBulkEmailValidation } from '@/composables/useBulkEmailValidation';
+import type { OrganizationRole } from '@/types';
 
 const { t } = useI18n();
 
 const props = defineProps<{
   open: boolean;
   isLoading?: boolean;
+  existingEmails?: string[];
 }>();
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  submit: [data: CreateInvitationDto];
+  submit: [data: { emails: string[]; role: Exclude<OrganizationRole, 'owner'> }];
 }>();
 
-const schema = computed(() =>
-  z.object({
-    email: z.email(t('organizations.settings.inviteDialog.invalidEmail')),
-    role: z.enum(['admin', 'member'] as const),
-  }),
-);
+const existingEmailsRef = toRef(() => props.existingEmails ?? []);
+const { emails, invalidEmails, duplicateEmails, uniqueValidEmails, isValidEmail, clearEmails } =
+  useBulkEmailValidation(existingEmailsRef);
 
-const validationSchema = computed(() => toTypedSchema(schema.value));
-
-const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
-  validationSchema,
-  initialValues: {
-    email: '',
-    role: 'member' as Exclude<OrganizationRole, 'owner'>,
-  },
-});
+const role = ref<Exclude<OrganizationRole, 'owner'>>('member');
 
 watch(
   () => props.open,
   (isOpen) => {
     if (!isOpen) {
-      resetForm();
+      clearEmails();
+      role.value = 'member';
     }
   },
 );
 
-const onSubmit = handleSubmit((formValues) => {
-  emit('submit', {
-    email: formValues.email,
-    role: formValues.role,
-  });
-});
+watch(
+  emails,
+  (newEmails) => {
+    const normalized = newEmails.map((e) => e.trim().toLowerCase());
+    if (JSON.stringify(normalized) !== JSON.stringify(newEmails)) {
+      emails.value = normalized;
+    }
+  },
+  { deep: true },
+);
 
-function close() {
+function getEmailClass(email: string): string {
+  if (!isValidEmail(email)) {
+    return 'bg-destructive/10 border-destructive text-destructive';
+  }
+  if (duplicateEmails.value.includes(email)) {
+    return 'bg-yellow-100 border-yellow-500 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400';
+  }
+  return '';
+}
+
+function onSubmit(): void {
+  if (uniqueValidEmails.value.length === 0) return;
+
+  emit('submit', {
+    emails: uniqueValidEmails.value,
+    role: role.value,
+  });
+}
+
+function close(): void {
   emit('update:open', false);
 }
 
-const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
+const canSubmit = computed(() => uniqueValidEmails.value.length > 0);
+const submitCount = computed(() => uniqueValidEmails.value.length);
 </script>
 
 <template>
   <Dialog :open="open" @update:open="close">
-    <DialogContent class="sm:max-w-md">
+    <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ t('organizations.settings.inviteDialog.title') }}</DialogTitle>
         <DialogDescription>
@@ -87,54 +107,90 @@ const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
         </DialogDescription>
       </DialogHeader>
 
-      <form @submit="onSubmit">
+      <form @submit.prevent="onSubmit">
         <FieldGroup class="gap-4 py-4">
-          <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="email">
-            <Field :data-invalid="!!errors.length">
-              <FieldLabel for="invite-email">
-                {{ t('organizations.settings.inviteDialog.emailLabel') }}
-              </FieldLabel>
-              <Input
-                id="invite-email"
-                type="email"
-                :model-value="value ?? ''"
-                :placeholder="t('organizations.settings.inviteDialog.emailPlaceholder')"
-                :disabled="props.isLoading"
-                :aria-invalid="!!errors.length"
-                @update:model-value="handleChange"
-                @blur="handleBlur"
-              />
-              <FieldError v-if="errors.length" :errors="errors" />
-            </Field>
-          </VeeField>
-
-          <VeeField v-slot="{ errors }" name="role">
-            <Field :data-invalid="!!errors.length">
-              <FieldLabel for="invite-role">
-                {{ t('organizations.settings.inviteDialog.roleLabel') }}
-              </FieldLabel>
-              <Select
-                :model-value="values.role"
-                :disabled="props.isLoading"
-                @update:model-value="
-                  (val) => setFieldValue('role', val as Exclude<OrganizationRole, 'owner'>)
-                "
+          <Field>
+            <FieldLabel>
+              {{ t('organizations.settings.inviteDialog.emailsLabel') }}
+            </FieldLabel>
+            <TagsInput
+              v-model="emails"
+              :disabled="props.isLoading"
+              :delimiter="/[,;\s]+/"
+              add-on-paste
+              class="min-h-[80px] items-start"
+            >
+              <TagsInputItem
+                v-for="email in emails"
+                :key="email"
+                :value="email"
+                :class="getEmailClass(email)"
               >
-                <SelectTrigger id="invite-role">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="member">
-                    {{ t('roles.organization.member') }}
-                  </SelectItem>
-                  <SelectItem value="admin">
-                    {{ t('roles.organization.admin') }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <FieldError v-if="errors.length" :errors="errors" />
-            </Field>
-          </VeeField>
+                <TagsInputItemText />
+                <TagsInputItemDelete />
+              </TagsInputItem>
+              <TagsInputInput
+                :placeholder="t('organizations.settings.inviteDialog.emailsPlaceholder')"
+                class="min-w-[200px]"
+              />
+            </TagsInput>
+            <p class="text-muted-foreground mt-1 text-xs">
+              {{ t('organizations.settings.inviteDialog.emailsHint') }}
+            </p>
+          </Field>
+
+          <Alert v-if="invalidEmails.length > 0" variant="destructive">
+            <AlertTriangle class="h-4 w-4" />
+            <AlertDescription>
+              {{
+                t('organizations.settings.inviteDialog.invalidEmailsWarning', {
+                  count: invalidEmails.length,
+                  emails:
+                    invalidEmails.slice(0, 3).join(', ') + (invalidEmails.length > 3 ? '...' : ''),
+                })
+              }}
+            </AlertDescription>
+          </Alert>
+
+          <Alert
+            v-if="duplicateEmails.length > 0"
+            class="border-yellow-200 bg-yellow-50 text-yellow-800 dark:border-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300"
+          >
+            <AlertTriangle class="h-4 w-4" />
+            <AlertDescription>
+              {{
+                t('organizations.settings.inviteDialog.duplicateEmailsWarning', {
+                  count: duplicateEmails.length,
+                  emails:
+                    duplicateEmails.slice(0, 3).join(', ') +
+                    (duplicateEmails.length > 3 ? '...' : ''),
+                })
+              }}
+            </AlertDescription>
+          </Alert>
+
+          <Field>
+            <FieldLabel>
+              {{ t('organizations.settings.inviteDialog.roleLabel') }}
+            </FieldLabel>
+            <Select
+              :model-value="role"
+              :disabled="props.isLoading"
+              @update:model-value="(val) => (role = val as Exclude<OrganizationRole, 'owner'>)"
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="member">
+                  {{ t('roles.organization.member') }}
+                </SelectItem>
+                <SelectItem value="admin">
+                  {{ t('roles.organization.admin') }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
         </FieldGroup>
 
         <DialogFooter>
@@ -146,7 +202,9 @@ const canSubmit = computed(() => meta.value.valid && meta.value.dirty);
             {{
               props.isLoading
                 ? t('common.status.sending')
-                : t('organizations.settings.inviteDialog.send')
+                : submitCount > 0
+                  ? t('organizations.settings.inviteDialog.sendBulk', { count: submitCount })
+                  : t('organizations.settings.inviteDialog.noValidEmails')
             }}
           </Button>
         </DialogFooter>

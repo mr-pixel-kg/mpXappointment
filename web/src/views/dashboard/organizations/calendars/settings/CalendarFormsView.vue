@@ -6,10 +6,12 @@ import { CalendarFormsManager } from '@/components/calendars/settings';
 import { AttachFormDialog } from '@/components/calendars/settings';
 import { EditCalendarFormDialog } from '@/components/calendars/settings';
 import { useCalendarSettings } from '@/composables/useCalendarSettings';
+import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
 import type { AttachFormDto, CalendarFormResponseDto, UpdateCalendarFormDto } from '@/types';
 
 const { t } = useI18n();
 
+const { canManageForms } = useCalendarPermissions();
 const {
   calendarForms,
   calendarFormsMeta,
@@ -86,6 +88,7 @@ async function onDetachForm(calendarFormId: string) {
         :search-value="calendarFormsSearchInput"
         :org-slug="currentOrganizationSlug ?? ''"
         :calendar-slug="currentCalendar?.slug ?? ''"
+        :can-manage="canManageForms"
         @update:search-value="(v) => (calendarFormsSearchInput = v)"
         @page-change="setCalendarFormsPage"
         @page-size-change="setCalendarFormsPageSize"

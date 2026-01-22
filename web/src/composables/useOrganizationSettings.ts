@@ -254,6 +254,48 @@ export function useOrganizationSettings() {
     }
   }
 
+  async function handleBulkCreateInvitation(
+    emails: string[],
+    role: OrganizationRole,
+  ): Promise<{ success: number; failed: number }> {
+    if (!currentOrganizationId.value) return { success: 0, failed: 0 };
+
+    invitationsLoading.value = true;
+    try {
+      const results = await Promise.allSettled(
+        emails.map((email) =>
+          organizationsApi.createInvitation(currentOrganizationId.value!, { email, role }),
+        ),
+      );
+
+      const success = results.filter((r) => r.status === 'fulfilled').length;
+      const failed = results.filter((r) => r.status === 'rejected').length;
+
+      await fetchInvitations();
+
+      if (failed === 0) {
+        toast.success(
+          t('organizations.settings.messages.bulkInvitationCreated', { count: success }),
+        );
+      } else if (success === 0) {
+        toast.error(t('organizations.settings.messages.bulkInvitationFailed', { count: failed }));
+      } else {
+        toast.warning(
+          t('organizations.settings.messages.bulkInvitationPartial', { success, failed }),
+        );
+      }
+
+      return { success, failed };
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, t('organizations.settings.messages.invitationCreateError')),
+      );
+      return { success: 0, failed: emails.length };
+    } finally {
+      invitationsLoading.value = false;
+    }
+  }
+
   async function handleRevokeInvitation(invitationId: string) {
     if (!currentOrganizationId.value) return;
 
@@ -374,6 +416,7 @@ export function useOrganizationSettings() {
     setInvitationsPage,
     setInvitationsPageSize,
     handleCreateInvitation,
+    handleBulkCreateInvitation,
     handleRevokeInvitation,
     handleDeleteOrganization,
 

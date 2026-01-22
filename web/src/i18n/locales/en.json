@@ -53,6 +53,9 @@
       "error": "Error",
       "warning": "Warning",
       "info": "Info"
+    },
+    "permissions": {
+      "noEditPermission": "You don't have permission to perform this action"
     }
   },
   "roles": {
@@ -403,14 +406,21 @@
         "pendingCount": "{count} pending"
       },
       "inviteDialog": {
-        "title": "Invite Team Member",
-        "description": "Send an invitation email to add a new member to your organization.",
+        "title": "Invite Team Members",
+        "description": "Add email addresses to invite new members to your organization.",
         "emailLabel": "Email Address",
         "emailPlaceholder": "colleague{'@'}example.com",
         "invalidEmail": "Please enter a valid email address",
+        "emailsLabel": "Email Addresses",
+        "emailsPlaceholder": "Type or paste emails...",
+        "emailsHint": "Separate emails with Enter, comma, or space",
+        "invalidEmailsWarning": "{count} invalid email(s) will be skipped: {emails}",
+        "duplicateEmailsWarning": "{count} email(s) already invited: {emails}",
         "roleLabel": "Role",
         "roleDescription": "The role determines what permissions the member will have.",
-        "send": "Send Invitation"
+        "send": "Send Invitation",
+        "sendBulk": "Send {count} Invitation(s)",
+        "noValidEmails": "Add at least one valid email"
       },
       "pluginsManager": {
         "title": "Plugins",
@@ -476,6 +486,9 @@
         "invitationsLoadError": "Failed to load invitations",
         "invitationCreated": "Invitation sent successfully",
         "invitationCreateError": "Failed to send invitation",
+        "bulkInvitationCreated": "{count} invitation(s) sent successfully",
+        "bulkInvitationFailed": "Failed to send {count} invitation(s)",
+        "bulkInvitationPartial": "{success} invitation(s) sent, {failed} failed",
         "invitationRevoked": "Invitation revoked",
         "invitationRevokeError": "Failed to revoke invitation",
         "deleted": "Organization deleted successfully",
@@ -1626,6 +1639,15 @@
       "processing": "Processing your invitation...",
       "acceptSuccess": "You have successfully joined the organization!",
       "acceptError": "Failed to accept invitation. The link may have expired."
+    }
+  },
+  "permissions": {
+    "noAccess": {
+      "title": "Access Restricted",
+      "description": "You don't have permission to view this content. Contact an administrator if you need access."
+    },
+    "readOnly": {
+      "tooltip": "You don't have permission to perform this action"
     }
   },
   "publicBooking": {

@@ -3,9 +3,11 @@ import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DangerZone } from '@/components/organizations';
 import { useOrganizationSettings } from '@/composables/useOrganizationSettings';
+import { usePermissions } from '@/composables/usePermissions';
 
 const { t } = useI18n();
 const { currentOrganization, deleteLoading, handleDeleteOrganization } = useOrganizationSettings();
+const { canDeleteOrganization } = usePermissions();
 </script>
 
 <template>
@@ -22,6 +24,7 @@ const { currentOrganization, deleteLoading, handleDeleteOrganization } = useOrga
       <DangerZone
         :organization-name="currentOrganization?.name ?? ''"
         :is-loading="deleteLoading"
+        :can-delete="canDeleteOrganization"
         @submit="handleDeleteOrganization"
       />
     </CardContent>

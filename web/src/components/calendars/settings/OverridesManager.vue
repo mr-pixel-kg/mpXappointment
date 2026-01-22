@@ -26,10 +26,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCalendarAvailability } from '@/composables/useCalendarAvailability';
 import type { AvailabilityOverride, CreateOverrideDto, UpdateOverrideDto } from '@/types';
 
 const { t } = useI18n();
+
+const props = defineProps<{
+  disabled?: boolean;
+}>();
 
 const { overrides, isLoading, fetchOverrides, createOverride, updateOverride, deleteOverride } =
   useCalendarAvailability();
@@ -236,7 +241,22 @@ onMounted(() => {
           {{ t('calendars.settings.availability.overrides.description') }}
         </p>
       </div>
-      <Button @click="openCreateDialog">
+      <TooltipProvider v-if="props.disabled">
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <span>
+              <Button disabled>
+                <Plus class="mr-2 h-4 w-4" />
+                {{ t('calendars.settings.availability.overrides.addOverride') }}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{{ t('common.permissions.noEditPermission') }}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Button v-else @click="openCreateDialog">
         <Plus class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.availability.overrides.addOverride') }}
       </Button>
@@ -266,7 +286,22 @@ onMounted(() => {
       <p class="text-muted-foreground mt-1 text-sm">
         {{ t('calendars.settings.availability.overrides.noOverridesDescription') }}
       </p>
-      <Button class="mt-4" variant="outline" @click="openCreateDialog">
+      <TooltipProvider v-if="props.disabled">
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <span class="mt-4">
+              <Button variant="outline" disabled>
+                <Plus class="mr-2 h-4 w-4" />
+                {{ t('calendars.settings.availability.overrides.addFirstOverride') }}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{{ t('common.permissions.noEditPermission') }}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Button v-else class="mt-4" variant="outline" @click="openCreateDialog">
         <Plus class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.availability.overrides.addFirstOverride') }}
       </Button>
@@ -306,11 +341,21 @@ onMounted(() => {
         </div>
 
         <div class="flex items-center gap-2">
-          <Button variant="ghost" size="icon" @click="openEditDialog(override)">
+          <Button
+            variant="ghost"
+            size="icon"
+            :disabled="props.disabled"
+            @click="openEditDialog(override)"
+          >
             <Edit2 class="h-4 w-4" />
             <span class="sr-only">{{ t('common.actions.edit') }}</span>
           </Button>
-          <Button variant="ghost" size="icon" @click="openDeleteDialog(override)">
+          <Button
+            variant="ghost"
+            size="icon"
+            :disabled="props.disabled"
+            @click="openDeleteDialog(override)"
+          >
             <Trash2 class="h-4 w-4" />
             <span class="sr-only">{{ t('common.actions.delete') }}</span>
           </Button>

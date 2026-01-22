@@ -228,6 +228,21 @@ export class CalendarsController {
     );
   }
 
+  @Delete(':calendarId/members/me')
+  @RequirePermissions(['calendar:calendar.read'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Leave Calendar' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Left calendar' })
+  @ApiResponse({ status: 403, description: 'Owner cannot leave' })
+  async leave(
+    @ActiveCalendar('calendar') calendar: Calendar,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<void> {
+    await this.calendarMembersService.leave(calendar.id, activeUser.userId);
+  }
+
   @Delete(':calendarId/members/:memberId')
   @RequirePermissions(['calendar:members.remove'])
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -245,21 +260,6 @@ export class CalendarsController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.calendarMembersService.removeMember(calendar.id, memberId, activeUser.userId);
-  }
-
-  @Delete(':calendarId/members/me')
-  @RequirePermissions(['calendar:calendar.read'])
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Leave Calendar' })
-  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
-  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
-  @ApiResponse({ status: 204, description: 'Left calendar' })
-  @ApiResponse({ status: 403, description: 'Owner cannot leave' })
-  async leave(
-    @ActiveCalendar('calendar') calendar: Calendar,
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
-    await this.calendarMembersService.leave(calendar.id, activeUser.userId);
   }
 
   @Post(':calendarId/avatar')

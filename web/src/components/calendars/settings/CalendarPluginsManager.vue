@@ -8,6 +8,7 @@ import { PluginGrid, PluginConfigDialog } from '@/components/plugins';
 const props = defineProps<{
   organizationId: string;
   calendarId: string;
+  canManage?: boolean;
 }>();
 
 provide('organizationId', props.organizationId);
@@ -98,6 +99,7 @@ onMounted(() => {
       :context="PluginContext.CALENDAR"
       :is-loading="isLoading"
       :show-config-button="true"
+      :can-manage="props.canManage"
       @install="handleInstall"
       @uninstall="handleUninstall"
       @configure="openConfigDialog"

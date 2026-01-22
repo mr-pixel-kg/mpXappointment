@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InvitationsManager, InviteDialog } from '@/components/organizations';
 import { useOrganizationSettings } from '@/composables/useOrganizationSettings';
-import type { CreateInvitationDto } from '@/types';
+import { usePermissions } from '@/composables/usePermissions';
+import type { OrganizationRole } from '@/types';
 
 const { t } = useI18n();
 const {
@@ -15,19 +16,27 @@ const {
   fetchInvitations,
   setInvitationsPage,
   setInvitationsPageSize,
-  handleCreateInvitation,
+  handleBulkCreateInvitation,
   handleRevokeInvitation,
 } = useOrganizationSettings();
+const { canManageInvitations } = usePermissions();
 
 const showInviteDialog = ref(false);
+
+const existingEmails = computed(() =>
+  invitations.value.filter((inv) => inv.status === 'pending').map((inv) => inv.email),
+);
 
 onMounted(() => {
   fetchInvitations();
 });
 
-async function onCreateInvitation(data: CreateInvitationDto) {
-  const success = await handleCreateInvitation(data);
-  if (success) {
+async function onCreateInvitation(data: {
+  emails: string[];
+  role: Exclude<OrganizationRole, 'owner'>;
+}) {
+  const result = await handleBulkCreateInvitation(data.emails, data.role);
+  if (result.success > 0) {
     showInviteDialog.value = false;
   }
 }
@@ -47,6 +56,7 @@ async function onCreateInvitation(data: CreateInvitationDto) {
         :meta="invitationsMeta"
         :is-loading="invitationsLoading"
         :search-value="invitationsSearchInput"
+        :can-manage="canManageInvitations"
         @update:search-value="(v) => (invitationsSearchInput = v)"
         @page-change="setInvitationsPage"
         @page-size-change="setInvitationsPageSize"
@@ -59,6 +69,7 @@ async function onCreateInvitation(data: CreateInvitationDto) {
   <InviteDialog
     v-model:open="showInviteDialog"
     :is-loading="invitationsLoading"
+    :existing-emails="existingEmails"
     @submit="onCreateInvitation"
   />
 </template>

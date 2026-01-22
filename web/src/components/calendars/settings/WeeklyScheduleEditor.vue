@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   useCalendarAvailability,
   type DayKey,
@@ -15,6 +16,12 @@ import {
 } from '@/composables/useCalendarAvailability';
 
 const { t } = useI18n();
+
+const props = defineProps<{
+  disabled?: boolean;
+}>();
+
+const isFormDisabled = computed(() => props.disabled);
 
 const { weeklySchedule, isLoading, isSaving, fetchSchedules, saveSchedules, hasScheduleChanges } =
   useCalendarAvailability();
@@ -181,18 +188,29 @@ onMounted(() => {
               <Switch
                 :id="`day-${day}`"
                 v-model:model-value="schedule[day].enabled"
+                :disabled="isFormDisabled"
                 @update:model-value="onDayToggle(day, $event)"
               />
               <Label
                 :for="`day-${day}`"
-                class="cursor-pointer font-medium"
-                :class="{ 'text-muted-foreground': !schedule[day].enabled }"
+                class="font-medium"
+                :class="{
+                  'text-muted-foreground': !schedule[day].enabled,
+                  'cursor-pointer': !isFormDisabled,
+                  'cursor-not-allowed': isFormDisabled,
+                }"
               >
                 {{ dayLabels[day] }}
               </Label>
             </div>
 
-            <Button v-if="schedule[day].enabled" variant="outline" size="sm" @click="addSlot(day)">
+            <Button
+              v-if="schedule[day].enabled"
+              variant="outline"
+              size="sm"
+              :disabled="isFormDisabled"
+              @click="addSlot(day)"
+            >
               <Plus class="mr-1 h-4 w-4" />
               {{ t('calendars.settings.availability.addSlot') }}
             </Button>
@@ -204,7 +222,7 @@ onMounted(() => {
                 <Input
                   type="time"
                   :model-value="slot.start"
-                  :disabled="!schedule[day].enabled"
+                  :disabled="!schedule[day].enabled || isFormDisabled"
                   class="w-32"
                   :class="{ 'border-destructive': schedule[day].enabled && !isSlotValid(slot) }"
                   @update:model-value="updateSlotTime(day, slot.id, 'start', String($event))"
@@ -217,7 +235,7 @@ onMounted(() => {
                 <Input
                   type="time"
                   :model-value="slot.end"
-                  :disabled="!schedule[day].enabled"
+                  :disabled="!schedule[day].enabled || isFormDisabled"
                   class="w-32"
                   :class="{ 'border-destructive': schedule[day].enabled && !isSlotValid(slot) }"
                   @update:model-value="updateSlotTime(day, slot.id, 'end', String($event))"
@@ -234,7 +252,7 @@ onMounted(() => {
               <Button
                 variant="ghost"
                 size="icon"
-                :disabled="!schedule[day].enabled"
+                :disabled="!schedule[day].enabled || isFormDisabled"
                 class="text-muted-foreground hover:text-destructive h-8 w-8"
                 :title="t('calendars.settings.availability.removeSlot')"
                 @click="removeSlot(day, slot.id)"
@@ -248,12 +266,26 @@ onMounted(() => {
       </div>
 
       <div class="flex items-center justify-between border-t pt-4">
-        <p v-if="hasChanges" class="text-muted-foreground text-sm">
+        <p v-if="hasChanges && !isFormDisabled" class="text-muted-foreground text-sm">
           {{ t('calendars.settings.availability.unsavedChanges') }}
         </p>
         <div v-else />
 
-        <Button :disabled="!canSave" @click="handleSave">
+        <TooltipProvider v-if="isFormDisabled">
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <span>
+                <Button disabled>
+                  {{ t('common.actions.saveChanges') }}
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{{ t('common.permissions.noEditPermission') }}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <Button v-else :disabled="!canSave" @click="handleSave">
           <Loader2 v-if="isSaving" class="mr-2 h-4 w-4 animate-spin" />
           {{ isSaving ? t('common.status.saving') : t('common.actions.saveChanges') }}
         </Button>
