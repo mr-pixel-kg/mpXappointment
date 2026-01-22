@@ -3,7 +3,7 @@ import { computed, onMounted, watch } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Settings, Clock, Users, FileText, Plug } from 'lucide-vue-next';
+import { Settings, Clock, Users, FileText, CalendarDays, Plug } from 'lucide-vue-next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -21,6 +21,7 @@ const calendarSlug = computed(() => route.params.calendarSlug as string);
 const tabs = [
   { value: 'general', labelKey: 'calendars.settings.tabs.general', icon: Settings },
   { value: 'availability', labelKey: 'calendars.settings.tabs.availability', icon: Clock },
+  { value: 'appointments', labelKey: 'calendars.settings.tabs.appointments', icon: CalendarDays },
   { value: 'members', labelKey: 'calendars.settings.tabs.members', icon: Users },
   { value: 'forms', labelKey: 'calendars.settings.tabs.forms', icon: FileText },
   { value: 'plugins', labelKey: 'calendars.settings.tabs.plugins', icon: Plug },
@@ -54,7 +55,7 @@ watch(calendarSlug, () => {
     />
 
     <Tabs :model-value="currentTab" class="w-full">
-      <TabsList class="grid w-full grid-cols-5 lg:w-fit">
+      <TabsList class="grid w-full grid-cols-6 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.value"

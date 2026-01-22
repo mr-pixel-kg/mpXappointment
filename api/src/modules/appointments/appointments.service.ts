@@ -387,14 +387,19 @@ export class AppointmentsService {
       queryBuilder.andWhere('appointment.status = :status', { status });
     }
 
-    if (startDate) {
-      queryBuilder.andWhere('appointment.start >= :startDate', {
+    if (startDate && endDate) {
+      queryBuilder.andWhere('appointment.start < :endDate', {
+        endDate: new Date(endDate),
+      });
+      queryBuilder.andWhere('appointment.end > :startDate', {
         startDate: new Date(startDate),
       });
-    }
-
-    if (endDate) {
-      queryBuilder.andWhere('appointment.end <= :endDate', {
+    } else if (startDate) {
+      queryBuilder.andWhere('appointment.end > :startDate', {
+        startDate: new Date(startDate),
+      });
+    } else if (endDate) {
+      queryBuilder.andWhere('appointment.start < :endDate', {
         endDate: new Date(endDate),
       });
     }

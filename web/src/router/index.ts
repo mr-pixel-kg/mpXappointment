@@ -126,6 +126,12 @@ const routes: RouteRecordRaw[] = [
                       import('@/views/dashboard/organizations/calendars/settings/CalendarFormsView.vue'),
                   },
                   {
+                    path: 'appointments',
+                    name: 'calendar-settings-appointments',
+                    component: () =>
+                      import('@/views/dashboard/organizations/calendars/settings/CalendarAppointmentsView.vue'),
+                  },
+                  {
                     path: 'plugins',
                     name: 'calendar-settings-plugins',
                     component: () =>

@@ -553,9 +553,61 @@
       "tabs": {
         "general": "Allgemein",
         "availability": "Verfügbarkeit",
+        "appointments": "Termine",
         "members": "Mitglieder",
         "forms": "Formulare",
         "plugins": "Plugins"
+      },
+      "appointments": {
+        "title": "Termine",
+        "description": "Alle Termine für diesen Kalender anzeigen und verwalten.",
+        "empty": {
+          "title": "Keine Termine",
+          "description": "Im ausgewählten Zeitraum sind keine Termine vorhanden."
+        },
+        "error": {
+          "title": "Termine konnten nicht geladen werden"
+        },
+        "status": {
+          "all": "Alle Status",
+          "pending": "Ausstehend",
+          "confirmed": "Bestätigt",
+          "cancelled": "Storniert"
+        },
+        "views": {
+          "day": "Tag",
+          "week": "Woche",
+          "month": "Monat",
+          "list": "Liste"
+        },
+        "today": "Heute",
+        "details": {
+          "title": "Termindetails",
+          "attendee": "Teilnehmer",
+          "noAttendee": "Keine Teilnehmerinformationen",
+          "dateTime": "Datum & Uhrzeit",
+          "createdAt": "Erstellt",
+          "confirmedAt": "Bestätigt",
+          "cancelledAt": "Storniert",
+          "cancellationReason": "Grund"
+        },
+        "actions": {
+          "confirm": "Bestätigen",
+          "cancel": "Termin stornieren"
+        },
+        "cancelDialog": {
+          "title": "Termin stornieren",
+          "description": "Sind Sie sicher, dass Sie diesen Termin stornieren möchten?",
+          "reasonLabel": "Grund (optional)",
+          "reasonPlaceholder": "Stornierungsgrund eingeben..."
+        },
+        "messages": {
+          "confirmed": "Termin bestätigt",
+          "confirmError": "Termin konnte nicht bestätigt werden",
+          "cancelled": "Termin storniert",
+          "cancelError": "Termin konnte nicht storniert werden",
+          "loadError": "Termine konnten nicht geladen werden"
+        }
       },
       "avatar": {
         "title": "Kalender-Avatar",

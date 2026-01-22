@@ -553,9 +553,61 @@
       "tabs": {
         "general": "General",
         "availability": "Availability",
+        "appointments": "Appointments",
         "members": "Members",
         "forms": "Forms",
         "plugins": "Plugins"
+      },
+      "appointments": {
+        "title": "Appointments",
+        "description": "View and manage all appointments for this calendar.",
+        "empty": {
+          "title": "No Appointments",
+          "description": "There are no appointments in the selected date range."
+        },
+        "error": {
+          "title": "Failed to Load Appointments"
+        },
+        "status": {
+          "all": "All Statuses",
+          "pending": "Pending",
+          "confirmed": "Confirmed",
+          "cancelled": "Cancelled"
+        },
+        "views": {
+          "day": "Day",
+          "week": "Week",
+          "month": "Month",
+          "list": "List"
+        },
+        "today": "Today",
+        "details": {
+          "title": "Appointment Details",
+          "attendee": "Attendee",
+          "noAttendee": "No attendee information",
+          "dateTime": "Date & Time",
+          "createdAt": "Created",
+          "confirmedAt": "Confirmed",
+          "cancelledAt": "Cancelled",
+          "cancellationReason": "Reason"
+        },
+        "actions": {
+          "confirm": "Confirm",
+          "cancel": "Cancel Appointment"
+        },
+        "cancelDialog": {
+          "title": "Cancel Appointment",
+          "description": "Are you sure you want to cancel this appointment?",
+          "reasonLabel": "Reason (optional)",
+          "reasonPlaceholder": "Enter cancellation reason..."
+        },
+        "messages": {
+          "confirmed": "Appointment confirmed",
+          "confirmError": "Failed to confirm appointment",
+          "cancelled": "Appointment cancelled",
+          "cancelError": "Failed to cancel appointment",
+          "loadError": "Failed to load appointments"
+        }
       },
       "avatar": {
         "title": "Calendar Avatar",

@@ -10,3 +10,6 @@ export { default as CalendarFormsManager } from './CalendarFormsManager.vue';
 export { default as AttachFormDialog } from './AttachFormDialog.vue';
 export { default as EditCalendarFormDialog } from './EditCalendarFormDialog.vue';
 export { default as CalendarPluginsManager } from './CalendarPluginsManager.vue';
+export { default as AppointmentsCalendar } from './AppointmentsCalendar.vue';
+export { default as AppointmentDetailsSheet } from './AppointmentDetailsSheet.vue';
+export { default as AppointmentStatusBadge } from './AppointmentStatusBadge.vue';

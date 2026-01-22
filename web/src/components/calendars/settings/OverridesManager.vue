@@ -480,7 +480,11 @@ onMounted(() => {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction :disabled="isSubmitting" @click="handleDelete">
+          <AlertDialogAction
+            class="bg-destructive hover:bg-destructive/90 text-white"
+            :disabled="isSubmitting"
+            @click="handleDelete"
+          >
             {{ t('common.actions.delete') }}
           </AlertDialogAction>
         </AlertDialogFooter>

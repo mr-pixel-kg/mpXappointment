@@ -248,7 +248,10 @@ onUnmounted(() => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
-            <AlertDialogAction @click="disconnect">
+            <AlertDialogAction
+              class="bg-destructive hover:bg-destructive/90 text-white"
+              @click="disconnect"
+            >
               {{ t('plugins.oauth.disconnect') }}
             </AlertDialogAction>
           </AlertDialogFooter>
