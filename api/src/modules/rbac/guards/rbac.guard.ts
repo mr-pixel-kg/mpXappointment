@@ -29,7 +29,7 @@ interface AuthenticatedRequest extends Request {
   user?: ActiveUserData;
   roles?: RoleKey[];
   organization?: Organization;
-  membership?: Membership;
+  membership?: Membership | null;
   calendar?: Calendar;
   calendarMember?: CalendarMember | null;
   form?: Form;
@@ -73,6 +73,9 @@ export class RbacGuard implements CanActivate {
       throw new ForbiddenException('Authentication required');
     }
 
+    const user = await this.usersService.findById(activeUser.userId);
+    const isGlobalAdmin = user.role === Role.ADMIN;
+
     const roles: RoleKey[] = [];
 
     const hasCalendarPermission = permissions.some((p) => (p as string).startsWith('calendar:'));
@@ -103,7 +106,9 @@ export class RbacGuard implements CanActivate {
       request.calendar = calendar;
       request.calendarMember = calendarMember;
 
-      if (calendarMember) {
+      if (isGlobalAdmin) {
+        roles.push('global:admin' as RoleKey);
+      } else if (calendarMember) {
         roles.push(`calendar:${calendarMember.role}` as RoleKey);
       } else if (calendar.visibility === CalendarVisibility.ORGANIZATION) {
         const membership = await this.membershipRepository.findOne({
@@ -141,7 +146,9 @@ export class RbacGuard implements CanActivate {
       request.form = form;
       request.formMember = formMember;
 
-      if (formMember) {
+      if (isGlobalAdmin) {
+        roles.push('global:admin' as RoleKey);
+      } else if (formMember) {
         roles.push(`form:${formMember.role}` as RoleKey);
       } else if (form.visibility === FormVisibility.ORGANIZATION) {
         const membership = await this.membershipRepository.findOne({
@@ -169,19 +176,22 @@ export class RbacGuard implements CanActivate {
         throw new NotFoundException('Organization not found');
       }
 
-      const membership = await this.membershipRepository.findOne({
-        where: { userId: activeUser.userId, organizationId: organization.id },
-      });
-      if (!membership) {
-        throw new ForbiddenException('You are not a member of this organization');
-      }
-
       request.organization = organization;
-      request.membership = membership;
 
-      roles.push(`organization:${membership.role}` as RoleKey);
+      if (isGlobalAdmin) {
+        request.membership = null;
+        roles.push('global:admin' as RoleKey);
+      } else {
+        const membership = await this.membershipRepository.findOne({
+          where: { userId: activeUser.userId, organizationId: organization.id },
+        });
+        if (!membership) {
+          throw new ForbiddenException('You are not a member of this organization');
+        }
+        request.membership = membership;
+        roles.push(`organization:${membership.role}` as RoleKey);
+      }
     } else {
-      const user = await this.usersService.findById(activeUser.userId);
       const role = user.role ?? Role.USER;
       roles.push(`global:${role}` as RoleKey);
     }

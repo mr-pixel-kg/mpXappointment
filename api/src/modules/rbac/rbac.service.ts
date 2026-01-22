@@ -90,6 +90,13 @@ export class RbacService {
   hasPermission(roles: RoleKey[], permission: Permission): boolean {
     const required = permission as string;
 
+    if (roles.includes('global:admin' as RoleKey)) {
+      const scope = required.split(':')[0];
+      if (['organization', 'calendar', 'form'].includes(scope)) {
+        return true;
+      }
+    }
+
     for (const role of roles) {
       const granted = this.rolePermissions.get(role);
       if (!granted) continue;
