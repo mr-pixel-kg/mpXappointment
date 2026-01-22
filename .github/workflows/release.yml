@@ -67,9 +67,7 @@ jobs:
           body: |
             ${{ github.event.release.body }}
 
-            ---
-
-            ## What's Changed
+            ## Changelog
 
             ${{ steps.changelog.outputs.changelog }}
         env:
