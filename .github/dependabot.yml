@@ -13,6 +13,8 @@ updates:
       commitlint:
         patterns:
           - "@commitlint/*"
+    ignore:
+      - dependency-name: "@types/node"
     labels:
       - "dependencies"
 
@@ -49,6 +51,8 @@ updates:
         patterns:
           - "@react-email/*"
           - "react"
+    ignore:
+      - dependency-name: "@types/node"
     labels:
       - "dependencies"
     open-pull-requests-limit: 10
