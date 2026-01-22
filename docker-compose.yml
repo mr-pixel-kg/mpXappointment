@@ -8,7 +8,6 @@ volumes:
   minio_data:
   pgadmin_data:
   redis_data:
-  redis_commander_data:
 
 services:
   postgres:
@@ -136,10 +135,8 @@ services:
       REDIS_HOSTS: local:redis:6379
       HTTP_USER: ${REDIS_COMMANDER_USER:-admin}
       HTTP_PASSWORD: ${REDIS_COMMANDER_PASSWORD:-admin}
-    volumes:
-      - redis_commander_data:/data
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8081/"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8081/favicon.ico', (r) => process.exit(r.statusCode === 200 || r.statusCode === 401 ? 0 : 1)).on('error', () => process.exit(1))"]
       interval: 10s
       timeout: 5s
       start_period: 15s
