@@ -101,10 +101,11 @@ export class InvitationsService {
     const savedInvitation = await this.invitationRepository.save(invitation);
 
     const existingUser = await this.usersService.findByEmail(dto.email).catch(() => null);
+    const inviter = await this.usersService.findById(inviterId);
 
     this.mailService
       .sendOrganizationInvitationEmail(
-        { email: dto.email, firstName: existingUser?.firstName },
+        { email: dto.email, firstName: existingUser?.firstName, language: inviter?.language },
         organization.name,
         token,
         code,
