@@ -14,6 +14,7 @@ import { FormsModule } from './modules/forms/forms.module';
 import { PluginsModule } from './modules/plugins/plugins.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { RedisModule } from './redis/redis.module';
 import { HealthModule } from './health/health.module';
 import { MailModule } from './modules/mail/mail.module';
 import { MediaModule } from './modules/media/media.module';
@@ -30,6 +31,7 @@ import { UsersModule } from './modules/users/users.module';
     DiscoveryModule,
     ConfigModule,
     DatabaseModule,
+    RedisModule,
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {

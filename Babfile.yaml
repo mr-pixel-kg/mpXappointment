@@ -22,9 +22,9 @@ tasks:
       - cmd: npx lefthook uninstall
 
   docker:infra:up:
-    desc: Start infrastructure only (postgres + minio + mailpit)
+    desc: Start infrastructure only (postgres + minio + mailpit + redis)
     run:
-      - cmd: docker compose up -d postgres minio mailpit
+      - cmd: docker compose up -d postgres minio mailpit redis
 
   docker:up:
     desc: Start all services

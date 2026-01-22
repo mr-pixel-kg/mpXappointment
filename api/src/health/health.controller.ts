@@ -9,6 +9,7 @@ import {
 
 import { Public } from '../modules/auth/decorators/public.decorator';
 import { MailHealthIndicator } from './indicators/mail.indicator';
+import { RedisHealthIndicator } from './indicators/redis.indicator';
 import { StorageHealthIndicator } from './indicators/storage.indicator';
 
 @ApiTags('Health')
@@ -21,6 +22,7 @@ export class HealthController {
     private readonly disk: DiskHealthIndicator,
     private readonly storageIndicator: StorageHealthIndicator,
     private readonly mailIndicator: MailHealthIndicator,
+    private readonly redisIndicator: RedisHealthIndicator,
   ) {}
 
   @Get()
@@ -32,6 +34,7 @@ export class HealthController {
       () => this.db.pingCheck('database', { timeout: 3000 }),
       () => this.storageIndicator.isHealthy('storage'),
       () => this.mailIndicator.isHealthy('mail'),
+      () => this.redisIndicator.isHealthy('redis'),
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
     ]);
   }
@@ -77,5 +80,13 @@ export class HealthController {
   @ApiResponse({ status: 200, description: 'Mail service health check result' })
   mail() {
     return this.health.check([() => this.mailIndicator.isHealthy('mail')]);
+  }
+
+  @Get('redis')
+  @HealthCheck()
+  @ApiOperation({ summary: 'Redis Health' })
+  @ApiResponse({ status: 200, description: 'Redis health check result' })
+  redis() {
+    return this.health.check([() => this.redisIndicator.isHealthy('redis')]);
   }
 }

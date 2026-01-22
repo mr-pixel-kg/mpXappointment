@@ -7,6 +7,8 @@ volumes:
   postgres_data:
   minio_data:
   pgadmin_data:
+  redis_data:
+  redis_commander_data:
 
 services:
   postgres:
@@ -103,6 +105,59 @@ services:
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-minio-cdn.service=${APP_STACK_NAME:-mpx}-minio-cdn"
         - "traefik.http.services.${APP_STACK_NAME:-mpx}-minio-cdn.loadbalancer.server.port=9000"
 
+  redis:
+    image: redis:7-alpine
+    hostname: redis
+    networks:
+      - internal
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    hostname: redis-commander
+    networks:
+      - public
+      - internal
+    environment:
+      REDIS_HOSTS: local:redis:6379
+      HTTP_USER: ${REDIS_COMMANDER_USER:-admin}
+      HTTP_PASSWORD: ${REDIS_COMMANDER_PASSWORD:-admin}
+    volumes:
+      - redis_commander_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    stop_grace_period: 15s
+    deploy:
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-redis-commander.rule=Host(`${REDIS_COMMANDER_DOMAIN:-redis.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-redis-commander.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-redis-commander.service=${APP_STACK_NAME:-mpx}-redis-commander"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-redis-commander.loadbalancer.server.port=8081"
+
   api:
     image: ghcr.io/mr-pixel-kg/mpxappointment-api:${API_IMAGE_TAG:-latest}
     hostname: api
@@ -143,6 +198,9 @@ services:
       API_MICROSOFT_CLIENT_ID: ${API_MICROSOFT_CLIENT_ID}
       API_MICROSOFT_CLIENT_SECRET: ${API_MICROSOFT_CLIENT_SECRET}
       API_MICROSOFT_REDIRECT_URI: ${API_MICROSOFT_REDIRECT_URI}
+      API_REDIS_HOST: redis
+      API_REDIS_PORT: ${API_REDIS_PORT:-6379}
+      API_REDIS_DB: ${API_REDIS_DB:-0}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
       interval: 10s

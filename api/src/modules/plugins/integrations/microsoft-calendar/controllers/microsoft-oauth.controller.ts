@@ -32,35 +32,15 @@ import { PluginIdEnum } from '../../../constants/plugin.constants';
 import { CalendarPluginsService } from '../../../services/calendar-plugins.service';
 import type { OAuthStatusData } from '../types/microsoft-calendar.types';
 import { MsalService } from '../services/msal.service';
+import { RedisService } from '../../../../../redis/redis.service';
 
-/**
- * In-memory state storage for OAuth CSRF protection.
- *
- * LIMITATION: This in-memory store does NOT work in multi-instance (load-balanced)
- * deployments. The state created on one instance won't be available on another.
- *
- * TODO: For production multi-instance deployments, migrate to Redis-based storage:
- * - Use Redis SET with TTL for state storage
- * - Use Redis GET/DEL for state validation and cleanup
- * - Example: RedisStateService with methods: set(state, data, ttl), get(state), delete(state)
- */
 interface OAuthState {
   calendarId: string;
   userId: string;
-  createdAt: number;
 }
 
-const stateStore = new Map<string, OAuthState>();
-const STATE_EXPIRY_MS = 10 * 60 * 1000;
-
-setInterval(() => {
-  const now = Date.now();
-  for (const [state, data] of stateStore.entries()) {
-    if (now - data.createdAt > STATE_EXPIRY_MS) {
-      stateStore.delete(state);
-    }
-  }
-}, 60 * 1000);
+const STATE_PREFIX = 'oauth:microsoft:state:';
+const STATE_TTL_SECONDS = 600;
 
 @ApiTags('Microsoft Calendar OAuth')
 @Controller()
@@ -71,6 +51,7 @@ export class MicrosoftOAuthController {
     private readonly msalService: MsalService,
     private readonly calendarPluginsService: CalendarPluginsService,
     private readonly configService: ConfigService,
+    private readonly redisService: RedisService,
   ) {}
 
   private getFrontendUrl(): string {
@@ -103,11 +84,11 @@ export class MicrosoftOAuthController {
   ): Promise<{ authorizationUrl: string; state: string }> {
     const state = crypto.randomBytes(32).toString('hex');
 
-    stateStore.set(state, {
-      calendarId: calendar.id,
-      userId: user.userId,
-      createdAt: Date.now(),
-    });
+    await this.redisService.setJSON<OAuthState>(
+      `${STATE_PREFIX}${state}`,
+      { calendarId: calendar.id, userId: user.userId },
+      STATE_TTL_SECONDS,
+    );
 
     const authorizationUrl = await this.msalService.getAuthorizationUrl(state);
 
@@ -149,7 +130,11 @@ export class MicrosoftOAuthController {
       return;
     }
 
-    if (!state || !stateStore.has(state)) {
+    const stateData = state
+      ? await this.redisService.getJSON<OAuthState>(`${STATE_PREFIX}${state}`)
+      : null;
+
+    if (!state || !stateData) {
       this.logger.warn('OAuth callback with invalid or missing state');
       const params = new URLSearchParams({
         error: 'invalid_state',
@@ -159,18 +144,7 @@ export class MicrosoftOAuthController {
       return;
     }
 
-    const stateData = stateStore.get(state)!;
-    stateStore.delete(state);
-
-    if (Date.now() - stateData.createdAt > STATE_EXPIRY_MS) {
-      this.logger.warn('OAuth callback with expired state');
-      const params = new URLSearchParams({
-        error: 'expired_state',
-        error_description: 'Authorization request has expired',
-      });
-      res.redirect(`${this.getFrontendUrl()}${callbackPath}?${params.toString()}`);
-      return;
-    }
+    await this.redisService.delete(`${STATE_PREFIX}${state}`);
 
     if (!code) {
       this.logger.warn('OAuth callback without authorization code');

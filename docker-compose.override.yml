@@ -8,6 +8,14 @@ services:
       - "9000:9000"
       - "9001:9001"
 
+  redis:
+    ports:
+      - "6379:6379"
+
+  redis-commander:
+    ports:
+      - "8081:8081"
+
   api:
     build: ./api
     ports:
@@ -15,6 +23,7 @@ services:
     depends_on:
       - postgres
       - minio
+      - redis
       - mailpit
 
   web:
