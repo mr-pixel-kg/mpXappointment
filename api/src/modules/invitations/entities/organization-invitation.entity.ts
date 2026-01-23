@@ -25,9 +25,6 @@ export class OrganizationInvitation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'uuid' })
-  organizationId: string;
-
   @ManyToOne(() => Organization, (org) => org.invitations, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
@@ -52,15 +49,9 @@ export class OrganizationInvitation {
   @Column({ type: 'timestamptz' })
   expiresAt: Date;
 
-  @Column({ type: 'uuid' })
-  invitedById: string;
-
   @ManyToOne(() => User, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'invitedById' })
   invitedBy: User;
-
-  @Column({ type: 'uuid', nullable: true })
-  acceptedById?: string;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'acceptedById' })

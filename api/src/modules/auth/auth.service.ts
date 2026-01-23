@@ -146,7 +146,7 @@ export class AuthService {
       await this.sessionsService.invalidate(sessionId);
 
       this.auditService.log({
-        actorId: session.userId,
+        actorId: session.user.id,
         actorType: ActorType.USER,
         eventType: EventTypes.USER.LOGOUT,
         resourceType: 'session',

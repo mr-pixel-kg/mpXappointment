@@ -138,7 +138,7 @@ export class OrganizationsController {
       }
       await this.membershipsService.transferOwnership(
         organization.id,
-        membership.userId,
+        membership.user.id,
         dto.ownerId,
       );
     }

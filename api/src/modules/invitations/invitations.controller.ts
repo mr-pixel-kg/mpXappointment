@@ -18,6 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { plainToInstance } from 'class-transformer';
 
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
@@ -128,7 +129,8 @@ export class InvitationsController {
     @ActiveUser() activeUser: ActiveUserData,
     @Param('token') token: string,
   ): Promise<MemberResponseDto> {
-    return this.invitationsService.accept(token, activeUser.userId);
+    const membership = await this.invitationsService.accept(token, activeUser.userId);
+    return plainToInstance(MemberResponseDto, membership, { excludeExtraneousValues: true });
   }
 
   @Post('invitations/accept-by-code')
@@ -142,6 +144,7 @@ export class InvitationsController {
     @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: AcceptByCodeDto,
   ): Promise<MemberResponseDto> {
-    return this.invitationsService.acceptByCode(dto.code, activeUser.userId);
+    const membership = await this.invitationsService.acceptByCode(dto.code, activeUser.userId);
+    return plainToInstance(MemberResponseDto, membership, { excludeExtraneousValues: true });
   }
 }

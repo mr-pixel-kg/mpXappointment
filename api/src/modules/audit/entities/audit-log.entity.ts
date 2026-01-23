@@ -25,9 +25,6 @@ export class AuditLog {
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @Column({ type: 'uuid', nullable: true })
-  actorId?: string;
-
   @ManyToOne(() => User, (user) => user.auditLogs, {
     onDelete: 'SET NULL',
     nullable: true,

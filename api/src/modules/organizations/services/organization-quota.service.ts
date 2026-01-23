@@ -372,7 +372,7 @@ export class OrganizationQuotaService {
     }
 
     const memberCount = await this.membershipRepo.count({
-      where: { organizationId },
+      where: { organization: { id: organizationId } },
     });
 
     return memberCount < quota.maxUsers;

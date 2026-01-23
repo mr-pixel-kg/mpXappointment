@@ -22,15 +22,9 @@ export class Membership {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'uuid' })
-  userId: string;
-
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
   user: User;
-
-  @Column({ type: 'uuid' })
-  organizationId: string;
 
   @ManyToOne(() => Organization, (org) => org.memberships, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organizationId' })

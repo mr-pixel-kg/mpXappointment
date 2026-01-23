@@ -105,7 +105,7 @@ describe('AuditService', () => {
 
       expect(auditRepository.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          actorId: 'user-1',
+          actor: { id: 'user-1' },
         }),
       );
     });
@@ -243,7 +243,7 @@ describe('AuditService', () => {
 
       expect(result).toEqual(mockLogs);
       expect(auditRepository.find).toHaveBeenCalledWith({
-        where: { actorId: 'actor-123' },
+        where: { actor: { id: 'actor-123' } },
         relations: ['actor'],
         order: { createdAt: 'DESC' },
         take: 100,

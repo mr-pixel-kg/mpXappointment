@@ -35,6 +35,7 @@ import { CreateInvitationDto } from './dto/create-invitation.dto';
 import { InvitationQueryDto, InvitationSortField } from './dto/invitation-query.dto';
 import { OrganizationInvitation } from './entities/organization-invitation.entity';
 import { InvitationStatus } from './enums/invitation-status.enum';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class InvitationsService {
@@ -75,7 +76,7 @@ export class InvitationsService {
 
     const existingInvitation = await this.invitationRepository.findOne({
       where: {
-        organizationId,
+        organization: { id: organizationId },
         email: dto.email.toLowerCase(),
         status: InvitationStatus.PENDING,
       },
@@ -91,13 +92,13 @@ export class InvitationsService {
     expiresAt.setDate(expiresAt.getDate() + INVITATION_EXPIRY_DAYS);
 
     const invitation = this.invitationRepository.create({
-      organizationId,
+      organization: { id: organizationId } as Organization,
       email: dto.email.toLowerCase(),
       role: dto.role || OrganizationRole.MEMBER,
       token,
       code,
       expiresAt,
-      invitedById: inviterId,
+      invitedBy: { id: inviterId } as User,
     });
 
     const savedInvitation = await this.invitationRepository.save(invitation);
@@ -141,7 +142,7 @@ export class InvitationsService {
   async findById(invitationId: string): Promise<OrganizationInvitation> {
     const invitation = await this.invitationRepository.findOne({
       where: { id: invitationId },
-      relations: ['invitedBy', 'acceptedBy'],
+      relations: ['invitedBy', 'acceptedBy', 'organization'],
     });
 
     if (!invitation) {
@@ -154,10 +155,10 @@ export class InvitationsService {
   async findPendingByOrg(organizationId: string): Promise<OrganizationInvitation[]> {
     return this.invitationRepository.find({
       where: {
-        organizationId,
+        organization: { id: organizationId },
         status: InvitationStatus.PENDING,
       },
-      relations: ['invitedBy'],
+      relations: ['invitedBy', 'organization'],
       order: { createdAt: 'DESC' },
     });
   }
@@ -196,16 +197,18 @@ export class InvitationsService {
       throw new ForbiddenException('This invitation was sent to a different email address');
     }
 
+    const organizationId = invitation.organization.id;
+
     const existingMembership = await this.membershipsService.existsForUserInOrg(
       userId,
-      invitation.organizationId,
+      organizationId,
     );
 
     if (existingMembership) {
       throw new ConflictException('You are already a member of this organization');
     }
 
-    const canAddUser = await this.organizationQuotaService.canAddUser(invitation.organizationId);
+    const canAddUser = await this.organizationQuotaService.canAddUser(organizationId);
     if (!canAddUser) {
       throw new ForbiddenException('User quota exceeded');
     }
@@ -217,17 +220,18 @@ export class InvitationsService {
     let membership: Membership;
 
     try {
-      membership = await this.membershipsService.create(
-        invitation.organizationId,
-        userId,
-        invitation.role,
-      );
+      membership = await this.membershipsService.create(organizationId, userId, invitation.role);
 
-      await queryRunner.manager.update(OrganizationInvitation, invitation.id, {
-        status: InvitationStatus.ACCEPTED,
-        acceptedById: userId,
-        acceptedAt: new Date(),
-      });
+      await queryRunner.manager
+        .createQueryBuilder()
+        .update(OrganizationInvitation)
+        .set({
+          status: InvitationStatus.ACCEPTED,
+          acceptedBy: { id: userId } as User,
+          acceptedAt: new Date(),
+        })
+        .where('id = :id', { id: invitation.id })
+        .execute();
 
       await queryRunner.commitTransaction();
     } catch (error) {
@@ -242,7 +246,7 @@ export class InvitationsService {
     }
 
     this.logger.debug(
-      `Invitation accepted: ${invitation.id} by user: ${userId} for org: ${invitation.organizationId}`,
+      `Invitation accepted: ${invitation.id} by user: ${userId} for org: ${organizationId}`,
     );
 
     this.auditService.log({
@@ -253,7 +257,7 @@ export class InvitationsService {
       resourceId: invitation.id,
       status: AuditStatus.SUCCESS,
       metadata: {
-        organizationId: invitation.organizationId,
+        organizationId,
         role: invitation.role,
       },
     });
@@ -275,7 +279,7 @@ export class InvitationsService {
     const invitation = await this.invitationRepository.findOne({
       where: {
         id: invitationId,
-        organizationId,
+        organization: { id: organizationId },
         status: InvitationStatus.PENDING,
       },
     });
@@ -338,7 +342,7 @@ export class InvitationsService {
     const invitation = await this.invitationRepository.findOne({
       where: {
         id: invitationId,
-        organizationId,
+        organization: { id: organizationId },
         status: InvitationStatus.PENDING,
       },
     });
@@ -354,7 +358,7 @@ export class InvitationsService {
     const invitation = await this.invitationRepository.findOne({
       where: {
         id: invitationId,
-        organizationId,
+        organization: { id: organizationId },
         status: InvitationStatus.PENDING,
       },
     });

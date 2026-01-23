@@ -7,15 +7,18 @@ export const resetSessionFactory = () => {
   sessionIdCounter = 0;
 };
 
-export const createMockSession = (overrides: Partial<Session> = {}): Session => {
+export const createMockSession = (
+  overrides: Partial<Session> & { userId?: string } = {},
+): Session => {
   const id = overrides.id ?? `session-${++sessionIdCounter}`;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
+  const userId = overrides.userId ?? overrides.user?.id ?? 'user-1';
+
   return {
     id,
-    userId: overrides.userId ?? 'user-1',
-    user: overrides.user ?? (undefined as unknown as User),
+    user: overrides.user ?? ({ id: userId } as User),
     hash: overrides.hash ?? 'test-session-hash-64-chars-0123456789abcdef0123456789abcdef01',
     isValid: overrides.isValid ?? true,
     expiresAt: overrides.expiresAt ?? expiresAt,

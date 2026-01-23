@@ -22,6 +22,8 @@ import {
   OrganizationSortField,
 } from '../organizations/dto/organization-query.dto';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { Organization } from '../organizations/entities/organization.entity';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class MembershipsService {
@@ -37,7 +39,8 @@ export class MembershipsService {
 
   async findByUserAndOrg(userId: string, organizationId: string): Promise<Membership | null> {
     return this.membershipRepository.findOne({
-      where: { userId, organizationId },
+      where: { user: { id: userId }, organization: { id: organizationId } },
+      relations: ['user', 'organization'],
     });
   }
 
@@ -53,8 +56,8 @@ export class MembershipsService {
 
   async findByOrganization(organizationId: string): Promise<Membership[]> {
     return this.membershipRepository.find({
-      where: { organizationId },
-      relations: ['user'],
+      where: { organization: { id: organizationId } },
+      relations: ['user', 'organization'],
       order: {
         role: 'ASC',
         createdAt: 'ASC',
@@ -65,7 +68,7 @@ export class MembershipsService {
   async findById(membershipId: string): Promise<Membership> {
     const membership = await this.membershipRepository.findOne({
       where: { id: membershipId },
-      relations: ['user'],
+      relations: ['user', 'organization'],
     });
 
     if (!membership) {
@@ -82,8 +85,8 @@ export class MembershipsService {
     actorMembership: Membership,
   ): Promise<Membership> {
     const targetMembership = await this.membershipRepository.findOne({
-      where: { id: membershipId, organizationId },
-      relations: ['user'],
+      where: { id: membershipId, organization: { id: organizationId } },
+      relations: ['user', 'organization'],
     });
 
     if (!targetMembership) {
@@ -100,7 +103,7 @@ export class MembershipsService {
       );
     }
 
-    if (targetMembership.userId === actorMembership.userId) {
+    if (targetMembership.user.id === actorMembership.user.id) {
       throw new BadRequestException('Cannot change your own role');
     }
 
@@ -109,11 +112,11 @@ export class MembershipsService {
     const updatedMembership = await this.membershipRepository.save(targetMembership);
 
     this.logger.debug(
-      `Member role updated: ${targetMembership.userId} to ${newRole} in org: ${organizationId}`,
+      `Member role updated: ${targetMembership.user.id} to ${newRole} in org: ${organizationId}`,
     );
 
     this.auditService.log({
-      actorId: actorMembership.userId,
+      actorId: actorMembership.user.id,
       actorType: ActorType.USER,
       eventType: EventTypes.MEMBERSHIP.UPDATED,
       resourceType: 'membership',
@@ -122,7 +125,7 @@ export class MembershipsService {
       changes: { role: { old: oldRole, new: newRole } },
       metadata: {
         organizationId,
-        targetUserId: targetMembership.userId,
+        targetUserId: targetMembership.user.id,
       },
     });
 
@@ -135,7 +138,8 @@ export class MembershipsService {
     actorMembership: Membership,
   ): Promise<void> {
     const targetMembership = await this.membershipRepository.findOne({
-      where: { id: membershipId, organizationId },
+      where: { id: membershipId, organization: { id: organizationId } },
+      relations: ['user', 'organization'],
     });
 
     if (!targetMembership) {
@@ -146,16 +150,16 @@ export class MembershipsService {
       throw new ForbiddenException('Cannot remove the organization owner');
     }
 
-    if (targetMembership.userId === actorMembership.userId) {
+    if (targetMembership.user.id === actorMembership.user.id) {
       throw new BadRequestException('Cannot remove yourself. Use the leave endpoint.');
     }
 
     await this.membershipRepository.softDelete(targetMembership.id);
 
-    this.logger.debug(`Member removed: ${targetMembership.userId} from org: ${organizationId}`);
+    this.logger.debug(`Member removed: ${targetMembership.user.id} from org: ${organizationId}`);
 
     this.auditService.log({
-      actorId: actorMembership.userId,
+      actorId: actorMembership.user.id,
       actorType: ActorType.USER,
       eventType: EventTypes.MEMBERSHIP.REMOVED,
       resourceType: 'membership',
@@ -163,7 +167,7 @@ export class MembershipsService {
       status: AuditStatus.SUCCESS,
       metadata: {
         organizationId,
-        removedUserId: targetMembership.userId,
+        removedUserId: targetMembership.user.id,
         removedRole: targetMembership.role,
       },
     });
@@ -178,17 +182,17 @@ export class MembershipsService {
 
     await this.membershipRepository.softDelete(membership.id);
 
-    this.logger.debug(`Member left: ${membership.userId} from org: ${membership.organizationId}`);
+    this.logger.debug(`Member left: ${membership.user.id} from org: ${membership.organization.id}`);
 
     this.auditService.log({
-      actorId: membership.userId,
+      actorId: membership.user.id,
       actorType: ActorType.USER,
       eventType: EventTypes.MEMBERSHIP.LEFT,
       resourceType: 'membership',
       resourceId: membership.id,
       status: AuditStatus.SUCCESS,
       metadata: {
-        organizationId: membership.organizationId,
+        organizationId: membership.organization.id,
         role: membership.role,
       },
     });
@@ -200,7 +204,7 @@ export class MembershipsService {
     toUserId: string,
   ): Promise<void> {
     const currentOwner = await this.membershipRepository.findOne({
-      where: { organizationId, userId: fromUserId },
+      where: { organization: { id: organizationId }, user: { id: fromUserId } },
     });
 
     if (!currentOwner || currentOwner.role !== OrganizationRole.OWNER) {
@@ -208,7 +212,7 @@ export class MembershipsService {
     }
 
     const newOwner = await this.membershipRepository.findOne({
-      where: { organizationId, userId: toUserId },
+      where: { organization: { id: organizationId }, user: { id: toUserId } },
     });
 
     if (!newOwner) {
@@ -224,17 +228,25 @@ export class MembershipsService {
     await queryRunner.startTransaction();
 
     try {
-      await queryRunner.manager.update(
-        Membership,
-        { organizationId, userId: fromUserId },
-        { role: OrganizationRole.ADMIN },
-      );
+      await queryRunner.manager
+        .createQueryBuilder()
+        .update(Membership)
+        .set({ role: OrganizationRole.ADMIN })
+        .where('organizationId = :organizationId AND userId = :fromUserId', {
+          organizationId,
+          fromUserId,
+        })
+        .execute();
 
-      await queryRunner.manager.update(
-        Membership,
-        { organizationId, userId: toUserId },
-        { role: OrganizationRole.OWNER },
-      );
+      await queryRunner.manager
+        .createQueryBuilder()
+        .update(Membership)
+        .set({ role: OrganizationRole.OWNER })
+        .where('organizationId = :organizationId AND userId = :toUserId', {
+          organizationId,
+          toUserId,
+        })
+        .execute();
 
       await queryRunner.commitTransaction();
     } catch (error) {
@@ -276,7 +288,7 @@ export class MembershipsService {
 
   async existsForUserInOrg(userId: string, organizationId: string): Promise<boolean> {
     const count = await this.membershipRepository.count({
-      where: { userId, organizationId },
+      where: { user: { id: userId }, organization: { id: organizationId } },
     });
     return count > 0;
   }
@@ -292,8 +304,8 @@ export class MembershipsService {
     }
 
     const membership = this.membershipRepository.create({
-      organizationId,
-      userId,
+      organization: { id: organizationId } as Organization,
+      user: { id: userId } as User,
       role,
     });
 

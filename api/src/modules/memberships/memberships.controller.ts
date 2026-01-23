@@ -18,6 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { plainToInstance } from 'class-transformer';
 
 import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
@@ -48,7 +49,16 @@ export class MembershipsController {
     @ActiveOrganization('organization') organization: Organization,
     @Query() query: MembershipQueryDto,
   ): Promise<PaginatedMemberResponseDto> {
-    return this.membershipsService.findByOrganizationPaginated(organization.id, query);
+    const result = await this.membershipsService.findByOrganizationPaginated(
+      organization.id,
+      query,
+    );
+    return {
+      ...result,
+      items: result.items.map((m) =>
+        plainToInstance(MemberResponseDto, m, { excludeExtraneousValues: true }),
+      ),
+    };
   }
 
   @Delete('me')
@@ -77,7 +87,13 @@ export class MembershipsController {
     @Param('memberId', ParseUUIDPipe) memberId: string,
     @Body() dto: UpdateMemberRoleDto,
   ): Promise<MemberResponseDto> {
-    return this.membershipsService.updateRole(organization.id, memberId, dto.role, actorMembership);
+    const membership = await this.membershipsService.updateRole(
+      organization.id,
+      memberId,
+      dto.role,
+      actorMembership,
+    );
+    return plainToInstance(MemberResponseDto, membership, { excludeExtraneousValues: true });
   }
 
   @Delete(':memberId')

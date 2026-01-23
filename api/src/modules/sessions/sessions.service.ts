@@ -10,6 +10,7 @@ import { SortOrder } from '../../common/enums/sort-order.enum';
 import { AuthConfig } from '../../config/auth.config';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { User } from '../users/entities/user.entity';
 import { SessionQueryDto, SessionSortField } from './dto/session-query.dto';
 import { Session } from './entities/session.entity';
 import { RequestMetadata } from './interfaces/request-metadata.interface';
@@ -51,7 +52,7 @@ export class SessionsService {
     const expiresAt = new Date(Date.now() + expiresIn);
 
     const session = this.sessionRepository.create({
-      userId,
+      user: { id: userId } as User,
       hash,
       expiresAt,
       ipAddress: metadata.ipAddress,
@@ -125,11 +126,11 @@ export class SessionsService {
   }
 
   async revokeSessionForUser(userId: string, sessionId: string): Promise<void> {
-    const session = await this.findById(sessionId);
+    const session = await this.findByIdWithUser(sessionId);
     if (!session) {
       throw new NotFoundException('Session not found');
     }
-    if (session.userId !== userId) {
+    if (session.user?.id !== userId) {
       throw new ForbiddenException('Not authorized to revoke this session');
     }
     await this.invalidate(sessionId);
@@ -145,14 +146,17 @@ export class SessionsService {
   }
 
   async invalidateAllUserSessions(userId: string): Promise<void> {
-    await this.sessionRepository.update({ userId, isValid: true }, { isValid: false });
+    await this.sessionRepository.update(
+      { user: { id: userId }, isValid: true },
+      { isValid: false },
+    );
     this.logger.debug(`All sessions invalidated for user: ${userId}`);
   }
 
   async invalidateAllExcept(userId: string, sessionId: string, actorId?: string): Promise<void> {
     await this.sessionRepository.update(
       {
-        userId,
+        user: { id: userId },
         isValid: true,
         id: Not(sessionId),
       },
@@ -174,7 +178,7 @@ export class SessionsService {
   async findUserSessions(userId: string): Promise<Session[]> {
     return this.sessionRepository.find({
       where: {
-        userId,
+        user: { id: userId },
         isValid: true,
       },
       order: { createdAt: 'DESC' },

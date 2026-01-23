@@ -38,7 +38,7 @@ export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh'
     }
 
     return {
-      userId: session.userId,
+      userId: session.user.id,
       sessionId: payload.sessionId,
     };
   }

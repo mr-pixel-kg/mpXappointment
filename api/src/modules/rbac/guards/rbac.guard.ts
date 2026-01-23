@@ -112,7 +112,10 @@ export class RbacGuard implements CanActivate {
         roles.push(`calendar:${calendarMember.role}` as RoleKey);
       } else if (calendar.visibility === CalendarVisibility.ORGANIZATION) {
         const membership = await this.membershipRepository.findOne({
-          where: { userId: activeUser.userId, organizationId: calendar.organization.id },
+          where: {
+            user: { id: activeUser.userId },
+            organization: { id: calendar.organization.id },
+          },
         });
         if (membership) {
           roles.push('calendar:viewer' as RoleKey);
@@ -152,7 +155,10 @@ export class RbacGuard implements CanActivate {
         roles.push(`form:${formMember.role}` as RoleKey);
       } else if (form.visibility === FormVisibility.ORGANIZATION) {
         const membership = await this.membershipRepository.findOne({
-          where: { userId: activeUser.userId, organizationId: form.organization.id },
+          where: {
+            user: { id: activeUser.userId },
+            organization: { id: form.organization.id },
+          },
         });
         if (membership) {
           roles.push('form:viewer' as RoleKey);
@@ -183,7 +189,11 @@ export class RbacGuard implements CanActivate {
         roles.push('global:admin' as RoleKey);
       } else {
         const membership = await this.membershipRepository.findOne({
-          where: { userId: activeUser.userId, organizationId: organization.id },
+          where: {
+            user: { id: activeUser.userId },
+            organization: { id: organization.id },
+          },
+          relations: ['user', 'organization'],
         });
         if (!membership) {
           throw new ForbiddenException('You are not a member of this organization');

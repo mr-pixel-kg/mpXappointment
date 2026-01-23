@@ -87,7 +87,7 @@ describe('SessionsService', () => {
       expect(result).toHaveProperty('hash');
       expect(sessionRepository.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          userId: 'user-1',
+          user: { id: 'user-1' },
           ipAddress: '192.168.1.1',
           userAgent: 'Mozilla/5.0',
           device: 'Desktop',
@@ -285,7 +285,7 @@ describe('SessionsService', () => {
       await service.invalidateAllUserSessions('user-1');
 
       expect(sessionRepository.update).toHaveBeenCalledWith(
-        { userId: 'user-1', isValid: true },
+        { user: { id: 'user-1' }, isValid: true },
         { isValid: false },
       );
     });
@@ -299,7 +299,7 @@ describe('SessionsService', () => {
 
       expect(sessionRepository.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          userId: 'user-1',
+          user: { id: 'user-1' },
           isValid: true,
         }),
         { isValid: false },
@@ -316,7 +316,7 @@ describe('SessionsService', () => {
 
       expect(result).toEqual(sessions);
       expect(sessionRepository.find).toHaveBeenCalledWith({
-        where: { userId: 'user-1', isValid: true },
+        where: { user: { id: 'user-1' }, isValid: true },
         order: { createdAt: 'DESC' },
       });
     });

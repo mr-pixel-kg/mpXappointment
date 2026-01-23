@@ -47,7 +47,7 @@ describe('JwtRefreshStrategy', () => {
       const result = await strategy.validate(payload);
 
       expect(result).toEqual({
-        userId: mockSession.userId,
+        userId: mockSession.user.id,
         sessionId: 'session-1',
       });
     });
@@ -90,7 +90,8 @@ describe('JwtRefreshStrategy', () => {
     });
 
     it('should throw UnauthorizedException when session has no user', async () => {
-      const mockSession = createMockSession({ user: undefined as never });
+      const mockSession = createMockSession({ userId: 'user-1' });
+      (mockSession as unknown as { user: undefined }).user = undefined;
       mockSessionsService.validateSessionHash.mockResolvedValue(true);
       mockSessionsService.findByIdWithUser.mockResolvedValue(mockSession);
 

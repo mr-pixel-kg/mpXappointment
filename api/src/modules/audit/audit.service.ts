@@ -5,6 +5,7 @@ import { paginate, Pagination } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
 
 import { SortOrder } from '../../common/enums/sort-order.enum';
+import { User } from '../users/entities/user.entity';
 import { AuditStatus } from './constants/audit.constants';
 import {
   AuditExportFormat,
@@ -39,13 +40,14 @@ export class AuditService {
   private async logAsync(payload: AuditLogPayload): Promise<AuditLog> {
     const context = this.getContext();
 
+    const actorId = payload.actorId ?? context.userId;
     const auditLog = this.repository.create({
       ...payload,
       correlationId: context.correlationId,
       requestId: context.requestId,
       ipAddress: context.ipAddress,
       userAgent: context.userAgent,
-      actorId: payload.actorId ?? context.userId,
+      actor: actorId ? ({ id: actorId } as User) : undefined,
       status: payload.status ?? AuditStatus.SUCCESS,
     });
 
@@ -80,7 +82,7 @@ export class AuditService {
 
   async findByActor(actorId: string, limit = 100): Promise<AuditLog[]> {
     return this.repository.find({
-      where: { actorId },
+      where: { actor: { id: actorId } },
       relations: ['actor'],
       order: { createdAt: 'DESC' },
       take: limit,
@@ -493,7 +495,7 @@ export class AuditService {
     return {
       id: log.id,
       createdAt: log.createdAt,
-      actorId: log.actorId ?? null,
+      actorId: log.actor?.id ?? null,
       actor: log.actor
         ? {
             id: log.actor.id,
