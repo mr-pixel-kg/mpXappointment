@@ -200,6 +200,7 @@ services:
       API_REDIS_HOST: redis
       API_REDIS_PORT: ${API_REDIS_PORT:-6379}
       API_REDIS_DB: ${API_REDIS_DB:-0}
+      API_SWAGGER_ENABLED: ${API_SWAGGER_ENABLED}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
       interval: 10s
