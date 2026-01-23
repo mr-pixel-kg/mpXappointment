@@ -23,6 +23,7 @@ import { plainToInstance } from 'class-transformer';
 import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
+import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import { MemberResponseDto } from './dto/member-response.dto';
 import { MembershipQueryDto } from './dto/membership-query.dto';
 import { PaginatedMemberResponseDto } from './dto/paginated-member-response.dto';
@@ -83,7 +84,8 @@ export class MembershipsController {
   @ApiResponse({ status: 404, description: 'Member not found' })
   async updateRole(
     @ActiveOrganization('organization') organization: Organization,
-    @ActiveOrganization('membership') actorMembership: Membership,
+    @ActiveOrganization('membership') actorMembership: Membership | null,
+    @ActiveUser('userId') actorUserId: string,
     @Param('memberId', ParseUUIDPipe) memberId: string,
     @Body() dto: UpdateMemberRoleDto,
   ): Promise<MemberResponseDto> {
@@ -92,6 +94,7 @@ export class MembershipsController {
       memberId,
       dto.role,
       actorMembership,
+      actorUserId,
     );
     return plainToInstance(MemberResponseDto, membership, { excludeExtraneousValues: true });
   }
@@ -108,9 +111,15 @@ export class MembershipsController {
   @ApiResponse({ status: 404, description: 'Member not found' })
   async remove(
     @ActiveOrganization('organization') organization: Organization,
-    @ActiveOrganization('membership') actorMembership: Membership,
+    @ActiveOrganization('membership') actorMembership: Membership | null,
+    @ActiveUser('userId') actorUserId: string,
     @Param('memberId', ParseUUIDPipe) memberId: string,
   ): Promise<void> {
-    await this.membershipsService.removeById(organization.id, memberId, actorMembership);
+    await this.membershipsService.removeById(
+      organization.id,
+      memberId,
+      actorMembership,
+      actorUserId,
+    );
   }
 }

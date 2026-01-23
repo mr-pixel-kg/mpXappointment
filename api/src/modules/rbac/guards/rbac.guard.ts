@@ -184,22 +184,24 @@ export class RbacGuard implements CanActivate {
 
       request.organization = organization;
 
+      const membership = await this.membershipRepository.findOne({
+        where: {
+          user: { id: activeUser.userId },
+          organization: { id: organization.id },
+        },
+        relations: ['user', 'organization'],
+      });
+
+      request.membership = membership ?? null;
+
       if (isGlobalAdmin) {
-        request.membership = null;
         roles.push('global:admin' as RoleKey);
-      } else {
-        const membership = await this.membershipRepository.findOne({
-          where: {
-            user: { id: activeUser.userId },
-            organization: { id: organization.id },
-          },
-          relations: ['user', 'organization'],
-        });
-        if (!membership) {
-          throw new ForbiddenException('You are not a member of this organization');
-        }
-        request.membership = membership;
+      }
+
+      if (membership) {
         roles.push(`organization:${membership.role}` as RoleKey);
+      } else if (!isGlobalAdmin) {
+        throw new ForbiddenException('You are not a member of this organization');
       }
     } else {
       const role = user.role ?? Role.USER;

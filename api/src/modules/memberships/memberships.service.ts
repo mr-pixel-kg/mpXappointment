@@ -82,7 +82,8 @@ export class MembershipsService {
     organizationId: string,
     membershipId: string,
     newRole: OrganizationRole,
-    actorMembership: Membership,
+    actorMembership: Membership | null,
+    actorUserId: string,
   ): Promise<Membership> {
     const targetMembership = await this.membershipRepository.findOne({
       where: { id: membershipId, organization: { id: organizationId } },
@@ -103,7 +104,7 @@ export class MembershipsService {
       );
     }
 
-    if (targetMembership.user.id === actorMembership.user.id) {
+    if (actorMembership && targetMembership.user.id === actorMembership.user.id) {
       throw new BadRequestException('Cannot change your own role');
     }
 
@@ -116,7 +117,7 @@ export class MembershipsService {
     );
 
     this.auditService.log({
-      actorId: actorMembership.user.id,
+      actorId: actorMembership?.user.id ?? actorUserId,
       actorType: ActorType.USER,
       eventType: EventTypes.MEMBERSHIP.UPDATED,
       resourceType: 'membership',
@@ -135,7 +136,8 @@ export class MembershipsService {
   async removeById(
     organizationId: string,
     membershipId: string,
-    actorMembership: Membership,
+    actorMembership: Membership | null,
+    actorUserId: string,
   ): Promise<void> {
     const targetMembership = await this.membershipRepository.findOne({
       where: { id: membershipId, organization: { id: organizationId } },
@@ -150,7 +152,7 @@ export class MembershipsService {
       throw new ForbiddenException('Cannot remove the organization owner');
     }
 
-    if (targetMembership.user.id === actorMembership.user.id) {
+    if (actorMembership && targetMembership.user.id === actorMembership.user.id) {
       throw new BadRequestException('Cannot remove yourself. Use the leave endpoint.');
     }
 
@@ -159,7 +161,7 @@ export class MembershipsService {
     this.logger.debug(`Member removed: ${targetMembership.user.id} from org: ${organizationId}`);
 
     this.auditService.log({
-      actorId: actorMembership.user.id,
+      actorId: actorMembership?.user.id ?? actorUserId,
       actorType: ActorType.USER,
       eventType: EventTypes.MEMBERSHIP.REMOVED,
       resourceType: 'membership',
