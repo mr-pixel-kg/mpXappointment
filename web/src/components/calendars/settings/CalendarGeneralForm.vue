@@ -407,7 +407,6 @@ defineExpose({ reset: resetForm });
           <Button
             type="button"
             variant="outline"
-            size="sm"
             :disabled="isFormDisabled"
             @click="handleDetectTimezone"
           >
