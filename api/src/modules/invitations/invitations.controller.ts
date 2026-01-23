@@ -27,6 +27,8 @@ import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { AcceptByCodeDto } from './dto/accept-by-code.dto';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
+import { InvitationCodeResponseDto } from './dto/invitation-code-response.dto';
+import { InvitationLinkResponseDto } from './dto/invitation-link-response.dto';
 import { InvitationQueryDto } from './dto/invitation-query.dto';
 import { InvitationResponseDto } from './dto/invitation-response.dto';
 import { PaginatedInvitationResponseDto } from './dto/paginated-invitation-response.dto';
@@ -83,6 +85,36 @@ export class InvitationsController {
     @Param('invitationId', ParseUUIDPipe) invitationId: string,
   ): Promise<void> {
     await this.invitationsService.revoke(invitationId, organization.id, activeUser.userId);
+  }
+
+  @Get('organizations/:organizationId/invitations/:invitationId/code')
+  @RequirePermissions(['organization:invitations.share'])
+  @ApiOperation({ summary: 'Get Invitation Code' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'invitationId', description: 'Invitation ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Invitation code', type: InvitationCodeResponseDto })
+  @ApiResponse({ status: 404, description: 'Invitation not found or not pending' })
+  async getCode(
+    @ActiveOrganization('organization') organization: Organization,
+    @Param('invitationId', ParseUUIDPipe) invitationId: string,
+  ): Promise<InvitationCodeResponseDto> {
+    const code = await this.invitationsService.getInvitationCode(invitationId, organization.id);
+    return { code };
+  }
+
+  @Get('organizations/:organizationId/invitations/:invitationId/link')
+  @RequirePermissions(['organization:invitations.share'])
+  @ApiOperation({ summary: 'Get Invitation Link' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'invitationId', description: 'Invitation ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Invitation link', type: InvitationLinkResponseDto })
+  @ApiResponse({ status: 404, description: 'Invitation not found or not pending' })
+  async getLink(
+    @ActiveOrganization('organization') organization: Organization,
+    @Param('invitationId', ParseUUIDPipe) invitationId: string,
+  ): Promise<InvitationLinkResponseDto> {
+    const link = await this.invitationsService.getInvitationLink(invitationId, organization.id);
+    return { link };
   }
 
   @Post('invitations/:token/accept')

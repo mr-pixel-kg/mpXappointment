@@ -159,6 +159,26 @@ export const organizationsApi = {
     await apiClient.delete(`/organizations/${organizationId}/invitations/${invitationId}`);
   },
 
+  getInvitationCode: async (
+    organizationId: string,
+    invitationId: string,
+  ): Promise<{ code: string }> => {
+    const { data } = await apiClient.get<{ code: string }>(
+      `/organizations/${organizationId}/invitations/${invitationId}/code`,
+    );
+    return data;
+  },
+
+  getInvitationLink: async (
+    organizationId: string,
+    invitationId: string,
+  ): Promise<{ link: string }> => {
+    const { data } = await apiClient.get<{ link: string }>(
+      `/organizations/${organizationId}/invitations/${invitationId}/link`,
+    );
+    return data;
+  },
+
   getQuota: async (organizationId: string): Promise<QuotaResponseDto | null> => {
     const { data } = await apiClient.get<QuotaResponseDto | null>(
       `/organizations/${organizationId}/quota`,

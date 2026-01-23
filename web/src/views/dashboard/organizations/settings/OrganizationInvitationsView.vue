@@ -18,8 +18,10 @@ const {
   setInvitationsPageSize,
   handleBulkCreateInvitation,
   handleRevokeInvitation,
+  handleCopyInvitationCode,
+  handleCopyInvitationLink,
 } = useOrganizationSettings();
-const { canManageInvitations } = usePermissions();
+const { canManageInvitations, canShareInvitations } = usePermissions();
 
 const showInviteDialog = ref(false);
 
@@ -57,11 +59,14 @@ async function onCreateInvitation(data: {
         :is-loading="invitationsLoading"
         :search-value="invitationsSearchInput"
         :can-manage="canManageInvitations"
+        :can-share="canShareInvitations"
         @update:search-value="(v) => (invitationsSearchInput = v)"
         @page-change="setInvitationsPage"
         @page-size-change="setInvitationsPageSize"
         @invite="showInviteDialog = true"
         @revoke="handleRevokeInvitation"
+        @copy-code="handleCopyInvitationCode"
+        @copy-link="handleCopyInvitationLink"
       />
     </CardContent>
   </Card>

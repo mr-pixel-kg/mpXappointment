@@ -16,7 +16,7 @@ export const rbacConfig = {
       permissions: {
         org: ['read', 'update', 'delete'],
         members: ['read', 'manage'],
-        invitations: ['read', 'manage'],
+        invitations: ['read', 'manage', 'share'],
         calendars: ['read', 'create'],
         forms: ['read', 'create'],
         plugins: ['read', 'manage'],

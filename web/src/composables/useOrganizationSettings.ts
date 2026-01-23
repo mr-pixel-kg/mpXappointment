@@ -3,7 +3,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { storeToRefs } from 'pinia';
-import { useDebounceFn } from '@vueuse/core';
+import { useClipboard, useDebounceFn } from '@vueuse/core';
 import { organizationsApi } from '@/api/organizations.api';
 import { organizationPluginsApi } from '@/api/plugins.api';
 import { useOrganizationStore } from '@/stores/organization.store';
@@ -329,6 +329,38 @@ export function useOrganizationSettings() {
     }
   }
 
+  const { copy } = useClipboard();
+
+  async function handleCopyInvitationCode(invitationId: string) {
+    if (!currentOrganizationId.value) return;
+
+    try {
+      const { code } = await organizationsApi.getInvitationCode(
+        currentOrganizationId.value,
+        invitationId,
+      );
+      await copy(code);
+      toast.success(t('organizations.settings.messages.codeCopied'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('organizations.settings.messages.copyError')));
+    }
+  }
+
+  async function handleCopyInvitationLink(invitationId: string) {
+    if (!currentOrganizationId.value) return;
+
+    try {
+      const { link } = await organizationsApi.getInvitationLink(
+        currentOrganizationId.value,
+        invitationId,
+      );
+      await copy(link);
+      toast.success(t('organizations.settings.messages.linkCopied'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('organizations.settings.messages.copyError')));
+    }
+  }
+
   async function handleDeleteOrganization() {
     if (!currentOrganizationId.value) return;
 
@@ -434,6 +466,8 @@ export function useOrganizationSettings() {
     handleCreateInvitation,
     handleBulkCreateInvitation,
     handleRevokeInvitation,
+    handleCopyInvitationCode,
+    handleCopyInvitationLink,
     handleDeleteOrganization,
 
     registryPlugins,

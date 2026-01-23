@@ -8,6 +8,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as crypto from 'crypto';
 import { paginate, Pagination } from 'nestjs-typeorm-paginate';
@@ -49,6 +50,7 @@ export class InvitationsService {
     private readonly mailService: MailService,
     private readonly usersService: UsersService,
     private readonly auditService: AuditService,
+    private readonly configService: ConfigService,
   ) {}
 
   async create(
@@ -330,6 +332,39 @@ export class InvitationsService {
     queryBuilder.orderBy(sortField, sortOrder);
 
     return paginate<OrganizationInvitation>(queryBuilder, { page, limit });
+  }
+
+  async getInvitationCode(invitationId: string, organizationId: string): Promise<string> {
+    const invitation = await this.invitationRepository.findOne({
+      where: {
+        id: invitationId,
+        organizationId,
+        status: InvitationStatus.PENDING,
+      },
+    });
+
+    if (!invitation) {
+      throw new NotFoundException('Invitation not found or not pending');
+    }
+
+    return invitation.code;
+  }
+
+  async getInvitationLink(invitationId: string, organizationId: string): Promise<string> {
+    const invitation = await this.invitationRepository.findOne({
+      where: {
+        id: invitationId,
+        organizationId,
+        status: InvitationStatus.PENDING,
+      },
+    });
+
+    if (!invitation) {
+      throw new NotFoundException('Invitation not found or not pending');
+    }
+
+    const webUrl = this.configService.get<string>('API_WEB_URL');
+    return `${webUrl}/invitations/accept?token=${invitation.token}`;
   }
 
   private getSortField(sort: InvitationSortField): string {

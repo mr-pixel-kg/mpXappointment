@@ -3,7 +3,7 @@ import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
-import { MoreHorizontal, XCircle, UserPlus } from 'lucide-vue-next';
+import { MoreHorizontal, XCircle, UserPlus, Copy, Link } from 'lucide-vue-next';
 import type { InvitationResponseDto, OrganizationRole, PaginationMeta } from '@/types';
 import { InvitationStatus } from '@/types';
 
@@ -52,11 +52,14 @@ const props = defineProps<{
   isLoading?: boolean;
   searchValue: string;
   canManage?: boolean;
+  canShare?: boolean;
 }>();
 
 const emit = defineEmits<{
   invite: [];
   revoke: [invitationId: string];
+  copyCode: [invitationId: string];
+  copyLink: [invitationId: string];
   'update:searchValue': [value: string];
   pageChange: [page: number];
   pageSizeChange: [size: number];
@@ -162,6 +165,14 @@ function canRevoke(invitation: InvitationResponseDto): boolean {
   return invitation.status === InvitationStatus.PENDING && props.canManage !== false;
 }
 
+function canShareInvitation(invitation: InvitationResponseDto): boolean {
+  return invitation.status === InvitationStatus.PENDING && props.canShare === true;
+}
+
+function showDropdown(invitation: InvitationResponseDto): boolean {
+  return canRevoke(invitation) || canShareInvitation(invitation);
+}
+
 function handleRevokeClick(invitation: InvitationResponseDto) {
   invitationToRevoke.value = invitation;
   showRevokeDialog.value = true;
@@ -251,7 +262,7 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
               </TableCell>
 
               <TableCell class="text-right">
-                <DropdownMenu v-if="canRevoke(row.original)">
+                <DropdownMenu v-if="showDropdown(row.original)">
                   <DropdownMenuTrigger as-child>
                     <Button variant="ghost" size="icon" class="h-8 w-8">
                       <MoreHorizontal class="h-4 w-4" />
@@ -260,6 +271,21 @@ const totalItems = computed(() => props.meta?.totalItems ?? 0);
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
+                      v-if="canShareInvitation(row.original)"
+                      @click="emit('copyCode', row.original.id)"
+                    >
+                      <Copy class="mr-2 h-4 w-4" />
+                      {{ t('organizations.settings.invitationsManager.copyCode') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      v-if="canShareInvitation(row.original)"
+                      @click="emit('copyLink', row.original.id)"
+                    >
+                      <Link class="mr-2 h-4 w-4" />
+                      {{ t('organizations.settings.invitationsManager.copyLink') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      v-if="canRevoke(row.original)"
                       class="text-destructive focus:text-destructive"
                       @click="handleRevokeClick(row.original)"
                     >

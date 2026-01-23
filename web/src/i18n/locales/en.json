@@ -403,7 +403,9 @@
         "revoke": "Revoke",
         "revokeConfirmTitle": "Revoke Invitation?",
         "revokeConfirmDescription": "Are you sure you want to revoke the invitation sent to {email}?",
-        "pendingCount": "{count} pending"
+        "pendingCount": "{count} pending",
+        "copyCode": "Copy Code",
+        "copyLink": "Copy Link"
       },
       "inviteDialog": {
         "title": "Invite Team Members",
@@ -491,6 +493,9 @@
         "bulkInvitationPartial": "{success} invitation(s) sent, {failed} failed",
         "invitationRevoked": "Invitation revoked",
         "invitationRevokeError": "Failed to revoke invitation",
+        "codeCopied": "Invitation code copied to clipboard",
+        "linkCopied": "Invitation link copied to clipboard",
+        "copyError": "Failed to copy invitation details",
         "deleted": "Organization deleted successfully",
         "deleteError": "Failed to delete organization",
         "pluginsLoadError": "Failed to load plugins",

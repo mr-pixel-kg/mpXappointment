@@ -403,7 +403,9 @@
         "revoke": "Widerrufen",
         "revokeConfirmTitle": "Einladung widerrufen?",
         "revokeConfirmDescription": "Möchten Sie die Einladung an {email} wirklich widerrufen?",
-        "pendingCount": "{count} ausstehend"
+        "pendingCount": "{count} ausstehend",
+        "copyCode": "Code kopieren",
+        "copyLink": "Link kopieren"
       },
       "inviteDialog": {
         "title": "Teammitglieder einladen",
@@ -491,6 +493,9 @@
         "bulkInvitationPartial": "{success} Einladung(en) gesendet, {failed} fehlgeschlagen",
         "invitationRevoked": "Einladung widerrufen",
         "invitationRevokeError": "Einladung konnte nicht widerrufen werden",
+        "codeCopied": "Einladungscode in Zwischenablage kopiert",
+        "linkCopied": "Einladungslink in Zwischenablage kopiert",
+        "copyError": "Einladungsdetails konnten nicht kopiert werden",
         "deleted": "Organisation erfolgreich gelöscht",
         "deleteError": "Organisation konnte nicht gelöscht werden",
         "pluginsLoadError": "Plugins konnten nicht geladen werden",

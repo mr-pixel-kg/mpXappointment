@@ -22,6 +22,8 @@ export function usePermissions() {
     () => isOwner.value || isAdmin.value || isGlobalAdmin.value,
   );
 
+  const canShareInvitations = computed(() => isOwner.value || isAdmin.value || isGlobalAdmin.value);
+
   const canManagePlugins = computed(() => isOwner.value || isAdmin.value || isGlobalAdmin.value);
 
   return {
@@ -33,6 +35,7 @@ export function usePermissions() {
     canDeleteOrganization,
     canManageMembers,
     canManageInvitations,
+    canShareInvitations,
     canManagePlugins,
   };
 }
