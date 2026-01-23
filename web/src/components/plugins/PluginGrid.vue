@@ -6,6 +6,7 @@ import type { PluginListItemDto, PluginContext } from '@/types';
 
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -152,8 +153,8 @@ function confirmUninstall() {
 
 <template>
   <div class="space-y-6">
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="relative min-w-48 flex-1">
+    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div class="relative w-full sm:min-w-48 sm:flex-1">
         <Search class="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
         <Input
           :model-value="localSearchValue"
@@ -163,56 +164,83 @@ function confirmUninstall() {
         />
       </div>
 
-      <Select :model-value="statusFilter" @update:model-value="handleStatusChange">
-        <SelectTrigger class="w-36">
-          <SelectValue :placeholder="t('organizations.settings.pluginsManager.filters.status')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">
-            {{ t('organizations.settings.pluginsManager.filters.allStatuses') }}
-          </SelectItem>
-          <SelectItem value="active">
-            {{ t('organizations.settings.pluginsManager.filters.active') }}
-          </SelectItem>
-          <SelectItem value="inactive">
-            {{ t('organizations.settings.pluginsManager.filters.inactive') }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+      <div class="flex gap-3">
+        <Select :model-value="statusFilter" @update:model-value="handleStatusChange">
+          <SelectTrigger class="w-full sm:w-36">
+            <SelectValue :placeholder="t('organizations.settings.pluginsManager.filters.status')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">
+              {{ t('organizations.settings.pluginsManager.filters.allStatuses') }}
+            </SelectItem>
+            <SelectItem value="active">
+              {{ t('organizations.settings.pluginsManager.filters.active') }}
+            </SelectItem>
+            <SelectItem value="inactive">
+              {{ t('organizations.settings.pluginsManager.filters.inactive') }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
-      <Select :model-value="installFilter" @update:model-value="handleInstallChange">
-        <SelectTrigger class="w-40">
-          <SelectValue
-            :placeholder="t('organizations.settings.pluginsManager.filters.installation')"
-          />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">
-            {{ t('organizations.settings.pluginsManager.filters.allInstallation') }}
-          </SelectItem>
-          <SelectItem value="installed">
-            {{ t('organizations.settings.pluginsManager.filters.installed') }}
-          </SelectItem>
-          <SelectItem value="not-installed">
-            {{ t('organizations.settings.pluginsManager.filters.notInstalled') }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+        <Select :model-value="installFilter" @update:model-value="handleInstallChange">
+          <SelectTrigger class="w-full sm:w-40">
+            <SelectValue
+              :placeholder="t('organizations.settings.pluginsManager.filters.installation')"
+            />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">
+              {{ t('organizations.settings.pluginsManager.filters.allInstallation') }}
+            </SelectItem>
+            <SelectItem value="installed">
+              {{ t('organizations.settings.pluginsManager.filters.installed') }}
+            </SelectItem>
+            <SelectItem value="not-installed">
+              {{ t('organizations.settings.pluginsManager.filters.notInstalled') }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
 
-    <div v-if="props.isLoading" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <Skeleton v-for="i in 6" :key="i" class="h-48 rounded-lg" />
+    <div
+      v-if="props.isLoading"
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+    >
+      <Card v-for="i in 8" :key="i" class="flex h-full flex-col">
+        <CardHeader class="pb-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1 space-y-2">
+              <Skeleton class="h-5 w-3/4" />
+              <Skeleton class="h-3 w-16" />
+            </div>
+            <Skeleton class="h-5 w-16 shrink-0 rounded-full" />
+          </div>
+        </CardHeader>
+        <CardContent class="flex-1 pb-3">
+          <div class="space-y-2">
+            <Skeleton class="h-4 w-full" />
+            <Skeleton class="h-4 w-full" />
+            <Skeleton class="h-4 w-2/3" />
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Skeleton class="h-8 w-full rounded-md" />
+        </CardFooter>
+      </Card>
     </div>
 
     <div
       v-else-if="filteredPlugins.length === 0"
       class="flex flex-col items-center justify-center rounded-lg border border-dashed py-16"
     >
-      <Puzzle class="text-muted-foreground mb-4 h-12 w-12" />
+      <div class="bg-muted mb-4 rounded-full p-4">
+        <Puzzle class="text-muted-foreground h-10 w-10" />
+      </div>
       <p class="text-muted-foreground text-lg font-medium">
         {{ t('organizations.settings.pluginsManager.empty.title') }}
       </p>
-      <p class="text-muted-foreground mt-1 text-sm">
+      <p class="text-muted-foreground mt-1 max-w-sm text-center text-sm">
         {{
           hasActiveFilters
             ? t('organizations.settings.pluginsManager.empty.noResults')
@@ -221,7 +249,7 @@ function confirmUninstall() {
       </p>
     </div>
 
-    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       <PluginCard
         v-for="plugin in filteredPlugins"
         :key="plugin.manifest.id"
