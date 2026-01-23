@@ -55,6 +55,7 @@ export class MailDlqHandler extends QueueEventsHost {
       eventType: EventTypes.MAIL.DEAD_LETTERED,
       resourceType: 'email',
       resourceId: metadata.correlationId,
+      correlationId: metadata.correlationId,
       status: AuditStatus.FAILURE,
       errorMessage: failedReason,
       metadata: {

@@ -119,6 +119,7 @@ export class MailService {
         eventType: EventTypes.MAIL.QUEUED,
         resourceType: 'email',
         resourceId: correlationId,
+        correlationId,
         status: AuditStatus.SUCCESS,
         metadata: {
           emailType,

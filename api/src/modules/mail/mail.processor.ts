@@ -54,6 +54,7 @@ export class MailProcessor extends WorkerHost implements OnApplicationBootstrap 
         eventType: EventTypes.MAIL.SENT,
         resourceType: 'email',
         resourceId: metadata.correlationId,
+        correlationId: metadata.correlationId,
         status: AuditStatus.SUCCESS,
         durationMs: Date.now() - startTime,
         metadata: {
@@ -74,12 +75,13 @@ export class MailProcessor extends WorkerHost implements OnApplicationBootstrap 
         `Email send failed: ${type} to ${Array.isArray(options.to) ? options.to.join(', ') : options.to} - ${errorMessage} (attempt ${job.attemptsMade + 1}/${maxAttempts})`,
       );
 
-      if (!isLastAttempt) {
+      if (isLastAttempt) {
         this.auditService.log({
           actorType: ActorType.SYSTEM,
-          eventType: EventTypes.MAIL.RETRYING,
+          eventType: EventTypes.MAIL.FAILED,
           resourceType: 'email',
           resourceId: metadata.correlationId,
+          correlationId: metadata.correlationId,
           status: AuditStatus.FAILURE,
           errorMessage,
           durationMs: Date.now() - startTime,
@@ -88,7 +90,7 @@ export class MailProcessor extends WorkerHost implements OnApplicationBootstrap 
             recipient: options.to,
             subject: options.subject,
             provider: this.mailConfig.API_MAIL_PROVIDER,
-            attempt: job.attemptsMade + 1,
+            attempts: job.attemptsMade + 1,
             maxAttempts,
             jobId: job.id,
           },

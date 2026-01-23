@@ -11,6 +11,7 @@ export interface AuditLogPayload {
   resourceName?: string;
   changes?: Record<string, { old: unknown; new: unknown }>;
   metadata?: Record<string, unknown>;
+  correlationId?: string;
   status?: AuditStatus;
   errorMessage?: string;
   durationMs?: number;

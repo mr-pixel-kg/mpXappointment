@@ -43,7 +43,7 @@ export class AuditService {
     const actorId = payload.actorId ?? context.userId;
     const auditLog = this.repository.create({
       ...payload,
-      correlationId: context.correlationId,
+      correlationId: payload.correlationId ?? context.correlationId,
       requestId: context.requestId,
       ipAddress: context.ipAddress,
       userAgent: context.userAgent,
