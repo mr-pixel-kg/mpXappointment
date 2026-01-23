@@ -15,6 +15,7 @@ import { PluginsModule } from './modules/plugins/plugins.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { RedisModule } from './redis/redis.module';
+import { QueueModule } from './queue/queue.module';
 import { HealthModule } from './health/health.module';
 import { MailModule } from './modules/mail/mail.module';
 import { MediaModule } from './modules/media/media.module';
@@ -32,6 +33,7 @@ import { UsersModule } from './modules/users/users.module';
     ConfigModule,
     DatabaseModule,
     RedisModule,
+    QueueModule,
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {

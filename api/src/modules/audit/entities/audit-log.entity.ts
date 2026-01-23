@@ -13,7 +13,7 @@ import { User } from '../../users/entities/user.entity';
 import { ActorType, AuditStatus } from '../constants/audit.constants';
 
 @Entity('audit_logs')
-@Index(['actorId', 'createdAt'])
+@Index(['actor', 'createdAt'])
 @Index(['resourceType', 'resourceId'])
 @Index(['correlationId'])
 @Index(['eventType'])

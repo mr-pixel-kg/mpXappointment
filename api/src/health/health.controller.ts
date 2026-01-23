@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   DiskHealthIndicator,
@@ -9,6 +9,7 @@ import {
 
 import { Public } from '../modules/auth/decorators/public.decorator';
 import { MailHealthIndicator } from './indicators/mail.indicator';
+import { QueueHealthIndicator } from './indicators/queue.indicator';
 import { RedisHealthIndicator } from './indicators/redis.indicator';
 import { StorageHealthIndicator } from './indicators/storage.indicator';
 
@@ -22,6 +23,7 @@ export class HealthController {
     private readonly disk: DiskHealthIndicator,
     private readonly storageIndicator: StorageHealthIndicator,
     private readonly mailIndicator: MailHealthIndicator,
+    private readonly queueIndicator: QueueHealthIndicator,
     private readonly redisIndicator: RedisHealthIndicator,
   ) {}
 
@@ -34,6 +36,7 @@ export class HealthController {
       () => this.db.pingCheck('database', { timeout: 3000 }),
       () => this.storageIndicator.isHealthy('storage'),
       () => this.mailIndicator.isHealthy('mail'),
+      () => this.queueIndicator.checkAll('queues'),
       () => this.redisIndicator.isHealthy('redis'),
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
     ]);
@@ -88,5 +91,22 @@ export class HealthController {
   @ApiResponse({ status: 200, description: 'Redis health check result' })
   redis() {
     return this.health.check([() => this.redisIndicator.isHealthy('redis')]);
+  }
+
+  @Get('queue')
+  @HealthCheck()
+  @ApiOperation({ summary: 'All Queues Health' })
+  @ApiResponse({ status: 200, description: 'All queues health check result' })
+  queue() {
+    return this.health.check([() => this.queueIndicator.checkAll('queues')]);
+  }
+
+  @Get('queue/:name')
+  @HealthCheck()
+  @ApiOperation({ summary: 'Specific Queue Health' })
+  @ApiResponse({ status: 200, description: 'Queue health check result' })
+  @ApiResponse({ status: 503, description: 'Queue not found or unhealthy' })
+  queueByName(@Param('name') name: string) {
+    return this.health.check([() => this.queueIndicator.checkOne('queue', name)]);
   }
 }

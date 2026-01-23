@@ -15,9 +15,9 @@ import { User } from '../../users/entities/user.entity';
 import { OrganizationRole } from '../../../common/enums/organization-role.enum';
 
 @Entity('memberships')
-@Index(['userId', 'organizationId'], { unique: true, where: '"deletedAt" IS NULL' })
-@Index(['organizationId', 'role'])
-@Index(['userId'])
+@Index(['user', 'organization'], { unique: true, where: '"deletedAt" IS NULL' })
+@Index(['organization', 'role'])
+@Index(['user'])
 export class Membership {
   @PrimaryGeneratedColumn('uuid')
   id: string;

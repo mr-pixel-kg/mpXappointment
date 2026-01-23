@@ -51,9 +51,9 @@ describe('MailService', () => {
     jest.clearAllMocks();
   });
 
-  describe('sendEmail', () => {
+  describe('sendEmailDirect', () => {
     it('should send email and log success audit', async () => {
-      await service.sendEmail({
+      await service.sendEmailDirect({
         to: 'test@example.com',
         subject: 'Test Email',
         html: '<p>Test</p>',
@@ -80,7 +80,7 @@ describe('MailService', () => {
       mockMailProvider.sendEmail.mockRejectedValue(new Error('SMTP error'));
 
       await expect(
-        service.sendEmail({
+        service.sendEmailDirect({
           to: 'test@example.com',
           subject: 'Test',
           html: '<p>Test</p>',
@@ -97,7 +97,7 @@ describe('MailService', () => {
     });
 
     it('should include metadata with recipient and subject', async () => {
-      await service.sendEmail({
+      await service.sendEmailDirect({
         to: 'test@example.com',
         subject: 'Test Subject',
         html: '<p>Test</p>',
@@ -114,7 +114,7 @@ describe('MailService', () => {
     });
 
     it('should handle array of recipients', async () => {
-      await service.sendEmail({
+      await service.sendEmailDirect({
         to: ['user1@example.com', 'user2@example.com'],
         subject: 'Test',
         html: '<p>Test</p>',
@@ -128,7 +128,7 @@ describe('MailService', () => {
     });
 
     it('should include duration in audit log', async () => {
-      await service.sendEmail({
+      await service.sendEmailDirect({
         to: 'test@example.com',
         subject: 'Test',
         html: '<p>Test</p>',

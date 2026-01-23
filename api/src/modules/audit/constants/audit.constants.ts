@@ -13,6 +13,9 @@ export const EventTypes = {
   MAIL: {
     SENT: 'mail.sent',
     FAILED: 'mail.failed',
+    QUEUED: 'mail.queued',
+    RETRYING: 'mail.retrying',
+    DEAD_LETTERED: 'mail.dead_lettered',
   },
   USER: {
     LOGIN: 'user.login',

@@ -15,6 +15,8 @@ import {
 import { MailProviderType } from '../modules/mail/constants/mail.constants';
 import { toBoolean, toInt } from './transforms';
 
+const isQueueEnabled = () => process.env.API_MAIL_QUEUE_ENABLED === 'true';
+
 const isSmtpProvider = () => process.env.API_MAIL_PROVIDER !== 'resend';
 const isResendProvider = () => process.env.API_MAIL_PROVIDER === 'resend';
 
@@ -66,4 +68,44 @@ export class MailConfig {
   @IsString()
   @IsNotEmpty()
   API_RESEND_API_KEY: string;
+
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }) => toBoolean(value, false))
+  API_MAIL_QUEUE_ENABLED = false;
+
+  @ValidateIf(isQueueEnabled)
+  @IsInt()
+  @Min(1)
+  @Max(10)
+  @Transform(({ value }) => toInt(value, 5))
+  API_MAIL_QUEUE_MAX_RETRIES = 5;
+
+  @ValidateIf(isQueueEnabled)
+  @IsInt()
+  @Min(100)
+  @Max(60000)
+  @Transform(({ value }) => toInt(value, 1000))
+  API_MAIL_QUEUE_INITIAL_DELAY = 1000;
+
+  @ValidateIf(isQueueEnabled)
+  @IsInt()
+  @Min(1)
+  @Max(10)
+  @Transform(({ value }) => toInt(value, 2))
+  API_MAIL_QUEUE_RATE_LIMIT_MAX = 2;
+
+  @ValidateIf(isQueueEnabled)
+  @IsInt()
+  @Min(100)
+  @Max(60000)
+  @Transform(({ value }) => toInt(value, 1000))
+  API_MAIL_QUEUE_RATE_LIMIT_DURATION = 1000;
+
+  @ValidateIf(isQueueEnabled)
+  @IsInt()
+  @Min(1)
+  @Max(10)
+  @Transform(({ value }) => toInt(value, 1))
+  API_MAIL_QUEUE_CONCURRENCY = 1;
 }

@@ -1,6 +1,7 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { render } from '@react-email/render';
+import { Queue } from 'bullmq';
 import { I18nService } from 'nestjs-i18n';
 import type { ReactElement } from 'react';
 import { createElement } from 'react';
@@ -9,7 +10,10 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { AuditService } from '../audit/audit.service';
 import { AppConfig } from '../../config/app.config';
 import { MailConfig } from '../../config/mail.config';
+import { InjectRegisteredQueue } from '../../queue/decorators/inject-registered-queue.decorator';
+import { DEFAULT_JOB_OPTIONS, JobPriority } from '../../queue/queue.constants';
 import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';
+import type { EmailJobData } from './interfaces/mail-job.interface';
 import type {
   AppointmentCancelledEmailTranslations,
   AppointmentConfirmedEmailTranslations,
@@ -45,16 +49,24 @@ export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly mailConfig: MailConfig;
   private readonly appConfig: AppConfig;
+  private readonly queueEnabled: boolean;
 
   constructor(
     @Inject(MAIL_PROVIDER_TOKEN) private readonly mailProvider: MailProvider,
     private readonly configService: ConfigService,
     private readonly auditService: AuditService,
     private readonly i18n: I18nService,
+    @Optional() @InjectRegisteredQueue('MAIL') private readonly mailQueue?: Queue<EmailJobData>,
   ) {
     this.mailConfig = this.configService.getOrThrow<MailConfig>('mail');
     this.appConfig = this.configService.getOrThrow<AppConfig>('app');
-    this.logger.debug('Mail service initialized');
+    this.queueEnabled = this.mailConfig.API_MAIL_QUEUE_ENABLED && !!this.mailQueue;
+
+    if (this.queueEnabled) {
+      this.logger.debug('Mail service initialized with queue enabled');
+    } else {
+      this.logger.debug('Mail service initialized with direct sending');
+    }
   }
 
   private getUserName(user: EmailUser): string {
@@ -75,7 +87,55 @@ export class MailService {
     return this.i18n.t(key, { lang, args });
   }
 
-  async sendEmail(options: SendEmailOptions): Promise<void> {
+  private async sendEmail(
+    options: SendEmailOptions,
+    emailType: string,
+    priority: JobPriority = JobPriority.NORMAL,
+  ): Promise<void> {
+    if (this.queueEnabled && this.mailQueue) {
+      const correlationId = crypto.randomUUID();
+      const jobData: EmailJobData = {
+        options,
+        type: emailType,
+        priority,
+        metadata: {
+          correlationId,
+          queuedAt: new Date(),
+        },
+      };
+
+      const job = await this.mailQueue.add(emailType, jobData, {
+        ...DEFAULT_JOB_OPTIONS,
+        priority,
+        jobId: correlationId,
+      });
+
+      this.logger.debug(
+        `Email job queued: ${emailType} to ${Array.isArray(options.to) ? options.to.join(', ') : options.to} (jobId: ${job.id})`,
+      );
+
+      this.auditService.log({
+        actorType: ActorType.SYSTEM,
+        eventType: EventTypes.MAIL.QUEUED,
+        resourceType: 'email',
+        resourceId: correlationId,
+        status: AuditStatus.SUCCESS,
+        metadata: {
+          emailType,
+          recipient: options.to,
+          subject: options.subject,
+          priority,
+          jobId: job.id,
+        },
+      });
+
+      return;
+    }
+
+    await this.sendEmailDirect(options);
+  }
+
+  async sendEmailDirect(options: SendEmailOptions): Promise<void> {
     const startTime = Date.now();
     const recipients = Array.isArray(options.to) ? options.to.join(', ') : options.to;
     const resourceId = crypto.randomUUID();
@@ -157,12 +217,16 @@ export class MailService {
 
     const { html, text } = await this.renderTemplate(createElement(WelcomeEmail, { translations }));
 
-    await this.sendEmail({
-      to: user.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: user.email,
+        subject,
+        html,
+        text,
+      },
+      'welcome',
+      JobPriority.NORMAL,
+    );
   }
 
   async sendVerificationEmail(user: EmailUser, verificationToken: string): Promise<void> {
@@ -195,12 +259,16 @@ export class MailService {
       createElement(VerificationEmail, { translations, verificationUrl }),
     );
 
-    await this.sendEmail({
-      to: user.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: user.email,
+        subject,
+        html,
+        text,
+      },
+      'verification',
+      JobPriority.HIGH,
+    );
   }
 
   async sendPasswordResetEmail(user: EmailUser, resetToken: string): Promise<void> {
@@ -233,12 +301,16 @@ export class MailService {
       createElement(PasswordResetEmail, { translations, resetUrl }),
     );
 
-    await this.sendEmail({
-      to: user.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: user.email,
+        subject,
+        html,
+        text,
+      },
+      'password_reset',
+      JobPriority.HIGH,
+    );
   }
 
   async sendLoginNotificationEmail(user: EmailUser, metadata: LoginMetadata): Promise<void> {
@@ -285,12 +357,16 @@ export class MailService {
       createElement(LoginNotificationEmail, { translations, loginDetails }),
     );
 
-    await this.sendEmail({
-      to: user.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: user.email,
+        subject,
+        html,
+        text,
+      },
+      'login_notification',
+      JobPriority.LOW,
+    );
   }
 
   async sendOrganizationInvitationEmail(
@@ -333,12 +409,16 @@ export class MailService {
       createElement(OrganizationInvitationEmail, { translations, invitationUrl, inviteCode }),
     );
 
-    await this.sendEmail({
-      to: user.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: user.email,
+        subject,
+        html,
+        text,
+      },
+      'organization_invitation',
+      JobPriority.NORMAL,
+    );
   }
 
   private getAttendeeName(attendee: AttendeeEmailData): string {
@@ -442,12 +522,16 @@ export class MailService {
       }),
     );
 
-    await this.sendEmail({
-      to: attendee.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: attendee.email,
+        subject,
+        html,
+        text,
+      },
+      'appointment_created',
+      JobPriority.LOW,
+    );
   }
 
   async sendAppointmentConfirmedEmail(
@@ -504,12 +588,16 @@ export class MailService {
       }),
     );
 
-    await this.sendEmail({
-      to: attendee.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: attendee.email,
+        subject,
+        html,
+        text,
+      },
+      'appointment_confirmed',
+      JobPriority.LOW,
+    );
   }
 
   async sendAppointmentCancelledEmail(
@@ -566,12 +654,16 @@ export class MailService {
       }),
     );
 
-    await this.sendEmail({
-      to: attendee.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: attendee.email,
+        subject,
+        html,
+        text,
+      },
+      'appointment_cancelled',
+      JobPriority.LOW,
+    );
   }
 
   async sendAppointmentOwnerNotification(
@@ -669,11 +761,15 @@ export class MailService {
       }),
     );
 
-    await this.sendEmail({
-      to: owner.email,
-      subject,
-      html,
-      text,
-    });
+    await this.sendEmail(
+      {
+        to: owner.email,
+        subject,
+        html,
+        text,
+      },
+      'appointment_owner_notification',
+      JobPriority.LOW,
+    );
   }
 }

@@ -19,7 +19,7 @@ import { InvitationStatus } from '../enums/invitation-status.enum';
 @Entity('organization_invitations')
 @Index(['token'], { unique: true, where: '"deletedAt" IS NULL' })
 @Index(['code'], { unique: true, where: '"deletedAt" IS NULL' })
-@Index(['organizationId', 'email'])
+@Index(['organization', 'email'])
 @Index(['email', 'status'])
 export class OrganizationInvitation {
   @PrimaryGeneratedColumn('uuid')
