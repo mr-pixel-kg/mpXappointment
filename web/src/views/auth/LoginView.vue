@@ -44,9 +44,15 @@ async function handleLogin(credentials: { email: string; password: string }) {
             });
             return;
           }
+          await router.push('/');
+          return;
         }
       } catch {
         toast.error(t('invitations.messages.acceptError'));
+        if (redirectTo.value.includes('/invitations/accept')) {
+          await router.push('/');
+          return;
+        }
       }
     }
 
