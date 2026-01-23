@@ -39,6 +39,16 @@ export function useForms() {
     debouncedFormsSearch(value);
   });
 
+  watch(currentOrganizationId, (newOrgId, oldOrgId) => {
+    if (newOrgId && newOrgId !== oldOrgId) {
+      forms.value = [];
+      formsMeta.value = null;
+      formsQuery.value = { page: 1, limit: 12, search: '' };
+      formsSearchInput.value = '';
+      void fetchForms();
+    }
+  });
+
   function setFormsPage(page: number) {
     formsQuery.value = { ...formsQuery.value, page };
     void fetchForms();

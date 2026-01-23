@@ -95,6 +95,22 @@ export function useOrganizationSettings() {
     debouncedInvitationsSearch(value);
   });
 
+  watch(currentOrganizationId, (newOrgId, oldOrgId) => {
+    if (newOrgId && newOrgId !== oldOrgId) {
+      membersQuery.value = { page: 1, limit: 10, search: '' };
+      membersSearchInput.value = '';
+      members.value = [];
+      membersMeta.value = null;
+
+      invitationsQuery.value = { page: 1, limit: 10, search: '' };
+      invitationsSearchInput.value = '';
+      invitations.value = [];
+      invitationsMeta.value = null;
+
+      registryPlugins.value = [];
+    }
+  });
+
   function setMembersPage(page: number) {
     membersQuery.value = { ...membersQuery.value, page };
     void fetchMembers();

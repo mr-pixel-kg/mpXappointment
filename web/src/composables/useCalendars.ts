@@ -44,6 +44,16 @@ export function useCalendars() {
     debouncedCalendarsSearch(value);
   });
 
+  watch(currentOrganizationId, (newOrgId, oldOrgId) => {
+    if (newOrgId && newOrgId !== oldOrgId) {
+      calendars.value = [];
+      calendarsMeta.value = null;
+      calendarsQuery.value = { page: 1, limit: 12, search: '' };
+      calendarsSearchInput.value = '';
+      void fetchCalendars();
+    }
+  });
+
   function setCalendarsPage(page: number) {
     calendarsQuery.value = { ...calendarsQuery.value, page };
     void fetchCalendars();

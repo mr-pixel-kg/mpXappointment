@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { organizationsApi } from '@/api/organizations.api';
 import router from '@/router';
+import { useCalendarStore } from './calendar.store';
+import { useFormStore } from './form.store';
 import type {
   MemberOrganizationResponseDto,
   OrganizationResponseDto,
@@ -88,19 +90,37 @@ export const useOrganizationStore = defineStore('organization', () => {
     const org = organizations.value.find((o) => o.id === orgId);
     if (!org) return false;
 
+    const calendarStore = useCalendarStore();
+    const formStore = useFormStore();
+    calendarStore.clearCurrent();
+    formStore.clearCurrent();
+
     const success = await setCurrentById(orgId);
     if (!success) return false;
 
     const currentRoute = router.currentRoute.value;
     const currentRouteOrgSlug = currentRoute.params.orgSlug as string | undefined;
+
     if (currentRouteOrgSlug && currentRouteOrgSlug !== org.slug) {
-      void router.replace({
-        name: currentRoute.name ?? undefined,
-        params: {
-          ...currentRoute.params,
-          orgSlug: org.slug,
-        },
-      });
+      const hasCalendarSlug = !!currentRoute.params.calendarSlug;
+      const hasFormSlug = !!currentRoute.params.formSlug;
+
+      if (hasCalendarSlug) {
+        void router.replace({
+          name: 'organization-calendars',
+          params: { orgSlug: org.slug },
+        });
+      } else if (hasFormSlug) {
+        void router.replace({
+          name: 'organization-forms',
+          params: { orgSlug: org.slug },
+        });
+      } else {
+        void router.replace({
+          name: currentRoute.name ?? undefined,
+          params: { ...currentRoute.params, orgSlug: org.slug },
+        });
+      }
     }
 
     return true;
