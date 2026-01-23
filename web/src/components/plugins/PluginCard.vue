@@ -57,7 +57,7 @@ const canConfigure = computed(() => {
           <CardTitle class="truncate text-base">
             {{ plugin.manifest.name }}
           </CardTitle>
-          <CardDescription class="text-xs">v{{ plugin.manifest.version }}</CardDescription>
+          <CardDescription class="text-xs">{{ plugin.manifest.version }}</CardDescription>
         </div>
         <Badge v-if="isInstalled" variant="secondary" class="shrink-0">
           {{ t('organizations.settings.pluginsManager.filters.installed') }}
