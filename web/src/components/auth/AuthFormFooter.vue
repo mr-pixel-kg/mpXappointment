@@ -38,6 +38,7 @@ const loginLink = computed(() => ({
     </template>
     <template v-else-if="mode === 'forgotPassword'">
       {{ t('auth.forgotPassword.rememberPassword') }}
+      <br />
       <RouterLink :to="loginLink" class="hover:text-primary underline underline-offset-4">
         {{ t('auth.forgotPassword.backToLogin') }}
       </RouterLink>
