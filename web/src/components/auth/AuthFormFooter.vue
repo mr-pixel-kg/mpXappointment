@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { FieldDescription } from '@/components/ui/field';
 
 defineProps<{
-  mode: 'login' | 'register';
+  mode: 'login' | 'register' | 'forgotPassword';
 }>();
 
 const { t } = useI18n();
@@ -30,10 +30,16 @@ const loginLink = computed(() => ({
         {{ t('auth.login.signUp') }}
       </RouterLink>
     </template>
-    <template v-else>
+    <template v-else-if="mode === 'register'">
       {{ t('auth.register.hasAccount') }}
       <RouterLink :to="loginLink" class="hover:text-primary underline underline-offset-4">
         {{ t('auth.register.signIn') }}
+      </RouterLink>
+    </template>
+    <template v-else-if="mode === 'forgotPassword'">
+      {{ t('auth.forgotPassword.rememberPassword') }}
+      <RouterLink :to="loginLink" class="hover:text-primary underline underline-offset-4">
+        {{ t('auth.forgotPassword.backToLogin') }}
       </RouterLink>
     </template>
   </FieldDescription>

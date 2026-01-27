@@ -2,6 +2,7 @@
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
+import { RouterLink } from 'vue-router';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
@@ -64,9 +65,17 @@ const onSubmit = handleSubmit((values) => {
 
       <VeeField v-slot="{ field, errors }" name="password">
         <Field :data-invalid="!!errors.length">
-          <FieldLabel for="password">
-            {{ t('auth.login.password') }}
-          </FieldLabel>
+          <div class="flex items-center justify-between">
+            <FieldLabel for="password">
+              {{ t('auth.login.password') }}
+            </FieldLabel>
+            <RouterLink
+              to="/auth/forgot-password"
+              class="text-muted-foreground hover:text-primary text-sm underline underline-offset-4"
+            >
+              {{ t('auth.login.forgotPassword') }}
+            </RouterLink>
+          </div>
           <Input
             id="password"
             v-bind="field"

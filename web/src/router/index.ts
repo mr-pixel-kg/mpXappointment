@@ -348,6 +348,18 @@ const routes: RouteRecordRaw[] = [
     meta: { guest: true },
   },
   {
+    path: '/auth/forgot-password',
+    name: 'forgot-password',
+    component: () => import('@/views/auth/ForgotPasswordView.vue'),
+    meta: { guest: true },
+  },
+  {
+    path: '/auth/reset-password',
+    name: 'reset-password',
+    component: () => import('@/views/auth/ResetPasswordView.vue'),
+    meta: { guest: true },
+  },
+  {
     path: '/auth/verify',
     name: 'verify',
     component: () => import('@/views/auth/VerifyEmailView.vue'),

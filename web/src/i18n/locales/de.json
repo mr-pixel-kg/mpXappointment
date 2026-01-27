@@ -123,6 +123,33 @@
       "signInLink": "Bei Ihrem Konto anmelden",
       "backToLogin": "Zurück zur Anmeldung"
     },
+    "forgotPassword": {
+      "title": "Passwort zurücksetzen",
+      "description": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts.",
+      "email": "E-Mail",
+      "emailPlaceholder": "sie{'@'}beispiel.de",
+      "submit": "Link senden",
+      "submitting": "Wird gesendet...",
+      "successMessage": "Falls ein Konto mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.",
+      "errorMessage": "Link konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+      "rememberPassword": "Passwort doch bekannt?",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "resetPassword": {
+      "title": "Neues Passwort erstellen",
+      "description": "Geben Sie unten Ihr neues Passwort ein.",
+      "newPassword": "Neues Passwort",
+      "passwordPlaceholder": "Geben Sie Ihr neues Passwort ein",
+      "passwordDescription": "Mindestens 8 Zeichen.",
+      "confirmPassword": "Passwort bestätigen",
+      "confirmPasswordPlaceholder": "Bestätigen Sie Ihr neues Passwort",
+      "submit": "Passwort zurücksetzen",
+      "submitting": "Wird zurückgesetzt...",
+      "successMessage": "Passwort erfolgreich zurückgesetzt. Bitte melden Sie sich mit Ihrem neuen Passwort an.",
+      "errorMessage": "Passwort konnte nicht zurückgesetzt werden. Der Link ist möglicherweise abgelaufen.",
+      "invalidToken": "Dieser Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen.",
+      "requestNewLink": "Neuen Link anfordern"
+    },
     "messages": {
       "loginSuccess": "Willkommen zurück!",
       "loginError": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
