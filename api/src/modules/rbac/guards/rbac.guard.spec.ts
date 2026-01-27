@@ -1,4 +1,4 @@
-import { ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -9,12 +9,18 @@ import { RbacGuard } from './rbac.guard';
 import { RbacService } from '../rbac.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Organization } from '../../organizations/entities/organization.entity';
-import { createMockRepository, type MockRepository } from '../../../test/mocks';
+import {
+  createMockRepository,
+  createMockQueryBuilder,
+  type MockRepository,
+} from '../../../test/mocks';
 import { Membership } from '../../memberships/entities/membership.entity';
 import { CalendarMember } from '../../calendars/entities/calendar-member.entity';
 import { Calendar } from '../../calendars/entities/calendar.entity';
 import { Form } from '../../forms/entities/form.entity';
 import { FormMember } from '../../forms/entities/form-member.entity';
+import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { FormVisibility } from '../../../common/enums/form-visibility.enum';
 
 describe('RbacGuard', () => {
   let guard: RbacGuard;
@@ -81,6 +87,23 @@ describe('RbacGuard', () => {
         getRequest: jest.fn().mockReturnValue(mockRequest),
       }),
     } as unknown as ExecutionContext;
+  };
+
+  const createMockContextWithParams = (
+    user: { userId: string; sessionId: string },
+    params: Record<string, string | string[]>,
+  ) => {
+    const mockRequest = { user, params, roles: undefined as string[] | undefined };
+    return {
+      context: {
+        getHandler: jest.fn(),
+        getClass: jest.fn(),
+        switchToHttp: jest.fn().mockReturnValue({
+          getRequest: jest.fn().mockReturnValue(mockRequest),
+        }),
+      } as unknown as ExecutionContext,
+      request: mockRequest,
+    };
   };
 
   describe('canActivate', () => {
@@ -213,6 +236,303 @@ describe('RbacGuard', () => {
       await guard.canActivate(context);
 
       expect(mockRequest.roles).toEqual(['global:admin']);
+    });
+  });
+
+  describe('Calendar context', () => {
+    it('should load calendar and assign calendar member role', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['calendar:appointments.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+
+      const mockCalendar = {
+        id: 'calendar-1',
+        visibility: CalendarVisibility.PRIVATE,
+        organization: { id: 'org-1' },
+      };
+      calendarRepository.findOne!.mockResolvedValue(mockCalendar);
+
+      const mockQueryBuilder = createMockQueryBuilder<CalendarMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue({ role: 'editor' });
+      calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+
+      const { context, request } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { calendarId: 'calendar-1' },
+      );
+
+      const result = await guard.canActivate(context);
+
+      expect(result).toBe(true);
+      expect(calendarRepository.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'calendar-1' },
+          relations: ['organization'],
+        }),
+      );
+      expect(request.roles).toContain('calendar:editor');
+    });
+
+    it('should throw NotFoundException when calendar not found', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['calendar:appointments.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+
+      calendarRepository.findOne!.mockResolvedValue(null);
+
+      const { context } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { calendarId: 'calendar-1' },
+      );
+
+      await expect(guard.canActivate(context)).rejects.toThrow(NotFoundException);
+      await expect(guard.canActivate(context)).rejects.toThrow('Calendar not found');
+    });
+
+    it('should fallback to org membership for ORGANIZATION visibility calendar', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['calendar:appointments.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+
+      const mockCalendar = {
+        id: 'calendar-1',
+        visibility: CalendarVisibility.ORGANIZATION,
+        organization: { id: 'org-1' },
+      };
+      calendarRepository.findOne!.mockResolvedValue(mockCalendar);
+
+      const mockQueryBuilder = createMockQueryBuilder<CalendarMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue(null);
+      calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+
+      const mockMembership = { id: 'membership-1', role: 'member' };
+      membershipsRepository.findOne!.mockResolvedValue(mockMembership);
+
+      const { context, request } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { calendarId: 'calendar-1' },
+      );
+
+      const result = await guard.canActivate(context);
+
+      expect(result).toBe(true);
+      expect(membershipsRepository.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            user: { id: 'user-1' },
+            organization: { id: 'org-1' },
+          },
+        }),
+      );
+      expect(request.roles).toContain('calendar:viewer');
+    });
+
+    it('should throw ForbiddenException for PRIVATE calendar non-member', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['calendar:appointments.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+
+      const mockCalendar = {
+        id: 'calendar-1',
+        visibility: CalendarVisibility.PRIVATE,
+        organization: { id: 'org-1' },
+      };
+      calendarRepository.findOne!.mockResolvedValue(mockCalendar);
+
+      const mockQueryBuilder = createMockQueryBuilder<CalendarMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue(null);
+      calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+
+      const { context } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { calendarId: 'calendar-1' },
+      );
+
+      await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        'You do not have access to this calendar',
+      );
+    });
+
+    it('should handle array calendarId param', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['calendar:appointments.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+
+      const mockCalendar = {
+        id: 'calendar-first',
+        visibility: CalendarVisibility.PRIVATE,
+        organization: { id: 'org-1' },
+      };
+      calendarRepository.findOne!.mockResolvedValue(mockCalendar);
+
+      const mockQueryBuilder = createMockQueryBuilder<CalendarMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue({ role: 'viewer' });
+      calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+
+      const { context } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { calendarId: ['calendar-first', 'calendar-second'] },
+      );
+
+      await guard.canActivate(context);
+
+      expect(calendarRepository.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'calendar-first' },
+        }),
+      );
+    });
+  });
+
+  describe('Form context', () => {
+    it('should load form and assign form member role', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['form:submissions.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+
+      const mockForm = {
+        id: 'form-1',
+        visibility: FormVisibility.PRIVATE,
+        organization: { id: 'org-1' },
+      };
+      formRepository.findOne!.mockResolvedValue(mockForm);
+
+      const mockQueryBuilder = createMockQueryBuilder<FormMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue({ role: 'editor' });
+      formMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+
+      const { context, request } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { formId: 'form-1' },
+      );
+
+      const result = await guard.canActivate(context);
+
+      expect(result).toBe(true);
+      expect(formRepository.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'form-1' },
+          relations: ['organization'],
+        }),
+      );
+      expect(request.roles).toContain('form:editor');
+    });
+
+    it('should fallback to org membership for ORGANIZATION visibility form', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['form:submissions.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+
+      const mockForm = {
+        id: 'form-1',
+        visibility: FormVisibility.ORGANIZATION,
+        organization: { id: 'org-1' },
+      };
+      formRepository.findOne!.mockResolvedValue(mockForm);
+
+      const mockQueryBuilder = createMockQueryBuilder<FormMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue(null);
+      formMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+
+      const mockMembership = { id: 'membership-1', role: 'member' };
+      membershipsRepository.findOne!.mockResolvedValue(mockMembership);
+
+      const { context, request } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { formId: 'form-1' },
+      );
+
+      const result = await guard.canActivate(context);
+
+      expect(result).toBe(true);
+      expect(membershipsRepository.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            user: { id: 'user-1' },
+            organization: { id: 'org-1' },
+          },
+        }),
+      );
+      expect(request.roles).toContain('form:viewer');
+    });
+
+    it('should throw ForbiddenException for PRIVATE form non-member', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['form:submissions.view']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+
+      const mockForm = {
+        id: 'form-1',
+        visibility: FormVisibility.PRIVATE,
+        organization: { id: 'org-1' },
+      };
+      formRepository.findOne!.mockResolvedValue(mockForm);
+
+      const mockQueryBuilder = createMockQueryBuilder<FormMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue(null);
+      formMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+
+      const { context } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { formId: 'form-1' },
+      );
+
+      await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        'You do not have access to this form',
+      );
+    });
+  });
+
+  describe('Organization context', () => {
+    it('should assign global:admin role for admin users', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['organization:members.view']);
+      const mockUser = createAdminUser();
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+
+      const mockOrganization = { id: 'org-1', name: 'Test Org' };
+      organizationsRepository.findOne!.mockResolvedValue(mockOrganization);
+
+      const mockMembership = { id: 'membership-1', role: 'owner' };
+      membershipsRepository.findOne!.mockResolvedValue(mockMembership);
+
+      const { context, request } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { organizationId: 'org-1' },
+      );
+
+      const result = await guard.canActivate(context);
+
+      expect(result).toBe(true);
+      expect(request.roles).toContain('global:admin');
+    });
+
+    it('should throw ForbiddenException when permission check fails', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['organization:members.manage']);
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(false);
+
+      const mockOrganization = { id: 'org-1', name: 'Test Org' };
+      organizationsRepository.findOne!.mockResolvedValue(mockOrganization);
+
+      const mockMembership = { id: 'membership-1', role: 'member' };
+      membershipsRepository.findOne!.mockResolvedValue(mockMembership);
+
+      const { context } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { organizationId: 'org-1' },
+      );
+
+      await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
+      await expect(guard.canActivate(context)).rejects.toThrow(/Insufficient permissions/);
     });
   });
 });

@@ -314,6 +314,25 @@ describe('MediaService', () => {
     });
   });
 
+  describe('softDelete', () => {
+    it('should soft delete media record without removing from storage', async () => {
+      const mockMedia = createMockMedia();
+      mediaRepository.findOne!.mockResolvedValue(mockMedia);
+      mediaRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.softDelete('media-1');
+
+      expect(mediaRepository.softDelete).toHaveBeenCalledWith('media-1');
+      expect(mockStorageService.delete).not.toHaveBeenCalled();
+    });
+
+    it('should throw NotFoundException when media not found', async () => {
+      mediaRepository.findOne!.mockResolvedValue(null);
+
+      await expect(service.softDelete('nonexistent')).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('getPresignedUrl', () => {
     it('should return presigned URL with default expiry', async () => {
       const mockMedia = createMockMedia({

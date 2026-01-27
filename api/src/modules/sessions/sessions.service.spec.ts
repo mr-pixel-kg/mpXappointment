@@ -276,6 +276,24 @@ describe('SessionsService', () => {
         new NotFoundException('Session not found'),
       );
     });
+
+    it('should log audit on successful revocation', async () => {
+      const mockSession = createMockSession({ userId: 'user-1' });
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.revokeSessionForUser('user-1', 'session-1');
+
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'user-1',
+          eventType: 'session.revoked',
+          resourceType: 'session',
+          resourceId: 'session-1',
+          status: 'success',
+        }),
+      );
+    });
   });
 
   describe('invalidateAllUserSessions', () => {
@@ -304,6 +322,16 @@ describe('SessionsService', () => {
         }),
         { isValid: false },
       );
+    });
+
+    it('should pass Not(id) condition to exclude the kept session', async () => {
+      sessionRepository.update!.mockResolvedValue({ affected: 3 } as never);
+
+      await service.invalidateAllExcept('user-1', 'session-to-keep');
+
+      const whereArg = (sessionRepository.update as jest.Mock).mock.calls[0][0];
+      expect(whereArg).toHaveProperty('id');
+      expect(whereArg.id).toBeDefined();
     });
   });
 
@@ -401,6 +429,58 @@ describe('SessionsService', () => {
       });
 
       expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('session.expiresAt', 'ASC');
+    });
+
+    it('should apply search filter on device/browser/os', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<Session>();
+      sessionRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: {
+          itemCount: 0,
+          totalItems: 0,
+          itemsPerPage: 20,
+          totalPages: 0,
+          currentPage: 1,
+        },
+      });
+
+      await service.findUserSessionsPaginated('user-1', 'current-session-id', {
+        page: 1,
+        limit: 20,
+        search: 'Chrome',
+      });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+        '(LOWER(session.browser) LIKE :search OR LOWER(session.os) LIKE :search OR session.ipAddress LIKE :search OR LOWER(session.device) LIKE :search)',
+        { search: '%chrome%' },
+      );
+    });
+
+    it('should trim whitespace from search', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<Session>();
+      sessionRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: {
+          itemCount: 0,
+          totalItems: 0,
+          itemsPerPage: 20,
+          totalPages: 0,
+          currentPage: 1,
+        },
+      });
+
+      await service.findUserSessionsPaginated('user-1', 'current-session-id', {
+        page: 1,
+        limit: 20,
+        search: '  Firefox  ',
+      });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+        '(LOWER(session.browser) LIKE :search OR LOWER(session.os) LIKE :search OR session.ipAddress LIKE :search OR LOWER(session.device) LIKE :search)',
+        { search: '%firefox%' },
+      );
     });
   });
 

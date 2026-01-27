@@ -404,6 +404,16 @@ describe('AuthService', () => {
       expect(mockUsersService.generateVerificationToken).not.toHaveBeenCalled();
       expect(result.message).toContain('already verified');
     });
+
+    it('should not log audit on resend (fire-and-forget email only)', async () => {
+      const mockUser = createUnverifiedUser();
+      mockUsersService.findByEmail.mockResolvedValue(mockUser);
+      mockUsersService.generateVerificationToken.mockResolvedValue('new-token');
+
+      await service.resendVerification({ email: 'test@example.com' });
+
+      expect(mockAuditService.log).not.toHaveBeenCalled();
+    });
   });
 
   describe('forgotPassword', () => {
@@ -427,6 +437,17 @@ describe('AuthService', () => {
 
       expect(mockMailService.sendPasswordResetEmail).not.toHaveBeenCalled();
       expect(result.message).toContain('If an account exists');
+    });
+
+    it('should handle password reset email failure gracefully', async () => {
+      const mockUser = createMockUser();
+      mockUsersService.generatePasswordResetToken.mockResolvedValue('reset-token');
+      mockUsersService.findByEmail.mockResolvedValue(mockUser);
+      mockMailService.sendPasswordResetEmail.mockRejectedValue(new Error('SMTP error'));
+
+      const result = await service.forgotPassword({ email: 'test@example.com' });
+
+      expect(result.message).toContain('password reset link');
     });
   });
 

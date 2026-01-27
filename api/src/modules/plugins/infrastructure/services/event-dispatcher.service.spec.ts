@@ -1,0 +1,326 @@
+import { Logger } from '@nestjs/common';
+import { DiscoveryService, Reflector } from '@nestjs/core';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
+
+jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
+jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+import { AuditService } from '../../../audit/audit.service';
+import { ActorType, AuditStatus, EventTypes } from '../../../audit/constants/audit.constants';
+import { PluginEventType, PluginIdEnum } from '../../constants/plugin.constants';
+import { EVENT_HANDLER_METADATA_KEY } from '../decorators/event-handler.decorator';
+import type {
+  EventHandlerResult,
+  IPluginEventHandler,
+  PluginEventPayload,
+} from '../interfaces/event-handler.interface';
+import { EventDispatcherService } from './event-dispatcher.service';
+import { PluginConfigService } from './plugin-config.service';
+
+describe('EventDispatcherService', () => {
+  let service: EventDispatcherService;
+  let mockEventEmitter: jest.Mocked<EventEmitter2>;
+  let mockReflector: jest.Mocked<Reflector>;
+  let mockDiscoveryService: jest.Mocked<DiscoveryService>;
+  let mockPluginConfigService: jest.Mocked<PluginConfigService>;
+  let mockAuditService: jest.Mocked<AuditService>;
+
+  const mockHandlerInstance: jest.Mocked<IPluginEventHandler> = {
+    handle: jest.fn(),
+  };
+
+  const mockHandlerMetadata = {
+    pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+    events: [PluginEventType.APPOINTMENT_CREATED],
+  };
+
+  beforeEach(async () => {
+    mockDiscoveryService = {
+      getProviders: jest.fn().mockReturnValue([]),
+    } as unknown as jest.Mocked<DiscoveryService>;
+
+    mockReflector = {
+      get: jest.fn().mockReturnValue(undefined),
+    } as unknown as jest.Mocked<Reflector>;
+
+    mockEventEmitter = {
+      emit: jest.fn(),
+      on: jest.fn(),
+      off: jest.fn(),
+    } as unknown as jest.Mocked<EventEmitter2>;
+
+    mockPluginConfigService = {
+      getEffectiveConfig: jest.fn(),
+    } as unknown as jest.Mocked<PluginConfigService>;
+
+    mockAuditService = {
+      log: jest.fn(),
+    } as unknown as jest.Mocked<AuditService>;
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        EventDispatcherService,
+        { provide: DiscoveryService, useValue: mockDiscoveryService },
+        { provide: Reflector, useValue: mockReflector },
+        { provide: EventEmitter2, useValue: mockEventEmitter },
+        { provide: PluginConfigService, useValue: mockPluginConfigService },
+        { provide: AuditService, useValue: mockAuditService },
+      ],
+    }).compile();
+
+    service = module.get<EventDispatcherService>(EventDispatcherService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('onModuleInit', () => {
+    it('should discover handlers and set up event listeners', () => {
+      mockDiscoveryService.getProviders.mockReturnValue([]);
+
+      service.onModuleInit();
+
+      expect(mockDiscoveryService.getProviders).toHaveBeenCalled();
+      expect(mockEventEmitter.on).toHaveBeenCalled();
+    });
+
+    it('should register discovered handlers by event type', () => {
+      const mockMetatype = class TestHandler {};
+      mockDiscoveryService.getProviders.mockReturnValue([
+        { metatype: mockMetatype, instance: mockHandlerInstance },
+      ] as any);
+      mockReflector.get.mockReturnValue(mockHandlerMetadata);
+
+      service.onModuleInit();
+
+      expect(mockReflector.get).toHaveBeenCalledWith(EVENT_HANDLER_METADATA_KEY, mockMetatype);
+    });
+
+    it('should skip providers without metatype or instance', () => {
+      mockDiscoveryService.getProviders.mockReturnValue([
+        { metatype: undefined, instance: undefined },
+        { metatype: null, instance: mockHandlerInstance },
+        { metatype: class {}, instance: null },
+      ] as any);
+
+      service.onModuleInit();
+
+      expect(mockReflector.get).not.toHaveBeenCalled();
+    });
+
+    it('should set up listeners for all PluginEventType values', () => {
+      mockDiscoveryService.getProviders.mockReturnValue([]);
+
+      service.onModuleInit();
+
+      const eventTypeCount = Object.values(PluginEventType).length;
+      expect(mockEventEmitter.on).toHaveBeenCalledTimes(eventTypeCount);
+    });
+  });
+
+  describe('onModuleDestroy', () => {
+    it('should remove all event listeners and clear handler maps', () => {
+      mockDiscoveryService.getProviders.mockReturnValue([]);
+      service.onModuleInit();
+
+      service.onModuleDestroy();
+
+      expect(mockEventEmitter.off).toHaveBeenCalled();
+    });
+  });
+
+  describe('emit', () => {
+    it('should construct payload with correct fields and emit event', () => {
+      const eventType = PluginEventType.APPOINTMENT_CREATED;
+      const data = {
+        organizationId: 'org-1',
+        calendarId: 'cal-1',
+        data: { appointmentId: 'apt-1' },
+        actor: { type: 'user' as const, userId: 'user-1' },
+      };
+
+      service.emit(eventType, data);
+
+      expect(mockEventEmitter.emit).toHaveBeenCalledWith(
+        eventType,
+        expect.objectContaining({
+          eventType,
+          organizationId: 'org-1',
+          calendarId: 'cal-1',
+          data: { appointmentId: 'apt-1' },
+          actor: { type: 'user', userId: 'user-1' },
+          timestamp: expect.any(Date),
+        }),
+      );
+    });
+
+    it('should emit event without calendarId when not provided', () => {
+      const eventType = PluginEventType.APPOINTMENT_CANCELLED;
+      const data = {
+        organizationId: 'org-1',
+        data: { reason: 'no show' },
+        actor: { type: 'system' as const },
+      };
+
+      service.emit(eventType, data);
+
+      expect(mockEventEmitter.emit).toHaveBeenCalledWith(
+        eventType,
+        expect.objectContaining({
+          eventType,
+          organizationId: 'org-1',
+          calendarId: undefined,
+          data: { reason: 'no show' },
+        }),
+      );
+    });
+  });
+
+  describe('handleEvent (invoked via listener)', () => {
+    let capturedListener: (payload: PluginEventPayload) => void;
+
+    const mockPayload: PluginEventPayload = {
+      eventType: PluginEventType.APPOINTMENT_CREATED,
+      timestamp: new Date(),
+      organizationId: 'org-1',
+      calendarId: 'cal-1',
+      data: { appointmentId: 'apt-1' },
+      actor: { type: 'user', userId: 'user-1' },
+    };
+
+    beforeEach(() => {
+      const mockMetatype = class TestHandler {};
+      mockDiscoveryService.getProviders.mockReturnValue([
+        { metatype: mockMetatype, instance: mockHandlerInstance },
+      ] as any);
+      mockReflector.get.mockReturnValue(mockHandlerMetadata);
+
+      mockEventEmitter.on.mockImplementation((event: string, listener: any) => {
+        if (event === (PluginEventType.APPOINTMENT_CREATED as string)) {
+          capturedListener = listener as (payload: PluginEventPayload) => void;
+        }
+        return mockEventEmitter;
+      });
+
+      service.onModuleInit();
+    });
+
+    it('should invoke handler when plugin config is found', async () => {
+      const successResult: EventHandlerResult = { success: true, externalId: 'ext-1' };
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue({
+        pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+        organizationId: 'org-1',
+        calendarId: 'cal-1',
+        config: { apiKey: 'test-key' },
+        isEnabled: true,
+      });
+      mockHandlerInstance.handle.mockResolvedValue(successResult);
+
+      capturedListener(mockPayload);
+      await new Promise((r) => setTimeout(r, 50));
+
+      expect(mockPluginConfigService.getEffectiveConfig).toHaveBeenCalledWith(
+        PluginIdEnum.MICROSOFT_CALENDAR,
+        'org-1',
+        'cal-1',
+      );
+      expect(mockHandlerInstance.handle).toHaveBeenCalledWith(
+        mockPayload,
+        expect.objectContaining({
+          pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+          organizationId: 'org-1',
+          calendarId: 'cal-1',
+          config: { apiKey: 'test-key' },
+        }),
+      );
+    });
+
+    it('should skip handler when plugin is not enabled (config is null)', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(null);
+
+      capturedListener(mockPayload);
+      await new Promise((r) => setTimeout(r, 50));
+
+      expect(mockHandlerInstance.handle).not.toHaveBeenCalled();
+    });
+
+    it('should log audit on successful handler execution', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue({
+        pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+        organizationId: 'org-1',
+        config: { key: 'val' },
+        isEnabled: true,
+      });
+      mockHandlerInstance.handle.mockResolvedValue({ success: true, externalId: 'ext-123' });
+
+      capturedListener(mockPayload);
+      await new Promise((r) => setTimeout(r, 50));
+
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorType: ActorType.SYSTEM,
+          eventType: EventTypes.PLUGIN.EXECUTED,
+          resourceType: 'plugin',
+          resourceId: PluginIdEnum.MICROSOFT_CALENDAR,
+          status: AuditStatus.SUCCESS,
+        }),
+      );
+    });
+
+    it('should log audit with FAILURE status when handler throws an error', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue({
+        pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+        organizationId: 'org-1',
+        config: {},
+        isEnabled: true,
+      });
+      mockHandlerInstance.handle.mockRejectedValue(new Error('API connection failed'));
+
+      capturedListener(mockPayload);
+      await new Promise((r) => setTimeout(r, 50));
+
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorType: ActorType.SYSTEM,
+          eventType: EventTypes.PLUGIN.FAILED,
+          resourceType: 'plugin',
+          resourceId: PluginIdEnum.MICROSOFT_CALENDAR,
+          status: AuditStatus.FAILURE,
+          metadata: expect.objectContaining({
+            error: 'API connection failed',
+          }),
+        }),
+      );
+    });
+
+    it('should log audit when handler returns a failure result', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue({
+        pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+        organizationId: 'org-1',
+        config: {},
+        isEnabled: true,
+      });
+      mockHandlerInstance.handle.mockResolvedValue({
+        success: false,
+        error: 'Calendar not found',
+      });
+
+      capturedListener(mockPayload);
+      await new Promise((r) => setTimeout(r, 50));
+
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: EventTypes.PLUGIN.EXECUTED,
+          status: AuditStatus.FAILURE,
+          metadata: expect.objectContaining({
+            error: 'Calendar not found',
+          }),
+        }),
+      );
+    });
+  });
+});

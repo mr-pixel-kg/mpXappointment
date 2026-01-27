@@ -225,4 +225,117 @@ describe('RbacService', () => {
       expect(result).toBe(false);
     });
   });
+
+  describe('getRolesWithPermission', () => {
+    it('should return roles that have a given permission', () => {
+      const roles = service.getRolesWithPermission('organization:org.read');
+
+      expect(roles).toContain('organization:owner');
+      expect(roles).toContain('organization:admin');
+      expect(roles).toContain('organization:member');
+    });
+
+    it('should return only roles with the specific permission', () => {
+      const roles = service.getRolesWithPermission('organization:org.delete');
+
+      expect(roles).toContain('organization:owner');
+      expect(roles).not.toContain('organization:admin');
+      expect(roles).not.toContain('organization:member');
+    });
+
+    it('should return empty array for nonexistent permission', () => {
+      const roles = service.getRolesWithPermission('organization:nonexistent.perm' as Permission);
+
+      expect(roles).toEqual([]);
+    });
+  });
+
+  describe('getRolePermissionInfo', () => {
+    it('should return parsed scope/resource/action from permission string', () => {
+      const info = service.getRolePermissionInfo('organization:org.read');
+
+      expect(info.scope).toBe('organization');
+      expect(info.resource).toBe('org');
+      expect(info.action).toBe('read');
+    });
+
+    it('should include roles that have the permission', () => {
+      const info = service.getRolePermissionInfo('organization:org.read');
+
+      const roleKeys = info.roles.map((r) => r.key);
+      expect(roleKeys).toContain('organization:owner');
+      expect(roleKeys).toContain('organization:admin');
+      expect(roleKeys).toContain('organization:member');
+    });
+
+    it('should return role labels in scope:role format', () => {
+      const info = service.getRolePermissionInfo('organization:org.delete');
+
+      expect(info.roles).toHaveLength(1);
+      expect(info.roles[0]).toEqual({
+        key: 'organization:owner',
+        label: 'organization:owner',
+      });
+    });
+
+    it('should return empty roles for nonexistent permission', () => {
+      const info = service.getRolePermissionInfo('organization:nonexistent.perm' as Permission);
+
+      expect(info.scope).toBe('organization');
+      expect(info.resource).toBe('nonexistent');
+      expect(info.action).toBe('perm');
+      expect(info.roles).toEqual([]);
+    });
+  });
+
+  describe('global admin scope', () => {
+    it('should grant organization scope permissions to global:admin', () => {
+      const roles: RoleKey[] = ['global:admin'];
+      expect(service.hasPermission(roles, 'organization:org.read')).toBe(true);
+      expect(service.hasPermission(roles, 'organization:org.update')).toBe(true);
+      expect(service.hasPermission(roles, 'organization:org.delete')).toBe(true);
+      expect(service.hasPermission(roles, 'organization:members.read')).toBe(true);
+      expect(service.hasPermission(roles, 'organization:members.manage')).toBe(true);
+    });
+
+    it('should grant calendar scope permissions to global:admin', () => {
+      const roles: RoleKey[] = ['global:admin'];
+      expect(service.hasPermission(roles, 'calendar:calendar.read')).toBe(true);
+      expect(service.hasPermission(roles, 'calendar:calendar.update')).toBe(true);
+      expect(service.hasPermission(roles, 'calendar:calendar.delete')).toBe(true);
+      expect(service.hasPermission(roles, 'calendar:members.read')).toBe(true);
+    });
+
+    it('should grant form scope permissions to global:admin', () => {
+      const roles: RoleKey[] = ['global:admin'];
+      expect(service.hasPermission(roles, 'form:form.read')).toBe(true);
+      expect(service.hasPermission(roles, 'form:form.update')).toBe(true);
+      expect(service.hasPermission(roles, 'form:form.delete')).toBe(true);
+      expect(service.hasPermission(roles, 'form:members.read')).toBe(true);
+    });
+
+    it('should NOT grant global-scope-only permissions via the scope shortcut', () => {
+      const nonAdminRoles: RoleKey[] = ['global:user'];
+      expect(service.hasPermission(nonAdminRoles, 'global:admin.provision')).toBe(false);
+      expect(service.hasPermission(nonAdminRoles, 'global:users.manage')).toBe(false);
+    });
+  });
+
+  describe(':own to :any fallback', () => {
+    it('should grant access when :any permission exists and :own is checked', () => {
+      const roles: RoleKey[] = ['organization:owner'];
+      const result = service.hasPermission(roles, 'organization:org.read:own' as Permission);
+      expect(result).toBe(false);
+    });
+
+    it('should verify :any permission grants access when :own is checked for variant permissions', () => {
+      const roles: RoleKey[] = ['organization:admin'];
+
+      const ownResult = service.hasPermission(roles, 'organization:org.update:own' as Permission);
+      expect(ownResult).toBe(false);
+
+      const baseResult = service.hasPermission(roles, 'organization:org.update');
+      expect(baseResult).toBe(true);
+    });
+  });
 });

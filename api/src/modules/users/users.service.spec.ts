@@ -1,4 +1,9 @@
-import { ConflictException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -21,6 +26,9 @@ import { StorageService } from '../../storage/storage.service';
 import { MediaService } from '../media/media.service';
 import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
+import { AdminUserSortField } from './dto/admin-user-query.dto';
+import { SortOrder } from '../../common/enums/sort-order.enum';
+import { Role } from '../rbac/enums/role.enum';
 
 const TEST_STORAGE_BUCKET = 'mpxappointment';
 
@@ -47,6 +55,12 @@ jest.mock('sharp', () => {
   }));
 });
 
+jest.mock('nestjs-typeorm-paginate', () => ({
+  paginateRawAndEntities: jest.fn(),
+}));
+
+import { paginateRawAndEntities } from 'nestjs-typeorm-paginate';
+
 describe('UsersService', () => {
   let service: UsersService;
   let userRepository: MockRepository<User>;
@@ -66,6 +80,7 @@ describe('UsersService', () => {
     membershipRepository = createMockRepository<Membership>();
     mockSessionsService = {
       invalidateAllUserSessions: jest.fn().mockResolvedValue(undefined),
+      findUserSessions: jest.fn().mockResolvedValue([]),
     } as unknown as jest.Mocked<SessionsService>;
     mockMembershipsService = {
       findByUser: jest.fn().mockResolvedValue([]),
@@ -634,6 +649,25 @@ describe('UsersService', () => {
         new NotFoundException('User not found'),
       );
     });
+
+    it('should log audit on successful account deletion', async () => {
+      const mockUser = createMockUser({ password: '$2b$12$hash' });
+      const mockQueryBuilder = createMockQueryBuilder<User>();
+      mockQueryBuilder.getOne!.mockResolvedValue(mockUser);
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      userRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.deleteAccount('user-1', 'correctpassword');
+
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'user-1',
+          eventType: 'user.deleted',
+          status: 'success',
+        }),
+      );
+    });
   });
 
   describe('uploadAvatar', () => {
@@ -691,6 +725,22 @@ describe('UsersService', () => {
 
       expect(mockMediaService.softDelete).toHaveBeenCalledWith('old-media');
     });
+
+    it('should throw NotFoundException when user not found', async () => {
+      userRepository.findOne!.mockResolvedValue(null);
+      const mockFile = {
+        buffer: Buffer.from('test image'),
+        originalname: 'avatar.png',
+        fieldname: 'avatar',
+        encoding: '7bit',
+        mimetype: 'image/png',
+        size: 1024,
+      } as Express.Multer.File;
+
+      await expect(service.uploadAvatar('nonexistent', mockFile)).rejects.toThrow(
+        new NotFoundException('User not found'),
+      );
+    });
   });
 
   describe('deleteAvatar', () => {
@@ -714,6 +764,419 @@ describe('UsersService', () => {
 
       await expect(service.deleteAvatar('user-1')).rejects.toThrow(
         new NotFoundException('User does not have an avatar'),
+      );
+    });
+  });
+
+  describe('findAllPaginated', () => {
+    it('should use default params (page=1, limit=20, sort by createdAt DESC)', async () => {
+      const mockUser = createMockUser();
+      const mockQueryBuilder = createMockQueryBuilder<User>();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+
+      const paginationResult = {
+        items: [mockUser],
+        meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
+        links: {},
+      };
+      const rawRows = [{ organizationCount: '3' }];
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, rawRows]);
+
+      const result = await service.findAllPaginated({});
+
+      expect(paginateRawAndEntities).toHaveBeenCalledWith(mockQueryBuilder, { page: 1, limit: 20 });
+      expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('user.createdAt', 'DESC');
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].organizationCount).toBe(3);
+    });
+
+    it('should apply search filter with ILIKE on email/username/firstName/lastName', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<User>();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+
+      const paginationResult = {
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+        links: {},
+      };
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, []]);
+
+      await service.findAllPaginated({ search: 'john' });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+        '(LOWER(user.email) LIKE :search OR LOWER(user.username) LIKE :search OR LOWER(user.firstName) LIKE :search OR LOWER(user.lastName) LIKE :search)',
+        { search: '%john%' },
+      );
+    });
+
+    it('should apply role filter', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<User>();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+
+      const paginationResult = {
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+        links: {},
+      };
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, []]);
+
+      await service.findAllPaginated({ role: Role.ADMIN });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('user.role = :role', {
+        role: Role.ADMIN,
+      });
+    });
+
+    it('should apply emailVerified filter', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<User>();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+
+      const paginationResult = {
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+        links: {},
+      };
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, []]);
+
+      await service.findAllPaginated({ emailVerified: true });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('user.emailVerifiedAt IS NOT NULL');
+    });
+
+    it('should apply date range filter (from/to)', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<User>();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+
+      const paginationResult = {
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+        links: {},
+      };
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, []]);
+
+      await service.findAllPaginated({
+        createdFrom: '2024-01-01T00:00:00.000Z',
+        createdTo: '2024-12-31T23:59:59.999Z',
+      });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('user.createdAt >= :createdFrom', {
+        createdFrom: new Date('2024-01-01T00:00:00.000Z'),
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('user.createdAt <= :createdTo', {
+        createdTo: new Date('2024-12-31T23:59:59.999Z'),
+      });
+    });
+
+    it('should sort by different fields (username, email, organizationCount)', async () => {
+      const mockQueryBuilder = createMockQueryBuilder<User>();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+
+      const paginationResult = {
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+        links: {},
+      };
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, []]);
+
+      await service.findAllPaginated({
+        sortBy: AdminUserSortField.USERNAME,
+        sortOrder: SortOrder.ASC,
+      });
+      expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('user.username', 'ASC');
+
+      jest.clearAllMocks();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, []]);
+
+      await service.findAllPaginated({
+        sortBy: AdminUserSortField.EMAIL,
+        sortOrder: SortOrder.DESC,
+      });
+      expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('user.email', 'DESC');
+
+      jest.clearAllMocks();
+      userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
+      (paginateRawAndEntities as jest.Mock).mockResolvedValue([paginationResult, []]);
+
+      await service.findAllPaginated({
+        sortBy: AdminUserSortField.ORGANIZATION_COUNT,
+        sortOrder: SortOrder.ASC,
+      });
+      expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('organizationCount', 'ASC');
+    });
+  });
+
+  describe('findByIdWithDetails', () => {
+    it('should return user with memberships, sessions, and stats', async () => {
+      const mockUser = createMockUser({ id: 'user-1' });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+
+      const mockMembershipQb = createMockQueryBuilder<any>();
+      const mockSessionQb = createMockQueryBuilder<any>();
+      const mockCalendarCountQb = createMockQueryBuilder<any>();
+      const mockAppointmentCountQb = createMockQueryBuilder<any>();
+
+      const mockMembership = {
+        role: 'member',
+        createdAt: new Date(),
+        organization: {
+          id: 'org-1',
+          name: 'Test Org',
+          slug: 'test-org',
+        },
+      };
+      mockMembershipQb.getMany!.mockResolvedValue([mockMembership]);
+
+      const mockSession = {
+        id: 'session-1',
+        browser: 'Chrome',
+        os: 'macOS',
+        device: 'Desktop',
+        ipAddress: '127.0.0.1',
+        createdAt: new Date(),
+        expiresAt: new Date(),
+      };
+      mockSessionQb.getMany!.mockResolvedValue([mockSession]);
+
+      mockCalendarCountQb.getRawOne!.mockResolvedValue({ count: '5' });
+      (mockCalendarCountQb as any).from = jest.fn().mockReturnThis();
+      mockAppointmentCountQb.getRawOne!.mockResolvedValue({ count: '10' });
+      (mockAppointmentCountQb as any).from = jest.fn().mockReturnThis();
+
+      const mockGetRepository = jest.fn().mockReturnValue({
+        createQueryBuilder: jest
+          .fn()
+          .mockReturnValueOnce(mockMembershipQb)
+          .mockReturnValueOnce(mockSessionQb),
+      });
+
+      const mockCreateQueryBuilder = jest
+        .fn()
+        .mockReturnValueOnce(mockCalendarCountQb)
+        .mockReturnValueOnce(mockAppointmentCountQb);
+
+      userRepository.manager = {
+        getRepository: mockGetRepository,
+        createQueryBuilder: mockCreateQueryBuilder,
+      } as any;
+
+      const result = await service.findByIdWithDetails('user-1');
+
+      expect(result.id).toBe('user-1');
+      expect(result.memberships).toHaveLength(1);
+      expect(result.sessions).toHaveLength(1);
+      expect(result.stats).toBeDefined();
+      expect(result.stats.totalOrganizations).toBe(1);
+      expect(result.stats.totalCalendars).toBe(5);
+      expect(result.stats.totalAppointments).toBe(10);
+    });
+
+    it('should throw NotFoundException when user not found', async () => {
+      userRepository.findOne!.mockResolvedValue(null);
+
+      await expect(service.findByIdWithDetails('nonexistent')).rejects.toThrow(
+        new NotFoundException('User not found'),
+      );
+    });
+
+    it('should include organization membership data', async () => {
+      const mockUser = createMockUser({ id: 'user-1' });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+
+      const mockMembershipQb = createMockQueryBuilder<any>();
+      const mockSessionQb = createMockQueryBuilder<any>();
+      const mockCalendarCountQb = createMockQueryBuilder<any>();
+      const mockAppointmentCountQb = createMockQueryBuilder<any>();
+
+      const mockMembership = {
+        role: 'owner',
+        createdAt: new Date(),
+        organization: {
+          id: 'org-1',
+          name: 'My Org',
+          slug: 'my-org',
+        },
+      };
+      mockMembershipQb.getMany!.mockResolvedValue([mockMembership]);
+      mockSessionQb.getMany!.mockResolvedValue([]);
+      mockCalendarCountQb.getRawOne!.mockResolvedValue({ count: '0' });
+      (mockCalendarCountQb as any).from = jest.fn().mockReturnThis();
+      mockAppointmentCountQb.getRawOne!.mockResolvedValue({ count: '0' });
+      (mockAppointmentCountQb as any).from = jest.fn().mockReturnThis();
+
+      const mockGetRepository = jest.fn().mockReturnValue({
+        createQueryBuilder: jest
+          .fn()
+          .mockReturnValueOnce(mockMembershipQb)
+          .mockReturnValueOnce(mockSessionQb),
+      });
+
+      const mockCreateQueryBuilder = jest
+        .fn()
+        .mockReturnValueOnce(mockCalendarCountQb)
+        .mockReturnValueOnce(mockAppointmentCountQb);
+
+      userRepository.manager = {
+        getRepository: mockGetRepository,
+        createQueryBuilder: mockCreateQueryBuilder,
+      } as any;
+
+      const result = await service.findByIdWithDetails('user-1');
+
+      expect(result.memberships[0]).toEqual(
+        expect.objectContaining({
+          organizationId: 'org-1',
+          organizationName: 'My Org',
+          organizationSlug: 'my-org',
+          role: 'owner',
+        }),
+      );
+      expect(result.stats.ownedOrganizations).toBe(1);
+    });
+  });
+
+  describe('adminUpdateUser', () => {
+    it('should update role and log audit', async () => {
+      const mockUser = createMockUser({ id: 'target-user', role: Role.USER });
+      const updatedUser = createMockUser({ id: 'target-user', role: Role.ADMIN });
+
+      userRepository.findOne!.mockResolvedValueOnce(mockUser).mockResolvedValueOnce(updatedUser);
+      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      const result = await service.adminUpdateUser(
+        'target-user',
+        { role: Role.ADMIN },
+        'admin-user',
+      );
+
+      expect(userRepository.update).toHaveBeenCalledWith('target-user', { role: Role.ADMIN });
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'admin-user',
+          eventType: 'user.admin_updated',
+          resourceType: 'user',
+          resourceId: 'target-user',
+          status: 'success',
+          changes: {
+            role: { old: Role.USER, new: Role.ADMIN },
+          },
+        }),
+      );
+      expect(result.role).toBe(Role.ADMIN);
+    });
+
+    it('should throw BadRequestException when changing own role', async () => {
+      const mockUser = createMockUser({ id: 'admin-user', role: Role.ADMIN });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+
+      await expect(
+        service.adminUpdateUser('admin-user', { role: Role.USER }, 'admin-user'),
+      ).rejects.toThrow(new BadRequestException('Cannot change your own role'));
+
+      expect(userRepository.update).not.toHaveBeenCalled();
+      expect(mockAuditService.log).not.toHaveBeenCalled();
+    });
+
+    it('should not log audit when no changes are made', async () => {
+      const mockUser = createMockUser({ id: 'target-user', role: Role.USER });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+
+      await service.adminUpdateUser('target-user', { role: Role.USER }, 'admin-user');
+
+      expect(userRepository.update).not.toHaveBeenCalled();
+      expect(mockAuditService.log).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('adminDeleteUser', () => {
+    it('should invalidate sessions, soft-delete user, and log audit', async () => {
+      const mockUser = createMockUser({ id: 'target-user' });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+      userRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      membershipRepository.softDelete!.mockResolvedValue({ affected: 0 } as never);
+
+      await service.adminDeleteUser('target-user', 'admin-user');
+
+      expect(mockSessionsService.invalidateAllUserSessions).toHaveBeenCalledWith('target-user');
+      expect(userRepository.softDelete).toHaveBeenCalledWith('target-user');
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'admin-user',
+          eventType: 'user.admin_deleted',
+          resourceType: 'user',
+          resourceId: 'target-user',
+          resourceName: mockUser.email,
+          status: 'success',
+        }),
+      );
+    });
+
+    it('should throw BadRequestException for self-delete', async () => {
+      const mockUser = createMockUser({ id: 'admin-user' });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+
+      await expect(service.adminDeleteUser('admin-user', 'admin-user')).rejects.toThrow(
+        new BadRequestException('Cannot delete your own account via admin endpoint'),
+      );
+
+      expect(mockSessionsService.invalidateAllUserSessions).not.toHaveBeenCalled();
+      expect(userRepository.softDelete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('adminSendPasswordReset', () => {
+    it('should generate token and log audit', async () => {
+      const mockUser = createMockUser({ id: 'target-user' });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.adminSendPasswordReset('target-user', 'admin-user');
+
+      expect(crypto.randomBytes).toHaveBeenCalledWith(32);
+      expect(userRepository.update).toHaveBeenCalledWith('target-user', {
+        passwordResetToken: expect.any(String),
+        passwordResetTokenExpiresAt: expect.any(Date),
+      });
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'admin-user',
+          eventType: 'user.admin_password_reset',
+          resourceType: 'user',
+          resourceId: 'target-user',
+          resourceName: mockUser.email,
+          status: 'success',
+        }),
+      );
+    });
+  });
+
+  describe('adminInvalidateSessions', () => {
+    it('should invalidate all sessions and return count', async () => {
+      const mockUser = createMockUser({ id: 'target-user' });
+      userRepository.findOne!.mockResolvedValue(mockUser);
+
+      const mockSessions = [
+        { id: 'session-1', isValid: true },
+        { id: 'session-2', isValid: true },
+        { id: 'session-3', isValid: true },
+      ];
+      mockSessionsService.findUserSessions.mockResolvedValue(mockSessions as any);
+
+      const result = await service.adminInvalidateSessions('target-user', 'admin-user');
+
+      expect(result).toEqual({ invalidatedCount: 3 });
+      expect(mockSessionsService.findUserSessions).toHaveBeenCalledWith('target-user');
+      expect(mockSessionsService.invalidateAllUserSessions).toHaveBeenCalledWith('target-user');
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'admin-user',
+          eventType: 'user.admin_sessions_invalidated',
+          resourceType: 'user',
+          resourceId: 'target-user',
+          resourceName: mockUser.email,
+          status: 'success',
+          metadata: { invalidatedCount: 3 },
+        }),
       );
     });
   });

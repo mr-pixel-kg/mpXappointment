@@ -71,13 +71,43 @@ describe('JwtAuthGuard', () => {
       ]);
     });
 
-    it('should return true immediately when isPublic is true (short circuit)', () => {
-      mockReflector.getAllAndOverride.mockReturnValue(true);
+    it('should delegate to parent AuthGuard for non-public routes', () => {
+      mockReflector.getAllAndOverride.mockReturnValue(false);
       const context = createMockExecutionContext();
+
+      const superCanActivate = jest
+        .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate')
+        .mockReturnValue(true);
 
       const result = guard.canActivate(context);
 
+      expect(mockReflector.getAllAndOverride).toHaveBeenCalledWith(IS_PUBLIC_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      expect(superCanActivate).toHaveBeenCalledWith(context);
       expect(result).toBe(true);
+
+      superCanActivate.mockRestore();
+    });
+
+    it('should delegate to parent when no metadata is set (reflector returns undefined)', () => {
+      mockReflector.getAllAndOverride.mockReturnValue(undefined);
+      const context = createMockExecutionContext();
+
+      const superCanActivate = jest
+        .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate')
+        .mockReturnValue(true);
+
+      void guard.canActivate(context);
+
+      expect(mockReflector.getAllAndOverride).toHaveBeenCalledWith(IS_PUBLIC_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      expect(superCanActivate).toHaveBeenCalledWith(context);
+
+      superCanActivate.mockRestore();
     });
   });
 });
