@@ -409,7 +409,11 @@
         "changeRole": "Change role",
         "removeMember": "Remove member",
         "removeConfirmTitle": "Remove Member?",
-        "removeConfirmDescription": "Are you sure you want to remove {name} from this organization? They will lose access immediately."
+        "removeConfirmDescription": "Are you sure you want to remove {name} from this organization? They will lose access immediately.",
+        "transferOwnership": "Transfer ownership",
+        "transferConfirmTitle": "Transfer Ownership?",
+        "transferConfirmDescription": "Are you sure you want to transfer ownership of this organization to {name}? You will be demoted to a regular member and will no longer be the owner.",
+        "transferConfirm": "Transfer Ownership"
       },
       "invitationsManager": {
         "title": "Pending Invitations",
@@ -529,7 +533,9 @@
         "pluginInstalled": "Plugin installed successfully",
         "pluginInstallError": "Failed to install plugin",
         "pluginUninstalled": "Plugin uninstalled successfully",
-        "pluginUninstallError": "Failed to uninstall plugin"
+        "pluginUninstallError": "Failed to uninstall plugin",
+        "ownershipTransferred": "Ownership transferred successfully",
+        "ownershipTransferError": "Failed to transfer ownership"
       }
     }
   },

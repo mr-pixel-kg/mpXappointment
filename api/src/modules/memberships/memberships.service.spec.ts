@@ -476,7 +476,8 @@ describe('MembershipsService', () => {
       rollbackTransaction: jest.Mock;
       release: jest.Mock;
       manager: {
-        createQueryBuilder: jest.Mock;
+        findOne: jest.Mock;
+        save: jest.Mock;
       };
     };
 
@@ -488,12 +489,8 @@ describe('MembershipsService', () => {
         rollbackTransaction: jest.fn(),
         release: jest.fn(),
         manager: {
-          createQueryBuilder: jest.fn().mockReturnValue({
-            update: jest.fn().mockReturnThis(),
-            set: jest.fn().mockReturnThis(),
-            where: jest.fn().mockReturnThis(),
-            execute: jest.fn().mockResolvedValue(undefined),
-          }),
+          findOne: jest.fn(),
+          save: jest.fn().mockImplementation((entity) => Promise.resolve(entity)),
         },
       };
       membershipRepository.manager = {
@@ -511,21 +508,18 @@ describe('MembershipsService', () => {
         user: createMockUser({ id: toUserId }),
       });
 
-      membershipRepository
-        .findOne!.mockResolvedValueOnce(currentOwner)
+      mockQueryRunner.manager.findOne
+        .mockResolvedValueOnce(currentOwner)
         .mockResolvedValueOnce(newOwner);
 
       await service.transferOwnership(orgId, fromUserId, toUserId);
 
-      expect(membershipRepository.findOne).toHaveBeenCalledWith({
-        where: { organization: { id: orgId }, user: { id: fromUserId } },
-      });
-      expect(membershipRepository.findOne).toHaveBeenCalledWith({
-        where: { organization: { id: orgId }, user: { id: toUserId } },
-      });
       expect(mockQueryRunner.connect).toHaveBeenCalled();
       expect(mockQueryRunner.startTransaction).toHaveBeenCalled();
-      expect(mockQueryRunner.manager.createQueryBuilder).toHaveBeenCalledTimes(2);
+      expect(mockQueryRunner.manager.findOne).toHaveBeenCalledTimes(2);
+      expect(mockQueryRunner.manager.save).toHaveBeenCalledTimes(2);
+      expect(currentOwner.role).toBe('member');
+      expect(newOwner.role).toBe('owner');
       expect(mockQueryRunner.commitTransaction).toHaveBeenCalled();
       expect(mockQueryRunner.release).toHaveBeenCalled();
       expect(mockAuditService.log).toHaveBeenCalledWith(
@@ -548,48 +542,49 @@ describe('MembershipsService', () => {
       const nonOwner = createAdminMembership({
         user: createMockUser({ id: fromUserId }),
       });
-      membershipRepository.findOne!.mockResolvedValueOnce(nonOwner);
+      mockQueryRunner.manager.findOne.mockResolvedValueOnce(nonOwner);
 
       await expect(service.transferOwnership(orgId, fromUserId, toUserId)).rejects.toThrow(
         new ForbiddenException('Only the owner can transfer ownership'),
       );
 
-      expect(mockQueryRunner.connect).not.toHaveBeenCalled();
+      expect(mockQueryRunner.rollbackTransaction).toHaveBeenCalled();
+      expect(mockQueryRunner.release).toHaveBeenCalled();
     });
 
     it('should throw ForbiddenException when current owner not found', async () => {
-      membershipRepository.findOne!.mockResolvedValueOnce(null);
+      mockQueryRunner.manager.findOne.mockResolvedValueOnce(null);
 
       await expect(service.transferOwnership(orgId, fromUserId, toUserId)).rejects.toThrow(
         new ForbiddenException('Only the owner can transfer ownership'),
       );
+
+      expect(mockQueryRunner.rollbackTransaction).toHaveBeenCalled();
+      expect(mockQueryRunner.release).toHaveBeenCalled();
     });
 
     it('should throw NotFoundException when target not a member', async () => {
       const currentOwner = createOwnerMembership({
         user: createMockUser({ id: fromUserId }),
       });
-      membershipRepository.findOne!.mockResolvedValueOnce(currentOwner).mockResolvedValueOnce(null);
+      mockQueryRunner.manager.findOne
+        .mockResolvedValueOnce(currentOwner)
+        .mockResolvedValueOnce(null);
 
       await expect(service.transferOwnership(orgId, fromUserId, toUserId)).rejects.toThrow(
         new NotFoundException('Target user is not a member of this organization'),
       );
+
+      expect(mockQueryRunner.rollbackTransaction).toHaveBeenCalled();
+      expect(mockQueryRunner.release).toHaveBeenCalled();
     });
 
     it('should throw BadRequestException for self-transfer', async () => {
-      const currentOwner = createOwnerMembership({
-        user: createMockUser({ id: fromUserId }),
-      });
-      const sameMember = createOwnerMembership({
-        user: createMockUser({ id: fromUserId }),
-      });
-      membershipRepository
-        .findOne!.mockResolvedValueOnce(currentOwner)
-        .mockResolvedValueOnce(sameMember);
-
       await expect(service.transferOwnership(orgId, fromUserId, fromUserId)).rejects.toThrow(
         new BadRequestException('Cannot transfer ownership to yourself'),
       );
+
+      expect(mockQueryRunner.connect).not.toHaveBeenCalled();
     });
 
     it('should rollback transaction on error and release query runner', async () => {
@@ -599,17 +594,12 @@ describe('MembershipsService', () => {
       const newOwner = createAdminMembership({
         user: createMockUser({ id: toUserId }),
       });
-      membershipRepository
-        .findOne!.mockResolvedValueOnce(currentOwner)
+      mockQueryRunner.manager.findOne
+        .mockResolvedValueOnce(currentOwner)
         .mockResolvedValueOnce(newOwner);
 
       const error = new Error('DB error');
-      mockQueryRunner.manager.createQueryBuilder.mockReturnValue({
-        update: jest.fn().mockReturnThis(),
-        set: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        execute: jest.fn().mockRejectedValue(error),
-      });
+      mockQueryRunner.manager.save.mockRejectedValueOnce(error);
 
       await expect(service.transferOwnership(orgId, fromUserId, toUserId)).rejects.toThrow(error);
 

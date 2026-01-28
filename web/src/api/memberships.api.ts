@@ -37,4 +37,8 @@ export const membershipApi = {
   remove: async (organizationId: string, memberId: string): Promise<void> => {
     await apiClient.delete(`/organizations/${organizationId}/members/${memberId}`);
   },
+
+  transferOwnership: async (organizationId: string, memberId: string): Promise<void> => {
+    await apiClient.post(`/organizations/${organizationId}/members/${memberId}/transfer-ownership`);
+  },
 };

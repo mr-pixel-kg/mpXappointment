@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
-import { MoreHorizontal, UserMinus } from 'lucide-vue-next';
+import { MoreHorizontal, ShieldCheck, UserMinus } from 'lucide-vue-next';
 import type { MemberResponseDto, OrganizationRole, PaginationMeta } from '@/types';
 
 const { t } = useI18n();
@@ -62,6 +62,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   updateRole: [memberId: string, role: OrganizationRole];
   removeMember: [memberId: string];
+  transferOwnership: [memberId: string];
   'update:searchValue': [value: string];
   pageChange: [page: number];
   pageSizeChange: [size: number];
@@ -69,6 +70,9 @@ const emit = defineEmits<{
 
 const showRemoveDialog = ref(false);
 const memberToRemove = ref<MemberResponseDto | null>(null);
+
+const showTransferDialog = ref(false);
+const memberToTransfer = ref<MemberResponseDto | null>(null);
 
 const roleLabels: Record<OrganizationRole, string> = {
   owner: t('roles.organization.owner'),
@@ -107,6 +111,12 @@ function canRemoveMember(member: MemberResponseDto): boolean {
   if (member.user.id === props.currentUserId) return false;
   if (member.role === 'owner') return false;
   return !(props.currentUserRole === 'admin' && member.role === 'admin');
+}
+
+function canTransferOwnership(member: MemberResponseDto): boolean {
+  if (props.currentUserRole !== 'owner') return false;
+  if (member.user.id === props.currentUserId) return false;
+  return member.role !== 'owner';
 }
 
 const columns: ColumnDef<MemberResponseDto>[] = [
@@ -187,6 +197,19 @@ function confirmRemove() {
   showRemoveDialog.value = false;
   memberToRemove.value = null;
 }
+
+function handleTransferClick(member: MemberResponseDto) {
+  memberToTransfer.value = member;
+  showTransferDialog.value = true;
+}
+
+function confirmTransfer() {
+  if (memberToTransfer.value) {
+    emit('transferOwnership', memberToTransfer.value.id);
+  }
+  showTransferDialog.value = false;
+  memberToTransfer.value = null;
+}
 </script>
 
 <template>
@@ -264,7 +287,13 @@ function confirmRemove() {
               </TableCell>
 
               <TableCell class="text-right">
-                <DropdownMenu v-if="canManageRole(row.original) || canRemoveMember(row.original)">
+                <DropdownMenu
+                  v-if="
+                    canManageRole(row.original) ||
+                    canTransferOwnership(row.original) ||
+                    canRemoveMember(row.original)
+                  "
+                >
                   <DropdownMenuTrigger as-child>
                     <Button variant="ghost" size="icon" class="h-8 w-8">
                       <MoreHorizontal class="h-4 w-4" />
@@ -291,8 +320,19 @@ function confirmRemove() {
                         </DropdownMenuItem>
                       </DropdownMenuSubContent>
                     </DropdownMenuSub>
+                    <DropdownMenuItem
+                      v-if="canTransferOwnership(row.original)"
+                      class="text-amber-600 focus:text-amber-600"
+                      @click="handleTransferClick(row.original)"
+                    >
+                      <ShieldCheck class="mr-2 h-4 w-4" />
+                      {{ t('organizations.settings.membersManager.transferOwnership') }}
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator
-                      v-if="canManageRole(row.original) && canRemoveMember(row.original)"
+                      v-if="
+                        (canManageRole(row.original) || canTransferOwnership(row.original)) &&
+                        canRemoveMember(row.original)
+                      "
                     />
                     <DropdownMenuItem
                       v-if="canRemoveMember(row.original)"
@@ -381,6 +421,32 @@ function confirmRemove() {
             @click="confirmRemove"
           >
             {{ t('organizations.settings.membersManager.removeMember') }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+
+    <AlertDialog v-model:open="showTransferDialog">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {{ t('organizations.settings.membersManager.transferConfirmTitle') }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{
+              t('organizations.settings.membersManager.transferConfirmDescription', {
+                name: memberToTransfer?.user.username,
+              })
+            }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-amber-600 text-white hover:bg-amber-700"
+            @click="confirmTransfer"
+          >
+            {{ t('organizations.settings.membersManager.transferConfirm') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

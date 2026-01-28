@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner';
 import { storeToRefs } from 'pinia';
 import { useClipboard, useDebounceFn } from '@vueuse/core';
 import { organizationsApi } from '@/api/organizations.api';
+import { membershipApi } from '@/api/memberships.api';
 import { organizationPluginsApi } from '@/api/plugins.api';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useAuthStore } from '@/stores/auth.store';
@@ -361,6 +362,24 @@ export function useOrganizationSettings() {
     }
   }
 
+  async function handleTransferOwnership(memberId: string) {
+    if (!currentOrganizationId.value) return;
+
+    membersLoading.value = true;
+    try {
+      await membershipApi.transferOwnership(currentOrganizationId.value, memberId);
+      await organizationStore.refreshOrganizations();
+      await fetchMembers();
+      toast.success(t('organizations.settings.messages.ownershipTransferred'));
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, t('organizations.settings.messages.ownershipTransferError')),
+      );
+    } finally {
+      membersLoading.value = false;
+    }
+  }
+
   async function handleDeleteOrganization() {
     if (!currentOrganizationId.value) return;
 
@@ -460,6 +479,7 @@ export function useOrganizationSettings() {
     setMembersPageSize,
     handleUpdateMemberRole,
     handleRemoveMember,
+    handleTransferOwnership,
     fetchInvitations,
     setInvitationsPage,
     setInvitationsPageSize,

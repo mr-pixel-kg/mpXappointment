@@ -18,6 +18,7 @@ const {
   setMembersPageSize,
   handleUpdateMemberRole,
   handleRemoveMember,
+  handleTransferOwnership,
 } = useOrganizationSettings();
 
 onMounted(() => {
@@ -46,6 +47,7 @@ onMounted(() => {
         @page-size-change="setMembersPageSize"
         @update-role="handleUpdateMemberRole"
         @remove-member="handleRemoveMember"
+        @transfer-ownership="handleTransferOwnership"
       />
     </CardContent>
   </Card>

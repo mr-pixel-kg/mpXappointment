@@ -409,7 +409,11 @@
         "changeRole": "Rolle ändern",
         "removeMember": "Mitglied entfernen",
         "removeConfirmTitle": "Mitglied entfernen?",
-        "removeConfirmDescription": "Möchten Sie {name} wirklich aus dieser Organisation entfernen? Der Zugang wird sofort entzogen."
+        "removeConfirmDescription": "Möchten Sie {name} wirklich aus dieser Organisation entfernen? Der Zugang wird sofort entzogen.",
+        "transferOwnership": "Eigentümerschaft übertragen",
+        "transferConfirmTitle": "Eigentümerschaft übertragen?",
+        "transferConfirmDescription": "Möchten Sie die Eigentümerschaft dieser Organisation wirklich an {name} übertragen? Sie werden zu einem normalen Mitglied herabgestuft und sind nicht mehr der Eigentümer.",
+        "transferConfirm": "Eigentümerschaft übertragen"
       },
       "invitationsManager": {
         "title": "Ausstehende Einladungen",
@@ -529,7 +533,9 @@
         "pluginInstalled": "Plugin erfolgreich installiert",
         "pluginInstallError": "Plugin konnte nicht installiert werden",
         "pluginUninstalled": "Plugin erfolgreich deinstalliert",
-        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden"
+        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden",
+        "ownershipTransferred": "Eigentümerschaft erfolgreich übertragen",
+        "ownershipTransferError": "Eigentümerschaft konnte nicht übertragen werden"
       }
     }
   },
