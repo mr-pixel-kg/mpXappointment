@@ -205,22 +205,6 @@ export class MembershipsService {
     fromUserId: string,
     toUserId: string,
   ): Promise<void> {
-    const currentOwner = await this.membershipRepository.findOne({
-      where: { organization: { id: organizationId }, user: { id: fromUserId } },
-    });
-
-    if (!currentOwner || currentOwner.role !== OrganizationRole.OWNER) {
-      throw new ForbiddenException('Only the owner can transfer ownership');
-    }
-
-    const newOwner = await this.membershipRepository.findOne({
-      where: { organization: { id: organizationId }, user: { id: toUserId } },
-    });
-
-    if (!newOwner) {
-      throw new NotFoundException('Target user is not a member of this organization');
-    }
-
     if (fromUserId === toUserId) {
       throw new BadRequestException('Cannot transfer ownership to yourself');
     }
@@ -230,25 +214,29 @@ export class MembershipsService {
     await queryRunner.startTransaction();
 
     try {
-      await queryRunner.manager
-        .createQueryBuilder()
-        .update(Membership)
-        .set({ role: OrganizationRole.ADMIN })
-        .where('organizationId = :organizationId AND userId = :fromUserId', {
-          organizationId,
-          fromUserId,
-        })
-        .execute();
+      const currentOwner = await queryRunner.manager.findOne(Membership, {
+        where: { organization: { id: organizationId }, user: { id: fromUserId } },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-      await queryRunner.manager
-        .createQueryBuilder()
-        .update(Membership)
-        .set({ role: OrganizationRole.OWNER })
-        .where('organizationId = :organizationId AND userId = :toUserId', {
-          organizationId,
-          toUserId,
-        })
-        .execute();
+      if (!currentOwner || currentOwner.role !== OrganizationRole.OWNER) {
+        throw new ForbiddenException('Only the owner can transfer ownership');
+      }
+
+      const newOwner = await queryRunner.manager.findOne(Membership, {
+        where: { organization: { id: organizationId }, user: { id: toUserId } },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!newOwner) {
+        throw new NotFoundException('Target user is not a member of this organization');
+      }
+
+      currentOwner.role = OrganizationRole.MEMBER;
+      await queryRunner.manager.save(currentOwner);
+
+      newOwner.role = OrganizationRole.OWNER;
+      await queryRunner.manager.save(newOwner);
 
       await queryRunner.commitTransaction();
     } catch (error) {

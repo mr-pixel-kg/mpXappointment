@@ -2,12 +2,14 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
   Query,
 } from '@nestjs/common';
 import {
@@ -24,6 +26,7 @@ import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
+import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { MemberResponseDto } from './dto/member-response.dto';
 import { MembershipQueryDto } from './dto/membership-query.dto';
 import { PaginatedMemberResponseDto } from './dto/paginated-member-response.dto';
@@ -120,6 +123,32 @@ export class MembershipsController {
       memberId,
       actorMembership,
       actorUserId,
+    );
+  }
+
+  @Post(':memberId/transfer-ownership')
+  @RequirePermissions(['organization:members.manage'])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Transfer Ownership' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'memberId', description: 'Target membership ID', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Ownership transferred' })
+  @ApiResponse({ status: 400, description: 'Cannot transfer to yourself' })
+  @ApiResponse({ status: 403, description: 'Only owner can transfer' })
+  @ApiResponse({ status: 404, description: 'Target member not found' })
+  async transferOwnership(
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('membership') actorMembership: Membership,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+  ): Promise<void> {
+    if (actorMembership.role !== OrganizationRole.OWNER) {
+      throw new ForbiddenException('Only the owner can transfer ownership');
+    }
+    const targetMembership = await this.membershipsService.findById(memberId);
+    await this.membershipsService.transferOwnership(
+      organization.id,
+      actorMembership.user.id,
+      targetMembership.user.id,
     );
   }
 }
