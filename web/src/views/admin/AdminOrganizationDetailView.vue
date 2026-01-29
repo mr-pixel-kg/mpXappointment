@@ -52,6 +52,7 @@ const quotaFormMode = ref<'create' | 'edit'>('create');
 const quotaFormInitialData = ref<CreateQuotaDto>({
   maxUsers: 10,
   maxCalendars: 5,
+  maxForms: 5,
   isActive: true,
 });
 
@@ -95,6 +96,7 @@ async function handleUpdateQuota(data: CreateQuotaDto) {
     const updateDto: UpdateQuotaDto = {
       maxUsers: data.maxUsers,
       maxCalendars: data.maxCalendars,
+      maxForms: data.maxForms,
       isActive: data.isActive,
     };
     quota.value = await organizationsApi.updateQuota(organizationId, updateDto);
@@ -178,6 +180,7 @@ function openCreateQuotaDialog() {
   quotaFormInitialData.value = {
     maxUsers: 10,
     maxCalendars: 5,
+    maxForms: 5,
     isActive: true,
   };
   showCreateQuotaDialog.value = true;
@@ -189,6 +192,7 @@ function openEditQuotaDialog() {
     quotaFormInitialData.value = {
       maxUsers: quota.value.maxUsers,
       maxCalendars: quota.value.maxCalendars,
+      maxForms: quota.value.maxForms,
       isActive: quota.value.isActive,
     };
     showEditQuotaDialog.value = true;
