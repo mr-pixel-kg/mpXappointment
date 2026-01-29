@@ -29,7 +29,8 @@
       "ok": "OK",
       "update": "Update",
       "showPassword": "Show password",
-      "hidePassword": "Hide password"
+      "hidePassword": "Hide password",
+      "retry": "Retry"
     },
     "status": {
       "loading": "Loading...",
@@ -210,11 +211,66 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome back, {name}",
-    "statsCard1": "Stats Card 1",
-    "statsCard2": "Stats Card 2",
-    "statsCard3": "Stats Card 3",
-    "mainContent": "Main Content Area"
+    "description": "Overview of your appointments and activity",
+    "timeRange": {
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "total": "All Time"
+    },
+    "stats": {
+      "appointments": "Appointments",
+      "pending": "Pending",
+      "newClients": "New Clients",
+      "cancellationRate": "Cancellation Rate",
+      "fromPrevious": "from previous period"
+    },
+    "charts": {
+      "trend": "Appointments Trend",
+      "trendDescription": {
+        "today": "Today",
+        "week": "Last 7 days",
+        "month": "Last 30 days",
+        "total": "Last 12 months"
+      },
+      "calendarBreakdown": "Appointments by Calendar",
+      "calendarBreakdownDescription": {
+        "today": "Today",
+        "week": "This week",
+        "month": "This month",
+        "total": "All time"
+      },
+      "busiestDays": "Busiest Days",
+      "busiestDaysDescription": {
+        "today": "Peak booking days today",
+        "week": "Peak booking days this week",
+        "month": "Peak booking days this month",
+        "total": "Peak booking days all time"
+      }
+    },
+    "appointments": {
+      "upcoming": "Upcoming Appointments",
+      "upcomingDescription": "Your next scheduled appointments",
+      "noUpcoming": "No upcoming appointments"
+    },
+    "activity": {
+      "recent": "Recent Activity",
+      "recentDescription": "Latest actions in your organization",
+      "noRecent": "No recent activity"
+    },
+    "usage": {
+      "title": "Usage",
+      "description": "Resource usage overview",
+      "calendars": "Calendars",
+      "forms": "Forms",
+      "members": "Team Members",
+      "noPlan": "(No Plan)"
+    },
+    "status": {
+      "confirmed": "Confirmed",
+      "pending": "Pending",
+      "cancelled": "Cancelled"
+    }
   },
   "settings": {
     "title": "Settings",

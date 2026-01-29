@@ -49,9 +49,21 @@ import { PluginQuotaResponseDto, QuotaResponseDto } from './dto/quota-response.d
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { UpdatePluginQuotaDto } from './dto/update-plugin-quota.dto';
 import { UpdateQuotaDto } from './dto/update-quota.dto';
+import { AppointmentStatsResponseDto } from './dto/stats/appointment-stats.dto';
+import { StatusStatsResponseDto } from './dto/stats/status-stats.dto';
+import { ClientStatsResponseDto } from './dto/stats/client-stats.dto';
+import {
+  AnalyticsQueryDto,
+  AnalyticsPeriod,
+  AnalyticsStatsResponseDto,
+} from './dto/stats/analytics-stats.dto';
+import { QuotasStatsResponseDto } from './dto/stats/quotas-stats.dto';
+import { UpcomingQueryDto, UpcomingStatsResponseDto } from './dto/stats/upcoming-stats.dto';
+import { ActivityQueryDto, ActivityStatsResponseDto } from './dto/stats/activity-stats.dto';
 import { Organization } from './entities/organization.entity';
 import { OrganizationsService } from './organizations.service';
 import { OrganizationQuotaService } from './services/organization-quota.service';
+import { StatsService } from './services/stats.service';
 
 @ApiTags('Organizations')
 @ApiBearerAuth('access_token')
@@ -62,6 +74,7 @@ export class OrganizationsController {
     @Inject(forwardRef(() => MembershipsService))
     private readonly membershipsService: MembershipsService,
     private readonly quotaService: OrganizationQuotaService,
+    private readonly statsService: StatsService,
   ) {}
 
   @Get()
@@ -210,6 +223,139 @@ export class OrganizationsController {
     @ActiveOrganization('organization') organization: Organization,
   ): Promise<OrganizationResponseDto> {
     return this.organizationsService.deleteLogo(organization.id);
+  }
+
+  @Get(':organizationId/stats/appointments')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'Get Appointment Stats' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Appointment counts and series data',
+    type: AppointmentStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getAppointmentStats(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+  ): Promise<AppointmentStatsResponseDto> {
+    return this.statsService.getAppointmentStats(organizationId, activeUser.userId);
+  }
+
+  @Get(':organizationId/stats/status')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'Get Status Stats' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Confirmations, cancellations, and status breakdown',
+    type: StatusStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getStatusStats(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+  ): Promise<StatusStatsResponseDto> {
+    return this.statsService.getStatusStats(organizationId, activeUser.userId);
+  }
+
+  @Get(':organizationId/stats/clients')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'Get Client Stats' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Client counts and series data',
+    type: ClientStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getClientStats(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+  ): Promise<ClientStatsResponseDto> {
+    return this.statsService.getClientStats(organizationId, activeUser.userId);
+  }
+
+  @Get(':organizationId/stats/analytics')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'Get Analytics Stats' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Calendar breakdown, peak hours, and peak days',
+    type: AnalyticsStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getAnalyticsStats(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Query() query: AnalyticsQueryDto,
+  ): Promise<AnalyticsStatsResponseDto> {
+    return this.statsService.getAnalyticsStats(
+      organizationId,
+      activeUser.userId,
+      query.period ?? AnalyticsPeriod.MONTH,
+    );
+  }
+
+  @Get(':organizationId/stats/quotas')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'Get Quotas Stats' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Resource usage limits',
+    type: QuotasStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getQuotasStats(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+  ): Promise<QuotasStatsResponseDto> {
+    return this.statsService.getQuotasStats(organizationId, activeUser.userId);
+  }
+
+  @Get(':organizationId/stats/upcoming')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'Get Upcoming Appointments' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Upcoming appointments',
+    type: UpcomingStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getUpcomingStats(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Query() query: UpcomingQueryDto,
+  ): Promise<UpcomingStatsResponseDto> {
+    return this.statsService.getUpcomingStats(organizationId, activeUser.userId, query.limit ?? 5);
+  }
+
+  @Get(':organizationId/stats/activity')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'Get Recent Activity' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Recent audit activity',
+    type: ActivityStatsResponseDto,
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Organization not found' })
+  async getActivityStats(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('organizationId', ParseUUIDPipe) organizationId: string,
+    @Query() query: ActivityQueryDto,
+  ): Promise<ActivityStatsResponseDto> {
+    return this.statsService.getActivityStats(organizationId, activeUser.userId, query.limit ?? 5);
   }
 
   @Get(':organizationId/stats')

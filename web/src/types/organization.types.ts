@@ -137,52 +137,9 @@ export interface AdminOrganizationResponseDto {
   updatedAt: string;
 }
 
-export interface AppointmentStatusBreakdown {
-  pending: number;
-  confirmed: number;
-  cancelled: number;
-}
-
-export interface UpcomingAppointments {
-  today: number;
-  thisWeek: number;
-  thisMonth: number;
-}
-
-export interface ActivityMetrics {
-  newAppointmentsThisWeek: number;
-  newAppointmentsThisMonth: number;
-  completionRate: number;
-  activeMembersLast30Days: number;
-  formSubmissionsThisWeek: number;
-  formSubmissionsThisMonth: number;
-}
-
-export interface GrowthMetrics {
-  memberGrowth: number;
-  appointmentGrowth: number;
-  formSubmissionGrowth: number;
-}
-
-export interface QuotaUsage {
-  currentMembers: number;
-  maxMembers?: number | null;
-  currentCalendars: number;
-  maxCalendars?: number | null;
-}
-
 export interface OrganizationStatsResponseDto {
   memberCount: number;
   calendarCount: number;
   formCount: number;
   appointmentCount: number;
-  appointmentStatusBreakdown: AppointmentStatusBreakdown;
-  upcomingAppointments: UpcomingAppointments;
-  activityMetrics: ActivityMetrics;
-  growthMetrics: GrowthMetrics;
-  quotaUsage?: QuotaUsage;
-  totalFormSubmissions: number;
-  activeInvitations: number;
-  lastAppointmentCreated: Date | null;
-  lastFormSubmission: Date | null;
 }

@@ -12,6 +12,7 @@ import { OrganizationQuotaPlugin } from './entities/organization-quota-plugin.en
 import { OrganizationsController } from './organizations.controller';
 import { OrganizationsService } from './organizations.service';
 import { OrganizationQuotaService } from './services/organization-quota.service';
+import { StatsService } from './services/stats.service';
 
 @Module({
   imports: [
@@ -22,7 +23,7 @@ import { OrganizationQuotaService } from './services/organization-quota.service'
     StorageModule,
   ],
   controllers: [OrganizationsController],
-  providers: [OrganizationsService, OrganizationQuotaService],
-  exports: [OrganizationsService, OrganizationQuotaService, TypeOrmModule],
+  providers: [OrganizationsService, OrganizationQuotaService, StatsService],
+  exports: [OrganizationsService, OrganizationQuotaService, StatsService, TypeOrmModule],
 })
 export class OrganizationsModule {}

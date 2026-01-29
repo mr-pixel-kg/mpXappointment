@@ -23,6 +23,7 @@ import { MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { Organization } from './entities/organization.entity';
 import { OrganizationsService } from './organizations.service';
+import { OrganizationQuotaService } from './services/organization-quota.service';
 import { AdminOrganizationSortField } from './dto/admin-organization-query.dto';
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
@@ -46,6 +47,7 @@ describe('OrganizationsService', () => {
   let mockAuditService: jest.Mocked<AuditService>;
   let mockImageService: jest.Mocked<ImageService>;
   let mockConfigService: jest.Mocked<ConfigService>;
+  let mockQuotaService: jest.Mocked<OrganizationQuotaService>;
 
   let mockQueryRunner: {
     connect: jest.Mock;
@@ -86,6 +88,7 @@ describe('OrganizationsService', () => {
       connection: {
         createQueryRunner: jest.fn().mockReturnValue(mockQueryRunner),
       },
+      query: jest.fn(),
     } as any;
 
     mockMembershipsService = {
@@ -117,6 +120,9 @@ describe('OrganizationsService', () => {
     mockConfigService = {
       getOrThrow: jest.fn().mockReturnValue({ API_STORAGE_BUCKET: TEST_STORAGE_BUCKET }),
     } as unknown as jest.Mocked<ConfigService>;
+    mockQuotaService = {
+      getQuota: jest.fn().mockResolvedValue(null),
+    } as unknown as jest.Mocked<OrganizationQuotaService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -128,6 +134,7 @@ describe('OrganizationsService', () => {
         { provide: AuditService, useValue: mockAuditService },
         { provide: ImageService, useValue: mockImageService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: OrganizationQuotaService, useValue: mockQuotaService },
       ],
     }).compile();
 

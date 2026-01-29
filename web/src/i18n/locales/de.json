@@ -29,7 +29,8 @@
       "ok": "OK",
       "update": "Aktualisieren",
       "showPassword": "Passwort anzeigen",
-      "hidePassword": "Passwort verbergen"
+      "hidePassword": "Passwort verbergen",
+      "retry": "Erneut versuchen"
     },
     "status": {
       "loading": "Laden...",
@@ -210,11 +211,66 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Willkommen zurück, {name}",
-    "statsCard1": "Statistikkarte 1",
-    "statsCard2": "Statistikkarte 2",
-    "statsCard3": "Statistikkarte 3",
-    "mainContent": "Hauptinhaltsbereich"
+    "description": "Übersicht über Ihre Termine und Aktivitäten",
+    "timeRange": {
+      "today": "Heute",
+      "week": "Woche",
+      "month": "Monat",
+      "total": "Gesamt"
+    },
+    "stats": {
+      "appointments": "Termine",
+      "pending": "Ausstehend",
+      "newClients": "Neue Kunden",
+      "cancellationRate": "Stornierungsrate",
+      "fromPrevious": "zur Vorperiode"
+    },
+    "charts": {
+      "trend": "Terminentwicklung",
+      "trendDescription": {
+        "today": "Heute",
+        "week": "Letzte 7 Tage",
+        "month": "Letzte 30 Tage",
+        "total": "Letzte 12 Monate"
+      },
+      "calendarBreakdown": "Termine nach Kalender",
+      "calendarBreakdownDescription": {
+        "today": "Heute",
+        "week": "Diese Woche",
+        "month": "Diesen Monat",
+        "total": "Gesamt"
+      },
+      "busiestDays": "Beliebteste Tage",
+      "busiestDaysDescription": {
+        "today": "Buchungsspitzen heute",
+        "week": "Buchungsspitzen diese Woche",
+        "month": "Buchungsspitzen diesen Monat",
+        "total": "Buchungsspitzen gesamt"
+      }
+    },
+    "appointments": {
+      "upcoming": "Anstehende Termine",
+      "upcomingDescription": "Ihre nächsten geplanten Termine",
+      "noUpcoming": "Keine anstehenden Termine"
+    },
+    "activity": {
+      "recent": "Letzte Aktivitäten",
+      "recentDescription": "Neueste Aktionen in Ihrer Organisation",
+      "noRecent": "Keine Aktivitäten"
+    },
+    "usage": {
+      "title": "Nutzung",
+      "description": "Ressourcennutzung im Überblick",
+      "calendars": "Kalender",
+      "forms": "Formulare",
+      "members": "Teammitglieder",
+      "noPlan": "(Kein Plan)"
+    },
+    "status": {
+      "confirmed": "Bestätigt",
+      "pending": "Ausstehend",
+      "cancelled": "Storniert"
+    }
   },
   "settings": {
     "title": "Einstellungen",

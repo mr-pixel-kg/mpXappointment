@@ -37,6 +37,7 @@ import { OrganizationQueryDto } from './dto/organization-query.dto';
 import { OrganizationStatsResponseDto } from './dto/organization-stats-response.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { Organization } from './entities/organization.entity';
+import { OrganizationQuotaService } from './services/organization-quota.service';
 
 @Injectable()
 export class OrganizationsService {
@@ -53,6 +54,7 @@ export class OrganizationsService {
     private readonly auditService: AuditService,
     private readonly imageService: ImageService,
     private readonly configService: ConfigService,
+    private readonly organizationQuotaService: OrganizationQuotaService,
   ) {
     const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
     this.storageBucket = storageConfig.API_STORAGE_BUCKET;
