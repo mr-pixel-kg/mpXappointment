@@ -1,3 +1,4 @@
+import type { AttendeeInfo } from '@/types/appointment.types';
 import type { MediaResponse } from '@/types/media.types.ts';
 import type { PaginationQueryDto, SortOrder } from './api.types';
 
@@ -72,6 +73,7 @@ export interface QuotaResponseDto {
   organizationId: string;
   maxUsers: number;
   maxCalendars: number;
+  maxForms: number;
   isActive: boolean;
   plugins: PluginQuotaResponseDto[];
   createdAt: string;
@@ -81,12 +83,14 @@ export interface QuotaResponseDto {
 export interface CreateQuotaDto {
   maxUsers?: number;
   maxCalendars?: number;
+  maxForms?: number;
   isActive?: boolean;
 }
 
 export interface UpdateQuotaDto {
   maxUsers?: number;
   maxCalendars?: number;
+  maxForms?: number;
   isActive?: boolean;
 }
 

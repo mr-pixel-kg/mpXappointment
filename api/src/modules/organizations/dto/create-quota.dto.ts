@@ -23,6 +23,16 @@ export class CreateQuotaDto {
   maxCalendars?: number;
 
   @ApiPropertyOptional({
+    description: 'Maximum number of forms allowed in the organization',
+    default: 5,
+    minimum: 1,
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  maxForms?: number;
+
+  @ApiPropertyOptional({
     description: 'Whether the quota is active',
     default: true,
   })

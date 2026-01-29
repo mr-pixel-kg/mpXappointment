@@ -38,6 +38,9 @@ export class QuotaResponseDto {
   @ApiProperty({ description: 'Maximum number of calendars allowed' })
   maxCalendars: number;
 
+  @ApiProperty({ description: 'Maximum number of forms allowed' })
+  maxForms: number;
+
   @ApiProperty({ description: 'Whether the quota is active' })
   isActive: boolean;
 

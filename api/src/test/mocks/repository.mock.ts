@@ -25,6 +25,7 @@ export const createMockRepository = <
   createQueryBuilder: jest.fn(),
   manager: {
     transaction: jest.fn((cb) => cb()),
+    query: jest.fn(),
   } as unknown as jest.Mock,
 });
 
@@ -33,6 +34,7 @@ export const createMockQueryBuilder = <
 >(): MockQueryBuilder<T> => {
   return {
     select: jest.fn().mockReturnThis(),
+    from: jest.fn().mockReturnThis(),
     addSelect: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
     andWhere: jest.fn().mockReturnThis(),

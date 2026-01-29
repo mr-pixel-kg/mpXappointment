@@ -248,6 +248,7 @@ export class OrganizationsController {
       organizationId,
       maxUsers: quota.maxUsers,
       maxCalendars: quota.maxCalendars,
+      maxForms: quota.maxForms,
       isActive: quota.isActive,
       plugins: (quota.plugins || []).map((p) => ({
         id: p.id,
@@ -281,6 +282,7 @@ export class OrganizationsController {
       organizationId,
       maxUsers: quota.maxUsers,
       maxCalendars: quota.maxCalendars,
+      maxForms: quota.maxForms,
       isActive: quota.isActive,
       plugins: [],
       createdAt: quota.createdAt,
@@ -307,6 +309,7 @@ export class OrganizationsController {
       organizationId,
       maxUsers: quota.maxUsers,
       maxCalendars: quota.maxCalendars,
+      maxForms: quota.maxForms,
       isActive: quota.isActive,
       plugins: (quota.plugins || []).map((p) => ({
         id: p.id,

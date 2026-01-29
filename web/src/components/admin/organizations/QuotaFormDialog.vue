@@ -34,6 +34,7 @@ const { t } = useI18n();
 const formData = ref<CreateQuotaDto>({
   maxUsers: 10,
   maxCalendars: 5,
+  maxForms: 5,
   isActive: true,
 });
 
@@ -46,6 +47,7 @@ watch(
       formData.value = {
         maxUsers: 10,
         maxCalendars: 5,
+        maxForms: 5,
         isActive: true,
       };
     }
@@ -83,6 +85,10 @@ function handleSubmit() {
         <div class="grid gap-2">
           <Label for="maxCalendars">{{ t('admin.organizations.quota.maxCalendars') }}</Label>
           <Input id="maxCalendars" v-model.number="formData.maxCalendars" type="number" min="1" />
+        </div>
+        <div class="grid gap-2">
+          <Label for="maxForms">{{ t('admin.organizations.quota.maxForms') }}</Label>
+          <Input id="maxForms" v-model.number="formData.maxForms" type="number" min="1" />
         </div>
         <div class="flex items-center gap-2">
           <Switch id="isActive" v-model:model-value="formData.isActive" />

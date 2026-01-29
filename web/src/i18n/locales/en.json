@@ -1492,6 +1492,7 @@
         "status": "Status",
         "maxUsers": "Max Users",
         "maxCalendars": "Max Calendars",
+        "maxForms": "Max Forms",
         "max": "Max: {count}",
         "noLimit": "No limit",
         "pluginQuotas": "Plugin Quotas",
@@ -1666,6 +1667,7 @@
       "paid": "Paid",
       "maxUsers": "Max Users",
       "maxCalendars": "Max Calendars",
+      "maxForms": "Max Forms",
       "max": "Max: {count}",
       "noLimit": "No limit",
       "owned": "{count} owned"

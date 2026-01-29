@@ -8,6 +8,7 @@ import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.
 import { PluginIdEnum } from '../../plugins/constants/plugin.constants';
 import { Membership } from '../../memberships/entities/membership.entity';
 import { Calendar } from '../../calendars/entities/calendar.entity';
+import { Form } from '../../forms/entities/form.entity';
 import { OrganizationQuota } from '../entities/organization-quota.entity';
 import { OrganizationQuotaPlugin } from '../entities/organization-quota-plugin.entity';
 import { OrganizationQuotaService } from './organization-quota.service';
@@ -20,6 +21,7 @@ describe('OrganizationQuotaService', () => {
   let pluginQuotaRepo: MockRepository<OrganizationQuotaPlugin>;
   let membershipRepo: MockRepository<Membership>;
   let calendarRepo: MockRepository<Calendar>;
+  let formRepo: MockRepository<Form>;
   let mockAuditService: jest.Mocked<AuditService>;
 
   const orgId = 'org-1';
@@ -31,6 +33,7 @@ describe('OrganizationQuotaService', () => {
       organization: { id: orgId },
       maxUsers: 10,
       maxCalendars: 5,
+      maxForms: 5,
       isActive: true,
       plugins: [],
       createdAt: new Date(),
@@ -57,6 +60,7 @@ describe('OrganizationQuotaService', () => {
     pluginQuotaRepo = createMockRepository<OrganizationQuotaPlugin>();
     membershipRepo = createMockRepository<Membership>();
     calendarRepo = createMockRepository<Calendar>();
+    formRepo = createMockRepository<Form>();
 
     mockAuditService = {
       log: jest.fn(),
@@ -69,6 +73,7 @@ describe('OrganizationQuotaService', () => {
         { provide: getRepositoryToken(OrganizationQuotaPlugin), useValue: pluginQuotaRepo },
         { provide: getRepositoryToken(Membership), useValue: membershipRepo },
         { provide: getRepositoryToken(Calendar), useValue: calendarRepo },
+        { provide: getRepositoryToken(Form), useValue: formRepo },
         { provide: AuditService, useValue: mockAuditService },
       ],
     }).compile();

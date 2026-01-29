@@ -20,6 +20,7 @@ import { FormSortField } from './dto/form-query.dto';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { MembershipsService } from '../memberships/memberships.service';
+import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { Form } from './entities/form.entity';
 import { FormMember } from './entities/form-member.entity';
 import { FormsService } from './forms.service';
@@ -38,6 +39,7 @@ describe('FormsService', () => {
   let formMemberRepository: MockRepository<FormMember>;
   let mockMembershipsService: jest.Mocked<MembershipsService>;
   let mockAuditService: jest.Mocked<AuditService>;
+  let mockQuotaService: jest.Mocked<OrganizationQuotaService>;
 
   beforeEach(async () => {
     resetFormFactory();
@@ -52,6 +54,10 @@ describe('FormsService', () => {
       log: jest.fn(),
     } as unknown as jest.Mocked<AuditService>;
 
+    mockQuotaService = {
+      canAddForm: jest.fn().mockResolvedValue(true),
+    } as unknown as jest.Mocked<OrganizationQuotaService>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         FormsService,
@@ -59,6 +65,7 @@ describe('FormsService', () => {
         { provide: getRepositoryToken(FormMember), useValue: formMemberRepository },
         { provide: MembershipsService, useValue: mockMembershipsService },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: OrganizationQuotaService, useValue: mockQuotaService },
       ],
     }).compile();
 

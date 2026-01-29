@@ -7,6 +7,7 @@ import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.
 import { PluginIdEnum } from '../../plugins/constants/plugin.constants';
 import { Membership } from '../../memberships/entities/membership.entity';
 import { Calendar } from '../../calendars/entities/calendar.entity';
+import { Form } from '../../forms/entities/form.entity';
 import { OrganizationQuota } from '../entities/organization-quota.entity';
 import { OrganizationQuotaPlugin } from '../entities/organization-quota-plugin.entity';
 import { CreateQuotaDto } from '../dto/create-quota.dto';
@@ -27,6 +28,8 @@ export class OrganizationQuotaService {
     private readonly membershipRepo: Repository<Membership>,
     @InjectRepository(Calendar)
     private readonly calendarRepo: Repository<Calendar>,
+    @InjectRepository(Form)
+    private readonly formRepo: Repository<Form>,
     private readonly auditService: AuditService,
   ) {}
 
@@ -47,6 +50,7 @@ export class OrganizationQuotaService {
       organization: { id: organizationId },
       maxUsers: dto.maxUsers ?? 10,
       maxCalendars: dto.maxCalendars ?? 5,
+      maxForms: dto.maxForms ?? 5,
       isActive: dto.isActive ?? true,
     });
 
@@ -98,6 +102,11 @@ export class OrganizationQuotaService {
     if (dto.maxCalendars !== undefined && dto.maxCalendars !== quota.maxCalendars) {
       changes.maxCalendars = { old: quota.maxCalendars, new: dto.maxCalendars };
       quota.maxCalendars = dto.maxCalendars;
+    }
+
+    if (dto.maxForms !== undefined && dto.maxForms !== quota.maxForms) {
+      changes.maxForms = { old: quota.maxForms, new: dto.maxForms };
+      quota.maxForms = dto.maxForms;
     }
 
     if (dto.isActive !== undefined && dto.isActive !== quota.isActive) {
@@ -392,6 +401,22 @@ export class OrganizationQuotaService {
     });
 
     return calendarCount < quota.maxCalendars;
+  }
+
+  async canAddForm(organizationId: string): Promise<boolean> {
+    const quota = await this.quotaRepo.findOne({
+      where: { organization: { id: organizationId } },
+    });
+
+    if (!quota || !quota.isActive) {
+      return false;
+    }
+
+    const formCount = await this.formRepo.count({
+      where: { organization: { id: organizationId } },
+    });
+
+    return formCount < quota.maxForms;
   }
 
   private async findPluginQuota(

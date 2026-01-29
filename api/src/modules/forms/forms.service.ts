@@ -16,6 +16,7 @@ import { SortOrder } from '../../common/enums/sort-order.enum';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { MembershipsService } from '../memberships/memberships.service';
+import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { CreateFormDto } from './dto/create-form.dto';
 import { FormMemberPreviewDto } from './dto/form-member-preview.dto';
 import { FormQueryDto, FormSortField } from './dto/form-query.dto';
@@ -37,6 +38,8 @@ export class FormsService {
     @Inject(forwardRef(() => MembershipsService))
     private readonly membershipsService: MembershipsService,
     private readonly auditService: AuditService,
+    @Inject(forwardRef(() => OrganizationQuotaService))
+    private readonly organizationQuotaService: OrganizationQuotaService,
   ) {}
 
   toFormResponse(form: Form, role: FormRole | null): FormResponseDto {
@@ -80,6 +83,11 @@ export class FormsService {
     userId: string,
     dto: CreateFormDto,
   ): Promise<FormResponseDto> {
+    const canAdd = await this.organizationQuotaService.canAddForm(organizationId);
+    if (!canAdd) {
+      throw new ForbiddenException('Form quota exceeded for this organization');
+    }
+
     const slug = dto.slug || (await this.generateUniqueSlug(organizationId, dto.name));
 
     const queryRunner = this.formRepository.manager.connection.createQueryRunner();

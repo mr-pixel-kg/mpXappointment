@@ -28,6 +28,9 @@ export class OrganizationQuota {
   @Column({ type: 'int', default: 5 })
   maxCalendars: number;
 
+  @Column({ type: 'int', default: 5 })
+  maxForms: number;
+
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
