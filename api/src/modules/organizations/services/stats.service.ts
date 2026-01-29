@@ -552,9 +552,22 @@ export class StatsService {
       WHERE al."actorId" = $1
       AND al."resourceType" IN ('appointment', 'calendar', 'form')
       AND al."deletedAt" IS NULL
+      AND (
+        (al."resourceType" = 'calendar' AND EXISTS (
+          SELECT 1 FROM calendars c WHERE c.id::text = al."resourceId" AND c."organizationId" = $2
+        ))
+        OR (al."resourceType" = 'form' AND EXISTS (
+          SELECT 1 FROM forms f WHERE f.id::text = al."resourceId" AND f."organizationId" = $2
+        ))
+        OR (al."resourceType" = 'appointment' AND EXISTS (
+          SELECT 1 FROM appointments a
+          INNER JOIN calendars c ON c.id = a."calendarId"
+          WHERE a.id::text = al."resourceId" AND c."organizationId" = $2
+        ))
+      )
       ORDER BY al."createdAt" DESC
-      LIMIT $2`,
-      [userId, limit],
+      LIMIT $3`,
+      [userId, organizationId, limit],
     );
 
     return { activity: recentActivity };
