@@ -26,6 +26,7 @@ import { OrganizationInvitation } from '../invitations/entities/organization-inv
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
 import { MembershipsService } from '../memberships/memberships.service';
+import { User } from '../users/entities/user.entity';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import {
   AdminOrganizationQueryDto,
@@ -74,8 +75,8 @@ export class OrganizationsService {
       savedOrganization = await queryRunner.manager.save(organization);
 
       const membership = queryRunner.manager.create(Membership, {
-        organizationId: savedOrganization.id,
-        userId,
+        organization: { id: savedOrganization.id } as Organization,
+        user: { id: userId } as User,
         role: OrganizationRole.OWNER,
       });
       await queryRunner.manager.save(membership);
