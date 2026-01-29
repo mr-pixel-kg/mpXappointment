@@ -96,7 +96,7 @@ export default tseslint.config(
       'vue-i18n/no-raw-text': [
         'warn',
         {
-          ignorePattern: '^[\\s*+()\\[\\]{}|&:;,./\\\\#@!?<>=\\-_\'"`~^$%0-9]+$',
+          ignorePattern: '^[\\s*+()\\[\\]{}|&:;,./\\\\#@!?<>=\\-_\'"`~^$%0-9]*$',
           ignoreNodes: ['md-icon', 'v-icon', 'Icon'],
         },
       ],

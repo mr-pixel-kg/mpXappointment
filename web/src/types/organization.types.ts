@@ -1,4 +1,3 @@
-import type { AttendeeInfo } from '@/types/appointment.types';
 import type { MediaResponse } from '@/types/media.types.ts';
 import type { PaginationQueryDto, SortOrder } from './api.types';
 
