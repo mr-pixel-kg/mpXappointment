@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   DiskHealthIndicator,
   HealthCheck,
@@ -8,6 +8,7 @@ import {
 } from '@nestjs/terminus';
 
 import { Public } from '../modules/auth/decorators/public.decorator';
+import { PluginIdEnum } from '../modules/plugins/constants/plugin.constants';
 import { MailHealthIndicator } from './indicators/mail.indicator';
 import { PluginHealthIndicator } from './indicators/plugin.indicator';
 import { QueueHealthIndicator } from './indicators/queue.indicator';
@@ -124,9 +125,10 @@ export class HealthController {
   @Get('plugins/:pluginId')
   @HealthCheck()
   @ApiOperation({ summary: 'Specific Plugin Health' })
+  @ApiParam({ name: 'pluginId', enum: PluginIdEnum })
   @ApiResponse({ status: 200, description: 'Plugin health check result' })
   @ApiResponse({ status: 503, description: 'Plugin not found or unhealthy' })
-  pluginById(@Param('pluginId') pluginId: string) {
+  pluginById(@Param('pluginId') pluginId: PluginIdEnum) {
     return this.health.check([() => this.pluginIndicator.checkOne('plugin', pluginId)]);
   }
 }
