@@ -9,6 +9,7 @@ import {
 
 import { Public } from '../modules/auth/decorators/public.decorator';
 import { MailHealthIndicator } from './indicators/mail.indicator';
+import { PluginHealthIndicator } from './indicators/plugin.indicator';
 import { QueueHealthIndicator } from './indicators/queue.indicator';
 import { RedisHealthIndicator } from './indicators/redis.indicator';
 import { StorageHealthIndicator } from './indicators/storage.indicator';
@@ -25,6 +26,7 @@ export class HealthController {
     private readonly mailIndicator: MailHealthIndicator,
     private readonly queueIndicator: QueueHealthIndicator,
     private readonly redisIndicator: RedisHealthIndicator,
+    private readonly pluginIndicator: PluginHealthIndicator,
   ) {}
 
   @Get()
@@ -39,6 +41,7 @@ export class HealthController {
       () => this.queueIndicator.checkAll('queues'),
       () => this.redisIndicator.isHealthy('redis'),
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
+      () => this.pluginIndicator.checkAll('plugins'),
     ]);
   }
 
@@ -108,5 +111,22 @@ export class HealthController {
   @ApiResponse({ status: 503, description: 'Queue not found or unhealthy' })
   queueByName(@Param('name') name: string) {
     return this.health.check([() => this.queueIndicator.checkOne('queue', name)]);
+  }
+
+  @Get('plugins')
+  @HealthCheck()
+  @ApiOperation({ summary: 'All Plugins Health' })
+  @ApiResponse({ status: 200, description: 'All plugins health check result' })
+  plugins() {
+    return this.health.check([() => this.pluginIndicator.checkAll('plugins')]);
+  }
+
+  @Get('plugins/:pluginId')
+  @HealthCheck()
+  @ApiOperation({ summary: 'Specific Plugin Health' })
+  @ApiResponse({ status: 200, description: 'Plugin health check result' })
+  @ApiResponse({ status: 503, description: 'Plugin not found or unhealthy' })
+  pluginById(@Param('pluginId') pluginId: string) {
+    return this.health.check([() => this.pluginIndicator.checkOne('plugin', pluginId)]);
   }
 }

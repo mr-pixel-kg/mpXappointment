@@ -12,6 +12,7 @@ import { MicrosoftOAuthController } from './controllers/microsoft-oauth.controll
 import { MicrosoftAppointmentHandler } from './handlers/microsoft-appointment.handler';
 import { MicrosoftCalendarPlugin } from './microsoft-calendar.plugin';
 import { MicrosoftCalendarAvailabilityProvider } from './providers/microsoft-availability.provider';
+import { MicrosoftCalendarHealthProvider } from './providers/microsoft-calendar-health.provider';
 import { MicrosoftGraphService } from './services/microsoft-graph.service';
 import { MsalService } from './services/msal.service';
 
@@ -28,6 +29,7 @@ import { MsalService } from './services/msal.service';
     MicrosoftCalendarPlugin,
     MicrosoftAppointmentHandler,
     MicrosoftCalendarAvailabilityProvider,
+    MicrosoftCalendarHealthProvider,
     PluginRegistryService,
     PluginConfigService,
     CalendarPluginsService,

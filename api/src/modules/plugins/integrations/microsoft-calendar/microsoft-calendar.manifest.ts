@@ -14,7 +14,11 @@ export const MICROSOFT_CALENDAR_MANIFEST: PluginManifest = {
   version: '2.0.0',
   description: 'Sync appointments with Microsoft 365 Calendar and use its availability',
   scopes: [PluginScope.CALENDAR],
-  capabilities: [PluginCapability.EVENT_HANDLER, PluginCapability.DATA_PROVIDER],
+  capabilities: [
+    PluginCapability.EVENT_HANDLER,
+    PluginCapability.DATA_PROVIDER,
+    PluginCapability.HEALTH_PROVIDER,
+  ],
   handledEvents: [
     PluginEventType.APPOINTMENT_CREATED,
     PluginEventType.APPOINTMENT_CONFIRMED,

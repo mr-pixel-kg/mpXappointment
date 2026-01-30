@@ -11,6 +11,7 @@ import { CalendarPluginConfig } from './entities/calendar-plugin-config.entity';
 import { OrganizationPluginConfig } from './entities/organization-plugin-config.entity';
 import { DataProviderRegistryService } from './infrastructure/services/data-provider-registry.service';
 import { EventDispatcherService } from './infrastructure/services/event-dispatcher.service';
+import { HealthProviderRegistryService } from './infrastructure/services/health-provider-registry.service';
 import { PluginConfigService } from './infrastructure/services/plugin-config.service';
 import { PluginRegistryService } from './infrastructure/services/plugin-registry.service';
 import { MicrosoftCalendarPluginModule } from './integrations/microsoft-calendar/microsoft-calendar.module';
@@ -41,6 +42,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
     PluginConfigService,
     EventDispatcherService,
     DataProviderRegistryService,
+    HealthProviderRegistryService,
 
     OrganizationPluginsService,
     CalendarPluginsService,
@@ -48,6 +50,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
   exports: [
     EventDispatcherService,
     DataProviderRegistryService,
+    HealthProviderRegistryService,
     PluginRegistryService,
     PluginConfigService,
     CalendarPluginsService,

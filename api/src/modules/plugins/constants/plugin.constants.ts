@@ -17,6 +17,7 @@ export enum PluginScope {
 export enum PluginCapability {
   EVENT_HANDLER = 'EVENT_HANDLER',
   DATA_PROVIDER = 'DATA_PROVIDER',
+  HEALTH_PROVIDER = 'HEALTH_PROVIDER',
 }
 
 export enum DataProviderType {
