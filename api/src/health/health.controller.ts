@@ -13,6 +13,7 @@ import { MailHealthIndicator } from './indicators/mail.indicator';
 import { PluginHealthIndicator } from './indicators/plugin.indicator';
 import { QueueHealthIndicator } from './indicators/queue.indicator';
 import { RedisHealthIndicator } from './indicators/redis.indicator';
+import { StatusHealthIndicator } from './indicators/status.indicator';
 import { StorageHealthIndicator } from './indicators/storage.indicator';
 
 @ApiTags('Health')
@@ -28,6 +29,7 @@ export class HealthController {
     private readonly queueIndicator: QueueHealthIndicator,
     private readonly redisIndicator: RedisHealthIndicator,
     private readonly pluginIndicator: PluginHealthIndicator,
+    private readonly statusIndicator: StatusHealthIndicator,
   ) {}
 
   @Get()
@@ -130,5 +132,13 @@ export class HealthController {
   @ApiResponse({ status: 503, description: 'Plugin not found or unhealthy' })
   pluginById(@Param('pluginId') pluginId: PluginIdEnum) {
     return this.health.check([() => this.pluginIndicator.checkOne('plugin', pluginId)]);
+  }
+
+  @Get('status-provider')
+  @HealthCheck()
+  @ApiOperation({ summary: 'Status Provider Health' })
+  @ApiResponse({ status: 200, description: 'Status provider health check result' })
+  statusProvider() {
+    return this.health.check([() => this.statusIndicator.isHealthy('status-provider')]);
   }
 }

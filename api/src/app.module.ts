@@ -24,6 +24,7 @@ import { MembershipsModule } from './modules/memberships/memberships.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { RbacModule } from './modules/rbac/rbac.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
+import { StatusModule } from './modules/status/status.module';
 import { StorageModule } from './storage/storage.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -64,6 +65,7 @@ import { UsersModule } from './modules/users/users.module';
     FormsModule,
     AppointmentsModule,
     PluginsModule,
+    StatusModule,
   ],
   providers: [
     {
