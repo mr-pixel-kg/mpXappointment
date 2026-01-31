@@ -207,6 +207,13 @@ services:
       API_MAIL_QUEUE_RATE_LIMIT_MAX: ${API_MAIL_QUEUE_RATE_LIMIT_MAX}
       API_MAIL_QUEUE_RATE_LIMIT_DURATION: ${API_MAIL_QUEUE_RATE_LIMIT_DURATION}
       API_MAIL_QUEUE_CONCURRENCY: ${API_MAIL_QUEUE_CONCURRENCY}
+      API_STATUS_ENABLED: ${API_STATUS_ENABLED:-false}
+      API_STATUS_PROVIDER: ${API_STATUS_PROVIDER:-uptime-kuma}
+      API_STATUS_UPTIME_KUMA_URL: ${API_STATUS_UPTIME_KUMA_URL:-}
+      API_STATUS_UPTIME_KUMA_SLUG: ${API_STATUS_UPTIME_KUMA_SLUG:-}
+      API_STATUS_CACHE_ENABLED: ${API_STATUS_CACHE_ENABLED:-true}
+      API_STATUS_CACHE_TTL_SECONDS: ${API_STATUS_CACHE_TTL_SECONDS:-15}
+      API_STATUS_REQUEST_TIMEOUT: ${API_STATUS_REQUEST_TIMEOUT:-5000}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
       interval: 10s
@@ -236,6 +243,7 @@ services:
     environment:
       WEB_API_URL: ${WEB_API_URL:-http://api:3000}
       WEB_BOOK_URL: ${WEB_BOOK_URL:-http://api:3000}
+      WEB_STATUS_URL: ${WEB_STATUS_URL:-}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
       interval: 10s
