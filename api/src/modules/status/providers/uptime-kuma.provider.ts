@@ -67,13 +67,26 @@ interface UKIncident {
   lastUpdatedDate: string | null;
 }
 
+interface UKMaintenanceTimeslot {
+  startDate: string;
+  endDate: string;
+}
+
 interface UKMaintenance {
   id: number;
   title: string;
   description: string;
   status: string;
-  start_date: string;
-  end_date: string;
+  strategy: string;
+  dateRange: [string, string] | [];
+  timeslotList: UKMaintenanceTimeslot[];
+}
+
+function parseAsUtc(dateString: string): Date {
+  if (dateString.includes('Z') || dateString.includes('+') || dateString.includes('T')) {
+    return new Date(dateString);
+  }
+  return new Date(dateString.replace(' ', 'T') + 'Z');
 }
 
 export class UptimeKumaProvider implements StatusProvider {
@@ -190,7 +203,7 @@ export class UptimeKumaProvider implements StatusProvider {
       for (const beat of beats.slice(-100)) {
         result.push({
           monitorId: id,
-          timestamp: new Date(beat.time),
+          timestamp: parseAsUtc(beat.time),
           status: this.mapHeartbeatStatus(beat.status),
           responseTime: beat.ping,
           message: beat.msg || null,
@@ -220,7 +233,7 @@ export class UptimeKumaProvider implements StatusProvider {
           type: monitor.type,
           status: latestBeat ? this.mapHeartbeatStatus(latestBeat.status) : MonitorStatus.UNKNOWN,
           uptimePercentage: Math.round(uptime * 10000) / 100,
-          lastCheck: latestBeat ? new Date(latestBeat.time) : null,
+          lastCheck: latestBeat ? parseAsUtc(latestBeat.time) : null,
           responseTime: latestBeat?.ping ?? null,
           tags: monitor.tags?.map((t) => t.name) || [],
         });
@@ -258,19 +271,52 @@ export class UptimeKumaProvider implements StatusProvider {
       title: incident.title,
       content: incident.content,
       style: styleMap[incident.style] || IncidentStyle.INFO,
-      createdAt: new Date(incident.createdDate),
-      updatedAt: incident.lastUpdatedDate ? new Date(incident.lastUpdatedDate) : null,
+      createdAt: parseAsUtc(incident.createdDate),
+      updatedAt: incident.lastUpdatedDate ? parseAsUtc(incident.lastUpdatedDate) : null,
     };
   }
 
   private mapMaintenance(maintenance: UKMaintenance): Maintenance {
+    if (maintenance.strategy === 'manual') {
+      return {
+        id: String(maintenance.id),
+        title: maintenance.title,
+        description: maintenance.description,
+        status: maintenance.status,
+        startDate: null,
+        endDate: null,
+      };
+    }
+
+    let startDate: Date | null = null;
+    let endDate: Date | null = null;
+
+    if (maintenance.timeslotList?.length > 0) {
+      const firstSlot = maintenance.timeslotList[0];
+      const lastSlot = maintenance.timeslotList[maintenance.timeslotList.length - 1];
+
+      if (firstSlot?.startDate) {
+        startDate = parseAsUtc(firstSlot.startDate);
+      }
+      if (lastSlot?.endDate) {
+        endDate = parseAsUtc(lastSlot.endDate);
+      }
+    }
+
+    if (!startDate && maintenance.dateRange?.length === 2 && maintenance.dateRange[0]) {
+      startDate = parseAsUtc(maintenance.dateRange[0]);
+    }
+    if (!endDate && maintenance.dateRange?.length === 2 && maintenance.dateRange[1]) {
+      endDate = parseAsUtc(maintenance.dateRange[1]);
+    }
+
     return {
       id: String(maintenance.id),
       title: maintenance.title,
       description: maintenance.description,
       status: maintenance.status,
-      startDate: new Date(maintenance.start_date),
-      endDate: new Date(maintenance.end_date),
+      startDate,
+      endDate,
     };
   }
 

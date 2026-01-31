@@ -1742,6 +1742,60 @@
       "tooltip": "Sie haben keine Berechtigung, diese Aktion auszuführen"
     }
   },
+  "status": {
+    "indicator": {
+      "label": "Systemstatus",
+      "loading": "Status wird geladen...",
+      "unknown": "Status unbekannt"
+    },
+    "lastUpdated": "Aktualisiert {time}",
+    "monitorsDown": "{count} Dienst(e) offline",
+    "activeIncidents": "Aktive Störungen",
+    "scheduledMaintenances": "Geplante Wartungen",
+    "allOperational": "Alle Systeme funktionieren",
+    "viewStatusPage": "Statusseite anzeigen",
+    "noDescription": "Keine Beschreibung vorhanden",
+    "maintenanceTime": "{start} - {end}",
+    "incident": {
+      "badge": {
+        "info": "Info",
+        "warning": "Warnung",
+        "danger": "Kritisch",
+        "primary": "Hinweis"
+      },
+      "created": "Gemeldet",
+      "lastUpdate": "Aktualisiert"
+    },
+    "maintenance": {
+      "badge": {
+        "scheduled": "Geplant",
+        "in-progress": "Wartung",
+        "completed": "Abgeschlossen"
+      },
+      "starts": "Beginnt",
+      "ends": "Endet",
+      "duration": "Dauer",
+      "durationDays": "{days} Tag | {days} Tage",
+      "durationDaysHours": "{days}T {hours}Std",
+      "durationHours": "{hours} Stunde | {hours} Stunden",
+      "durationHoursMins": "{hours}Std {mins}Min",
+      "durationMins": "{mins} Min | {mins} Min",
+      "affectedServices": "Dienste in Wartung",
+      "servicesAffected": "{count} Dienst betroffen | {count} Dienste betroffen"
+    },
+    "outage": {
+      "partial": "Teilausfall",
+      "major": "Schwerwiegender Ausfall",
+      "servicesAffected": "{count} Dienst betroffen | {count} Dienste betroffen",
+      "affectedServices": "Betroffene Dienste",
+      "lastChecked": "Zuletzt geprüft"
+    },
+    "aria": {
+      "incident": "Vorfall: {title}",
+      "maintenance": "Geplante Wartung: {title}",
+      "outage": "Dienstausfall: {name}"
+    }
+  },
   "publicBooking": {
     "title": "Termin buchen",
     "loading": "Buchungsformular wird geladen...",

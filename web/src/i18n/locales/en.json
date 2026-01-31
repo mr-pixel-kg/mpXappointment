@@ -1746,6 +1746,60 @@
       "tooltip": "You don't have permission to perform this action"
     }
   },
+  "status": {
+    "indicator": {
+      "label": "System Status",
+      "loading": "Loading status...",
+      "unknown": "Status unknown"
+    },
+    "lastUpdated": "Updated {time}",
+    "monitorsDown": "{count} service(s) offline",
+    "activeIncidents": "Active Incidents",
+    "scheduledMaintenances": "Scheduled Maintenance",
+    "allOperational": "All systems operational",
+    "viewStatusPage": "View Status Page",
+    "noDescription": "No description provided",
+    "maintenanceTime": "{start} - {end}",
+    "incident": {
+      "badge": {
+        "info": "Info",
+        "warning": "Warning",
+        "danger": "Critical",
+        "primary": "Notice"
+      },
+      "created": "Reported",
+      "lastUpdate": "Updated"
+    },
+    "maintenance": {
+      "badge": {
+        "scheduled": "Scheduled",
+        "in-progress": "Maintenance",
+        "completed": "Completed"
+      },
+      "starts": "Starts",
+      "ends": "Ends",
+      "duration": "Duration",
+      "durationDays": "{days} day | {days} days",
+      "durationDaysHours": "{days}d {hours}h",
+      "durationHours": "{hours} hour | {hours} hours",
+      "durationHoursMins": "{hours}h {mins}m",
+      "durationMins": "{mins} min | {mins} mins",
+      "affectedServices": "Services in Maintenance",
+      "servicesAffected": "{count} service affected | {count} services affected"
+    },
+    "outage": {
+      "partial": "Partial Outage",
+      "major": "Major Outage",
+      "servicesAffected": "{count} service affected | {count} services affected",
+      "affectedServices": "Affected Services",
+      "lastChecked": "Last checked"
+    },
+    "aria": {
+      "incident": "Incident: {title}",
+      "maintenance": "Scheduled maintenance: {title}",
+      "outage": "Service outage: {name}"
+    }
+  },
   "publicBooking": {
     "title": "Book an Appointment",
     "loading": "Loading booking form...",

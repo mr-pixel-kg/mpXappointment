@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AppSidebar from '@/components/AppSidebar.vue';
+import StatusIndicator from '@/components/status/StatusIndicator.vue';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -91,4 +92,5 @@ const breadcrumbs = computed(() => {
       </div>
     </SidebarInset>
   </SidebarProvider>
+  <StatusIndicator />
 </template>

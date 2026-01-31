@@ -67,8 +67,8 @@ export interface Maintenance {
   title: string;
   description: string;
   status: string;
-  startDate: string;
-  endDate: string;
+  startDate?: string | null;
+  endDate?: string | null;
 }
 
 export interface Heartbeat {

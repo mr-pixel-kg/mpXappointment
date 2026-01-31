@@ -8,34 +8,35 @@ import type {
 } from '@/types/status.types';
 
 export const statusApi = {
-  getStatusSummary: async (): Promise<StatusSummary> => {
-    const response = await apiClient.get<StatusSummary>('/status');
+  getStatusSummary: async (signal?: AbortSignal): Promise<StatusSummary> => {
+    const response = await apiClient.get<StatusSummary>('/status', { signal });
     return response.data;
   },
 
-  getMonitors: async (): Promise<Monitor[]> => {
-    const response = await apiClient.get<Monitor[]>('/status/monitors');
+  getMonitors: async (signal?: AbortSignal): Promise<Monitor[]> => {
+    const response = await apiClient.get<Monitor[]>('/status/monitors', { signal });
     return response.data;
   },
 
-  getMonitor: async (id: string): Promise<Monitor> => {
-    const response = await apiClient.get<Monitor>(`/status/monitors/${id}`);
+  getMonitor: async (id: string, signal?: AbortSignal): Promise<Monitor> => {
+    const response = await apiClient.get<Monitor>(`/status/monitors/${id}`, { signal });
     return response.data;
   },
 
-  getIncidents: async (): Promise<Incident[]> => {
-    const response = await apiClient.get<Incident[]>('/status/incidents');
+  getIncidents: async (signal?: AbortSignal): Promise<Incident[]> => {
+    const response = await apiClient.get<Incident[]>('/status/incidents', { signal });
     return response.data;
   },
 
-  getMaintenances: async (): Promise<Maintenance[]> => {
-    const response = await apiClient.get<Maintenance[]>('/status/maintenances');
+  getMaintenances: async (signal?: AbortSignal): Promise<Maintenance[]> => {
+    const response = await apiClient.get<Maintenance[]>('/status/maintenances', { signal });
     return response.data;
   },
 
-  getHeartbeats: async (monitorId?: string): Promise<Heartbeat[]> => {
+  getHeartbeats: async (monitorId?: string, signal?: AbortSignal): Promise<Heartbeat[]> => {
     const response = await apiClient.get<Heartbeat[]>('/status/heartbeat', {
       params: monitorId ? { monitorId } : undefined,
+      signal,
     });
     return response.data;
   },

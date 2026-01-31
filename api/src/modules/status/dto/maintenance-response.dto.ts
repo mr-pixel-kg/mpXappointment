@@ -24,12 +24,14 @@ export class MaintenanceResponseDto implements Maintenance {
   @ApiProperty({
     example: '2024-01-20T02:00:00.000Z',
     description: 'Scheduled start time',
+    nullable: true,
   })
-  startDate: Date;
+  startDate: Date | null;
 
   @ApiProperty({
     example: '2024-01-20T04:00:00.000Z',
     description: 'Scheduled end time',
+    nullable: true,
   })
-  endDate: Date;
+  endDate: Date | null;
 }
