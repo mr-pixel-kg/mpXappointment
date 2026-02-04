@@ -48,7 +48,7 @@ onMounted(() => {
       email,
     });
 
-    window.close();
+    setTimeout(() => window.close(), 300);
   } else if (error) {
     status.value = 'error';
     errorMessage.value = errorDescription || error;

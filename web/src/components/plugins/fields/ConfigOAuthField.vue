@@ -94,6 +94,7 @@ watch(
 
 let activePopup: Window | null = null;
 let popupCheckInterval: ReturnType<typeof setInterval> | null = null;
+let receivedPostMessage = false;
 
 function handleOAuthMessage(event: MessageEvent) {
   if (event.origin !== window.location.origin) return;
@@ -101,6 +102,7 @@ function handleOAuthMessage(event: MessageEvent) {
   const data = event.data as OAuthCallbackMessage;
   if (data?.type !== 'oauth-callback') return;
 
+  receivedPostMessage = true;
   cleanupPopup();
 
   if (data.success) {
@@ -131,6 +133,7 @@ async function startConnect() {
   if (!organizationId.value || !calendarId.value) return;
 
   isConnecting.value = true;
+  receivedPostMessage = false;
   try {
     const { authorizationUrl } = await oauthApi.getAuthorizationUrl(
       organizationId.value,
@@ -155,6 +158,9 @@ async function startConnect() {
         cleanupPopup();
         if (isConnecting.value) {
           isConnecting.value = false;
+          if (!receivedPostMessage) {
+            emit('oauth-connected');
+          }
         }
       }
     }, 1000);
