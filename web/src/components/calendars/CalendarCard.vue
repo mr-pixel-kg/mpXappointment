@@ -29,6 +29,7 @@ function getMemberInitials(firstName: string, lastName: string) {
 }
 
 const isPublic = computed(() => props.calendar.visibility === 'organization');
+const isLocked = computed(() => props.calendar.visibility === 'private' && !props.calendar.role);
 const displayedMembers = computed(() => props.calendar.members?.slice(0, 4) || []);
 const remainingMembersCount = computed(() =>
   Math.max(0, (props.calendar.members?.length || 0) - 4),
@@ -37,9 +38,13 @@ const remainingMembersCount = computed(() =>
 
 <template>
   <Card
-    class="relative flex h-48 cursor-pointer flex-col gap-0 overflow-hidden p-4"
-    @click="emit('click')"
+    class="relative flex h-48 flex-col gap-0 overflow-hidden p-4"
+    :class="isLocked ? 'opacity-50' : 'cursor-pointer'"
+    @click="!isLocked && emit('click')"
   >
+    <div v-if="isLocked" class="absolute inset-0 z-10 flex items-center justify-center">
+      <Lock class="text-muted-foreground h-10 w-10" />
+    </div>
     <div
       class="absolute inset-y-0 left-0 w-1"
       :style="{ backgroundColor: calendar.color || '#6b7280' }"

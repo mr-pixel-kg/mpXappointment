@@ -638,14 +638,6 @@ describe('CalendarsService', () => {
       const mockCalendarQb = createMockQueryBuilder<Calendar>();
       calendarRepository.createQueryBuilder!.mockReturnValue(mockCalendarQb as never);
 
-      const mockMemberSubQb = createMockQueryBuilder<CalendarMember>();
-      mockMemberSubQb.getQuery = jest
-        .fn()
-        .mockReturnValue(
-          'SELECT cm."calendarId" FROM calendar_members cm WHERE cm."userId" = :userId',
-        );
-      calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockMemberSubQb as never);
-
       return mockCalendarQb;
     };
 
@@ -659,11 +651,6 @@ describe('CalendarsService', () => {
         meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
       });
 
-      const mockRoleQb = createMockQueryBuilder<CalendarMember>();
-      mockRoleQb.getRawMany!.mockResolvedValue([
-        { member_calendarId: 'cal-1', member_role: CalendarRole.OWNER },
-      ]);
-
       const mockAllMembersQb = createMockQueryBuilder<CalendarMember>();
       mockAllMembersQb.getMany!.mockResolvedValue([
         {
@@ -674,12 +661,7 @@ describe('CalendarsService', () => {
         },
       ]);
 
-      const subQb = createMockQueryBuilder<CalendarMember>();
-      (subQb as any).getQuery = jest.fn().mockReturnValue('subquery');
-      calendarMemberRepository
-        .createQueryBuilder!.mockReturnValueOnce(subQb as never)
-        .mockReturnValueOnce(mockRoleQb as never)
-        .mockReturnValueOnce(mockAllMembersQb as never);
+      calendarMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
 
@@ -738,7 +720,7 @@ describe('CalendarsService', () => {
 
       expect(mockCalendarQb.andWhere).toHaveBeenCalledWith(
         expect.stringContaining('cm2."userId" = :userId AND cm2.role = :role'),
-        { role: CalendarRole.OWNER },
+        { userId, role: CalendarRole.OWNER },
       );
     });
 
@@ -785,11 +767,6 @@ describe('CalendarsService', () => {
         meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
       });
 
-      const mockRoleQb = createMockQueryBuilder<CalendarMember>();
-      mockRoleQb.getRawMany!.mockResolvedValue([
-        { member_calendarId: 'cal-1', member_role: CalendarRole.OWNER },
-      ]);
-
       const sevenMembers = Array.from({ length: 7 }, (_, i) => ({
         id: `cm-${i}`,
         role: i === 0 ? CalendarRole.OWNER : CalendarRole.VIEWER,
@@ -800,12 +777,7 @@ describe('CalendarsService', () => {
       const mockAllMembersQb = createMockQueryBuilder<CalendarMember>();
       mockAllMembersQb.getMany!.mockResolvedValue(sevenMembers);
 
-      const subQb = createMockQueryBuilder<CalendarMember>();
-      (subQb as any).getQuery = jest.fn().mockReturnValue('subquery');
-      calendarMemberRepository
-        .createQueryBuilder!.mockReturnValueOnce(subQb as never)
-        .mockReturnValueOnce(mockRoleQb as never)
-        .mockReturnValueOnce(mockAllMembersQb as never);
+      calendarMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
 

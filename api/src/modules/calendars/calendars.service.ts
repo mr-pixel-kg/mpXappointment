@@ -229,20 +229,10 @@ export class CalendarsService {
       role,
     } = query;
 
-    const memberCalendarsSubquery = this.calendarMemberRepository
-      .createQueryBuilder('cm')
-      .select('cm.calendarId')
-      .where('cm.userId = :userId');
-
     const queryBuilder = this.calendarRepository
       .createQueryBuilder('calendar')
       .leftJoinAndSelect('calendar.avatar', 'avatar')
-      .where('calendar.organizationId = :organizationId', { organizationId })
-      .andWhere(
-        `(calendar.id IN (${memberCalendarsSubquery.getQuery()}) OR calendar.visibility = :orgVisibility)`,
-        { userId, orgVisibility: CalendarVisibility.ORGANIZATION },
-      )
-      .setParameter('userId', userId);
+      .where('calendar.organizationId = :organizationId', { organizationId });
 
     if (visibility) {
       queryBuilder.andWhere('calendar.visibility = :visibility', { visibility });
@@ -263,7 +253,7 @@ export class CalendarsService {
           SELECT cm2."calendarId" FROM calendar_members cm2
           WHERE cm2."userId" = :userId AND cm2.role = :role
         )`,
-        { role },
+        { userId, role },
       );
     }
 
@@ -275,19 +265,6 @@ export class CalendarsService {
 
     const calendarIds = result.items.map((c) => c.id);
 
-    const membershipsWithCalendarId = calendarIds.length
-      ? await this.calendarMemberRepository
-          .createQueryBuilder('member')
-          .select(['member.id', 'member.role', 'member.calendarId'])
-          .where('member.userId = :userId', { userId })
-          .andWhere('member.calendarId IN (:...calendarIds)', { calendarIds })
-          .getRawMany<{ member_calendarId: string; member_role: CalendarRole }>()
-      : [];
-
-    const roleMap = new Map(
-      membershipsWithCalendarId.map((m) => [m.member_calendarId, m.member_role]),
-    );
-
     const allMembers = calendarIds.length
       ? await this.calendarMemberRepository
           .createQueryBuilder('member')
@@ -298,6 +275,13 @@ export class CalendarsService {
           .orderBy('member.createdAt', 'ASC')
           .getMany()
       : [];
+
+    const roleMap = new Map<string, CalendarRole>();
+    for (const member of allMembers) {
+      if (member.user?.id === userId && member.calendar?.id) {
+        roleMap.set(member.calendar.id, member.role);
+      }
+    }
 
     const membersByCalendar = new Map<string, CalendarMemberPreviewDto[]>();
     for (const member of allMembers) {
