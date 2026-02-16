@@ -36,7 +36,7 @@ import { UsersModule } from './modules/users/users.module';
     RedisModule,
     QueueModule,
     I18nModule.forRoot({
-      fallbackLanguage: 'en',
+      fallbackLanguage: 'de',
       loaderOptions: {
         path: path.join(__dirname, '../i18n/'),
         watch: true,

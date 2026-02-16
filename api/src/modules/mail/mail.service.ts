@@ -80,7 +80,7 @@ export class MailService {
   }
 
   private getLanguage(user: EmailUser): string {
-    return user.language || 'en';
+    return user.language || 'de';
   }
 
   private translate(key: string, lang: string, args?: Record<string, unknown>): string {
