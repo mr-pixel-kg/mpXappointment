@@ -376,7 +376,7 @@ export class MailService {
     token: string,
     inviteCode: string,
   ): Promise<void> {
-    const lang = user.language || 'en';
+    const lang = user.language || 'de';
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
@@ -462,7 +462,7 @@ export class MailService {
     confirmationUrl?: string,
     cancellationUrl?: string,
   ): Promise<void> {
-    const lang = attendee.language || 'en';
+    const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();
@@ -540,7 +540,7 @@ export class MailService {
     appointment: AppointmentEmailData,
     cancellationUrl: string,
   ): Promise<void> {
-    const lang = attendee.language || 'en';
+    const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();
@@ -606,7 +606,7 @@ export class MailService {
     appointment: AppointmentEmailData,
     reason?: string,
   ): Promise<void> {
-    const lang = attendee.language || 'en';
+    const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();

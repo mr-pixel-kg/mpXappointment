@@ -195,7 +195,7 @@ describe('MailService', () => {
       expect(mockMailProvider.sendEmail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: user.email,
-          subject: expect.stringContaining('Welcome'),
+          subject: expect.stringContaining('Willkommen'),
           html: expect.any(String),
           text: expect.any(String),
         }),
@@ -212,7 +212,7 @@ describe('MailService', () => {
       expect(mockMailProvider.sendEmail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: user.email,
-          subject: expect.stringContaining('Verify'),
+          subject: expect.stringContaining('Bestätige'),
         }),
       );
     });
@@ -227,7 +227,7 @@ describe('MailService', () => {
       expect(mockMailProvider.sendEmail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: user.email,
-          subject: expect.stringContaining('Reset'),
+          subject: expect.stringContaining('Passwort zurücksetzen'),
         }),
       );
     });
@@ -249,7 +249,7 @@ describe('MailService', () => {
       expect(mockMailProvider.sendEmail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: user.email,
-          subject: expect.stringContaining('Login'),
+          subject: expect.stringContaining('Anmeldung'),
         }),
       );
     });
