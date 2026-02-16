@@ -38,6 +38,7 @@ export class PublicBookingFormResponseDto {
     name: string;
     slug: string;
     description: string | null;
+    avatarUrl: string | null;
   };
 
   @ApiProperty({ description: 'Whether appointments booked via this form require confirmation' })

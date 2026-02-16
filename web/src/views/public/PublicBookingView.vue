@@ -7,6 +7,7 @@ import { publicBookingApi } from '@/api/public-booking.api';
 import { FormRenderer } from '@/components/forms/render';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type {
   FormSchema,
   PublicBookingFormResponseDto,
@@ -136,6 +137,10 @@ onMounted(loadForm);
 
     <template v-else-if="formData">
       <div class="mb-6 text-center">
+        <Avatar v-if="formData.calendar.avatarUrl" class="mx-auto mb-3 size-48">
+          <AvatarImage :src="formData.calendar.avatarUrl" :alt="formData.calendar.name" />
+          <AvatarFallback>{{ formData.calendar.name.slice(0, 2).toUpperCase() }}</AvatarFallback>
+        </Avatar>
         <h1 class="text-2xl font-bold">{{ formData.calendar.name }}</h1>
         <p v-if="formData.calendar.description" class="text-muted-foreground mt-1">
           {{ formData.calendar.description }}

@@ -149,6 +149,7 @@ export class PublicBookingController {
         name: calendarForm.calendar.name,
         slug: calendarForm.calendar.slug,
         description: calendarForm.calendar.description,
+        avatarUrl: calendarForm.calendar.avatar?.url ?? null,
       },
       confirmationRequired: calendarForm.confirmationRequired,
       form: {
@@ -201,6 +202,7 @@ export class PublicBookingController {
         name: calendarForm.calendar.name,
         slug: calendarForm.calendar.slug,
         description: calendarForm.calendar.description,
+        avatarUrl: calendarForm.calendar.avatar?.url ?? null,
       },
       confirmationRequired: calendarForm.confirmationRequired,
       form: {

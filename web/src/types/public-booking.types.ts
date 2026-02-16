@@ -14,6 +14,7 @@ export interface PublicBookingFormResponseDto {
     name: string;
     slug: string;
     description: string | null;
+    avatarUrl: string | null;
   };
   confirmationRequired: boolean;
   form: {
