@@ -55,6 +55,7 @@ updates:
       - dependency-name: "@types/node"
     labels:
       - "dependencies"
+      - "api"
     open-pull-requests-limit: 10
 
   - package-ecosystem: "npm"
@@ -97,6 +98,7 @@ updates:
       - dependency-name: "@types/node"
     labels:
       - "dependencies"
+      - "web"
     open-pull-requests-limit: 10
 
   - package-ecosystem: "github-actions"
