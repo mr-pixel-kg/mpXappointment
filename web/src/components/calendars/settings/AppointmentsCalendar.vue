@@ -235,22 +235,22 @@ watch(
 
 <style>
 .appointments-calendar {
-  --fc-border-color: hsl(var(--border));
+  --fc-border-color: var(--border);
   --fc-page-bg-color: transparent;
-  --fc-neutral-bg-color: hsl(var(--muted));
-  --fc-button-bg-color: hsl(var(--secondary));
-  --fc-button-border-color: hsl(var(--border));
-  --fc-button-text-color: hsl(var(--secondary-foreground));
-  --fc-button-hover-bg-color: hsl(var(--accent));
-  --fc-button-hover-border-color: hsl(var(--border));
-  --fc-button-active-bg-color: hsl(var(--primary));
-  --fc-button-active-border-color: hsl(var(--primary));
-  --fc-button-active-text-color: hsl(var(--primary-foreground));
-  --fc-today-bg-color: hsl(var(--accent) / 0.3);
-  --fc-now-indicator-color: hsl(var(--primary));
+  --fc-neutral-bg-color: var(--muted);
+  --fc-button-bg-color: var(--secondary);
+  --fc-button-border-color: var(--border);
+  --fc-button-text-color: var(--secondary-foreground);
+  --fc-button-hover-bg-color: var(--accent);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: color-mix(in oklch, var(--foreground) 12%, var(--secondary));
+  --fc-button-active-border-color: var(--border);
+  --fc-button-active-text-color: var(--foreground);
+  --fc-today-bg-color: color-mix(in oklch, var(--accent) 30%, transparent);
+  --fc-now-indicator-color: var(--primary);
   --fc-event-border-color: transparent;
-  --fc-list-event-hover-bg-color: hsl(var(--accent));
-  --fc-highlight-color: hsl(var(--accent) / 0.2);
+  --fc-list-event-hover-bg-color: var(--accent);
+  --fc-highlight-color: color-mix(in oklch, var(--accent) 20%, transparent);
 }
 
 .appointments-calendar .fc {
@@ -268,28 +268,27 @@ watch(
 
 .appointments-calendar .fc-button:focus {
   box-shadow:
-    0 0 0 2px hsl(var(--background)),
-    0 0 0 4px hsl(var(--ring));
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
   outline: none;
 }
 
 .appointments-calendar .fc-scrollgrid {
-  border-radius: var(--radius);
   overflow: hidden;
 }
 
 .appointments-calendar .fc-col-header-cell-cushion,
 .appointments-calendar .fc-daygrid-day-number {
-  color: hsl(var(--foreground));
+  color: var(--foreground);
   text-decoration: none;
 }
 
 .appointments-calendar .fc-timegrid-slot-label {
-  color: hsl(var(--muted-foreground));
+  color: var(--muted-foreground);
 }
 
 .appointments-calendar .fc-list-day-cushion {
-  background-color: hsl(var(--muted));
+  background-color: var(--muted);
 }
 
 @media (max-width: 768px) {
