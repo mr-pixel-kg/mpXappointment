@@ -404,6 +404,7 @@ onMounted(() => {
                   :default-placeholder="today(getLocalTimeZone())"
                   :model-value="calendarDateFromValue(selectedDate || '')"
                   locale="de"
+                  :week-starts-on="1"
                   class="w-full"
                   :disabled="disabled"
                   :is-date-disabled="isDateDisabled"
