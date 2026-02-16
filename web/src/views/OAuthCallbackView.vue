@@ -16,18 +16,6 @@ const errorMessage = ref<string>();
 const isSuccess = computed(() => status.value === 'success');
 const isError = computed(() => status.value === 'error');
 
-function notifyOpener(result: {
-  type: 'oauth-callback';
-  success: boolean;
-  email?: string;
-  error?: string;
-  errorDescription?: string;
-}) {
-  if (window.opener && !window.opener.closed) {
-    window.opener.postMessage(result, window.location.origin);
-  }
-}
-
 function closeWindow() {
   window.close();
 }
@@ -42,23 +30,16 @@ onMounted(() => {
     status.value = 'success';
     accountEmail.value = email;
 
-    notifyOpener({
-      type: 'oauth-callback',
-      success: true,
-      email,
-    });
+    if ('BroadcastChannel' in window) {
+      const channel = new BroadcastChannel('oauth-result');
+      channel.postMessage({ success: true, email });
+      channel.close();
+    }
 
-    setTimeout(() => window.close(), 300);
+    setTimeout(() => window.close(), 500);
   } else if (error) {
     status.value = 'error';
     errorMessage.value = errorDescription || error;
-
-    notifyOpener({
-      type: 'oauth-callback',
-      success: false,
-      error,
-      errorDescription,
-    });
   } else {
     status.value = 'error';
     errorMessage.value = t('plugins.oauth.invalidCallback');

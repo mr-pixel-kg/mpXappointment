@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, inject, watch } from 'vue';
+import { ref, computed, onUnmounted, inject, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
@@ -18,14 +18,7 @@ import {
 import { Loader2, Link2, Unlink, CheckCircle2 } from 'lucide-vue-next';
 import type { ConfigField } from '@/types';
 import { oauthApi } from '@/api/oauth.api';
-
-interface OAuthCallbackMessage {
-  type: 'oauth-callback';
-  success: boolean;
-  email?: string;
-  error?: string;
-  errorDescription?: string;
-}
+import { calendarPluginsApi } from '@/api/plugins.api';
 
 const props = defineProps<{
   fieldKey: string;
@@ -93,39 +86,43 @@ watch(
 );
 
 let activePopup: Window | null = null;
-let popupCheckInterval: ReturnType<typeof setInterval> | null = null;
-let receivedPostMessage = false;
+let activeChannel: BroadcastChannel | null = null;
+let activePollTimeout: ReturnType<typeof setTimeout> | null = null;
 
-function handleOAuthMessage(event: MessageEvent) {
-  if (event.origin !== window.location.origin) return;
-
-  const data = event.data as OAuthCallbackMessage;
-  if (data?.type !== 'oauth-callback') return;
-
-  receivedPostMessage = true;
-  cleanupPopup();
-
-  if (data.success) {
-    localConnected.value = true;
-    localEmail.value = data.email;
-    localConnectedAt.value = new Date().toISOString();
-
-    emit('oauth-connected');
-    emit('update:modelValue', { connected: true, email: data.email });
-    toast.success(t('plugins.oauth.connected'));
-  } else {
-    const errorMsg = data.errorDescription || data.error || t('plugins.oauth.connectError');
-    toast.error(errorMsg);
+async function checkOAuthStatus(): Promise<boolean> {
+  try {
+    const result = await calendarPluginsApi.getOne(
+      organizationId.value,
+      calendarId.value,
+      provider.value,
+      { resolveSchema: true },
+    );
+    const schema = result.manifest?.configSchema?.calendar;
+    const oauthField = schema
+      ? Object.values(schema).find((f: ConfigField) => f.type === 'oauth')
+      : undefined;
+    if (oauthField?.oauthStatus?.connected) {
+      localConnected.value = true;
+      localEmail.value = oauthField.oauthStatus.email;
+      localConnectedAt.value = oauthField.oauthStatus.connectedAt ?? new Date().toISOString();
+      emit('update:modelValue', { connected: true, email: oauthField.oauthStatus.email });
+      toast.success(t('plugins.oauth.connected'));
+      emit('oauth-connected');
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
   }
-
-  isConnecting.value = false;
 }
 
 function cleanupPopup() {
-  if (popupCheckInterval) {
-    clearInterval(popupCheckInterval);
-    popupCheckInterval = null;
+  if (activePollTimeout) {
+    clearTimeout(activePollTimeout);
+    activePollTimeout = null;
   }
+  activeChannel?.close();
+  activeChannel = null;
   activePopup = null;
 }
 
@@ -133,7 +130,6 @@ async function startConnect() {
   if (!organizationId.value || !calendarId.value) return;
 
   isConnecting.value = true;
-  receivedPostMessage = false;
   try {
     const { authorizationUrl } = await oauthApi.getAuthorizationUrl(
       organizationId.value,
@@ -153,17 +149,46 @@ async function startConnect() {
       return;
     }
 
-    popupCheckInterval = setInterval(() => {
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      cleanupPopup();
+      isConnecting.value = false;
+    };
+
+    if ('BroadcastChannel' in window) {
+      const channel = new BroadcastChannel('oauth-result');
+      channel.onmessage = async (event) => {
+        if (settled || !event.data?.success) return;
+        const ok = await checkOAuthStatus();
+        if (ok) settle();
+      };
+      activeChannel = channel;
+    }
+
+    let popupClosedAt: number | null = null;
+    const poll = async () => {
+      if (settled) return;
+
       if (activePopup?.closed) {
-        cleanupPopup();
-        if (isConnecting.value) {
-          isConnecting.value = false;
-          if (!receivedPostMessage) {
-            emit('oauth-connected');
-          }
+        if (!popupClosedAt) popupClosedAt = Date.now();
+        if (Date.now() - popupClosedAt > 10_000) {
+          settle();
+          return;
         }
       }
-    }, 1000);
+
+      const ok = await checkOAuthStatus();
+      if (ok) {
+        activePopup?.close();
+        settle();
+        return;
+      }
+
+      activePollTimeout = setTimeout(poll, 2000);
+    };
+    activePollTimeout = setTimeout(poll, 2000);
   } catch (error) {
     console.error('Failed to start OAuth:', error);
     toast.error(t('plugins.oauth.connectError'));
@@ -200,12 +225,7 @@ function formatDate(dateStr?: string): string {
   });
 }
 
-onMounted(() => {
-  window.addEventListener('message', handleOAuthMessage);
-});
-
 onUnmounted(() => {
-  window.removeEventListener('message', handleOAuthMessage);
   cleanupPopup();
 });
 </script>
