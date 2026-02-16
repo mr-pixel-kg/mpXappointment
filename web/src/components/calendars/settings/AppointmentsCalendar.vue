@@ -144,10 +144,6 @@ async function handleCancel(reason?: string) {
   }
 }
 
-function goToToday() {
-  calendarRef.value?.getApi()?.today();
-}
-
 function handleRetry() {
   void fetchAppointments();
 }
@@ -198,9 +194,6 @@ watch(
           </SelectItem>
         </SelectContent>
       </Select>
-      <Button variant="outline" size="sm" @click="goToToday">
-        {{ t('calendars.settings.appointments.today') }}
-      </Button>
     </div>
 
     <!-- Error State -->
