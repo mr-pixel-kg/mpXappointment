@@ -79,7 +79,7 @@ const totalAffected = computed(() => downMonitors.value.length + maintenanceMoni
                   v-if="monitor.responseTime"
                   class="text-muted-foreground text-xs tabular-nums"
                 >
-                  {{ monitor.responseTime }}ms
+                  {{ monitor.responseTime }}{{ t('status.ms') }}
                 </span>
               </div>
               <div

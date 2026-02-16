@@ -1752,6 +1752,7 @@
       "loading": "Loading status...",
       "unknown": "Status unknown"
     },
+    "ms": "ms",
     "lastUpdated": "Updated {time}",
     "monitorsDown": "{count} service(s) offline",
     "activeIncidents": "Active Incidents",

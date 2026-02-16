@@ -1748,6 +1748,7 @@
       "loading": "Status wird geladen...",
       "unknown": "Status unbekannt"
     },
+    "ms": "ms",
     "lastUpdated": "Aktualisiert {time}",
     "monitorsDown": "{count} Dienst(e) offline",
     "activeIncidents": "Aktive Störungen",
