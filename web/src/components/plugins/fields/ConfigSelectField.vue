@@ -121,7 +121,6 @@ function cancelCustomInput() {
         v-if="config.allowCustomValue"
         type="button"
         variant="outline"
-        size="sm"
         :disabled="disabled"
         @click="showCustomInput = true"
       >
