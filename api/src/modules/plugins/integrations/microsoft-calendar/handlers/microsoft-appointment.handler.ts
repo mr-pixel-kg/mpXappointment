@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { PluginEventType, PluginIdEnum } from '../../../constants/plugin.constants';
+import { PluginDataService } from '../../../infrastructure/services/plugin-data.service';
 import { PluginEventHandler } from '../../../infrastructure/decorators/event-handler.decorator';
 import type {
   AppointmentEventData,
@@ -28,7 +29,10 @@ import {
 export class MicrosoftAppointmentHandler implements IPluginEventHandler<AppointmentEventData> {
   private readonly logger = new Logger(MicrosoftAppointmentHandler.name);
 
-  constructor(private readonly graphService: MicrosoftGraphService) {}
+  constructor(
+    private readonly graphService: MicrosoftGraphService,
+    private readonly pluginDataService: PluginDataService,
+  ) {}
 
   async handle(
     event: PluginEventPayload<AppointmentEventData>,
@@ -60,11 +64,13 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     try {
       switch (event.eventType) {
         case PluginEventType.APPOINTMENT_CREATED:
+          return await this.handleCreate(event.data, calendarId, config);
+
         case PluginEventType.APPOINTMENT_CONFIRMED:
-          return await this.handleCreateOrUpdate(event.data, calendarId, config);
+          return await this.handleConfirmation(event.data, calendarId, config);
 
         case PluginEventType.APPOINTMENT_CANCELLED:
-          return this.handleCancellation(event.data, calendarId);
+          return await this.handleCancellation(event.data, calendarId);
 
         default:
           return { success: true };
@@ -76,14 +82,15 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     }
   }
 
-  private async handleCreateOrUpdate(
+  private async handleCreate(
     data: AppointmentEventData,
     calendarId: string,
     config: MicrosoftCalendarPluginConfig,
   ): Promise<EventHandlerResult> {
     const { appointment, calendar } = data;
 
-    const htmlBody = generateAppointmentHtmlBody(data);
+    const needsConfirmation = !!data.urls?.confirmationUrl;
+    const htmlBody = generateAppointmentHtmlBody(data, { confirmed: !needsConfirmation });
     const subject = generateAppointmentSubject(data);
     const location = data.formSubmission?.extractedFields?.location;
 
@@ -95,6 +102,7 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
       isHtml: true,
       location: location ? String(location) : undefined,
       timeZone: calendar.timezone,
+      showAs: needsConfirmation ? 'tentative' : 'busy',
     });
 
     this.logger.debug(`Created MS Calendar event: ${msEvent.id}`);
@@ -105,9 +113,74 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     };
   }
 
-  private handleCancellation(_data: AppointmentEventData, _calendarId: string): EventHandlerResult {
-    // TODO: Implement plugin metadata storage for appointments to track external event IDs
-    this.logger.debug('No external event ID found, skipping MS Calendar deletion');
+  private async handleConfirmation(
+    data: AppointmentEventData,
+    calendarId: string,
+    config: MicrosoftCalendarPluginConfig,
+  ): Promise<EventHandlerResult> {
+    const externalId = await this.pluginDataService.get(
+      PluginIdEnum.MICROSOFT_CALENDAR,
+      data.appointment.id,
+      'externalId',
+    );
+
+    const confirmedBody = generateAppointmentHtmlBody(data, { confirmed: true });
+
+    if (externalId && typeof externalId === 'string') {
+      await this.graphService.updateEvent(calendarId, externalId, {
+        showAs: 'busy',
+        body: confirmedBody,
+        isHtml: true,
+      });
+
+      this.logger.debug(`Updated MS Calendar event to busy: ${externalId}`);
+      return { success: true };
+    }
+
+    this.logger.debug('No external event ID found for confirmation, creating new event');
+
+    const { appointment, calendar } = data;
+    const subject = generateAppointmentSubject(data);
+    const location = data.formSubmission?.extractedFields?.location;
+
+    const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
+      subject,
+      start: appointment.start,
+      end: appointment.end,
+      body: confirmedBody,
+      isHtml: true,
+      location: location ? String(location) : undefined,
+      timeZone: calendar.timezone,
+      showAs: 'busy',
+    });
+
+    this.logger.debug(`Created MS Calendar event (on confirmation): ${msEvent.id}`);
+
+    return {
+      success: true,
+      externalId: msEvent.id,
+    };
+  }
+
+  private async handleCancellation(
+    data: AppointmentEventData,
+    calendarId: string,
+  ): Promise<EventHandlerResult> {
+    const externalId = await this.pluginDataService.get(
+      PluginIdEnum.MICROSOFT_CALENDAR,
+      data.appointment.id,
+      'externalId',
+    );
+
+    if (!externalId || typeof externalId !== 'string') {
+      this.logger.debug('No external event ID found, skipping MS Calendar deletion');
+      return { success: true };
+    }
+
+    await this.graphService.deleteEvent(calendarId, externalId);
+    await this.pluginDataService.delete(PluginIdEnum.MICROSOFT_CALENDAR, data.appointment.id);
+
+    this.logger.debug(`Deleted MS Calendar event: ${externalId}`);
     return { success: true };
   }
 }

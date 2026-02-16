@@ -168,6 +168,7 @@ export class MicrosoftGraphService {
             displayName: eventData.location,
           }
         : undefined,
+      showAs: eventData.showAs,
     };
 
     try {
@@ -229,6 +230,10 @@ export class MicrosoftGraphService {
       update.location = {
         displayName: eventData.location,
       };
+    }
+
+    if (eventData.showAs !== undefined) {
+      update.showAs = eventData.showAs;
     }
 
     try {

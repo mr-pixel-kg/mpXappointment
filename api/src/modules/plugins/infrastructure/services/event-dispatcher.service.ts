@@ -5,6 +5,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AuditService } from '../../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../../audit/constants/audit.constants';
 import { PluginEventType } from '../../constants/plugin.constants';
+import type { AppointmentEventData } from '../interfaces/event-handler.interface';
 import {
   EVENT_HANDLER_METADATA_KEY,
   type EventHandlerMetadata,
@@ -17,6 +18,7 @@ import type {
   RegisteredEventHandler,
 } from '../interfaces/event-handler.interface';
 import { PluginConfigService } from './plugin-config.service';
+import { PluginDataService } from './plugin-data.service';
 
 @Injectable()
 export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
@@ -32,6 +34,7 @@ export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
     private readonly reflector: Reflector,
     private readonly eventEmitter: EventEmitter2,
     private readonly pluginConfigService: PluginConfigService,
+    private readonly pluginDataService: PluginDataService,
     private readonly auditService: AuditService,
   ) {}
 
@@ -157,6 +160,18 @@ export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
     try {
       this.logger.debug(`Invoking handler ${metadata.pluginId} for ${payload.eventType}`);
       const result = await instance.handle(payload, context);
+
+      if (result.success && result.externalId) {
+        const eventData = payload.data as AppointmentEventData;
+        if (eventData?.appointment?.id) {
+          await this.pluginDataService.set(
+            metadata.pluginId,
+            eventData.appointment.id,
+            'externalId',
+            result.externalId,
+          );
+        }
+      }
 
       this.auditService.log({
         actorType: ActorType.SYSTEM,

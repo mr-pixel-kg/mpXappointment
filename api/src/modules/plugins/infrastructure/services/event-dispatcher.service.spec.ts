@@ -19,6 +19,7 @@ import type {
 } from '../interfaces/event-handler.interface';
 import { EventDispatcherService } from './event-dispatcher.service';
 import { PluginConfigService } from './plugin-config.service';
+import { PluginDataService } from './plugin-data.service';
 
 describe('EventDispatcherService', () => {
   let service: EventDispatcherService;
@@ -27,6 +28,7 @@ describe('EventDispatcherService', () => {
   let mockDiscoveryService: jest.Mocked<DiscoveryService>;
   let mockPluginConfigService: jest.Mocked<PluginConfigService>;
   let mockAuditService: jest.Mocked<AuditService>;
+  let mockPluginDataService: jest.Mocked<PluginDataService>;
 
   const mockHandlerInstance: jest.Mocked<IPluginEventHandler> = {
     handle: jest.fn(),
@@ -60,6 +62,14 @@ describe('EventDispatcherService', () => {
       log: jest.fn(),
     } as unknown as jest.Mocked<AuditService>;
 
+    mockPluginDataService = {
+      set: jest.fn().mockResolvedValue(undefined),
+      get: jest.fn().mockResolvedValue(null),
+      getAll: jest.fn().mockResolvedValue({}),
+      delete: jest.fn().mockResolvedValue(undefined),
+      findByValue: jest.fn().mockResolvedValue(null),
+    } as unknown as jest.Mocked<PluginDataService>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         EventDispatcherService,
@@ -67,6 +77,7 @@ describe('EventDispatcherService', () => {
         { provide: Reflector, useValue: mockReflector },
         { provide: EventEmitter2, useValue: mockEventEmitter },
         { provide: PluginConfigService, useValue: mockPluginConfigService },
+        { provide: PluginDataService, useValue: mockPluginDataService },
         { provide: AuditService, useValue: mockAuditService },
       ],
     }).compile();

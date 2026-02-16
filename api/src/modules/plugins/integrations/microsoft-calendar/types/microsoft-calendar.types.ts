@@ -19,6 +19,7 @@ export interface MicrosoftEventData {
   isHtml?: boolean;
   location?: string;
   timeZone?: string;
+  showAs?: 'free' | 'tentative' | 'busy' | 'oof' | 'workingElsewhere' | 'unknown';
 }
 
 export interface MicrosoftEventResponse {

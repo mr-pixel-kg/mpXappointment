@@ -9,8 +9,10 @@ import { CalendarPluginsController } from './controllers/calendar-plugins.contro
 import { OrganizationPluginsController } from './controllers/organization-plugins.controller';
 import { CalendarPluginConfig } from './entities/calendar-plugin-config.entity';
 import { OrganizationPluginConfig } from './entities/organization-plugin-config.entity';
+import { PluginData } from './entities/plugin-data.entity';
 import { DataProviderRegistryService } from './infrastructure/services/data-provider-registry.service';
 import { EventDispatcherService } from './infrastructure/services/event-dispatcher.service';
+import { PluginDataService } from './infrastructure/services/plugin-data.service';
 import { HealthProviderRegistryService } from './infrastructure/services/health-provider-registry.service';
 import { PluginConfigService } from './infrastructure/services/plugin-config.service';
 import { PluginRegistryService } from './infrastructure/services/plugin-registry.service';
@@ -20,7 +22,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([CalendarPluginConfig, OrganizationPluginConfig]),
+    TypeOrmModule.forFeature([CalendarPluginConfig, OrganizationPluginConfig, PluginData]),
     EventEmitterModule.forRoot({
       wildcard: false,
       delimiter: '.',
@@ -41,6 +43,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
     PluginRegistryService,
     PluginConfigService,
     EventDispatcherService,
+    PluginDataService,
     DataProviderRegistryService,
     HealthProviderRegistryService,
 
@@ -49,6 +52,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
   ],
   exports: [
     EventDispatcherService,
+    PluginDataService,
     DataProviderRegistryService,
     HealthProviderRegistryService,
     PluginRegistryService,

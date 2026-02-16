@@ -2,8 +2,12 @@ import { escape } from 'lodash';
 
 import type { AppointmentEventData } from '../../../infrastructure/interfaces/event-handler.interface';
 
-export function generateAppointmentHtmlBody(data: AppointmentEventData): string {
+export function generateAppointmentHtmlBody(
+  data: AppointmentEventData,
+  options?: { confirmed?: boolean },
+): string {
   const { appointment, calendar, formSubmission, calendarForm, organization, urls } = data;
+  const isConfirmed = options?.confirmed ?? false;
   const attendee = appointment.attendeeInfo;
   const extracted = formSubmission?.extractedFields;
 
@@ -96,18 +100,29 @@ export function generateAppointmentHtmlBody(data: AppointmentEventData): string 
     <p style="margin: 0;">${escape(organization.name)}</p>`;
   }
 
-  if (urls?.confirmationUrl || urls?.cancellationUrl || urls?.dashboardUrl) {
+  if (isConfirmed) {
+    html += `
+    <div style="margin-top: 20px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px;">
+      <span style="color: #16a34a; font-weight: 600;">&#10003; Confirmed</span>
+    </div>`;
+  }
+
+  const showConfirmButton = urls?.confirmationUrl && !isConfirmed;
+  const showCancelButton = urls?.cancellationUrl;
+  const showDashboardButton = urls?.dashboardUrl;
+
+  if (showConfirmButton || showCancelButton || showDashboardButton) {
     html += `
     <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">Actions</h3>
     <div style="margin-top: 12px;">`;
 
-    if (urls.confirmationUrl) {
+    if (showConfirmButton) {
       html += `<a href="${escape(urls.confirmationUrl)}" style="display: inline-block; padding: 10px 20px; background: #22c55e; color: white; text-decoration: none; border-radius: 6px; margin-right: 8px; margin-bottom: 8px; font-weight: 500;">Confirm Appointment</a>`;
     }
-    if (urls.cancellationUrl) {
+    if (showCancelButton) {
       html += `<a href="${escape(urls.cancellationUrl)}" style="display: inline-block; padding: 10px 20px; background: #ef4444; color: white; text-decoration: none; border-radius: 6px; margin-right: 8px; margin-bottom: 8px; font-weight: 500;">Cancel Appointment</a>`;
     }
-    if (urls.dashboardUrl) {
+    if (showDashboardButton) {
       html += `<a href="${escape(urls.dashboardUrl)}" style="display: inline-block; padding: 10px 20px; background: #3b82f6; color: white; text-decoration: none; border-radius: 6px; margin-bottom: 8px; font-weight: 500;">View in Dashboard</a>`;
     }
 
