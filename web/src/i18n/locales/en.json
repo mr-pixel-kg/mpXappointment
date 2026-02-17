@@ -415,7 +415,7 @@
     "validation": {
       "nameMinLength": "Name must be at least 2 characters",
       "nameMaxLength": "Name must be at most 100 characters",
-      "slugMinLength": "Slug must be at least 2 characters",
+      "slugMinLength": "Slug must be at least 1 character",
       "slugMaxLength": "Slug must be at most 100 characters",
       "slugFormat": "Only lowercase letters, numbers, and hyphens allowed",
       "inviteCodeMinLength": "Invite code must be at least 6 characters",
@@ -627,7 +627,7 @@
     "validation": {
       "nameRequired": "Calendar name is required",
       "nameMaxLength": "Calendar name must be at most 100 characters",
-      "slugMinLength": "Slug must be at least 2 characters",
+      "slugMinLength": "Slug must be at least 1 character",
       "slugMaxLength": "Slug must be at most 100 characters",
       "slugFormat": "Only lowercase letters, numbers, and hyphens allowed",
       "descriptionMaxLength": "Description must be at most 500 characters"
@@ -967,7 +967,10 @@
     "validation": {
       "nameRequired": "Form name is required",
       "nameMaxLength": "Form name must be at most 100 characters",
-      "descriptionMaxLength": "Description must be at most 500 characters"
+      "descriptionMaxLength": "Description must be at most 500 characters",
+      "slugMinLength": "Slug must be at least 1 character",
+      "slugMaxLength": "Slug must be at most 100 characters",
+      "slugFormat": "Only lowercase letters, numbers, and hyphens allowed"
     },
     "create": {
       "title": "Create Form",
@@ -1403,7 +1406,15 @@
     "dayAgo": "{count} day ago",
     "daysAgo": "{count} days ago",
     "weekAgo": "{count} week ago",
-    "weeksAgo": "{count} weeks ago"
+    "weeksAgo": "{count} weeks ago",
+    "inMinute": "in {count} minute",
+    "inMinutes": "in {count} minutes",
+    "inHour": "in {count} hour",
+    "inHours": "in {count} hours",
+    "inDay": "in {count} day",
+    "inDays": "in {count} days",
+    "inWeek": "in {count} week",
+    "inWeeks": "in {count} weeks"
   },
   "plugins": {
     "config": {
@@ -1452,6 +1463,8 @@
       "overview": "Overview",
       "users": "Users",
       "organizations": "Organizations",
+      "calendars": "Calendars",
+      "forms": "Forms",
       "auditLogs": "Audit Logs"
     },
     "overview": {
@@ -1473,9 +1486,27 @@
     "users": {
       "title": "Users",
       "description": "Manage all users in the system",
+      "detail": {
+        "description": "User details and management"
+      },
+      "messages": {
+        "roleUpdated": "User role updated successfully",
+        "roleUpdateError": "Failed to update user role",
+        "passwordResetError": "Failed to send password reset email",
+        "sessionsInvalidated": "Invalidated {count} session(s)",
+        "sessionsInvalidateError": "Failed to invalidate sessions",
+        "deleteSuccess": "User deleted successfully",
+        "deleteError": "Failed to delete user"
+      },
       "info": {
         "title": "User Information",
-        "description": "Basic user profile information"
+        "description": "Basic user profile information",
+        "uploadAvatar": "Upload avatar",
+        "deleteAvatar": "Delete avatar",
+        "avatarUploaded": "Avatar uploaded successfully",
+        "avatarDeleted": "Avatar deleted successfully",
+        "avatarUploadError": "Failed to upload avatar",
+        "avatarDeleteError": "Failed to delete avatar"
       },
       "stats": {
         "title": "Overview Stats",
@@ -1500,7 +1531,12 @@
         "device": "Device",
         "ipAddress": "IP Address",
         "created": "Created",
-        "expires": "Expires"
+        "expires": "Expires",
+        "revokeSession": "Revoke Session",
+        "revokeConfirmTitle": "Revoke Session?",
+        "revokeConfirmDescription": "This session will be terminated immediately. The user will need to log in again on this device.",
+        "sessionRevoked": "Session revoked successfully",
+        "sessionRevokeError": "Failed to revoke session"
       },
       "actionsCard": {
         "title": "Actions",
@@ -1525,14 +1561,75 @@
         "descriptionPrefix": "A password reset email will be sent to ",
         "descriptionSuffix": ". The user will be able to set a new password.",
         "confirm": "Send Reset Email"
+      },
+      "edit": {
+        "title": "Edit User",
+        "description": "Update user profile information",
+        "username": "Username",
+        "usernamePlaceholder": "Enter username",
+        "firstName": "First Name",
+        "firstNamePlaceholder": "Enter first name",
+        "lastName": "Last Name",
+        "lastNamePlaceholder": "Enter last name",
+        "email": "Email",
+        "emailPlaceholder": "Enter email address",
+        "emailNote": "Changing email may require re-verification",
+        "role": "Role",
+        "rolePlaceholder": "Select role",
+        "success": "User updated successfully",
+        "error": "Failed to update user"
       }
     },
     "organizations": {
       "title": "Organizations",
       "description": "Manage all organizations in the system",
+      "detail": {
+        "description": "Organization details and management"
+      },
       "info": {
         "title": "Organization Information",
-        "description": "Basic organization details"
+        "description": "Basic organization details",
+        "uploadLogo": "Upload logo",
+        "deleteLogo": "Delete logo",
+        "logoUploaded": "Logo uploaded successfully",
+        "logoDeleted": "Logo deleted successfully",
+        "logoUploadError": "Failed to upload logo",
+        "logoDeleteError": "Failed to delete logo"
+      },
+      "edit": {
+        "title": "Edit Organization",
+        "description": "Update organization details",
+        "name": "Name",
+        "namePlaceholder": "Enter organization name",
+        "slug": "URL Slug",
+        "slugPlaceholder": "organization-slug",
+        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
+        "success": "Organization updated successfully",
+        "error": "Failed to update organization"
+      },
+      "inviteMember": {
+        "title": "Invite Member",
+        "description": "Send an invitation to join this organization",
+        "email": "Email Address",
+        "emailPlaceholder": "member{'@'}example.com",
+        "roleLabel": "Role",
+        "roleDescription": "The role the member will have after accepting the invitation",
+        "send": "Send Invitation",
+        "success": "Invitation sent successfully",
+        "error": "Failed to send invitation"
+      },
+      "addMember": {
+        "title": "Add Member",
+        "description": "Search for a user and add them directly to this organization",
+        "searchLabel": "Search Users",
+        "searchPlaceholder": "Search by name, username, or email...",
+        "noResults": "No users found",
+        "roleLabel": "Role",
+        "roleDescription": "Select the role for this member",
+        "add": "Add Member",
+        "success": "Member added successfully",
+        "error": "Failed to add member",
+        "alreadyMember": "User is already a member"
       },
       "stats": {
         "title": "Overview Stats",
@@ -1563,6 +1660,22 @@
         "enabled": "Enabled",
         "provisioned": "Provisioned"
       },
+      "quotaMessages": {
+        "createSuccess": "Quota created successfully",
+        "createError": "Failed to create quota",
+        "updateSuccess": "Quota updated successfully",
+        "updateError": "Failed to update quota",
+        "deleteSuccess": "Quota deleted successfully",
+        "deleteError": "Failed to delete quota"
+      },
+      "pluginMessages": {
+        "addSuccess": "Plugin quota added successfully",
+        "addError": "Failed to add plugin quota",
+        "updateSuccess": "Plugin quota updated successfully",
+        "updateError": "Failed to update plugin quota",
+        "removeSuccess": "Plugin quota removed successfully",
+        "removeError": "Failed to remove plugin quota"
+      },
       "quotaForm": {
         "createTitle": "Create Quota",
         "editTitle": "Edit Quota",
@@ -1592,12 +1705,328 @@
         "descriptionPrefix": "This will remove the ",
         "descriptionSuffix": " plugin quota from this organization.",
         "confirm": "Remove Plugin"
+      },
+      "members": {
+        "title": "Members",
+        "description": "Organization members and their roles",
+        "member": "Member",
+        "role": "Role",
+        "joined": "Joined",
+        "noMembers": "No members found",
+        "changeRole": "Change Role",
+        "removeMember": "Remove Member",
+        "inviteMember": "Invite Member",
+        "addMember": "Add Member",
+        "transferOwnership": "Transfer Ownership",
+        "transferSuccess": "Ownership transferred successfully",
+        "transferError": "Failed to transfer ownership",
+        "transferDialog": {
+          "title": "Transfer Ownership?",
+          "description": "Are you sure you want to transfer ownership to {name}? You will lose owner privileges and this action cannot be easily undone.",
+          "confirm": "Transfer Ownership"
+        },
+        "selectRole": "Select role",
+        "updateRoleDialog": {
+          "title": "Update Member Role",
+          "description": "Change the role for {name}"
+        },
+        "removeDialog": {
+          "title": "Remove Member?",
+          "description": "Are you sure you want to remove {name} from this organization? They will lose access immediately.",
+          "confirm": "Remove Member"
+        }
+      },
+      "calendars": {
+        "title": "Calendars",
+        "description": "Calendars in this organization",
+        "name": "Name",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Created",
+        "noCalendars": "No calendars found"
+      },
+      "forms": {
+        "title": "Forms",
+        "description": "Forms in this organization",
+        "name": "Name",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Created",
+        "noForms": "No forms found"
+      },
+      "create": {
+        "button": "Create Organization",
+        "title": "Create Organization",
+        "description": "Create a new organization",
+        "name": "Name",
+        "namePlaceholder": "Enter organization name",
+        "slug": "URL Slug",
+        "slugPlaceholder": "organization-slug",
+        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
+        "submit": "Create",
+        "success": "Organization created successfully",
+        "error": "Failed to create organization"
+      },
+      "delete": {
+        "title": "Delete Organization?",
+        "description": "This will permanently delete the organization and all associated data including calendars, forms, and appointments.",
+        "warning": "This action cannot be undone. All data will be permanently lost.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "confirm": "Delete Organization",
+        "success": "Organization deleted successfully",
+        "error": "Failed to delete organization"
+      },
+      "actions": {
+        "title": "Danger Zone",
+        "description": "Irreversible and destructive actions",
+        "deleteOrganization": "Delete Organization",
+        "deleteWarning": "Once deleted, all data will be permanently lost."
+      }
+    },
+    "calendars": {
+      "title": "Calendars",
+      "description": "Manage all calendars across organizations",
+      "selectOrganization": "Select organization",
+      "allOrganizations": "All Organizations",
+      "selectOrganizationHint": "Select an organization to view its calendars",
+      "detail": {
+        "description": "Calendar details and management"
+      },
+      "table": {
+        "calendar": "Calendar",
+        "organization": "Organization",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Created"
+      },
+      "members": {
+        "title": "Members",
+        "description": "Calendar members and their roles",
+        "member": "Member",
+        "role": "Role",
+        "added": "Added",
+        "noMembers": "No members found",
+        "addMember": "Add Member",
+        "removeMember": "Remove Member",
+        "removeDialog": {
+          "title": "Remove Member?",
+          "description": "Are you sure you want to remove {name} from this calendar?",
+          "confirm": "Remove Member"
+        },
+        "messages": {
+          "roleUpdated": "Member role updated",
+          "roleUpdateError": "Failed to update role",
+          "memberRemoved": "Member removed successfully",
+          "memberRemoveError": "Failed to remove member"
+        }
+      },
+      "info": {
+        "title": "Calendar Information",
+        "description": "Basic calendar details",
+        "organization": "Organization",
+        "slug": "Slug",
+        "visibility": "Visibility",
+        "status": "Status",
+        "timezone": "Timezone",
+        "avatarUploaded": "Avatar uploaded successfully",
+        "avatarDeleted": "Avatar deleted successfully",
+        "avatarUploadError": "Failed to upload avatar",
+        "avatarDeleteError": "Failed to delete avatar"
+      },
+      "forms": {
+        "title": "Forms",
+        "description": "Forms attached to this calendar",
+        "name": "Name",
+        "slug": "Slug",
+        "status": "Status",
+        "confirmation": "Confirmation",
+        "required": "Required",
+        "notRequired": "Not Required",
+        "noForms": "No forms attached to this calendar",
+        "attachForm": "Attach Form",
+        "detach": "Detach",
+        "attachTitle": "Attach Form",
+        "attachDescription": "Attach a form to this calendar",
+        "selectForm": "Form",
+        "selectFormPlaceholder": "Select a form",
+        "slugLabel": "Custom Slug",
+        "slugPlaceholder": "custom-slug",
+        "slugHint": "Optional custom slug for this calendar-form combination",
+        "isActiveLabel": "Active",
+        "isActiveHint": "Whether this form is active on this calendar",
+        "confirmationLabel": "Confirmation Required",
+        "confirmationHint": "Require confirmation before completing a booking",
+        "attachSuccess": "Form attached successfully",
+        "attachError": "Failed to attach form",
+        "editTitle": "Edit Calendar Form",
+        "editDescription": "Update settings for {name}",
+        "editSuccess": "Calendar form updated successfully",
+        "editError": "Failed to update calendar form",
+        "detachTitle": "Detach Form?",
+        "detachDescription": "Are you sure you want to detach {name} from this calendar? This will remove the form from the calendar but will not delete the form itself.",
+        "detachSuccess": "Form detached successfully",
+        "detachError": "Failed to detach form"
+      },
+      "actions": {
+        "title": "Danger Zone",
+        "description": "Irreversible and destructive actions",
+        "deleteCalendar": "Delete Calendar",
+        "deleteWarning": "Once deleted, all appointments and data will be permanently lost."
+      },
+      "edit": {
+        "title": "Edit Calendar",
+        "description": "Update calendar settings",
+        "name": "Name",
+        "namePlaceholder": "Enter calendar name",
+        "slug": "URL Slug",
+        "slugPlaceholder": "calendar-slug",
+        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Enter a description",
+        "visibility": "Visibility",
+        "visibilityPlaceholder": "Select visibility",
+        "isActive": "Active",
+        "isActiveDescription": "Inactive calendars are not available for booking",
+        "success": "Calendar updated successfully",
+        "error": "Failed to update calendar"
+      },
+      "delete": {
+        "title": "Delete Calendar?",
+        "description": "This will permanently delete the calendar and all associated appointments.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "confirm": "Delete Calendar",
+        "success": "Calendar deleted successfully",
+        "error": "Failed to delete calendar"
+      },
+      "addMember": {
+        "title": "Add Member",
+        "description": "Add a new member to this calendar",
+        "searchLabel": "Search Members",
+        "searchPlaceholder": "Search by name or username...",
+        "noResults": "No members found",
+        "roleLabel": "Role",
+        "roleDescription": "Select the role for this member",
+        "add": "Add Member"
+      },
+      "create": {
+        "title": "Create Calendar",
+        "description": "Create a new calendar for this organization",
+        "color": "Color",
+        "timezone": "Timezone",
+        "success": "Calendar created successfully",
+        "error": "Failed to create calendar"
+      }
+    },
+    "forms": {
+      "title": "Forms",
+      "description": "Manage all forms across organizations",
+      "selectOrganization": "Select organization",
+      "allOrganizations": "All Organizations",
+      "selectOrganizationHint": "Select an organization to view its forms",
+      "detail": {
+        "description": "Form details and management"
+      },
+      "table": {
+        "form": "Form",
+        "organization": "Organization",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Created"
+      },
+      "info": {
+        "title": "Form Information",
+        "description": "Basic form details",
+        "organization": "Organization",
+        "slug": "Slug",
+        "visibility": "Visibility",
+        "status": "Status",
+        "color": "Color"
+      },
+      "members": {
+        "title": "Members",
+        "description": "Form members and their roles",
+        "member": "Member",
+        "role": "Role",
+        "added": "Added",
+        "noMembers": "No members found",
+        "addMember": "Add Member",
+        "removeMember": "Remove Member",
+        "removeDialog": {
+          "title": "Remove Member?",
+          "description": "Are you sure you want to remove {name} from this form?",
+          "confirm": "Remove Member"
+        },
+        "messages": {
+          "roleUpdated": "Member role updated",
+          "roleUpdateError": "Failed to update role",
+          "memberRemoved": "Member removed successfully",
+          "memberRemoveError": "Failed to remove member"
+        }
+      },
+      "schema": {
+        "title": "Form Schema",
+        "description": "JSON schema defining form fields",
+        "noSchema": "No schema defined",
+        "expand": "Expand",
+        "collapse": "Collapse"
+      },
+      "actions": {
+        "title": "Danger Zone",
+        "description": "Irreversible and destructive actions",
+        "deleteForm": "Delete Form",
+        "deleteWarning": "Once deleted, the form and all associated data will be permanently lost."
+      },
+      "edit": {
+        "title": "Edit Form",
+        "description": "Update form settings",
+        "name": "Name",
+        "namePlaceholder": "Enter form name",
+        "slug": "URL Slug",
+        "slugPlaceholder": "form-slug",
+        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Enter a description",
+        "color": "Color",
+        "colorDescription": "Choose a color to identify this form.",
+        "visibility": "Visibility",
+        "visibilityPlaceholder": "Select visibility",
+        "isActive": "Active",
+        "isActiveDescription": "Inactive forms are not available for booking",
+        "success": "Form updated successfully",
+        "error": "Failed to update form"
+      },
+      "delete": {
+        "title": "Delete Form?",
+        "description": "This will permanently delete the form.",
+        "confirmLabel": "Type \"{name}\" to confirm",
+        "confirm": "Delete Form",
+        "success": "Form deleted successfully",
+        "error": "Failed to delete form"
+      },
+      "addMember": {
+        "title": "Add Member",
+        "description": "Add a new member to this form",
+        "searchLabel": "Search Members",
+        "searchPlaceholder": "Search by name or username...",
+        "noResults": "No members found",
+        "roleLabel": "Role",
+        "roleDescription": "Select the role for this member",
+        "add": "Add Member"
+      },
+      "create": {
+        "title": "Create Form",
+        "description": "Create a new form for this organization",
+        "color": "Color",
+        "success": "Form created successfully",
+        "error": "Failed to create form"
       }
     },
     "audit": {
       "title": "Audit Logs",
       "description": "View system audit trail and activity logs",
-      "searchPlaceholder": "Search by resource ID...",
+      "searchPlaceholder": "Search...",
+      "ipAddressPlaceholder": "IP Address",
+      "correlationIdPlaceholder": "Correlation ID",
       "export": "Export",
       "exportCsv": "Export as CSV",
       "exportJson": "Export as JSON",
@@ -1672,7 +2101,29 @@
       "allUsers": "All Users",
       "allOrganizations": "All Organizations",
       "searchUsers": "Search users...",
+      "selectOrganization": "Select organization",
       "searchOrganizations": "Search organizations...",
+      "searchCalendars": "Search calendars...",
+      "searchForms": "Search forms...",
+      "searchEventTypes": "Search event types...",
+      "allCalendars": "All Calendars",
+      "allForms": "All Forms",
+      "allResourceTypes": "All Resources",
+      "resourceType": {
+        "user": "User",
+        "organization": "Organization",
+        "calendar": "Calendar",
+        "form": "Form",
+        "appointment": "Appointment",
+        "membership": "Membership",
+        "invitation": "Invitation",
+        "session": "Session",
+        "media": "Media",
+        "calendar_form": "Calendar Form",
+        "calendar_member": "Calendar Member",
+        "organization_quota": "Quota",
+        "plugin": "Plugin"
+      },
       "pickDateRange": "Pick date range",
       "createdDate": "Created Date",
       "dateRange": "Date Range",
