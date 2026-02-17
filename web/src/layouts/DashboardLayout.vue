@@ -4,6 +4,7 @@ import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AppSidebar from '@/components/AppSidebar.vue';
 import StatusIndicator from '@/components/status/StatusIndicator.vue';
+import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -17,6 +18,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/s
 
 const route = useRoute();
 const { t } = useI18n();
+const adminBreadcrumbStore = useAdminBreadcrumbStore();
 
 interface BreadcrumbItemType {
   label: string;
@@ -40,7 +42,8 @@ const breadcrumbs = computed(() => {
 
     let label: string;
     if (meta.paramKey) {
-      label = route.params[meta.paramKey] as string;
+      const paramValue = route.params[meta.paramKey] as string;
+      label = adminBreadcrumbStore.getLabel(paramValue) || paramValue;
     } else if (meta.labelKey) {
       label = t(meta.labelKey);
     } else {
