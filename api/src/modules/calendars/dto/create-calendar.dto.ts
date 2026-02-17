@@ -27,13 +27,13 @@ export class CreateCalendarDto {
 
   @ApiPropertyOptional({
     example: 'team-meetings',
-    minLength: 2,
+    minLength: 1,
     maxLength: 100,
     description: 'URL-friendly identifier (auto-generated from name if not provided)',
   })
   @IsString()
   @IsOptional()
-  @MinLength(2)
+  @MinLength(1)
   @MaxLength(100)
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     message: 'Slug must contain only lowercase letters, numbers, and hyphens',
