@@ -36,9 +36,10 @@ export class PluginRegistryService implements OnModuleInit {
       const instance = wrapper.instance as IPlugin | undefined;
       if (!metatype || !instance) continue;
 
-      const manifest = this.reflector.get<PluginManifest>(PLUGIN_METADATA_KEY, metatype);
-      if (!manifest) continue;
+      const pluginId = this.reflector.get<PluginIdEnum>(PLUGIN_METADATA_KEY, metatype);
+      if (!pluginId) continue;
 
+      const manifest = instance.createManifest();
       const iconPath = this.discoverIcon(manifest.id);
       const translations = this.discoverTranslations(manifest.id);
       const hasI18n = Object.keys(translations).length > 0;
@@ -129,10 +130,7 @@ export class PluginRegistryService implements OnModuleInit {
       ? `${this.apiBaseUrl}/plugins/${plugin.manifest.id}/icon`
       : undefined;
 
-    const manifest =
-      lang && plugin.instance.createManifest
-        ? plugin.instance.createManifest(lang)
-        : plugin.manifest;
+    const manifest = lang ? plugin.instance.createManifest(lang) : plugin.manifest;
 
     return { ...manifest, iconUrl };
   }

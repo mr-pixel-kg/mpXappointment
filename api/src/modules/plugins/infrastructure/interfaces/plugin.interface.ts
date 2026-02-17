@@ -99,7 +99,7 @@ export interface PluginManifest {
 export interface IPlugin {
   onLoad?(): Promise<void> | void;
   onUnload?(): Promise<void> | void;
-  createManifest?(lang?: string): PluginManifest;
+  createManifest(lang?: string): PluginManifest;
 }
 
 export interface RegisteredPlugin {

@@ -27,7 +27,7 @@ const step = computed(() => props.config.step ?? 1);
 
 const sliderValue = computed({
   get: () => [props.modelValue ?? props.inheritedValue ?? min.value],
-  set: (val) => emit('update:modelValue', val[0]),
+  set: (val) => emit('update:modelValue', val[0]!),
 });
 
 const displayValue = computed(() => {

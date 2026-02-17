@@ -85,7 +85,7 @@ function parse(raw: string): Segment[] {
   let m: RegExpExecArray | null;
   while ((m = regex.exec(raw)) !== null) {
     if (m.index > last) segments.push({ type: 'text', value: raw.slice(last, m.index) });
-    segments.push({ type: 'variable', key: m[1] });
+    segments.push({ type: 'variable', key: m[1]! });
     last = regex.lastIndex;
   }
   if (last < raw.length) segments.push({ type: 'text', value: raw.slice(last) });
@@ -243,15 +243,15 @@ function tryDeleteAdjacentBadge(e: KeyboardEvent) {
 
   if (e.key === 'Backspace') {
     if (container.nodeType === Node.TEXT_NODE && offset === 0) {
-      target = container.previousSibling;
+      target = container.previousSibling ?? null;
     } else if (container === editorRef.value && offset > 0) {
-      target = container.childNodes[offset - 1];
+      target = container.childNodes[offset - 1] ?? null;
     }
   } else if (e.key === 'Delete') {
     if (container.nodeType === Node.TEXT_NODE && offset === (container.textContent?.length ?? 0)) {
-      target = container.nextSibling;
+      target = container.nextSibling ?? null;
     } else if (container === editorRef.value && offset < container.childNodes.length) {
-      target = container.childNodes[offset];
+      target = container.childNodes[offset] ?? null;
     }
   }
 
@@ -401,7 +401,7 @@ function handleKeydown(e: KeyboardEvent) {
     }
     if ((e.key === 'Enter' || e.key === 'Tab') && items.length > 0) {
       e.preventDefault();
-      selectAutocomplete(items[activeIndex.value]);
+      selectAutocomplete(items[activeIndex.value]!);
       return;
     }
   }
@@ -571,7 +571,7 @@ watch(
             v-for="(v, i) in filteredVariables"
             :key="v.key"
             type="button"
-            :data-active="i === activeIndex || undefined"
+            :data-active="i === activeIndex ? '' : undefined"
             class="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm whitespace-nowrap outline-none"
             :class="{ 'bg-accent text-accent-foreground': i === activeIndex }"
             @click="onDropdownItemClick(v)"

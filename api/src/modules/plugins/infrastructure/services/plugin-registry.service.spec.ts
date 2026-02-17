@@ -37,6 +37,7 @@ describe('PluginRegistryService', () => {
 
   const mockPluginInstance: IPlugin = {
     onLoad: jest.fn().mockResolvedValue(undefined),
+    createManifest: jest.fn().mockReturnValue(testManifest),
   };
 
   beforeEach(async () => {
@@ -70,7 +71,7 @@ describe('PluginRegistryService', () => {
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: mockPluginInstance },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await service.onModuleInit();
 
@@ -83,7 +84,7 @@ describe('PluginRegistryService', () => {
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: mockPluginInstance },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await service.onModuleInit();
 
@@ -93,12 +94,13 @@ describe('PluginRegistryService', () => {
     it('should handle onLoad errors gracefully without throwing', async () => {
       const failingPlugin: IPlugin = {
         onLoad: jest.fn().mockRejectedValue(new Error('Load failed')),
+        createManifest: jest.fn().mockReturnValue(testManifest),
       };
       const mockMetatype = class FailPlugin {};
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: failingPlugin },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await expect(service.onModuleInit()).resolves.not.toThrow();
     });
@@ -137,7 +139,7 @@ describe('PluginRegistryService', () => {
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: mockPluginInstance },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await service.onModuleInit();
 
@@ -158,7 +160,7 @@ describe('PluginRegistryService', () => {
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: mockPluginInstance },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await service.onModuleInit();
 
@@ -178,7 +180,7 @@ describe('PluginRegistryService', () => {
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: mockPluginInstance },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await service.onModuleInit();
 
@@ -197,7 +199,7 @@ describe('PluginRegistryService', () => {
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: mockPluginInstance },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await service.onModuleInit();
 
@@ -215,7 +217,7 @@ describe('PluginRegistryService', () => {
       mockDiscoveryService.getProviders.mockReturnValue([
         { metatype: mockMetatype, instance: mockPluginInstance },
       ] as any);
-      mockReflector.get.mockReturnValue(testManifest);
+      mockReflector.get.mockReturnValue(PluginIdEnum.MICROSOFT_CALENDAR);
 
       await service.onModuleInit();
 

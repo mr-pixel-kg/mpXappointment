@@ -11,15 +11,12 @@ import type {
   PluginManifest,
 } from '../../infrastructure/interfaces/plugin.interface';
 import { PluginI18nService } from '../../infrastructure/services/plugin-i18n.service';
-import {
-  createMicrosoftCalendarManifest,
-  MICROSOFT_CALENDAR_MANIFEST,
-} from './microsoft-calendar.manifest';
+import { createMicrosoftCalendarManifest } from './microsoft-calendar.manifest';
 import { MicrosoftGraphService } from './services/microsoft-graph.service';
 import { DYNAMIC_OPTIONS_CALENDARS } from './types/microsoft-calendar.types';
 
 @Injectable()
-@Plugin(MICROSOFT_CALENDAR_MANIFEST)
+@Plugin(PluginIdEnum.MICROSOFT_CALENDAR)
 export class MicrosoftCalendarPlugin
   implements IPlugin, IDynamicOptionsProvider, IOAuthStatusProvider
 {

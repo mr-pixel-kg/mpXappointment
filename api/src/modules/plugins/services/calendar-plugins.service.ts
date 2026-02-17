@@ -331,8 +331,8 @@ export class CalendarPluginsService {
 
     const resolvedSchema = JSON.parse(JSON.stringify(schema)) as Record<string, ConfigField>;
 
-    const optionsProvider = plugin.instance as IDynamicOptionsProvider;
-    const oauthProvider = plugin.instance as IOAuthStatusProvider;
+    const optionsProvider = plugin.instance as unknown as IDynamicOptionsProvider;
+    const oauthProvider = plugin.instance as unknown as IOAuthStatusProvider;
 
     for (const [fieldKey, field] of Object.entries(resolvedSchema)) {
       if (field.dynamicOptions && optionsProvider?.getDynamicOptions) {
