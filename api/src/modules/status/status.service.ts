@@ -9,6 +9,7 @@ import type {
   Incident,
   Maintenance,
   Monitor,
+  StatusOverview,
   StatusSummary,
 } from './interfaces/status.interface';
 import type { StatusProvider } from './providers/status-provider.interface';
@@ -52,6 +53,26 @@ export class StatusService {
     if (!this.provider) return null;
 
     return this.withCache(CACHE_KEYS.STATUS_SUMMARY, () => this.provider!.getStatusSummary());
+  }
+
+  async getStatusOverview(): Promise<StatusOverview | null> {
+    if (!this.provider) return null;
+
+    return this.withCache(CACHE_KEYS.STATUS_OVERVIEW, async () => {
+      const [summary, monitorsList, incidents, maintenances] = await Promise.all([
+        this.provider!.getStatusSummary(),
+        this.provider!.getMonitors(),
+        this.provider!.getIncidents(),
+        this.provider!.getMaintenances(),
+      ]);
+
+      return {
+        ...summary,
+        monitorsList,
+        incidents,
+        maintenances,
+      };
+    });
   }
 
   async getMonitors(): Promise<Monitor[]> {

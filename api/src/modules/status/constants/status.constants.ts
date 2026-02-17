@@ -10,6 +10,7 @@ export const CACHE_KEYS = {
   MONITOR: 'status:monitor:',
   INCIDENTS: 'status:incidents',
   MAINTENANCES: 'status:maintenances',
+  STATUS_OVERVIEW: 'status:overview',
   HEARTBEATS: 'status:heartbeats',
   HEARTBEATS_BY_MONITOR: 'status:heartbeats:',
 } as const;

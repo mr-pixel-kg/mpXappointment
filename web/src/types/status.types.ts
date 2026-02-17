@@ -71,6 +71,12 @@ export interface Maintenance {
   endDate?: string | null;
 }
 
+export interface StatusOverview extends StatusSummary {
+  monitorsList: Monitor[];
+  incidents: Incident[];
+  maintenances: Maintenance[];
+}
+
 export interface Heartbeat {
   monitorId: string;
   timestamp: string;

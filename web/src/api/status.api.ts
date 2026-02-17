@@ -1,6 +1,6 @@
 import { apiClient } from './index';
 import type {
-  StatusSummary,
+  StatusOverview,
   Monitor,
   Incident,
   Maintenance,
@@ -8,8 +8,8 @@ import type {
 } from '@/types/status.types';
 
 export const statusApi = {
-  getStatusSummary: async (signal?: AbortSignal): Promise<StatusSummary> => {
-    const response = await apiClient.get<StatusSummary>('/status', { signal });
+  getStatusOverview: async (signal?: AbortSignal): Promise<StatusOverview> => {
+    const response = await apiClient.get<StatusOverview>('/status', { signal });
     return response.data;
   },
 

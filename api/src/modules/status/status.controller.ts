@@ -13,7 +13,7 @@ import { HeartbeatResponseDto } from './dto/heartbeat-response.dto';
 import { IncidentResponseDto } from './dto/incident-response.dto';
 import { MaintenanceResponseDto } from './dto/maintenance-response.dto';
 import { MonitorResponseDto } from './dto/monitor-response.dto';
-import { StatusSummaryResponseDto } from './dto/status-summary-response.dto';
+import { StatusOverviewResponseDto } from './dto/status-overview-response.dto';
 import { StatusService } from './status.service';
 
 @ApiTags('Status')
@@ -29,20 +29,20 @@ export class StatusController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get Status Summary' })
+  @ApiOperation({ summary: 'Get Status Overview' })
   @ApiResponse({
     status: 200,
-    description: 'Overall status summary',
-    type: StatusSummaryResponseDto,
+    description: 'Unified status overview with monitors, incidents, and maintenances',
+    type: StatusOverviewResponseDto,
   })
   @ApiResponse({ status: 503, description: 'Status provider not configured' })
-  async getStatusSummary(): Promise<StatusSummaryResponseDto> {
+  async getStatusOverview(): Promise<StatusOverviewResponseDto> {
     this.ensureEnabled();
-    const summary = await this.statusService.getStatusSummary();
-    if (!summary) {
-      throw new ServiceUnavailableException('Failed to fetch status summary');
+    const overview = await this.statusService.getStatusOverview();
+    if (!overview) {
+      throw new ServiceUnavailableException('Failed to fetch status overview');
     }
-    return summary;
+    return overview;
   }
 
   @Get('monitors')

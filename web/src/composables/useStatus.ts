@@ -2,14 +2,14 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useIntervalFn, useDocumentVisibility, useNetwork } from '@vueuse/core';
 import { statusApi } from '@/api/status.api';
 import { getApiErrorMessage } from '@/utils/error';
-import type { StatusSummary, Monitor, Incident, Maintenance } from '@/types/status.types';
+import type { StatusOverview, Monitor, Incident, Maintenance } from '@/types/status.types';
 import { OverallStatus, MonitorStatus } from '@/types/status.types';
 
 const REFRESH_INTERVAL = 15000;
 const MAX_RETRIES = 3;
 const BASE_RETRY_DELAY = 1000;
 
-const summary = ref<StatusSummary | null>(null);
+const summary = ref<StatusOverview | null>(null);
 const monitors = ref<Monitor[]>([]);
 const incidents = ref<Incident[]>([]);
 const maintenances = ref<Maintenance[]>([]);
@@ -45,17 +45,12 @@ async function fetchStatus(): Promise<boolean> {
   if (!isInitialized.value) isLoading.value = true;
 
   try {
-    const [s, m, i, mt] = await Promise.all([
-      statusApi.getStatusSummary(signal),
-      statusApi.getMonitors(signal),
-      statusApi.getIncidents(signal),
-      statusApi.getMaintenances(signal),
-    ]);
+    const overview = await statusApi.getStatusOverview(signal);
 
-    summary.value = s;
-    monitors.value = m;
-    incidents.value = i;
-    maintenances.value = mt;
+    summary.value = overview;
+    monitors.value = overview.monitorsList;
+    incidents.value = overview.incidents;
+    maintenances.value = overview.maintenances;
     error.value = null;
     isInitialized.value = true;
     lastFetchTime = Date.now();
