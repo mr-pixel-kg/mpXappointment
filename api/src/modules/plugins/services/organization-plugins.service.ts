@@ -19,6 +19,7 @@ import { OrganizationPluginConfig } from '../entities/organization-plugin-config
 import { PluginRegistryService } from '../infrastructure/services/plugin-registry.service';
 import { CalendarPluginConfig } from '../entities/calendar-plugin-config.entity';
 import { PluginIdEnum } from '../constants/plugin.constants';
+import { assertValidPluginConfig } from '../infrastructure/utils/plugin-config.validator';
 
 @Injectable()
 export class OrganizationPluginsService {
@@ -35,7 +36,7 @@ export class OrganizationPluginsService {
     private readonly quotaService: OrganizationQuotaService,
   ) {}
 
-  async getPlugins(organizationId: string): Promise<PluginListItemDto[]> {
+  async getPlugins(organizationId: string, lang?: string): Promise<PluginListItemDto[]> {
     const allManifests = this.pluginRegistry.getAllManifests();
     const orgConfigs = await this.orgPluginRepo.find({
       where: { organization: { id: organizationId } },
@@ -46,19 +47,34 @@ export class OrganizationPluginsService {
     const provisionedPlugins = await this.quotaService.getProvisionedPlugins(organizationId);
     const provisionedPluginIds = new Set(provisionedPlugins.map((p) => p.pluginId));
 
+    const installCounts = await this.calPluginRepo
+      .createQueryBuilder('c')
+      .select('c.pluginId', 'pluginId')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy('c.pluginId')
+      .getRawMany();
+    const countMap = new Map(
+      installCounts.map((r: { pluginId: string; count: string }) => [r.pluginId, Number(r.count)]),
+    );
+
     return allManifests.map((manifest) => {
       const config = configMap.get(manifest.id);
       const isProvisioned = provisionedPluginIds.has(manifest.id);
       return {
-        manifest,
+        manifest: this.pluginRegistry.getManifest(manifest.id, lang) ?? manifest,
         isProvisioned,
         isEnabled: config?.isEnabled ?? false,
         config: config?.config,
+        installationCount: countMap.get(manifest.id) ?? 0,
       };
     });
   }
 
-  async getPluginConfig(organizationId: string, pluginId: PluginIdEnum): Promise<PluginConfigDto> {
+  async getPluginConfig(
+    organizationId: string,
+    pluginId: PluginIdEnum,
+    lang?: string,
+  ): Promise<PluginConfigDto> {
     const config = await this.orgPluginRepo.findOne({
       where: { organization: { id: organizationId }, pluginId },
     });
@@ -76,7 +92,7 @@ export class OrganizationPluginsService {
       isProvisioned,
       isEnabled: config.isEnabled,
       config: config.config,
-      manifest,
+      manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: config.createdAt,
       updatedAt: config.updatedAt,
     };
@@ -86,19 +102,32 @@ export class OrganizationPluginsService {
     organizationId: string,
     pluginId: PluginIdEnum,
     userId: string,
+    lang?: string,
   ): Promise<PluginConfigDto> {
+    const manifest = this.pluginRegistry.getManifest(pluginId);
+    if (!manifest) {
+      throw new NotFoundException(`Plugin ${pluginId} not found`);
+    }
+
     const isProvisioned = await this.quotaService.isPluginProvisioned(organizationId, pluginId);
     if (!isProvisioned) {
       throw new ForbiddenException('Plugin is not provisioned for this organization');
     }
 
-    const config = await this.getOrCreatePluginConfig(organizationId, pluginId);
+    const existing = await this.orgPluginRepo.findOne({
+      where: { organization: { id: organizationId }, pluginId },
+    });
 
-    if (config.isEnabled) {
-      throw new ConflictException('Plugin is already enabled');
+    if (existing) {
+      throw new ConflictException('Plugin is already installed for this organization');
     }
 
-    config.isEnabled = true;
+    const config = this.orgPluginRepo.create({
+      organization: { id: organizationId },
+      pluginId,
+      isEnabled: true,
+      config: {},
+    });
     const saved = await this.orgPluginRepo.save(config);
 
     this.auditService.log({
@@ -106,22 +135,20 @@ export class OrganizationPluginsService {
       actorType: ActorType.USER,
       eventType: EventTypes.PLUGIN.CONFIGURED,
       resourceType: 'organization_plugin_config',
-      resourceId: config.id,
+      resourceId: saved.id,
       status: AuditStatus.SUCCESS,
-      changes: { isEnabled: { old: false, new: true } },
       metadata: { organizationId, pluginId },
     });
 
-    this.logger.log(`Plugin ${pluginId} enabled for org ${organizationId}`);
+    this.logger.log(`Plugin ${pluginId} installed for org ${organizationId}`);
 
-    const manifest = this.pluginRegistry.getManifest(pluginId);
     return {
       id: saved.id,
       pluginId: saved.pluginId,
       isProvisioned: true,
       isEnabled: saved.isEnabled,
       config: saved.config,
-      manifest,
+      manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
     };
@@ -137,11 +164,10 @@ export class OrganizationPluginsService {
     });
 
     if (!orgConfig) {
-      throw new NotFoundException(`Plugin ${pluginId} not configured for this organization`);
+      throw new NotFoundException(`Plugin ${pluginId} not installed for this organization`);
     }
 
     const orgConfigId = orgConfig.id;
-    const wasEnabled = orgConfig.isEnabled;
 
     const queryRunner = this.orgPluginRepo.manager.connection.createQueryRunner();
     await queryRunner.connect();
@@ -161,11 +187,7 @@ export class OrganizationPluginsService {
         });
       }
 
-      if (wasEnabled) {
-        await queryRunner.manager.update(OrganizationPluginConfig, orgConfigId, {
-          isEnabled: false,
-        });
-      }
+      await queryRunner.manager.delete(OrganizationPluginConfig, orgConfigId);
 
       await queryRunner.commitTransaction();
     } catch (error) {
@@ -199,7 +221,6 @@ export class OrganizationPluginsService {
       resourceType: 'organization_plugin_config',
       resourceId: orgConfigId,
       status: AuditStatus.SUCCESS,
-      changes: wasEnabled ? { isEnabled: { old: true, new: false } } : undefined,
       metadata: { organizationId, pluginId },
     });
 
@@ -213,13 +234,14 @@ export class OrganizationPluginsService {
     pluginId: PluginIdEnum,
     userId: string,
     dto: ConfigureOrgPluginDto,
+    lang?: string,
   ): Promise<PluginConfigDto> {
     const config = await this.orgPluginRepo.findOne({
       where: { organization: { id: organizationId }, pluginId },
     });
 
     if (!config) {
-      throw new NotFoundException(`Plugin ${pluginId} not configured for this organization`);
+      throw new NotFoundException(`Plugin ${pluginId} not installed for this organization`);
     }
 
     const isProvisioned = await this.quotaService.isPluginProvisioned(organizationId, pluginId);
@@ -227,9 +249,14 @@ export class OrganizationPluginsService {
       throw new ForbiddenException('Plugin is not provisioned for this organization');
     }
 
+    const manifest = this.pluginRegistry.getManifest(pluginId);
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
     if (dto.config !== undefined) {
+      const orgSchema = manifest?.configSchema?.organization;
+      if (orgSchema) {
+        assertValidPluginConfig(orgSchema, dto.config);
+      }
       changes.config = { old: config.config, new: dto.config };
       config.config = dto.config;
     }
@@ -253,44 +280,16 @@ export class OrganizationPluginsService {
         metadata: { organizationId, pluginId },
       });
     }
-
-    const manifest = this.pluginRegistry.getManifest(pluginId);
     return {
       id: saved.id,
       pluginId: saved.pluginId,
       isProvisioned: true,
       isEnabled: saved.isEnabled,
       config: saved.config,
-      manifest,
+      manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
     };
-  }
-
-  private async getOrCreatePluginConfig(
-    organizationId: string,
-    pluginId: PluginIdEnum,
-  ): Promise<OrganizationPluginConfig> {
-    let config = await this.orgPluginRepo.findOne({
-      where: { organization: { id: organizationId }, pluginId },
-    });
-
-    if (!config) {
-      const manifest = this.pluginRegistry.getManifest(pluginId);
-      if (!manifest) {
-        throw new NotFoundException(`Plugin ${pluginId} not found`);
-      }
-
-      config = this.orgPluginRepo.create({
-        organization: { id: organizationId },
-        pluginId,
-        isEnabled: false,
-        config: {},
-      });
-      config = await this.orgPluginRepo.save(config);
-    }
-
-    return config;
   }
 
   async getInternalData(

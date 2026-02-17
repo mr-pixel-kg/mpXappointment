@@ -6,7 +6,7 @@ jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
 jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
-import { createMockRepository } from '../../../test/mocks';
+import { createMockRepository, createMockQueryBuilder } from '../../../test/mocks';
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
 import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
@@ -38,6 +38,7 @@ describe('OrganizationPluginsService', () => {
     id: pluginId,
     name: 'Microsoft Calendar',
     version: '1.0.0',
+    author: 'mpXappointment',
     scopes: [PluginScope.ORGANIZATION, PluginScope.CALENDAR],
     capabilities: [PluginCapability.EVENT_HANDLER],
     handledEvents: [PluginEventType.APPOINTMENT_CREATED],
@@ -48,6 +49,10 @@ describe('OrganizationPluginsService', () => {
   beforeEach(async () => {
     mockOrgPluginRepo = createMockRepository();
     mockCalPluginRepo = createMockRepository();
+
+    const mockQb = createMockQueryBuilder();
+    mockQb.getRawMany!.mockResolvedValue([]);
+    mockCalPluginRepo.createQueryBuilder!.mockReturnValue(mockQb);
 
     mockPluginRegistry = {
       getAllManifests: jest.fn().mockReturnValue([testManifest]),
@@ -151,35 +156,37 @@ describe('OrganizationPluginsService', () => {
   });
 
   describe('installPlugin', () => {
-    it('should enable plugin for organization and log audit', async () => {
+    it('should create config row and log audit', async () => {
       mockQuotaService.isPluginProvisioned.mockResolvedValue(true);
-      mockOrgPluginRepo.findOne!.mockResolvedValueOnce(null);
+      mockOrgPluginRepo.findOne!.mockResolvedValue(null);
       const createdConfig = {
         id: 'orgcfg-1',
         pluginId,
-        isEnabled: false,
+        isEnabled: true,
         config: {},
         createdAt: new Date(),
         updatedAt: new Date(),
       };
       mockOrgPluginRepo.create!.mockReturnValue(createdConfig);
-      mockOrgPluginRepo.save!.mockResolvedValueOnce(createdConfig);
-      mockOrgPluginRepo.save!.mockResolvedValueOnce({
-        ...createdConfig,
-        isEnabled: true,
-      });
+      mockOrgPluginRepo.save!.mockResolvedValue(createdConfig);
 
       const result = await service.installPlugin(organizationId, pluginId, userId);
 
       expect(result.isEnabled).toBe(true);
       expect(result.isProvisioned).toBe(true);
+      expect(mockOrgPluginRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          pluginId,
+          isEnabled: true,
+          config: {},
+        }),
+      );
       expect(mockAuditService.log).toHaveBeenCalledWith(
         expect.objectContaining({
           actorId: userId,
           actorType: ActorType.USER,
           eventType: EventTypes.PLUGIN.CONFIGURED,
           status: AuditStatus.SUCCESS,
-          changes: { isEnabled: { old: false, new: true } },
         }),
       );
     });
@@ -192,7 +199,7 @@ describe('OrganizationPluginsService', () => {
       );
     });
 
-    it('should throw ConflictException when plugin is already enabled', async () => {
+    it('should throw ConflictException when plugin is already installed', async () => {
       mockQuotaService.isPluginProvisioned.mockResolvedValue(true);
       mockOrgPluginRepo.findOne!.mockResolvedValue({
         id: 'orgcfg-1',
@@ -229,7 +236,7 @@ describe('OrganizationPluginsService', () => {
       };
     });
 
-    it('should uninstall plugin, delete calendar configs, and disable org config', async () => {
+    it('should uninstall plugin, delete calendar configs, and delete org config row', async () => {
       const orgConfig = {
         id: 'orgcfg-1',
         pluginId,
@@ -248,10 +255,9 @@ describe('OrganizationPluginsService', () => {
       expect(mockQueryRunner.manager.delete).toHaveBeenCalledWith(CalendarPluginConfig, {
         organizationPluginConfig: { id: 'orgcfg-1' },
       });
-      expect(mockQueryRunner.manager.update).toHaveBeenCalledWith(
+      expect(mockQueryRunner.manager.delete).toHaveBeenCalledWith(
         OrganizationPluginConfig,
         'orgcfg-1',
-        { isEnabled: false },
       );
       expect(mockQueryRunner.commitTransaction).toHaveBeenCalled();
       expect(mockQueryRunner.release).toHaveBeenCalled();
