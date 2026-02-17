@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { DiscoveryService, Reflector } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -25,6 +26,7 @@ describe('PluginRegistryService', () => {
     id: PluginIdEnum.MICROSOFT_CALENDAR,
     name: 'Microsoft Calendar',
     version: '1.0.0',
+    author: 'test',
     description: 'Syncs with Microsoft Calendar',
     scopes: [PluginScope.ORGANIZATION, PluginScope.CALENDAR],
     capabilities: [PluginCapability.EVENT_HANDLER],
@@ -51,6 +53,7 @@ describe('PluginRegistryService', () => {
         PluginRegistryService,
         { provide: DiscoveryService, useValue: mockDiscoveryService },
         { provide: Reflector, useValue: mockReflector },
+        { provide: ConfigService, useValue: { get: () => ({}) } },
       ],
     }).compile();
 
@@ -180,7 +183,7 @@ describe('PluginRegistryService', () => {
       await service.onModuleInit();
 
       const manifest = service.getManifest(PluginIdEnum.MICROSOFT_CALENDAR);
-      expect(manifest).toEqual(testManifest);
+      expect(manifest).toMatchObject(testManifest);
     });
   });
 

@@ -6,6 +6,12 @@ import {
   PluginScope,
 } from '../../constants/plugin.constants';
 
+export interface TemplateVariable {
+  key: string;
+  label: string;
+  group?: string;
+}
+
 export interface ConfigFieldOption {
   value: string;
   label: string;
@@ -24,7 +30,22 @@ export interface OAuthFieldStatus {
 }
 
 export interface ConfigField {
-  type: 'string' | 'number' | 'boolean' | 'object' | 'array' | 'enum' | 'oauth';
+  type:
+    | 'string'
+    | 'number'
+    | 'boolean'
+    | 'object'
+    | 'array'
+    | 'enum'
+    | 'oauth'
+    | 'textarea'
+    | 'checkbox'
+    | 'radio'
+    | 'slider'
+    | 'stepper'
+    | 'url'
+    | 'template';
+  label?: string;
   required?: boolean;
   secret?: boolean;
   description?: string;
@@ -35,6 +56,15 @@ export interface ConfigField {
   allowCustomValue?: boolean;
   oauthProvider?: string;
   oauthStatus?: OAuthFieldStatus;
+  group?: string;
+  placeholder?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  rows?: number;
+  suffix?: string;
+  hidden?: boolean;
+  variables?: TemplateVariable[];
 }
 
 export interface IDynamicOptionsProvider {
@@ -53,7 +83,9 @@ export interface PluginManifest {
   id: PluginIdEnum;
   name: string;
   version: string;
+  author: string;
   description?: string;
+  longDescription?: string;
   scopes: PluginScope[];
   capabilities: PluginCapability[];
   handledEvents: PluginEventType[];
@@ -67,11 +99,14 @@ export interface PluginManifest {
 export interface IPlugin {
   onLoad?(): Promise<void> | void;
   onUnload?(): Promise<void> | void;
+  createManifest?(lang?: string): PluginManifest;
 }
 
 export interface RegisteredPlugin {
   manifest: PluginManifest;
   instance: IPlugin;
+  iconPath?: string;
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface EffectivePluginConfig {

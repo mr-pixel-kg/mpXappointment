@@ -35,6 +35,7 @@ describe('PluginConfigService', () => {
     id: pluginId,
     name: 'Microsoft Calendar',
     version: '1.0.0',
+    author: 'test',
     description: 'Microsoft Calendar sync',
     scopes: [PluginScope.ORGANIZATION, PluginScope.CALENDAR],
     capabilities: [PluginCapability.EVENT_HANDLER],

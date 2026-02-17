@@ -7,6 +7,7 @@ import { CalendarsModule } from '../calendars/calendars.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { CalendarPluginsController } from './controllers/calendar-plugins.controller';
 import { OrganizationPluginsController } from './controllers/organization-plugins.controller';
+import { PluginAssetsController } from './controllers/plugin-assets.controller';
 import { CalendarPluginConfig } from './entities/calendar-plugin-config.entity';
 import { OrganizationPluginConfig } from './entities/organization-plugin-config.entity';
 import { PluginData } from './entities/plugin-data.entity';
@@ -15,6 +16,7 @@ import { EventDispatcherService } from './infrastructure/services/event-dispatch
 import { PluginDataService } from './infrastructure/services/plugin-data.service';
 import { HealthProviderRegistryService } from './infrastructure/services/health-provider-registry.service';
 import { PluginConfigService } from './infrastructure/services/plugin-config.service';
+import { PluginI18nService } from './infrastructure/services/plugin-i18n.service';
 import { PluginRegistryService } from './infrastructure/services/plugin-registry.service';
 import { MicrosoftCalendarPluginModule } from './integrations/microsoft-calendar/microsoft-calendar.module';
 import { CalendarPluginsService } from './services/calendar-plugins.service';
@@ -38,10 +40,11 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
 
     MicrosoftCalendarPluginModule,
   ],
-  controllers: [OrganizationPluginsController, CalendarPluginsController],
+  controllers: [OrganizationPluginsController, CalendarPluginsController, PluginAssetsController],
   providers: [
     PluginRegistryService,
     PluginConfigService,
+    PluginI18nService,
     EventDispatcherService,
     PluginDataService,
     DataProviderRegistryService,
@@ -57,6 +60,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
     HealthProviderRegistryService,
     PluginRegistryService,
     PluginConfigService,
+    PluginI18nService,
     CalendarPluginsService,
   ],
 })
