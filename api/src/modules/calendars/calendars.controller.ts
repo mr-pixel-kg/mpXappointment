@@ -33,6 +33,8 @@ import { CalendarFormsService } from './calendar-forms.service';
 import { CalendarMembersService } from './calendar-members.service';
 import { CalendarsService } from './calendars.service';
 import { AddCalendarMemberDto } from './dto/add-calendar-member.dto';
+import { AdminCalendarQueryDto } from './dto/admin-calendar-query.dto';
+import { PaginatedAdminCalendarResponseDto } from './dto/admin-calendar-response.dto';
 import { AttachFormDto } from './dto/attach-form.dto';
 import { CalendarFormQueryDto } from './dto/calendar-form-query.dto';
 import { CalendarFormResponseDto } from './dto/calendar-form-response.dto';
@@ -55,7 +57,7 @@ import { AvatarValidationPipe } from '../../storage/file-validation.pipe';
 
 @ApiTags('Calendars')
 @ApiBearerAuth('access_token')
-@Controller('organizations/:organizationId/calendars')
+@Controller()
 export class CalendarsController {
   constructor(
     private readonly calendarsService: CalendarsService,
@@ -63,7 +65,19 @@ export class CalendarsController {
     private readonly calendarFormsService: CalendarFormsService,
   ) {}
 
-  @Post()
+  @Get('calendars')
+  @RequirePermissions(['global:calendars.read'])
+  @ApiOperation({ summary: 'List All Calendars (Admin)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Paginated list of all calendars across organizations',
+    type: PaginatedAdminCalendarResponseDto,
+  })
+  findAllAdmin(@Query() query: AdminCalendarQueryDto): Promise<PaginatedAdminCalendarResponseDto> {
+    return this.calendarsService.findAllAdmin(query);
+  }
+
+  @Post('organizations/:organizationId/calendars')
   @RequirePermissions(['organization:calendars.create'])
   @ApiOperation({ summary: 'Create Calendar' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -76,7 +90,7 @@ export class CalendarsController {
     return this.calendarsService.create(organization.id, activeUser.userId, dto);
   }
 
-  @Get()
+  @Get('organizations/:organizationId/calendars')
   @RequirePermissions(['organization:calendars.read'])
   @ApiOperation({ summary: 'List Calendars' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -97,7 +111,7 @@ export class CalendarsController {
     );
   }
 
-  @Get('by-slug/:slug')
+  @Get('organizations/:organizationId/calendars/by-slug/:slug')
   @RequirePermissions(['organization:calendars.read'])
   @ApiOperation({ summary: 'Get Calendar by Slug' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -117,7 +131,7 @@ export class CalendarsController {
     return this.calendarsService.toCalendarResponse(calendar, calendarMember?.role ?? null);
   }
 
-  @Get(':calendarId')
+  @Get('organizations/:organizationId/calendars/:calendarId')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'Get Calendar' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -132,7 +146,7 @@ export class CalendarsController {
     return this.calendarsService.toCalendarResponse(calendar, calendarMember?.role ?? null);
   }
 
-  @Patch(':calendarId')
+  @Patch('organizations/:organizationId/calendars/:calendarId')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Update Calendar' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -150,7 +164,7 @@ export class CalendarsController {
     return this.calendarsService.update(calendar, calendarMember, activeUser.userId, dto);
   }
 
-  @Delete(':calendarId')
+  @Delete('organizations/:organizationId/calendars/:calendarId')
   @RequirePermissions(['calendar:calendar.delete'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete Calendar' })
@@ -166,7 +180,7 @@ export class CalendarsController {
     await this.calendarsService.delete(calendar, activeUser.userId);
   }
 
-  @Get(':calendarId/members')
+  @Get('organizations/:organizationId/calendars/:calendarId/members')
   @RequirePermissions(['calendar:members.read'])
   @ApiOperation({ summary: 'List Calendar Members' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -183,7 +197,7 @@ export class CalendarsController {
     return this.calendarMembersService.findByCalendarPaginated(calendar.id, query);
   }
 
-  @Post(':calendarId/members')
+  @Post('organizations/:organizationId/calendars/:calendarId/members')
   @RequirePermissions(['calendar:members.add'])
   @ApiOperation({ summary: 'Add Calendar Member' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -201,7 +215,7 @@ export class CalendarsController {
     return this.calendarMembersService.addMember(calendar, actorMember, activeUser.userId, dto);
   }
 
-  @Patch(':calendarId/members/:memberId')
+  @Patch('organizations/:organizationId/calendars/:calendarId/members/:memberId')
   @RequirePermissions(['calendar:members.update'])
   @ApiOperation({ summary: 'Update member role' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -228,7 +242,7 @@ export class CalendarsController {
     );
   }
 
-  @Delete(':calendarId/members/me')
+  @Delete('organizations/:organizationId/calendars/:calendarId/members/me')
   @RequirePermissions(['calendar:calendar.read'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Leave Calendar' })
@@ -243,7 +257,7 @@ export class CalendarsController {
     await this.calendarMembersService.leave(calendar.id, activeUser.userId);
   }
 
-  @Delete(':calendarId/members/:memberId')
+  @Delete('organizations/:organizationId/calendars/:calendarId/members/:memberId')
   @RequirePermissions(['calendar:members.remove'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove Calendar Member' })
@@ -262,7 +276,7 @@ export class CalendarsController {
     await this.calendarMembersService.removeMember(calendar.id, memberId, activeUser.userId);
   }
 
-  @Post(':calendarId/avatar')
+  @Post('organizations/:organizationId/calendars/:calendarId/avatar')
   @RequirePermissions(['calendar:calendar.update'])
   @UseInterceptors(
     FileInterceptor('file', {
@@ -303,7 +317,7 @@ export class CalendarsController {
     return this.calendarsService.uploadAvatar(calendar.id, calendarMember, file);
   }
 
-  @Delete(':calendarId/avatar')
+  @Delete('organizations/:organizationId/calendars/:calendarId/avatar')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Delete Calendar Avatar' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -322,7 +336,7 @@ export class CalendarsController {
     return await this.calendarsService.deleteAvatar(calendar.id, calendarMember);
   }
 
-  @Get(':calendarId/forms')
+  @Get('organizations/:organizationId/calendars/:calendarId/forms')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'List Calendar Forms' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -339,7 +353,7 @@ export class CalendarsController {
     return this.calendarFormsService.findByCalendarPaginated(calendar.id, query);
   }
 
-  @Post(':calendarId/forms')
+  @Post('organizations/:organizationId/calendars/:calendarId/forms')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Attach Form to Calendar' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -355,7 +369,7 @@ export class CalendarsController {
     return this.calendarFormsService.attachForm(calendar, activeUser.userId, dto);
   }
 
-  @Get(':calendarId/forms/:calendarFormId')
+  @Get('organizations/:organizationId/calendars/:calendarId/forms/:calendarFormId')
   @RequirePermissions(['calendar:calendar.read'])
   @ApiOperation({ summary: 'Get Calendar Form' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -370,7 +384,7 @@ export class CalendarsController {
     return this.calendarFormsService.toResponse(calendarForm);
   }
 
-  @Patch(':calendarId/forms/:calendarFormId')
+  @Patch('organizations/:organizationId/calendars/:calendarId/forms/:calendarFormId')
   @RequirePermissions(['calendar:calendar.update'])
   @ApiOperation({ summary: 'Update Calendar Form' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -388,7 +402,7 @@ export class CalendarsController {
     return this.calendarFormsService.update(calendarFormId, activeUser.userId, dto);
   }
 
-  @Delete(':calendarId/forms/:calendarFormId')
+  @Delete('organizations/:organizationId/calendars/:calendarId/forms/:calendarFormId')
   @RequirePermissions(['calendar:calendar.update'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Detach Form from Calendar' })
