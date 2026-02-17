@@ -528,7 +528,8 @@
         "status": {
           "installed": "Installed",
           "available": "Available",
-          "unavailable": "Unavailable"
+          "unavailable": "Unavailable",
+          "label": "Status"
         },
         "empty": {
           "title": "No Plugins Found",
@@ -541,12 +542,20 @@
         "notAvailableDescription": "These plugins must be enabled by your system administrator before you can install them.",
         "name": "Name",
         "version": "Version",
+        "versionShort": "v{version}",
         "enabled": "Active",
         "install": "Install",
         "uninstall": "Uninstall",
         "contactAdmin": "Contact Admin",
         "uninstallConfirmTitle": "Uninstall Plugin?",
-        "uninstallConfirmDescription": "Are you sure you want to uninstall {name}? You can reinstall it later."
+        "uninstallConfirmDescription": "Are you sure you want to uninstall {name}? You can reinstall it later.",
+        "scopes": "Scopes",
+        "capabilities": "Capabilities",
+        "category": "Category",
+        "categoryDefault": "General",
+        "authorPlaceholder": "Unknown Author",
+        "by": "by {author}",
+        "installations": "Installations"
       },
       "dangerZone": {
         "title": "Danger Zone",
@@ -590,6 +599,9 @@
         "pluginInstallError": "Failed to install plugin",
         "pluginUninstalled": "Plugin uninstalled successfully",
         "pluginUninstallError": "Failed to uninstall plugin",
+        "pluginEnabled": "Plugin enabled successfully",
+        "pluginDisabled": "Plugin disabled successfully",
+        "pluginToggleError": "Failed to toggle plugin",
         "ownershipTransferred": "Ownership transferred successfully",
         "ownershipTransferError": "Failed to transfer ownership"
       }
@@ -1433,8 +1445,18 @@
           "enterCustom": "Enter custom",
           "customPlaceholder": "Enter custom value...",
           "noOptions": "No options available"
+        },
+        "url": {
+          "openInNewTab": "Open in new tab"
+        },
+        "template": {
+          "variables": "Variables",
+          "placeholder": "Type text and insert variables...",
+          "noVariables": "No variables available"
         }
-      }
+      },
+      "resetToDefault": "Reset",
+      "general": "General"
     },
     "oauth": {
       "microsoftAccount": "Microsoft Account",

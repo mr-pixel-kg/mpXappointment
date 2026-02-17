@@ -528,7 +528,8 @@
         "status": {
           "installed": "Installiert",
           "available": "Verfügbar",
-          "unavailable": "Nicht verfügbar"
+          "unavailable": "Nicht verfügbar",
+          "label": "Status"
         },
         "empty": {
           "title": "Keine Plugins gefunden",
@@ -541,12 +542,20 @@
         "notAvailableDescription": "Diese Plugins müssen von Ihrem Systemadministrator aktiviert werden, bevor Sie sie installieren können.",
         "name": "Name",
         "version": "Version",
+        "versionShort": "v{version}",
         "enabled": "Aktiv",
         "install": "Installieren",
         "uninstall": "Deinstallieren",
         "contactAdmin": "Admin kontaktieren",
         "uninstallConfirmTitle": "Plugin deinstallieren?",
-        "uninstallConfirmDescription": "Möchten Sie {name} wirklich deinstallieren? Sie können es später erneut installieren."
+        "uninstallConfirmDescription": "Möchten Sie {name} wirklich deinstallieren? Sie können es später erneut installieren.",
+        "scopes": "Bereiche",
+        "capabilities": "Funktionen",
+        "category": "Kategorie",
+        "categoryDefault": "Allgemein",
+        "authorPlaceholder": "Unbekannter Autor",
+        "by": "von {author}",
+        "installations": "Installationen"
       },
       "dangerZone": {
         "title": "Gefahrenzone",
@@ -590,6 +599,9 @@
         "pluginInstallError": "Plugin konnte nicht installiert werden",
         "pluginUninstalled": "Plugin erfolgreich deinstalliert",
         "pluginUninstallError": "Plugin konnte nicht deinstalliert werden",
+        "pluginEnabled": "Plugin erfolgreich aktiviert",
+        "pluginDisabled": "Plugin erfolgreich deaktiviert",
+        "pluginToggleError": "Plugin konnte nicht umgeschaltet werden",
         "ownershipTransferred": "Eigentümerschaft erfolgreich übertragen",
         "ownershipTransferError": "Eigentümerschaft konnte nicht übertragen werden"
       }
@@ -1429,8 +1441,18 @@
           "enterCustom": "Eigenen Wert eingeben",
           "customPlaceholder": "Eigenen Wert eingeben...",
           "noOptions": "Keine Optionen verfügbar"
+        },
+        "url": {
+          "openInNewTab": "In neuem Tab öffnen"
+        },
+        "template": {
+          "variables": "Variablen",
+          "placeholder": "Text eingeben und Variablen einfügen...",
+          "noVariables": "Keine Variablen verfügbar"
         }
-      }
+      },
+      "resetToDefault": "Zurücksetzen",
+      "general": "Allgemein"
     },
     "oauth": {
       "microsoftAccount": "Microsoft-Konto",

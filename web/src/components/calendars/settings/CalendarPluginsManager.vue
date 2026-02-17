@@ -26,6 +26,7 @@ const {
   saveConfig,
   installPlugin,
   uninstallPlugin,
+  togglePlugin,
 } = usePluginConfig(PluginContext.CALENDAR, {
   organizationId: props.organizationId,
   calendarId: props.calendarId,
@@ -87,6 +88,10 @@ async function handleUninstall(pluginId: string) {
   await fetchPlugins();
 }
 
+async function handleToggle(pluginId: string) {
+  await togglePlugin(pluginId);
+}
+
 onMounted(() => {
   fetchPlugins();
 });
@@ -103,6 +108,7 @@ onMounted(() => {
       @install="handleInstall"
       @uninstall="handleUninstall"
       @configure="openConfigDialog"
+      @toggle="handleToggle"
     />
 
     <PluginConfigDialog

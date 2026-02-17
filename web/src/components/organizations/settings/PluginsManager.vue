@@ -20,6 +20,7 @@ const {
   saveConfig,
   installPlugin,
   uninstallPlugin,
+  togglePlugin,
 } = usePluginConfig(PluginContext.ORGANIZATION, { organizationId: props.organizationId });
 
 const configDialogOpen = ref(false);
@@ -60,6 +61,10 @@ async function handleUninstall(pluginId: string) {
   await uninstallPlugin(pluginId);
 }
 
+async function handleToggle(pluginId: string) {
+  await togglePlugin(pluginId);
+}
+
 onMounted(() => {
   fetchPlugins();
 });
@@ -76,6 +81,7 @@ onMounted(() => {
       @install="handleInstall"
       @uninstall="handleUninstall"
       @configure="openConfigDialog"
+      @toggle="handleToggle"
     />
 
     <PluginConfigDialog
