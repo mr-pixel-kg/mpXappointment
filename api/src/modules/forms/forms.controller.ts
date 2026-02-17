@@ -29,6 +29,8 @@ import { RequirePermissions } from '../rbac/decorators/require-permissions.decor
 import { FormsService } from './forms.service';
 import { FormMembersService } from './form-members.service';
 import { AddFormMemberDto } from './dto/add-form-member.dto';
+import { AdminFormQueryDto } from './dto/admin-form-query.dto';
+import { PaginatedAdminFormResponseDto } from './dto/admin-form-response.dto';
 import { FormMemberQueryDto } from './dto/form-member-query.dto';
 import { FormMemberResponseDto } from './dto/form-member-response.dto';
 import { FormQueryDto } from './dto/form-query.dto';
@@ -44,14 +46,26 @@ import { FormMember } from './entities/form-member.entity';
 
 @ApiTags('Forms')
 @ApiBearerAuth('access_token')
-@Controller('organizations/:organizationId/forms')
+@Controller()
 export class FormsController {
   constructor(
     private readonly formsService: FormsService,
     private readonly formMembersService: FormMembersService,
   ) {}
 
-  @Post()
+  @Get('forms')
+  @RequirePermissions(['global:forms.read'])
+  @ApiOperation({ summary: 'List All Forms (Admin)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Paginated list of all forms across organizations',
+    type: PaginatedAdminFormResponseDto,
+  })
+  findAllAdmin(@Query() query: AdminFormQueryDto): Promise<PaginatedAdminFormResponseDto> {
+    return this.formsService.findAllAdmin(query);
+  }
+
+  @Post('organizations/:organizationId/forms')
   @RequirePermissions(['organization:forms.create'])
   @ApiOperation({ summary: 'Create Form' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -64,7 +78,7 @@ export class FormsController {
     return this.formsService.create(organization.id, activeUser.userId, dto);
   }
 
-  @Get()
+  @Get('organizations/:organizationId/forms')
   @RequirePermissions(['organization:forms.read'])
   @ApiOperation({ summary: 'List Forms' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -81,7 +95,7 @@ export class FormsController {
     return this.formsService.findByOrganizationPaginated(organization.id, activeUser.userId, query);
   }
 
-  @Get('by-slug/:slug')
+  @Get('organizations/:organizationId/forms/by-slug/:slug')
   @RequirePermissions(['organization:forms.read'])
   @ApiOperation({ summary: 'Get Form by Slug' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -98,7 +112,7 @@ export class FormsController {
     return this.formsService.toFormResponse(form, formMember?.role ?? null);
   }
 
-  @Get(':formId')
+  @Get('organizations/:organizationId/forms/:formId')
   @RequirePermissions(['form:form.read'])
   @ApiOperation({ summary: 'Get Form' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -113,7 +127,7 @@ export class FormsController {
     return this.formsService.toFormResponse(form, formMember?.role ?? null);
   }
 
-  @Patch(':formId')
+  @Patch('organizations/:organizationId/forms/:formId')
   @RequirePermissions(['form:form.update'])
   @ApiOperation({ summary: 'Update Form' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -131,7 +145,7 @@ export class FormsController {
     return this.formsService.update(form, formMember, activeUser.userId, dto);
   }
 
-  @Delete(':formId')
+  @Delete('organizations/:organizationId/forms/:formId')
   @RequirePermissions(['form:form.delete'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete Form' })
@@ -147,7 +161,7 @@ export class FormsController {
     await this.formsService.delete(form, activeUser.userId);
   }
 
-  @Get(':formId/schema')
+  @Get('organizations/:organizationId/forms/:formId/schema')
   @RequirePermissions(['form:form.read'])
   @ApiOperation({ summary: 'Get Form Schema' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -162,7 +176,7 @@ export class FormsController {
     };
   }
 
-  @Patch(':formId/schema')
+  @Patch('organizations/:organizationId/forms/:formId/schema')
   @RequirePermissions(['form:form.update'])
   @ApiOperation({ summary: 'Update Form Schema' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -184,7 +198,7 @@ export class FormsController {
     };
   }
 
-  @Get(':formId/members')
+  @Get('organizations/:organizationId/forms/:formId/members')
   @RequirePermissions(['form:members.read'])
   @ApiOperation({ summary: 'List Form Members' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -201,7 +215,7 @@ export class FormsController {
     return this.formMembersService.findByFormPaginated(form.id, query);
   }
 
-  @Post(':formId/members')
+  @Post('organizations/:organizationId/forms/:formId/members')
   @RequirePermissions(['form:members.add'])
   @ApiOperation({ summary: 'Add Form Member' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -219,7 +233,7 @@ export class FormsController {
     return this.formMembersService.addMember(form, actorMember, activeUser.userId, dto);
   }
 
-  @Patch(':formId/members/:memberId')
+  @Patch('organizations/:organizationId/forms/:formId/members/:memberId')
   @RequirePermissions(['form:members.update'])
   @ApiOperation({ summary: 'Update member role' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -246,7 +260,7 @@ export class FormsController {
     );
   }
 
-  @Delete(':formId/members/me')
+  @Delete('organizations/:organizationId/forms/:formId/members/me')
   @RequirePermissions(['form:form.read'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Leave Form' })
@@ -261,7 +275,7 @@ export class FormsController {
     await this.formMembersService.leave(form.id, activeUser.userId);
   }
 
-  @Delete(':formId/members/:memberId')
+  @Delete('organizations/:organizationId/forms/:formId/members/:memberId')
   @RequirePermissions(['form:members.remove'])
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove Form Member' })
