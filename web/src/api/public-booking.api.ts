@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { i18n } from '@/i18n';
 import type {
   PublicBookingFormResponseDto,
   PublicBookingSubmitDto,
@@ -13,6 +14,11 @@ const publicClient = axios.create({
   baseURL: import.meta.env.WEB_API_URL,
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
+});
+
+publicClient.interceptors.request.use((config) => {
+  config.headers['x-lang'] = i18n.global.locale.value;
+  return config;
 });
 
 export const publicBookingApi = {

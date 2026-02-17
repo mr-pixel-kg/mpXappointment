@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from '@/utils/storage';
 import { useAuthStore } from '@/stores/auth.store';
+import { i18n } from '@/i18n';
 
 const apiClient: AxiosInstance = axios.create({
   baseURL: import.meta.env.WEB_API_URL,
@@ -24,6 +25,7 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  config.headers['x-lang'] = i18n.global.locale.value;
   return config;
 });
 

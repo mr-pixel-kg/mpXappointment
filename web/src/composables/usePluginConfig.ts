@@ -107,6 +107,7 @@ export function usePluginConfig(context: PluginContext, ids: PluginContextIds) {
       const plugin = plugins.value.find((p) => p.manifest.id === pluginId);
       if (plugin) {
         plugin.isEnabled = true;
+        plugin.config = {};
       }
 
       toast.success(t('organizations.settings.messages.pluginInstalled'));
@@ -130,6 +131,7 @@ export function usePluginConfig(context: PluginContext, ids: PluginContextIds) {
       const plugin = plugins.value.find((p) => p.manifest.id === pluginId);
       if (plugin) {
         plugin.isEnabled = false;
+        plugin.config = undefined;
       }
 
       toast.success(t('organizations.settings.messages.pluginUninstalled'));
@@ -138,6 +140,38 @@ export function usePluginConfig(context: PluginContext, ids: PluginContextIds) {
     } catch (error) {
       console.error('Failed to uninstall plugin:', error);
       toast.error(t('organizations.settings.messages.pluginUninstallError'));
+      return false;
+    }
+  }
+
+  async function togglePlugin(pluginId: string): Promise<boolean> {
+    const plugin = plugins.value.find((p) => p.manifest.id === pluginId);
+    if (!plugin) return false;
+
+    const newEnabled = !plugin.isEnabled;
+    try {
+      if (context === 'organization') {
+        await organizationPluginsApi.update(ids.organizationId, pluginId, {
+          isEnabled: newEnabled,
+        });
+      } else if (ids.calendarId) {
+        await calendarPluginsApi.update(ids.organizationId, ids.calendarId, pluginId, {
+          isEnabled: newEnabled,
+        });
+      }
+
+      plugin.isEnabled = newEnabled;
+
+      toast.success(
+        newEnabled
+          ? t('organizations.settings.messages.pluginEnabled')
+          : t('organizations.settings.messages.pluginDisabled'),
+      );
+
+      return true;
+    } catch (error) {
+      console.error('Failed to toggle plugin:', error);
+      toast.error(t('organizations.settings.messages.pluginToggleError'));
       return false;
     }
   }
@@ -160,5 +194,6 @@ export function usePluginConfig(context: PluginContext, ids: PluginContextIds) {
     getSchema,
     installPlugin,
     uninstallPlugin,
+    togglePlugin,
   };
 }

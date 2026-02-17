@@ -33,12 +33,15 @@ export interface PluginManifestResponseDto {
   id: string;
   name: string;
   version: string;
+  author: string;
   description?: string;
+  longDescription?: string;
   scopes: PluginScope[];
   capabilities: PluginCapability[];
   handledEvents: PluginEventType[];
   providedData: DataProviderType[];
   configSchema?: PluginConfigSchema;
+  iconUrl?: string;
 }
 
 export interface PluginListItemDto {
@@ -46,6 +49,7 @@ export interface PluginListItemDto {
   isProvisioned: boolean;
   isEnabled: boolean;
   config?: Record<string, unknown>;
+  installationCount?: number;
 }
 
 export interface PluginConfigDto {
@@ -81,6 +85,13 @@ export const ConfigFieldType = {
   ARRAY: 'array',
   ENUM: 'enum',
   OAUTH: 'oauth',
+  TEXTAREA: 'textarea',
+  CHECKBOX: 'checkbox',
+  RADIO: 'radio',
+  SLIDER: 'slider',
+  STEPPER: 'stepper',
+  URL: 'url',
+  TEMPLATE: 'template',
 } as const;
 export type ConfigFieldType = (typeof ConfigFieldType)[keyof typeof ConfigFieldType];
 
@@ -101,8 +112,15 @@ export interface OAuthFieldStatus {
   connectedAt?: string;
 }
 
+export interface TemplateVariable {
+  key: string;
+  label: string;
+  group?: string;
+}
+
 export interface ConfigField {
   type: ConfigFieldType;
+  label?: string;
   required?: boolean;
   secret?: boolean;
   description?: string;
@@ -113,6 +131,15 @@ export interface ConfigField {
   allowCustomValue?: boolean;
   oauthProvider?: string;
   oauthStatus?: OAuthFieldStatus;
+  group?: string;
+  placeholder?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  rows?: number;
+  suffix?: string;
+  hidden?: boolean;
+  variables?: TemplateVariable[];
 }
 
 export type ConfigSchema = Record<string, ConfigField>;
