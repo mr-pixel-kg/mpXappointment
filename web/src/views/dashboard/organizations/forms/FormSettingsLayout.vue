@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { Settings, Users, Hammer } from 'lucide-vue-next';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
 import { useFormStore } from '@/stores/form.store';
@@ -69,35 +70,135 @@ watch(formSlug, () => {
     </Tabs>
 
     <RouterView v-if="!isLoading && currentForm" />
+    <div v-else-if="isLoading && currentTab === 'general'" class="space-y-6">
+      <Card>
+        <CardHeader>
+          <Skeleton class="h-6 w-40" />
+          <Skeleton class="h-4 w-64" />
+        </CardHeader>
+        <CardContent class="space-y-6">
+          <div class="space-y-2">
+            <Skeleton class="h-4 w-16" />
+            <Skeleton class="h-10 w-full" />
+            <Skeleton class="h-4 w-48" />
+          </div>
+          <div class="space-y-2">
+            <Skeleton class="h-4 w-12" />
+            <Skeleton class="h-10 w-full" />
+            <Skeleton class="h-4 w-64" />
+          </div>
+          <div class="space-y-2">
+            <Skeleton class="h-4 w-20" />
+            <Skeleton class="h-24 w-full" />
+            <Skeleton class="h-4 w-56" />
+          </div>
+          <div class="space-y-2">
+            <Skeleton class="h-4 w-16" />
+            <Skeleton class="h-10 w-60" />
+            <Skeleton class="h-4 w-52" />
+          </div>
+          <div class="flex items-center justify-between rounded-lg border p-4">
+            <div class="space-y-1">
+              <Skeleton class="h-5 w-32" />
+              <Skeleton class="h-4 w-48" />
+            </div>
+            <Skeleton class="h-5 w-9 rounded-full" />
+          </div>
+          <Skeleton class="h-10 w-32" />
+        </CardContent>
+      </Card>
+      <Card class="border-destructive/50">
+        <CardHeader>
+          <Skeleton class="h-6 w-32" />
+        </CardHeader>
+        <CardContent>
+          <div class="border-destructive/50 bg-destructive/5 space-y-4 rounded-lg border p-4">
+            <Skeleton class="h-4 w-3/4" />
+            <Skeleton class="h-10 w-36" />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+    <div v-else-if="isLoading && currentTab === 'builder'" class="space-y-6">
+      <Card class="flex flex-col" style="min-height: calc(100vh - 280px)">
+        <CardHeader>
+          <Skeleton class="h-6 w-36" />
+          <Skeleton class="h-4 w-72" />
+        </CardHeader>
+        <CardContent class="flex-1 space-y-4">
+          <div class="flex items-center justify-between">
+            <Skeleton class="h-10 w-48" />
+            <Skeleton class="h-10 w-32" />
+          </div>
+          <div class="bg-border h-px w-full" />
+          <div class="flex gap-4" style="min-height: 300px">
+            <div class="w-1/3 space-y-3">
+              <Skeleton class="h-12 w-full" />
+              <Skeleton class="h-12 w-full" />
+              <Skeleton class="h-12 w-full" />
+              <Skeleton class="h-12 w-full" />
+            </div>
+            <div class="bg-border w-px" />
+            <div class="flex-1 space-y-4">
+              <Skeleton class="h-6 w-40" />
+              <Skeleton class="h-4 w-64" />
+              <div class="space-y-3">
+                <Skeleton class="h-12 w-full" />
+                <Skeleton class="h-12 w-full" />
+                <Skeleton class="h-12 w-full" />
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+    <div v-else-if="isLoading && currentTab === 'members'" class="space-y-6">
+      <Card>
+        <CardHeader>
+          <Skeleton class="h-6 w-28" />
+          <Skeleton class="h-4 w-56" />
+        </CardHeader>
+        <CardContent class="space-y-4">
+          <div class="flex items-center justify-between gap-4">
+            <Skeleton class="h-10 w-full max-w-sm" />
+            <Skeleton class="h-10 w-36" />
+          </div>
+          <div class="rounded-md border">
+            <div class="flex items-center gap-4 border-b px-4 py-3">
+              <Skeleton class="h-4 w-24" />
+              <Skeleton class="h-4 w-20" />
+              <Skeleton class="h-4 w-28" />
+              <Skeleton class="h-4 w-16" />
+              <Skeleton class="ml-auto h-4 w-8" />
+            </div>
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="flex items-center gap-4 border-b px-4 py-3 last:border-b-0"
+            >
+              <Skeleton class="h-8 w-8 shrink-0 rounded-full" />
+              <Skeleton class="h-4 w-24" />
+              <Skeleton class="h-4 w-20" />
+              <Skeleton class="h-4 w-32" />
+              <Skeleton class="h-5 w-16 rounded-full" />
+              <Skeleton class="ml-auto h-8 w-8" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
     <div v-else-if="isLoading" class="space-y-6">
-      <div class="space-y-2">
-        <Skeleton class="h-4 w-16" />
-        <Skeleton class="h-10 w-full" />
-        <Skeleton class="h-4 w-48" />
-      </div>
-      <div class="space-y-2">
-        <Skeleton class="h-4 w-12" />
-        <Skeleton class="h-10 w-full" />
-        <Skeleton class="h-4 w-64" />
-      </div>
-      <div class="space-y-2">
-        <Skeleton class="h-4 w-20" />
-        <Skeleton class="h-24 w-full" />
-        <Skeleton class="h-4 w-56" />
-      </div>
-      <div class="space-y-2">
-        <Skeleton class="h-4 w-16" />
-        <Skeleton class="h-10 w-60" />
-        <Skeleton class="h-4 w-52" />
-      </div>
-      <div class="flex items-center justify-between rounded-lg border p-4">
-        <div class="space-y-1">
-          <Skeleton class="h-5 w-32" />
-          <Skeleton class="h-4 w-48" />
-        </div>
-        <Skeleton class="h-5 w-9 rounded-full" />
-      </div>
-      <Skeleton class="h-10 w-32" />
+      <Card>
+        <CardHeader>
+          <Skeleton class="h-6 w-40" />
+          <Skeleton class="h-4 w-64" />
+        </CardHeader>
+        <CardContent class="space-y-4">
+          <Skeleton class="h-10 w-full" />
+          <Skeleton class="h-10 w-full" />
+          <Skeleton class="h-10 w-full" />
+        </CardContent>
+      </Card>
     </div>
   </div>
 </template>

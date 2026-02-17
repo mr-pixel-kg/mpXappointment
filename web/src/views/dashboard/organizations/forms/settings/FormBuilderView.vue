@@ -77,9 +77,29 @@ async function handleSave(newSchema: FormSchema) {
       </CardHeader>
       <CardContent class="flex-1">
         <div v-if="isLoading" class="space-y-4">
-          <Skeleton class="h-10 w-full" />
-          <Skeleton class="h-32 w-full" />
-          <Skeleton class="h-32 w-full" />
+          <div class="flex items-center justify-between">
+            <Skeleton class="h-10 w-48" />
+            <Skeleton class="h-10 w-32" />
+          </div>
+          <div class="bg-border h-px w-full" />
+          <div class="flex gap-4" style="min-height: 300px">
+            <div class="w-1/3 space-y-3">
+              <Skeleton class="h-12 w-full" />
+              <Skeleton class="h-12 w-full" />
+              <Skeleton class="h-12 w-full" />
+              <Skeleton class="h-12 w-full" />
+            </div>
+            <div class="bg-border w-px" />
+            <div class="flex-1 space-y-4">
+              <Skeleton class="h-6 w-40" />
+              <Skeleton class="h-4 w-64" />
+              <div class="space-y-3">
+                <Skeleton class="h-12 w-full" />
+                <Skeleton class="h-12 w-full" />
+                <Skeleton class="h-12 w-full" />
+              </div>
+            </div>
+          </div>
         </div>
         <FormBuilder v-else :schema="schema" :is-loading="isSaving" @save="handleSave" />
       </CardContent>

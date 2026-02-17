@@ -207,10 +207,26 @@ function confirmRemove() {
       </Button>
     </div>
 
-    <div v-if="props.isLoading" class="space-y-3">
-      <Skeleton class="h-12 w-full" />
-      <Skeleton class="h-12 w-full" />
-      <Skeleton class="h-12 w-full" />
+    <div v-if="props.isLoading" class="rounded-md border">
+      <div class="flex items-center gap-4 border-b px-4 py-3">
+        <Skeleton class="h-4 w-24" />
+        <Skeleton class="h-4 w-20" />
+        <Skeleton class="h-4 w-28" />
+        <Skeleton class="h-4 w-16" />
+        <Skeleton class="ml-auto h-4 w-8" />
+      </div>
+      <div
+        v-for="i in 5"
+        :key="i"
+        class="flex items-center gap-4 border-b px-4 py-3 last:border-b-0"
+      >
+        <Skeleton class="h-8 w-8 shrink-0 rounded-full" />
+        <Skeleton class="h-4 w-24" />
+        <Skeleton class="h-4 w-20" />
+        <Skeleton class="h-4 w-32" />
+        <Skeleton class="h-5 w-16 rounded-full" />
+        <Skeleton class="ml-auto h-8 w-8" />
+      </div>
     </div>
 
     <div v-else class="rounded-md border">
