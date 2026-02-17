@@ -38,9 +38,7 @@ const emit = defineEmits<{
   'oauth-changed': [];
 }>();
 
-const iconUrl = computed(() =>
-  props.plugin?.iconUrl ? `${import.meta.env.WEB_API_URL}${props.plugin.iconUrl}` : undefined,
-);
+const iconUrl = computed(() => props.plugin?.iconUrl);
 
 const initials = computed(
   () =>

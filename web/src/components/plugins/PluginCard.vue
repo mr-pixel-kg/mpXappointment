@@ -51,11 +51,7 @@ const canConfigure = computed(() => {
   return props.showConfigButton && isInstalled.value && hasConfigSchema.value;
 });
 
-const iconUrl = computed(() =>
-  props.plugin.manifest.iconUrl
-    ? `${import.meta.env.WEB_API_URL}${props.plugin.manifest.iconUrl}`
-    : undefined,
-);
+const iconUrl = computed(() => props.plugin.manifest.iconUrl);
 
 const initials = computed(
   () =>
