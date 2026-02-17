@@ -7,6 +7,13 @@ import ConfigNumberField from './ConfigNumberField.vue';
 import ConfigBooleanField from './ConfigBooleanField.vue';
 import ConfigSelectField from './ConfigSelectField.vue';
 import ConfigOAuthField from './ConfigOAuthField.vue';
+import ConfigTextareaField from './ConfigTextareaField.vue';
+import ConfigCheckboxField from './ConfigCheckboxField.vue';
+import ConfigRadioField from './ConfigRadioField.vue';
+import ConfigSliderField from './ConfigSliderField.vue';
+import ConfigStepperField from './ConfigStepperField.vue';
+import ConfigUrlField from './ConfigUrlField.vue';
+import ConfigTemplateField from './ConfigTemplateField.vue';
 
 const props = defineProps<{
   fieldKey: string;
@@ -33,6 +40,25 @@ const fieldComponent = computed(() => {
 
   if (props.config.secret && props.config.type === ConfigFieldType.STRING) {
     return ConfigSecretField;
+  }
+
+  switch (props.config.type) {
+    case ConfigFieldType.TEXTAREA:
+      return ConfigTextareaField;
+    case ConfigFieldType.CHECKBOX:
+      return ConfigCheckboxField;
+    case ConfigFieldType.RADIO:
+      return ConfigRadioField;
+    case ConfigFieldType.SLIDER:
+      return ConfigSliderField;
+    case ConfigFieldType.STEPPER:
+      return ConfigStepperField;
+    case ConfigFieldType.URL:
+      return ConfigUrlField;
+    case ConfigFieldType.TEMPLATE:
+      return ConfigTemplateField;
+    default:
+      break;
   }
 
   if (
