@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Download, Trash2, Lock, Settings } from 'lucide-vue-next';
+import { Download, Lock, MoreHorizontal, Settings, Trash2, Dot } from 'lucide-vue-next';
 import type { PluginListItemDto, PluginContext } from '@/types';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const { t } = useI18n();
 
@@ -29,10 +30,12 @@ const emit = defineEmits<{
   install: [pluginId: string];
   uninstall: [pluginId: string];
   configure: [pluginId: string];
+  detail: [pluginId: string];
+  toggle: [pluginId: string];
 }>();
 
-const isInstalled = computed(() => props.plugin.isEnabled);
-const isAvailable = computed(() => props.plugin.isProvisioned && !props.plugin.isEnabled);
+const isInstalled = computed(() => props.plugin.config !== undefined);
+const isAvailable = computed(() => props.plugin.isProvisioned && !isInstalled.value);
 const isUnavailable = computed(() => !props.plugin.isProvisioned);
 
 const hasConfigSchema = computed(() => {
@@ -47,47 +50,85 @@ const hasConfigSchema = computed(() => {
 const canConfigure = computed(() => {
   return props.showConfigButton && isInstalled.value && hasConfigSchema.value;
 });
+
+const iconUrl = computed(() =>
+  props.plugin.manifest.iconUrl
+    ? `${import.meta.env.WEB_API_URL}${props.plugin.manifest.iconUrl}`
+    : undefined,
+);
+
+const initials = computed(
+  () =>
+    props.plugin.manifest.name
+      ?.split(' ')
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() ?? '',
+);
 </script>
 
 <template>
-  <Card class="flex h-full flex-col" :class="{ 'opacity-60': isUnavailable }">
-    <CardHeader class="pb-3">
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0 flex-1">
-          <CardTitle class="truncate text-base">
-            {{ plugin.manifest.name }}
-          </CardTitle>
-          <CardDescription class="text-xs">{{ plugin.manifest.version }}</CardDescription>
-        </div>
-        <Badge v-if="isInstalled" variant="secondary" class="shrink-0">
+  <div
+    class="hover:bg-muted/50 flex cursor-pointer items-center gap-4 rounded-lg border p-4 transition-colors"
+    :class="{ 'opacity-60': isUnavailable }"
+    @click="emit('detail', plugin.manifest.id)"
+  >
+    <Avatar class="size-16 rounded-lg border">
+      <AvatarImage v-if="iconUrl" :src="iconUrl" :alt="plugin.manifest.name" />
+      <AvatarFallback class="rounded-lg text-sm font-semibold">{{ initials }}</AvatarFallback>
+    </Avatar>
+
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2">
+        <span class="truncate text-sm font-medium">{{ plugin.manifest.name }}</span>
+        <Badge v-if="isInstalled" variant="secondary" class="shrink-0 text-xs">
           {{ t('organizations.settings.pluginsManager.filters.installed') }}
         </Badge>
-        <Badge v-else-if="isAvailable" variant="outline" class="shrink-0">
+        <Badge v-else-if="isAvailable" variant="outline" class="shrink-0 text-xs">
           {{ t('organizations.settings.pluginsManager.status.available') }}
         </Badge>
-        <Badge v-else variant="outline" class="shrink-0 opacity-60">
+        <Badge v-else variant="outline" class="shrink-0 text-xs opacity-60">
           {{ t('organizations.settings.pluginsManager.status.unavailable') }}
         </Badge>
       </div>
-    </CardHeader>
-
-    <CardContent class="flex-1 pb-3">
-      <p v-if="plugin.manifest.description" class="text-muted-foreground line-clamp-3 text-sm">
+      <p v-if="plugin.manifest.description" class="text-muted-foreground line-clamp-1 text-sm">
         {{ plugin.manifest.description }}
       </p>
-    </CardContent>
+      <div class="text-muted-foreground mt-0.5 flex items-center gap-2 text-xs">
+        <span class="font-mono">{{
+          t('organizations.settings.pluginsManager.versionShort', {
+            version: plugin.manifest.version,
+          })
+        }}</span>
+        <span><Dot /></span>
+        <span>{{
+          t('organizations.settings.pluginsManager.by', { author: plugin.manifest.author })
+        }}</span>
+      </div>
+    </div>
 
-    <CardFooter>
-      <!-- Available: Install button -->
-      <template v-if="isAvailable">
-        <Tooltip v-if="props.canManage === false" class="w-full">
+    <div class="shrink-0" @click.stop>
+      <template v-if="isUnavailable">
+        <Tooltip>
           <TooltipTrigger as-child>
-            <span class="w-full">
-              <Button size="sm" class="w-full" disabled>
-                <Download class="mr-2 h-4 w-4 shrink-0" />
-                <span class="truncate">
-                  {{ t('organizations.settings.pluginsManager.install') }}
-                </span>
+            <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
+              <Lock class="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {{ t('organizations.settings.pluginsManager.contactAdmin') }}
+          </TooltipContent>
+        </Tooltip>
+      </template>
+
+      <template v-else-if="isAvailable">
+        <Tooltip v-if="props.canManage === false">
+          <TooltipTrigger as-child>
+            <span>
+              <Button variant="outline" size="sm" disabled>
+                <Download class="mr-2 h-4 w-4" />
+                {{ t('organizations.settings.pluginsManager.install') }}
               </Button>
             </span>
           </TooltipTrigger>
@@ -95,95 +136,66 @@ const canConfigure = computed(() => {
         </Tooltip>
         <Button
           v-else
+          variant="outline"
           size="sm"
-          class="w-full"
           :disabled="props.isLoading"
           @click="emit('install', plugin.manifest.id)"
         >
-          <Download class="mr-2 h-4 w-4 shrink-0" />
-          <span class="truncate">
-            {{ t('organizations.settings.pluginsManager.install') }}
-          </span>
+          <Download class="mr-2 h-4 w-4" />
+          {{ t('organizations.settings.pluginsManager.install') }}
         </Button>
       </template>
 
-      <!-- Installed: Configure (icon) and Uninstall (text) buttons -->
       <template v-else-if="isInstalled">
-        <div class="flex w-full items-center gap-2">
-          <template v-if="props.canManage === false">
-            <Tooltip v-if="canConfigure">
-              <TooltipTrigger as-child>
-                <span>
-                  <Button variant="outline" size="icon" class="h-8 w-8 shrink-0" disabled>
-                    <Settings class="h-4 w-4" />
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-            </Tooltip>
-            <Tooltip class="flex-1">
-              <TooltipTrigger as-child>
-                <span class="block w-full">
-                  <Button variant="outline" size="sm" class="w-full" disabled>
-                    <Trash2 class="mr-2 h-4 w-4 shrink-0" />
-                    <span class="truncate">
-                      {{ t('organizations.settings.pluginsManager.uninstall') }}
-                    </span>
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-            </Tooltip>
-          </template>
-          <template v-else>
-            <Tooltip v-if="canConfigure">
-              <TooltipTrigger as-child>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  class="h-8 w-8 shrink-0"
-                  :disabled="props.isLoading"
-                  @click="emit('configure', plugin.manifest.id)"
-                >
-                  <Settings class="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{{ t('plugins.config.configure') }}</TooltipContent>
-            </Tooltip>
-            <Button
-              variant="outline"
-              size="sm"
-              class="flex-1"
-              :disabled="props.isLoading"
-              @click="emit('uninstall', plugin.manifest.id)"
-            >
-              <Trash2 class="mr-2 h-4 w-4 shrink-0" />
-              <span class="truncate">
-                {{ t('organizations.settings.pluginsManager.uninstall') }}
+        <div class="flex items-center gap-2">
+          <Tooltip v-if="props.canManage === false">
+            <TooltipTrigger as-child>
+              <span>
+                <Switch :model-value="plugin.isEnabled" disabled />
               </span>
-            </Button>
-          </template>
+            </TooltipTrigger>
+            <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+          </Tooltip>
+          <Switch
+            v-else
+            :model-value="plugin.isEnabled"
+            :disabled="props.isLoading"
+            @update:model-value="emit('toggle', plugin.manifest.id)"
+          />
+
+          <Tooltip v-if="props.canManage === false">
+            <TooltipTrigger as-child>
+              <span>
+                <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
+                  <MoreHorizontal class="h-4 w-4" />
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+          </Tooltip>
+          <DropdownMenu v-else>
+            <DropdownMenuTrigger as-child>
+              <Button variant="ghost" size="icon" class="h-8 w-8">
+                <MoreHorizontal class="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem v-if="canConfigure" @click="emit('configure', plugin.manifest.id)">
+                <Settings class="mr-2 h-4 w-4" />
+                {{ t('plugins.config.configure') }}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator v-if="canConfigure" />
+              <DropdownMenuItem
+                class="text-destructive focus:text-destructive"
+                @click="emit('uninstall', plugin.manifest.id)"
+              >
+                <Trash2 class="mr-2 h-4 w-4" />
+                {{ t('organizations.settings.pluginsManager.uninstall') }}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </template>
-
-      <!-- Unavailable: Locked button -->
-      <template v-else>
-        <Tooltip class="w-full">
-          <TooltipTrigger as-child>
-            <span class="w-full">
-              <Button variant="outline" size="sm" class="w-full" disabled>
-                <Lock class="mr-2 h-4 w-4 shrink-0" />
-                <span class="truncate">
-                  {{ t('organizations.settings.pluginsManager.status.unavailable') }}
-                </span>
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            {{ t('organizations.settings.pluginsManager.contactAdmin') }}
-          </TooltipContent>
-        </Tooltip>
-      </template>
-    </CardFooter>
-  </Card>
+    </div>
+  </div>
 </template>

@@ -6,7 +6,6 @@ import type { PluginListItemDto, PluginContext } from '@/types';
 
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -24,7 +23,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import PluginCard from './PluginCard.vue';
+import PluginDetailDialog from './PluginDetailDialog.vue';
 
 const { t } = useI18n();
 
@@ -47,6 +54,7 @@ const emit = defineEmits<{
   install: [pluginId: string];
   uninstall: [pluginId: string];
   configure: [pluginId: string];
+  toggle: [pluginId: string];
   'update:searchValue': [value: string];
   filterChange: [filters: Partial<PluginFilters>];
 }>();
@@ -57,6 +65,9 @@ const installFilter = ref<string>(props.filters?.installation ?? 'all');
 
 const showUninstallDialog = ref(false);
 const pluginToUninstall = ref<PluginListItemDto | null>(null);
+
+const showDetailDialog = ref(false);
+const pluginToView = ref<PluginListItemDto | null>(null);
 
 watch(
   () => props.searchValue,
@@ -96,9 +107,9 @@ const filteredPlugins = computed(() => {
   }
 
   if (installFilter.value === 'installed') {
-    plugins = plugins.filter((p) => p.isEnabled);
+    plugins = plugins.filter((p) => p.config !== undefined);
   } else if (installFilter.value === 'not-installed') {
-    plugins = plugins.filter((p) => !p.isEnabled);
+    plugins = plugins.filter((p) => p.config === undefined);
   }
 
   return plugins;
@@ -137,9 +148,16 @@ function handleConfigure(pluginId: string) {
   emit('configure', pluginId);
 }
 
-function handleUninstallClick(plugin: PluginListItemDto) {
-  pluginToUninstall.value = plugin;
-  showUninstallDialog.value = true;
+function handleToggle(pluginId: string) {
+  emit('toggle', pluginId);
+}
+
+function handleUninstallClick(pluginId: string) {
+  const plugin = props.plugins.find((p) => p.manifest.id === pluginId);
+  if (plugin) {
+    pluginToUninstall.value = plugin;
+    showUninstallDialog.value = true;
+  }
 }
 
 function confirmUninstall() {
@@ -148,6 +166,14 @@ function confirmUninstall() {
   }
   showUninstallDialog.value = false;
   pluginToUninstall.value = null;
+}
+
+function handleDetailClick(pluginId: string) {
+  const plugin = props.plugins.find((p) => p.manifest.id === pluginId);
+  if (plugin) {
+    pluginToView.value = plugin;
+    showDetailDialog.value = true;
+  }
 }
 </script>
 
@@ -203,53 +229,40 @@ function confirmUninstall() {
       </div>
     </div>
 
-    <div
-      v-if="props.isLoading"
-      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-    >
-      <Card v-for="i in 8" :key="i" class="flex h-full flex-col">
-        <CardHeader class="pb-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0 flex-1 space-y-2">
-              <Skeleton class="h-5 w-3/4" />
-              <Skeleton class="h-3 w-16" />
-            </div>
-            <Skeleton class="h-5 w-16 shrink-0 rounded-full" />
+    <div v-if="props.isLoading" class="space-y-2">
+      <div v-for="i in 4" :key="i" class="flex items-center gap-4 rounded-lg border p-4">
+        <Skeleton class="h-10 w-10 shrink-0 rounded-lg" />
+        <div class="min-w-0 flex-1 space-y-2">
+          <div class="flex items-center gap-2">
+            <Skeleton class="h-4 w-32" />
+            <Skeleton class="h-5 w-16 rounded-full" />
           </div>
-        </CardHeader>
-        <CardContent class="flex-1 pb-3">
-          <div class="space-y-2">
-            <Skeleton class="h-4 w-full" />
-            <Skeleton class="h-4 w-full" />
-            <Skeleton class="h-4 w-2/3" />
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Skeleton class="h-8 w-full rounded-md" />
-        </CardFooter>
-      </Card>
-    </div>
-
-    <div
-      v-else-if="filteredPlugins.length === 0"
-      class="flex flex-col items-center justify-center rounded-lg border border-dashed py-16"
-    >
-      <div class="bg-muted mb-4 rounded-full p-4">
-        <Puzzle class="text-muted-foreground h-10 w-10" />
+          <Skeleton class="h-3.5 w-3/4" />
+          <Skeleton class="h-3 w-24" />
+        </div>
+        <Skeleton class="h-8 w-8 shrink-0 rounded-md" />
       </div>
-      <p class="text-muted-foreground text-lg font-medium">
-        {{ t('organizations.settings.pluginsManager.empty.title') }}
-      </p>
-      <p class="text-muted-foreground mt-1 max-w-sm text-center text-sm">
-        {{
-          hasActiveFilters
-            ? t('organizations.settings.pluginsManager.empty.noResults')
-            : t('organizations.settings.pluginsManager.empty.description')
-        }}
-      </p>
     </div>
 
-    <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+    <Empty v-else-if="filteredPlugins.length === 0" class="py-16">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Puzzle class="h-5 w-5" />
+        </EmptyMedia>
+        <EmptyTitle>
+          {{ t('organizations.settings.pluginsManager.empty.title') }}
+        </EmptyTitle>
+        <EmptyDescription>
+          {{
+            hasActiveFilters
+              ? t('organizations.settings.pluginsManager.empty.noResults')
+              : t('organizations.settings.pluginsManager.empty.description')
+          }}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+
+    <div v-else class="space-y-2">
       <PluginCard
         v-for="plugin in filteredPlugins"
         :key="plugin.manifest.id"
@@ -259,10 +272,26 @@ function confirmUninstall() {
         :show-config-button="showConfigButton"
         :can-manage="props.canManage"
         @install="handleInstall"
-        @uninstall="handleUninstallClick(plugin)"
+        @uninstall="handleUninstallClick"
         @configure="handleConfigure"
+        @detail="handleDetailClick"
+        @toggle="handleToggle"
       />
     </div>
+
+    <PluginDetailDialog
+      :plugin="pluginToView"
+      :open="showDetailDialog"
+      :context="context"
+      :show-config-button="showConfigButton"
+      :can-manage="props.canManage"
+      :is-loading="props.isLoading"
+      @update:open="showDetailDialog = $event"
+      @install="handleInstall"
+      @uninstall="handleUninstallClick"
+      @configure="handleConfigure"
+      @toggle="handleToggle"
+    />
 
     <AlertDialog v-model:open="showUninstallDialog">
       <AlertDialogContent>
