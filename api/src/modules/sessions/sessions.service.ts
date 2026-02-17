@@ -125,12 +125,12 @@ export class SessionsService {
     this.logger.debug(`Session invalidated: ${sessionId}`);
   }
 
-  async revokeSessionForUser(userId: string, sessionId: string): Promise<void> {
+  async revokeSessionForUser(userId: string, sessionId: string, isAdmin = false): Promise<void> {
     const session = await this.findByIdWithUser(sessionId);
     if (!session) {
       throw new NotFoundException('Session not found');
     }
-    if (session.user?.id !== userId) {
+    if (!isAdmin && session.user?.id !== userId) {
       throw new ForbiddenException('Not authorized to revoke this session');
     }
     await this.invalidate(sessionId);
