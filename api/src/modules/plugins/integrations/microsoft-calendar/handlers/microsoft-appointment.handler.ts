@@ -187,15 +187,23 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     }
 
     if (config.cancellationBehavior === 'cancel') {
-      const comment = data.reason || 'Appointment cancelled';
-      await this.graphService.cancelEvent(calendarId, externalId, comment);
-      this.logger.debug(`Cancelled MS Calendar event: ${externalId}`);
+      const originalSubject = generateAppointmentSubject(data, config.subjectTemplate);
+      const cancelledBody = generateAppointmentHtmlBody(data, { cancelled: true });
+
+      await this.graphService.updateEvent(calendarId, externalId, {
+        subject: `${config.cancellationPrefix ?? '[CANCELED]'} ${originalSubject}`,
+        body: cancelledBody,
+        isHtml: true,
+        showAs: 'free',
+        isReminderOn: false,
+      });
+      this.logger.debug(`Marked MS Calendar event as cancelled: ${externalId}`);
     } else {
       await this.graphService.deleteEvent(calendarId, externalId);
+      await this.pluginDataService.delete(PluginIdEnum.MICROSOFT_CALENDAR, data.appointment.id);
       this.logger.debug(`Deleted MS Calendar event: ${externalId}`);
     }
 
-    await this.pluginDataService.delete(PluginIdEnum.MICROSOFT_CALENDAR, data.appointment.id);
     return { success: true };
   }
 

@@ -7,8 +7,9 @@
   "config": {
     "groups": {
       "connection": "Connection",
-      "syncSettings": "Sync Settings",
-      "meetingOptions": "Meeting Options"
+      "eventSettings": "Event Settings",
+      "cancellation": "Cancellation",
+      "reminders": "Reminders"
     },
     "oauthStatus": {
       "label": "Microsoft Account",
@@ -32,9 +33,13 @@
         },
         "cancel": {
           "label": "Cancel event (recommended)",
-          "description": "Mark as cancelled and notify attendees"
+          "description": "Mark as cancelled and keep visible in the calendar"
         }
       }
+    },
+    "cancellationPrefix": {
+      "label": "Cancellation Prefix",
+      "description": "Prefix added to the event title when cancelled"
     },
     "subjectTemplate": {
       "label": "Event Title Template",

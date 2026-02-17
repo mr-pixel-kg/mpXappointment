@@ -64,6 +64,7 @@ export interface ConfigField {
   rows?: number;
   suffix?: string;
   hidden?: boolean;
+  visibleWhen?: Record<string, unknown>;
   variables?: TemplateVariable[];
 }
 

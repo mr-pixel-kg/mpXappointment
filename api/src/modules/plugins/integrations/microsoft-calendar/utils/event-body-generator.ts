@@ -4,7 +4,7 @@ import type { AppointmentEventData } from '../../../infrastructure/interfaces/ev
 
 export function generateAppointmentHtmlBody(
   data: AppointmentEventData,
-  options?: { confirmed?: boolean },
+  options?: { confirmed?: boolean; cancelled?: boolean },
 ): string {
   const { appointment, calendar, formSubmission, calendarForm, organization, urls } = data;
   const isConfirmed = options?.confirmed ?? false;
@@ -100,7 +100,13 @@ export function generateAppointmentHtmlBody(
     <p style="margin: 0;">${escape(organization.name)}</p>`;
   }
 
-  if (isConfirmed) {
+  if (options?.cancelled) {
+    html += `
+    <div style="margin-top: 20px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px;">
+      <span style="color: #dc2626; font-weight: 600;">&#10007; Cancelled</span>
+      ${data.reason ? `<span style="color: #991b1b; margin-left: 8px;">&mdash; ${escape(data.reason)}</span>` : ''}
+    </div>`;
+  } else if (isConfirmed) {
     html += `
     <div style="margin-top: 20px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px;">
       <span style="color: #16a34a; font-weight: 600;">&#10003; Confirmed</span>

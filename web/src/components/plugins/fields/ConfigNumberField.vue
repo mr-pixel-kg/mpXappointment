@@ -46,7 +46,7 @@ function handleInput(event: Event) {
     </FieldLabel>
     <Input
       :id="fieldKey"
-      :value="modelValue ?? ''"
+      :model-value="modelValue ?? ''"
       type="number"
       :placeholder="showInheritedBadge ? String(inheritedValue) : (config.placeholder ?? '')"
       :min="config.min"

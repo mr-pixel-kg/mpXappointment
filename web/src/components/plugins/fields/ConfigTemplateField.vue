@@ -43,7 +43,7 @@ const activeIndex = ref(0);
 let savedRange: Range | null = null;
 let dragSourceBadge: HTMLElement | null = null;
 let autocompleteStart: { node: Text; offset: number } | null = null;
-let isDropdownClick = false;
+let isDropdownClick = false as boolean;
 
 const variables = computed(() => props.config.variables ?? []);
 

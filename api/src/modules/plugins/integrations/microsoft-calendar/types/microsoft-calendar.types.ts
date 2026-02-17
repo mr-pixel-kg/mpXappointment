@@ -41,6 +41,7 @@ export interface MicrosoftCalendarPluginConfig {
   calendarId?: string;
   syncEnabled?: boolean;
   cancellationBehavior?: 'delete' | 'cancel';
+  cancellationPrefix?: string;
   subjectTemplate?: string;
   createTeamsMeeting?: boolean;
   reminderEnabled?: boolean;

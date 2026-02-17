@@ -63,27 +63,7 @@ export function createMicrosoftCalendarManifest(
           default: true,
           label: t('config.syncEnabled.label'),
           description: t('config.syncEnabled.description'),
-          group: t('config.groups.syncSettings'),
-        },
-        cancellationBehavior: {
-          type: 'enum',
-          required: false,
-          default: 'delete',
-          label: t('config.cancellationBehavior.label'),
-          description: t('config.cancellationBehavior.description'),
-          options: [
-            {
-              value: 'delete',
-              label: t('config.cancellationBehavior.options.delete.label'),
-              description: t('config.cancellationBehavior.options.delete.description'),
-            },
-            {
-              value: 'cancel',
-              label: t('config.cancellationBehavior.options.cancel.label'),
-              description: t('config.cancellationBehavior.options.cancel.description'),
-            },
-          ],
-          group: t('config.groups.syncSettings'),
+          group: t('config.groups.eventSettings'),
         },
         subjectTemplate: {
           type: 'template',
@@ -91,7 +71,7 @@ export function createMicrosoftCalendarManifest(
           label: t('config.subjectTemplate.label'),
           description: t('config.subjectTemplate.description'),
           placeholder: t('config.subjectTemplate.placeholder'),
-          group: t('config.groups.syncSettings'),
+          group: t('config.groups.eventSettings'),
           variables: [
             {
               key: 'attendeeFirstName',
@@ -166,7 +146,37 @@ export function createMicrosoftCalendarManifest(
           default: false,
           label: t('config.createTeamsMeeting.label'),
           description: t('config.createTeamsMeeting.description'),
-          group: t('config.groups.meetingOptions'),
+          group: t('config.groups.eventSettings'),
+        },
+        cancellationBehavior: {
+          type: 'enum',
+          required: false,
+          default: 'delete',
+          label: t('config.cancellationBehavior.label'),
+          description: t('config.cancellationBehavior.description'),
+          options: [
+            {
+              value: 'delete',
+              label: t('config.cancellationBehavior.options.delete.label'),
+              description: t('config.cancellationBehavior.options.delete.description'),
+            },
+            {
+              value: 'cancel',
+              label: t('config.cancellationBehavior.options.cancel.label'),
+              description: t('config.cancellationBehavior.options.cancel.description'),
+            },
+          ],
+          group: t('config.groups.cancellation'),
+        },
+        cancellationPrefix: {
+          type: 'string',
+          required: false,
+          default: '[CANCELED]',
+          label: t('config.cancellationPrefix.label'),
+          description: t('config.cancellationPrefix.description'),
+          placeholder: '[CANCELED]',
+          group: t('config.groups.cancellation'),
+          visibleWhen: { cancellationBehavior: 'cancel' },
         },
         reminderEnabled: {
           type: 'boolean',
@@ -174,7 +184,7 @@ export function createMicrosoftCalendarManifest(
           default: true,
           label: t('config.reminderEnabled.label'),
           description: t('config.reminderEnabled.description'),
-          group: t('config.groups.meetingOptions'),
+          group: t('config.groups.reminders'),
         },
         reminderMinutes: {
           type: 'number',
@@ -185,7 +195,8 @@ export function createMicrosoftCalendarManifest(
           placeholder: t('config.reminderMinutes.placeholder'),
           min: 1,
           max: 10080,
-          group: t('config.groups.meetingOptions'),
+          group: t('config.groups.reminders'),
+          visibleWhen: { reminderEnabled: true },
         },
       },
     },

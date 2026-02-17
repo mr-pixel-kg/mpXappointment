@@ -1449,7 +1449,8 @@
           "variables": "Variablen",
           "placeholder": "Text eingeben und Variablen einfügen...",
           "noVariables": "Keine Variablen verfügbar"
-        }
+        },
+        "conditionNotMet": "Erfordert: {field}"
       },
       "resetToDefault": "Zurücksetzen",
       "general": "Allgemein"

@@ -285,20 +285,6 @@ export class MicrosoftGraphService {
     }
   }
 
-  async cancelEvent(calendarId: string, eventId: string, comment?: string): Promise<void> {
-    const client = await this.getClient(calendarId);
-
-    try {
-      await client.api(`/me/events/${eventId}/cancel`).post({
-        comment: comment || 'Appointment cancelled',
-      });
-      this.logger.debug(`Cancelled MS Calendar event: ${eventId}`);
-    } catch (error) {
-      this.logger.error(`Failed to cancel event ${eventId} in Microsoft Calendar`, error);
-      throw error;
-    }
-  }
-
   async getBusySlots(calendarId: string, start: Date, end: Date): Promise<BusySlot[]> {
     const client = await this.getClient(calendarId);
 

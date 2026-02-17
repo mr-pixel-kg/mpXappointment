@@ -7,8 +7,9 @@
   "config": {
     "groups": {
       "connection": "Verbindung",
-      "syncSettings": "Synchronisierung",
-      "meetingOptions": "Meeting-Optionen"
+      "eventSettings": "Ereignis-Einstellungen",
+      "cancellation": "Stornierung",
+      "reminders": "Erinnerungen"
     },
     "oauthStatus": {
       "label": "Microsoft-Konto",
@@ -32,9 +33,13 @@
         },
         "cancel": {
           "label": "Ereignis absagen (empfohlen)",
-          "description": "Als abgesagt markieren und Teilnehmer benachrichtigen"
+          "description": "Als abgesagt markieren und im Kalender sichtbar lassen"
         }
       }
+    },
+    "cancellationPrefix": {
+      "label": "Stornierungspräfix",
+      "description": "Präfix, das dem Ereignistitel bei Stornierung vorangestellt wird"
     },
     "subjectTemplate": {
       "label": "Ereignistitel-Vorlage",

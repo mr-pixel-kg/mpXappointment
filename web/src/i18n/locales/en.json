@@ -1453,7 +1453,8 @@
           "variables": "Variables",
           "placeholder": "Type text and insert variables...",
           "noVariables": "No variables available"
-        }
+        },
+        "conditionNotMet": "Requires: {field}"
       },
       "resetToDefault": "Reset",
       "general": "General"

@@ -31,9 +31,8 @@ const emit = defineEmits<{
 const visibleSchema = computed<ConfigSchema>(() => {
   const result: ConfigSchema = {};
   for (const [key, field] of Object.entries(props.schema)) {
-    if (!field.hidden) {
-      result[key] = field;
-    }
+    if (field.hidden) continue;
+    result[key] = field;
   }
   return result;
 });
@@ -44,9 +43,16 @@ const errors = ref<Record<string, string>>({});
 watch(
   () => props.currentConfig,
   (config) => {
-    if (config) {
-      formData.value = { ...config };
+    const data: Record<string, unknown> = {};
+    for (const [key, field] of Object.entries(props.schema)) {
+      if (field.default !== undefined) {
+        data[key] = field.default;
+      }
     }
+    if (config) {
+      Object.assign(data, config);
+    }
+    formData.value = data;
   },
   { immediate: true },
 );
@@ -56,6 +62,13 @@ function validate(): boolean {
   let isValid = true;
 
   for (const [key, fieldConfig] of Object.entries(visibleSchema.value)) {
+    if (fieldConfig.visibleWhen) {
+      const allMatch = Object.entries(fieldConfig.visibleWhen).every(
+        ([depKey, depValue]) => formData.value[depKey] === depValue,
+      );
+      if (!allMatch) continue;
+    }
+
     const value = formData.value[key];
     const inheritedValue = props.inheritedConfig?.[key];
 
@@ -97,7 +110,14 @@ function handleSubmit() {
 }
 
 function reset() {
-  formData.value = { ...(props.currentConfig ?? {}) };
+  const data: Record<string, unknown> = {};
+  for (const [key, field] of Object.entries(props.schema)) {
+    if (field.default !== undefined) {
+      data[key] = field.default;
+    }
+  }
+  Object.assign(data, props.currentConfig ?? {});
+  formData.value = data;
   errors.value = {};
 }
 
@@ -202,6 +222,7 @@ defineExpose({
         :error="errors[key]"
         :disabled="disabled || isSaving"
         :form-data="formData"
+        :schema="schema"
         :organization-id="organizationId"
         :calendar-id="calendarId"
         @update:model-value="updateFieldValue(key, $event)"
@@ -221,6 +242,7 @@ defineExpose({
         :error="errors[key]"
         :disabled="disabled || isSaving"
         :form-data="formData"
+        :schema="schema"
         :organization-id="organizationId"
         :calendar-id="calendarId"
         @update:model-value="updateFieldValue(key, $event)"

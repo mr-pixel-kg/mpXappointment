@@ -75,7 +75,7 @@ function increment() {
       </Button>
       <Input
         :id="fieldKey"
-        :value="modelValue ?? ''"
+        :model-value="modelValue ?? ''"
         type="number"
         class="[appearance:textfield] rounded-none text-center font-mono [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         :min="config.min"

@@ -15,6 +15,12 @@ export function validatePluginConfig(
   for (const [key, field] of Object.entries(schema)) {
     if (field.hidden) continue;
     if (field.type === 'oauth') continue;
+    if (field.visibleWhen) {
+      const allMatch = Object.entries(field.visibleWhen).every(
+        ([depKey, depValue]) => config[depKey] === depValue,
+      );
+      if (!allMatch) continue;
+    }
 
     const value = config[key];
     const isEmpty = value === undefined || value === null || value === '';
