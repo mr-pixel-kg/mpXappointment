@@ -9,10 +9,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertCircle } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
+import { Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field';
+import { AlertCircle, Pencil } from 'lucide-vue-next';
 import type { ConfigField } from '@/types';
 
 const props = defineProps<{
@@ -68,18 +68,18 @@ function cancelCustomInput() {
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label :for="fieldKey" class="flex items-center gap-2">
-      {{ fieldKey }}
+  <Field :data-invalid="!!error || undefined">
+    <FieldLabel :for="fieldKey">
+      {{ config.label || fieldKey }}
       <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs">
+      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
-    </Label>
+    </FieldLabel>
 
     <div
       v-if="config.dynamicOptions && !dependenciesMet"
-      class="text-muted-foreground bg-muted flex items-center gap-2 rounded-md p-3 text-sm"
+      class="text-muted-foreground bg-muted/50 flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm"
     >
       <AlertCircle class="h-4 w-4 shrink-0" />
       {{ t('plugins.config.fields.select.fillDependencies') }}
@@ -87,14 +87,14 @@ function cancelCustomInput() {
 
     <div
       v-else-if="availableOptions.length === 0 && !config.allowCustomValue"
-      class="text-muted-foreground bg-muted rounded-md p-3 text-sm"
+      class="text-muted-foreground bg-muted/50 rounded-md border px-3 py-2.5 text-sm"
     >
       {{ t('plugins.config.fields.select.noOptions') }}
     </div>
 
     <div v-else-if="!showCustomInput" class="flex gap-2">
       <Select v-model="value" :disabled="disabled">
-        <SelectTrigger :id="fieldKey" class="flex-1" :class="{ 'border-destructive': error }">
+        <SelectTrigger :id="fieldKey" class="flex-1" :aria-invalid="!!error || undefined">
           <SelectValue
             :placeholder="
               showInheritedBadge
@@ -107,9 +107,9 @@ function cancelCustomInput() {
         </SelectTrigger>
         <SelectContent>
           <SelectItem v-for="option in availableOptions" :key="option.value" :value="option.value">
-            <div class="flex flex-col">
+            <div>
               <span>{{ option.label }}</span>
-              <span v-if="option.description" class="text-muted-foreground text-xs">
+              <span v-if="option.description" class="text-muted-foreground ml-2 text-xs">
                 {{ option.description }}
               </span>
             </div>
@@ -121,10 +121,11 @@ function cancelCustomInput() {
         v-if="config.allowCustomValue"
         type="button"
         variant="outline"
+        size="icon"
         :disabled="disabled"
         @click="showCustomInput = true"
       >
-        {{ t('plugins.config.fields.select.enterCustom') }}
+        <Pencil class="h-4 w-4" />
       </Button>
     </div>
 
@@ -139,28 +140,19 @@ function cancelCustomInput() {
       <Button
         type="button"
         variant="outline"
-        size="sm"
         :disabled="disabled || !customValue"
         @click="submitCustomValue"
       >
         {{ t('common.actions.apply') }}
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        :disabled="disabled"
-        @click="cancelCustomInput"
-      >
+      <Button type="button" variant="ghost" :disabled="disabled" @click="cancelCustomInput">
         {{ t('common.actions.cancel') }}
       </Button>
     </div>
 
-    <p v-if="config.description" class="text-muted-foreground text-sm">
+    <FieldDescription v-if="config.description">
       {{ config.description }}
-    </p>
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+    </FieldDescription>
+    <FieldError v-if="error" :errors="[error]" />
+  </Field>
 </template>

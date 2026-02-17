@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import {
+  Field,
+  FieldLabel,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+} from '@/components/ui/field';
 import type { ConfigField } from '@/types';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   fieldKey: string;
@@ -32,22 +41,22 @@ const showInheritedBadge = computed(
 </script>
 
 <template>
-  <div class="flex items-center justify-between rounded-lg border p-4">
-    <div class="space-y-0.5">
-      <Label :for="fieldKey" class="flex items-center gap-2 text-base">
-        {{ fieldKey }}
-        <span v-if="config.required" class="text-destructive">*</span>
-        <Badge v-if="showInheritedBadge" variant="outline" class="text-xs">
-          {{ $t('plugins.config.inheritedFromOrg') }}
-        </Badge>
-      </Label>
-      <p v-if="config.description" class="text-muted-foreground text-sm">
-        {{ config.description }}
-      </p>
-      <p v-if="error" class="text-destructive text-sm">
-        {{ error }}
-      </p>
-    </div>
+  <Field orientation="horizontal" class="rounded-lg border p-4">
+    <FieldLabel :for="fieldKey">
+      <FieldContent>
+        <span class="flex items-center gap-2">
+          {{ config.label || fieldKey }}
+          <span v-if="config.required" class="text-destructive">*</span>
+          <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+            {{ t('plugins.config.inheritedFromOrg') }}
+          </Badge>
+        </span>
+        <FieldDescription v-if="config.description">
+          {{ config.description }}
+        </FieldDescription>
+        <FieldError v-if="error" :errors="[error]" />
+      </FieldContent>
+    </FieldLabel>
     <Switch :id="fieldKey" v-model:model-value="value" :disabled="disabled" />
-  </div>
+  </Field>
 </template>

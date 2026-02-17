@@ -3,7 +3,8 @@ import { ref, computed, onUnmounted, inject, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -231,27 +232,27 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-3">
-    <Label :for="fieldKey" class="flex items-center gap-2">
-      {{ t('plugins.oauth.microsoftAccount') }}
+  <Field :data-invalid="!!error || undefined">
+    <FieldLabel :for="fieldKey">
+      {{ config.label || t('plugins.oauth.microsoftAccount') }}
       <span v-if="config.required" class="text-destructive">*</span>
-    </Label>
+    </FieldLabel>
 
-    <div
-      v-if="connected"
-      class="bg-muted/30 flex items-center justify-between rounded-lg border p-4"
-    >
+    <div v-if="connected" class="flex items-center justify-between rounded-lg border p-4">
       <div class="flex items-center gap-3">
         <div
-          class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30"
         >
-          <CheckCircle2 class="h-5 w-5 text-green-600 dark:text-green-400" />
+          <CheckCircle2 class="h-4.5 w-4.5 text-green-600 dark:text-green-400" />
         </div>
-        <div class="space-y-0.5">
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-medium">{{ accountEmail }}</span>
+            <span class="text-sm font-medium">{{ accountEmail }}</span>
+            <Badge variant="outline" class="text-xs text-green-700 dark:text-green-400">
+              {{ t('plugins.oauth.connected') }}
+            </Badge>
           </div>
-          <p v-if="connectedAt" class="text-muted-foreground text-sm">
+          <p v-if="connectedAt" class="text-muted-foreground text-xs">
             {{ t('plugins.oauth.connectedSince', { date: formatDate(connectedAt) }) }}
           </p>
         </div>
@@ -285,15 +286,18 @@ onUnmounted(() => {
       </AlertDialog>
     </div>
 
-    <div v-else class="space-y-3">
-      <p v-if="config.description" class="text-muted-foreground text-sm">
-        {{ config.description }}
-      </p>
-
+    <div v-else class="flex items-center justify-between rounded-lg border border-dashed p-4">
+      <div class="min-w-0 flex-1">
+        <FieldDescription v-if="config.description" class="mt-0">
+          {{ config.description }}
+        </FieldDescription>
+      </div>
       <Button
         type="button"
         variant="outline"
+        size="sm"
         :disabled="disabled || isConnecting"
+        class="ml-4 shrink-0"
         @click="startConnect"
       >
         <Loader2 v-if="isConnecting" class="h-4 w-4 animate-spin" />
@@ -302,8 +306,6 @@ onUnmounted(() => {
       </Button>
     </div>
 
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+    <FieldError v-if="error" :errors="[error]" />
+  </Field>
 </template>

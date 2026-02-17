@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field';
 import type { ConfigField } from '@/types';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   fieldKey: string;
@@ -17,11 +20,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [value: number | null];
 }>();
-
-const value = computed({
-  get: () => props.modelValue ?? null,
-  set: (val) => emit('update:modelValue', val),
-});
 
 const showInheritedBadge = computed(
   () =>
@@ -38,28 +36,28 @@ function handleInput(event: Event) {
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label :for="fieldKey" class="flex items-center gap-2">
-      {{ fieldKey }}
+  <Field :data-invalid="!!error || undefined">
+    <FieldLabel :for="fieldKey">
+      {{ config.label || fieldKey }}
       <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs">
-        {{ $t('plugins.config.inheritedFromOrg') }}
+      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+        {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
-    </Label>
+    </FieldLabel>
     <Input
       :id="fieldKey"
-      :value="value ?? ''"
+      :value="modelValue ?? ''"
       type="number"
-      :placeholder="showInheritedBadge ? String(inheritedValue) : ''"
+      :placeholder="showInheritedBadge ? String(inheritedValue) : (config.placeholder ?? '')"
+      :min="config.min"
+      :max="config.max"
       :disabled="disabled"
-      :class="{ 'border-destructive': error }"
+      :aria-invalid="!!error || undefined"
       @input="handleInput"
     />
-    <p v-if="config.description" class="text-muted-foreground text-sm">
+    <FieldDescription v-if="config.description">
       {{ config.description }}
-    </p>
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+    </FieldDescription>
+    <FieldError v-if="error" :errors="[error]" />
+  </Field>
 </template>

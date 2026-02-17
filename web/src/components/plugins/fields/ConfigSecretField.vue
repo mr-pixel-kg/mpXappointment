@@ -3,9 +3,9 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Eye, EyeOff } from 'lucide-vue-next';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field';
 import type { ConfigField } from '@/types';
 
 const { t } = useI18n();
@@ -33,49 +33,42 @@ const value = computed({
 const showInheritedBadge = computed(
   () => props.inheritedValue !== undefined && props.inheritedValue !== null && !props.modelValue,
 );
-
-function togglePasswordVisibility() {
-  showPassword.value = !showPassword.value;
-}
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label :for="fieldKey" class="flex items-center gap-2">
-      {{ fieldKey }}
+  <Field :data-invalid="!!error || undefined">
+    <FieldLabel :for="fieldKey">
+      {{ config.label || fieldKey }}
       <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs">
+      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
-    </Label>
+    </FieldLabel>
     <div class="relative">
       <Input
         :id="fieldKey"
         v-model="value"
         :type="showPassword ? 'text' : 'password'"
-        :placeholder="t('plugins.config.secretPlaceholder')"
+        :placeholder="config.placeholder ?? t('plugins.config.secretPlaceholder')"
         :disabled="disabled"
-        :class="{ 'border-destructive': error, 'pr-10': true }"
+        :aria-invalid="!!error || undefined"
+        class="pr-10"
       />
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        class="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2"
-        @click="togglePasswordVisibility"
+        class="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2"
+        tabindex="-1"
+        @click="showPassword = !showPassword"
       >
         <Eye v-if="!showPassword" class="h-4 w-4" />
         <EyeOff v-else class="h-4 w-4" />
-        <span class="sr-only">
-          {{ showPassword ? t('common.actions.hidePassword') : t('common.actions.showPassword') }}
-        </span>
       </Button>
     </div>
-    <p v-if="config.description" class="text-muted-foreground text-sm">
+    <FieldDescription v-if="config.description">
       {{ config.description }}
-    </p>
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+    </FieldDescription>
+    <FieldError v-if="error" :errors="[error]" />
+  </Field>
 </template>
