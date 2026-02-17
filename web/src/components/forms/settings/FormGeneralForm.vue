@@ -52,9 +52,9 @@ const schema = computed(() =>
     slug: optionalField(
       z
         .string()
-        .min(2, t('calendars.validation.slugMinLength'))
-        .max(100, t('calendars.validation.slugMaxLength'))
-        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, t('calendars.validation.slugFormat')),
+        .min(1, t('forms.validation.slugMinLength'))
+        .max(100, t('forms.validation.slugMaxLength'))
+        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, t('forms.validation.slugFormat')),
     ),
     description: optionalField(z.string().max(500, t('forms.validation.descriptionMaxLength'))),
     visibility: z.enum([FormVisibility.PRIVATE, FormVisibility.ORGANIZATION]).optional(),
@@ -95,9 +95,9 @@ function handleCustomColorChange(event: Event) {
 const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
   validationSchema,
   initialValues: {
-    name: undefined,
-    slug: undefined,
-    description: undefined,
+    name: props.currentValues.name,
+    slug: props.currentValues.slug,
+    description: props.currentValues.description,
     visibility: undefined,
     isActive: undefined,
   },
@@ -109,6 +109,15 @@ watch(
     selectedColor.value = newValues.color || PRESET_COLORS[5] || DEFAULT_COLOR;
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
+    resetForm({
+      values: {
+        name: newValues.name,
+        slug: newValues.slug,
+        description: newValues.description,
+        visibility: undefined,
+        isActive: undefined,
+      },
+    });
   },
 );
 
@@ -125,7 +134,9 @@ function generateSlug(name: string): string {
 watch(
   () => values.name,
   (newName) => {
-    setFieldValue('slug', generateSlug(newName as string));
+    if (!slugTouched.value && newName) {
+      setFieldValue('slug', generateSlug(newName as string));
+    }
   },
 );
 
@@ -149,9 +160,13 @@ const hasChanges = computed(() => {
 const onSubmit = handleSubmit((formValues) => {
   const data: UpdateFormDto = {};
 
-  if (formValues.name) data.name = formValues.name;
-  if (formValues.slug) data.slug = formValues.slug;
-  if (formValues.description !== undefined) data.description = formValues.description;
+  if (formValues.name && formValues.name !== props.currentValues.name) data.name = formValues.name;
+  if (formValues.slug && formValues.slug !== props.currentValues.slug) data.slug = formValues.slug;
+  if (
+    formValues.description !== undefined &&
+    formValues.description !== props.currentValues.description
+  )
+    data.description = formValues.description;
   if (selectedColor.value !== props.currentValues.color) data.color = selectedColor.value;
   if (selectedVisibility.value !== props.currentValues.visibility)
     data.visibility = selectedVisibility.value;
@@ -175,7 +190,6 @@ defineExpose({ reset: resetForm });
             id="form-name"
             type="text"
             :model-value="value ?? ''"
-            :placeholder="props.currentValues.name"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleChange(val || undefined)"
@@ -195,7 +209,6 @@ defineExpose({ reset: resetForm });
             id="form-slug"
             type="text"
             :model-value="value ?? ''"
-            :placeholder="props.currentValues.slug"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleSlugInput(val, handleChange)"
@@ -214,10 +227,7 @@ defineExpose({ reset: resetForm });
           <Textarea
             id="form-description"
             :model-value="value ?? ''"
-            :placeholder="
-              props.currentValues.description ||
-              t('forms.settings.generalForm.descriptionPlaceholder')
-            "
+            :placeholder="t('forms.settings.generalForm.descriptionPlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
             rows="3"
