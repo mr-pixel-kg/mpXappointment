@@ -70,7 +70,7 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
           return await this.handleConfirmation(event.data, calendarId, config);
 
         case PluginEventType.APPOINTMENT_CANCELLED:
-          return await this.handleCancellation(event.data, calendarId);
+          return await this.handleCancellation(event.data, calendarId, config);
 
         default:
           return { success: true };
@@ -91,7 +91,7 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
 
     const needsConfirmation = !!data.urls?.confirmationUrl;
     const htmlBody = generateAppointmentHtmlBody(data, { confirmed: !needsConfirmation });
-    const subject = generateAppointmentSubject(data);
+    const subject = generateAppointmentSubject(data, config.subjectTemplate);
     const location = data.formSubmission?.extractedFields?.location;
 
     const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
@@ -103,6 +103,10 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
       location: location ? String(location) : undefined,
       timeZone: calendar.timezone,
       showAs: needsConfirmation ? 'tentative' : 'busy',
+      isOnlineMeeting: config.createTeamsMeeting ?? false,
+      onlineMeetingProvider: config.createTeamsMeeting ? 'teamsForBusiness' : undefined,
+      isReminderOn: config.reminderEnabled ?? true,
+      reminderMinutesBeforeStart: this.resolveReminderMinutes(config),
     });
 
     this.logger.debug(`Created MS Calendar event: ${msEvent.id}`);
@@ -140,7 +144,7 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     this.logger.debug('No external event ID found for confirmation, creating new event');
 
     const { appointment, calendar } = data;
-    const subject = generateAppointmentSubject(data);
+    const subject = generateAppointmentSubject(data, config.subjectTemplate);
     const location = data.formSubmission?.extractedFields?.location;
 
     const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
@@ -152,6 +156,10 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
       location: location ? String(location) : undefined,
       timeZone: calendar.timezone,
       showAs: 'busy',
+      isOnlineMeeting: config.createTeamsMeeting ?? false,
+      onlineMeetingProvider: config.createTeamsMeeting ? 'teamsForBusiness' : undefined,
+      isReminderOn: config.reminderEnabled ?? true,
+      reminderMinutesBeforeStart: this.resolveReminderMinutes(config),
     });
 
     this.logger.debug(`Created MS Calendar event (on confirmation): ${msEvent.id}`);
@@ -165,6 +173,7 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
   private async handleCancellation(
     data: AppointmentEventData,
     calendarId: string,
+    config: MicrosoftCalendarPluginConfig,
   ): Promise<EventHandlerResult> {
     const externalId = await this.pluginDataService.get(
       PluginIdEnum.MICROSOFT_CALENDAR,
@@ -173,14 +182,24 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     );
 
     if (!externalId || typeof externalId !== 'string') {
-      this.logger.debug('No external event ID found, skipping MS Calendar deletion');
+      this.logger.debug('No external event ID found, skipping MS Calendar cancellation');
       return { success: true };
     }
 
-    await this.graphService.deleteEvent(calendarId, externalId);
-    await this.pluginDataService.delete(PluginIdEnum.MICROSOFT_CALENDAR, data.appointment.id);
+    if (config.cancellationBehavior === 'cancel') {
+      const comment = data.reason || 'Appointment cancelled';
+      await this.graphService.cancelEvent(calendarId, externalId, comment);
+      this.logger.debug(`Cancelled MS Calendar event: ${externalId}`);
+    } else {
+      await this.graphService.deleteEvent(calendarId, externalId);
+      this.logger.debug(`Deleted MS Calendar event: ${externalId}`);
+    }
 
-    this.logger.debug(`Deleted MS Calendar event: ${externalId}`);
+    await this.pluginDataService.delete(PluginIdEnum.MICROSOFT_CALENDAR, data.appointment.id);
     return { success: true };
+  }
+
+  private resolveReminderMinutes(config: MicrosoftCalendarPluginConfig): number {
+    return config.reminderMinutes ?? 15;
   }
 }

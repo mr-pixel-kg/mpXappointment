@@ -8,8 +8,13 @@ import type {
   IOAuthStatusProvider,
   IPlugin,
   OAuthFieldStatus,
+  PluginManifest,
 } from '../../infrastructure/interfaces/plugin.interface';
-import { MICROSOFT_CALENDAR_MANIFEST } from './microsoft-calendar.manifest';
+import { PluginI18nService } from '../../infrastructure/services/plugin-i18n.service';
+import {
+  createMicrosoftCalendarManifest,
+  MICROSOFT_CALENDAR_MANIFEST,
+} from './microsoft-calendar.manifest';
 import { MicrosoftGraphService } from './services/microsoft-graph.service';
 import { DYNAMIC_OPTIONS_CALENDARS } from './types/microsoft-calendar.types';
 
@@ -20,7 +25,14 @@ export class MicrosoftCalendarPlugin
 {
   private readonly logger = new Logger(MicrosoftCalendarPlugin.name);
 
-  constructor(private readonly graphService: MicrosoftGraphService) {}
+  constructor(
+    private readonly graphService: MicrosoftGraphService,
+    private readonly pluginI18n: PluginI18nService,
+  ) {}
+
+  createManifest(lang?: string): PluginManifest {
+    return createMicrosoftCalendarManifest(this.pluginI18n, lang);
+  }
 
   onLoad(): void {
     this.logger.log('Microsoft Calendar plugin loaded');

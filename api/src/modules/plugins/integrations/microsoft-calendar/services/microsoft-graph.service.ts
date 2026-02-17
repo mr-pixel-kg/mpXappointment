@@ -169,6 +169,10 @@ export class MicrosoftGraphService {
           }
         : undefined,
       showAs: eventData.showAs,
+      isOnlineMeeting: eventData.isOnlineMeeting ?? false,
+      onlineMeetingProvider: eventData.onlineMeetingProvider,
+      isReminderOn: eventData.isReminderOn,
+      reminderMinutesBeforeStart: eventData.reminderMinutesBeforeStart,
     };
 
     try {
@@ -236,6 +240,22 @@ export class MicrosoftGraphService {
       update.showAs = eventData.showAs;
     }
 
+    if (eventData.isOnlineMeeting !== undefined) {
+      update.isOnlineMeeting = eventData.isOnlineMeeting;
+    }
+
+    if (eventData.onlineMeetingProvider !== undefined) {
+      update.onlineMeetingProvider = eventData.onlineMeetingProvider;
+    }
+
+    if (eventData.isReminderOn !== undefined) {
+      update.isReminderOn = eventData.isReminderOn;
+    }
+
+    if (eventData.reminderMinutesBeforeStart !== undefined) {
+      update.reminderMinutesBeforeStart = eventData.reminderMinutesBeforeStart;
+    }
+
     try {
       const response = (await client
         .api(`/me/events/${eventId}`)
@@ -261,6 +281,20 @@ export class MicrosoftGraphService {
       this.logger.debug(`Deleted MS Calendar event: ${eventId}`);
     } catch (error) {
       this.logger.error(`Failed to delete event ${eventId} from Microsoft Calendar`, error);
+      throw error;
+    }
+  }
+
+  async cancelEvent(calendarId: string, eventId: string, comment?: string): Promise<void> {
+    const client = await this.getClient(calendarId);
+
+    try {
+      await client.api(`/me/events/${eventId}/cancel`).post({
+        comment: comment || 'Appointment cancelled',
+      });
+      this.logger.debug(`Cancelled MS Calendar event: ${eventId}`);
+    } catch (error) {
+      this.logger.error(`Failed to cancel event ${eventId} in Microsoft Calendar`, error);
       throw error;
     }
   }

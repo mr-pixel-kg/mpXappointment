@@ -1,0 +1,129 @@
+{
+  "manifest": {
+    "name": "Microsoft Calendar",
+    "description": "Sync appointments with Microsoft 365 Calendar and use its availability",
+    "longDescription": "Seamlessly integrates with Microsoft 365 to automatically sync appointments to your Outlook calendar. Supports two-way availability checks, configurable event templates, Teams meeting creation, and customizable cancellation behavior. Connect your Microsoft account via OAuth and select which calendar to sync with."
+  },
+  "config": {
+    "groups": {
+      "connection": "Connection",
+      "syncSettings": "Sync Settings",
+      "meetingOptions": "Meeting Options"
+    },
+    "oauthStatus": {
+      "label": "Microsoft Account",
+      "description": "Connect your Microsoft account to sync calendars"
+    },
+    "calendarId": {
+      "label": "Calendar",
+      "description": "Select which Microsoft calendar to sync with"
+    },
+    "syncEnabled": {
+      "label": "Sync Enabled",
+      "description": "Enable appointment sync to Microsoft Calendar"
+    },
+    "cancellationBehavior": {
+      "label": "Cancellation Behavior",
+      "description": "How to handle cancelled appointments in Microsoft Calendar",
+      "options": {
+        "delete": {
+          "label": "Delete event",
+          "description": "Permanently remove the event"
+        },
+        "cancel": {
+          "label": "Cancel event (recommended)",
+          "description": "Mark as cancelled and notify attendees"
+        }
+      }
+    },
+    "subjectTemplate": {
+      "label": "Event Title Template",
+      "description": "Build the calendar event title using variables below.",
+      "placeholder": "e.g. {appointmentType} - {attendeeName}"
+    },
+    "createTeamsMeeting": {
+      "label": "Create Teams Meeting",
+      "description": "Automatically create a Microsoft Teams meeting for each appointment"
+    },
+    "reminderEnabled": {
+      "label": "Reminder",
+      "description": "Enable reminders on calendar events"
+    },
+    "reminderMinutes": {
+      "label": "Reminder Time (Minutes)",
+      "description": "Minutes before appointment to trigger reminder",
+      "placeholder": "15"
+    },
+    "variables": {
+      "attendeeFirstName": "First Name",
+      "attendeeName": "Full Name",
+      "attendeeEmail": "Email",
+      "appointmentType": "Appointment Type",
+      "date": "Date",
+      "time": "Time",
+      "duration": "Duration",
+      "formName": "Form Name",
+      "calendarName": "Calendar Name",
+      "organizationName": "Organization",
+      "location": "Location",
+      "company": "Company",
+      "notes": "Notes"
+    },
+    "variableGroups": {
+      "attendee": "Attendee",
+      "appointment": "Appointment",
+      "context": "Context",
+      "additional": "Additional"
+    }
+  },
+  "eventBody": {
+    "appointmentDetails": "Appointment Details",
+    "attendee": "Attendee",
+    "name": "Name:",
+    "email": "Email:",
+    "phone": "Phone:",
+    "schedule": "Schedule",
+    "date": "Date:",
+    "time": "Time:",
+    "duration": "Duration:",
+    "calendar": "Calendar:",
+    "timezone": "Timezone:",
+    "additionalInfo": "Additional Info",
+    "type": "Type:",
+    "company": "Company:",
+    "title": "Title:",
+    "location": "Location:",
+    "notes": "Notes",
+    "organization": "Organization",
+    "confirmed": "Confirmed",
+    "actions": "Actions",
+    "confirmAppointment": "Confirm Appointment",
+    "cancelAppointment": "Cancel Appointment",
+    "viewInDashboard": "View in Dashboard",
+    "appointmentId": "Appointment ID:",
+    "created": "Created:",
+    "durationUnit": "min",
+    "defaultCalendar": "Default calendar",
+    "unknown": "Unknown",
+    "appointment": "Appointment"
+  },
+  "health": {
+    "clientIdNotConfigured": "Client ID not configured",
+    "clientSecretNotConfigured": "Client secret not configured",
+    "redirectUriNotConfigured": "Redirect URI not configured",
+    "invalidOAuthConfiguration": "Invalid OAuth configuration",
+    "graphApiUnavailable": "Graph API unavailable",
+    "cannotReachGraphApi": "Cannot reach Graph API",
+    "configuredAndOperational": "Configured and operational"
+  },
+  "oauth": {
+    "authorizationFailed": "Authorization failed",
+    "invalidOrExpiredState": "Invalid or expired state parameter",
+    "noAuthorizationCode": "No authorization code received"
+  },
+  "errors": {
+    "noAccountConnected": "No Microsoft account connected for this calendar",
+    "couldNotDetermineEmail": "Could not determine account email for busy slots query",
+    "appointmentCancelled": "Appointment cancelled"
+  }
+}

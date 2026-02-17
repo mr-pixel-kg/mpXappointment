@@ -20,6 +20,10 @@ export interface MicrosoftEventData {
   location?: string;
   timeZone?: string;
   showAs?: 'free' | 'tentative' | 'busy' | 'oof' | 'workingElsewhere' | 'unknown';
+  isOnlineMeeting?: boolean;
+  onlineMeetingProvider?: string;
+  isReminderOn?: boolean;
+  reminderMinutesBeforeStart?: number;
 }
 
 export interface MicrosoftEventResponse {
@@ -36,4 +40,9 @@ export interface MicrosoftCalendarInfo {
 export interface MicrosoftCalendarPluginConfig {
   calendarId?: string;
   syncEnabled?: boolean;
+  cancellationBehavior?: 'delete' | 'cancel';
+  subjectTemplate?: string;
+  createTeamsMeeting?: boolean;
+  reminderEnabled?: boolean;
+  reminderMinutes?: number;
 }

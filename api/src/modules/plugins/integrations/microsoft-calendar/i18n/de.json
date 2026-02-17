@@ -1,0 +1,129 @@
+{
+  "manifest": {
+    "name": "Microsoft Kalender",
+    "description": "Termine mit Microsoft 365 Kalender synchronisieren und Verfügbarkeit nutzen",
+    "longDescription": "Nahtlose Integration mit Microsoft 365 zur automatischen Synchronisation von Terminen in Ihren Outlook-Kalender. Unterstützt bidirektionale Verfügbarkeitsprüfungen, konfigurierbare Ereignisvorlagen, Teams-Meeting-Erstellung und anpassbares Stornierungsverhalten. Verbinden Sie Ihr Microsoft-Konto über OAuth und wählen Sie den gewünschten Kalender."
+  },
+  "config": {
+    "groups": {
+      "connection": "Verbindung",
+      "syncSettings": "Synchronisierung",
+      "meetingOptions": "Meeting-Optionen"
+    },
+    "oauthStatus": {
+      "label": "Microsoft-Konto",
+      "description": "Verbinden Sie Ihr Microsoft-Konto zur Kalendersynchronisierung"
+    },
+    "calendarId": {
+      "label": "Kalender",
+      "description": "Wählen Sie den Microsoft-Kalender zur Synchronisierung"
+    },
+    "syncEnabled": {
+      "label": "Synchronisierung aktiviert",
+      "description": "Terminsynchronisierung mit Microsoft Kalender aktivieren"
+    },
+    "cancellationBehavior": {
+      "label": "Stornierungsverhalten",
+      "description": "Wie stornierte Termine im Microsoft Kalender behandelt werden",
+      "options": {
+        "delete": {
+          "label": "Ereignis löschen",
+          "description": "Das Ereignis dauerhaft entfernen"
+        },
+        "cancel": {
+          "label": "Ereignis absagen (empfohlen)",
+          "description": "Als abgesagt markieren und Teilnehmer benachrichtigen"
+        }
+      }
+    },
+    "subjectTemplate": {
+      "label": "Ereignistitel-Vorlage",
+      "description": "Erstellen Sie den Kalenderereignistitel mit den untenstehenden Variablen.",
+      "placeholder": "z.B. {appointmentType} - {attendeeName}"
+    },
+    "createTeamsMeeting": {
+      "label": "Teams-Meeting erstellen",
+      "description": "Automatisch ein Microsoft Teams-Meeting für jeden Termin erstellen"
+    },
+    "reminderEnabled": {
+      "label": "Erinnerung",
+      "description": "Erinnerungen für Kalenderereignisse aktivieren"
+    },
+    "reminderMinutes": {
+      "label": "Erinnerungszeit (Minuten)",
+      "description": "Minuten vor dem Termin für die Erinnerung",
+      "placeholder": "15"
+    },
+    "variables": {
+      "attendeeFirstName": "Vorname",
+      "attendeeName": "Vollständiger Name",
+      "attendeeEmail": "E-Mail",
+      "appointmentType": "Terminart",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "duration": "Dauer",
+      "formName": "Formularname",
+      "calendarName": "Kalendername",
+      "organizationName": "Organisation",
+      "location": "Ort",
+      "company": "Firma",
+      "notes": "Notizen"
+    },
+    "variableGroups": {
+      "attendee": "Teilnehmer",
+      "appointment": "Termin",
+      "context": "Kontext",
+      "additional": "Zusätzlich"
+    }
+  },
+  "eventBody": {
+    "appointmentDetails": "Termindetails",
+    "attendee": "Teilnehmer",
+    "name": "Name:",
+    "email": "E-Mail:",
+    "phone": "Telefon:",
+    "schedule": "Zeitplan",
+    "date": "Datum:",
+    "time": "Uhrzeit:",
+    "duration": "Dauer:",
+    "calendar": "Kalender:",
+    "timezone": "Zeitzone:",
+    "additionalInfo": "Zusätzliche Informationen",
+    "type": "Art:",
+    "company": "Firma:",
+    "title": "Titel:",
+    "location": "Ort:",
+    "notes": "Notizen",
+    "organization": "Organisation",
+    "confirmed": "Bestätigt",
+    "actions": "Aktionen",
+    "confirmAppointment": "Termin bestätigen",
+    "cancelAppointment": "Termin absagen",
+    "viewInDashboard": "Im Dashboard anzeigen",
+    "appointmentId": "Termin-ID:",
+    "created": "Erstellt:",
+    "durationUnit": "Min.",
+    "defaultCalendar": "Standardkalender",
+    "unknown": "Unbekannt",
+    "appointment": "Termin"
+  },
+  "health": {
+    "clientIdNotConfigured": "Client-ID nicht konfiguriert",
+    "clientSecretNotConfigured": "Client-Secret nicht konfiguriert",
+    "redirectUriNotConfigured": "Redirect-URI nicht konfiguriert",
+    "invalidOAuthConfiguration": "Ungültige OAuth-Konfiguration",
+    "graphApiUnavailable": "Graph-API nicht verfügbar",
+    "cannotReachGraphApi": "Graph-API nicht erreichbar",
+    "configuredAndOperational": "Konfiguriert und betriebsbereit"
+  },
+  "oauth": {
+    "authorizationFailed": "Autorisierung fehlgeschlagen",
+    "invalidOrExpiredState": "Ungültiger oder abgelaufener State-Parameter",
+    "noAuthorizationCode": "Kein Autorisierungscode erhalten"
+  },
+  "errors": {
+    "noAccountConnected": "Kein Microsoft-Konto mit diesem Kalender verbunden",
+    "couldNotDetermineEmail": "E-Mail-Adresse für Verfügbarkeitsabfrage konnte nicht ermittelt werden",
+    "appointmentCancelled": "Termin abgesagt"
+  }
+}

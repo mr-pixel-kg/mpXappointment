@@ -140,11 +140,63 @@ export function generateAppointmentHtmlBody(
   return html;
 }
 
-export function generateAppointmentSubject(data: AppointmentEventData): string {
-  const attendee = data.appointment.attendeeInfo;
+export function generateAppointmentSubject(data: AppointmentEventData, template?: string): string {
+  const { appointment, calendar, formSubmission, calendarForm, organization } = data;
+  const attendee = appointment.attendeeInfo;
+  const extracted = formSubmission?.extractedFields;
+
   const attendeeName =
     [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ') || 'Appointment';
-  const appointmentType = data.formSubmission?.extractedFields?.appointmentType;
 
-  return appointmentType ? `${attendeeName} - ${appointmentType}` : attendeeName;
+  if (!template) {
+    const appointmentType = extracted?.appointmentType;
+    return appointmentType ? `${attendeeName} - ${appointmentType}` : attendeeName;
+  }
+
+  const durationMinutes =
+    calendarForm?.slotDuration ||
+    Math.round((appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000));
+
+  const variables: Record<string, string> = {
+    attendeeFirstName: attendee?.firstName || '',
+    attendeeName,
+    attendeeEmail: attendee?.email || '',
+    appointmentType: extracted?.appointmentType ? String(extracted.appointmentType) : '',
+    date: appointment.start.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: calendar.timezone,
+    }),
+    time: appointment.start.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: calendar.timezone,
+    }),
+    duration: String(durationMinutes),
+    formName: calendarForm?.name || '',
+    calendarName: calendar.name || '',
+    organizationName: organization?.name || '',
+    location: extracted?.location ? String(extracted.location) : '',
+    company: extracted?.company ? String(extracted.company) : '',
+    notes: extracted?.notes ? String(extracted.notes) : '',
+  };
+
+  let result = template.replace(/\{(\w+)\}/g, (match, key: string) => {
+    return variables[key] !== undefined ? variables[key] : match;
+  });
+
+  result = result.replace(/\{field:(\w+)\}/g, (_match, fieldName: string) => {
+    const value = extracted?.[fieldName] ?? formSubmission?.data?.[fieldName];
+    if (value === undefined || value === null) return '';
+    if (typeof value === 'object') return JSON.stringify(value);
+    return String(value as string | number | boolean);
+  });
+
+  result = result
+    .replace(/\s*-\s*$/g, '')
+    .replace(/^\s*-\s*/g, '')
+    .trim();
+
+  return result || 'Appointment';
 }

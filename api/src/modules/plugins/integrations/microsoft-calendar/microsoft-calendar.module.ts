@@ -9,6 +9,7 @@ import { PluginData } from '../../entities/plugin-data.entity';
 import { CalendarPluginsService } from '../../services/calendar-plugins.service';
 import { PluginConfigService } from '../../infrastructure/services/plugin-config.service';
 import { PluginDataService } from '../../infrastructure/services/plugin-data.service';
+import { PluginI18nService } from '../../infrastructure/services/plugin-i18n.service';
 import { PluginRegistryService } from '../../infrastructure/services/plugin-registry.service';
 import { MicrosoftOAuthController } from './controllers/microsoft-oauth.controller';
 import { MicrosoftAppointmentHandler } from './handlers/microsoft-appointment.handler';
@@ -33,6 +34,7 @@ import { MsalService } from './services/msal.service';
     MicrosoftCalendarAvailabilityProvider,
     MicrosoftCalendarHealthProvider,
     PluginRegistryService,
+    PluginI18nService,
     PluginConfigService,
     PluginDataService,
     CalendarPluginsService,

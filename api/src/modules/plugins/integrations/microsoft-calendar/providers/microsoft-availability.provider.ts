@@ -8,6 +8,7 @@ import type {
   ProviderContext,
 } from '../../../infrastructure/interfaces/data-provider.interface';
 import { MicrosoftGraphService } from '../services/microsoft-graph.service';
+import type { MicrosoftCalendarPluginConfig } from '../types/microsoft-calendar.types';
 
 @Injectable()
 @PluginDataProvider({
@@ -24,6 +25,12 @@ export class MicrosoftCalendarAvailabilityProvider implements ICalendarAvailabil
 
     if (!calendarId) {
       this.logger.warn('No calendar ID in provider context, returning empty busy slots');
+      return [];
+    }
+
+    const config = context.config as MicrosoftCalendarPluginConfig;
+    if (config.syncEnabled === false) {
+      this.logger.debug('MS Calendar sync is disabled, returning empty busy slots');
       return [];
     }
 
