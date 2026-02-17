@@ -15,6 +15,7 @@ import type {
 } from '@/types';
 import { organizationsApi } from '@/api/organizations.api';
 import { organizationPluginsApi } from '@/api/plugins.api';
+import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
 
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
@@ -26,13 +27,25 @@ import {
   OrganizationInfoCard,
   OrganizationQuotaCard,
   OrganizationStatsCard,
+  OrganizationMembersCard,
+  OrganizationCalendarsCard,
+  OrganizationFormsCard,
+  OrganizationActionsCard,
   QuotaFormDialog,
+  DeleteOrganizationDialog,
+  EditOrganizationDialog,
+  AddOrganizationMemberDialog,
+  AddDirectMemberDialog,
 } from '@/components/admin/organizations';
+import { CreateCalendarDialog } from '@/components/admin/calendars';
+import { CreateFormDialog } from '@/components/admin/forms';
+import { AuditTable } from '@/components/admin/audit';
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
+const adminBreadcrumbStore = useAdminBreadcrumbStore();
 const organizationId = route.params.organizationId as string;
 const organization = ref<OrganizationResponseDto | null>(null);
 const stats = ref<OrganizationStatsResponseDto | null>(null);
@@ -47,6 +60,14 @@ const showDeleteQuotaDialog = ref(false);
 const showAddPluginDialog = ref(false);
 const showDeletePluginDialog = ref(false);
 const pluginToDelete = ref<PluginQuotaResponseDto | null>(null);
+const showDeleteOrgDialog = ref(false);
+const showEditOrgDialog = ref(false);
+const showInviteMemberDialog = ref(false);
+const showAddMemberDialog = ref(false);
+const showCreateCalendarDialog = ref(false);
+const showCreateFormDialog = ref(false);
+const calendarsRefreshKey = ref(0);
+const formsRefreshKey = ref(0);
 
 const quotaFormMode = ref<'create' | 'edit'>('create');
 const quotaFormInitialData = ref<CreateQuotaDto>({
@@ -69,6 +90,7 @@ async function fetchOrganization() {
     stats.value = statsData;
     quota.value = quotaData || null;
     plugins.value = pluginsData;
+    adminBreadcrumbStore.setLabel(organizationId, org.name);
   } catch {
     toast.error(t('errors.generic'));
     await router.push({ name: 'admin-organizations' });
@@ -81,10 +103,10 @@ async function handleCreateQuota(data: CreateQuotaDto) {
   isUpdating.value = true;
   try {
     quota.value = await organizationsApi.createQuota(organizationId, data);
-    toast.success('Quota created successfully');
+    toast.success(t('admin.organizations.quotaMessages.createSuccess'));
     showCreateQuotaDialog.value = false;
   } catch {
-    toast.error('Failed to create quota');
+    toast.error(t('admin.organizations.quotaMessages.createError'));
   } finally {
     isUpdating.value = false;
   }
@@ -100,10 +122,10 @@ async function handleUpdateQuota(data: CreateQuotaDto) {
       isActive: data.isActive,
     };
     quota.value = await organizationsApi.updateQuota(organizationId, updateDto);
-    toast.success('Quota updated successfully');
+    toast.success(t('admin.organizations.quotaMessages.updateSuccess'));
     showEditQuotaDialog.value = false;
   } catch {
-    toast.error('Failed to update quota');
+    toast.error(t('admin.organizations.quotaMessages.updateError'));
   } finally {
     isUpdating.value = false;
   }
@@ -114,10 +136,10 @@ async function handleDeleteQuota() {
   try {
     await organizationsApi.deleteQuota(organizationId);
     quota.value = null;
-    toast.success('Quota deleted successfully');
+    toast.success(t('admin.organizations.quotaMessages.deleteSuccess'));
     showDeleteQuotaDialog.value = false;
   } catch {
-    toast.error('Failed to delete quota');
+    toast.error(t('admin.organizations.quotaMessages.deleteError'));
   } finally {
     isUpdating.value = false;
   }
@@ -132,10 +154,10 @@ async function handleAddPluginQuota(pluginId: string, isEnabled: boolean) {
     });
 
     quota.value = await organizationsApi.getQuota(organizationId);
-    toast.success('Plugin quota added successfully');
+    toast.success(t('admin.organizations.pluginMessages.addSuccess'));
     showAddPluginDialog.value = false;
   } catch {
-    toast.error('Failed to add plugin quota');
+    toast.error(t('admin.organizations.pluginMessages.addError'));
   } finally {
     isUpdating.value = false;
   }
@@ -149,9 +171,9 @@ async function handleTogglePluginQuota(plugin: PluginQuotaResponseDto) {
     });
 
     quota.value = await organizationsApi.getQuota(organizationId);
-    toast.success('Plugin quota updated successfully');
+    toast.success(t('admin.organizations.pluginMessages.updateSuccess'));
   } catch {
-    toast.error('Failed to update plugin quota');
+    toast.error(t('admin.organizations.pluginMessages.updateError'));
   } finally {
     isUpdating.value = false;
   }
@@ -165,11 +187,11 @@ async function handleDeletePluginQuota() {
     await organizationsApi.removePluginQuota(organizationId, pluginToDelete.value.id);
 
     quota.value = await organizationsApi.getQuota(organizationId);
-    toast.success('Plugin quota removed successfully');
+    toast.success(t('admin.organizations.pluginMessages.removeSuccess'));
     showDeletePluginDialog.value = false;
     pluginToDelete.value = null;
   } catch {
-    toast.error('Failed to remove plugin quota');
+    toast.error(t('admin.organizations.pluginMessages.removeError'));
   } finally {
     isUpdating.value = false;
   }
@@ -204,6 +226,20 @@ function openDeletePluginDialog(plugin: PluginQuotaResponseDto) {
   showDeletePluginDialog.value = true;
 }
 
+async function handleDeleteOrganization() {
+  isUpdating.value = true;
+  try {
+    await organizationsApi.delete(organizationId);
+    toast.success(t('admin.organizations.delete.success'));
+    await router.push({ name: 'admin-organizations' });
+  } catch {
+    toast.error(t('admin.organizations.delete.error'));
+  } finally {
+    isUpdating.value = false;
+    showDeleteOrgDialog.value = false;
+  }
+}
+
 onMounted(fetchOrganization);
 </script>
 
@@ -214,8 +250,12 @@ onMounted(fetchOrganization);
         <ArrowLeft class="h-4 w-4" />
       </Button>
       <PageHeader
-        :title="isLoading ? 'Loading...' : organization?.name || 'Organization'"
-        description="Organization details and management"
+        :title="
+          isLoading
+            ? t('common.status.loading')
+            : organization?.name || t('admin.organizations.title')
+        "
+        :description="t('admin.organizations.detail.description')"
       />
     </div>
 
@@ -229,8 +269,32 @@ onMounted(fetchOrganization);
 
     <template v-else-if="organization">
       <div class="grid gap-6 md:grid-cols-2">
-        <OrganizationInfoCard :organization="organization" />
+        <OrganizationInfoCard
+          :organization="organization"
+          @open-edit="showEditOrgDialog = true"
+          @updated="fetchOrganization"
+        />
         <OrganizationStatsCard :stats="stats" :quota="quota" />
+      </div>
+
+      <OrganizationMembersCard
+        :organization-id="organizationId"
+        @open-invite-member="showInviteMemberDialog = true"
+        @open-add-member="showAddMemberDialog = true"
+        @ownership-transferred="fetchOrganization"
+      />
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <OrganizationCalendarsCard
+          :key="calendarsRefreshKey"
+          :organization-id="organizationId"
+          @open-create-calendar="showCreateCalendarDialog = true"
+        />
+        <OrganizationFormsCard
+          :key="formsRefreshKey"
+          :organization-id="organizationId"
+          @open-create-form="showCreateFormDialog = true"
+        />
       </div>
 
       <OrganizationQuotaCard
@@ -243,6 +307,24 @@ onMounted(fetchOrganization);
         @open-add-plugin="showAddPluginDialog = true"
         @toggle-plugin="handleTogglePluginQuota"
         @open-delete-plugin="openDeletePluginDialog"
+      />
+
+      <AuditTable
+        :organization-id="organizationId"
+        :title="t('admin.audit.title')"
+        :description="t('admin.audit.description')"
+        :default-page-size="10"
+        :show-export="false"
+        :show-organization-filter="false"
+        @row-click="
+          (log) => router.push({ name: 'admin-audit-detail', params: { auditLogId: log.id } })
+        "
+      />
+
+      <OrganizationActionsCard
+        :organization="organization"
+        :is-updating="isUpdating"
+        @open-delete="showDeleteOrgDialog = true"
       />
     </template>
 
@@ -287,6 +369,44 @@ onMounted(fetchOrganization);
         showDeletePluginDialog = false;
         pluginToDelete = null;
       "
+    />
+
+    <DeleteOrganizationDialog
+      v-model:open="showDeleteOrgDialog"
+      :organization="organization"
+      :is-deleting="isUpdating"
+      @confirm="handleDeleteOrganization"
+      @cancel="showDeleteOrgDialog = false"
+    />
+
+    <EditOrganizationDialog
+      v-model:open="showEditOrgDialog"
+      :organization="organization"
+      @updated="fetchOrganization"
+    />
+
+    <AddOrganizationMemberDialog
+      v-model:open="showInviteMemberDialog"
+      :organization-id="organizationId"
+      @invited="fetchOrganization"
+    />
+
+    <AddDirectMemberDialog
+      v-model:open="showAddMemberDialog"
+      :organization-id="organizationId"
+      @added="fetchOrganization"
+    />
+
+    <CreateCalendarDialog
+      v-model:open="showCreateCalendarDialog"
+      :organization-id="organizationId"
+      @created="calendarsRefreshKey++"
+    />
+
+    <CreateFormDialog
+      v-model:open="showCreateFormDialog"
+      :organization-id="organizationId"
+      @created="formsRefreshKey++"
     />
   </div>
 </template>

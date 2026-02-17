@@ -5,8 +5,8 @@ import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { ArrowLeft } from 'lucide-vue-next';
 import type { AdminUserDetailResponseDto } from '@/types';
-import { type Role } from '@/types';
 import { usersApi } from '@/api/users.api';
+import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
 
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
@@ -20,51 +20,35 @@ import {
   UserPasswordResetDialog,
   UserInvalidateSessionsDialog,
   UserDeleteDialog,
+  UserEditDialog,
 } from '@/components/admin/users';
+import { AuditTable } from '@/components/admin/audit';
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
+const adminBreadcrumbStore = useAdminBreadcrumbStore();
 const userId = route.params.userId as string;
 const user = ref<AdminUserDetailResponseDto | null>(null);
 const isLoading = ref(true);
 const isUpdating = ref(false);
-const selectedRole = ref<string>('');
 
 const showDeleteDialog = ref(false);
 const showInvalidateSessionsDialog = ref(false);
 const showPasswordResetDialog = ref(false);
+const showEditDialog = ref(false);
 
 async function fetchUser() {
   isLoading.value = true;
   try {
     user.value = await usersApi.findOne(userId);
-    selectedRole.value = user.value.role;
+    adminBreadcrumbStore.setLabel(userId, user.value.username);
   } catch {
     toast.error(t('errors.generic'));
     router.push({ name: 'admin-users' });
   } finally {
     isLoading.value = false;
-  }
-}
-
-async function handleRoleChange(
-  newRole: string | number | bigint | boolean | Record<string, unknown> | null,
-) {
-  if (!user.value || newRole == null || newRole === user.value.role) return;
-
-  isUpdating.value = true;
-  try {
-    await usersApi.updateUser(userId, { role: newRole as typeof Role.ADMIN | typeof Role.USER });
-    user.value.role = newRole as typeof Role.ADMIN | typeof Role.USER;
-    selectedRole.value = newRole as string;
-    toast.success('User role updated successfully');
-  } catch {
-    toast.error('Failed to update user role');
-    selectedRole.value = user.value.role;
-  } finally {
-    isUpdating.value = false;
   }
 }
 
@@ -75,7 +59,7 @@ async function handleSendPasswordReset() {
     toast.success(result.message);
     showPasswordResetDialog.value = false;
   } catch {
-    toast.error('Failed to send password reset email');
+    toast.error(t('admin.users.messages.passwordResetError'));
   } finally {
     isUpdating.value = false;
   }
@@ -85,11 +69,13 @@ async function handleInvalidateSessions() {
   isUpdating.value = true;
   try {
     const result = await usersApi.invalidateSessions(userId);
-    toast.success(`Invalidated ${result.invalidatedCount} session(s)`);
+    toast.success(
+      t('admin.users.messages.sessionsInvalidated', { count: result.invalidatedCount }),
+    );
     showInvalidateSessionsDialog.value = false;
     await fetchUser();
   } catch {
-    toast.error('Failed to invalidate sessions');
+    toast.error(t('admin.users.messages.sessionsInvalidateError'));
   } finally {
     isUpdating.value = false;
   }
@@ -99,10 +85,10 @@ async function handleDeleteUser() {
   isUpdating.value = true;
   try {
     await usersApi.deleteUser(userId);
-    toast.success('User deleted successfully');
+    toast.success(t('admin.users.messages.deleteSuccess'));
     router.push({ name: 'admin-users' });
   } catch {
-    toast.error('Failed to delete user');
+    toast.error(t('admin.users.messages.deleteError'));
   } finally {
     isUpdating.value = false;
     showDeleteDialog.value = false;
@@ -128,8 +114,12 @@ onMounted(fetchUser);
         <ArrowLeft class="h-4 w-4" />
       </Button>
       <PageHeader
-        :title="isLoading ? 'Loading...' : fullName || user?.username || 'User'"
-        description="User details and management"
+        :title="
+          isLoading
+            ? t('common.status.loading')
+            : fullName || user?.username || t('admin.users.title')
+        "
+        :description="t('admin.users.detail.description')"
       />
     </div>
 
@@ -144,22 +134,31 @@ onMounted(fetchUser);
 
     <template v-else-if="user">
       <div class="grid gap-6 md:grid-cols-2">
-        <UserInfoCard
-          :user="user"
-          :selected-role="selectedRole"
-          :is-updating="isUpdating"
-          @role-change="handleRoleChange"
-        />
+        <UserInfoCard :user="user" @open-edit="showEditDialog = true" @updated="fetchUser" />
 
         <UserStatsCard :stats="user.stats" :sessions-count="user.sessions.length" />
       </div>
 
       <UserMembershipsCard
         :memberships="user.memberships"
+        :user="user"
         @view-organization="handleViewOrganization"
+        @membership-changed="fetchUser"
       />
 
-      <UserSessionsCard :sessions="user.sessions" />
+      <UserSessionsCard :sessions="user.sessions" @session-revoked="fetchUser" />
+
+      <AuditTable
+        :user-id="userId"
+        :title="t('admin.audit.title')"
+        :description="t('admin.audit.description')"
+        :default-page-size="10"
+        :show-export="false"
+        :show-user-filter="false"
+        @row-click="
+          (log) => router.push({ name: 'admin-audit-detail', params: { auditLogId: log.id } })
+        "
+      />
 
       <UserActionsCard
         :user="user"
@@ -192,5 +191,7 @@ onMounted(fetchUser);
       @confirm="handleDeleteUser"
       @cancel="showDeleteDialog = false"
     />
+
+    <UserEditDialog v-model:open="showEditDialog" :user="user" @updated="fetchUser" />
   </div>
 </template>
