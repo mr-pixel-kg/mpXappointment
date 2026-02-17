@@ -205,6 +205,61 @@ export class UsersController {
     await this.usersService.adminDeleteUser(userId, activeUser.userId);
   }
 
+  @Post(':userId/avatar')
+  @RequirePermissions(['global:users.manage'])
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: AVATAR_VALIDATION.maxSize },
+    }),
+  )
+  @ApiOperation({ summary: 'Upload User Avatar (Admin)' })
+  @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: `Avatar image (max ${AVATAR_VALIDATION.maxSize / (1024 * 1024)}MB, allowed: ${AVATAR_VALIDATION.allowedMimeTypes.join(', ')})`,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    type: UserResponseDto,
+    description: 'Avatar uploaded successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid file' })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async adminUploadAvatar(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @UploadedFile(AvatarValidationPipe) file: Express.Multer.File,
+  ): Promise<UserResponseDto> {
+    return this.usersService.uploadAvatar(userId, file);
+  }
+
+  @Delete(':userId/avatar')
+  @RequirePermissions(['global:users.manage'])
+  @ApiOperation({ summary: 'Delete User Avatar (Admin)' })
+  @ApiParam({ name: 'userId', description: 'User ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    type: UserResponseDto,
+    description: 'Avatar deleted successfully',
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'User not found or no avatar' })
+  async adminDeleteAvatar(
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ): Promise<UserResponseDto> {
+    return this.usersService.deleteAvatar(userId);
+  }
+
   @Post(':userId/send-password-reset')
   @RequirePermissions(['global:users.manage'])
   @ApiOperation({ summary: 'Send Password Reset Email' })

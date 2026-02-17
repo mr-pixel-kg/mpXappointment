@@ -558,6 +558,7 @@ export class UsersService {
       .getMany();
 
     const membershipDtos: UserMembershipDto[] = memberships.map((m) => ({
+      membershipId: m.id,
       organizationId: m.organization.id,
       organizationName: m.organization.name,
       organizationSlug: m.organization.slug,
