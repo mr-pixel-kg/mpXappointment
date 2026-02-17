@@ -333,17 +333,6 @@ export class FormsService {
 
     const formIds = result.items.map((f) => f.id);
 
-    const membershipsWithFormId = formIds.length
-      ? await this.formMemberRepository
-          .createQueryBuilder('member')
-          .select(['member.id', 'member.role', 'member.formId'])
-          .where('member.userId = :userId', { userId })
-          .andWhere('member.formId IN (:...formIds)', { formIds })
-          .getRawMany<{ member_formId: string; member_role: FormRole }>()
-      : [];
-
-    const roleMap = new Map(membershipsWithFormId.map((m) => [m.member_formId, m.member_role]));
-
     const allMembers = formIds.length
       ? await this.formMemberRepository
           .createQueryBuilder('member')
@@ -354,6 +343,13 @@ export class FormsService {
           .orderBy('member.createdAt', 'ASC')
           .getMany()
       : [];
+
+    const roleMap = new Map<string, FormRole>();
+    for (const member of allMembers) {
+      if (member.user?.id === userId && member.form?.id) {
+        roleMap.set(member.form.id, member.role);
+      }
+    }
 
     const membersByForm = new Map<string, FormMemberPreviewDto[]>();
     for (const member of allMembers) {

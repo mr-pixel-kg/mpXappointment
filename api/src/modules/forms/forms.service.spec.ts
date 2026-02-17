@@ -573,11 +573,6 @@ describe('FormsService', () => {
         meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
       });
 
-      const mockRoleQb = createMockQueryBuilder<FormMember>();
-      mockRoleQb.getRawMany!.mockResolvedValue([
-        { member_formId: 'form-1', member_role: FormRole.OWNER },
-      ]);
-
       const mockAllMembersQb = createMockQueryBuilder<FormMember>();
       mockAllMembersQb.getMany!.mockResolvedValue([
         {
@@ -588,9 +583,7 @@ describe('FormsService', () => {
         },
       ]);
 
-      formMemberRepository
-        .createQueryBuilder!.mockReturnValueOnce(mockRoleQb as never)
-        .mockReturnValueOnce(mockAllMembersQb as never);
+      formMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
 
@@ -696,11 +689,6 @@ describe('FormsService', () => {
         meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
       });
 
-      const mockRoleQb = createMockQueryBuilder<FormMember>();
-      mockRoleQb.getRawMany!.mockResolvedValue([
-        { member_formId: 'form-1', member_role: FormRole.OWNER },
-      ]);
-
       const sevenMembers = Array.from({ length: 7 }, (_, i) => ({
         id: `fm-${i}`,
         role: i === 0 ? FormRole.OWNER : FormRole.VIEWER,
@@ -711,9 +699,7 @@ describe('FormsService', () => {
       const mockAllMembersQb = createMockQueryBuilder<FormMember>();
       mockAllMembersQb.getMany!.mockResolvedValue(sevenMembers);
 
-      formMemberRepository
-        .createQueryBuilder!.mockReturnValueOnce(mockRoleQb as never)
-        .mockReturnValueOnce(mockAllMembersQb as never);
+      formMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
 
