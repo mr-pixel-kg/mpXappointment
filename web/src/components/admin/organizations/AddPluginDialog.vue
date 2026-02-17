@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Loader2, Search, Package } from 'lucide-vue-next';
 import type { PluginListItemDto } from '@/types';
 import { organizationPluginsApi } from '@/api/plugins.api';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 import {
   Dialog,
@@ -102,6 +103,15 @@ function handleSubmit() {
 }
 
 const canSubmit = computed(() => !!selectedPlugin.value && !props.isLoading);
+
+function getInitials(name: string): string {
+  return name
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
 </script>
 
 <template>
@@ -148,11 +158,16 @@ const canSubmit = computed(() => !!selectedPlugin.value && !props.isLoading);
                 class="hover:bg-muted flex w-full items-start gap-3 rounded-lg p-3 text-left transition-colors"
                 @click="selectPlugin(plugin)"
               >
-                <div
-                  class="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                >
-                  <Package class="h-5 w-5" />
-                </div>
+                <Avatar class="size-10 shrink-0 rounded-lg border">
+                  <AvatarImage
+                    v-if="plugin.manifest.iconUrl"
+                    :src="plugin.manifest.iconUrl"
+                    :alt="plugin.manifest.name"
+                  />
+                  <AvatarFallback class="rounded-lg text-xs font-semibold">
+                    {{ getInitials(plugin.manifest.name) }}
+                  </AvatarFallback>
+                </Avatar>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2">
                     <p class="font-medium">{{ plugin.manifest.name }}</p>
@@ -186,11 +201,16 @@ const canSubmit = computed(() => !!selectedPlugin.value && !props.isLoading);
         <div v-else class="space-y-4">
           <Label>{{ t('admin.organizations.addPluginDialog.selectedPlugin') }}</Label>
           <div class="bg-muted/50 flex items-start gap-3 rounded-lg border p-4">
-            <div
-              class="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-            >
-              <Package class="h-5 w-5" />
-            </div>
+            <Avatar class="size-10 shrink-0 rounded-lg border">
+              <AvatarImage
+                v-if="selectedPlugin.manifest.iconUrl"
+                :src="selectedPlugin.manifest.iconUrl"
+                :alt="selectedPlugin.manifest.name"
+              />
+              <AvatarFallback class="rounded-lg text-xs font-semibold">
+                {{ getInitials(selectedPlugin.manifest.name) }}
+              </AvatarFallback>
+            </Avatar>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <p class="font-medium">{{ selectedPlugin.manifest.name }}</p>

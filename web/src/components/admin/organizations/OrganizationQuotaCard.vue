@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { Plus, Trash2, Check, X, Package } from 'lucide-vue-next';
 import type { QuotaResponseDto, PluginQuotaResponseDto, PluginListItemDto } from '@/types';
 
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -37,6 +38,21 @@ const { t } = useI18n();
 function getPluginName(pluginId: string): string {
   const plugin = props.plugins?.find((p) => p.manifest.id === pluginId);
   return plugin?.manifest.name ?? pluginId;
+}
+
+function getPluginIconUrl(pluginId: string): string | undefined {
+  const plugin = props.plugins?.find((p) => p.manifest.id === pluginId);
+  return plugin?.manifest.iconUrl;
+}
+
+function getPluginInitials(pluginId: string): string {
+  const name = getPluginName(pluginId);
+  return name
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 }
 </script>
 
@@ -144,11 +160,16 @@ function getPluginName(pluginId: string): string {
                 <TableRow v-for="plugin in quota.plugins" :key="plugin.id">
                   <TableCell>
                     <div class="flex items-center gap-3">
-                      <div
-                        class="bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-lg"
-                      >
-                        <Package class="h-4 w-4" />
-                      </div>
+                      <Avatar class="size-8 rounded-lg border">
+                        <AvatarImage
+                          v-if="getPluginIconUrl(plugin.pluginId)"
+                          :src="getPluginIconUrl(plugin.pluginId)!"
+                          :alt="getPluginName(plugin.pluginId)"
+                        />
+                        <AvatarFallback class="rounded-lg text-xs font-semibold">
+                          {{ getPluginInitials(plugin.pluginId) }}
+                        </AvatarFallback>
+                      </Avatar>
                       <span class="font-medium">{{ getPluginName(plugin.pluginId) }}</span>
                     </div>
                   </TableCell>
