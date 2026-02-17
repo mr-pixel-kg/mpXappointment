@@ -48,6 +48,7 @@ export class FormsService {
       name: form.name,
       slug: form.slug,
       description: form.description,
+      color: form.color,
       visibility: form.visibility,
       isActive: form.isActive,
       organizationId: form.organization?.id ?? '',
@@ -101,6 +102,7 @@ export class FormsService {
         name: dto.name,
         slug,
         description: dto.description || null,
+        color: dto.color || null,
         visibility: dto.visibility || FormVisibility.PRIVATE,
         isActive: dto.isActive ?? true,
         organization: { id: organizationId },
@@ -143,6 +145,7 @@ export class FormsService {
       name: savedForm.name,
       slug: savedForm.slug,
       description: savedForm.description,
+      color: savedForm.color,
       visibility: savedForm.visibility,
       isActive: savedForm.isActive,
       organizationId,
@@ -287,6 +290,7 @@ export class FormsService {
       name: form.name,
       slug: form.slug,
       description: form.description,
+      color: form.color,
       visibility: form.visibility,
       isActive: form.isActive,
       organizationId,
@@ -324,6 +328,9 @@ export class FormsService {
     }
     if (dto.description !== undefined && dto.description !== form.description) {
       changes.description = { old: form.description, new: dto.description };
+    }
+    if (dto.color !== undefined && dto.color !== form.color) {
+      changes.color = { old: form.color, new: dto.color };
     }
     if (dto.visibility && dto.visibility !== form.visibility) {
       if (formMember?.role !== FormRole.OWNER) {

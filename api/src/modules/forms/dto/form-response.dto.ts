@@ -17,6 +17,9 @@ export class FormResponseDto {
   @ApiPropertyOptional({ example: 'A form for customer inquiries' })
   description: string | null;
 
+  @ApiPropertyOptional({ example: '#FF5733' })
+  color: string | null;
+
   @ApiProperty({ enum: FormVisibility, example: FormVisibility.PRIVATE })
   visibility: FormVisibility;
 

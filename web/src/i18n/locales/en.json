@@ -980,6 +980,8 @@
       "descriptionDescription": "Optional description for your form.",
       "visibilityLabel": "Visibility",
       "visibilityPlaceholder": "Select visibility",
+      "colorLabel": "Color",
+      "colorDescription": "Choose a color to identify this form.",
       "visibilityDescription": "Private forms are only visible to members. Organization forms are visible to all organization members.",
       "submit": "Create Form"
     },
@@ -1193,6 +1195,8 @@
         "description": "Description",
         "descriptionDescription": "A brief description of this form.",
         "descriptionPlaceholder": "What is this form for?",
+        "color": "Color",
+        "colorDescription": "Choose a color to identify this form.",
         "visibility": "Visibility",
         "visibilityDescription": "Control who can see this form.",
         "visibilityPlaceholder": "Select visibility",

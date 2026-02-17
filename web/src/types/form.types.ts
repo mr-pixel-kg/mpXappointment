@@ -32,6 +32,7 @@ export interface FormResponseDto {
   name: string;
   slug: string;
   description: string | null;
+  color: string | null;
   visibility: FormVisibility;
   isActive: boolean;
   organizationId: string;
@@ -45,6 +46,7 @@ export interface CreateFormDto {
   name: string;
   slug?: string;
   description?: string;
+  color?: string;
   visibility?: FormVisibility;
   isActive?: boolean;
 }
@@ -53,6 +55,7 @@ export interface UpdateFormDto {
   name?: string;
   slug?: string;
   description?: string;
+  color?: string;
   visibility?: FormVisibility;
   isActive?: boolean;
 }

@@ -49,6 +49,7 @@ export function useFormSettings() {
     name: currentForm.value?.name ?? '',
     slug: currentForm.value?.slug ?? '',
     description: currentForm.value?.description ?? '',
+    color: currentForm.value?.color ?? '',
     visibility: currentForm.value?.visibility ?? 'private',
     isActive: currentForm.value?.isActive ?? true,
   }));

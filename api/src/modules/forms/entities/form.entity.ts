@@ -29,6 +29,9 @@ export class Form {
   @Column({ type: 'varchar', length: 500, nullable: true })
   description: string | null;
 
+  @Column({ type: 'varchar', length: 7, nullable: true })
+  color: string | null;
+
   @Column({
     type: 'enum',
     enum: FormVisibility,

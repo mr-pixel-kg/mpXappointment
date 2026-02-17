@@ -4,7 +4,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-vue-next';
+import { Loader2, Pipette } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,20 @@ const { t } = useI18n();
 
 const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((val) => (val === '' || val === undefined ? undefined : val), schema.optional());
+
+const PRESET_COLORS: string[] = [
+  '#ef4444',
+  '#f97316',
+  '#eab308',
+  '#22c55e',
+  '#14b8a6',
+  '#3b82f6',
+  '#8b5cf6',
+  '#ec4899',
+  '#6b7280',
+];
+
+const DEFAULT_COLOR = '#3b82f6';
 
 const slugTouched = ref(false);
 
@@ -53,6 +67,7 @@ const props = defineProps<{
     name: string;
     slug: string;
     description: string;
+    color: string;
     visibility: FormVisibility;
     isActive: boolean;
   };
@@ -66,8 +81,16 @@ const emit = defineEmits<{
 
 const validationSchema = computed(() => toTypedSchema(schema.value));
 
+const selectedColor = ref<string>(props.currentValues.color || PRESET_COLORS[5] || DEFAULT_COLOR);
 const selectedVisibility = ref(props.currentValues.visibility);
 const isActive = ref(props.currentValues.isActive);
+
+const isCustomColor = computed(() => !PRESET_COLORS.includes(selectedColor.value));
+
+function handleCustomColorChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  selectedColor.value = input.value;
+}
 
 const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
   validationSchema,
@@ -83,6 +106,7 @@ const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
 watch(
   () => props.currentValues,
   (newValues) => {
+    selectedColor.value = newValues.color || PRESET_COLORS[5] || DEFAULT_COLOR;
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
   },
@@ -116,6 +140,7 @@ function handleSlugInput(value: string | number, handleChange: (val: string | un
 const hasChanges = computed(() => {
   return (
     meta.value.dirty ||
+    selectedColor.value !== props.currentValues.color ||
     selectedVisibility.value !== props.currentValues.visibility ||
     isActive.value !== props.currentValues.isActive
   );
@@ -127,6 +152,7 @@ const onSubmit = handleSubmit((formValues) => {
   if (formValues.name) data.name = formValues.name;
   if (formValues.slug) data.slug = formValues.slug;
   if (formValues.description !== undefined) data.description = formValues.description;
+  if (selectedColor.value !== props.currentValues.color) data.color = selectedColor.value;
   if (selectedVisibility.value !== props.currentValues.visibility)
     data.visibility = selectedVisibility.value;
   if (isActive.value !== props.currentValues.isActive) data.isActive = isActive.value;
@@ -204,6 +230,45 @@ defineExpose({ reset: resetForm });
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
+
+      <Field>
+        <FieldLabel>{{ t('forms.settings.generalForm.color') }}</FieldLabel>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="color in PRESET_COLORS"
+            :key="color"
+            type="button"
+            class="h-8 w-8 rounded-full border-2 transition-all"
+            :class="[
+              selectedColor === color
+                ? 'border-foreground scale-110'
+                : 'border-transparent hover:scale-105',
+            ]"
+            :style="{ backgroundColor: color }"
+            :disabled="props.isLoading"
+            @click="selectedColor = color"
+          />
+          <label
+            class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 transition-all"
+            :class="[
+              isCustomColor
+                ? 'border-foreground scale-110'
+                : 'border-muted-foreground/50 hover:scale-105',
+            ]"
+            :style="isCustomColor ? { backgroundColor: selectedColor } : {}"
+          >
+            <Pipette v-if="!isCustomColor" class="text-muted-foreground h-4 w-4" />
+            <input
+              type="color"
+              class="absolute h-0 w-0 opacity-0"
+              :value="selectedColor"
+              :disabled="props.isLoading"
+              @input="handleCustomColorChange"
+            />
+          </label>
+        </div>
+        <FieldDescription>{{ t('forms.settings.generalForm.colorDescription') }}</FieldDescription>
+      </Field>
 
       <Field v-if="isOwner">
         <FieldLabel for="form-visibility">

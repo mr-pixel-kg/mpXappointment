@@ -3,6 +3,7 @@ import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
+  IsHexColor,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -44,6 +45,11 @@ export class CreateFormDto {
   @MaxLength(500)
   @Transform(({ value }: { value: string }) => value?.trim())
   description?: string;
+
+  @ApiPropertyOptional({ example: '#FF5733' })
+  @IsHexColor()
+  @IsOptional()
+  color?: string;
 
   @ApiPropertyOptional({
     enum: FormVisibility,

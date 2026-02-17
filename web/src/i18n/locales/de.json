@@ -976,6 +976,8 @@
       "descriptionDescription": "Optionale Beschreibung für Ihr Formular.",
       "visibilityLabel": "Sichtbarkeit",
       "visibilityPlaceholder": "Sichtbarkeit auswählen",
+      "colorLabel": "Farbe",
+      "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Formulars.",
       "visibilityDescription": "Private Formulare sind nur für Mitglieder sichtbar. Organisationsformulare sind für alle Organisationsmitglieder sichtbar.",
       "submit": "Formular erstellen"
     },
@@ -1189,6 +1191,8 @@
         "description": "Beschreibung",
         "descriptionDescription": "Eine kurze Beschreibung dieses Formulars.",
         "descriptionPlaceholder": "Wofür ist dieses Formular?",
+        "color": "Farbe",
+        "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Formulars.",
         "visibility": "Sichtbarkeit",
         "visibilityDescription": "Steuern Sie, wer dieses Formular sehen kann.",
         "visibilityPlaceholder": "Sichtbarkeit auswählen",
