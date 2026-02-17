@@ -294,6 +294,34 @@ describe('SessionsService', () => {
         }),
       );
     });
+
+    it('should allow admin to revoke session belonging to different user', async () => {
+      const mockSession = createMockSession({ userId: 'other-user' });
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.revokeSessionForUser('admin-user', 'session-1', true);
+
+      expect(sessionRepository.update).toHaveBeenCalledWith('session-1', {
+        isValid: false,
+      });
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'admin-user',
+          eventType: 'session.revoked',
+          resourceId: 'session-1',
+        }),
+      );
+    });
+
+    it('should still throw ForbiddenException for non-admin revoking other user session', async () => {
+      const mockSession = createMockSession({ userId: 'other-user' });
+      sessionRepository.findOne!.mockResolvedValue(mockSession);
+
+      await expect(service.revokeSessionForUser('user-1', 'session-1', false)).rejects.toThrow(
+        new ForbiddenException('Not authorized to revoke this session'),
+      );
+    });
   });
 
   describe('invalidateAllUserSessions', () => {

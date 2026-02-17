@@ -17,6 +17,7 @@ import { FormRole } from '../../common/enums/form-role.enum';
 import { FormVisibility } from '../../common/enums/form-visibility.enum';
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { FormSortField } from './dto/form-query.dto';
+import { AdminFormSortField } from './dto/admin-form-query.dto';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { MembershipsService } from '../memberships/memberships.service';
@@ -587,11 +588,8 @@ describe('FormsService', () => {
         },
       ]);
 
-      const subQb = createMockQueryBuilder<FormMember>();
-      (subQb as any).getQuery = jest.fn().mockReturnValue('subquery');
       formMemberRepository
-        .createQueryBuilder!.mockReturnValueOnce(subQb as never)
-        .mockReturnValueOnce(mockRoleQb as never)
+        .createQueryBuilder!.mockReturnValueOnce(mockRoleQb as never)
         .mockReturnValueOnce(mockAllMembersQb as never);
 
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
@@ -713,11 +711,8 @@ describe('FormsService', () => {
       const mockAllMembersQb = createMockQueryBuilder<FormMember>();
       mockAllMembersQb.getMany!.mockResolvedValue(sevenMembers);
 
-      const subQb = createMockQueryBuilder<FormMember>();
-      (subQb as any).getQuery = jest.fn().mockReturnValue('subquery');
       formMemberRepository
-        .createQueryBuilder!.mockReturnValueOnce(subQb as never)
-        .mockReturnValueOnce(mockRoleQb as never)
+        .createQueryBuilder!.mockReturnValueOnce(mockRoleQb as never)
         .mockReturnValueOnce(mockAllMembersQb as never);
 
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
@@ -737,6 +732,162 @@ describe('FormsService', () => {
 
       expect(result.items).toHaveLength(0);
       expect(result.meta.totalItems).toBe(0);
+    });
+  });
+
+  describe('findAllAdmin', () => {
+    const setupAdminMocks = () => {
+      const mockFormQb = createMockQueryBuilder<Form>();
+      formRepository.createQueryBuilder!.mockReturnValue(mockFormQb as never);
+      return mockFormQb;
+    };
+
+    it('should return paginated forms with member counts', async () => {
+      const mockOrg = createMockOrganization({ id: 'org-1' });
+      const mockForm = createMockForm({ id: 'form-1', organization: mockOrg });
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [mockForm],
+        meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
+      });
+
+      const mockMemberCountQb = createMockQueryBuilder<FormMember>();
+      (mockMemberCountQb as any).groupBy = jest.fn().mockReturnThis();
+      mockMemberCountQb.getRawMany!.mockResolvedValue([{ formId: 'form-1', count: '5' }]);
+      formMemberRepository.createQueryBuilder!.mockReturnValue(mockMemberCountQb as never);
+
+      const result = await service.findAllAdmin({});
+
+      expect(paginate).toHaveBeenCalledWith(mockFormQb, { page: 1, limit: 20 });
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].id).toBe('form-1');
+      expect(result.items[0].memberCount).toBe(5);
+    });
+
+    it('should apply organizationId filter', async () => {
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ organizationId: 'org-1' });
+
+      expect(mockFormQb.andWhere).toHaveBeenCalledWith('form.organizationId = :organizationId', {
+        organizationId: 'org-1',
+      });
+    });
+
+    it('should apply search filter on name/slug', async () => {
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ search: 'contact' });
+
+      expect(mockFormQb.andWhere).toHaveBeenCalledWith(
+        '(LOWER(form.name) LIKE :search OR LOWER(form.slug) LIKE :search)',
+        { search: '%contact%' },
+      );
+    });
+
+    it('should apply visibility filter', async () => {
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ visibility: FormVisibility.PRIVATE });
+
+      expect(mockFormQb.andWhere).toHaveBeenCalledWith('form.visibility = :visibility', {
+        visibility: FormVisibility.PRIVATE,
+      });
+    });
+
+    it('should apply isActive filter', async () => {
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ isActive: true });
+
+      expect(mockFormQb.andWhere).toHaveBeenCalledWith('form.isActive = :isActive', {
+        isActive: true,
+      });
+    });
+
+    it('should apply date range filters', async () => {
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      const createdFrom = '2024-01-01T00:00:00.000Z';
+      const createdTo = '2024-12-31T23:59:59.999Z';
+
+      await service.findAllAdmin({ createdFrom, createdTo });
+
+      expect(mockFormQb.andWhere).toHaveBeenCalledWith('form.createdAt >= :createdFrom', {
+        createdFrom: new Date(createdFrom),
+      });
+      expect(mockFormQb.andWhere).toHaveBeenCalledWith('form.createdAt <= :createdTo', {
+        createdTo: new Date(createdTo),
+      });
+    });
+
+    it('should sort by name ASC', async () => {
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({
+        sortBy: AdminFormSortField.NAME,
+        sortOrder: SortOrder.ASC,
+      });
+
+      expect(mockFormQb.orderBy).toHaveBeenCalledWith('form.name', 'ASC');
+    });
+
+    it('should use default sort (createdAt DESC)', async () => {
+      const mockFormQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({});
+
+      expect(mockFormQb.orderBy).toHaveBeenCalledWith('form.createdAt', 'DESC');
+    });
+
+    it('should handle empty results and skip member count query', async () => {
+      setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      const result = await service.findAllAdmin({});
+
+      expect(result.items).toHaveLength(0);
+      expect(formMemberRepository.createQueryBuilder).not.toHaveBeenCalled();
     });
   });
 });

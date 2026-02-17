@@ -13,7 +13,7 @@ import type {
 } from '@/types';
 import { AuditLogSortField, type AuditExportFormat } from '@/types';
 
-export function useAdminAudit() {
+export function useAdminAudit(initialQuery?: Partial<AuditLogsQueryDto>) {
   const { t } = useI18n();
 
   const auditLogs = ref<AuditLogResponseDto[]>([]);
@@ -23,6 +23,7 @@ export function useAdminAudit() {
     limit: 20,
     sortBy: AuditLogSortField.CREATED_AT,
     sortOrder: 'desc',
+    ...initialQuery,
   });
   const auditLogsSearchInput = ref('');
   const auditLogsLoading = ref(false);
@@ -89,11 +90,20 @@ export function useAdminAudit() {
     } finally {
       auditLogsLoading.value = false;
     }
+    void fetchEventTypes();
   }
 
   async function fetchEventTypes() {
     try {
-      const response = await auditApi.getEventTypes();
+      const {
+        eventTypes: _eventTypes,
+        sortBy: _sortBy,
+        sortOrder: _sortOrder,
+        page: _page,
+        limit: _limit,
+        ...filters
+      } = auditLogsQuery.value;
+      const response = await auditApi.getEventTypes(filters);
       eventTypes.value = response.eventTypes;
     } catch (error) {
       console.error('Failed to load event types', error);

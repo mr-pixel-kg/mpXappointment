@@ -127,6 +127,19 @@ export interface AuditLogDetailResponseDto extends AuditLogResponseDto {
   relatedEvents: AuditLogResponseDto[];
 }
 
+export interface AuditEventTypesQueryDto {
+  actorType?: ActorType;
+  actorId?: string;
+  resourceType?: string;
+  resourceId?: string;
+  status?: AuditStatus;
+  correlationId?: string;
+  ipAddress?: string;
+  from?: string;
+  to?: string;
+  search?: string;
+}
+
 export interface EventTypeDto {
   value: string;
   count: number;

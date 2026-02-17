@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner';
 import { ArrowLeft } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
 import { auditApi } from '@/api/audit.api';
+import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
 
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
+const adminBreadcrumbStore = useAdminBreadcrumbStore();
 const auditLogId = computed(() => route.params.auditLogId as string);
 const log = ref<AuditLogDetailResponseDto | null>(null);
 const isLoading = ref(true);
@@ -30,9 +32,10 @@ async function fetchLog() {
   isLoading.value = true;
   try {
     log.value = await auditApi.findOne(auditLogId.value);
+    adminBreadcrumbStore.setLabel(auditLogId.value, log.value.eventType);
   } catch {
     toast.error(t('errors.generic'));
-    router.push({ name: 'admin-audit' });
+    await router.push({ name: 'admin-audit' });
   } finally {
     isLoading.value = false;
   }

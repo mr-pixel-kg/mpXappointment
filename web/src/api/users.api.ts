@@ -75,6 +75,22 @@ export const usersApi = {
     return data;
   },
 
+  adminUploadAvatar: async (userId: string, file: File): Promise<User> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await apiClient.post<User>(`/users/${userId}/avatar`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return data;
+  },
+
+  adminDeleteAvatar: async (userId: string): Promise<User> => {
+    const { data } = await apiClient.delete<User>(`/users/${userId}/avatar`);
+    return data;
+  },
+
   invalidateSessions: async (userId: string): Promise<AdminInvalidateSessionsResponse> => {
     const { data } = await apiClient.post<AdminInvalidateSessionsResponse>(
       `/users/${userId}/invalidate-sessions`,

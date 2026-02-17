@@ -989,6 +989,7 @@ describe('UsersService', () => {
       const mockAppointmentCountQb = createMockQueryBuilder<any>();
 
       const mockMembership = {
+        id: 'membership-1',
         role: 'owner',
         createdAt: new Date(),
         organization: {
@@ -1025,6 +1026,7 @@ describe('UsersService', () => {
 
       expect(result.memberships[0]).toEqual(
         expect.objectContaining({
+          membershipId: 'membership-1',
           organizationId: 'org-1',
           organizationName: 'My Org',
           organizationSlug: 'my-org',

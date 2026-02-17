@@ -24,6 +24,11 @@ import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { CalendarMemberPreviewDto } from './dto/calendar-member-preview.dto';
+import { AdminCalendarQueryDto, AdminCalendarSortField } from './dto/admin-calendar-query.dto';
+import {
+  AdminCalendarResponseDto,
+  PaginatedAdminCalendarResponseDto,
+} from './dto/admin-calendar-response.dto';
 import { CalendarQueryDto, CalendarSortField } from './dto/calendar-query.dto';
 import { CalendarResponseDto } from './dto/calendar-response.dto';
 import { CreateCalendarDto } from './dto/create-calendar.dto';
@@ -211,6 +216,122 @@ export class CalendarsService {
     }
 
     return calendar;
+  }
+
+  async findAllAdmin(query: AdminCalendarQueryDto): Promise<PaginatedAdminCalendarResponseDto> {
+    const {
+      page = 1,
+      limit = 20,
+      search,
+      organizationId,
+      visibility,
+      isActive,
+      createdFrom,
+      createdTo,
+      sortBy = AdminCalendarSortField.CREATED_AT,
+      sortOrder = SortOrder.DESC,
+    } = query;
+
+    const queryBuilder = this.calendarRepository
+      .createQueryBuilder('calendar')
+      .leftJoinAndSelect('calendar.organization', 'organization')
+      .leftJoinAndSelect('calendar.avatar', 'avatar');
+
+    if (organizationId) {
+      queryBuilder.andWhere('calendar.organizationId = :organizationId', { organizationId });
+    }
+
+    if (search?.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere(
+        '(LOWER(calendar.name) LIKE :search OR LOWER(calendar.slug) LIKE :search)',
+        { search: searchTerm },
+      );
+    }
+
+    if (visibility) {
+      queryBuilder.andWhere('calendar.visibility = :visibility', { visibility });
+    }
+
+    if (isActive !== undefined) {
+      queryBuilder.andWhere('calendar.isActive = :isActive', { isActive });
+    }
+
+    if (createdFrom) {
+      queryBuilder.andWhere('calendar.createdAt >= :createdFrom', {
+        createdFrom: new Date(createdFrom),
+      });
+    }
+
+    if (createdTo) {
+      queryBuilder.andWhere('calendar.createdAt <= :createdTo', {
+        createdTo: new Date(createdTo),
+      });
+    }
+
+    const sortOrderValue = sortOrder === SortOrder.ASC ? 'ASC' : 'DESC';
+    switch (sortBy) {
+      case AdminCalendarSortField.NAME:
+        queryBuilder.orderBy('calendar.name', sortOrderValue);
+        break;
+      case AdminCalendarSortField.CREATED_AT:
+      default:
+        queryBuilder.orderBy('calendar.createdAt', sortOrderValue);
+        break;
+    }
+
+    const result = await paginate<Calendar>(queryBuilder, { page, limit });
+
+    const calendarIds = result.items.map((c) => c.id);
+
+    const memberCounts =
+      calendarIds.length > 0
+        ? await this.calendarMemberRepository
+            .createQueryBuilder('member')
+            .select('member.calendarId', 'calendarId')
+            .addSelect('COUNT(member.id)', 'count')
+            .where('member.calendarId IN (:...calendarIds)', { calendarIds })
+            .groupBy('member.calendarId')
+            .getRawMany<{ calendarId: string; count: string }>()
+        : [];
+
+    const memberCountMap = new Map(memberCounts.map((m) => [m.calendarId, Number(m.count)]));
+
+    const items: AdminCalendarResponseDto[] = result.items.map((calendar) => ({
+      id: calendar.id,
+      name: calendar.name,
+      slug: calendar.slug,
+      description: calendar.description,
+      color: calendar.color,
+      visibility: calendar.visibility,
+      isActive: calendar.isActive,
+      timezone: calendar.timezone,
+      organizationId: calendar.organization?.id ?? '',
+      organizationName: calendar.organization?.name ?? '',
+      organizationSlug: calendar.organization?.slug ?? '',
+      avatar: calendar.avatar
+        ? {
+            id: calendar.avatar.id,
+            bucket: calendar.avatar.bucket,
+            key: calendar.avatar.key,
+            originalName: calendar.avatar.originalName,
+            mimeType: calendar.avatar.mimeType,
+            size: calendar.avatar.size,
+            etag: calendar.avatar.etag,
+            url: calendar.avatar.url,
+            createdAt: calendar.avatar.createdAt,
+            updatedAt: calendar.avatar.updatedAt,
+          }
+        : null,
+      memberCount: memberCountMap.get(calendar.id) ?? 0,
+      createdAt: calendar.createdAt,
+      updatedAt: calendar.updatedAt,
+    }));
+
+    return {
+      items,
+      meta: result.meta,
+    };
   }
 
   async findByOrganizationPaginated(

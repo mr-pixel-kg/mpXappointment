@@ -12,6 +12,8 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
+import { Role } from '../rbac/enums/role.enum';
+import { UsersService } from '../users/users.service';
 import { PaginatedSessionResponseDto } from './dto/paginated-session-response.dto';
 import { SessionQueryDto } from './dto/session-query.dto';
 import { SessionsService } from './sessions.service';
@@ -20,7 +22,10 @@ import { SessionsService } from './sessions.service';
 @ApiBearerAuth('access_token')
 @Controller('sessions')
 export class SessionsController {
-  constructor(private readonly sessionsService: SessionsService) {}
+  constructor(
+    private readonly sessionsService: SessionsService,
+    private readonly usersService: UsersService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List Sessions' })
@@ -62,6 +67,8 @@ export class SessionsController {
     @ActiveUser() activeUser: ActiveUserData,
     @Param('id', ParseUUIDPipe) sessionId: string,
   ): Promise<void> {
-    await this.sessionsService.revokeSessionForUser(activeUser.userId, sessionId);
+    const user = await this.usersService.findById(activeUser.userId);
+    const isAdmin = user.role === Role.ADMIN;
+    await this.sessionsService.revokeSessionForUser(activeUser.userId, sessionId, isAdmin);
   }
 }

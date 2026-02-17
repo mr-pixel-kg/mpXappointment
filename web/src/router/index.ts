@@ -257,42 +257,91 @@ const routes: RouteRecordRaw[] = [
           },
           {
             path: 'users',
-            name: 'admin-users',
-            component: () => import('@/views/admin/AdminUsersView.vue'),
             meta: { requiresAdmin: true, breadcrumb: { labelKey: 'admin.navigation.users' } },
-          },
-          {
-            path: 'users/:userId',
-            name: 'admin-user-detail',
-            component: () => import('@/views/admin/AdminUserDetailView.vue'),
-            meta: { requiresAdmin: true, breadcrumb: { paramKey: 'userId' } },
+            children: [
+              {
+                path: '',
+                name: 'admin-users',
+                component: () => import('@/views/admin/AdminUsersView.vue'),
+              },
+              {
+                path: ':userId',
+                name: 'admin-user-detail',
+                component: () => import('@/views/admin/AdminUserDetailView.vue'),
+                meta: { requiresAdmin: true, breadcrumb: { paramKey: 'userId' } },
+              },
+            ],
           },
           {
             path: 'organizations',
-            name: 'admin-organizations',
-            component: () => import('@/views/admin/AdminOrganizationsView.vue'),
             meta: {
               requiresAdmin: true,
               breadcrumb: { labelKey: 'admin.navigation.organizations' },
             },
+            children: [
+              {
+                path: '',
+                name: 'admin-organizations',
+                component: () => import('@/views/admin/AdminOrganizationsView.vue'),
+              },
+              {
+                path: ':organizationId',
+                name: 'admin-organization-detail',
+                component: () => import('@/views/admin/AdminOrganizationDetailView.vue'),
+                meta: { requiresAdmin: true, breadcrumb: { paramKey: 'organizationId' } },
+              },
+            ],
           },
           {
-            path: 'organizations/:organizationId',
-            name: 'admin-organization-detail',
-            component: () => import('@/views/admin/AdminOrganizationDetailView.vue'),
-            meta: { requiresAdmin: true, breadcrumb: { paramKey: 'organizationId' } },
+            path: 'calendars',
+            meta: { requiresAdmin: true, breadcrumb: { labelKey: 'admin.navigation.calendars' } },
+            children: [
+              {
+                path: '',
+                name: 'admin-calendars',
+                component: () => import('@/views/admin/AdminCalendarsView.vue'),
+              },
+              {
+                path: ':organizationId/:calendarId',
+                name: 'admin-calendar-detail',
+                component: () => import('@/views/admin/AdminCalendarDetailView.vue'),
+                meta: { requiresAdmin: true, breadcrumb: { paramKey: 'calendarId' } },
+              },
+            ],
+          },
+          {
+            path: 'forms',
+            meta: { requiresAdmin: true, breadcrumb: { labelKey: 'admin.navigation.forms' } },
+            children: [
+              {
+                path: '',
+                name: 'admin-forms',
+                component: () => import('@/views/admin/AdminFormsView.vue'),
+              },
+              {
+                path: ':organizationId/:formId',
+                name: 'admin-form-detail',
+                component: () => import('@/views/admin/AdminFormDetailView.vue'),
+                meta: { requiresAdmin: true, breadcrumb: { paramKey: 'formId' } },
+              },
+            ],
           },
           {
             path: 'audit',
-            name: 'admin-audit',
-            component: () => import('@/views/admin/AdminAuditView.vue'),
             meta: { requiresAdmin: true, breadcrumb: { labelKey: 'admin.navigation.auditLogs' } },
-          },
-          {
-            path: 'audit/:auditLogId',
-            name: 'admin-audit-detail',
-            component: () => import('@/views/admin/AdminAuditDetailView.vue'),
-            meta: { requiresAdmin: true, breadcrumb: { paramKey: 'auditLogId' } },
+            children: [
+              {
+                path: '',
+                name: 'admin-audit',
+                component: () => import('@/views/admin/AdminAuditView.vue'),
+              },
+              {
+                path: ':auditLogId',
+                name: 'admin-audit-detail',
+                component: () => import('@/views/admin/AdminAuditDetailView.vue'),
+                meta: { requiresAdmin: true, breadcrumb: { paramKey: 'auditLogId' } },
+              },
+            ],
           },
         ],
       },

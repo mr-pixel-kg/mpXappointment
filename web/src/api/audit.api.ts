@@ -7,6 +7,7 @@ import type {
   AuditLogResponseDto,
   AuditLogDetailResponseDto,
   AuditExportQueryDto,
+  AuditEventTypesQueryDto,
   AuditEventTypesResponseDto,
 } from '@/types';
 
@@ -38,8 +39,10 @@ export const auditApi = {
     return data;
   },
 
-  getEventTypes: async (): Promise<AuditEventTypesResponseDto> => {
-    const { data } = await apiClient.get<AuditEventTypesResponseDto>('/audit/event-types');
+  getEventTypes: async (query?: AuditEventTypesQueryDto): Promise<AuditEventTypesResponseDto> => {
+    const { data } = await apiClient.get<AuditEventTypesResponseDto>('/audit/event-types', {
+      params: query,
+    });
     return data;
   },
 };

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -27,18 +28,24 @@ import { RequirePermissions } from '../rbac/decorators/require-permissions.decor
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
+import { Role } from '../rbac/enums/role.enum';
+import { AddOrganizationMemberDto } from './dto/add-organization-member.dto';
 import { MemberResponseDto } from './dto/member-response.dto';
 import { MembershipQueryDto } from './dto/membership-query.dto';
 import { PaginatedMemberResponseDto } from './dto/paginated-member-response.dto';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto';
 import { Membership } from './entities/membership.entity';
 import { MembershipsService } from './memberships.service';
+import { UsersService } from '../users/users.service';
 
 @ApiTags('Memberships')
 @ApiBearerAuth('access_token')
 @Controller('organizations/:organizationId/members')
 export class MembershipsController {
-  constructor(private readonly membershipsService: MembershipsService) {}
+  constructor(
+    private readonly membershipsService: MembershipsService,
+    private readonly usersService: UsersService,
+  ) {}
 
   @Get()
   @RequirePermissions(['organization:members.read'])
@@ -63,6 +70,45 @@ export class MembershipsController {
         plainToInstance(MemberResponseDto, m, { excludeExtraneousValues: true }),
       ),
     };
+  }
+
+  @Post()
+  @RequirePermissions(['organization:members.manage'])
+  @ApiOperation({ summary: 'Add member directly (global admin only)' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiBody({ type: AddOrganizationMemberDto })
+  @ApiResponse({ status: 201, description: 'Member added', type: MemberResponseDto })
+  @ApiResponse({ status: 400, description: 'Cannot assign owner role / Already a member' })
+  @ApiResponse({ status: 403, description: 'Only global admins can add members directly' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async addMember(
+    @ActiveOrganization('organization') organization: Organization,
+    @ActiveUser('userId') actorUserId: string,
+    @Body() dto: AddOrganizationMemberDto,
+  ): Promise<MemberResponseDto> {
+    const actor = await this.usersService.findById(actorUserId);
+    if (actor.role !== Role.ADMIN) {
+      throw new ForbiddenException('Only global admins can add members directly');
+    }
+
+    const role = dto.role ?? OrganizationRole.MEMBER;
+
+    if (role === OrganizationRole.OWNER) {
+      throw new BadRequestException(
+        'Cannot assign owner role. Use the transfer ownership endpoint.',
+      );
+    }
+
+    await this.usersService.findById(dto.userId);
+
+    const existing = await this.membershipsService.findByUserAndOrg(dto.userId, organization.id);
+    if (existing) {
+      throw new BadRequestException('User is already a member of this organization');
+    }
+
+    const membership = await this.membershipsService.create(organization.id, dto.userId, role);
+    const full = await this.membershipsService.findById(membership.id);
+    return plainToInstance(MemberResponseDto, full, { excludeExtraneousValues: true });
   }
 
   @Delete('me')

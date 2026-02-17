@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+import { Pencil, ExternalLink, FileText } from 'lucide-vue-next';
+import type { FormResponseDto } from '@/types';
+import { formatRelativeTime } from '@/utils/formatRelativeTime';
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+
+const props = defineProps<{
+  form: FormResponseDto;
+  organizationId: string;
+  organizationName: string;
+}>();
+
+const emit = defineEmits<{
+  openEdit: [];
+}>();
+
+const { t } = useI18n();
+const router = useRouter();
+
+function navigateToOrganization() {
+  router.push({
+    name: 'admin-organization-detail',
+    params: { organizationId: props.organizationId },
+  });
+}
+</script>
+
+<template>
+  <Card>
+    <CardHeader class="flex flex-row items-start justify-between">
+      <div class="flex items-center gap-2">
+        <FileText class="text-muted-foreground h-5 w-5" />
+        <div>
+          <CardTitle>{{ t('admin.forms.info.title') }}</CardTitle>
+          <CardDescription>{{ t('admin.forms.info.description') }}</CardDescription>
+        </div>
+      </div>
+      <Button variant="outline" size="sm" @click="emit('openEdit')">
+        <Pencil class="mr-2 h-4 w-4" />
+        {{ t('common.actions.edit') }}
+      </Button>
+    </CardHeader>
+    <CardContent class="space-y-4">
+      <div class="flex items-center gap-4">
+        <Avatar class="h-16 w-16">
+          <AvatarFallback
+            class="text-lg"
+            :style="form.color ? { backgroundColor: form.color, color: 'white' } : {}"
+          >
+            {{ form.name.slice(0, 2).toUpperCase() }}
+          </AvatarFallback>
+        </Avatar>
+        <div>
+          <h3 class="text-lg font-semibold">{{ form.name }}</h3>
+          <p v-if="form.description" class="text-muted-foreground text-sm">
+            {{ form.description }}
+          </p>
+        </div>
+      </div>
+
+      <Separator />
+
+      <div class="grid gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-muted-foreground text-sm">{{
+            t('admin.forms.info.organization')
+          }}</span>
+          <Button variant="link" class="h-auto p-0" @click="navigateToOrganization">
+            {{ organizationName }}
+            <ExternalLink class="ml-1 h-3 w-3" />
+          </Button>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-muted-foreground text-sm">{{ t('admin.forms.info.slug') }}</span>
+          <code class="font-mono text-sm">{{ form.slug }}</code>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-muted-foreground text-sm">{{ t('admin.forms.info.visibility') }}</span>
+          <Badge variant="outline">
+            {{ t(`forms.visibility.${form.visibility}`) }}
+          </Badge>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-muted-foreground text-sm">{{ t('admin.forms.info.status') }}</span>
+          <Badge
+            :variant="form.isActive ? 'secondary' : 'outline'"
+            :class="
+              form.isActive
+                ? 'border-green-500/50 bg-green-500/10 text-green-600'
+                : 'text-muted-foreground'
+            "
+          >
+            {{ form.isActive ? t('admin.common.active') : t('admin.common.inactive') }}
+          </Badge>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-muted-foreground text-sm">{{ t('admin.labels.created') }}</span>
+          <span class="font-medium">{{ formatRelativeTime(form.createdAt) }}</span>
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+</template>

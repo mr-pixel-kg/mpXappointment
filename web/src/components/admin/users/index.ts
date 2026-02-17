@@ -7,3 +7,4 @@ export { default as UserActionsCard } from './UserActionsCard.vue';
 export { default as UserPasswordResetDialog } from './UserPasswordResetDialog.vue';
 export { default as UserInvalidateSessionsDialog } from './UserInvalidateSessionsDialog.vue';
 export { default as UserDeleteDialog } from './UserDeleteDialog.vue';
+export { default as UserEditDialog } from './UserEditDialog.vue';

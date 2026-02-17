@@ -6,6 +6,8 @@ export const rbacConfig = {
         users: ['read', 'manage'],
         organizations: ['read'],
         audit: ['read', 'export'],
+        calendars: ['read'],
+        forms: ['read'],
       },
       roles: {
         admin: ['*'],

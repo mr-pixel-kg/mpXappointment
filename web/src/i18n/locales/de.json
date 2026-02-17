@@ -415,7 +415,7 @@
     "validation": {
       "nameMinLength": "Name muss mindestens 2 Zeichen haben",
       "nameMaxLength": "Name darf maximal 100 Zeichen haben",
-      "slugMinLength": "Slug muss mindestens 2 Zeichen haben",
+      "slugMinLength": "Slug muss mindestens 1 Zeichen haben",
       "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
       "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt",
       "inviteCodeMinLength": "Einladungscode muss mindestens 6 Zeichen haben",
@@ -627,7 +627,7 @@
     "validation": {
       "nameRequired": "Kalendername ist erforderlich",
       "nameMaxLength": "Kalendername darf maximal 100 Zeichen lang sein",
-      "slugMinLength": "Slug muss mindestens 2 Zeichen haben",
+      "slugMinLength": "Slug muss mindestens 1 Zeichen haben",
       "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
       "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt",
       "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
@@ -963,7 +963,10 @@
     "validation": {
       "nameRequired": "Formularname ist erforderlich",
       "nameMaxLength": "Formularname darf maximal 100 Zeichen lang sein",
-      "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein"
+      "descriptionMaxLength": "Beschreibung darf maximal 500 Zeichen lang sein",
+      "slugMinLength": "Slug muss mindestens 1 Zeichen haben",
+      "slugMaxLength": "Slug darf maximal 100 Zeichen haben",
+      "slugFormat": "Nur Kleinbuchstaben, Zahlen und Bindestriche erlaubt"
     },
     "create": {
       "title": "Formular erstellen",
@@ -1399,7 +1402,15 @@
     "dayAgo": "vor {count} Tag",
     "daysAgo": "vor {count} Tagen",
     "weekAgo": "vor {count} Woche",
-    "weeksAgo": "vor {count} Wochen"
+    "weeksAgo": "vor {count} Wochen",
+    "inMinute": "in {count} Minute",
+    "inMinutes": "in {count} Minuten",
+    "inHour": "in {count} Stunde",
+    "inHours": "in {count} Stunden",
+    "inDay": "in {count} Tag",
+    "inDays": "in {count} Tagen",
+    "inWeek": "in {count} Woche",
+    "inWeeks": "in {count} Wochen"
   },
   "plugins": {
     "config": {
@@ -1448,6 +1459,8 @@
       "overview": "Übersicht",
       "users": "Benutzer",
       "organizations": "Organisationen",
+      "calendars": "Kalender",
+      "forms": "Formulare",
       "auditLogs": "Audit-Protokolle"
     },
     "overview": {
@@ -1469,9 +1482,27 @@
     "users": {
       "title": "Benutzer",
       "description": "Alle Benutzer im System verwalten",
+      "detail": {
+        "description": "Benutzerdetails und Verwaltung"
+      },
+      "messages": {
+        "roleUpdated": "Benutzerrolle erfolgreich aktualisiert",
+        "roleUpdateError": "Benutzerrolle konnte nicht aktualisiert werden",
+        "passwordResetError": "Passwort-Reset-E-Mail konnte nicht gesendet werden",
+        "sessionsInvalidated": "{count} Sitzung(en) ungültig gemacht",
+        "sessionsInvalidateError": "Sitzungen konnten nicht ungültig gemacht werden",
+        "deleteSuccess": "Benutzer erfolgreich gelöscht",
+        "deleteError": "Benutzer konnte nicht gelöscht werden"
+      },
       "info": {
         "title": "Benutzerinformationen",
-        "description": "Grundlegende Benutzerprofilinformationen"
+        "description": "Grundlegende Benutzerprofilinformationen",
+        "uploadAvatar": "Avatar hochladen",
+        "deleteAvatar": "Avatar löschen",
+        "avatarUploaded": "Avatar erfolgreich hochgeladen",
+        "avatarDeleted": "Avatar erfolgreich gelöscht",
+        "avatarUploadError": "Avatar konnte nicht hochgeladen werden",
+        "avatarDeleteError": "Avatar konnte nicht gelöscht werden"
       },
       "stats": {
         "title": "Übersichtsstatistiken",
@@ -1496,7 +1527,12 @@
         "device": "Gerät",
         "ipAddress": "IP-Adresse",
         "created": "Erstellt",
-        "expires": "Läuft ab"
+        "expires": "Läuft ab",
+        "revokeSession": "Sitzung beenden",
+        "revokeConfirmTitle": "Sitzung beenden?",
+        "revokeConfirmDescription": "Diese Sitzung wird sofort beendet. Der Benutzer muss sich auf diesem Gerät erneut anmelden.",
+        "sessionRevoked": "Sitzung erfolgreich beendet",
+        "sessionRevokeError": "Sitzung konnte nicht beendet werden"
       },
       "actionsCard": {
         "title": "Aktionen",
@@ -1521,14 +1557,75 @@
         "descriptionPrefix": "Eine Passwort-Reset-E-Mail wird an ",
         "descriptionSuffix": " gesendet. Der Benutzer kann dann ein neues Passwort festlegen.",
         "confirm": "Reset-E-Mail senden"
+      },
+      "edit": {
+        "title": "Benutzer bearbeiten",
+        "description": "Benutzerprofilinformationen aktualisieren",
+        "username": "Benutzername",
+        "usernamePlaceholder": "Benutzername eingeben",
+        "firstName": "Vorname",
+        "firstNamePlaceholder": "Vorname eingeben",
+        "lastName": "Nachname",
+        "lastNamePlaceholder": "Nachname eingeben",
+        "email": "E-Mail",
+        "emailPlaceholder": "E-Mail-Adresse eingeben",
+        "emailNote": "Das Ändern der E-Mail erfordert möglicherweise eine erneute Verifizierung",
+        "role": "Rolle",
+        "rolePlaceholder": "Rolle auswählen",
+        "success": "Benutzer erfolgreich aktualisiert",
+        "error": "Benutzer konnte nicht aktualisiert werden"
       }
     },
     "organizations": {
       "title": "Organisationen",
       "description": "Alle Organisationen im System verwalten",
+      "detail": {
+        "description": "Organisationsdetails und Verwaltung"
+      },
       "info": {
         "title": "Organisationsinformationen",
-        "description": "Grundlegende Organisationsdetails"
+        "description": "Grundlegende Organisationsdetails",
+        "uploadLogo": "Logo hochladen",
+        "deleteLogo": "Logo löschen",
+        "logoUploaded": "Logo erfolgreich hochgeladen",
+        "logoDeleted": "Logo erfolgreich gelöscht",
+        "logoUploadError": "Logo konnte nicht hochgeladen werden",
+        "logoDeleteError": "Logo konnte nicht gelöscht werden"
+      },
+      "edit": {
+        "title": "Organisation bearbeiten",
+        "description": "Organisationsdetails aktualisieren",
+        "name": "Name",
+        "namePlaceholder": "Organisationsname eingeben",
+        "slug": "URL-Slug",
+        "slugPlaceholder": "organisations-slug",
+        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "success": "Organisation erfolgreich aktualisiert",
+        "error": "Organisation konnte nicht aktualisiert werden"
+      },
+      "inviteMember": {
+        "title": "Mitglied einladen",
+        "description": "Eine Einladung senden, dieser Organisation beizutreten",
+        "email": "E-Mail-Adresse",
+        "emailPlaceholder": "mitglied{'@'}beispiel.de",
+        "roleLabel": "Rolle",
+        "roleDescription": "Die Rolle, die das Mitglied nach Annahme der Einladung haben wird",
+        "send": "Einladung senden",
+        "success": "Einladung erfolgreich gesendet",
+        "error": "Einladung konnte nicht gesendet werden"
+      },
+      "addMember": {
+        "title": "Mitglied hinzufügen",
+        "description": "Nach einem Benutzer suchen und direkt zu dieser Organisation hinzufügen",
+        "searchLabel": "Benutzer suchen",
+        "searchPlaceholder": "Nach Name, Benutzername oder E-Mail suchen...",
+        "noResults": "Keine Benutzer gefunden",
+        "roleLabel": "Rolle",
+        "roleDescription": "Rolle für dieses Mitglied auswählen",
+        "add": "Mitglied hinzufügen",
+        "success": "Mitglied erfolgreich hinzugefügt",
+        "error": "Mitglied konnte nicht hinzugefügt werden",
+        "alreadyMember": "Benutzer ist bereits Mitglied"
       },
       "stats": {
         "title": "Übersichtsstatistiken",
@@ -1559,6 +1656,22 @@
         "enabled": "Aktiviert",
         "provisioned": "Bereitgestellt"
       },
+      "quotaMessages": {
+        "createSuccess": "Kontingent erfolgreich erstellt",
+        "createError": "Kontingent konnte nicht erstellt werden",
+        "updateSuccess": "Kontingent erfolgreich aktualisiert",
+        "updateError": "Kontingent konnte nicht aktualisiert werden",
+        "deleteSuccess": "Kontingent erfolgreich gelöscht",
+        "deleteError": "Kontingent konnte nicht gelöscht werden"
+      },
+      "pluginMessages": {
+        "addSuccess": "Plugin-Kontingent erfolgreich hinzugefügt",
+        "addError": "Plugin-Kontingent konnte nicht hinzugefügt werden",
+        "updateSuccess": "Plugin-Kontingent erfolgreich aktualisiert",
+        "updateError": "Plugin-Kontingent konnte nicht aktualisiert werden",
+        "removeSuccess": "Plugin-Kontingent erfolgreich entfernt",
+        "removeError": "Plugin-Kontingent konnte nicht entfernt werden"
+      },
       "quotaForm": {
         "createTitle": "Kontingent erstellen",
         "editTitle": "Kontingent bearbeiten",
@@ -1588,12 +1701,328 @@
         "descriptionPrefix": "Das ",
         "descriptionSuffix": "-Plugin-Kontingent wird von dieser Organisation entfernt.",
         "confirm": "Plugin entfernen"
+      },
+      "members": {
+        "title": "Mitglieder",
+        "description": "Organisationsmitglieder und ihre Rollen",
+        "member": "Mitglied",
+        "role": "Rolle",
+        "joined": "Beigetreten",
+        "noMembers": "Keine Mitglieder gefunden",
+        "changeRole": "Rolle ändern",
+        "removeMember": "Mitglied entfernen",
+        "inviteMember": "Mitglied einladen",
+        "addMember": "Mitglied hinzufügen",
+        "transferOwnership": "Eigentümerschaft übertragen",
+        "transferSuccess": "Eigentümerschaft erfolgreich übertragen",
+        "transferError": "Eigentümerschaft konnte nicht übertragen werden",
+        "transferDialog": {
+          "title": "Eigentümerschaft übertragen?",
+          "description": "Sind Sie sicher, dass Sie die Eigentümerschaft an {name} übertragen möchten? Sie verlieren die Eigentümerrechte und diese Aktion kann nicht einfach rückgängig gemacht werden.",
+          "confirm": "Eigentümerschaft übertragen"
+        },
+        "selectRole": "Rolle auswählen",
+        "updateRoleDialog": {
+          "title": "Mitgliedsrolle aktualisieren",
+          "description": "Rolle für {name} ändern"
+        },
+        "removeDialog": {
+          "title": "Mitglied entfernen?",
+          "description": "Sind Sie sicher, dass Sie {name} aus dieser Organisation entfernen möchten? Der Zugriff wird sofort entzogen.",
+          "confirm": "Mitglied entfernen"
+        }
+      },
+      "calendars": {
+        "title": "Kalender",
+        "description": "Kalender in dieser Organisation",
+        "name": "Name",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Erstellt",
+        "noCalendars": "Keine Kalender gefunden"
+      },
+      "forms": {
+        "title": "Formulare",
+        "description": "Formulare in dieser Organisation",
+        "name": "Name",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Erstellt",
+        "noForms": "Keine Formulare gefunden"
+      },
+      "create": {
+        "button": "Organisation erstellen",
+        "title": "Organisation erstellen",
+        "description": "Neue Organisation erstellen",
+        "name": "Name",
+        "namePlaceholder": "Organisationsname eingeben",
+        "slug": "URL-Slug",
+        "slugPlaceholder": "organisations-slug",
+        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "submit": "Erstellen",
+        "success": "Organisation erfolgreich erstellt",
+        "error": "Organisation konnte nicht erstellt werden"
+      },
+      "delete": {
+        "title": "Organisation löschen?",
+        "description": "Diese Organisation und alle zugehörigen Daten einschließlich Kalender, Formulare und Termine werden dauerhaft gelöscht.",
+        "warning": "Diese Aktion kann nicht rückgängig gemacht werden. Alle Daten gehen dauerhaft verloren.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "confirm": "Organisation löschen",
+        "success": "Organisation erfolgreich gelöscht",
+        "error": "Organisation konnte nicht gelöscht werden"
+      },
+      "actions": {
+        "title": "Gefahrenzone",
+        "description": "Unwiderrufliche und destruktive Aktionen",
+        "deleteOrganization": "Organisation löschen",
+        "deleteWarning": "Nach dem Löschen gehen alle Daten dauerhaft verloren."
+      }
+    },
+    "calendars": {
+      "title": "Kalender",
+      "description": "Alle Kalender über Organisationen hinweg verwalten",
+      "selectOrganization": "Organisation auswählen",
+      "allOrganizations": "Alle Organisationen",
+      "selectOrganizationHint": "Wählen Sie eine Organisation, um ihre Kalender anzuzeigen",
+      "detail": {
+        "description": "Kalenderdetails und Verwaltung"
+      },
+      "table": {
+        "calendar": "Kalender",
+        "organization": "Organisation",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Erstellt"
+      },
+      "info": {
+        "title": "Kalenderinformationen",
+        "description": "Grundlegende Kalenderdetails",
+        "organization": "Organisation",
+        "slug": "Slug",
+        "visibility": "Sichtbarkeit",
+        "status": "Status",
+        "timezone": "Zeitzone",
+        "avatarUploaded": "Avatar erfolgreich hochgeladen",
+        "avatarDeleted": "Avatar erfolgreich gelöscht",
+        "avatarUploadError": "Avatar konnte nicht hochgeladen werden",
+        "avatarDeleteError": "Avatar konnte nicht gelöscht werden"
+      },
+      "members": {
+        "title": "Mitglieder",
+        "description": "Kalendermitglieder und ihre Rollen",
+        "member": "Mitglied",
+        "role": "Rolle",
+        "added": "Hinzugefügt",
+        "noMembers": "Keine Mitglieder gefunden",
+        "addMember": "Mitglied hinzufügen",
+        "removeMember": "Mitglied entfernen",
+        "removeDialog": {
+          "title": "Mitglied entfernen?",
+          "description": "Sind Sie sicher, dass Sie {name} aus diesem Kalender entfernen möchten?",
+          "confirm": "Mitglied entfernen"
+        },
+        "messages": {
+          "roleUpdated": "Mitgliedsrolle aktualisiert",
+          "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+          "memberRemoved": "Mitglied erfolgreich entfernt",
+          "memberRemoveError": "Mitglied konnte nicht entfernt werden"
+        }
+      },
+      "forms": {
+        "title": "Formulare",
+        "description": "Mit diesem Kalender verknüpfte Formulare",
+        "name": "Name",
+        "slug": "Slug",
+        "status": "Status",
+        "confirmation": "Bestätigung",
+        "required": "Erforderlich",
+        "notRequired": "Nicht erforderlich",
+        "noForms": "Keine Formulare mit diesem Kalender verknüpft",
+        "attachForm": "Formular verknüpfen",
+        "detach": "Trennen",
+        "attachTitle": "Formular verknüpfen",
+        "attachDescription": "Ein Formular mit diesem Kalender verknüpfen",
+        "selectForm": "Formular",
+        "selectFormPlaceholder": "Formular auswählen",
+        "slugLabel": "Benutzerdefinierter Slug",
+        "slugPlaceholder": "benutzerdefinierter-slug",
+        "slugHint": "Optionaler benutzerdefinierter Slug für diese Kalender-Formular-Kombination",
+        "isActiveLabel": "Aktiv",
+        "isActiveHint": "Ob dieses Formular in diesem Kalender aktiv ist",
+        "confirmationLabel": "Bestätigung erforderlich",
+        "confirmationHint": "Bestätigung vor Abschluss einer Buchung erforderlich",
+        "attachSuccess": "Formular erfolgreich verknüpft",
+        "attachError": "Formular konnte nicht verknüpft werden",
+        "editTitle": "Kalender-Formular bearbeiten",
+        "editDescription": "Einstellungen für {name} aktualisieren",
+        "editSuccess": "Kalender-Formular erfolgreich aktualisiert",
+        "editError": "Kalender-Formular konnte nicht aktualisiert werden",
+        "detachTitle": "Formular trennen?",
+        "detachDescription": "Sind Sie sicher, dass Sie {name} von diesem Kalender trennen möchten? Das Formular wird vom Kalender entfernt, aber nicht gelöscht.",
+        "detachSuccess": "Formular erfolgreich getrennt",
+        "detachError": "Formular konnte nicht getrennt werden"
+      },
+      "actions": {
+        "title": "Gefahrenzone",
+        "description": "Unwiderrufliche und destruktive Aktionen",
+        "deleteCalendar": "Kalender löschen",
+        "deleteWarning": "Nach dem Löschen gehen alle Termine und Daten dauerhaft verloren."
+      },
+      "edit": {
+        "title": "Kalender bearbeiten",
+        "description": "Kalendereinstellungen aktualisieren",
+        "name": "Name",
+        "namePlaceholder": "Kalendername eingeben",
+        "slug": "URL-Slug",
+        "slugPlaceholder": "kalender-slug",
+        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "descriptionLabel": "Beschreibung",
+        "descriptionPlaceholder": "Beschreibung eingeben",
+        "visibility": "Sichtbarkeit",
+        "visibilityPlaceholder": "Sichtbarkeit auswählen",
+        "isActive": "Aktiv",
+        "isActiveDescription": "Inaktive Kalender sind nicht für Buchungen verfügbar",
+        "success": "Kalender erfolgreich aktualisiert",
+        "error": "Kalender konnte nicht aktualisiert werden"
+      },
+      "delete": {
+        "title": "Kalender löschen?",
+        "description": "Dieser Kalender und alle zugehörigen Termine werden dauerhaft gelöscht.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "confirm": "Kalender löschen",
+        "success": "Kalender erfolgreich gelöscht",
+        "error": "Kalender konnte nicht gelöscht werden"
+      },
+      "addMember": {
+        "title": "Mitglied hinzufügen",
+        "description": "Neues Mitglied zu diesem Kalender hinzufügen",
+        "searchLabel": "Mitglieder suchen",
+        "searchPlaceholder": "Nach Name oder Benutzername suchen...",
+        "noResults": "Keine Mitglieder gefunden",
+        "roleLabel": "Rolle",
+        "roleDescription": "Rolle für dieses Mitglied auswählen",
+        "add": "Mitglied hinzufügen"
+      },
+      "create": {
+        "title": "Kalender erstellen",
+        "description": "Einen neuen Kalender für diese Organisation erstellen",
+        "color": "Farbe",
+        "timezone": "Zeitzone",
+        "success": "Kalender erfolgreich erstellt",
+        "error": "Kalender konnte nicht erstellt werden"
+      }
+    },
+    "forms": {
+      "title": "Formulare",
+      "description": "Alle Formulare über Organisationen hinweg verwalten",
+      "selectOrganization": "Organisation auswählen",
+      "allOrganizations": "Alle Organisationen",
+      "selectOrganizationHint": "Wählen Sie eine Organisation, um ihre Formulare anzuzeigen",
+      "detail": {
+        "description": "Formulardetails und Verwaltung"
+      },
+      "table": {
+        "form": "Formular",
+        "organization": "Organisation",
+        "slug": "Slug",
+        "status": "Status",
+        "created": "Erstellt"
+      },
+      "info": {
+        "title": "Formularinformationen",
+        "description": "Grundlegende Formulardetails",
+        "organization": "Organisation",
+        "slug": "Slug",
+        "visibility": "Sichtbarkeit",
+        "status": "Status",
+        "color": "Farbe"
+      },
+      "members": {
+        "title": "Mitglieder",
+        "description": "Formularmitglieder und ihre Rollen",
+        "member": "Mitglied",
+        "role": "Rolle",
+        "added": "Hinzugefügt",
+        "noMembers": "Keine Mitglieder gefunden",
+        "addMember": "Mitglied hinzufügen",
+        "removeMember": "Mitglied entfernen",
+        "removeDialog": {
+          "title": "Mitglied entfernen?",
+          "description": "Sind Sie sicher, dass Sie {name} aus diesem Formular entfernen möchten?",
+          "confirm": "Mitglied entfernen"
+        },
+        "messages": {
+          "roleUpdated": "Mitgliedsrolle aktualisiert",
+          "roleUpdateError": "Rolle konnte nicht aktualisiert werden",
+          "memberRemoved": "Mitglied erfolgreich entfernt",
+          "memberRemoveError": "Mitglied konnte nicht entfernt werden"
+        }
+      },
+      "schema": {
+        "title": "Formularschema",
+        "description": "JSON-Schema, das Formularfelder definiert",
+        "noSchema": "Kein Schema definiert",
+        "expand": "Erweitern",
+        "collapse": "Reduzieren"
+      },
+      "actions": {
+        "title": "Gefahrenzone",
+        "description": "Unwiderrufliche und destruktive Aktionen",
+        "deleteForm": "Formular löschen",
+        "deleteWarning": "Nach dem Löschen gehen das Formular und alle zugehörigen Daten dauerhaft verloren."
+      },
+      "edit": {
+        "title": "Formular bearbeiten",
+        "description": "Formulareinstellungen aktualisieren",
+        "name": "Name",
+        "namePlaceholder": "Formularname eingeben",
+        "slug": "URL-Slug",
+        "slugPlaceholder": "formular-slug",
+        "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "descriptionLabel": "Beschreibung",
+        "descriptionPlaceholder": "Beschreibung eingeben",
+        "color": "Farbe",
+        "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Formulars.",
+        "visibility": "Sichtbarkeit",
+        "visibilityPlaceholder": "Sichtbarkeit auswählen",
+        "isActive": "Aktiv",
+        "isActiveDescription": "Inaktive Formulare sind nicht für Buchungen verfügbar",
+        "success": "Formular erfolgreich aktualisiert",
+        "error": "Formular konnte nicht aktualisiert werden"
+      },
+      "delete": {
+        "title": "Formular löschen?",
+        "description": "Dieses Formular wird dauerhaft gelöscht.",
+        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
+        "confirm": "Formular löschen",
+        "success": "Formular erfolgreich gelöscht",
+        "error": "Formular konnte nicht gelöscht werden"
+      },
+      "addMember": {
+        "title": "Mitglied hinzufügen",
+        "description": "Neues Mitglied zu diesem Formular hinzufügen",
+        "searchLabel": "Mitglieder suchen",
+        "searchPlaceholder": "Nach Name oder Benutzername suchen...",
+        "noResults": "Keine Mitglieder gefunden",
+        "roleLabel": "Rolle",
+        "roleDescription": "Rolle für dieses Mitglied auswählen",
+        "add": "Mitglied hinzufügen"
+      },
+      "create": {
+        "title": "Formular erstellen",
+        "description": "Ein neues Formular für diese Organisation erstellen",
+        "color": "Farbe",
+        "success": "Formular erfolgreich erstellt",
+        "error": "Formular konnte nicht erstellt werden"
       }
     },
     "audit": {
       "title": "Audit-Protokolle",
       "description": "Systemprüfpfad und Aktivitätsprotokolle anzeigen",
-      "searchPlaceholder": "Nach Ressourcen-ID suchen...",
+      "searchPlaceholder": "Suchen...",
+      "ipAddressPlaceholder": "IP-Adresse",
+      "correlationIdPlaceholder": "Korrelations-ID",
       "export": "Exportieren",
       "exportCsv": "Als CSV exportieren",
       "exportJson": "Als JSON exportieren",
@@ -1668,7 +2097,29 @@
       "allUsers": "Alle Benutzer",
       "allOrganizations": "Alle Organisationen",
       "searchUsers": "Benutzer suchen...",
+      "selectOrganization": "Organisation auswählen",
       "searchOrganizations": "Organisationen suchen...",
+      "searchCalendars": "Kalender suchen...",
+      "searchForms": "Formulare suchen...",
+      "searchEventTypes": "Ereignistypen suchen...",
+      "allCalendars": "Alle Kalender",
+      "allForms": "Alle Formulare",
+      "allResourceTypes": "Alle Ressourcen",
+      "resourceType": {
+        "user": "Benutzer",
+        "organization": "Organisation",
+        "calendar": "Kalender",
+        "form": "Formular",
+        "appointment": "Termin",
+        "membership": "Mitgliedschaft",
+        "invitation": "Einladung",
+        "session": "Sitzung",
+        "media": "Medien",
+        "calendar_form": "Kalenderformular",
+        "calendar_member": "Kalendermitglied",
+        "organization_quota": "Kontingent",
+        "plugin": "Plugin"
+      },
       "pickDateRange": "Datumsbereich wählen",
       "createdDate": "Erstellungsdatum",
       "dateRange": "Datumsbereich",

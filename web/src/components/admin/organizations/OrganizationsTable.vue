@@ -165,7 +165,13 @@ watch(dateRange, (range) => {
   });
 });
 
+function refresh() {
+  fetchOrganizations();
+}
+
 onMounted(fetchOrganizations);
+
+defineExpose({ refresh });
 </script>
 
 <template>

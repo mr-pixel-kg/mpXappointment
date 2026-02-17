@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useDebounceFn } from '@vueuse/core';
 import type { DateRange } from 'reka-ui';
 import {
   MoreHorizontal,
@@ -11,15 +12,19 @@ import {
   Check,
   X,
   CalendarIcon,
+  Search,
+  Globe,
+  Link,
 } from 'lucide-vue-next';
 import type { AuditLogsQueryDto, AuditLogResponseDto } from '@/types';
 import { AuditLogSortField, ActorType, AuditStatus } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { useAdminAudit } from '@/composables/useAdminAudit';
 
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -46,14 +51,78 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { RangeCalendar } from '@/components/ui/range-calendar';
 import UserSearchFilter from './UserSearchFilter.vue';
 import OrganizationSearchFilter from './OrganizationSearchFilter.vue';
+import CalendarSearchFilter from './CalendarSearchFilter.vue';
+import FormSearchFilter from './FormSearchFilter.vue';
+import EventTypeSearchFilter from './EventTypeSearchFilter.vue';
 import type { SelectedUser } from './UserSearchFilter.vue';
 import type { SelectedOrganization } from '@/components/admin';
+import type { SelectedCalendar } from './CalendarSearchFilter.vue';
+import type { SelectedForm } from './FormSearchFilter.vue';
+
+interface Props {
+  userId?: string;
+  organizationId?: string;
+  calendarId?: string;
+  formId?: string;
+  title?: string;
+  description?: string;
+  defaultPageSize?: number;
+  showExport?: boolean;
+  showUserFilter?: boolean;
+  showOrganizationFilter?: boolean;
+  showDateFilter?: boolean;
+  showStatusFilter?: boolean;
+  showActorTypeFilter?: boolean;
+  showEventTypeFilter?: boolean;
+  showSearchInput?: boolean;
+  showCalendarFilter?: boolean;
+  showFormFilter?: boolean;
+  showResourceTypeFilter?: boolean;
+  showIpAddressFilter?: boolean;
+  showCorrelationIdFilter?: boolean;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  showExport: true,
+  showUserFilter: true,
+  showOrganizationFilter: true,
+  showDateFilter: true,
+  showStatusFilter: true,
+  showActorTypeFilter: true,
+  showEventTypeFilter: true,
+  showSearchInput: true,
+  showCalendarFilter: true,
+  showFormFilter: true,
+  showResourceTypeFilter: true,
+  showIpAddressFilter: true,
+  showCorrelationIdFilter: true,
+});
 
 const emit = defineEmits<{
   rowClick: [log: AuditLogResponseDto];
 }>();
 
 const { t } = useI18n();
+
+const initialQuery: Partial<AuditLogsQueryDto> = {};
+if (props.userId) {
+  initialQuery.actorId = props.userId;
+}
+if (props.organizationId) {
+  initialQuery.resourceId = props.organizationId;
+  initialQuery.resourceType = 'organization';
+}
+if (props.calendarId) {
+  initialQuery.resourceId = props.calendarId;
+  initialQuery.resourceType = 'calendar';
+}
+if (props.formId) {
+  initialQuery.resourceId = props.formId;
+  initialQuery.resourceType = 'form';
+}
+if (props.defaultPageSize) {
+  initialQuery.limit = props.defaultPageSize;
+}
 
 const {
   auditLogs,
@@ -70,7 +139,7 @@ const {
   setAuditLogsSort,
   clearAuditLogsDateRange,
   exportAuditLogs,
-} = useAdminAudit();
+} = useAdminAudit(initialQuery);
 
 const statusFilter = ref<'all' | 'success' | 'failure'>('all');
 const actorTypeFilter = ref<'all' | 'user' | 'system' | 'service'>('all');
@@ -81,12 +150,21 @@ const dateRange = ref({
 }) as Ref<DateRange>;
 const selectedUser = ref<SelectedUser | null>(null);
 const selectedOrganization = ref<SelectedOrganization | null>(null);
+const selectedCalendar = ref<SelectedCalendar | null>(null);
+const selectedForm = ref<SelectedForm | null>(null);
+const searchInput = ref('');
+const resourceTypeFilter = ref('all');
+const ipAddressInput = ref('');
+const correlationIdInput = ref('');
 
 const currentPage = computed(() => auditLogsMeta.value?.currentPage ?? 1);
 const totalPages = computed(() => auditLogsMeta.value?.totalPages ?? 1);
 const pageSize = computed(() => auditLogsMeta.value?.itemsPerPage ?? 20);
 const canPreviousPage = computed(() => currentPage.value > 1);
 const canNextPage = computed(() => currentPage.value < totalPages.value);
+const hasInvalidIpInput = computed(
+  () => ipAddressInput.value.trim() !== '' && !isValidIpAddress(ipAddressInput.value.trim()),
+);
 
 const hasDateRange = computed(
   () => dateRange.value.start !== undefined || dateRange.value.end !== undefined,
@@ -106,6 +184,22 @@ const dateRangeLabel = computed(() => {
   }
   return `${t('admin.filters.to')} ${end}`;
 });
+
+const resourceTypeOptions = [
+  'user',
+  'organization',
+  'calendar',
+  'form',
+  'appointment',
+  'membership',
+  'invitation',
+  'session',
+  'media',
+  'calendar_form',
+  'calendar_member',
+  'organization_quota',
+  'plugin',
+] as const;
 
 function handleSort(field: AuditLogsQueryDto['sortBy']) {
   setAuditLogsSort(field);
@@ -209,11 +303,79 @@ watch(selectedUser, (user) => {
 });
 
 watch(selectedOrganization, (org) => {
+  if (org) {
+    selectedCalendar.value = null;
+    selectedForm.value = null;
+  }
   setAuditLogsFilter({
     resourceId: org?.id ?? undefined,
     resourceType: org ? 'organization' : undefined,
   });
 });
+
+watch(selectedCalendar, (cal) => {
+  if (cal) {
+    selectedOrganization.value = null;
+    selectedForm.value = null;
+  }
+  setAuditLogsFilter({
+    resourceId: cal?.id ?? undefined,
+    resourceType: cal ? 'calendar' : undefined,
+  });
+});
+
+watch(selectedForm, (form) => {
+  if (form) {
+    selectedOrganization.value = null;
+    selectedCalendar.value = null;
+  }
+  setAuditLogsFilter({
+    resourceId: form?.id ?? undefined,
+    resourceType: form ? 'form' : undefined,
+  });
+});
+
+watch(resourceTypeFilter, (value) => {
+  if (value !== 'all') {
+    selectedOrganization.value = null;
+    selectedCalendar.value = null;
+    selectedForm.value = null;
+  }
+  setAuditLogsFilter({
+    resourceId: undefined,
+    resourceType: value !== 'all' ? value : undefined,
+  });
+});
+
+const debouncedSearch = useDebounceFn((value: string) => {
+  setAuditLogsFilter({ search: value || undefined });
+}, 300);
+watch(searchInput, (value) => debouncedSearch(value));
+
+function isValidIpAddress(value: string): boolean {
+  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(value)) {
+    return value.split('.').every((octet) => {
+      const n = Number(octet);
+      return n >= 0 && n <= 255;
+    });
+  }
+  return /^[0-9a-fA-F:]+$/.test(value) && value.includes(':');
+}
+
+const debouncedIpAddress = useDebounceFn((value: string) => {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    setAuditLogsFilter({ ipAddress: undefined });
+  } else if (isValidIpAddress(trimmed)) {
+    setAuditLogsFilter({ ipAddress: trimmed });
+  }
+}, 300);
+watch(ipAddressInput, (value) => debouncedIpAddress(value));
+
+const debouncedCorrelationId = useDebounceFn((value: string) => {
+  setAuditLogsFilter({ correlationId: value || undefined });
+}, 300);
+watch(correlationIdInput, (value) => debouncedCorrelationId(value));
 
 onMounted(() => {
   fetchAuditLogs();
@@ -223,12 +385,39 @@ onMounted(() => {
 
 <template>
   <Card>
-    <CardContent class="space-y-4 pt-6">
+    <CardHeader v-if="props.title">
+      <CardTitle>{{ props.title }}</CardTitle>
+      <CardDescription v-if="props.description">{{ props.description }}</CardDescription>
+    </CardHeader>
+    <CardContent class="space-y-4" :class="{ 'pt-6': !props.title }">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-2">
-          <UserSearchFilter v-model="selectedUser" />
-          <OrganizationSearchFilter v-model="selectedOrganization" />
-          <Popover>
+          <div v-if="props.showSearchInput" class="relative inline-flex items-center">
+            <Search class="text-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
+            <Input
+              v-model="searchInput"
+              :placeholder="t('admin.audit.searchPlaceholder')"
+              class="w-48 pl-9"
+            />
+            <button
+              v-if="searchInput"
+              type="button"
+              class="hover:text-destructive text-muted-foreground absolute top-1/2 right-2 -translate-y-1/2"
+              @click="searchInput = ''"
+            >
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <UserSearchFilter v-if="props.showUserFilter" v-model="selectedUser" />
+          <OrganizationSearchFilter
+            v-if="props.showOrganizationFilter"
+            v-model="selectedOrganization"
+          />
+          <CalendarSearchFilter v-if="props.showCalendarFilter" v-model="selectedCalendar" />
+          <FormSearchFilter v-if="props.showFormFilter" v-model="selectedForm" />
+
+          <Popover v-if="props.showDateFilter">
             <PopoverTrigger as-child>
               <Button variant="outline" :class="hasDateRange ? 'border-primary' : ''">
                 <CalendarIcon class="mr-2 h-4 w-4" />
@@ -255,7 +444,7 @@ onMounted(() => {
             </PopoverContent>
           </Popover>
 
-          <Select v-model="statusFilter">
+          <Select v-if="props.showStatusFilter" v-model="statusFilter">
             <SelectTrigger class="h-8 w-auto min-w-30">
               <SelectValue :placeholder="t('admin.filters.allStatus')" />
             </SelectTrigger>
@@ -266,7 +455,7 @@ onMounted(() => {
             </SelectContent>
           </Select>
 
-          <Select v-model="actorTypeFilter">
+          <Select v-if="props.showActorTypeFilter" v-model="actorTypeFilter">
             <SelectTrigger class="h-8 w-auto min-w-30">
               <SelectValue :placeholder="t('admin.filters.allActors')" />
             </SelectTrigger>
@@ -278,23 +467,60 @@ onMounted(() => {
             </SelectContent>
           </Select>
 
-          <Select v-if="eventTypes.length > 0" v-model="selectedEventTypes" multiple>
-            <SelectTrigger class="h-8 w-auto min-w-35">
-              <SelectValue :placeholder="t('admin.audit.eventTypes')" />
+          <Select v-if="props.showResourceTypeFilter" v-model="resourceTypeFilter">
+            <SelectTrigger class="h-8 w-auto min-w-30">
+              <SelectValue :placeholder="t('admin.filters.allResourceTypes')" />
             </SelectTrigger>
-            <SelectContent class="max-h-64">
-              <SelectItem
-                v-for="eventType in eventTypes"
-                :key="eventType.value"
-                :value="eventType.value"
-              >
-                {{ eventType.value }} ({{ eventType.count }})
+            <SelectContent>
+              <SelectItem value="all">{{ t('admin.filters.allResourceTypes') }}</SelectItem>
+              <SelectItem v-for="rt in resourceTypeOptions" :key="rt" :value="rt">
+                {{ t(`admin.filters.resourceType.${rt}`) }}
               </SelectItem>
             </SelectContent>
           </Select>
+
+          <EventTypeSearchFilter
+            v-if="props.showEventTypeFilter && eventTypes.length > 0"
+            v-model="selectedEventTypes"
+            :event-types="eventTypes"
+          />
+
+          <div v-if="props.showIpAddressFilter" class="relative inline-flex items-center">
+            <Globe class="text-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
+            <Input
+              v-model="ipAddressInput"
+              :placeholder="t('admin.audit.ipAddressPlaceholder')"
+              class="w-36 pl-9"
+            />
+            <button
+              v-if="ipAddressInput"
+              type="button"
+              class="hover:text-destructive text-muted-foreground absolute top-1/2 right-2 -translate-y-1/2"
+              @click="ipAddressInput = ''"
+            >
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <div v-if="props.showCorrelationIdFilter" class="relative inline-flex items-center">
+            <Link class="text-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
+            <Input
+              v-model="correlationIdInput"
+              :placeholder="t('admin.audit.correlationIdPlaceholder')"
+              class="w-40 pl-9"
+            />
+            <button
+              v-if="correlationIdInput"
+              type="button"
+              class="hover:text-destructive text-muted-foreground absolute top-1/2 right-2 -translate-y-1/2"
+              @click="correlationIdInput = ''"
+            >
+              <X class="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <DropdownMenu>
+        <DropdownMenu v-if="props.showExport">
           <DropdownMenuTrigger as-child>
             <Button variant="outline" size="sm" :disabled="isExporting">
               <Download class="mr-2 h-4 w-4" />
@@ -312,7 +538,7 @@ onMounted(() => {
         </DropdownMenu>
       </div>
 
-      <div v-if="auditLogsLoading" class="space-y-3">
+      <div v-if="auditLogsLoading && !hasInvalidIpInput" class="space-y-3">
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -357,7 +583,7 @@ onMounted(() => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            <template v-if="auditLogs.length">
+            <template v-if="!hasInvalidIpInput && auditLogs.length">
               <TableRow
                 v-for="log in auditLogs"
                 :key="log.id"
@@ -435,6 +661,9 @@ onMounted(() => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem v-if="props.defaultPageSize && props.defaultPageSize <= 10" value="5"
+                >5</SelectItem
+              >
               <SelectItem value="10">10</SelectItem>
               <SelectItem value="20">20</SelectItem>
               <SelectItem value="50">50</SelectItem>

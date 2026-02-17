@@ -17,6 +17,8 @@ import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { AdminFormQueryDto, AdminFormSortField } from './dto/admin-form-query.dto';
+import { AdminFormResponseDto, PaginatedAdminFormResponseDto } from './dto/admin-form-response.dto';
 import { CreateFormDto } from './dto/create-form.dto';
 import { FormMemberPreviewDto } from './dto/form-member-preview.dto';
 import { FormQueryDto, FormSortField } from './dto/form-query.dto';
@@ -181,6 +183,105 @@ export class FormsService {
     return form;
   }
 
+  async findAllAdmin(query: AdminFormQueryDto): Promise<PaginatedAdminFormResponseDto> {
+    const {
+      page = 1,
+      limit = 20,
+      search,
+      organizationId,
+      visibility,
+      isActive,
+      createdFrom,
+      createdTo,
+      sortBy = AdminFormSortField.CREATED_AT,
+      sortOrder = SortOrder.DESC,
+    } = query;
+
+    const queryBuilder = this.formRepository
+      .createQueryBuilder('form')
+      .leftJoinAndSelect('form.organization', 'organization');
+
+    if (organizationId) {
+      queryBuilder.andWhere('form.organizationId = :organizationId', { organizationId });
+    }
+
+    if (search?.trim()) {
+      const searchTerm = `%${search.trim().toLowerCase()}%`;
+      queryBuilder.andWhere('(LOWER(form.name) LIKE :search OR LOWER(form.slug) LIKE :search)', {
+        search: searchTerm,
+      });
+    }
+
+    if (visibility) {
+      queryBuilder.andWhere('form.visibility = :visibility', { visibility });
+    }
+
+    if (isActive !== undefined) {
+      queryBuilder.andWhere('form.isActive = :isActive', { isActive });
+    }
+
+    if (createdFrom) {
+      queryBuilder.andWhere('form.createdAt >= :createdFrom', {
+        createdFrom: new Date(createdFrom),
+      });
+    }
+
+    if (createdTo) {
+      queryBuilder.andWhere('form.createdAt <= :createdTo', {
+        createdTo: new Date(createdTo),
+      });
+    }
+
+    const sortOrderValue = sortOrder === SortOrder.ASC ? 'ASC' : 'DESC';
+    switch (sortBy) {
+      case AdminFormSortField.NAME:
+        queryBuilder.orderBy('form.name', sortOrderValue);
+        break;
+      case AdminFormSortField.CREATED_AT:
+      default:
+        queryBuilder.orderBy('form.createdAt', sortOrderValue);
+        break;
+    }
+
+    const result = await paginate<Form>(queryBuilder, { page, limit });
+
+    const formIds = result.items.map((f) => f.id);
+
+    const memberCounts =
+      formIds.length > 0
+        ? await this.formMemberRepository
+            .createQueryBuilder('member')
+            .select('member.formId', 'formId')
+            .addSelect('COUNT(member.id)', 'count')
+            .where('member.formId IN (:...formIds)', { formIds })
+            .groupBy('member.formId')
+            .getRawMany<{ formId: string; count: string }>()
+        : [];
+
+    const memberCountMap = new Map(memberCounts.map((m) => [m.formId, Number(m.count)]));
+
+    const items: AdminFormResponseDto[] = result.items.map((form) => ({
+      id: form.id,
+      name: form.name,
+      slug: form.slug,
+      description: form.description,
+      color: form.color,
+      visibility: form.visibility,
+      isActive: form.isActive,
+      organizationId: form.organization?.id ?? '',
+      organizationName: form.organization?.name ?? '',
+      organizationSlug: form.organization?.slug ?? '',
+      memberCount: memberCountMap.get(form.id) ?? 0,
+      createdAt: form.createdAt,
+      updatedAt: form.updatedAt,
+    }));
+
+    return {
+      items,
+      meta: result.meta,
+    };
+  }
+
   async findByOrganizationPaginated(
     organizationId: string,
     userId: string,
@@ -197,19 +298,9 @@ export class FormsService {
       role,
     } = query;
 
-    const memberFormsSubquery = this.formMemberRepository
-      .createQueryBuilder('fm')
-      .select('fm.formId')
-      .where('fm.userId = :userId');
-
     const queryBuilder = this.formRepository
       .createQueryBuilder('form')
-      .where('form.organizationId = :organizationId', { organizationId })
-      .andWhere(
-        `(form.id IN (${memberFormsSubquery.getQuery()}) OR form.visibility = :orgVisibility)`,
-        { userId, orgVisibility: FormVisibility.ORGANIZATION },
-      )
-      .setParameter('userId', userId);
+      .where('form.organizationId = :organizationId', { organizationId });
 
     if (visibility) {
       queryBuilder.andWhere('form.visibility = :visibility', { visibility });

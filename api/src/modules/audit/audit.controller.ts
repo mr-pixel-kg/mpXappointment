@@ -4,6 +4,7 @@ import type { Response } from 'express';
 
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { AuditService } from './audit.service';
+import { AuditEventTypesQueryDto } from './dto/audit-event-types-query.dto';
 import { AuditEventTypesResponseDto } from './dto/audit-event-types-response.dto';
 import {
   AuditLogDetailResponseDto,
@@ -112,8 +113,10 @@ export class AuditController {
     type: AuditEventTypesResponseDto,
   })
   @ApiResponse({ status: 403, description: 'Insufficient permissions' })
-  async getEventTypes(): Promise<AuditEventTypesResponseDto> {
-    const eventTypes = await this.auditService.getDistinctEventTypes();
+  async getEventTypes(
+    @Query() query: AuditEventTypesQueryDto,
+  ): Promise<AuditEventTypesResponseDto> {
+    const eventTypes = await this.auditService.getDistinctEventTypes(query);
     return { eventTypes };
   }
 }

@@ -20,6 +20,7 @@ import { CalendarRole } from '../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../common/enums/calendar-visibility.enum';
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { CalendarSortField } from './dto/calendar-query.dto';
+import { AdminCalendarSortField } from './dto/admin-calendar-query.dto';
 import { ImageService } from '../../storage/image.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
@@ -796,6 +797,195 @@ describe('CalendarsService', () => {
 
       expect(result.items).toHaveLength(0);
       expect(result.meta.totalItems).toBe(0);
+    });
+  });
+
+  describe('findAllAdmin', () => {
+    const setupAdminMocks = () => {
+      const mockCalendarQb = createMockQueryBuilder<Calendar>();
+      calendarRepository.createQueryBuilder!.mockReturnValue(mockCalendarQb as never);
+      return mockCalendarQb;
+    };
+
+    it('should return paginated calendars with member counts', async () => {
+      const mockOrg = createMockOrganization({ id: 'org-1' });
+      const mockCalendar = createMockCalendar({
+        id: 'cal-1',
+        organization: mockOrg,
+        avatar: null,
+      });
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [mockCalendar],
+        meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
+      });
+
+      const mockMemberCountQb = createMockQueryBuilder<CalendarMember>();
+      (mockMemberCountQb as any).groupBy = jest.fn().mockReturnThis();
+      mockMemberCountQb.getRawMany!.mockResolvedValue([{ calendarId: 'cal-1', count: '3' }]);
+      calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockMemberCountQb as never);
+
+      const result = await service.findAllAdmin({});
+
+      expect(paginate).toHaveBeenCalledWith(mockCalendarQb, { page: 1, limit: 20 });
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].id).toBe('cal-1');
+      expect(result.items[0].memberCount).toBe(3);
+      expect(result.items[0].avatar).toBeNull();
+    });
+
+    it('should apply organizationId filter', async () => {
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ organizationId: 'org-1' });
+
+      expect(mockCalendarQb.andWhere).toHaveBeenCalledWith(
+        'calendar.organizationId = :organizationId',
+        { organizationId: 'org-1' },
+      );
+    });
+
+    it('should apply search filter on name/slug', async () => {
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ search: 'team' });
+
+      expect(mockCalendarQb.andWhere).toHaveBeenCalledWith(
+        '(LOWER(calendar.name) LIKE :search OR LOWER(calendar.slug) LIKE :search)',
+        { search: '%team%' },
+      );
+    });
+
+    it('should apply visibility filter', async () => {
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ visibility: CalendarVisibility.PRIVATE });
+
+      expect(mockCalendarQb.andWhere).toHaveBeenCalledWith('calendar.visibility = :visibility', {
+        visibility: CalendarVisibility.PRIVATE,
+      });
+    });
+
+    it('should apply isActive filter', async () => {
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({ isActive: false });
+
+      expect(mockCalendarQb.andWhere).toHaveBeenCalledWith('calendar.isActive = :isActive', {
+        isActive: false,
+      });
+    });
+
+    it('should apply date range filters', async () => {
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      const createdFrom = '2024-01-01T00:00:00.000Z';
+      const createdTo = '2024-12-31T23:59:59.999Z';
+
+      await service.findAllAdmin({ createdFrom, createdTo });
+
+      expect(mockCalendarQb.andWhere).toHaveBeenCalledWith('calendar.createdAt >= :createdFrom', {
+        createdFrom: new Date(createdFrom),
+      });
+      expect(mockCalendarQb.andWhere).toHaveBeenCalledWith('calendar.createdAt <= :createdTo', {
+        createdTo: new Date(createdTo),
+      });
+    });
+
+    it('should sort by name ASC', async () => {
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({
+        sortBy: AdminCalendarSortField.NAME,
+        sortOrder: SortOrder.ASC,
+      });
+
+      expect(mockCalendarQb.orderBy).toHaveBeenCalledWith('calendar.name', 'ASC');
+    });
+
+    it('should use default sort (createdAt DESC)', async () => {
+      const mockCalendarQb = setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      await service.findAllAdmin({});
+
+      expect(mockCalendarQb.orderBy).toHaveBeenCalledWith('calendar.createdAt', 'DESC');
+    });
+
+    it('should handle empty results and skip member count query', async () => {
+      setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [],
+        meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
+      });
+
+      const result = await service.findAllAdmin({});
+
+      expect(result.items).toHaveLength(0);
+      expect(calendarMemberRepository.createQueryBuilder).not.toHaveBeenCalled();
+    });
+
+    it('should map calendar with avatar', async () => {
+      const mockOrg = createMockOrganization({ id: 'org-1' });
+      const mockAvatar = createMockMedia({ id: 'media-1' });
+      const mockCalendar = createMockCalendar({
+        id: 'cal-1',
+        organization: mockOrg,
+        avatar: mockAvatar,
+      });
+      setupAdminMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [mockCalendar],
+        meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
+      });
+
+      const mockMemberCountQb = createMockQueryBuilder<CalendarMember>();
+      (mockMemberCountQb as any).groupBy = jest.fn().mockReturnThis();
+      mockMemberCountQb.getRawMany!.mockResolvedValue([]);
+      calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockMemberCountQb as never);
+
+      const result = await service.findAllAdmin({});
+
+      expect(result.items[0].avatar).toBeDefined();
+      expect(result.items[0].avatar!.id).toBe('media-1');
+      expect(result.items[0].memberCount).toBe(0);
     });
   });
 });

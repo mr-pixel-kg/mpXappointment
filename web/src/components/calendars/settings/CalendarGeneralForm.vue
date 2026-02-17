@@ -72,7 +72,7 @@ const schema = computed(() =>
     slug: optionalField(
       z
         .string()
-        .min(2, t('calendars.validation.slugMinLength'))
+        .min(1, t('calendars.validation.slugMinLength'))
         .max(100, t('calendars.validation.slugMaxLength'))
         .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, t('calendars.validation.slugFormat')),
     ),
@@ -142,9 +142,9 @@ function handleDetectTimezone() {
 const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
   validationSchema,
   initialValues: {
-    name: undefined,
-    slug: undefined,
-    description: undefined,
+    name: props.currentValues.name,
+    slug: props.currentValues.slug,
+    description: props.currentValues.description,
     visibility: undefined,
     isActive: undefined,
   },
@@ -157,6 +157,15 @@ watch(
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
     selectedTimezone.value = newValues.timezone;
+    resetForm({
+      values: {
+        name: newValues.name,
+        slug: newValues.slug,
+        description: newValues.description,
+        visibility: undefined,
+        isActive: undefined,
+      },
+    });
   },
 );
 
@@ -200,9 +209,13 @@ const hasChanges = computed(() => {
 const onSubmit = handleSubmit((formValues) => {
   const data: UpdateCalendarDto = {};
 
-  if (formValues.name) data.name = formValues.name;
-  if (formValues.slug) data.slug = formValues.slug;
-  if (formValues.description !== undefined) data.description = formValues.description;
+  if (formValues.name && formValues.name !== props.currentValues.name) data.name = formValues.name;
+  if (formValues.slug && formValues.slug !== props.currentValues.slug) data.slug = formValues.slug;
+  if (
+    formValues.description !== undefined &&
+    formValues.description !== props.currentValues.description
+  )
+    data.description = formValues.description;
   if (selectedColor.value !== props.currentValues.color) data.color = selectedColor.value;
   if (selectedVisibility.value !== props.currentValues.visibility)
     data.visibility = selectedVisibility.value;
@@ -228,7 +241,6 @@ defineExpose({ reset: resetForm });
             id="calendar-name"
             type="text"
             :model-value="value ?? ''"
-            :placeholder="props.currentValues.name"
             :disabled="isFormDisabled"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleChange(val || undefined)"
@@ -250,7 +262,6 @@ defineExpose({ reset: resetForm });
             id="calendar-slug"
             type="text"
             :model-value="value ?? ''"
-            :placeholder="props.currentValues.slug"
             :disabled="isFormDisabled"
             :aria-invalid="!!errors.length"
             @update:model-value="(val) => handleSlugInput(val, handleChange)"
@@ -271,10 +282,7 @@ defineExpose({ reset: resetForm });
           <Textarea
             id="calendar-description"
             :model-value="value ?? ''"
-            :placeholder="
-              props.currentValues.description ||
-              t('calendars.settings.generalForm.descriptionPlaceholder')
-            "
+            :placeholder="t('calendars.settings.generalForm.descriptionPlaceholder')"
             :disabled="isFormDisabled"
             :aria-invalid="!!errors.length"
             rows="3"
