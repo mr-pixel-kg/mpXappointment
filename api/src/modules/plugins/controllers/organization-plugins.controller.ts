@@ -17,6 +17,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { I18nLang } from 'nestjs-i18n';
 
 import { ActiveOrganization } from '../../../common/decorators/active-organization.decorator';
 import { ActiveUser } from '../../auth/decorators/active-user.decorator';
@@ -41,8 +42,9 @@ export class OrganizationPluginsController {
   @ApiResponse({ status: 200, description: 'List of all plugins with status' })
   async getPlugins(
     @ActiveOrganization('organization') organization: Organization,
+    @I18nLang() lang: string,
   ): Promise<PluginListItemDto[]> {
-    return this.pluginsService.getPlugins(organization.id);
+    return this.pluginsService.getPlugins(organization.id, lang);
   }
 
   @Get(':pluginId')
@@ -55,8 +57,9 @@ export class OrganizationPluginsController {
   async getPluginConfig(
     @ActiveOrganization('organization') organization: Organization,
     @Param('pluginId') pluginId: PluginIdEnum,
+    @I18nLang() lang: string,
   ): Promise<PluginConfigDto> {
-    return this.pluginsService.getPluginConfig(organization.id, pluginId);
+    return this.pluginsService.getPluginConfig(organization.id, pluginId, lang);
   }
 
   @Post(':pluginId')
@@ -72,8 +75,9 @@ export class OrganizationPluginsController {
     @ActiveOrganization('organization') organization: Organization,
     @Param('pluginId') pluginId: PluginIdEnum,
     @ActiveUser() user: ActiveUserData,
+    @I18nLang() lang: string,
   ): Promise<PluginConfigDto> {
-    return this.pluginsService.installPlugin(organization.id, pluginId, user.userId);
+    return this.pluginsService.installPlugin(organization.id, pluginId, user.userId, lang);
   }
 
   @Patch(':pluginId')
@@ -90,8 +94,9 @@ export class OrganizationPluginsController {
     @Param('pluginId') pluginId: PluginIdEnum,
     @ActiveUser() user: ActiveUserData,
     @Body() dto: ConfigureOrgPluginDto,
+    @I18nLang() lang: string,
   ): Promise<PluginConfigDto> {
-    return this.pluginsService.updatePlugin(organization.id, pluginId, user.userId, dto);
+    return this.pluginsService.updatePlugin(organization.id, pluginId, user.userId, dto, lang);
   }
 
   @Delete(':pluginId')

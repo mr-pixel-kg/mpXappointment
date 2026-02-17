@@ -29,6 +29,7 @@ import type {
   IOAuthStatusProvider,
   PluginManifest,
 } from '../infrastructure/interfaces/plugin.interface';
+import { assertValidPluginConfig } from '../infrastructure/utils/plugin-config.validator';
 
 @Injectable()
 export class CalendarPluginsService {
@@ -46,7 +47,11 @@ export class CalendarPluginsService {
     private readonly quotaService: OrganizationQuotaService,
   ) {}
 
-  async getPlugins(organizationId: string, calendarId: string): Promise<PluginListItemDto[]> {
+  async getPlugins(
+    organizationId: string,
+    calendarId: string,
+    lang?: string,
+  ): Promise<PluginListItemDto[]> {
     const allManifests = this.pluginRegistry.getAllManifests();
 
     const orgConfigs = await this.orgPluginRepo.find({
@@ -62,20 +67,30 @@ export class CalendarPluginsService {
     const provisionedPlugins = await this.quotaService.getProvisionedPlugins(organizationId);
     const provisionedPluginIds = new Set(provisionedPlugins.map((p) => p.pluginId));
 
+    const installCounts = await this.calPluginRepo
+      .createQueryBuilder('c')
+      .select('c.pluginId', 'pluginId')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy('c.pluginId')
+      .getRawMany();
+    const countMap = new Map(
+      installCounts.map((r: { pluginId: string; count: string }) => [r.pluginId, Number(r.count)]),
+    );
+
     return allManifests
       .filter((manifest) => manifest.scopes.includes(PluginScope.CALENDAR))
       .map((manifest) => {
-        const orgConfig = orgConfigMap.get(manifest.id);
         const calConfig = calConfigMap.get(manifest.id);
 
         const isProvisioned =
-          provisionedPluginIds.has(manifest.id) && (orgConfig?.isEnabled ?? false);
+          provisionedPluginIds.has(manifest.id) && orgConfigMap.has(manifest.id);
 
         return {
-          manifest,
+          manifest: this.pluginRegistry.getManifest(manifest.id, lang) ?? manifest,
           isProvisioned,
           isEnabled: !!calConfig?.isEnabled,
           config: calConfig?.config,
+          installationCount: countMap.get(manifest.id) ?? 0,
         };
       });
   }
@@ -83,7 +98,7 @@ export class CalendarPluginsService {
   async getPluginConfig(
     calendarId: string,
     pluginId: PluginIdEnum,
-    options?: { resolveSchema?: boolean },
+    options?: { resolveSchema?: boolean; lang?: string },
   ): Promise<PluginConfigDto> {
     const config = await this.calPluginRepo.findOne({
       where: { calendar: { id: calendarId }, pluginId },
@@ -93,7 +108,8 @@ export class CalendarPluginsService {
       throw new NotFoundException(`Plugin ${pluginId} not installed for this calendar`);
     }
 
-    const manifest = this.pluginRegistry.getManifest(pluginId);
+    const lang = options?.lang;
+    const manifest = this.pluginRegistry.getManifest(pluginId, lang);
     let resolvedManifest = manifest;
 
     if (options?.resolveSchema && manifest?.configSchema?.calendar) {
@@ -116,7 +132,7 @@ export class CalendarPluginsService {
         orgConfig.organization.id,
         pluginId,
       );
-      isProvisioned = quotaProvisioned && orgConfig.isEnabled;
+      isProvisioned = quotaProvisioned && !!orgConfig;
     }
 
     return {
@@ -137,6 +153,7 @@ export class CalendarPluginsService {
     pluginId: PluginIdEnum,
     userId: string,
     dto?: InstallCalendarPluginDto,
+    lang?: string,
   ): Promise<PluginConfigDto> {
     const manifest = this.pluginRegistry.getManifest(pluginId);
     if (!manifest) {
@@ -161,8 +178,10 @@ export class CalendarPluginsService {
       },
     });
 
-    if (!orgConfig?.isEnabled) {
-      throw new ForbiddenException(`Plugin ${pluginId} must be enabled for the organization first`);
+    if (!orgConfig) {
+      throw new ForbiddenException(
+        `Plugin ${pluginId} must be installed for the organization first`,
+      );
     }
 
     const existing = await this.calPluginRepo.findOne({
@@ -171,6 +190,13 @@ export class CalendarPluginsService {
 
     if (existing) {
       throw new ConflictException(`Plugin ${pluginId} is already installed for this calendar`);
+    }
+
+    if (dto?.config && Object.keys(dto.config).length > 0) {
+      const calendarSchema = manifest.configSchema?.calendar;
+      if (calendarSchema) {
+        assertValidPluginConfig(calendarSchema, dto.config);
+      }
     }
 
     const config = this.calPluginRepo.create({
@@ -201,7 +227,7 @@ export class CalendarPluginsService {
       isProvisioned: true,
       isEnabled: saved.isEnabled,
       config: saved.config,
-      manifest,
+      manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
     };
@@ -212,6 +238,7 @@ export class CalendarPluginsService {
     pluginId: PluginIdEnum,
     userId: string,
     dto: UpdateCalendarPluginDto,
+    lang?: string,
   ): Promise<PluginConfigDto> {
     const config = await this.calPluginRepo.findOne({
       where: { calendar: { id: calendarId }, pluginId },
@@ -223,7 +250,13 @@ export class CalendarPluginsService {
 
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
+    const manifest = this.pluginRegistry.getManifest(pluginId);
+
     if (dto.config !== undefined) {
+      const calendarSchema = manifest?.configSchema?.calendar;
+      if (calendarSchema) {
+        assertValidPluginConfig(calendarSchema, dto.config);
+      }
       changes.config = { old: config.config, new: dto.config };
       config.config = dto.config;
     }
@@ -248,15 +281,13 @@ export class CalendarPluginsService {
       });
     }
 
-    const manifest = this.pluginRegistry.getManifest(pluginId);
-
     return {
       id: saved.id,
       pluginId: saved.pluginId,
       isProvisioned: true,
       isEnabled: saved.isEnabled,
       config: saved.config,
-      manifest,
+      manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
     };

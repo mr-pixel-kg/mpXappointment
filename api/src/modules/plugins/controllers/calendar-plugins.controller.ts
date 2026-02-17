@@ -19,6 +19,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { I18nLang } from 'nestjs-i18n';
 
 import { ActiveCalendar } from '../../../common/decorators/active-calendar.decorator';
 import { ActiveUser } from '../../auth/decorators/active-user.decorator';
@@ -45,8 +46,11 @@ export class CalendarPluginsController {
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'List of all plugins with status' })
-  async getPlugins(@ActiveCalendar('calendar') calendar: Calendar): Promise<PluginListItemDto[]> {
-    return this.pluginsService.getPlugins(calendar.organization.id, calendar.id);
+  async getPlugins(
+    @ActiveCalendar('calendar') calendar: Calendar,
+    @I18nLang() lang: string,
+  ): Promise<PluginListItemDto[]> {
+    return this.pluginsService.getPlugins(calendar.organization.id, calendar.id, lang);
   }
 
   @Get(':pluginId')
@@ -67,9 +71,11 @@ export class CalendarPluginsController {
     @ActiveCalendar('calendar') calendar: Calendar,
     @Param('pluginId') pluginId: PluginIdEnum,
     @Query('resolveSchema') resolveSchema?: string,
+    @I18nLang() lang?: string,
   ): Promise<PluginConfigDto> {
     return this.pluginsService.getPluginConfig(calendar.id, pluginId, {
       resolveSchema: resolveSchema === 'true',
+      lang,
     });
   }
 
@@ -89,6 +95,7 @@ export class CalendarPluginsController {
     @Param('pluginId') pluginId: PluginIdEnum,
     @ActiveUser() user: ActiveUserData,
     @Body() dto?: InstallCalendarPluginDto,
+    @I18nLang() lang?: string,
   ): Promise<PluginConfigDto> {
     return this.pluginsService.installPlugin(
       calendar.organization.id,
@@ -96,6 +103,7 @@ export class CalendarPluginsController {
       pluginId,
       user.userId,
       dto,
+      lang,
     );
   }
 
@@ -113,8 +121,9 @@ export class CalendarPluginsController {
     @Param('pluginId') pluginId: PluginIdEnum,
     @ActiveUser() user: ActiveUserData,
     @Body() dto: UpdateCalendarPluginDto,
+    @I18nLang() lang?: string,
   ): Promise<PluginConfigDto> {
-    return this.pluginsService.updatePlugin(calendar.id, pluginId, user.userId, dto);
+    return this.pluginsService.updatePlugin(calendar.id, pluginId, user.userId, dto, lang);
   }
 
   @Delete(':pluginId')

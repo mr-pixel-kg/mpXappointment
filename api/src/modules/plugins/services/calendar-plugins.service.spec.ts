@@ -6,7 +6,7 @@ jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
 jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
-import { createMockRepository } from '../../../test/mocks';
+import { createMockRepository, createMockQueryBuilder } from '../../../test/mocks';
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
 import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
@@ -41,6 +41,7 @@ describe('CalendarPluginsService', () => {
     id: pluginId,
     name: 'Microsoft Calendar',
     version: '1.0.0',
+    author: 'mpXappointment',
     scopes: [PluginScope.ORGANIZATION, PluginScope.CALENDAR],
     capabilities: [PluginCapability.EVENT_HANDLER],
     handledEvents: [PluginEventType.APPOINTMENT_CREATED],
@@ -51,6 +52,10 @@ describe('CalendarPluginsService', () => {
   beforeEach(async () => {
     mockCalPluginRepo = createMockRepository();
     mockOrgPluginRepo = createMockRepository();
+
+    const mockQb = createMockQueryBuilder();
+    mockQb.getRawMany!.mockResolvedValue([]);
+    mockCalPluginRepo.createQueryBuilder!.mockReturnValue(mockQb);
 
     mockPluginRegistry = {
       getAllManifests: jest.fn().mockReturnValue([testManifest]),
@@ -206,7 +211,7 @@ describe('CalendarPluginsService', () => {
       ).rejects.toThrow(ForbiddenException);
     });
 
-    it('should throw ForbiddenException when org plugin is not enabled', async () => {
+    it('should throw ForbiddenException when org plugin is not installed', async () => {
       mockQuotaService.isPluginProvisioned.mockResolvedValue(true);
       mockOrgPluginRepo.findOne!.mockResolvedValue(null);
 
