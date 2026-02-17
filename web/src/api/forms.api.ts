@@ -1,5 +1,7 @@
 import { apiClient } from './index';
 import type {
+  AdminFormQueryDto,
+  AdminFormResponseDto,
   FormResponseDto,
   CreateFormDto,
   UpdateFormDto,
@@ -12,6 +14,15 @@ import type {
 } from '@/types';
 
 export const formsApi = {
+  findAllAdmin: async (
+    query?: AdminFormQueryDto,
+  ): Promise<PaginatedResponse<AdminFormResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<AdminFormResponseDto>>('/forms', {
+      params: query,
+    });
+    return data;
+  },
+
   create: async (organizationId: string, payload: CreateFormDto): Promise<FormResponseDto> => {
     const { data } = await apiClient.post<FormResponseDto>(
       `/organizations/${organizationId}/forms`,

@@ -1,5 +1,6 @@
 import { apiClient } from './index';
 import type {
+  AddOrganizationMemberDto,
   MemberResponseDto,
   MembershipQueryDto,
   PaginatedResponse,
@@ -40,5 +41,16 @@ export const membershipApi = {
 
   transferOwnership: async (organizationId: string, memberId: string): Promise<void> => {
     await apiClient.post(`/organizations/${organizationId}/members/${memberId}/transfer-ownership`);
+  },
+
+  add: async (
+    organizationId: string,
+    payload: AddOrganizationMemberDto,
+  ): Promise<MemberResponseDto> => {
+    const { data } = await apiClient.post<MemberResponseDto>(
+      `/organizations/${organizationId}/members`,
+      payload,
+    );
+    return data;
   },
 };

@@ -82,6 +82,42 @@ export interface CalendarQueryDto extends PaginationQueryDto {
   role?: CalendarRole;
 }
 
+export const AdminCalendarSortField = {
+  NAME: 'name',
+  CREATED_AT: 'createdAt',
+} as const;
+
+export type AdminCalendarSortField =
+  (typeof AdminCalendarSortField)[keyof typeof AdminCalendarSortField];
+
+export interface AdminCalendarQueryDto extends PaginationQueryDto {
+  organizationId?: string;
+  visibility?: CalendarVisibility;
+  isActive?: boolean;
+  createdFrom?: string;
+  createdTo?: string;
+  sortBy?: AdminCalendarSortField;
+  sortOrder?: SortOrder;
+}
+
+export interface AdminCalendarResponseDto {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  color: string | null;
+  visibility: CalendarVisibility;
+  isActive: boolean;
+  timezone: string;
+  organizationId: string;
+  organizationName: string;
+  organizationSlug: string;
+  avatar: MediaResponse | null;
+  memberCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CalendarMemberResponseDto {
   id: string;
   calendarId: string;

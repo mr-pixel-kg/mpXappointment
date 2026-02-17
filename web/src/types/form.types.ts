@@ -76,6 +76,39 @@ export interface FormQueryDto extends PaginationQueryDto {
   role?: FormRole;
 }
 
+export const AdminFormSortField = {
+  NAME: 'name',
+  CREATED_AT: 'createdAt',
+} as const;
+
+export type AdminFormSortField = (typeof AdminFormSortField)[keyof typeof AdminFormSortField];
+
+export interface AdminFormQueryDto extends PaginationQueryDto {
+  organizationId?: string;
+  visibility?: FormVisibility;
+  isActive?: boolean;
+  createdFrom?: string;
+  createdTo?: string;
+  sortBy?: AdminFormSortField;
+  sortOrder?: SortOrder;
+}
+
+export interface AdminFormResponseDto {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  color: string | null;
+  visibility: FormVisibility;
+  isActive: boolean;
+  organizationId: string;
+  organizationName: string;
+  organizationSlug: string;
+  memberCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface FormMemberResponseDto {
   id: string;
   formId: string;

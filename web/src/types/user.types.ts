@@ -68,6 +68,7 @@ export interface AdminUserResponseDto {
 }
 
 export interface UserMembershipDto {
+  membershipId: string;
   organizationId: string;
   organizationName: string;
   organizationSlug: string;
@@ -100,6 +101,10 @@ export interface AdminUserDetailResponseDto extends AdminUserResponseDto {
 
 export interface AdminUpdateUserDto {
   role?: Role;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
 }
 
 export interface AdminPasswordResetResponse {

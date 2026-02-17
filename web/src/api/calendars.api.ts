@@ -1,5 +1,7 @@
 import { apiClient } from './index';
 import type {
+  AdminCalendarQueryDto,
+  AdminCalendarResponseDto,
   CalendarResponseDto,
   CreateCalendarDto,
   UpdateCalendarDto,
@@ -12,6 +14,16 @@ import type {
 } from '@/types';
 
 export const calendarsApi = {
+  findAllAdmin: async (
+    query?: AdminCalendarQueryDto,
+  ): Promise<PaginatedResponse<AdminCalendarResponseDto>> => {
+    const { data } = await apiClient.get<PaginatedResponse<AdminCalendarResponseDto>>(
+      '/calendars',
+      { params: query },
+    );
+    return data;
+  },
+
   create: async (
     organizationId: string,
     payload: CreateCalendarDto,

@@ -15,6 +15,11 @@ export interface UpdateMemberRoleDto {
   role: OrganizationRole;
 }
 
+export interface AddOrganizationMemberDto {
+  userId: string;
+  role?: OrganizationRole;
+}
+
 export const MembershipSortField = {
   ROLE: 'role',
   NAME: 'name',
