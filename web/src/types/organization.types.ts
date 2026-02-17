@@ -61,7 +61,7 @@ export interface OrganizationQueryDto extends PaginationQueryDto {
 export interface PluginQuotaResponseDto {
   id: string;
   pluginId: string;
-  isEnabled: boolean;
+  isProvisioned: boolean;
   provisionedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -95,11 +95,11 @@ export interface UpdateQuotaDto {
 
 export interface AddPluginQuotaDto {
   pluginId: string;
-  isEnabled?: boolean;
+  isProvisioned?: boolean;
 }
 
 export interface UpdatePluginQuotaDto {
-  isEnabled?: boolean;
+  isProvisioned?: boolean;
 }
 
 export const AdminOrganizationSortField = {

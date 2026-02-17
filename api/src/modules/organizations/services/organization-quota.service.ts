@@ -187,7 +187,7 @@ export class OrganizationQuotaService {
     const pluginQuota = this.pluginQuotaRepo.create({
       organizationQuota: { id: quota.id },
       pluginId: dto.pluginId,
-      isEnabled: dto.isEnabled ?? true,
+      isProvisioned: dto.isProvisioned ?? true,
       provisionedAt: new Date(),
     });
 
@@ -222,9 +222,9 @@ export class OrganizationQuotaService {
 
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
-    if (dto.isEnabled !== undefined && dto.isEnabled !== pluginQuota.isEnabled) {
-      changes.isEnabled = { old: pluginQuota.isEnabled, new: dto.isEnabled };
-      pluginQuota.isEnabled = dto.isEnabled;
+    if (dto.isProvisioned !== undefined && dto.isProvisioned !== pluginQuota.isProvisioned) {
+      changes.isProvisioned = { old: pluginQuota.isProvisioned, new: dto.isProvisioned };
+      pluginQuota.isProvisioned = dto.isProvisioned;
     }
 
     const saved = await this.pluginQuotaRepo.save(pluginQuota);
@@ -274,9 +274,9 @@ export class OrganizationQuotaService {
 
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
-    if (dto.isEnabled !== undefined && dto.isEnabled !== pluginQuota.isEnabled) {
-      changes.isEnabled = { old: pluginQuota.isEnabled, new: dto.isEnabled };
-      pluginQuota.isEnabled = dto.isEnabled;
+    if (dto.isProvisioned !== undefined && dto.isProvisioned !== pluginQuota.isProvisioned) {
+      changes.isProvisioned = { old: pluginQuota.isProvisioned, new: dto.isProvisioned };
+      pluginQuota.isProvisioned = dto.isProvisioned;
     }
 
     const saved = await this.pluginQuotaRepo.save(pluginQuota);
@@ -355,7 +355,7 @@ export class OrganizationQuotaService {
       },
     });
 
-    return !(!pluginQuota || !pluginQuota.isEnabled);
+    return !(!pluginQuota || !pluginQuota.isProvisioned);
   }
 
   async getProvisionedPlugins(organizationId: string): Promise<OrganizationQuotaPlugin[]> {
@@ -368,7 +368,7 @@ export class OrganizationQuotaService {
       return [];
     }
 
-    return (quota.plugins || []).filter((p) => p.isEnabled);
+    return (quota.plugins || []).filter((p) => p.isProvisioned);
   }
 
   async canAddUser(organizationId: string): Promise<boolean> {

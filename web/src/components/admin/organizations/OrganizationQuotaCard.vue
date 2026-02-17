@@ -154,7 +154,7 @@ function getPluginName(pluginId: string): string {
                   </TableCell>
                   <TableCell>
                     <Switch
-                      :model-value="plugin.isEnabled"
+                      :model-value="plugin.isProvisioned"
                       :disabled="isUpdating"
                       @update:model-value="emit('togglePlugin', plugin)"
                     />

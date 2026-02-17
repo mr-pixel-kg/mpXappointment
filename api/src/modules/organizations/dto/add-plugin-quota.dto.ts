@@ -12,10 +12,10 @@ export class AddPluginQuotaDto {
   pluginId: PluginIdEnum;
 
   @ApiPropertyOptional({
-    description: 'Whether the plugin quota is enabled',
+    description: 'Whether the plugin quota is provisioned',
     default: true,
   })
   @IsOptional()
   @IsBoolean()
-  isEnabled?: boolean;
+  isProvisioned?: boolean;
 }

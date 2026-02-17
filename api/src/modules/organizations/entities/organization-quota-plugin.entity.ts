@@ -25,7 +25,7 @@ export class OrganizationQuotaPlugin {
   pluginId: PluginIdEnum;
 
   @Column({ type: 'boolean', default: true })
-  isEnabled: boolean;
+  isProvisioned: boolean;
 
   @Column({ type: 'timestamptz', nullable: true })
   provisionedAt: Date | null;

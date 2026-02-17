@@ -145,12 +145,12 @@ async function handleDeleteQuota() {
   }
 }
 
-async function handleAddPluginQuota(pluginId: string, isEnabled: boolean) {
+async function handleAddPluginQuota(pluginId: string, isProvisioned: boolean) {
   isUpdating.value = true;
   try {
     await organizationsApi.addPluginQuota(organizationId, {
       pluginId,
-      isEnabled,
+      isProvisioned,
     });
 
     quota.value = await organizationsApi.getQuota(organizationId);
@@ -167,7 +167,7 @@ async function handleTogglePluginQuota(plugin: PluginQuotaResponseDto) {
   isUpdating.value = true;
   try {
     await organizationsApi.updatePluginQuota(organizationId, plugin.id, {
-      isEnabled: !plugin.isEnabled,
+      isProvisioned: !plugin.isProvisioned,
     });
 
     quota.value = await organizationsApi.getQuota(organizationId);

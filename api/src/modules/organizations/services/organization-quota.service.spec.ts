@@ -48,7 +48,7 @@ describe('OrganizationQuotaService', () => {
       id: 'plugin-quota-1',
       organizationQuota: { id: 'quota-1' },
       pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
-      isEnabled: true,
+      isProvisioned: true,
       provisionedAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -297,7 +297,7 @@ describe('OrganizationQuotaService', () => {
         expect.objectContaining({
           organizationQuota: { id: quota.id },
           pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
-          isEnabled: true,
+          isProvisioned: true,
         }),
       );
       expect(mockAuditService.log).toHaveBeenCalledWith(
@@ -347,8 +347,8 @@ describe('OrganizationQuotaService', () => {
   describe('updatePluginQuota', () => {
     it('should update plugin quota and log audit with changes', async () => {
       const quota = createQuota();
-      const pluginQuota = createPluginQuota({ isEnabled: true });
-      const updatedPlugin = createPluginQuota({ isEnabled: false });
+      const pluginQuota = createPluginQuota({ isProvisioned: true });
+      const updatedPlugin = createPluginQuota({ isProvisioned: false });
 
       quotaRepo.findOne!.mockResolvedValue(quota);
       pluginQuotaRepo.findOne!.mockResolvedValue(pluginQuota);
@@ -357,7 +357,7 @@ describe('OrganizationQuotaService', () => {
       const result = await service.updatePluginQuota(
         orgId,
         PluginIdEnum.MICROSOFT_CALENDAR,
-        { isEnabled: false },
+        { isProvisioned: false },
         adminUserId,
       );
 
@@ -370,7 +370,7 @@ describe('OrganizationQuotaService', () => {
           resourceType: 'organization_quota_plugin',
           status: AuditStatus.SUCCESS,
           changes: {
-            isEnabled: { old: true, new: false },
+            isProvisioned: { old: true, new: false },
           },
           metadata: { organizationId: orgId, pluginId: PluginIdEnum.MICROSOFT_CALENDAR },
         }),
@@ -385,7 +385,7 @@ describe('OrganizationQuotaService', () => {
         service.updatePluginQuota(
           orgId,
           PluginIdEnum.MICROSOFT_CALENDAR,
-          { isEnabled: false },
+          { isProvisioned: false },
           adminUserId,
         ),
       ).rejects.toThrow(
@@ -397,7 +397,7 @@ describe('OrganizationQuotaService', () => {
 
     it('should not log audit when no changes are detected', async () => {
       const quota = createQuota();
-      const pluginQuota = createPluginQuota({ isEnabled: true });
+      const pluginQuota = createPluginQuota({ isProvisioned: true });
 
       quotaRepo.findOne!.mockResolvedValue(quota);
       pluginQuotaRepo.findOne!.mockResolvedValue(pluginQuota);
@@ -406,7 +406,7 @@ describe('OrganizationQuotaService', () => {
       await service.updatePluginQuota(
         orgId,
         PluginIdEnum.MICROSOFT_CALENDAR,
-        { isEnabled: true },
+        { isProvisioned: true },
         adminUserId,
       );
 
@@ -469,7 +469,7 @@ describe('OrganizationQuotaService', () => {
   describe('isPluginProvisioned', () => {
     it('should return true when plugin is enabled and quota is active', async () => {
       const quota = createQuota({ isActive: true });
-      const pluginQuota = createPluginQuota({ isEnabled: true });
+      const pluginQuota = createPluginQuota({ isProvisioned: true });
 
       quotaRepo.findOne!.mockResolvedValue(quota);
       pluginQuotaRepo.findOne!.mockResolvedValue(pluginQuota);
@@ -489,7 +489,7 @@ describe('OrganizationQuotaService', () => {
 
     it('should return false when plugin is not enabled', async () => {
       const quota = createQuota({ isActive: true });
-      const pluginQuota = createPluginQuota({ isEnabled: false });
+      const pluginQuota = createPluginQuota({ isProvisioned: false });
 
       quotaRepo.findOne!.mockResolvedValue(quota);
       pluginQuotaRepo.findOne!.mockResolvedValue(pluginQuota);
@@ -502,8 +502,8 @@ describe('OrganizationQuotaService', () => {
 
   describe('getProvisionedPlugins', () => {
     it('should return only enabled plugins', async () => {
-      const enabledPlugin = createPluginQuota({ id: 'p1', isEnabled: true });
-      const disabledPlugin = createPluginQuota({ id: 'p2', isEnabled: false });
+      const enabledPlugin = createPluginQuota({ id: 'p1', isProvisioned: true });
+      const disabledPlugin = createPluginQuota({ id: 'p2', isProvisioned: false });
       const quota = createQuota({
         isActive: true,
         plugins: [enabledPlugin, disabledPlugin],

@@ -29,14 +29,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  submit: [pluginId: string, isEnabled: boolean];
+  submit: [pluginId: string, isProvisioned: boolean];
 }>();
 
 const { t } = useI18n();
 
 const searchQuery = ref('');
 const selectedPlugin = ref<PluginListItemDto | null>(null);
-const isEnabled = ref(true);
+const isProvisioned = ref(true);
 const allPlugins = ref<PluginListItemDto[]>([]);
 const isFetchingPlugins = ref(false);
 
@@ -79,7 +79,7 @@ watch(
 function resetForm() {
   searchQuery.value = '';
   selectedPlugin.value = null;
-  isEnabled.value = true;
+  isProvisioned.value = true;
   allPlugins.value = [];
 }
 
@@ -98,7 +98,7 @@ function close() {
 
 function handleSubmit() {
   if (!selectedPlugin.value) return;
-  emit('submit', selectedPlugin.value.manifest.id, isEnabled.value);
+  emit('submit', selectedPlugin.value.manifest.id, isProvisioned.value);
 }
 
 const canSubmit = computed(() => !!selectedPlugin.value && !props.isLoading);
@@ -215,7 +215,7 @@ const canSubmit = computed(() => !!selectedPlugin.value && !props.isLoading);
                   {{ t('admin.organizations.addPluginDialog.enableDescription') }}
                 </p>
               </div>
-              <Switch v-model:model-value="isEnabled" :disabled="props.isLoading" />
+              <Switch v-model:model-value="isProvisioned" :disabled="props.isLoading" />
             </div>
           </div>
         </div>

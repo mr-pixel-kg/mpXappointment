@@ -399,7 +399,7 @@ export class OrganizationsController {
       plugins: (quota.plugins || []).map((p) => ({
         id: p.id,
         pluginId: p.pluginId,
-        isEnabled: p.isEnabled,
+        isProvisioned: p.isProvisioned,
         provisionedAt: p.provisionedAt,
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
@@ -460,7 +460,7 @@ export class OrganizationsController {
       plugins: (quota.plugins || []).map((p) => ({
         id: p.id,
         pluginId: p.pluginId,
-        isEnabled: p.isEnabled,
+        isProvisioned: p.isProvisioned,
         provisionedAt: p.provisionedAt,
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
@@ -502,7 +502,7 @@ export class OrganizationsController {
     return {
       id: pluginQuota.id,
       pluginId: pluginQuota.pluginId,
-      isEnabled: pluginQuota.isEnabled,
+      isProvisioned: pluginQuota.isProvisioned,
       provisionedAt: pluginQuota.provisionedAt,
       createdAt: pluginQuota.createdAt,
       updatedAt: pluginQuota.updatedAt,
@@ -533,7 +533,7 @@ export class OrganizationsController {
     return {
       id: pluginQuota.id,
       pluginId: pluginQuota.pluginId,
-      isEnabled: pluginQuota.isEnabled,
+      isProvisioned: pluginQuota.isProvisioned,
       provisionedAt: pluginQuota.provisionedAt,
       createdAt: pluginQuota.createdAt,
       updatedAt: pluginQuota.updatedAt,

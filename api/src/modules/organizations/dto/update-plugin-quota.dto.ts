@@ -3,9 +3,9 @@ import { IsBoolean, IsOptional } from 'class-validator';
 
 export class UpdatePluginQuotaDto {
   @ApiPropertyOptional({
-    description: 'Whether the plugin quota is enabled',
+    description: 'Whether the plugin quota is provisioned',
   })
   @IsOptional()
   @IsBoolean()
-  isEnabled?: boolean;
+  isProvisioned?: boolean;
 }

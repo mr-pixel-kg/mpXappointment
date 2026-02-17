@@ -12,8 +12,8 @@ export class PluginQuotaResponseDto {
   })
   pluginId: PluginIdEnum;
 
-  @ApiProperty({ description: 'Whether the plugin quota is enabled' })
-  isEnabled: boolean;
+  @ApiProperty({ description: 'Whether the plugin quota is provisioned' })
+  isProvisioned: boolean;
 
   @ApiPropertyOptional({ description: 'When the plugin was provisioned' })
   provisionedAt: Date | null;
