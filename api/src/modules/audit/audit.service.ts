@@ -12,6 +12,7 @@ import {
   AuditLogsQueryDto,
   AuditLogSortField,
 } from './dto/audit-logs-query.dto';
+import { AuditEventTypesQueryDto } from './dto/audit-event-types-query.dto';
 import { AuditLogDetailResponseDto, AuditLogResponseDto } from './dto/audit-log-response.dto';
 import { AuditStatsResponseDto } from './dto/audit-stats-response.dto';
 import { AuditLog } from './entities/audit-log.entity';
@@ -115,7 +116,7 @@ export class AuditService {
     if (search && search.trim()) {
       const searchTerm = `%${search.trim().toLowerCase()}%`;
       queryBuilder.andWhere(
-        '(LOWER(actor.email) LIKE :search OR LOWER(actor.username) LIKE :search OR audit.resourceId LIKE :search OR audit.ipAddress LIKE :search)',
+        '(LOWER(actor.email) LIKE :search OR LOWER(actor.username) LIKE :search OR audit.resourceId LIKE :search OR CAST(audit.ipAddress AS text) LIKE :search)',
         { search: searchTerm },
       );
     }
@@ -338,14 +339,64 @@ export class AuditService {
     };
   }
 
-  async getDistinctEventTypes(): Promise<Array<{ value: string; count: number }>> {
-    const result = await this.repository
+  async getDistinctEventTypes(
+    query?: AuditEventTypesQueryDto,
+  ): Promise<Array<{ value: string; count: number }>> {
+    const qb = this.repository
       .createQueryBuilder('audit')
       .select('audit.eventType', 'value')
-      .addSelect('COUNT(*)', 'count')
-      .groupBy('audit.eventType')
-      .orderBy('count', 'DESC')
-      .getRawMany<{ value: string; count: string }>();
+      .addSelect('COUNT(*)', 'count');
+
+    if (query?.search && query.search.trim()) {
+      qb.leftJoin('audit.actor', 'actor');
+      const searchTerm = `%${query.search.trim().toLowerCase()}%`;
+      qb.andWhere(
+        '(LOWER(actor.email) LIKE :search OR LOWER(actor.username) LIKE :search OR audit.resourceId LIKE :search OR CAST(audit.ipAddress AS text) LIKE :search)',
+        { search: searchTerm },
+      );
+    }
+
+    if (query?.actorType) {
+      qb.andWhere('audit.actorType = :actorType', { actorType: query.actorType });
+    }
+
+    if (query?.actorId) {
+      qb.andWhere('audit.actorId = :actorId', { actorId: query.actorId });
+    }
+
+    if (query?.resourceType) {
+      qb.andWhere('audit.resourceType = :resourceType', { resourceType: query.resourceType });
+    }
+
+    if (query?.resourceId) {
+      qb.andWhere('audit.resourceId = :resourceId', { resourceId: query.resourceId });
+    }
+
+    if (query?.status) {
+      qb.andWhere('audit.status = :status', { status: query.status });
+    }
+
+    if (query?.correlationId) {
+      qb.andWhere('audit.correlationId = :correlationId', {
+        correlationId: query.correlationId,
+      });
+    }
+
+    if (query?.ipAddress) {
+      qb.andWhere('audit.ipAddress = :ipAddress', { ipAddress: query.ipAddress });
+    }
+
+    if (query?.from) {
+      qb.andWhere('audit.createdAt >= :from', { from: new Date(query.from) });
+    }
+
+    if (query?.to) {
+      qb.andWhere('audit.createdAt <= :to', { to: new Date(query.to) });
+    }
+
+    qb.groupBy('audit.eventType').orderBy('count', 'DESC');
+
+    const result = await qb.getRawMany<{ value: string; count: string }>();
 
     return result.map((r) => ({
       value: r.value,

@@ -331,7 +331,7 @@ describe('AuditService', () => {
       await service.findAllPaginated({ search: 'john' });
 
       expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-        '(LOWER(actor.email) LIKE :search OR LOWER(actor.username) LIKE :search OR audit.resourceId LIKE :search OR audit.ipAddress LIKE :search)',
+        '(LOWER(actor.email) LIKE :search OR LOWER(actor.username) LIKE :search OR audit.resourceId LIKE :search OR CAST(audit.ipAddress AS text) LIKE :search)',
         { search: '%john%' },
       );
     });
@@ -656,6 +656,72 @@ describe('AuditService', () => {
       const result = await service.getDistinctEventTypes();
 
       expect(result).toEqual([]);
+    });
+
+    it('should apply search filter with leftJoin on actor', async () => {
+      mockQueryBuilder.getRawMany!.mockResolvedValue([]);
+      (mockQueryBuilder as any).leftJoin = jest.fn().mockReturnThis();
+
+      await service.getDistinctEventTypes({ search: 'test' });
+
+      expect((mockQueryBuilder as any).leftJoin).toHaveBeenCalledWith('audit.actor', 'actor');
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+        '(LOWER(actor.email) LIKE :search OR LOWER(actor.username) LIKE :search OR audit.resourceId LIKE :search OR CAST(audit.ipAddress AS text) LIKE :search)',
+        { search: '%test%' },
+      );
+    });
+
+    it('should apply individual filters (actorType, actorId, resourceType, resourceId, status, correlationId, ipAddress)', async () => {
+      mockQueryBuilder.getRawMany!.mockResolvedValue([]);
+
+      await service.getDistinctEventTypes({
+        actorType: ActorType.USER,
+        actorId: 'actor-1',
+        resourceType: 'user',
+        resourceId: 'resource-1',
+        status: AuditStatus.SUCCESS,
+        correlationId: 'corr-1',
+        ipAddress: '10.0.0.1',
+      });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.actorType = :actorType', {
+        actorType: ActorType.USER,
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.actorId = :actorId', {
+        actorId: 'actor-1',
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.resourceType = :resourceType', {
+        resourceType: 'user',
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.resourceId = :resourceId', {
+        resourceId: 'resource-1',
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.status = :status', {
+        status: AuditStatus.SUCCESS,
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+        'audit.correlationId = :correlationId',
+        { correlationId: 'corr-1' },
+      );
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.ipAddress = :ipAddress', {
+        ipAddress: '10.0.0.1',
+      });
+    });
+
+    it('should apply date range filters (from, to)', async () => {
+      mockQueryBuilder.getRawMany!.mockResolvedValue([]);
+
+      const fromDate = '2024-01-01T00:00:00.000Z';
+      const toDate = '2024-12-31T23:59:59.999Z';
+
+      await service.getDistinctEventTypes({ from: fromDate, to: toDate });
+
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.createdAt >= :from', {
+        from: new Date(fromDate),
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('audit.createdAt <= :to', {
+        to: new Date(toDate),
+      });
     });
   });
 
