@@ -91,7 +91,7 @@ function close() {
                 {{ t('organizations.settings.pluginsManager.status.suspended') }}
               </Badge>
             </div>
-            <DialogDescription class="mt-1 text-xs">
+            <DialogDescription class="text-xs">
               {{
                 t('organizations.settings.pluginsManager.by', { author: plugin?.manifest.author })
               }}

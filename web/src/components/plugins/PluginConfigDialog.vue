@@ -138,7 +138,7 @@ function groupLabel(group: string): string {
                   }}
                 </Badge>
               </div>
-              <DialogDescription v-if="plugin?.description" class="mt-1">
+              <DialogDescription v-if="plugin?.description">
                 {{ plugin.description }}
               </DialogDescription>
             </div>
