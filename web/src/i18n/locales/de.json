@@ -529,6 +529,8 @@
           "installed": "Installiert",
           "available": "Verfügbar",
           "unavailable": "Nicht verfügbar",
+          "suspended": "Gesperrt",
+          "suspendedTooltip": "Dieses Plugin wurde von Ihrem Administrator gesperrt.",
           "label": "Status"
         },
         "empty": {

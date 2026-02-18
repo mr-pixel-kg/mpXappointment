@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Download, Settings, Trash2 } from 'lucide-vue-next';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 
 const { t } = useI18n();
 
@@ -37,6 +38,13 @@ const emit = defineEmits<{
 
 const isInstalled = computed(() => props.plugin?.config !== undefined);
 const isAvailable = computed(() => (props.plugin?.isProvisioned ?? false) && !isInstalled.value);
+const isSuspended = computed(() => isInstalled.value && !(props.plugin?.isProvisioned ?? false));
+const isDisabled = computed(() => props.canManage === false || isSuspended.value);
+const disabledTooltip = computed(() =>
+  isSuspended.value
+    ? t('organizations.settings.pluginsManager.status.suspendedTooltip')
+    : t('permissions.readOnly.tooltip'),
+);
 
 const hasConfigSchema = computed(() => {
   const schema = props.plugin?.manifest.configSchema;
@@ -79,6 +87,9 @@ function close() {
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <DialogTitle class="text-[17px]">{{ plugin?.manifest.name }}</DialogTitle>
+              <Badge v-if="isSuspended" variant="outline" class="shrink-0 text-xs text-amber-600">
+                {{ t('organizations.settings.pluginsManager.status.suspended') }}
+              </Badge>
             </div>
             <DialogDescription class="mt-1 text-xs">
               {{
@@ -131,7 +142,7 @@ function close() {
       <DialogFooter v-if="plugin" class="bg-muted/30 border-t pt-4">
         <template v-if="isInstalled">
           <div class="flex w-full items-center justify-between">
-            <Tooltip v-if="props.canManage === false">
+            <Tooltip v-if="isDisabled">
               <TooltipTrigger as-child>
                 <span>
                   <Button variant="ghost" size="sm" disabled class="text-destructive">
@@ -140,7 +151,7 @@ function close() {
                   </Button>
                 </span>
               </TooltipTrigger>
-              <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+              <TooltipContent>{{ disabledTooltip }}</TooltipContent>
             </Tooltip>
             <Button
               v-else
@@ -158,7 +169,7 @@ function close() {
 
             <div class="flex items-center gap-3">
               <template v-if="canConfigure">
-                <Tooltip v-if="props.canManage === false">
+                <Tooltip v-if="isDisabled">
                   <TooltipTrigger as-child>
                     <span>
                       <Button variant="outline" size="sm" disabled>
@@ -167,7 +178,7 @@ function close() {
                       </Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+                  <TooltipContent>{{ disabledTooltip }}</TooltipContent>
                 </Tooltip>
                 <Button
                   v-else
@@ -182,13 +193,13 @@ function close() {
                   {{ t('plugins.config.configure') }}
                 </Button>
               </template>
-              <Tooltip v-if="props.canManage === false">
+              <Tooltip v-if="isDisabled">
                 <TooltipTrigger as-child>
                   <span>
                     <Switch :model-value="plugin!.isEnabled" disabled />
                   </span>
                 </TooltipTrigger>
-                <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+                <TooltipContent>{{ disabledTooltip }}</TooltipContent>
               </Tooltip>
               <Switch
                 v-else

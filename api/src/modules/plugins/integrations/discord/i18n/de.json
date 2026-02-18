@@ -1,0 +1,87 @@
+{
+  "manifest": {
+    "name": "Discord",
+    "description": "Sende Terminbenachrichtigungen über Webhooks in Discord-Kanäle",
+    "longDescription": "Poste automatisch reich formatierte Einbettungs-Benachrichtigungen in Ihren Discord-Server, wenn Termine gebucht, bestätigt, abgesagt oder aktualisiert werden. Konfigurieren Sie einen Standard-Webhook auf Organisationsebene und überschreiben Sie ihn pro Kalender, um Benachrichtigungen in verschiedene Kanäle zu leiten."
+  },
+  "config": {
+    "groups": {
+      "connection": "Verbindung",
+      "notifications": "Benachrichtigungen",
+      "appearance": "Erscheinungsbild",
+      "advanced": "Erweitert"
+    },
+    "webhookUrl": {
+      "label": "Standard-Webhook-URL",
+      "description": "Discord-Webhook-URL. Alle Kalender verwenden diese, sofern nicht überschrieben."
+    },
+    "notifyOnCreated": {
+      "label": "Benachrichtigung bei Neubuchung",
+      "description": "Benachrichtigung senden, wenn ein neuer Termin gebucht wird"
+    },
+    "notifyOnConfirmed": {
+      "label": "Benachrichtigung bei Bestätigung",
+      "description": "Benachrichtigung senden, wenn ein Termin bestätigt wird"
+    },
+    "notifyOnCancelled": {
+      "label": "Benachrichtigung bei Stornierung",
+      "description": "Benachrichtigung senden, wenn ein Termin storniert wird"
+    },
+    "notifyOnUpdated": {
+      "label": "Benachrichtigung bei Aktualisierung",
+      "description": "Benachrichtigung senden, wenn ein Termin aktualisiert wird"
+    },
+    "mentionRole": {
+      "label": "Rollen-ID erwähnen",
+      "description": "Optionale Discord-Rollen-ID, die bei jeder Benachrichtigung @erwähnt wird."
+    },
+    "calendarNotifyOnCreated": {
+      "description": "Organisationsstandard für Neubuchungs-Benachrichtigungen für diesen Kalender überschreiben."
+    },
+    "calendarNotifyOnConfirmed": {
+      "description": "Organisationsstandard für Bestätigungs-Benachrichtigungen für diesen Kalender überschreiben."
+    },
+    "calendarNotifyOnCancelled": {
+      "description": "Organisationsstandard für Stornierungs-Benachrichtigungen für diesen Kalender überschreiben."
+    },
+    "calendarNotifyOnUpdated": {
+      "description": "Organisationsstandard für Aktualisierungs-Benachrichtigungen für diesen Kalender überschreiben."
+    },
+    "calendarMentionRole": {
+      "description": "Organisationsstandard für Rollenerwähnung für diesen Kalender überschreiben. Leer lassen, um den Organisationsstandard zu verwenden."
+    },
+    "calendarWebhookUrl": {
+      "label": "Kalender-Webhook-URL",
+      "description": "Standard-Webhook-URL für diesen Kalender überschreiben. Leer lassen, um den Organisationsstandard zu verwenden."
+    },
+    "messageTemplate": {
+      "label": "Einbettungstitel-Vorlage",
+      "description": "Passen Sie den Titel der Discord-Einbettung mit den unten stehenden Variablen an.",
+      "placeholder": "z.B. Neue Buchung: {appointeeName} — {serviceName}"
+    },
+    "usernameOverride": {
+      "label": "Bot-Benutzername",
+      "description": "Anzeigenamen des Discord-Bots überschreiben"
+    },
+    "avatarUrlOverride": {
+      "label": "Bot-Avatar-URL",
+      "description": "Avatar-Bild des Discord-Bots überschreiben"
+    },
+    "variables": {
+      "appointeeName": "Vollständiger Name des Terminteilnehmers",
+      "appointeeEmail": "E-Mail des Terminteilnehmers",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "duration": "Dauer",
+      "calendarName": "Kalendername",
+      "organizationName": "Organisation",
+      "serviceName": "Dienst / Terminart",
+      "reason": "Stornierungsgrund"
+    },
+    "variableGroups": {
+      "appointee": "Terminteilnehmer",
+      "appointment": "Termin",
+      "context": "Kontext"
+    }
+  }
+}

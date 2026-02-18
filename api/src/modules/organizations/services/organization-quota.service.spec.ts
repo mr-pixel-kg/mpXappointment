@@ -11,6 +11,7 @@ import { Calendar } from '../../calendars/entities/calendar.entity';
 import { Form } from '../../forms/entities/form.entity';
 import { OrganizationQuota } from '../entities/organization-quota.entity';
 import { OrganizationQuotaPlugin } from '../entities/organization-quota-plugin.entity';
+import { OrganizationPluginsService } from '../../plugins/services/organization-plugins.service';
 import { OrganizationQuotaService } from './organization-quota.service';
 
 jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
@@ -23,6 +24,7 @@ describe('OrganizationQuotaService', () => {
   let calendarRepo: MockRepository<Calendar>;
   let formRepo: MockRepository<Form>;
   let mockAuditService: jest.Mocked<AuditService>;
+  let mockOrgPluginsService: jest.Mocked<Pick<OrganizationPluginsService, 'uninstallPlugin'>>;
 
   const orgId = 'org-1';
   const adminUserId = 'admin-1';
@@ -66,6 +68,10 @@ describe('OrganizationQuotaService', () => {
       log: jest.fn(),
     } as unknown as jest.Mocked<AuditService>;
 
+    mockOrgPluginsService = {
+      uninstallPlugin: jest.fn().mockResolvedValue(undefined),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OrganizationQuotaService,
@@ -75,6 +81,7 @@ describe('OrganizationQuotaService', () => {
         { provide: getRepositoryToken(Calendar), useValue: calendarRepo },
         { provide: getRepositoryToken(Form), useValue: formRepo },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: OrganizationPluginsService, useValue: mockOrgPluginsService },
       ],
     }).compile();
 

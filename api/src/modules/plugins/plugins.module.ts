@@ -18,6 +18,7 @@ import { HealthProviderRegistryService } from './infrastructure/services/health-
 import { PluginConfigService } from './infrastructure/services/plugin-config.service';
 import { PluginI18nService } from './infrastructure/services/plugin-i18n.service';
 import { PluginRegistryService } from './infrastructure/services/plugin-registry.service';
+import { DiscordPluginModule } from './integrations/discord/discord.module';
 import { MicrosoftCalendarPluginModule } from './integrations/microsoft-calendar/microsoft-calendar.module';
 import { CalendarPluginsService } from './services/calendar-plugins.service';
 import { OrganizationPluginsService } from './services/organization-plugins.service';
@@ -39,6 +40,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
     forwardRef(() => OrganizationsModule),
 
     MicrosoftCalendarPluginModule,
+    DiscordPluginModule,
   ],
   controllers: [OrganizationPluginsController, CalendarPluginsController, PluginAssetsController],
   providers: [
@@ -62,6 +64,7 @@ import { OrganizationPluginsService } from './services/organization-plugins.serv
     PluginConfigService,
     PluginI18nService,
     CalendarPluginsService,
+    OrganizationPluginsService,
   ],
 })
 export class PluginsModule {}
