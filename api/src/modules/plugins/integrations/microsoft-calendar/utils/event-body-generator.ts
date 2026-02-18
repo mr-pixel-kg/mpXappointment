@@ -1,36 +1,50 @@
 import { escape } from 'lodash';
 
 import type { AppointmentEventData } from '../../../infrastructure/interfaces/event-handler.interface';
+import type { PluginTranslator } from '../../../infrastructure/services/plugin-i18n.service';
+
+const LANG_TO_LOCALE: Record<string, string> = {
+  en: 'en-US',
+  de: 'de-DE',
+};
+
+function resolveLocale(lang: string): string {
+  return LANG_TO_LOCALE[lang] ?? 'en-US';
+}
 
 export function generateAppointmentHtmlBody(
   data: AppointmentEventData,
-  options?: { confirmed?: boolean; cancelled?: boolean },
+  options: { confirmed?: boolean; cancelled?: boolean } | undefined,
+  i18n: PluginTranslator,
+  lang: string,
 ): string {
   const { appointment, calendar, formSubmission, calendarForm, organization, urls } = data;
   const isConfirmed = options?.confirmed ?? false;
   const attendee = appointment.attendeeInfo;
   const extracted = formSubmission?.extractedFields;
+  const locale = resolveLocale(lang);
+  const t = (key: string) => i18n.t(key, { lang });
 
-  const dateStr = appointment.start.toLocaleDateString('en-US', {
+  const dateStr = appointment.start.toLocaleDateString(locale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
     timeZone: calendar.timezone,
   });
-  const startTime = appointment.start.toLocaleTimeString('en-US', {
+  const startTime = appointment.start.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: calendar.timezone,
   });
-  const endTime = appointment.end.toLocaleTimeString('en-US', {
+  const endTime = appointment.end.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: calendar.timezone,
   });
 
   const attendeeName =
-    [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ') || 'Unknown';
+    [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ') || t('eventBody.unknown');
 
   const durationMinutes =
     calendarForm?.slotDuration ||
@@ -39,50 +53,50 @@ export function generateAppointmentHtmlBody(
   let html = `
 <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; color: #1f2937;">
   <h2 style="color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 16px;">
-    Appointment Details
+    ${escape(t('eventBody.appointmentDetails'))}
   </h2>
 
-  <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">Attendee</h3>
+  <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">${escape(t('eventBody.attendee'))}</h3>
   <table style="border-collapse: collapse;">
-    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Name:</td><td>${escape(attendeeName)}</td></tr>`;
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.name'))}</td><td>${escape(attendeeName)}</td></tr>`;
 
   if (attendee?.email) {
-    html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Email:</td><td><a href="mailto:${escape(attendee.email)}" style="color: #2563eb;">${escape(attendee.email)}</a></td></tr>`;
+    html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.email'))}</td><td><a href="mailto:${escape(attendee.email)}" style="color: #2563eb;">${escape(attendee.email)}</a></td></tr>`;
   }
   if (attendee?.phone) {
-    html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Phone:</td><td><a href="tel:${escape(attendee.phone)}" style="color: #2563eb;">${escape(attendee.phone)}</a></td></tr>`;
+    html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.phone'))}</td><td><a href="tel:${escape(attendee.phone)}" style="color: #2563eb;">${escape(attendee.phone)}</a></td></tr>`;
   }
 
   html += `
   </table>
 
-  <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">Schedule</h3>
+  <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">${escape(t('eventBody.schedule'))}</h3>
   <table style="border-collapse: collapse;">
-    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Date:</td><td>${escape(dateStr)}</td></tr>
-    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Time:</td><td>${escape(startTime)} - ${escape(endTime)}</td></tr>
-    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Duration:</td><td>${durationMinutes} min</td></tr>
-    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Calendar:</td><td>${escape(calendar.name)}</td></tr>
-    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Timezone:</td><td>${escape(calendar.timezone)}</td></tr>
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.date'))}</td><td>${escape(dateStr)}</td></tr>
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.time'))}</td><td>${escape(startTime)} - ${escape(endTime)}</td></tr>
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.duration'))}</td><td>${durationMinutes} ${escape(t('eventBody.durationUnit'))}</td></tr>
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.calendar'))}</td><td>${escape(calendar.name)}</td></tr>
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.timezone'))}</td><td>${escape(calendar.timezone)}</td></tr>
   </table>`;
 
   const hasAdditionalInfo =
     extracted?.appointmentType || extracted?.company || extracted?.title || extracted?.location;
 
   if (hasAdditionalInfo) {
-    html += `<h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">Additional Info</h3>
+    html += `<h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">${escape(t('eventBody.additionalInfo'))}</h3>
     <table style="border-collapse: collapse;">`;
 
     if (extracted?.appointmentType) {
-      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Type:</td><td>${escape(String(extracted.appointmentType))}</td></tr>`;
+      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.type'))}</td><td>${escape(String(extracted.appointmentType))}</td></tr>`;
     }
     if (extracted?.company) {
-      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Company:</td><td>${escape(String(extracted.company))}</td></tr>`;
+      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.company'))}</td><td>${escape(String(extracted.company))}</td></tr>`;
     }
     if (extracted?.title) {
-      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Title:</td><td>${escape(String(extracted.title))}</td></tr>`;
+      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.title'))}</td><td>${escape(String(extracted.title))}</td></tr>`;
     }
     if (extracted?.location) {
-      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">Location:</td><td>${escape(String(extracted.location))}</td></tr>`;
+      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.location'))}</td><td>${escape(String(extracted.location))}</td></tr>`;
     }
 
     html += `</table>`;
@@ -90,26 +104,26 @@ export function generateAppointmentHtmlBody(
 
   if (extracted?.notes) {
     html += `
-    <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">Notes</h3>
+    <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">${escape(t('eventBody.notes'))}</h3>
     <div style="background: #f3f4f6; padding: 12px; border-radius: 6px; white-space: pre-wrap;">${escape(String(extracted.notes))}</div>`;
   }
 
   if (organization) {
     html += `
-    <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">Organization</h3>
+    <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">${escape(t('eventBody.organization'))}</h3>
     <p style="margin: 0;">${escape(organization.name)}</p>`;
   }
 
   if (options?.cancelled) {
     html += `
     <div style="margin-top: 20px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px;">
-      <span style="color: #dc2626; font-weight: 600;">&#10007; Cancelled</span>
+      <span style="color: #dc2626; font-weight: 600;">&#10007; ${escape(t('eventBody.cancelled'))}</span>
       ${data.reason ? `<span style="color: #991b1b; margin-left: 8px;">&mdash; ${escape(data.reason)}</span>` : ''}
     </div>`;
   } else if (isConfirmed) {
     html += `
     <div style="margin-top: 20px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px;">
-      <span style="color: #16a34a; font-weight: 600;">&#10003; Confirmed</span>
+      <span style="color: #16a34a; font-weight: 600;">&#10003; ${escape(t('eventBody.confirmed'))}</span>
     </div>`;
   }
 
@@ -119,17 +133,17 @@ export function generateAppointmentHtmlBody(
 
   if (showConfirmButton || showCancelButton || showDashboardButton) {
     html += `
-    <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">Actions</h3>
+    <h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">${escape(t('eventBody.actions'))}</h3>
     <div style="margin-top: 12px;">`;
 
     if (showConfirmButton) {
-      html += `<a href="${escape(urls.confirmationUrl)}" style="display: inline-block; padding: 10px 20px; background: #22c55e; color: white; text-decoration: none; border-radius: 6px; margin-right: 8px; margin-bottom: 8px; font-weight: 500;">Confirm Appointment</a>`;
+      html += `<a href="${escape(urls.confirmationUrl)}" style="display: inline-block; padding: 10px 20px; background: #22c55e; color: white; text-decoration: none; border-radius: 6px; margin-right: 8px; margin-bottom: 8px; font-weight: 500;">${escape(t('eventBody.confirmAppointment'))}</a>`;
     }
     if (showCancelButton) {
-      html += `<a href="${escape(urls.cancellationUrl)}" style="display: inline-block; padding: 10px 20px; background: #ef4444; color: white; text-decoration: none; border-radius: 6px; margin-right: 8px; margin-bottom: 8px; font-weight: 500;">Cancel Appointment</a>`;
+      html += `<a href="${escape(urls.cancellationUrl)}" style="display: inline-block; padding: 10px 20px; background: #ef4444; color: white; text-decoration: none; border-radius: 6px; margin-right: 8px; margin-bottom: 8px; font-weight: 500;">${escape(t('eventBody.cancelAppointment'))}</a>`;
     }
     if (showDashboardButton) {
-      html += `<a href="${escape(urls.dashboardUrl)}" style="display: inline-block; padding: 10px 20px; background: #3b82f6; color: white; text-decoration: none; border-radius: 6px; margin-bottom: 8px; font-weight: 500;">View in Dashboard</a>`;
+      html += `<a href="${escape(urls.dashboardUrl)}" style="display: inline-block; padding: 10px 20px; background: #3b82f6; color: white; text-decoration: none; border-radius: 6px; margin-bottom: 8px; font-weight: 500;">${escape(t('eventBody.viewInDashboard'))}</a>`;
     }
 
     html += `</div>`;
@@ -138,21 +152,28 @@ export function generateAppointmentHtmlBody(
   html += `
   <hr style="margin-top: 24px; border: none; border-top: 1px solid #e5e7eb;">
   <p style="font-size: 12px; color: #9ca3af; margin-top: 12px;">
-    Appointment ID: ${escape(appointment.id)}<br>
-    Created: ${appointment.createdAt.toISOString()}
+    ${escape(t('eventBody.appointmentId'))} ${escape(appointment.id)}<br>
+    ${escape(t('eventBody.created'))} ${appointment.createdAt.toISOString()}
   </p>
 </div>`;
 
   return html;
 }
 
-export function generateAppointmentSubject(data: AppointmentEventData, template?: string): string {
+export function generateAppointmentSubject(
+  data: AppointmentEventData,
+  template: string | undefined,
+  i18n: PluginTranslator,
+  lang: string,
+): string {
   const { appointment, calendar, formSubmission, calendarForm, organization } = data;
   const attendee = appointment.attendeeInfo;
   const extracted = formSubmission?.extractedFields;
+  const locale = resolveLocale(lang);
 
   const attendeeName =
-    [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ') || 'Appointment';
+    [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ') ||
+    i18n.t('eventBody.appointment', { lang });
 
   if (!template) {
     const appointmentType = extracted?.appointmentType;
@@ -168,13 +189,13 @@ export function generateAppointmentSubject(data: AppointmentEventData, template?
     attendeeName,
     attendeeEmail: attendee?.email || '',
     appointmentType: extracted?.appointmentType ? String(extracted.appointmentType) : '',
-    date: appointment.start.toLocaleDateString('en-US', {
+    date: appointment.start.toLocaleDateString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
       timeZone: calendar.timezone,
     }),
-    time: appointment.start.toLocaleTimeString('en-US', {
+    time: appointment.start.toLocaleTimeString(locale, {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: calendar.timezone,
@@ -204,5 +225,5 @@ export function generateAppointmentSubject(data: AppointmentEventData, template?
     .replace(/^\s*-\s*/g, '')
     .trim();
 
-  return result || 'Appointment';
+  return result || i18n.t('eventBody.appointment', { lang });
 }

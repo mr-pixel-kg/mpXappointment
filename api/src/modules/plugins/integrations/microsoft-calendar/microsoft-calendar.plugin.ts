@@ -24,7 +24,7 @@ export class MicrosoftCalendarPlugin
 
   constructor(
     private readonly graphService: MicrosoftGraphService,
-    private readonly pluginI18n: PluginI18nService,
+    readonly pluginI18n: PluginI18nService,
   ) {}
 
   createManifest(lang?: string): PluginManifest {

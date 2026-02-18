@@ -40,6 +40,7 @@ export interface MicrosoftCalendarInfo {
 export interface MicrosoftCalendarPluginConfig {
   calendarId?: string;
   syncEnabled?: boolean;
+  language?: string;
   cancellationBehavior?: 'delete' | 'cancel';
   cancellationPrefix?: string;
   subjectTemplate?: string;

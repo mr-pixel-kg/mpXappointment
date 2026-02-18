@@ -65,6 +65,24 @@ export function createMicrosoftCalendarManifest(
           description: t('config.syncEnabled.description'),
           group: t('config.groups.eventSettings'),
         },
+        language: {
+          type: 'enum',
+          required: false,
+          default: 'en',
+          label: t('config.language.label'),
+          description: t('config.language.description'),
+          options: [
+            {
+              value: 'en',
+              label: t('config.language.options.en'),
+            },
+            {
+              value: 'de',
+              label: t('config.language.options.de'),
+            },
+          ],
+          group: t('config.groups.eventSettings'),
+        },
         subjectTemplate: {
           type: 'template',
           required: false,

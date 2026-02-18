@@ -10,6 +10,7 @@ import type {
   IPluginEventHandler,
   PluginEventPayload,
 } from '../../../infrastructure/interfaces/event-handler.interface';
+import { MicrosoftCalendarPlugin } from '../microsoft-calendar.plugin';
 import { MicrosoftGraphService } from '../services/microsoft-graph.service';
 import type { MicrosoftCalendarPluginConfig } from '../types/microsoft-calendar.types';
 import {
@@ -32,6 +33,7 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
   constructor(
     private readonly graphService: MicrosoftGraphService,
     private readonly pluginDataService: PluginDataService,
+    private readonly plugin: MicrosoftCalendarPlugin,
   ) {}
 
   async handle(
@@ -88,10 +90,17 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     config: MicrosoftCalendarPluginConfig,
   ): Promise<EventHandlerResult> {
     const { appointment, calendar } = data;
+    const i18n = this.plugin.pluginI18n.forPlugin(PluginIdEnum.MICROSOFT_CALENDAR);
+    const lang = config.language ?? 'en';
 
     const needsConfirmation = !!data.urls?.confirmationUrl;
-    const htmlBody = generateAppointmentHtmlBody(data, { confirmed: !needsConfirmation });
-    const subject = generateAppointmentSubject(data, config.subjectTemplate);
+    const htmlBody = generateAppointmentHtmlBody(
+      data,
+      { confirmed: !needsConfirmation },
+      i18n,
+      lang,
+    );
+    const subject = generateAppointmentSubject(data, config.subjectTemplate, i18n, lang);
     const location = data.formSubmission?.extractedFields?.location;
 
     const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
@@ -122,13 +131,16 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     calendarId: string,
     config: MicrosoftCalendarPluginConfig,
   ): Promise<EventHandlerResult> {
+    const i18n = this.plugin.pluginI18n.forPlugin(PluginIdEnum.MICROSOFT_CALENDAR);
+    const lang = config.language ?? 'en';
+
     const externalId = await this.pluginDataService.get(
       PluginIdEnum.MICROSOFT_CALENDAR,
       data.appointment.id,
       'externalId',
     );
 
-    const confirmedBody = generateAppointmentHtmlBody(data, { confirmed: true });
+    const confirmedBody = generateAppointmentHtmlBody(data, { confirmed: true }, i18n, lang);
 
     if (externalId && typeof externalId === 'string') {
       await this.graphService.updateEvent(calendarId, externalId, {
@@ -144,7 +156,7 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     this.logger.debug('No external event ID found for confirmation, creating new event');
 
     const { appointment, calendar } = data;
-    const subject = generateAppointmentSubject(data, config.subjectTemplate);
+    const subject = generateAppointmentSubject(data, config.subjectTemplate, i18n, lang);
     const location = data.formSubmission?.extractedFields?.location;
 
     const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
@@ -175,6 +187,9 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     calendarId: string,
     config: MicrosoftCalendarPluginConfig,
   ): Promise<EventHandlerResult> {
+    const i18n = this.plugin.pluginI18n.forPlugin(PluginIdEnum.MICROSOFT_CALENDAR);
+    const lang = config.language ?? 'en';
+
     const externalId = await this.pluginDataService.get(
       PluginIdEnum.MICROSOFT_CALENDAR,
       data.appointment.id,
@@ -187,8 +202,8 @@ export class MicrosoftAppointmentHandler implements IPluginEventHandler<Appointm
     }
 
     if (config.cancellationBehavior === 'cancel') {
-      const originalSubject = generateAppointmentSubject(data, config.subjectTemplate);
-      const cancelledBody = generateAppointmentHtmlBody(data, { cancelled: true });
+      const originalSubject = generateAppointmentSubject(data, config.subjectTemplate, i18n, lang);
+      const cancelledBody = generateAppointmentHtmlBody(data, { cancelled: true }, i18n, lang);
 
       await this.graphService.updateEvent(calendarId, externalId, {
         subject: `${config.cancellationPrefix ?? '[CANCELED]'} ${originalSubject}`,
