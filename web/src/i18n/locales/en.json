@@ -529,6 +529,8 @@
           "installed": "Installed",
           "available": "Available",
           "unavailable": "Unavailable",
+          "suspended": "Suspended",
+          "suspendedTooltip": "This plugin has been suspended by your administrator.",
           "label": "Status"
         },
         "empty": {

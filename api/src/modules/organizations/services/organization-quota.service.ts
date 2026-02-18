@@ -1,10 +1,18 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  forwardRef,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
 import { PluginIdEnum } from '../../plugins/constants/plugin.constants';
+import { OrganizationPluginsService } from '../../plugins/services/organization-plugins.service';
 import { Membership } from '../../memberships/entities/membership.entity';
 import { Calendar } from '../../calendars/entities/calendar.entity';
 import { Form } from '../../forms/entities/form.entity';
@@ -31,6 +39,8 @@ export class OrganizationQuotaService {
     @InjectRepository(Form)
     private readonly formRepo: Repository<Form>,
     private readonly auditService: AuditService,
+    @Inject(forwardRef(() => OrganizationPluginsService))
+    private readonly orgPluginsService: OrganizationPluginsService,
   ) {}
 
   async createQuota(
@@ -137,10 +147,22 @@ export class OrganizationQuotaService {
   async deleteQuota(organizationId: string, adminUserId: string): Promise<void> {
     const quota = await this.quotaRepo.findOne({
       where: { organization: { id: organizationId } },
+      relations: ['plugins'],
     });
 
     if (!quota) {
       throw new NotFoundException('Quota not found for this organization');
+    }
+
+    for (const plugin of quota.plugins || []) {
+      try {
+        await this.orgPluginsService.uninstallPlugin(organizationId, plugin.pluginId, adminUserId);
+      } catch (error) {
+        if (error instanceof NotFoundException) {
+          continue;
+        }
+        throw error;
+      }
     }
 
     await this.quotaRepo.remove(quota);
@@ -324,6 +346,15 @@ export class OrganizationQuotaService {
     }
 
     const pluginId = pluginQuota.pluginId;
+
+    try {
+      await this.orgPluginsService.uninstallPlugin(organizationId, pluginId, adminUserId);
+    } catch (error) {
+      if (!(error instanceof NotFoundException)) {
+        throw error;
+      }
+    }
+
     await this.pluginQuotaRepo.remove(pluginQuota);
 
     this.auditService.log({

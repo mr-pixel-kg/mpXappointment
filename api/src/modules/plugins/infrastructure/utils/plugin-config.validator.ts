@@ -71,9 +71,22 @@ export function validatePluginConfig(
         }
         break;
       }
-      case 'string': {
+      case 'string':
+      case 'template': {
         if (typeof value !== 'string') {
           errors.push({ field: key, message: `${field.label ?? key} must be a string` });
+        }
+        break;
+      }
+      case 'url': {
+        if (typeof value !== 'string') {
+          errors.push({ field: key, message: `${field.label ?? key} must be a string` });
+        } else {
+          try {
+            new URL(value);
+          } catch {
+            errors.push({ field: key, message: `${field.label ?? key} must be a valid URL` });
+          }
         }
         break;
       }

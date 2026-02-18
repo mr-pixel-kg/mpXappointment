@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CalendarsModule } from '../calendars/calendars.module';
 import { MembershipsModule } from '../memberships/memberships.module';
+import { PluginsModule } from '../plugins/plugins.module';
 import { MediaModule } from '../media/media.module';
 import { StorageModule } from '../../storage/storage.module';
 import { Form } from '../forms/entities/form.entity';
@@ -19,6 +20,7 @@ import { StatsService } from './services/stats.service';
     TypeOrmModule.forFeature([Organization, OrganizationQuota, OrganizationQuotaPlugin, Form]),
     forwardRef(() => MembershipsModule),
     forwardRef(() => CalendarsModule),
+    forwardRef(() => PluginsModule),
     MediaModule,
     StorageModule,
   ],

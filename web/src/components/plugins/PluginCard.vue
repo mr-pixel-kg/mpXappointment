@@ -37,6 +37,7 @@ const emit = defineEmits<{
 const isInstalled = computed(() => props.plugin.config !== undefined);
 const isAvailable = computed(() => props.plugin.isProvisioned && !isInstalled.value);
 const isUnavailable = computed(() => !props.plugin.isProvisioned);
+const isSuspended = computed(() => isInstalled.value && !props.plugin.isProvisioned);
 
 const hasConfigSchema = computed(() => {
   const schema = props.plugin.manifest.configSchema;
@@ -78,7 +79,10 @@ const initials = computed(
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
         <span class="truncate text-sm font-medium">{{ plugin.manifest.name }}</span>
-        <Badge v-if="isInstalled" variant="secondary" class="shrink-0 text-xs">
+        <Badge v-if="isSuspended" variant="outline" class="shrink-0 text-xs text-amber-600">
+          {{ t('organizations.settings.pluginsManager.status.suspended') }}
+        </Badge>
+        <Badge v-else-if="isInstalled" variant="secondary" class="shrink-0 text-xs">
           {{ t('organizations.settings.pluginsManager.filters.installed') }}
         </Badge>
         <Badge v-else-if="isAvailable" variant="outline" class="shrink-0 text-xs">
@@ -105,12 +109,42 @@ const initials = computed(
     </div>
 
     <div class="shrink-0" @click.stop>
-      <template v-if="isUnavailable">
+      <template v-if="isSuspended">
+        <div class="flex items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <span>
+                <Switch :model-value="plugin.isEnabled" disabled />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {{ t('organizations.settings.pluginsManager.status.suspendedTooltip') }}
+            </TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <span>
+                <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
+                  <MoreHorizontal class="h-4 w-4" />
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {{ t('organizations.settings.pluginsManager.status.suspendedTooltip') }}
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </template>
+
+      <template v-else-if="isUnavailable">
         <Tooltip>
           <TooltipTrigger as-child>
-            <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
-              <Lock class="h-4 w-4" />
-            </Button>
+            <span>
+              <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
+                <Lock class="h-4 w-4" />
+              </Button>
+            </span>
           </TooltipTrigger>
           <TooltipContent>
             {{ t('organizations.settings.pluginsManager.contactAdmin') }}

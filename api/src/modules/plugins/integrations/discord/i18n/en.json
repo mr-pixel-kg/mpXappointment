@@ -1,0 +1,87 @@
+{
+  "manifest": {
+    "name": "Discord",
+    "description": "Send appointment notifications to Discord channels via webhooks",
+    "longDescription": "Automatically post rich embed notifications to your Discord server whenever appointments are booked, confirmed, cancelled, or updated. Configure a default webhook at the organization level and override it per calendar to route notifications to different channels. Customize the embed title with template variables, set a custom bot name, and optionally mention a role to alert your team."
+  },
+  "config": {
+    "groups": {
+      "connection": "Connection",
+      "notifications": "Notifications",
+      "appearance": "Appearance",
+      "advanced": "Advanced"
+    },
+    "webhookUrl": {
+      "label": "Default Webhook URL",
+      "description": "Discord webhook URL. All calendars will use this unless overridden."
+    },
+    "notifyOnCreated": {
+      "label": "Notify on New Booking",
+      "description": "Send a notification when a new appointment is booked"
+    },
+    "notifyOnConfirmed": {
+      "label": "Notify on Confirmation",
+      "description": "Send a notification when an appointment is confirmed"
+    },
+    "notifyOnCancelled": {
+      "label": "Notify on Cancellation",
+      "description": "Send a notification when an appointment is cancelled"
+    },
+    "notifyOnUpdated": {
+      "label": "Notify on Update",
+      "description": "Send a notification when an appointment is updated"
+    },
+    "mentionRole": {
+      "label": "Mention Role ID",
+      "description": "Optional Discord role ID to @mention with every notification. Right-click a role in Discord > Copy ID."
+    },
+    "calendarNotifyOnCreated": {
+      "description": "Override the organization default for new booking notifications on this calendar."
+    },
+    "calendarNotifyOnConfirmed": {
+      "description": "Override the organization default for confirmation notifications on this calendar."
+    },
+    "calendarNotifyOnCancelled": {
+      "description": "Override the organization default for cancellation notifications on this calendar."
+    },
+    "calendarNotifyOnUpdated": {
+      "description": "Override the organization default for update notifications on this calendar."
+    },
+    "calendarMentionRole": {
+      "description": "Override the organization default role mention for this calendar. Leave empty to use the organization default."
+    },
+    "calendarWebhookUrl": {
+      "label": "Calendar Webhook URL",
+      "description": "Override the default webhook URL for this calendar. Leave empty to use the organization default."
+    },
+    "messageTemplate": {
+      "label": "Embed Title Template",
+      "description": "Customize the title of the Discord embed using the variables below.",
+      "placeholder": "e.g. New booking: {appointeeName} — {serviceName}"
+    },
+    "usernameOverride": {
+      "label": "Bot Username",
+      "description": "Override the display name shown for the Discord bot message"
+    },
+    "avatarUrlOverride": {
+      "label": "Bot Avatar URL",
+      "description": "Override the avatar image shown for the Discord bot message"
+    },
+    "variables": {
+      "appointeeName": "Appointee Full Name",
+      "appointeeEmail": "Appointee Email",
+      "date": "Date",
+      "time": "Time",
+      "duration": "Duration",
+      "calendarName": "Calendar Name",
+      "organizationName": "Organization",
+      "serviceName": "Service / Appointment Type",
+      "reason": "Cancellation Reason"
+    },
+    "variableGroups": {
+      "appointee": "Appointee",
+      "appointment": "Appointment",
+      "context": "Context"
+    }
+  }
+}
