@@ -1383,7 +1383,7 @@
   },
   "timezone": {
     "selectPlaceholder": "Select timezone...",
-    "detectButton": "Detect my timezone",
+    "detectButton": "Auto",
     "searchPlaceholder": "Search timezones...",
     "noResults": "No timezone found.",
     "regions": {

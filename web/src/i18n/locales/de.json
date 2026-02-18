@@ -1379,7 +1379,7 @@
   },
   "timezone": {
     "selectPlaceholder": "Zeitzone auswählen...",
-    "detectButton": "Meine Zeitzone erkennen",
+    "detectButton": "Auto",
     "searchPlaceholder": "Zeitzonen suchen...",
     "noResults": "Keine Zeitzone gefunden.",
     "regions": {
