@@ -305,8 +305,7 @@ function checkAutocomplete() {
   }
 
   const rect = range.getBoundingClientRect();
-  const editorRect = editorRef.value!.getBoundingClientRect();
-  dropdownPos.value = { left: rect.left - editorRect.left, top: rect.bottom - editorRect.top + 4 };
+  dropdownPos.value = { left: rect.left, top: rect.bottom + 4 };
   dropdownQuery.value = query;
   activeIndex.value = 0;
   autocompleteStart = { node, offset: braceIdx };
@@ -414,7 +413,16 @@ function handleKeydown(e: KeyboardEvent) {
 
 function scrollActiveIntoView() {
   nextTick(() => {
-    dropdownRef.value?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
+    const container = dropdownRef.value?.querySelector('.overflow-y-auto');
+    const active = dropdownRef.value?.querySelector('[data-active="true"]') as HTMLElement | null;
+    if (!container || !active) return;
+    const cRect = container.getBoundingClientRect();
+    const aRect = active.getBoundingClientRect();
+    if (aRect.top < cRect.top) {
+      container.scrollTop += aRect.top - cRect.top;
+    } else if (aRect.bottom > cRect.bottom) {
+      container.scrollTop += aRect.bottom - cRect.bottom;
+    }
   });
 }
 
@@ -558,20 +566,23 @@ watch(
         @dragleave="handleDragLeave"
         @drop="handleDrop"
       />
+    </div>
 
+    <Teleport to="body">
       <div
         v-if="dropdownOpen && filteredVariables.length > 0"
         ref="dropdownRef"
         :style="{ left: `${dropdownPos.left}px`, top: `${dropdownPos.top}px` }"
-        class="bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 absolute z-[100] max-w-[320px] min-w-[240px] overflow-hidden rounded-md border shadow-md"
-        @mousedown="isDropdownClick = true"
+        class="bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 fixed z-[999] max-w-[320px] min-w-[240px] overflow-hidden rounded-md border shadow-md"
+        @pointerdown.stop="isDropdownClick = true"
+        @mousedown.stop
       >
         <div class="max-h-[200px] overflow-y-auto p-1">
           <button
             v-for="(v, i) in filteredVariables"
             :key="v.key"
             type="button"
-            :data-active="i === activeIndex ? '' : undefined"
+            :data-active="i === activeIndex ? 'true' : undefined"
             class="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm whitespace-nowrap outline-none"
             :class="{ 'bg-accent text-accent-foreground': i === activeIndex }"
             @click="onDropdownItemClick(v)"
@@ -582,7 +593,7 @@ watch(
           </button>
         </div>
       </div>
-    </div>
+    </Teleport>
 
     <Collapsible v-if="variables.length > 0" v-model:open="variablesPanelOpen" class="mt-1.5">
       <CollapsibleTrigger as-child>
