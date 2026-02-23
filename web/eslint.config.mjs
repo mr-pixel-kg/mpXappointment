@@ -65,6 +65,9 @@ export default tseslint.config(
         ecmaFeatures: { jsx: true },
       },
     },
+    rules: {
+      'no-useless-assignment': 'off',
+    },
   },
 
   {

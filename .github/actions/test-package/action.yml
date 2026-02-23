@@ -30,15 +30,15 @@ runs:
       run: pnpm install --frozen-lockfile --prefer-offline
       working-directory: ./${{ inputs.package-dir }}
 
-    - name: Lint & Type Check
+    - name: Lint
       shell: bash
       working-directory: ./${{ inputs.package-dir }}
-      run: |
-        pnpm lint &
-        LINT_PID=$!
-        pnpm typecheck &
-        TC_PID=$!
-        wait $LINT_PID $TC_PID
+      run: pnpm lint --max-warnings 0
+
+    - name: Type Check
+      shell: bash
+      working-directory: ./${{ inputs.package-dir }}
+      run: pnpm typecheck
 
     - name: Test
       if: inputs.has-tests == 'true'

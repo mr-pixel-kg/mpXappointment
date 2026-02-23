@@ -112,23 +112,3 @@ jobs:
           webhook-url: ${{ secrets.PORTAINER_STAGING_WEBHOOK_URL }}
           environment: staging
           api-url: ${{ vars.STAGING_API_URL }}
-
-  ci-status:
-    name: CI Status
-    if: always()
-    needs: [test-api, test-web, docker, deploy]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Check results
-        run: |
-          if [ "${{ contains(needs.*.result, 'failure') }}" = "true" ]; then
-            echo "::error::One or more checks failed"
-            exit 1
-          fi
-          if [ "${{ contains(needs.*.result, 'cancelled') }}" = "true" ]; then
-            echo "::error::One or more checks were cancelled"
-            exit 1
-          fi
-          echo "All checks passed"

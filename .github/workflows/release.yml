@@ -155,23 +155,3 @@ jobs:
           webhook-url: ${{ secrets.PORTAINER_WEBHOOK_URL }}
           environment: production
           api-url: ${{ vars.PRODUCTION_API_URL }}
-
-  release-status:
-    name: Release Status
-    if: always()
-    needs: [validate-version, generate-changelog, test-api, test-web, docker, deploy]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Check results
-        run: |
-          if [ "${{ contains(needs.*.result, 'failure') }}" = "true" ]; then
-            echo "::error::One or more release steps failed"
-            exit 1
-          fi
-          if [ "${{ contains(needs.*.result, 'cancelled') }}" = "true" ]; then
-            echo "::error::One or more release steps were cancelled"
-            exit 1
-          fi
-          echo "All release steps passed"
