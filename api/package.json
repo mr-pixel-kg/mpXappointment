@@ -41,7 +41,7 @@
     "@nestjs/swagger": "^11.2.6",
     "@nestjs/terminus": "^11.0.0",
     "@nestjs/typeorm": "^11.0.0",
-    "@react-email/components": "^1.0.7",
+    "@react-email/components": "^1.0.8",
     "@react-email/render": "^2.0.4",
     "@scalar/nestjs-api-reference": "^1.0.27",
     "bcrypt": "^6.0.0",
