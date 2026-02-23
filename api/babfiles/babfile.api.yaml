@@ -35,7 +35,7 @@ tasks:
   lint:fix:
     desc: Lint and fix code
     run:
-      - cmd: pnpm lint:fix
+      - cmd: pnpm lint:fix --max-warnings 0
 
   lint:
     desc: Lint code
@@ -80,9 +80,9 @@ tasks:
   check:
     desc: Pre-commit check (fix and verify)
     run:
-      - cmd: pnpm format
-      - cmd: pnpm eslint "{src,apps,libs,test}/**/*.ts" --fix --max-warnings 0
-      - cmd: pnpm typecheck
-      - cmd: pnpm test
+      - task: format
+      - task: lint:fix
+      - task: typecheck
+      - task: test
       - log: All checks passed
         level: info
