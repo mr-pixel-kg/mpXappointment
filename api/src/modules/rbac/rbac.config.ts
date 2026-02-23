@@ -22,6 +22,7 @@ export const rbacConfig = {
         calendars: ['read', 'create'],
         forms: ['read', 'create'],
         plugins: ['read', 'manage'],
+        bulk: ['import', 'export'],
       },
       roles: {
         owner: ['*'],
@@ -33,6 +34,7 @@ export const rbacConfig = {
           'calendars.*',
           'forms.*',
           'plugins.*',
+          'bulk.export',
         ],
         member: [
           'org.read',

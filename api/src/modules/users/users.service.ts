@@ -174,9 +174,9 @@ export class UsersService {
       .update(User)
       .set({
         emailVerifiedAt: new Date(),
-        emailVerificationToken: undefined,
-        emailVerificationTokenExpiresAt: undefined,
-      } as any)
+        emailVerificationToken: () => 'NULL',
+        emailVerificationTokenExpiresAt: () => 'NULL',
+      })
       .where('id = :id', { id: user.id })
       .andWhere('emailVerificationToken = :token', { token })
       .execute();

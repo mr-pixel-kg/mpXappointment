@@ -1,11 +1,11 @@
-import type { ObjectLiteral, Repository, SelectQueryBuilder } from 'typeorm';
+import type { ObjectLiteral, Repository, SelectQueryBuilder, UpdateQueryBuilder } from 'typeorm';
 
 export type MockRepository<T extends ObjectLiteral = ObjectLiteral> = Partial<
   Record<keyof Repository<T>, jest.Mock>
 >;
 
 export type MockQueryBuilder<T extends ObjectLiteral = ObjectLiteral> = Partial<
-  Record<keyof SelectQueryBuilder<T>, jest.Mock>
+  Record<keyof SelectQueryBuilder<T> | keyof UpdateQueryBuilder<T>, jest.Mock>
 >;
 
 export const createMockRepository = <
@@ -57,6 +57,8 @@ export const createMockQueryBuilder = <
     getManyAndCount: jest.fn(),
     getRawOne: jest.fn(),
     getRawMany: jest.fn(),
+    update: jest.fn().mockReturnThis(),
+    set: jest.fn().mockReturnThis(),
     execute: jest.fn(),
     setParameter: jest.fn().mockReturnThis(),
     setParameters: jest.fn().mockReturnThis(),

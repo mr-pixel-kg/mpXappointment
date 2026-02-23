@@ -124,6 +124,13 @@ export const EventTypes = {
     UPLOADED: 'media.uploaded',
     DELETED: 'media.deleted',
   },
+  BULK: {
+    IMPORT_STARTED: 'bulk.import_started',
+    IMPORT_COMPLETED: 'bulk.import_completed',
+    IMPORT_FAILED: 'bulk.import_failed',
+    EXPORT_STARTED: 'bulk.export_started',
+    EXPORT_COMPLETED: 'bulk.export_completed',
+  },
 } as const;
 
 export const AUDIT_METADATA_KEY = 'audit';

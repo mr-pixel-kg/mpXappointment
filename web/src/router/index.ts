@@ -234,6 +234,20 @@ const routes: RouteRecordRaw[] = [
                 meta: { breadcrumb: { labelKey: 'organizations.settings.plugins' } },
               },
               {
+                path: 'import',
+                name: 'organization-settings-import',
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationImportView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.import' } },
+              },
+              {
+                path: 'export',
+                name: 'organization-settings-export',
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationExportView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.export' } },
+              },
+              {
                 path: 'danger',
                 name: 'organization-settings-danger',
                 component: () =>

@@ -437,6 +437,8 @@
       "members": "Mitglieder",
       "invitations": "Einladungen",
       "plugins": "Plugins",
+      "import": "Import",
+      "export": "Export",
       "generalForm": {
         "title": "Allgemeine Informationen",
         "description": "Aktualisieren Sie den Namen und URL-Slug Ihrer Organisation.",
@@ -2317,6 +2319,99 @@
       "expired": "Dieser Stornierungslink ist abgelaufen oder ungültig.",
       "invalidToken": "Ungültiger Stornierungslink.",
       "error": "Termin konnte nicht storniert werden. Bitte versuchen Sie es erneut."
+    }
+  },
+  "bulk": {
+    "import": {
+      "title": "Massenimport",
+      "description": "Importieren Sie Daten aus CSV- oder ZIP-Dateien in Ihre Organisation.",
+      "steps": {
+        "select": "Auswählen",
+        "selectDesc": "Datei & Optionen wählen",
+        "preview": "Vorschau",
+        "previewDesc": "Vor dem Import prüfen",
+        "import": "Importieren",
+        "importDesc": "Daten werden verarbeitet",
+        "results": "Ergebnisse",
+        "resultsDesc": "Import-Zusammenfassung"
+      },
+      "selectResourceType": "Ressourcentyp",
+      "resourceTypes": {
+        "invitations": "Einladungen",
+        "invitationsDesc": "Mitglieder per E-Mail einladen",
+        "calendars": "Kalender",
+        "calendarsDesc": "Kalender erstellen oder aktualisieren",
+        "forms": "Formulare",
+        "formsDesc": "Formulare erstellen oder aktualisieren",
+        "calendarForms": "Kalender-Formulare",
+        "calendarFormsDesc": "Formulare an Kalender anhängen",
+        "members": "Mitglieder",
+        "membersDesc": "Mitglieder exportieren und erneut einladen"
+      },
+      "uploadFile": "Datei hochladen",
+      "dropzone": "Datei hier ablegen oder klicken zum Durchsuchen",
+      "dropzoneFormats": ".csv oder .zip",
+      "fileSize": "({size} KB)",
+      "upsertMode": "Upsert-Modus",
+      "upsertModeDesc": "Vorhandene Ressourcen aktualisieren, wenn sie bereits existieren (Zuordnung über Slug oder E-Mail).",
+      "downloadTemplates": "CSV-Vorlagen herunterladen",
+      "validate": "Validieren",
+      "back": "Zurück",
+      "importNow": "Jetzt importieren",
+      "importing": "Importiere...",
+      "success": "Import erfolgreich abgeschlossen.",
+      "preview": {
+        "toCreate": "Zu erstellen",
+        "toUpdate": "Zu aktualisieren",
+        "toSkip": "Zu überspringen",
+        "errors": "Fehler",
+        "row": "Zeile",
+        "identifier": "Bezeichner",
+        "status": "Status",
+        "message": "Nachricht",
+        "errorWarning": "Es gibt Validierungsfehler. Bitte beheben Sie alle Fehler in Ihrer CSV-Datei vor dem Import. Der gesamte Import wird bei einem Fehler zurückgesetzt."
+      },
+      "results": {
+        "created": "Erstellt",
+        "updated": "Aktualisiert",
+        "skipped": "Übersprungen",
+        "failed": "Fehlgeschlagen",
+        "downloadReport": "Importbericht herunterladen",
+        "importAnother": "Weiteren Import durchführen"
+      },
+      "manifest": {
+        "title": "Export-Info",
+        "organization": "Organisation",
+        "exportedAt": "Exportiert am",
+        "version": "Version",
+        "contents": "Inhalte",
+        "rows": "Zeilen",
+        "mediaFiles": "Mediendateien"
+      },
+      "errors": {
+        "validationFailed": "Validierung fehlgeschlagen. Bitte überprüfen Sie Ihre Datei.",
+        "importFailed": "Import fehlgeschlagen. Alle Änderungen wurden zurückgesetzt.",
+        "templateFailed": "Vorlage konnte nicht heruntergeladen werden."
+      }
+    },
+    "export": {
+      "title": "Massenexport",
+      "description": "Exportieren Sie die Daten Ihrer Organisation als CSV- oder ZIP-Dateien.",
+      "selectResources": "Ressourcen zum Export auswählen",
+      "resources": {
+        "invitations": "Einladungen",
+        "calendars": "Kalender",
+        "forms": "Formulare",
+        "calendarForms": "Kalender-Formular-Zuordnungen",
+        "members": "Mitglieder"
+      },
+      "includeMedia": "Medien einschließen",
+      "includeMediaDesc": "Kalender-Avatarbilder in einem ZIP-Archiv einschließen.",
+      "download": "Export herunterladen",
+      "success": "Export erfolgreich heruntergeladen.",
+      "errors": {
+        "exportFailed": "Daten konnten nicht exportiert werden."
+      }
     }
   }
 }

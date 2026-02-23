@@ -26,6 +26,10 @@ export function usePermissions() {
 
   const canManagePlugins = computed(() => isOwner.value || isAdmin.value || isGlobalAdmin.value);
 
+  const canBulkImport = computed(() => isOwner.value || isGlobalAdmin.value);
+
+  const canBulkExport = computed(() => isOwner.value || isAdmin.value || isGlobalAdmin.value);
+
   return {
     currentUserRole,
     isOwner,
@@ -37,5 +41,7 @@ export function usePermissions() {
     canManageInvitations,
     canShareInvitations,
     canManagePlugins,
+    canBulkImport,
+    canBulkExport,
   };
 }
