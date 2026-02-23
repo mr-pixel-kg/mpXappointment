@@ -3,6 +3,7 @@ import type { User } from './user.types';
 export interface LoginDto {
   email: string;
   password: string;
+  deviceToken?: string;
 }
 
 export interface RegisterDto {
@@ -18,6 +19,7 @@ export interface AuthResponse {
   refreshToken: string;
   expiresIn: number;
   user: User;
+  deviceToken?: string;
 }
 
 export interface MessageResponse {
