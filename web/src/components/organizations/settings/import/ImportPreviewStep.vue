@@ -135,7 +135,7 @@ const statusConfig: Record<
 
     <Separator />
 
-    <Tabs v-if="isMulti" :default-value="results[0].resourceType">
+    <Tabs v-if="isMulti && results[0]" :default-value="results[0].resourceType">
       <TabsList>
         <TabsTrigger
           v-for="result in results"
@@ -191,7 +191,7 @@ const statusConfig: Record<
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="row in results[0].results" :key="row.row">
+          <TableRow v-for="row in results[0]?.results" :key="row.row">
             <TableCell class="font-mono text-sm">{{ row.row }}</TableCell>
             <TableCell>{{ row.identifier || '-' }}</TableCell>
             <TableCell>
