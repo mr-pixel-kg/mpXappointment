@@ -437,6 +437,8 @@
       "members": "Members",
       "invitations": "Invitations",
       "plugins": "Plugins",
+      "import": "Import",
+      "export": "Export",
       "generalForm": {
         "title": "General Information",
         "description": "Update your organization's name and URL slug.",
@@ -2321,6 +2323,99 @@
       "expired": "This cancellation link has expired or is invalid.",
       "invalidToken": "Invalid cancellation link.",
       "error": "Failed to cancel appointment. Please try again."
+    }
+  },
+  "bulk": {
+    "import": {
+      "title": "Bulk Import",
+      "description": "Import data from CSV or ZIP files into your organization.",
+      "steps": {
+        "select": "Select",
+        "selectDesc": "Choose file & options",
+        "preview": "Preview",
+        "previewDesc": "Review before import",
+        "import": "Import",
+        "importDesc": "Processing data",
+        "results": "Results",
+        "resultsDesc": "View import summary"
+      },
+      "selectResourceType": "Resource Type",
+      "resourceTypes": {
+        "invitations": "Invitations",
+        "invitationsDesc": "Invite members via email",
+        "calendars": "Calendars",
+        "calendarsDesc": "Create or update calendars",
+        "forms": "Forms",
+        "formsDesc": "Create or update forms",
+        "calendarForms": "Calendar-Forms",
+        "calendarFormsDesc": "Attach forms to calendars",
+        "members": "Members",
+        "membersDesc": "Export members and re-invite them"
+      },
+      "uploadFile": "Upload File",
+      "dropzone": "Drop your file here or click to browse",
+      "dropzoneFormats": ".csv or .zip",
+      "fileSize": "({size} KB)",
+      "upsertMode": "Upsert Mode",
+      "upsertModeDesc": "Update existing resources if they already exist (matched by slug or email).",
+      "downloadTemplates": "Download CSV templates",
+      "validate": "Validate",
+      "back": "Back",
+      "importNow": "Import Now",
+      "importing": "Importing...",
+      "success": "Import completed successfully.",
+      "preview": {
+        "toCreate": "To Create",
+        "toUpdate": "To Update",
+        "toSkip": "To Skip",
+        "errors": "Errors",
+        "row": "Row",
+        "identifier": "Identifier",
+        "status": "Status",
+        "message": "Message",
+        "errorWarning": "There are validation errors. Please fix all errors in your CSV before importing. The entire import will be rolled back if any row fails."
+      },
+      "results": {
+        "created": "Created",
+        "updated": "Updated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "downloadReport": "Download Import Report",
+        "importAnother": "Import Another"
+      },
+      "manifest": {
+        "title": "Export Info",
+        "organization": "Organization",
+        "exportedAt": "Exported at",
+        "version": "Version",
+        "contents": "Contents",
+        "rows": "rows",
+        "mediaFiles": "Media files"
+      },
+      "errors": {
+        "validationFailed": "Validation failed. Please check your file.",
+        "importFailed": "Import failed. All changes have been rolled back.",
+        "templateFailed": "Failed to download template."
+      }
+    },
+    "export": {
+      "title": "Bulk Export",
+      "description": "Export your organization's data as CSV or ZIP files.",
+      "selectResources": "Select Resources to Export",
+      "resources": {
+        "invitations": "Invitations",
+        "calendars": "Calendars",
+        "forms": "Forms",
+        "calendarForms": "Calendar-Form Attachments",
+        "members": "Members"
+      },
+      "includeMedia": "Include Media",
+      "includeMediaDesc": "Include calendar avatar images in a ZIP archive.",
+      "download": "Download Export",
+      "success": "Export downloaded successfully.",
+      "errors": {
+        "exportFailed": "Failed to export data."
+      }
     }
   }
 }

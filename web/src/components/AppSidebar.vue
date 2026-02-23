@@ -50,6 +50,14 @@ const settingsSubItems = computed<NavSubItem[]>(() => {
       title: t('organizations.settings.plugins'),
       to: { name: 'organization-settings-plugins', params: { orgSlug } },
     },
+    {
+      title: t('organizations.settings.import'),
+      to: { name: 'organization-settings-import', params: { orgSlug } },
+    },
+    {
+      title: t('organizations.settings.export'),
+      to: { name: 'organization-settings-export', params: { orgSlug } },
+    },
   ];
 });
 

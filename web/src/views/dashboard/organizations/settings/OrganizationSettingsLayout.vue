@@ -3,7 +3,16 @@ import { computed } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Settings, Camera, Users, Mail, AlertTriangle, Plug } from 'lucide-vue-next';
+import {
+  Settings,
+  Camera,
+  Users,
+  Mail,
+  AlertTriangle,
+  Plug,
+  Upload,
+  Download,
+} from 'lucide-vue-next';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
 import { useOrganizationStore } from '@/stores/organization.store';
@@ -21,6 +30,8 @@ const tabs = [
   { value: 'members', labelKey: 'organizations.settings.members', icon: Users },
   { value: 'invitations', labelKey: 'organizations.settings.invitations', icon: Mail },
   { value: 'plugins', labelKey: 'organizations.settings.plugins', icon: Plug },
+  { value: 'import', labelKey: 'organizations.settings.import', icon: Upload },
+  { value: 'export', labelKey: 'organizations.settings.export', icon: Download },
   { value: 'danger', labelKey: 'navigation.dangerZone', icon: AlertTriangle },
 ];
 
@@ -38,7 +49,7 @@ const currentTab = computed(() => {
     />
 
     <Tabs :model-value="currentTab" class="w-full">
-      <TabsList class="grid w-full grid-cols-6 lg:w-fit">
+      <TabsList class="grid w-full grid-cols-8 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.value"

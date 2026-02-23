@@ -49,6 +49,7 @@ async function bootstrap() {
     origin: true,
     methods: '*',
     allowedHeaders: '*',
+    exposedHeaders: ['Content-Disposition'],
     credentials: true,
   });
 

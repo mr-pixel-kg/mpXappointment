@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
 import { CalendarsModule } from './modules/calendars/calendars.module';
 import { FormsModule } from './modules/forms/forms.module';
+import { BulkModule } from './modules/bulk/bulk.module';
 import { PluginsModule } from './modules/plugins/plugins.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
@@ -68,6 +69,7 @@ import { UsersModule } from './modules/users/users.module';
     FormsModule,
     AppointmentsModule,
     PluginsModule,
+    BulkModule,
     StatusModule,
   ],
   controllers: [AppController],

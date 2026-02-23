@@ -380,17 +380,23 @@ describe('UsersService', () => {
       const verifiedUser = createMockUser({ emailVerifiedAt: new Date() });
       const mockQueryBuilder = createMockQueryBuilder<User>();
       mockQueryBuilder.getOne!.mockResolvedValue(mockUser);
+      mockQueryBuilder.execute!.mockResolvedValue({ affected: 1 });
       userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
       userRepository.findOne!.mockResolvedValue(verifiedUser);
 
       const result = await service.verifyEmail('valid-token');
 
-      expect(userRepository.update).toHaveBeenCalledWith(mockUser.id, {
+      expect(mockQueryBuilder.update).toHaveBeenCalledWith(User);
+      expect(mockQueryBuilder.set).toHaveBeenCalledWith({
         emailVerifiedAt: expect.any(Date),
-        emailVerificationToken: undefined,
-        emailVerificationTokenExpiresAt: undefined,
+        emailVerificationToken: expect.any(Function),
+        emailVerificationTokenExpiresAt: expect.any(Function),
       });
+      expect(mockQueryBuilder.where).toHaveBeenCalledWith('id = :id', { id: mockUser.id });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('emailVerificationToken = :token', {
+        token: 'valid-token',
+      });
+      expect(mockQueryBuilder.execute).toHaveBeenCalled();
       expect(result.emailVerifiedAt).toBeDefined();
     });
 
