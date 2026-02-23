@@ -40,14 +40,16 @@ import { UsersModule } from './modules/users/users.module';
       fallbackLanguage: 'de',
       loaderOptions: {
         path: path.join(__dirname, '../i18n/'),
-        watch: true,
+        watch: process.env.NODE_ENV !== 'production',
       },
       resolvers: [
         new HeaderResolver(['x-lang', 'x-language']),
         AcceptLanguageResolver,
         new QueryResolver(['lang']),
       ],
-      typesOutputPath: path.join(__dirname, '../../src/generated/i18n.generated.ts'),
+      ...(process.env.NODE_ENV !== 'production' && {
+        typesOutputPath: path.join(__dirname, '../../src/generated/i18n.generated.ts'),
+      }),
     }),
     AuditModule,
     StorageModule,
