@@ -76,6 +76,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Stamp version with short SHA
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          cd ${{ matrix.context }}
+          VERSION=$(jq -r '.version' package.json)
+          jq --arg v "${VERSION}-${SHORT_SHA}" '.version = $v' package.json > package.json.tmp && mv package.json.tmp package.json
+          echo "Stamped version: ${VERSION}-${SHORT_SHA}"
+
       - name: Docker metadata
         id: meta
         uses: docker/metadata-action@v5
