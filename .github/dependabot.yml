@@ -18,7 +18,7 @@ updates:
     labels:
       - "dependencies"
     assignees:
-      - "sebastian-stepper"
+      - "Sebastian-Stepper"
     open-pull-requests-limit: 5
 
   - package-ecosystem: "npm"
@@ -85,7 +85,7 @@ updates:
       - "dependencies"
       - "api"
     assignees:
-      - "sebastian-stepper"
+      - "Sebastian-Stepper"
     open-pull-requests-limit: 10
 
   - package-ecosystem: "npm"
@@ -151,7 +151,7 @@ updates:
       - "dependencies"
       - "web"
     assignees:
-      - "sebastian-stepper"
+      - "Sebastian-Stepper"
     open-pull-requests-limit: 10
 
   - package-ecosystem: "github-actions"
@@ -165,7 +165,7 @@ updates:
     labels:
       - "dependencies"
     assignees:
-      - "sebastian-stepper"
+      - "Sebastian-Stepper"
     open-pull-requests-limit: 5
 
   - package-ecosystem: "docker"
@@ -180,7 +180,7 @@ updates:
       - "dependencies"
       - "docker"
     assignees:
-      - "sebastian-stepper"
+      - "Sebastian-Stepper"
 
   - package-ecosystem: "docker"
     directory: "/web"
@@ -194,4 +194,4 @@ updates:
       - "dependencies"
       - "docker"
     assignees:
-      - "sebastian-stepper"
+      - "Sebastian-Stepper"
