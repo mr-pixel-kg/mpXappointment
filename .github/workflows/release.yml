@@ -154,6 +154,7 @@ jobs:
         with:
           webhook-url: ${{ secrets.PORTAINER_WEBHOOK_URL }}
           environment: production
+          api-url: ${{ vars.PRODUCTION_API_URL }}
 
   release-status:
     name: Release Status

@@ -9,6 +9,18 @@ inputs:
     description: Environment name for logging (e.g., staging or production)
     required: false
     default: ""
+  api-url:
+    description: Base API URL to poll for version verification (e.g., https://api.staging.example.com)
+    required: false
+    default: ""
+  timeout:
+    description: Max wait time in seconds for version verification
+    required: false
+    default: "120"
+  interval:
+    description: Retry interval in seconds for version verification
+    required: false
+    default: "5"
 
 runs:
   using: composite
@@ -29,3 +41,37 @@ runs:
           echo "::error::Webhook failed${ENV_LABEL} (HTTP $response)"
           exit 1
         fi
+
+    - name: Verify deployment
+      if: inputs.api-url != ''
+      shell: bash
+      env:
+        API_URL: ${{ inputs.api-url }}
+        TIMEOUT: ${{ inputs.timeout }}
+        INTERVAL: ${{ inputs.interval }}
+        ENV_LABEL: ${{ inputs.environment }}
+      run: |
+        [ -n "$ENV_LABEL" ] && ENV_LABEL=" ($ENV_LABEL)"
+
+        elapsed=0
+
+        while [ "$elapsed" -lt "$TIMEOUT" ]; do
+          http_code=$(curl -s -o /tmp/deploy-response.json -w "%{http_code}" "$API_URL/" 2>/dev/null) || true
+
+          if [ "$http_code" = "200" ]; then
+            status=$(jq -r '.status // empty' /tmp/deploy-response.json 2>/dev/null) || true
+            version=$(jq -r '.version // empty' /tmp/deploy-response.json 2>/dev/null) || true
+
+            if [ "$status" = "ok" ]; then
+              echo "Deployment verified${ENV_LABEL}: version=${version} status=${status}"
+              exit 0
+            fi
+          fi
+
+          echo "Waiting for deployment${ENV_LABEL}... (${elapsed}s elapsed, HTTP ${http_code})"
+          sleep "$INTERVAL"
+          elapsed=$((elapsed + INTERVAL))
+        done
+
+        echo "::error::Deployment verification timed out after ${TIMEOUT}s${ENV_LABEL}"
+        exit 1
