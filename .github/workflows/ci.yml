@@ -81,9 +81,7 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ matrix.image }}
-          tags: |
-            type=raw,value=dev
-            type=sha,prefix=dev-,format=short
+          tags: type=raw,value=dev
 
       - name: Build and push
         uses: ./.github/actions/docker-build
