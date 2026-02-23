@@ -52,6 +52,9 @@ describe('AuthService', () => {
       invalidate: jest.fn(),
       invalidateAllUserSessions: jest.fn(),
       invalidateAllExcept: jest.fn(),
+      findTrustedDevice: jest.fn().mockResolvedValue(null),
+      createTrustedDevice: jest.fn().mockResolvedValue('new-device-token'),
+      updateTrustedDeviceUsage: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<SessionsService>;
 
     mockJwtService = {
@@ -221,7 +224,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('should send login notification email', async () => {
+    it('should send login notification email for new device', async () => {
       const mockUser = createMockUser({ emailVerifiedAt: new Date() });
       const mockSession = createMockSession();
       mockUsersService.validateCredentials.mockResolvedValue(mockUser);
@@ -229,9 +232,14 @@ describe('AuthService', () => {
         session: mockSession,
         hash: 'hash',
       });
+      mockSessionsService.findTrustedDevice.mockResolvedValue(null);
 
       await service.login(loginDto, mockMetadata);
 
+      expect(mockSessionsService.createTrustedDevice).toHaveBeenCalledWith(
+        mockUser.id,
+        mockMetadata,
+      );
       expect(mockMailService.sendLoginNotificationEmail).toHaveBeenCalledWith(
         mockUser,
         expect.objectContaining({
@@ -240,6 +248,61 @@ describe('AuthService', () => {
           ipAddress: mockMetadata.ipAddress,
         }),
       );
+    });
+
+    it('should not send login notification email for recognized device', async () => {
+      const mockUser = createMockUser({ emailVerifiedAt: new Date() });
+      const mockSession = createMockSession();
+      const mockTrustedDevice = { id: 'device-1', tokenHash: 'hash' };
+      mockUsersService.validateCredentials.mockResolvedValue(mockUser);
+      mockSessionsService.create.mockResolvedValue({
+        session: mockSession,
+        hash: 'hash',
+      });
+      mockSessionsService.findTrustedDevice.mockResolvedValue(mockTrustedDevice as never);
+
+      const loginDtoWithToken = { ...loginDto, deviceToken: 'existing-token' };
+      await service.login(loginDtoWithToken, mockMetadata);
+
+      expect(mockSessionsService.updateTrustedDeviceUsage).toHaveBeenCalledWith(
+        'device-1',
+        mockMetadata.ipAddress,
+      );
+      expect(mockMailService.sendLoginNotificationEmail).not.toHaveBeenCalled();
+      expect(mockSessionsService.createTrustedDevice).not.toHaveBeenCalled();
+    });
+
+    it('should return deviceToken for new device', async () => {
+      const mockUser = createMockUser({ emailVerifiedAt: new Date() });
+      const mockSession = createMockSession();
+      mockUsersService.validateCredentials.mockResolvedValue(mockUser);
+      mockSessionsService.create.mockResolvedValue({
+        session: mockSession,
+        hash: 'hash',
+      });
+      mockSessionsService.findTrustedDevice.mockResolvedValue(null);
+      mockSessionsService.createTrustedDevice.mockResolvedValue('new-device-token');
+
+      const result = await service.login(loginDto, mockMetadata);
+
+      expect(result.deviceToken).toBe('new-device-token');
+    });
+
+    it('should not return deviceToken for recognized device', async () => {
+      const mockUser = createMockUser({ emailVerifiedAt: new Date() });
+      const mockSession = createMockSession();
+      const mockTrustedDevice = { id: 'device-1', tokenHash: 'hash' };
+      mockUsersService.validateCredentials.mockResolvedValue(mockUser);
+      mockSessionsService.create.mockResolvedValue({
+        session: mockSession,
+        hash: 'hash',
+      });
+      mockSessionsService.findTrustedDevice.mockResolvedValue(mockTrustedDevice as never);
+
+      const loginDtoWithToken = { ...loginDto, deviceToken: 'existing-token' };
+      const result = await service.login(loginDtoWithToken, mockMetadata);
+
+      expect(result.deviceToken).toBeUndefined();
     });
   });
 

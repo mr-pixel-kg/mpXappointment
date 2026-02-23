@@ -14,13 +14,18 @@ import { paginate } from 'nestjs-typeorm-paginate';
 
 import { AuditService } from '../audit/audit.service';
 import { Session } from './entities/session.entity';
+import { TrustedDevice } from './entities/trusted-device.entity';
 import { SessionsService } from './sessions.service';
 
 jest.mock('crypto', () => ({
   randomBytes: jest.fn().mockReturnValue({
     toString: jest
       .fn()
-      .mockReturnValue('mockedhash64chars0123456789abcdef0123456789abcdef0123456789ab'),
+      .mockReturnValue('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
+  }),
+  createHash: jest.fn().mockReturnValue({
+    update: jest.fn().mockReturnThis(),
+    digest: jest.fn().mockReturnValue('mocked-sha256-hash'),
   }),
 }));
 
@@ -40,12 +45,14 @@ jest.mock('nestjs-typeorm-paginate', () => ({
 describe('SessionsService', () => {
   let service: SessionsService;
   let sessionRepository: MockRepository<Session>;
+  let trustedDeviceRepository: MockRepository<TrustedDevice>;
   let mockAuditService: jest.Mocked<AuditService>;
 
   beforeEach(async () => {
     resetSessionFactory();
 
     sessionRepository = createMockRepository<Session>();
+    trustedDeviceRepository = createMockRepository<TrustedDevice>();
     mockAuditService = {
       log: jest.fn(),
       logSync: jest.fn(),
@@ -55,6 +62,7 @@ describe('SessionsService', () => {
       providers: [
         SessionsService,
         { provide: getRepositoryToken(Session), useValue: sessionRepository },
+        { provide: getRepositoryToken(TrustedDevice), useValue: trustedDeviceRepository },
         { provide: ConfigService, useValue: createMockConfigService() },
         { provide: AuditService, useValue: mockAuditService },
       ],
@@ -227,7 +235,7 @@ describe('SessionsService', () => {
 
       const result = await service.updateHash('session-1');
 
-      expect(result).toBe('mockedhash64chars0123456789abcdef0123456789abcdef0123456789ab');
+      expect(result).toBe('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef');
       expect(sessionRepository.update).toHaveBeenCalledWith('session-1', {
         hash: expect.any(String),
         expiresAt: expect.any(Date),
@@ -538,6 +546,84 @@ describe('SessionsService', () => {
       const result = await service.cleanupExpired();
 
       expect(result).toBe(0);
+    });
+  });
+
+  describe('findTrustedDevice', () => {
+    it('should find trusted device by userId and hashed token', async () => {
+      const mockDevice = { id: 'device-1', tokenHash: 'hashed', device: 'Desktop' };
+      trustedDeviceRepository.findOne!.mockResolvedValue(mockDevice);
+
+      const result = await service.findTrustedDevice('user-1', 'raw-token');
+
+      expect(result).toEqual(mockDevice);
+      expect(trustedDeviceRepository.findOne).toHaveBeenCalledWith({
+        where: { user: { id: 'user-1' }, tokenHash: expect.any(String) },
+      });
+    });
+
+    it('should return null when no trusted device found', async () => {
+      trustedDeviceRepository.findOne!.mockResolvedValue(null);
+
+      const result = await service.findTrustedDevice('user-1', 'unknown-token');
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('createTrustedDevice', () => {
+    const metadata = {
+      ipAddress: '192.168.1.1',
+      userAgent: 'Mozilla/5.0',
+      device: 'Desktop',
+      browser: 'Chrome',
+      os: 'Windows',
+    };
+
+    it('should create a trusted device and return raw token', async () => {
+      const mockDevice = { id: 'device-1' };
+      trustedDeviceRepository.create!.mockReturnValue(mockDevice);
+      trustedDeviceRepository.save!.mockResolvedValue(mockDevice);
+
+      const result = await service.createTrustedDevice('user-1', metadata);
+
+      expect(typeof result).toBe('string');
+      expect(result.length).toBe(64);
+      expect(trustedDeviceRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          user: { id: 'user-1' },
+          tokenHash: expect.any(String),
+          device: 'Desktop',
+          browser: 'Chrome',
+          os: 'Windows',
+          ipAddress: '192.168.1.1',
+          lastUsedAt: expect.any(Date),
+        }),
+      );
+      expect(trustedDeviceRepository.save).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateTrustedDeviceUsage', () => {
+    it('should update lastUsedAt and ipAddress', async () => {
+      trustedDeviceRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.updateTrustedDeviceUsage('device-1', '10.0.0.1');
+
+      expect(trustedDeviceRepository.update).toHaveBeenCalledWith('device-1', {
+        lastUsedAt: expect.any(Date),
+        ipAddress: '10.0.0.1',
+      });
+    });
+
+    it('should update only lastUsedAt when no ipAddress provided', async () => {
+      trustedDeviceRepository.update!.mockResolvedValue({ affected: 1 } as never);
+
+      await service.updateTrustedDeviceUsage('device-1');
+
+      expect(trustedDeviceRepository.update).toHaveBeenCalledWith('device-1', {
+        lastUsedAt: expect.any(Date),
+      });
     });
   });
 });

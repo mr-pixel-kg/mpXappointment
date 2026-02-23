@@ -13,6 +13,7 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { User } from '../users/entities/user.entity';
 import { SessionQueryDto, SessionSortField } from './dto/session-query.dto';
 import { Session } from './entities/session.entity';
+import { TrustedDevice } from './entities/trusted-device.entity';
 import { RequestMetadata } from './interfaces/request-metadata.interface';
 
 export interface SessionWithCurrent extends Session {
@@ -32,6 +33,8 @@ export class SessionsService {
   constructor(
     @InjectRepository(Session)
     private readonly sessionRepository: Repository<Session>,
+    @InjectRepository(TrustedDevice)
+    private readonly trustedDeviceRepository: Repository<TrustedDevice>,
     private readonly configService: ConfigService,
     private readonly auditService: AuditService,
   ) {
@@ -245,5 +248,43 @@ export class SessionsService {
       this.logger.debug(`Cleaned up ${count} expired sessions`);
     }
     return count;
+  }
+
+  private hashDeviceToken(rawToken: string): string {
+    return crypto.createHash('sha256').update(rawToken).digest('hex');
+  }
+
+  async findTrustedDevice(userId: string, rawToken: string): Promise<TrustedDevice | null> {
+    const tokenHash = this.hashDeviceToken(rawToken);
+    return this.trustedDeviceRepository.findOne({
+      where: { user: { id: userId }, tokenHash },
+    });
+  }
+
+  async createTrustedDevice(userId: string, metadata: RequestMetadata): Promise<string> {
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = this.hashDeviceToken(rawToken);
+
+    const trustedDevice = this.trustedDeviceRepository.create({
+      user: { id: userId } as User,
+      tokenHash,
+      device: metadata.device,
+      browser: metadata.browser,
+      os: metadata.os,
+      ipAddress: metadata.ipAddress,
+      lastUsedAt: new Date(),
+    });
+
+    await this.trustedDeviceRepository.save(trustedDevice);
+    this.logger.debug(`Trusted device created for user: ${userId}`);
+
+    return rawToken;
+  }
+
+  async updateTrustedDeviceUsage(deviceId: string, ipAddress?: string): Promise<void> {
+    await this.trustedDeviceRepository.update(deviceId, {
+      lastUsedAt: new Date(),
+      ...(ipAddress && { ipAddress }),
+    });
   }
 }

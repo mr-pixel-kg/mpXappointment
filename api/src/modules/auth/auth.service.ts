@@ -105,17 +105,41 @@ export class AuthService {
       metadata: { ...metadata },
     });
 
-    this.mailService
-      .sendLoginNotificationEmail(user, {
-        timestamp: new Date(),
-        device: metadata.device ?? 'Unknown',
-        browser: metadata.browser ?? 'Unknown',
-        location: 'Unknown',
-        ipAddress: metadata.ipAddress ?? 'Unknown',
-      })
-      .catch((error: Error) => {
-        this.logger.error(`Failed to send login notification email: ${error.message}`, error.stack);
-      });
+    let isNewDevice = true;
+
+    if (dto.deviceToken) {
+      const trustedDevice = await this.sessionsService.findTrustedDevice(user.id, dto.deviceToken);
+      if (trustedDevice) {
+        isNewDevice = false;
+        this.sessionsService
+          .updateTrustedDeviceUsage(trustedDevice.id, metadata.ipAddress)
+          .catch((error: Error) => {
+            this.logger.error(
+              `Failed to update trusted device usage: ${error.message}`,
+              error.stack,
+            );
+          });
+      }
+    }
+
+    if (isNewDevice) {
+      response.deviceToken = await this.sessionsService.createTrustedDevice(user.id, metadata);
+
+      this.mailService
+        .sendLoginNotificationEmail(user, {
+          timestamp: new Date(),
+          device: metadata.device ?? 'Unknown',
+          browser: metadata.browser ?? 'Unknown',
+          location: 'Unknown',
+          ipAddress: metadata.ipAddress ?? 'Unknown',
+        })
+        .catch((error: Error) => {
+          this.logger.error(
+            `Failed to send login notification email: ${error.message}`,
+            error.stack,
+          );
+        });
+    }
 
     return response;
   }
@@ -278,11 +302,12 @@ export class AuthService {
       }),
     ]);
 
-    return {
+    const response: AuthResponseDto = {
       accessToken,
       refreshToken,
       expiresIn: accessExpiresIn,
       user: plainToInstance(UserResponseDto, user, { excludeExtraneousValues: true }),
     };
+    return response;
   }
 }

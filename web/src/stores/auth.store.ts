@@ -10,6 +10,8 @@ import {
   getRefreshToken,
   isTokenExpired,
   getTokenExpiryMs,
+  getDeviceToken,
+  setDeviceToken,
 } from '@/utils/storage';
 import type { User, LoginDto, RegisterDto, AuthResponse } from '@/types';
 
@@ -140,8 +142,15 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(dto: LoginDto): Promise<AuthResponse> {
     isLoading.value = true;
     try {
-      const response = await authApi.login(dto);
+      const deviceToken = getDeviceToken();
+      const response = await authApi.login({
+        ...dto,
+        ...(deviceToken && { deviceToken }),
+      });
       setTokens(response.accessToken, response.refreshToken);
+      if (response.deviceToken) {
+        setDeviceToken(response.deviceToken);
+      }
       user.value = response.user;
       if (response.user.language) {
         await syncUserLanguage(response.user.language);

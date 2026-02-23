@@ -16,6 +16,9 @@ export class AuthResponseDto {
   @Type(() => UserResponseDto)
   @ApiProperty({ type: UserResponseDto })
   user: UserResponseDto;
+
+  @ApiProperty({ required: false, description: 'Device token for new/unrecognized devices' })
+  deviceToken?: string;
 }
 
 export class MessageResponseDto {
