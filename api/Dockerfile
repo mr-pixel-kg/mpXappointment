@@ -46,9 +46,9 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health/readiness || exit 1
 
+LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment" \
+      org.opencontainers.image.description="mpXappointment API Server" \
+      org.opencontainers.image.licenses="MIT"
+
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "--enable-source-maps", "dist/src/main.js"]
-
-LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment"
-LABEL org.opencontainers.image.description="mpXappointment API Server"
-LABEL org.opencontainers.image.licenses="MIT"

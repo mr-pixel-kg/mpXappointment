@@ -15,11 +15,13 @@ runs:
   steps:
     - name: Trigger Portainer webhook
       shell: bash
+      env:
+        WEBHOOK_URL: ${{ inputs.webhook-url }}
+        ENV_LABEL: ${{ inputs.environment }}
       run: |
-        ENV_LABEL="${{ inputs.environment }}"
         [ -n "$ENV_LABEL" ] && ENV_LABEL=" ($ENV_LABEL)"
 
-        response=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${{ inputs.webhook-url }}")
+        response=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$WEBHOOK_URL")
 
         if [ "$response" -ge 200 ] && [ "$response" -lt 300 ]; then
           echo "Deployment triggered${ENV_LABEL} (HTTP $response)"

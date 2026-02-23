@@ -35,9 +35,9 @@ EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost/ || exit 1
 
+LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment" \
+      org.opencontainers.image.description="mpXappointment Web Frontend" \
+      org.opencontainers.image.licenses="MIT"
+
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["sh", "-c", "bash ./vite-envs.sh && nginx -g 'daemon off;'"]
-
-LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment"
-LABEL org.opencontainers.image.description="mpXappointment Web Frontend"
-LABEL org.opencontainers.image.licenses="MIT"
