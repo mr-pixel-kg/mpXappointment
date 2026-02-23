@@ -21,9 +21,11 @@ function processQueue(error: unknown, token: string | null = null): void {
 }
 
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const token = getAccessToken();
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (!config.url?.startsWith('/auth/')) {
+    const token = getAccessToken();
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
   config.headers['x-lang'] = i18n.global.locale.value;
   return config;

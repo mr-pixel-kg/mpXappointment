@@ -9,19 +9,94 @@ import {
   clearTokens,
   getRefreshToken,
   isTokenExpired,
+  getTokenExpiryMs,
 } from '@/utils/storage';
 import type { User, LoginDto, RegisterDto, AuthResponse } from '@/types';
+
+const REFRESH_BUFFER_MS = 2 * 60 * 1000;
 
 export const useAuthStore = defineStore('auth', () => {
   const isInitialized = ref(false);
   const user = ref<User | null>(null);
   const isLoading = ref(false);
 
+  let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  let visibilityCleanup: (() => void) | null = null;
+
   const isAuthenticated = computed(() => !!user.value);
 
   async function syncUserLanguage(userLanguage: string): Promise<void> {
     if (userLanguage in SUPPORTED_LOCALES) {
       setLocale(userLanguage as SupportedLocale);
+    }
+  }
+
+  async function refreshTokens(): Promise<boolean> {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken || isTokenExpired(refreshToken)) {
+      return false;
+    }
+
+    try {
+      const response = await authApi.refresh(refreshToken);
+      setTokens(response.accessToken, response.refreshToken);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function scheduleTokenRefresh(): void {
+    if (refreshTimer) {
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
+
+    const accessToken = getAccessToken();
+    if (!accessToken) return;
+
+    const msUntilExpiry = getTokenExpiryMs(accessToken);
+    const delay = msUntilExpiry - REFRESH_BUFFER_MS;
+
+    if (delay <= 0) return;
+
+    refreshTimer = setTimeout(async () => {
+      const success = await refreshTokens();
+      if (success) {
+        scheduleTokenRefresh();
+      }
+    }, delay);
+  }
+
+  function setupVisibilityListener(): void {
+    cleanupVisibilityListener();
+
+    const handler = async () => {
+      if (document.visibilityState !== 'visible') return;
+
+      const accessToken = getAccessToken();
+      if (!accessToken) return;
+
+      const msUntilExpiry = getTokenExpiryMs(accessToken);
+
+      if (msUntilExpiry < 60 * 1000) {
+        const success = await refreshTokens();
+        if (success) {
+          scheduleTokenRefresh();
+        } else {
+          clearAuthState();
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', handler);
+    visibilityCleanup = () => document.removeEventListener('visibilitychange', handler);
+  }
+
+  function cleanupVisibilityListener(): void {
+    if (visibilityCleanup) {
+      visibilityCleanup();
+      visibilityCleanup = null;
     }
   }
 
@@ -32,16 +107,27 @@ export const useAuthStore = defineStore('auth', () => {
       const accessToken = getAccessToken();
       const refreshToken = getRefreshToken();
 
-      if (!accessToken || !refreshToken || isTokenExpired(accessToken)) {
-        clearTokens();
+      if (!accessToken && !refreshToken) {
         return;
       }
 
       isLoading.value = true;
+
+      if (!accessToken || isTokenExpired(accessToken)) {
+        const refreshed = await refreshTokens();
+        if (!refreshed) {
+          clearTokens();
+          return;
+        }
+      }
+
       user.value = await usersApi.getMe();
       if (user.value?.language) {
         await syncUserLanguage(user.value.language);
       }
+
+      scheduleTokenRefresh();
+      setupVisibilityListener();
     } catch {
       clearTokens();
       user.value = null;
@@ -60,6 +146,10 @@ export const useAuthStore = defineStore('auth', () => {
       if (response.user.language) {
         await syncUserLanguage(response.user.language);
       }
+
+      scheduleTokenRefresh();
+      setupVisibilityListener();
+
       return response;
     } finally {
       isLoading.value = false;
@@ -86,6 +176,11 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function clearAuthState(): void {
+    if (refreshTimer) {
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
+    }
+    cleanupVisibilityListener();
     clearTokens();
     user.value = null;
   }

@@ -30,6 +30,17 @@ export function isTokenExpired(token: string): boolean {
   }
 }
 
+export function getTokenExpiryMs(token: string): number {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3 || !parts[1]) return -1;
+    const payload = JSON.parse(atob(parts[1]));
+    return payload.exp * 1000 - Date.now();
+  } catch {
+    return -1;
+  }
+}
+
 export function setupStorageListener(onLogout: () => void): () => void {
   const handler = (e: StorageEvent) => {
     if (e.key === ACCESS_TOKEN_KEY && !e.newValue) onLogout();
