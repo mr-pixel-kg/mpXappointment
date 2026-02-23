@@ -24,7 +24,7 @@ tasks:
   lint:fix:
     desc: Lint and fix code
     run:
-      - cmd: pnpm lint:fix
+      - cmd: pnpm lint:fix --max-warnings 0
 
   format:
     desc: Format code with Prettier
@@ -44,8 +44,8 @@ tasks:
   check:
     desc: Pre-commit check (fix and verify)
     run:
-      - cmd: pnpm format
-      - cmd: pnpm eslint . --fix --max-warnings 0
-      - cmd: pnpm typecheck
+      - task: format
+      - task: lint:fix
+      - task: typecheck
       - log: All checks passed
         level: info

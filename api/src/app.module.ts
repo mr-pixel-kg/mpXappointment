@@ -3,6 +3,7 @@ import { APP_FILTER, APP_INTERCEPTOR, DiscoveryModule } from '@nestjs/core';
 import { AcceptLanguageResolver, HeaderResolver, I18nModule, QueryResolver } from 'nestjs-i18n';
 import * as path from 'path';
 
+import { AppController } from './app.controller';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
 import { AppointmentsModule } from './modules/appointments/appointments.module';
@@ -67,6 +68,7 @@ import { UsersModule } from './modules/users/users.module';
     PluginsModule,
     StatusModule,
   ],
+  controllers: [AppController],
   providers: [
     {
       provide: APP_FILTER,
