@@ -169,11 +169,21 @@ export class UsersService {
       throw new NotFoundException('Invalid or expired verification token');
     }
 
-    await this.userRepository.update(user.id, {
-      emailVerifiedAt: new Date(),
-      emailVerificationToken: undefined,
-      emailVerificationTokenExpiresAt: undefined,
-    });
+    const result = await this.userRepository
+      .createQueryBuilder()
+      .update(User)
+      .set({
+        emailVerifiedAt: new Date(),
+        emailVerificationToken: undefined,
+        emailVerificationTokenExpiresAt: undefined,
+      } as any)
+      .where('id = :id', { id: user.id })
+      .andWhere('emailVerificationToken = :token', { token })
+      .execute();
+
+    if (result.affected === 0) {
+      throw new NotFoundException('Invalid or expired verification token');
+    }
 
     this.logger.debug(`Email verified for user: ${user.id}`);
     return this.findById(user.id);
