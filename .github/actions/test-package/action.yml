@@ -1,0 +1,50 @@
+name: Test Package
+description: Lint, type check, test, and build a package
+
+inputs:
+  package-dir:
+    description: Package directory (api or web)
+    required: true
+  has-tests:
+    description: Whether the package has unit tests
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 9
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.package-dir }}/pnpm-lock.yaml
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile --prefer-offline
+      working-directory: ./${{ inputs.package-dir }}
+
+    - name: Lint & Type Check
+      shell: bash
+      working-directory: ./${{ inputs.package-dir }}
+      run: |
+        pnpm lint &
+        pnpm typecheck &
+        wait
+
+    - name: Test
+      if: inputs.has-tests == 'true'
+      shell: bash
+      run: pnpm test
+      working-directory: ./${{ inputs.package-dir }}
+
+    - name: Build
+      shell: bash
+      run: pnpm build
+      working-directory: ./${{ inputs.package-dir }}
