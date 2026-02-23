@@ -21,6 +21,10 @@ inputs:
     description: Retry interval in seconds for version verification
     required: false
     default: "5"
+  expected-version:
+    description: Expected version string to verify after deployment (e.g., 0.3.7-6a28ecf)
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -50,8 +54,13 @@ runs:
         TIMEOUT: ${{ inputs.timeout }}
         INTERVAL: ${{ inputs.interval }}
         ENV_LABEL: ${{ inputs.environment }}
+        EXPECTED_VERSION: ${{ inputs.expected-version }}
       run: |
         [ -n "$ENV_LABEL" ] && ENV_LABEL=" ($ENV_LABEL)"
+
+        if [ -n "$EXPECTED_VERSION" ]; then
+          echo "Expecting version: ${EXPECTED_VERSION}"
+        fi
 
         elapsed=0
 
@@ -63,15 +72,21 @@ runs:
             version=$(jq -r '.version // empty' /tmp/deploy-response.json 2>/dev/null) || true
 
             if [ "$status" = "ok" ]; then
-              echo "Deployment verified${ENV_LABEL}: version=${version} status=${status}"
-              exit 0
+              if [ -z "$EXPECTED_VERSION" ] || [ "$version" = "$EXPECTED_VERSION" ]; then
+                echo "Deployment verified${ENV_LABEL}: version=${version} status=${status}"
+                exit 0
+              fi
+              echo "Waiting for expected version${ENV_LABEL}... (expected=${EXPECTED_VERSION} current=${version}, ${elapsed}s elapsed)"
+            else
+              echo "Waiting for deployment${ENV_LABEL}... (status=${status}, ${elapsed}s elapsed)"
             fi
+          else
+            echo "Waiting for deployment${ENV_LABEL}... (${elapsed}s elapsed, HTTP ${http_code})"
           fi
 
-          echo "Waiting for deployment${ENV_LABEL}... (${elapsed}s elapsed, HTTP ${http_code})"
           sleep "$INTERVAL"
           elapsed=$((elapsed + INTERVAL))
         done
 
-        echo "::error::Deployment verification timed out after ${TIMEOUT}s${ENV_LABEL}"
+        echo "::error::Deployment verification timed out after ${TIMEOUT}s${ENV_LABEL} (expected=${EXPECTED_VERSION} current=${version:-unknown})"
         exit 1

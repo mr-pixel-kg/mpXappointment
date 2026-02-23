@@ -112,9 +112,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Compute expected version
+        id: version
+        run: |
+          VERSION=$(jq -r '.version' api/package.json)
+          SHORT_SHA="${GITHUB_SHA::7}"
+          echo "expected=${VERSION}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
       - name: Deploy
         uses: ./.github/actions/deploy-portainer
         with:
           webhook-url: ${{ secrets.PORTAINER_STAGING_WEBHOOK_URL }}
           environment: staging
           api-url: ${{ vars.STAGING_API_URL }}
+          expected-version: ${{ steps.version.outputs.expected }}
