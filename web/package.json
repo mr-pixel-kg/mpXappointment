@@ -42,7 +42,7 @@
     "vue": "^3.5.28",
     "vue-advanced-cropper": "^2.8.9",
     "vue-i18n": "^11.2.8",
-    "vue-router": "^5.0.2",
+    "vue-router": "^5.0.3",
     "vue-sonner": "^2.0.9",
     "vuedraggable": "^4.1.0",
     "zod": "^4.3.6"
@@ -67,7 +67,7 @@
     "typescript-eslint": "^8.54.0",
     "vite": "npm:rolldown-vite@7.3.1",
     "vite-envs": "^4.6.2",
-    "vue-tsc": "^3.2.4"
+    "vue-tsc": "^3.2.5"
   },
   "overrides": {
     "vite": "npm:rolldown-vite@7.3.1"
