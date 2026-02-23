@@ -173,10 +173,8 @@ export class OrganizationPluginsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
-    let calendarConfigs: CalendarPluginConfig[] = [];
-
     try {
-      calendarConfigs = await queryRunner.manager.find(CalendarPluginConfig, {
+      const calendarConfigs = await queryRunner.manager.find(CalendarPluginConfig, {
         where: { organizationPluginConfig: { id: orgConfigId } },
         relations: ['calendar'],
       });
@@ -190,43 +188,43 @@ export class OrganizationPluginsService {
       await queryRunner.manager.delete(OrganizationPluginConfig, orgConfigId);
 
       await queryRunner.commitTransaction();
+
+      for (const calConfig of calendarConfigs) {
+        this.auditService.log({
+          actorId: userId,
+          actorType: ActorType.USER,
+          eventType: EventTypes.PLUGIN.REMOVED_FROM_CALENDAR,
+          resourceType: 'calendar_plugin_config',
+          resourceId: calConfig.id,
+          status: AuditStatus.SUCCESS,
+          metadata: {
+            calendarId: calConfig.calendar.id,
+            pluginId,
+            organizationId,
+            source: 'organization_uninstall',
+          },
+        });
+      }
+
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.PLUGIN.CONFIGURED,
+        resourceType: 'organization_plugin_config',
+        resourceId: orgConfigId,
+        status: AuditStatus.SUCCESS,
+        metadata: { organizationId, pluginId },
+      });
+
+      this.logger.log(
+        `Plugin ${pluginId} uninstalled for org ${organizationId} — deleted ${calendarConfigs.length} calendar plugin configs`,
+      );
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw error;
     } finally {
       await queryRunner.release();
     }
-
-    for (const calConfig of calendarConfigs) {
-      this.auditService.log({
-        actorId: userId,
-        actorType: ActorType.USER,
-        eventType: EventTypes.PLUGIN.REMOVED_FROM_CALENDAR,
-        resourceType: 'calendar_plugin_config',
-        resourceId: calConfig.id,
-        status: AuditStatus.SUCCESS,
-        metadata: {
-          calendarId: calConfig.calendar.id,
-          pluginId,
-          organizationId,
-          source: 'organization_uninstall',
-        },
-      });
-    }
-
-    this.auditService.log({
-      actorId: userId,
-      actorType: ActorType.USER,
-      eventType: EventTypes.PLUGIN.CONFIGURED,
-      resourceType: 'organization_plugin_config',
-      resourceId: orgConfigId,
-      status: AuditStatus.SUCCESS,
-      metadata: { organizationId, pluginId },
-    });
-
-    this.logger.log(
-      `Plugin ${pluginId} uninstalled for org ${organizationId} — deleted ${calendarConfigs.length} calendar plugin configs`,
-    );
   }
 
   async updatePlugin(
