@@ -52,9 +52,28 @@ jobs:
         with:
           package-dir: web
 
+  test-booking:
+    name: Test Booking
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            booking
+            .github
+
+      - name: Test Booking
+        uses: ./.github/actions/test-package
+        with:
+          package-dir: booking
+
   docker:
     name: Docker (${{ matrix.package }})
-    needs: [test-api, test-web]
+    needs: [test-api, test-web, test-booking]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -71,6 +90,9 @@ jobs:
           - package: web
             context: ./web
             image: ghcr.io/mr-pixel-kg/mpxappointment-web
+          - package: booking
+            context: ./booking
+            image: ghcr.io/mr-pixel-kg/mpxappointment-booking
     steps:
       - name: Checkout
         uses: actions/checkout@v4
