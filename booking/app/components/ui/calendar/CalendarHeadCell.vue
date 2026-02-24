@@ -15,7 +15,12 @@ const forwardedProps = useForwardProps(delegatedProps);
 <template>
   <CalendarHeadCell
     data-slot="calendar-head-cell"
-    :class="cn('text-muted-foreground flex-1 rounded-md text-[0.8rem] font-normal', props.class)"
+    :class="
+      cn(
+        'text-muted-foreground flex-1 rounded-md text-center text-[0.8rem] font-normal',
+        props.class,
+      )
+    "
     v-bind="forwardedProps"
   >
     <slot />

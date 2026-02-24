@@ -25,3 +25,5 @@ interface ChartContextProps {
 }
 
 export const [useChart, provideChartContext] = createContext<ChartContextProps>('Chart');
+
+export { VisCrosshair as ChartCrosshair, VisTooltip as ChartTooltip } from '@unovis/vue';
