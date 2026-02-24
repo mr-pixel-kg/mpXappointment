@@ -1,3 +1,10 @@
+export interface EmailAttachment {
+  filename: string;
+  content: string;
+  contentType: string;
+  encoding: 'base64';
+}
+
 export interface SendEmailOptions {
   to: string | string[];
   subject: string;
@@ -8,6 +15,7 @@ export interface SendEmailOptions {
     email: string;
   };
   replyTo?: string;
+  attachments?: EmailAttachment[];
 }
 
 export interface EmailUser {

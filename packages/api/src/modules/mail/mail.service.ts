@@ -21,6 +21,7 @@ import type {
   AppointmentEmailData,
   AppointmentOwnerNotificationTranslations,
   AttendeeEmailData,
+  EmailAttachment,
   EmailUser,
   LoginMetadata,
   LoginNotificationEmailTranslations,
@@ -461,6 +462,7 @@ export class MailService {
     appointment: AppointmentEmailData,
     confirmationUrl?: string,
     cancellationUrl?: string,
+    icsAttachment?: EmailAttachment,
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
@@ -529,6 +531,7 @@ export class MailService {
         subject,
         html,
         text,
+        attachments: icsAttachment ? [icsAttachment] : undefined,
       },
       'appointment_created',
       JobPriority.LOW,
@@ -539,6 +542,7 @@ export class MailService {
     attendee: AttendeeEmailData,
     appointment: AppointmentEmailData,
     cancellationUrl: string,
+    icsAttachment?: EmailAttachment,
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
@@ -595,6 +599,7 @@ export class MailService {
         subject,
         html,
         text,
+        attachments: icsAttachment ? [icsAttachment] : undefined,
       },
       'appointment_confirmed',
       JobPriority.LOW,
@@ -605,6 +610,7 @@ export class MailService {
     attendee: AttendeeEmailData,
     appointment: AppointmentEmailData,
     reason?: string,
+    icsAttachment?: EmailAttachment,
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
@@ -661,6 +667,7 @@ export class MailService {
         subject,
         html,
         text,
+        attachments: icsAttachment ? [icsAttachment] : undefined,
       },
       'appointment_cancelled',
       JobPriority.LOW,
@@ -675,6 +682,7 @@ export class MailService {
     dashboardUrl: string,
     cancelledBy?: 'attendee' | 'admin',
     reason?: string,
+    icsAttachment?: EmailAttachment,
   ): Promise<void> {
     const lang = this.getLanguage(owner);
     const ownerName = this.getUserName(owner);
@@ -768,6 +776,7 @@ export class MailService {
         subject,
         html,
         text,
+        attachments: icsAttachment ? [icsAttachment] : undefined,
       },
       'appointment_owner_notification',
       JobPriority.LOW,

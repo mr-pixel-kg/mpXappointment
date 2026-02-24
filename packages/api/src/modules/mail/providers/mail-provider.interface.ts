@@ -1,3 +1,5 @@
+import type { EmailAttachment } from '../interfaces/mail.interface';
+
 export interface SendMailOptions {
   to: string | string[];
   subject: string;
@@ -8,6 +10,7 @@ export interface SendMailOptions {
     email: string;
   };
   replyTo?: string;
+  attachments?: EmailAttachment[];
 }
 
 export interface MailProvider {
