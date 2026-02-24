@@ -958,6 +958,7 @@ describe('AppointmentsService', () => {
         }),
         expect.any(String),
         expect.any(String),
+        expect.any(Object),
       );
 
       expect(mockMailService.sendAppointmentOwnerNotification).toHaveBeenCalledWith(
@@ -966,6 +967,9 @@ describe('AppointmentsService', () => {
         expect.any(Object),
         'created',
         expect.any(String),
+        undefined,
+        undefined,
+        expect.any(Object),
       );
     });
 
