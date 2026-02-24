@@ -215,6 +215,7 @@ services:
       API_STATUS_CACHE_ENABLED: ${API_STATUS_CACHE_ENABLED:-true}
       API_STATUS_CACHE_TTL_SECONDS: ${API_STATUS_CACHE_TTL_SECONDS:-15}
       API_STATUS_REQUEST_TIMEOUT: ${API_STATUS_REQUEST_TIMEOUT:-5000}
+      API_BOOKING_URL: ${API_BOOKING_URL:-http://booking:3000}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
       interval: 10s
@@ -277,7 +278,7 @@ services:
       BOOKING_PUBLIC_API_URL: ${BOOKING_PUBLIC_API_URL}
       BOOKING_SITE_URL: ${BOOKING_SITE_URL}
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/_health"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/_health/liveness"]
       interval: 10s
       timeout: 5s
       start_period: 15s

@@ -1,3 +1,4 @@
+import { ofetch } from 'ofetch';
 import type {
   PublicBookingFormResponseDto,
   PublicBookingSubmitDto,
@@ -17,7 +18,7 @@ export function useBookingApi() {
     ? (config.apiBaseUrl as string)
     : (config.public.apiBaseUrl as string);
 
-  const apiFetch = $fetch.create({
+  const apiFetch = ofetch.create({
     baseURL,
     onRequest({ options }) {
       options.headers.set('x-lang', locale.value);
