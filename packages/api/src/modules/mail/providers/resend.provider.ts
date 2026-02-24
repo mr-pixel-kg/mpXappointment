@@ -38,6 +38,11 @@ export class ResendMailProvider implements MailProvider {
       to: Array.isArray(options.to) ? options.to : [options.to],
       subject: options.subject,
       ...(options.html ? { html: options.html } : { text: options.text! }),
+      attachments: options.attachments?.map((att) => ({
+        filename: att.filename,
+        content: Buffer.from(att.content, 'base64'),
+        content_type: att.contentType,
+      })),
     };
 
     if (options.replyTo) {

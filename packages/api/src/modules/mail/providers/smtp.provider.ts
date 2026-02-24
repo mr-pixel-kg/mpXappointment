@@ -54,6 +54,11 @@ export class SmtpMailProvider implements MailProvider {
       html: options.html,
       text: options.text,
       replyTo: options.replyTo,
+      attachments: options.attachments?.map((att) => ({
+        filename: att.filename,
+        content: Buffer.from(att.content, 'base64'),
+        contentType: att.contentType,
+      })),
     });
 
     this.logger.debug(`Email sent successfully: ${info.messageId}`);

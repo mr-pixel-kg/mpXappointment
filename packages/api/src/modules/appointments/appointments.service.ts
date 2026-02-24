@@ -21,6 +21,8 @@ import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { SubmissionStatus } from '../forms/enums/submission-status.enum';
 import type { AppointmentEmailData, AttendeeEmailData } from '../mail/interfaces/mail.interface';
 import { MailService } from '../mail/mail.service';
+import { generateIcsAttachment } from '../mail/utils/ics.util';
+import type { IcsEventStatus } from '../mail/utils/ics.util';
 import { PluginEventType } from '../plugins/constants/plugin.constants';
 import type { AppointmentEventData } from '../plugins/infrastructure/interfaces/event-handler.interface';
 import { EventDispatcherService } from '../plugins/infrastructure/services/event-dispatcher.service';
@@ -320,6 +322,26 @@ export class AppointmentsService {
       status: status === AppointmentStatus.PENDING ? 'pending' : 'confirmed',
     };
 
+    const icsStatus: IcsEventStatus =
+      status === AppointmentStatus.PENDING ? 'tentative' : 'confirmed';
+    const icsAttachment = generateIcsAttachment({
+      uid: appointment.id,
+      start: appointment.start,
+      end: appointment.end,
+      summary: calendar.name,
+      timezone: calendar.timezone,
+      status: icsStatus,
+      attendee: attendeeInfo.email
+        ? {
+            name:
+              [attendeeInfo.firstName, attendeeInfo.lastName].filter(Boolean).join(' ') ||
+              attendeeInfo.email,
+            email: attendeeInfo.email,
+          }
+        : undefined,
+      sequence: 0,
+    });
+
     if (attendeeEmailData.email) {
       try {
         await this.mailService.sendAppointmentCreatedEmail(
@@ -327,6 +349,7 @@ export class AppointmentsService {
           appointmentEmailData,
           confirmationUrl,
           cancellationUrl,
+          icsAttachment,
         );
         this.logger.debug(`Appointment created email sent to attendee: ${attendeeInfo.email}`);
       } catch (err: unknown) {
@@ -347,6 +370,9 @@ export class AppointmentsService {
             appointmentEmailData,
             'created',
             dashboardUrl,
+            undefined,
+            undefined,
+            icsAttachment,
           );
           this.logger.debug(`Appointment notification sent to owner: ${owner.email}`);
         } catch (err: unknown) {
@@ -822,12 +848,32 @@ export class AppointmentsService {
       status: 'confirmed',
     };
 
+    const icsAttachment = generateIcsAttachment({
+      uid: appointment.id,
+      start: appointment.start,
+      end: appointment.end,
+      summary: appointment.calendar?.name || 'Calendar',
+      timezone: appointment.calendar?.timezone || 'UTC',
+      status: 'confirmed',
+      attendee: appointment.attendeeInfo?.email
+        ? {
+            name:
+              [appointment.attendeeInfo.firstName, appointment.attendeeInfo.lastName]
+                .filter(Boolean)
+                .join(' ') || appointment.attendeeInfo.email,
+            email: appointment.attendeeInfo.email,
+          }
+        : undefined,
+      sequence: 1,
+    });
+
     if (attendeeEmailData.email) {
       try {
         await this.mailService.sendAppointmentConfirmedEmail(
           attendeeEmailData,
           appointmentEmailData,
           cancellationUrl,
+          icsAttachment,
         );
         this.logger.debug(
           `Appointment confirmed email sent to attendee: ${attendeeEmailData.email}`,
@@ -851,6 +897,9 @@ export class AppointmentsService {
               appointmentEmailData,
               'confirmed',
               dashboardUrl,
+              undefined,
+              undefined,
+              icsAttachment,
             );
             this.logger.debug(`Appointment confirmed notification sent to owner: ${owner.email}`);
           } catch (err: unknown) {
@@ -890,12 +939,32 @@ export class AppointmentsService {
       status: 'cancelled',
     };
 
+    const icsAttachment = generateIcsAttachment({
+      uid: appointment.id,
+      start: appointment.start,
+      end: appointment.end,
+      summary: appointment.calendar?.name || 'Calendar',
+      timezone: appointment.calendar?.timezone || 'UTC',
+      status: 'cancelled',
+      attendee: appointment.attendeeInfo?.email
+        ? {
+            name:
+              [appointment.attendeeInfo.firstName, appointment.attendeeInfo.lastName]
+                .filter(Boolean)
+                .join(' ') || appointment.attendeeInfo.email,
+            email: appointment.attendeeInfo.email,
+          }
+        : undefined,
+      sequence: 2,
+    });
+
     if (attendeeEmailData.email) {
       try {
         await this.mailService.sendAppointmentCancelledEmail(
           attendeeEmailData,
           appointmentEmailData,
           reason,
+          icsAttachment,
         );
         this.logger.debug(
           `Appointment cancelled email sent to attendee: ${attendeeEmailData.email}`,
@@ -921,6 +990,7 @@ export class AppointmentsService {
               dashboardUrl,
               cancelledBy,
               reason,
+              icsAttachment,
             );
             this.logger.debug(`Appointment cancelled notification sent to owner: ${owner.email}`);
           } catch (err: unknown) {
