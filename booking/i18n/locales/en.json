@@ -6,6 +6,10 @@
     "inactive": "This booking form is currently unavailable",
     "submitError": "Failed to submit booking. Please try again.",
     "errorTitle": "Error",
+    "seo": {
+      "description": "Book your appointment online - quick, easy and convenient.",
+      "ogImageTitle": "Book an Appointment"
+    },
     "success": {
       "title": "Booking Submitted",
       "confirmed": "Your appointment has been confirmed!",

@@ -36,9 +36,20 @@ const isConfirmed = computed(() => submissionResult.value?.status === Appointmen
 
 useSeoMeta({
   title: () => formData.value?.calendar.name ?? t('publicBooking.title'),
-  description: () => formData.value?.calendar.description ?? undefined,
+  description: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
   ogTitle: () => formData.value?.calendar.name ?? t('publicBooking.title'),
-  ogDescription: () => formData.value?.calendar.description ?? undefined,
+  ogDescription: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
+  ogType: 'website',
+  twitterCard: 'summary_large_image',
+  twitterTitle: () => formData.value?.calendar.name ?? t('publicBooking.title'),
+  twitterDescription: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
+});
+
+defineOgImageComponent('Booking', {
+  title: formData.value?.calendar.name,
+  description: formData.value?.calendar.description,
+  calendarName: formData.value?.calendar.name,
+  formName: formData.value?.form.name,
 });
 
 async function handleSubmit(data: Record<string, unknown>) {

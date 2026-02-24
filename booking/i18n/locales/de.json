@@ -6,6 +6,10 @@
     "inactive": "Dieses Buchungsformular ist derzeit nicht verfügbar",
     "submitError": "Buchung konnte nicht übermittelt werden. Bitte versuchen Sie es erneut.",
     "errorTitle": "Fehler",
+    "seo": {
+      "description": "Buchen Sie Ihren Termin online - schnell, einfach und bequem.",
+      "ogImageTitle": "Termin buchen"
+    },
     "success": {
       "title": "Buchung übermittelt",
       "confirmed": "Ihr Termin wurde bestätigt!",

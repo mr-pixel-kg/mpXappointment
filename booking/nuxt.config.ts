@@ -54,9 +54,18 @@ export default defineNuxtConfig({
   },
   site: {
     url: process.env.BOOKING_SITE_URL || 'http://localhost:3001',
-    name: 'mpXappointment Booking',
+    name: 'mpXappointment',
+    description: 'Online appointment booking',
   },
   robots: {
     disallow: ['/confirm/', '/cancel/'],
+  },
+  ogImage: {
+    enabled: true,
+    defaults: {
+      component: 'Booking',
+      width: 1200,
+      height: 630,
+    },
   },
 });
