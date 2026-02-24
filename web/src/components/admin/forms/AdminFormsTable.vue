@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { MoreHorizontal, Eye, ChevronUp, ChevronDown } from 'lucide-vue-next';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { AdminFormResponseDto, AdminFormQueryDto } from '@/types';
 import { AdminFormSortField, FormVisibility } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
@@ -221,6 +221,7 @@ onMounted(fetchForms);
                 <TableCell>
                   <div class="flex items-center gap-3">
                     <Avatar class="h-8 w-8">
+                      <AvatarImage :src="form.faviconUrl ?? ''" />
                       <AvatarFallback
                         :style="form.color ? { backgroundColor: form.color, color: 'white' } : {}"
                       >

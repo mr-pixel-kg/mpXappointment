@@ -3,9 +3,7 @@ useHead({
   htmlAttrs: { lang: 'de' },
   templateParams: { separator: '|' },
   titleTemplate: '%s %separator %siteName',
-  link: [
-    { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-  ],
+  link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', key: 'favicon' }],
 });
 </script>
 

@@ -1,4 +1,5 @@
 import { ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -16,10 +17,13 @@ import {
 import { FormRole } from '../../common/enums/form-role.enum';
 import { FormVisibility } from '../../common/enums/form-visibility.enum';
 import { SortOrder } from '../../common/enums/sort-order.enum';
+import { ImageService } from '../../storage/image.service';
+import { StorageService } from '../../storage/storage.service';
 import { FormSortField } from './dto/form-query.dto';
 import { AdminFormSortField } from './dto/admin-form-query.dto';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { Form } from './entities/form.entity';
@@ -41,6 +45,10 @@ describe('FormsService', () => {
   let mockMembershipsService: jest.Mocked<MembershipsService>;
   let mockAuditService: jest.Mocked<AuditService>;
   let mockQuotaService: jest.Mocked<OrganizationQuotaService>;
+  let mockStorageService: jest.Mocked<StorageService>;
+  let mockMediaService: jest.Mocked<MediaService>;
+  let mockImageService: jest.Mocked<ImageService>;
+  let mockConfigService: jest.Mocked<ConfigService>;
 
   beforeEach(async () => {
     resetFormFactory();
@@ -59,6 +67,24 @@ describe('FormsService', () => {
       canAddForm: jest.fn().mockResolvedValue(true),
     } as unknown as jest.Mocked<OrganizationQuotaService>;
 
+    mockStorageService = {
+      uploadFile: jest.fn(),
+    } as unknown as jest.Mocked<StorageService>;
+
+    mockMediaService = {
+      create: jest.fn(),
+      softDelete: jest.fn(),
+    } as unknown as jest.Mocked<MediaService>;
+
+    mockImageService = {
+      processSquareImage: jest.fn(),
+    } as unknown as jest.Mocked<ImageService>;
+
+    mockConfigService = {
+      get: jest.fn().mockReturnValue({ API_STORAGE_BUCKET: 'test-bucket' }),
+      getOrThrow: jest.fn().mockReturnValue({ API_STORAGE_BUCKET: 'test-bucket' }),
+    } as unknown as jest.Mocked<ConfigService>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         FormsService,
@@ -67,6 +93,10 @@ describe('FormsService', () => {
         { provide: MembershipsService, useValue: mockMembershipsService },
         { provide: AuditService, useValue: mockAuditService },
         { provide: OrganizationQuotaService, useValue: mockQuotaService },
+        { provide: StorageService, useValue: mockStorageService },
+        { provide: MediaService, useValue: mockMediaService },
+        { provide: ImageService, useValue: mockImageService },
+        { provide: ConfigService, useValue: mockConfigService },
       ],
     }).compile();
 
@@ -97,8 +127,12 @@ describe('FormsService', () => {
         name: 'Test Form',
         slug: 'test-form',
         description: 'A test form',
+        color: null,
         visibility: FormVisibility.PRIVATE,
         isActive: true,
+        browserTitle: null,
+        faviconUrl: null,
+        stepper: true,
         organizationId: 'org-1',
         role: FormRole.OWNER,
         createdAt: mockForm.createdAt,

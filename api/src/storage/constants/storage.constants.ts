@@ -13,6 +13,7 @@ export enum StorageResourceType {
 export enum StorageAssetType {
   AVATAR = 'avatar',
   LOGO = 'logo',
+  FAVICON = 'favicon',
 }
 
 export const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
@@ -48,6 +49,14 @@ export const LOGO_VALIDATION: FileValidationPreset = {
   outputSize: 256, // 256x256px
   outputFormat: 'webp',
   quality: 85,
+};
+
+export const FAVICON_VALIDATION: FileValidationPreset = {
+  maxSize: 5 * 1024 * 1024, // 5MB
+  allowedMimeTypes: IMAGE_MIME_TYPES,
+  outputSize: 32, // 32x32px
+  outputFormat: 'png',
+  quality: 100,
 };
 
 export class StoragePaths {
@@ -86,5 +95,9 @@ export class StoragePaths {
       StorageAssetType.LOGO,
       filename,
     );
+  }
+
+  static formFavicon(formId: string, filename: string): string {
+    return this.buildPath(StorageResourceType.FORMS, formId, StorageAssetType.FAVICON, filename);
   }
 }

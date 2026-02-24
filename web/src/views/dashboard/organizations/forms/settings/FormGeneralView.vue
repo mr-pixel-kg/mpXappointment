@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { AlertTriangle } from 'lucide-vue-next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FormGeneralForm, FormDangerZone } from '@/components/forms/settings';
+import { FormGeneralForm, FormDangerZone, FormFaviconForm } from '@/components/forms/settings';
 import { useFormSettings } from '@/composables/useFormSettings';
 import { useFormStore } from '@/stores/form.store';
 
@@ -11,10 +11,14 @@ const { t } = useI18n();
 const formStore = useFormStore();
 const { isOwner } = storeToRefs(formStore);
 const {
+  currentForm,
   generalCurrentValues,
   updateLoading,
   deleteLoading,
+  faviconLoading,
   handleGeneralUpdate,
+  handleUploadFavicon,
+  handleDeleteFavicon,
   handleDeleteForm,
   handleLeaveForm,
 } = useFormSettings();
@@ -22,6 +26,24 @@ const {
 
 <template>
   <div class="space-y-6">
+    <Card>
+      <CardHeader>
+        <CardTitle>{{ t('forms.settings.favicon.title') }}</CardTitle>
+        <CardDescription>
+          {{ t('forms.settings.favicon.description') }}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <FormFaviconForm
+          :current-favicon-url="currentForm?.faviconUrl"
+          :is-loading="faviconLoading"
+          :disabled="!isOwner"
+          @upload="handleUploadFavicon"
+          @delete="handleDeleteFavicon"
+        />
+      </CardContent>
+    </Card>
+
     <Card>
       <CardHeader>
         <CardTitle>{{ t('forms.settings.generalForm.title') }}</CardTitle>

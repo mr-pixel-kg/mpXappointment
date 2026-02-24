@@ -42,6 +42,7 @@ export function useFormSettings() {
   const membersLoading = ref(false);
   const addMemberLoading = ref(false);
   const deleteLoading = ref(false);
+  const faviconLoading = ref(false);
 
   const currentUserId = computed(() => authStore.user?.id ?? null);
 
@@ -52,6 +53,8 @@ export function useFormSettings() {
     color: currentForm.value?.color ?? '',
     visibility: currentForm.value?.visibility ?? 'private',
     isActive: currentForm.value?.isActive ?? true,
+    browserTitle: currentForm.value?.browserTitle ?? '',
+    stepper: currentForm.value?.stepper ?? true,
   }));
 
   const debouncedMembersSearch = useDebounceFn((value: string) => {
@@ -179,6 +182,43 @@ export function useFormSettings() {
     }
   }
 
+  async function handleUploadFavicon(file: File) {
+    if (!currentOrganizationId.value || !currentFormId.value) return;
+
+    faviconLoading.value = true;
+    try {
+      const updated = await formsApi.uploadFavicon(
+        currentOrganizationId.value,
+        currentFormId.value,
+        file,
+      );
+      formStore.updateCurrentForm(updated);
+      toast.success(t('forms.settings.favicon.uploaded'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('forms.settings.favicon.uploadError')));
+    } finally {
+      faviconLoading.value = false;
+    }
+  }
+
+  async function handleDeleteFavicon() {
+    if (!currentOrganizationId.value || !currentFormId.value) return;
+
+    faviconLoading.value = true;
+    try {
+      const updated = await formsApi.deleteFavicon(
+        currentOrganizationId.value,
+        currentFormId.value,
+      );
+      formStore.updateCurrentForm(updated);
+      toast.success(t('forms.settings.favicon.deleted'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('forms.settings.favicon.deleteError')));
+    } finally {
+      faviconLoading.value = false;
+    }
+  }
+
   async function handleLeaveForm() {
     if (!currentOrganizationId.value || !currentFormId.value) return;
 
@@ -215,10 +255,13 @@ export function useFormSettings() {
     membersLoading,
     addMemberLoading,
     deleteLoading,
+    faviconLoading,
 
     generalCurrentValues,
 
     handleGeneralUpdate,
+    handleUploadFavicon,
+    handleDeleteFavicon,
     fetchMembers,
     setMembersPage,
     setMembersPageSize,

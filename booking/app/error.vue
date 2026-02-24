@@ -3,6 +3,9 @@ import { AlertCircle } from 'lucide-vue-next';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/components/ui/card';
 
+const { t } = useI18n();
+const router = useRouter();
+
 const { error } = defineProps<{
   error: {
     statusCode: number;
@@ -12,7 +15,10 @@ const { error } = defineProps<{
 }>();
 
 function handleClearError() {
-  clearError({ redirect: '/' });
+  clearError();
+  if (window.history.length > 1) {
+    router.back();
+  }
 }
 </script>
 
@@ -27,18 +33,18 @@ function handleClearError() {
             <AlertCircle class="text-destructive h-8 w-8" />
           </div>
           <CardTitle class="text-2xl">
-            {{ error.statusCode === 404 ? 'Page Not Found' : 'Something Went Wrong' }}
+            {{ error.statusCode === 404 ? t('error.pageNotFound') : t('error.somethingWentWrong') }}
           </CardTitle>
           <CardDescription>
             {{
               error.statusCode === 404
-                ? 'The page you are looking for does not exist.'
-                : error.statusMessage || 'An unexpected error occurred.'
+                ? t('error.pageNotFoundDescription')
+                : error.statusMessage || t('error.genericDescription')
             }}
           </CardDescription>
         </CardHeader>
         <CardContent class="text-center">
-          <Button @click="handleClearError">Go Home</Button>
+          <Button @click="handleClearError">{{ t('error.goBack') }}</Button>
         </CardContent>
       </Card>
     </div>

@@ -1222,7 +1222,27 @@
         "visibilityPrivate": "Private - Only members can see",
         "visibilityOrganization": "Organization - All org members can see",
         "isActive": "Active",
-        "isActiveDescription": "Active forms accept new submissions."
+        "isActiveDescription": "Active forms accept new submissions.",
+        "browserTitle": "Browser Title",
+        "browserTitleDescription": "Customize the browser tab title. Use variables like {calendarName} to insert dynamic values.",
+        "browserTitlePlaceholder": "e.g. Book with {calendarName}",
+        "browserTitleVariables": "Variables",
+        "stepper": "Step Progress",
+        "stepperDescription": "Show the step progress indicator on multi-step forms."
+      },
+      "favicon": {
+        "title": "Favicon",
+        "description": "Upload a custom favicon that appears in the browser tab for your booking page.",
+        "upload": "Upload Favicon",
+        "remove": "Remove",
+        "placeholder": "32x32",
+        "hint": "PNG, JPEG or WebP. Max 5MB. Will be processed to 32x32 PNG.",
+        "uploaded": "Favicon uploaded successfully",
+        "deleted": "Favicon removed successfully",
+        "uploadError": "Failed to upload favicon",
+        "deleteError": "Failed to remove favicon",
+        "fileTooLarge": "File is too large. Maximum size is 5MB.",
+        "invalidType": "Invalid file type. Please use PNG, JPEG or WebP."
       },
       "membersManager": {
         "title": "Form Members",

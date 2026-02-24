@@ -15,6 +15,7 @@ const props = defineProps<{
   previewMode?: boolean;
   initialData?: Record<string, unknown>;
   calendarFormId?: string;
+  stepper?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -126,7 +127,7 @@ function handleValueUpdate(fieldId: string, value: unknown) {
 
     <template v-else>
       <FormStepper
-        v-if="visibleSteps.length > 1"
+        v-if="stepper !== false && visibleSteps.length > 1"
         :steps="visibleSteps"
         :current-step="currentStepIndex"
         :allow-navigation="schema?.settings?.allowStepNavigation"

@@ -15,6 +15,9 @@ export class CalendarFormFormDto {
 
   @ApiProperty()
   isActive: boolean;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  faviconUrl: string | null;
 }
 
 export class CalendarFormResponseDto {

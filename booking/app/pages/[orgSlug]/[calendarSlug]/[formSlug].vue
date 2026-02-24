@@ -5,8 +5,10 @@ import { FormRenderer } from '~/components/forms/render';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar';
+import { Button } from '~/components/ui/button';
 import type { FormSchema, PublicBookingSubmissionResponseDto } from '~/types';
 import { AppointmentStatus } from '~/types';
+import { BookingApiError, getErrorMessageKey, isRetryableError } from '~/lib/api-error';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -24,8 +26,9 @@ const { data: formData, error: fetchError } = await useAsyncData(
 );
 
 const isSubmitting = ref(false);
-const submitError = ref<string | null>(null);
+const submitError = ref<{ message: string; retryable: boolean } | null>(null);
 const submissionResult = ref<PublicBookingSubmissionResponseDto | null>(null);
+const lastSubmittedData = ref<Record<string, unknown> | null>(null);
 
 const formSchema = computed<FormSchema | null>(() => {
   if (!formData.value?.form.schema) return null;
@@ -34,27 +37,57 @@ const formSchema = computed<FormSchema | null>(() => {
 
 const isConfirmed = computed(() => submissionResult.value?.status === AppointmentStatus.CONFIRMED);
 
+const fetchErrorMessage = computed(() => {
+  if (!fetchError.value) return '';
+  const cause = fetchError.value.cause ?? fetchError.value;
+  if (cause instanceof BookingApiError) {
+    if (cause.statusCode === 404) return t('publicBooking.notFound');
+    return t(getErrorMessageKey(cause));
+  }
+  return t('publicBooking.errors.networkError');
+});
+
+function resolveBrowserTitle(): string {
+  const data = formData.value;
+  if (!data?.form.browserTitle) return data?.calendar.name ?? t('publicBooking.title');
+
+  return data.form.browserTitle
+    .replace(/\{calendarName\}/g, data.calendar.name ?? '')
+    .replace(/\{formName\}/g, data.form.name ?? '')
+    .replace(/\{organizationName\}/g, '');
+}
+
 useSeoMeta({
-  title: () => formData.value?.calendar.name ?? t('publicBooking.title'),
+  title: () => resolveBrowserTitle(),
   description: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
-  ogTitle: () => formData.value?.calendar.name ?? t('publicBooking.title'),
+  ogTitle: () => resolveBrowserTitle(),
   ogDescription: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  twitterTitle: () => formData.value?.calendar.name ?? t('publicBooking.title'),
-  twitterDescription: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
+  twitterTitle: () => resolveBrowserTitle(),
+  twitterDescription: () =>
+    formData.value?.calendar.description ?? t('publicBooking.seo.description'),
+});
+
+useHead({
+  link: computed(() => {
+    const url = formData.value?.form.faviconUrl;
+    if (!url) return [];
+    return [{ rel: 'icon', type: 'image/png', sizes: '32x32', href: url, key: 'favicon' }];
+  }),
 });
 
 defineOgImageComponent('Booking', {
   title: formData.value?.calendar.name,
   description: formData.value?.calendar.description,
-  calendarName: formData.value?.calendar.name,
   formName: formData.value?.form.name,
+  avatarUrl: formData.value?.calendar.avatarUrl,
 });
 
 async function handleSubmit(data: Record<string, unknown>) {
   if (!formData.value) return;
 
+  lastSubmittedData.value = data;
   isSubmitting.value = true;
   submitError.value = null;
 
@@ -67,10 +100,19 @@ async function handleSubmit(data: Record<string, unknown>) {
         referrer: document.referrer || undefined,
       },
     });
-  } catch {
-    submitError.value = t('publicBooking.submitError');
+  } catch (error) {
+    submitError.value = {
+      message: t(getErrorMessageKey(error)),
+      retryable: isRetryableError(error),
+    };
   } finally {
     isSubmitting.value = false;
+  }
+}
+
+function retrySubmit() {
+  if (lastSubmittedData.value) {
+    handleSubmit(lastSubmittedData.value);
   }
 }
 </script>
@@ -80,7 +122,7 @@ async function handleSubmit(data: Record<string, unknown>) {
     <Alert v-if="fetchError" variant="destructive" class="mb-6">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>{{ t('publicBooking.errorTitle') }}</AlertTitle>
-      <AlertDescription>{{ t('publicBooking.notFound') }}</AlertDescription>
+      <AlertDescription>{{ fetchErrorMessage }}</AlertDescription>
     </Alert>
 
     <template v-else-if="submissionResult">
@@ -142,13 +184,19 @@ async function handleSubmit(data: Record<string, unknown>) {
 
       <Alert v-if="submitError" variant="destructive" class="mb-6">
         <AlertCircle class="h-4 w-4" />
-        <AlertDescription>{{ submitError }}</AlertDescription>
+        <AlertDescription class="flex items-center justify-between">
+          <span>{{ submitError.message }}</span>
+          <Button v-if="submitError.retryable" variant="outline" size="sm" @click="retrySubmit">
+            {{ t('error.retry') }}
+          </Button>
+        </AlertDescription>
       </Alert>
 
       <FormRenderer
         :schema="formSchema"
         :calendar-form-id="formData.id"
         :disabled="isSubmitting"
+        :stepper="formData.form.stepper"
         @submit="handleSubmit"
       />
     </template>

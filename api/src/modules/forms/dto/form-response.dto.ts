@@ -26,6 +26,15 @@ export class FormResponseDto {
   @ApiProperty({ example: true })
   isActive: boolean;
 
+  @ApiPropertyOptional({ example: 'Book with {calendarName}', nullable: true })
+  browserTitle: string | null;
+
+  @ApiPropertyOptional({ example: 'https://cdn.example.com/forms/favicon.png', nullable: true })
+  faviconUrl: string | null;
+
+  @ApiProperty({ example: true })
+  stepper: boolean;
+
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
   organizationId: string;
 

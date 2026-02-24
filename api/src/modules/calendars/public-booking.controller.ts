@@ -157,6 +157,9 @@ export class PublicBookingController {
         name: calendarForm.form.name,
         description: calendarForm.form.description,
         schema: calendarForm.form.schema,
+        browserTitle: calendarForm.form.browserTitle ?? null,
+        faviconUrl: calendarForm.form.favicon?.url ?? null,
+        stepper: calendarForm.form.stepper,
       },
     };
   }
@@ -210,6 +213,9 @@ export class PublicBookingController {
         name: calendarForm.form.name,
         description: calendarForm.form.description,
         schema: calendarForm.form.schema,
+        browserTitle: calendarForm.form.browserTitle ?? null,
+        faviconUrl: calendarForm.form.favicon?.url ?? null,
+        stepper: calendarForm.form.stepper,
       },
     };
   }

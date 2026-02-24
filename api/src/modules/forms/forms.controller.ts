@@ -10,15 +10,22 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+
+import { FAVICON_VALIDATION } from '../../storage/constants/storage.constants';
+import { FaviconValidationPipe } from '../../storage/file-validation.pipe';
 
 import { ActiveForm } from '../../common/decorators/active-form.decorator';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
@@ -159,6 +166,42 @@ export class FormsController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.formsService.delete(form, activeUser.userId);
+  }
+
+  @Post('organizations/:organizationId/forms/:formId/favicon')
+  @RequirePermissions(['form:form.update'])
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: FAVICON_VALIDATION.maxSize } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload Form Favicon' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Favicon uploaded', type: FormResponseDto })
+  async uploadFavicon(
+    @ActiveForm('form') form: Form,
+    @ActiveForm('formMember') formMember: FormMember | null,
+    @UploadedFile(FaviconValidationPipe) file: Express.Multer.File,
+  ): Promise<FormResponseDto> {
+    return this.formsService.uploadFavicon(form.id, formMember, file);
+  }
+
+  @Delete('organizations/:organizationId/forms/:formId/favicon')
+  @RequirePermissions(['form:form.update'])
+  @ApiOperation({ summary: 'Delete Form Favicon' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Favicon deleted', type: FormResponseDto })
+  @ApiResponse({ status: 404, description: 'Form has no favicon' })
+  async deleteFavicon(
+    @ActiveForm('form') form: Form,
+    @ActiveForm('formMember') formMember: FormMember | null,
+  ): Promise<FormResponseDto> {
+    return this.formsService.deleteFavicon(form.id, formMember);
   }
 
   @Get('organizations/:organizationId/forms/:formId/schema')

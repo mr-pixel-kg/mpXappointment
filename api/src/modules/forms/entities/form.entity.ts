@@ -6,6 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -13,6 +14,7 @@ import {
 import { FormVisibility } from '../../../common/enums/form-visibility.enum';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { FormMember } from './form-member.entity';
+import { Media } from '../../media/entities/media.entity';
 
 @Entity('forms')
 @Index(['organization.id', 'slug'], { unique: true })
@@ -28,6 +30,16 @@ export class Form {
 
   @Column({ type: 'varchar', length: 500, nullable: true })
   description: string | null;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  browserTitle: string | null;
+
+  @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'favicon_id' })
+  favicon: Media | null;
+
+  @Column({ type: 'boolean', default: true })
+  stepper: boolean;
 
   @Column({ type: 'varchar', length: 7, nullable: true })
   color: string | null;

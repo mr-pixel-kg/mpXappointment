@@ -35,6 +35,7 @@ export class CalendarFormsService {
         slug: calendarForm.form.slug,
         description: calendarForm.form.description,
         isActive: calendarForm.form.isActive,
+        faviconUrl: calendarForm.form.favicon?.url ?? null,
       },
       slug: calendarForm.slug,
       isActive: calendarForm.isActive,
@@ -143,6 +144,7 @@ export class CalendarFormsService {
     const queryBuilder = this.calendarFormRepository
       .createQueryBuilder('calendarForm')
       .leftJoinAndSelect('calendarForm.form', 'form')
+      .leftJoinAndSelect('form.favicon', 'favicon')
       .leftJoinAndSelect('calendarForm.calendar', 'calendar')
       .where('calendarForm.calendarId = :calendarId', { calendarId });
 

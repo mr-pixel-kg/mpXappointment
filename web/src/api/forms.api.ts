@@ -129,6 +129,28 @@ export const formsApi = {
     return data;
   },
 
+  uploadFavicon: async (
+    organizationId: string,
+    formId: string,
+    file: File,
+  ): Promise<FormResponseDto> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await apiClient.post<FormResponseDto>(
+      `/organizations/${organizationId}/forms/${formId}/favicon`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+    return data;
+  },
+
+  deleteFavicon: async (organizationId: string, formId: string): Promise<FormResponseDto> => {
+    const { data } = await apiClient.delete<FormResponseDto>(
+      `/organizations/${organizationId}/forms/${formId}/favicon`,
+    );
+    return data;
+  },
+
   updateSchema: async (
     organizationId: string,
     formId: string,

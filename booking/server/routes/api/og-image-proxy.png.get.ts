@@ -20,7 +20,9 @@ export default defineEventHandler(async (event) => {
   const fetchUrl = url.startsWith('/') ? `${apiBaseUrl}${url}` : url;
 
   const response = await $fetch.raw(fetchUrl, { responseType: 'arrayBuffer' });
-  const png = await sharp(Buffer.from(response._data as ArrayBuffer)).png({ quality: 90 }).toBuffer();
+  const png = await sharp(Buffer.from(response._data as ArrayBuffer))
+    .png({ quality: 90 })
+    .toBuffer();
 
   setResponseHeaders(event, {
     'Content-Type': 'image/png',

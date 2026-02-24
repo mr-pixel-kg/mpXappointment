@@ -28,6 +28,9 @@ export interface PublicBookingFormResponseDto {
     name: string;
     description: string | null;
     schema: FormSchema | null;
+    browserTitle: string | null;
+    faviconUrl: string | null;
+    stepper: boolean;
   };
 }
 

@@ -52,6 +52,15 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
       :style="{ backgroundColor: form.color || '#6b7280' }"
     />
     <div class="flex items-center gap-2">
+      <Avatar class="h-6 w-6 shrink-0">
+        <AvatarImage v-if="form.faviconUrl" :src="form.faviconUrl" />
+        <AvatarFallback
+          class="text-[10px]"
+          :style="form.color ? { backgroundColor: form.color, color: 'white' } : {}"
+        >
+          {{ form.name.slice(0, 2).toUpperCase() }}
+        </AvatarFallback>
+      </Avatar>
       <CardTitle class="truncate text-base leading-tight">
         {{ form.name }}
       </CardTitle>

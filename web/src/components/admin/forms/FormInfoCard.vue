@@ -6,7 +6,7 @@ import type { FormResponseDto } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -50,6 +50,7 @@ function navigateToOrganization() {
     <CardContent class="space-y-4">
       <div class="flex items-center gap-4">
         <Avatar class="h-16 w-16">
+          <AvatarImage :src="form.faviconUrl ?? ''" />
           <AvatarFallback
             class="text-lg"
             :style="form.color ? { backgroundColor: form.color, color: 'white' } : {}"

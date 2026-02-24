@@ -50,6 +50,9 @@ export class PublicBookingFormResponseDto {
     name: string;
     description: string | null;
     schema: Record<string, unknown> | null;
+    browserTitle: string | null;
+    faviconUrl: string | null;
+    stepper: boolean;
   };
 }
 

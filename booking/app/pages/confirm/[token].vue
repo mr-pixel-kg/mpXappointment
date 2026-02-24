@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/com
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { AppointmentStatus } from '~/types';
+import { BookingApiError, getErrorMessageKey, isRetryableError } from '~/lib/api-error';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -19,10 +20,20 @@ const { data: appointment, error: fetchError } = await useAsyncData(`confirm-${t
 
 const isConfirming = ref(false);
 const isConfirmed = ref(false);
-const confirmError = ref<string | null>(null);
+const confirmError = ref<{ message: string; retryable: boolean } | null>(null);
 
 const alreadyConfirmed = computed(() => appointment.value?.status === AppointmentStatus.CONFIRMED);
 const isCancelled = computed(() => appointment.value?.status === AppointmentStatus.CANCELLED);
+
+const fetchErrorMessage = computed(() => {
+  if (!fetchError.value) return '';
+  const cause = fetchError.value.cause ?? fetchError.value;
+  if (cause instanceof BookingApiError) {
+    if (cause.statusCode === 404) return t('publicBooking.confirm.expired');
+    return t(getErrorMessageKey(cause));
+  }
+  return t('publicBooking.errors.networkError');
+});
 
 useSeoMeta({
   title: t('publicBooking.confirm.title'),
@@ -41,8 +52,11 @@ async function confirmAppointment() {
     if (appointment.value) {
       appointment.value.status = AppointmentStatus.CONFIRMED;
     }
-  } catch {
-    confirmError.value = t('publicBooking.confirm.error');
+  } catch (error) {
+    confirmError.value = {
+      message: t(getErrorMessageKey(error)),
+      retryable: isRetryableError(error),
+    };
   } finally {
     isConfirming.value = false;
   }
@@ -54,7 +68,7 @@ async function confirmAppointment() {
     <Alert v-if="fetchError && !appointment" variant="destructive">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>{{ t('publicBooking.errorTitle') }}</AlertTitle>
-      <AlertDescription>{{ t('publicBooking.confirm.expired') }}</AlertDescription>
+      <AlertDescription>{{ fetchErrorMessage }}</AlertDescription>
     </Alert>
 
     <Card v-else-if="appointment">
@@ -113,7 +127,17 @@ async function confirmAppointment() {
 
         <Alert v-if="confirmError" variant="destructive">
           <AlertCircle class="h-4 w-4" />
-          <AlertDescription>{{ confirmError }}</AlertDescription>
+          <AlertDescription class="flex items-center justify-between">
+            <span>{{ confirmError.message }}</span>
+            <Button
+              v-if="confirmError.retryable"
+              variant="outline"
+              size="sm"
+              @click="confirmAppointment"
+            >
+              {{ t('error.retry') }}
+            </Button>
+          </AlertDescription>
         </Alert>
 
         <Button

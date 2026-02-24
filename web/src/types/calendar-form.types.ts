@@ -4,6 +4,7 @@ export interface CalendarFormFormDto {
   slug: string;
   description: string | null;
   isActive: boolean;
+  faviconUrl: string | null;
 }
 
 export interface CalendarFormResponseDto {

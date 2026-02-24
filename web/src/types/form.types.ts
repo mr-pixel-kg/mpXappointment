@@ -35,6 +35,9 @@ export interface FormResponseDto {
   color: string | null;
   visibility: FormVisibility;
   isActive: boolean;
+  browserTitle: string | null;
+  faviconUrl: string | null;
+  stepper: boolean;
   organizationId: string;
   role: FormRole | null;
   members?: FormMemberPreview[];
@@ -49,6 +52,8 @@ export interface CreateFormDto {
   color?: string;
   visibility?: FormVisibility;
   isActive?: boolean;
+  browserTitle?: string;
+  stepper?: boolean;
 }
 
 export interface UpdateFormDto {
@@ -58,6 +63,8 @@ export interface UpdateFormDto {
   color?: string;
   visibility?: FormVisibility;
   isActive?: boolean;
+  browserTitle?: string;
+  stepper?: boolean;
 }
 
 export const FormSortField = {
@@ -101,6 +108,9 @@ export interface AdminFormResponseDto {
   color: string | null;
   visibility: FormVisibility;
   isActive: boolean;
+  browserTitle: string | null;
+  faviconUrl: string | null;
+  stepper: boolean;
   organizationId: string;
   organizationName: string;
   organizationSlug: string;

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { FileText, ExternalLink, Plus } from 'lucide-vue-next';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { FormResponseDto, FormQueryDto, PaginationMeta } from '@/types';
 import { formsApi } from '@/api/forms.api';
 import { getApiErrorMessage } from '@/utils/error';
@@ -131,6 +131,7 @@ onMounted(fetchForms);
                   <TableCell>
                     <div class="flex items-center gap-3">
                       <Avatar class="h-8 w-8">
+                        <AvatarImage :src="form.faviconUrl ?? ''" />
                         <AvatarFallback
                           :style="form.color ? { backgroundColor: form.color, color: 'white' } : {}"
                         >

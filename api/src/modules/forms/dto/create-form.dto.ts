@@ -64,4 +64,16 @@ export class CreateFormDto {
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ example: 'Book with {calendarName}', maxLength: 500 })
+  @IsString()
+  @IsOptional()
+  @MaxLength(500)
+  @Transform(({ value }: { value: string }) => value?.trim())
+  browserTitle?: string;
+
+  @ApiPropertyOptional({ example: true, default: true })
+  @IsBoolean()
+  @IsOptional()
+  stepper?: boolean;
 }

@@ -7,6 +7,7 @@ import { Button } from '~/components/ui/button';
 import { Textarea } from '~/components/ui/textarea';
 import { Label } from '~/components/ui/label';
 import { AppointmentStatus } from '~/types';
+import { BookingApiError, getErrorMessageKey, isRetryableError } from '~/lib/api-error';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -21,10 +22,20 @@ const { data: appointment, error: fetchError } = await useAsyncData(`cancel-${to
 
 const isCancelling = ref(false);
 const isCancelled = ref(false);
-const cancelError = ref<string | null>(null);
+const cancelError = ref<{ message: string; retryable: boolean } | null>(null);
 const reason = ref('');
 
 const alreadyCancelled = computed(() => appointment.value?.status === AppointmentStatus.CANCELLED);
+
+const fetchErrorMessage = computed(() => {
+  if (!fetchError.value) return '';
+  const cause = fetchError.value.cause ?? fetchError.value;
+  if (cause instanceof BookingApiError) {
+    if (cause.statusCode === 404) return t('publicBooking.cancel.expired');
+    return t(getErrorMessageKey(cause));
+  }
+  return t('publicBooking.errors.networkError');
+});
 
 useSeoMeta({
   title: t('publicBooking.cancel.title'),
@@ -43,8 +54,11 @@ async function cancelAppointment() {
     if (appointment.value) {
       appointment.value.status = AppointmentStatus.CANCELLED;
     }
-  } catch {
-    cancelError.value = t('publicBooking.cancel.error');
+  } catch (error) {
+    cancelError.value = {
+      message: t(getErrorMessageKey(error)),
+      retryable: isRetryableError(error),
+    };
   } finally {
     isCancelling.value = false;
   }
@@ -56,7 +70,7 @@ async function cancelAppointment() {
     <Alert v-if="fetchError && !appointment" variant="destructive">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>{{ t('publicBooking.errorTitle') }}</AlertTitle>
-      <AlertDescription>{{ t('publicBooking.cancel.expired') }}</AlertDescription>
+      <AlertDescription>{{ fetchErrorMessage }}</AlertDescription>
     </Alert>
 
     <Card v-else-if="appointment">
@@ -112,7 +126,17 @@ async function cancelAppointment() {
 
         <Alert v-if="cancelError" variant="destructive">
           <AlertCircle class="h-4 w-4" />
-          <AlertDescription>{{ cancelError }}</AlertDescription>
+          <AlertDescription class="flex items-center justify-between">
+            <span>{{ cancelError.message }}</span>
+            <Button
+              v-if="cancelError.retryable"
+              variant="outline"
+              size="sm"
+              @click="cancelAppointment"
+            >
+              {{ t('error.retry') }}
+            </Button>
+          </AlertDescription>
         </Alert>
 
         <Button

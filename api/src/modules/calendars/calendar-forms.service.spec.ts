@@ -525,6 +525,7 @@ describe('CalendarFormsService', () => {
           slug: 'booking-form',
           description: 'A booking form',
           isActive: true,
+          faviconUrl: null,
         },
         slug: 'my-slug',
         isActive: true,

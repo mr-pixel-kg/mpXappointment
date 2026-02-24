@@ -1,9 +1,8 @@
 <script setup lang="ts">
-throw createError({
-  statusCode: 404,
-  statusMessage: 'Page Not Found',
-  fatal: true,
-});
+if (import.meta.server) {
+  setResponseStatus(useRequestEvent()!, 404);
+}
+showError({ statusCode: 404, statusMessage: 'Page Not Found' });
 </script>
 
 <template>

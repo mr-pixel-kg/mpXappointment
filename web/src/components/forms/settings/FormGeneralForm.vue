@@ -19,6 +19,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { FormVisibility, type UpdateFormDto } from '@/types';
+import FormBrowserTitleField from './FormBrowserTitleField.vue';
 
 const { t } = useI18n();
 
@@ -57,8 +58,10 @@ const schema = computed(() =>
         .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, t('forms.validation.slugFormat')),
     ),
     description: optionalField(z.string().max(500, t('forms.validation.descriptionMaxLength'))),
+    browserTitle: optionalField(z.string().max(500)),
     visibility: z.enum([FormVisibility.PRIVATE, FormVisibility.ORGANIZATION]).optional(),
     isActive: z.boolean().optional(),
+    stepper: z.boolean().optional(),
   }),
 );
 
@@ -70,6 +73,8 @@ const props = defineProps<{
     color: string;
     visibility: FormVisibility;
     isActive: boolean;
+    browserTitle: string;
+    stepper: boolean;
   };
   isOwner?: boolean;
   isLoading?: boolean;
@@ -84,6 +89,8 @@ const validationSchema = computed(() => toTypedSchema(schema.value));
 const selectedColor = ref<string>(props.currentValues.color || PRESET_COLORS[5] || DEFAULT_COLOR);
 const selectedVisibility = ref(props.currentValues.visibility);
 const isActive = ref(props.currentValues.isActive);
+const browserTitle = ref<string>(props.currentValues.browserTitle || '');
+const stepper = ref(props.currentValues.stepper);
 
 const isCustomColor = computed(() => !PRESET_COLORS.includes(selectedColor.value));
 
@@ -98,8 +105,10 @@ const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
     name: props.currentValues.name,
     slug: props.currentValues.slug,
     description: props.currentValues.description,
+    browserTitle: props.currentValues.browserTitle || undefined,
     visibility: undefined,
     isActive: undefined,
+    stepper: undefined,
   },
 });
 
@@ -109,13 +118,17 @@ watch(
     selectedColor.value = newValues.color || PRESET_COLORS[5] || DEFAULT_COLOR;
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
+    browserTitle.value = newValues.browserTitle || '';
+    stepper.value = newValues.stepper;
     resetForm({
       values: {
         name: newValues.name,
         slug: newValues.slug,
         description: newValues.description,
+        browserTitle: newValues.browserTitle || undefined,
         visibility: undefined,
         isActive: undefined,
+        stepper: undefined,
       },
     });
   },
@@ -153,7 +166,9 @@ const hasChanges = computed(() => {
     meta.value.dirty ||
     selectedColor.value !== props.currentValues.color ||
     selectedVisibility.value !== props.currentValues.visibility ||
-    isActive.value !== props.currentValues.isActive
+    isActive.value !== props.currentValues.isActive ||
+    browserTitle.value !== (props.currentValues.browserTitle || '') ||
+    stepper.value !== props.currentValues.stepper
   );
 });
 
@@ -171,6 +186,9 @@ const onSubmit = handleSubmit((formValues) => {
   if (selectedVisibility.value !== props.currentValues.visibility)
     data.visibility = selectedVisibility.value;
   if (isActive.value !== props.currentValues.isActive) data.isActive = isActive.value;
+  if (browserTitle.value !== (props.currentValues.browserTitle || ''))
+    data.browserTitle = browserTitle.value || undefined;
+  if (stepper.value !== props.currentValues.stepper) data.stepper = stepper.value;
 
   emit('submit', data);
 });
@@ -240,6 +258,14 @@ defineExpose({ reset: resetForm });
           <FieldError v-if="errors.length" :errors="errors" />
         </Field>
       </VeeField>
+
+      <Field>
+        <FieldLabel>{{ t('forms.settings.generalForm.browserTitle') }}</FieldLabel>
+        <FormBrowserTitleField v-model="browserTitle" :disabled="props.isLoading" />
+        <FieldDescription>{{
+          t('forms.settings.generalForm.browserTitleDescription')
+        }}</FieldDescription>
+      </Field>
 
       <Field>
         <FieldLabel>{{ t('forms.settings.generalForm.color') }}</FieldLabel>
@@ -312,6 +338,18 @@ defineExpose({ reset: resetForm });
           </p>
         </div>
         <Switch id="form-active" v-model:model-value="isActive" :disabled="props.isLoading" />
+      </div>
+
+      <div class="flex items-center justify-between rounded-lg border p-4">
+        <div class="space-y-0.5">
+          <Label for="form-stepper" class="text-base">{{
+            t('forms.settings.generalForm.stepper')
+          }}</Label>
+          <p class="text-muted-foreground text-sm">
+            {{ t('forms.settings.generalForm.stepperDescription') }}
+          </p>
+        </div>
+        <Switch id="form-stepper" v-model:model-value="stepper" :disabled="props.isLoading" />
       </div>
 
       <Button type="submit" class="w-fit" :disabled="!hasChanges || props.isLoading">

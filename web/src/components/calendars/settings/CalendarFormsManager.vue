@@ -13,6 +13,7 @@ import {
   ExternalLink,
   ClipboardList,
 } from 'lucide-vue-next';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { CalendarFormResponseDto, CalendarRole, PaginationMeta } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -243,22 +244,30 @@ function goToFormSettings(formSlug: string) {
           <template v-if="table.getRowModel().rows.length">
             <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
               <TableCell>
-                <div>
-                  <div class="flex items-center gap-1">
-                    <span class="font-medium">{{ row.original.form.name }}</span>
-                    <Button
-                      v-if="row.original.isActive"
-                      variant="ghost"
-                      size="icon"
-                      class="h-6 w-6"
-                      :title="t('calendars.settings.formsManager.openBookingLink')"
-                      @click="openBookingLink(row.original.slug)"
-                    >
-                      <ExternalLink class="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                  <div v-if="row.original.form.description" class="text-muted-foreground text-sm">
-                    {{ row.original.form.description }}
+                <div class="flex items-center gap-3">
+                  <Avatar class="h-8 w-8 shrink-0">
+                    <AvatarImage :src="row.original.form.faviconUrl ?? ''" />
+                    <AvatarFallback class="bg-muted">
+                      <FileText class="text-muted-foreground h-4 w-4" />
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <div class="flex items-center gap-1">
+                      <span class="font-medium">{{ row.original.form.name }}</span>
+                      <Button
+                        v-if="row.original.isActive"
+                        variant="ghost"
+                        size="icon"
+                        class="h-6 w-6"
+                        :title="t('calendars.settings.formsManager.openBookingLink')"
+                        @click="openBookingLink(row.original.slug)"
+                      >
+                        <ExternalLink class="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                    <div v-if="row.original.form.description" class="text-muted-foreground text-sm">
+                      {{ row.original.form.description }}
+                    </div>
                   </div>
                 </div>
               </TableCell>

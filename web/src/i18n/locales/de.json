@@ -1218,7 +1218,27 @@
         "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
         "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
         "isActive": "Aktiv",
-        "isActiveDescription": "Aktive Formulare nehmen neue Einsendungen an."
+        "isActiveDescription": "Aktive Formulare nehmen neue Einsendungen an.",
+        "browserTitle": "Browser-Titel",
+        "browserTitleDescription": "Passen Sie den Browser-Tab-Titel an. Verwenden Sie Variablen wie {calendarName} für dynamische Werte.",
+        "browserTitlePlaceholder": "z.B. Buchen bei {calendarName}",
+        "browserTitleVariables": "Variablen",
+        "stepper": "Schrittanzeige",
+        "stepperDescription": "Zeigt die Schrittfortschrittsanzeige bei mehrstufigen Formularen an."
+      },
+      "favicon": {
+        "title": "Favicon",
+        "description": "Laden Sie ein benutzerdefiniertes Favicon hoch, das im Browser-Tab Ihrer Buchungsseite angezeigt wird.",
+        "upload": "Favicon hochladen",
+        "remove": "Entfernen",
+        "placeholder": "32x32",
+        "hint": "PNG, JPEG oder WebP. Max. 5 MB. Wird zu 32x32 PNG verarbeitet.",
+        "uploaded": "Favicon erfolgreich hochgeladen",
+        "deleted": "Favicon erfolgreich entfernt",
+        "uploadError": "Favicon konnte nicht hochgeladen werden",
+        "deleteError": "Favicon konnte nicht entfernt werden",
+        "fileTooLarge": "Datei ist zu groß. Maximale Größe ist 5 MB.",
+        "invalidType": "Ungültiger Dateityp. Bitte verwenden Sie PNG, JPEG oder WebP."
       },
       "membersManager": {
         "title": "Formularmitglieder",

@@ -8,6 +8,7 @@ import {
 
 import {
   AVATAR_VALIDATION,
+  FAVICON_VALIDATION,
   type FileValidationPreset,
   LOGO_VALIDATION,
 } from './constants/storage.constants';
@@ -48,5 +49,12 @@ export class AvatarValidationPipe extends FileValidationPipe {
 export class LogoValidationPipe extends FileValidationPipe {
   constructor() {
     super(LOGO_VALIDATION);
+  }
+}
+
+@Injectable()
+export class FaviconValidationPipe extends FileValidationPipe {
+  constructor() {
+    super(FAVICON_VALIDATION);
   }
 }

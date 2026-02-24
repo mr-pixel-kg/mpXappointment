@@ -130,9 +130,15 @@ function clearSelection(event: MouseEvent) {
               @click="selectForm(form)"
             >
               <div
-                class="bg-muted flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-medium"
+                class="bg-muted flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md text-xs font-medium"
               >
-                {{ getInitials(form) }}
+                <img
+                  v-if="form.faviconUrl"
+                  :src="form.faviconUrl"
+                  :alt="form.name"
+                  class="h-full w-full object-cover"
+                />
+                <span v-else>{{ getInitials(form) }}</span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="truncate text-sm font-medium">{{ form.name }}</div>

@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { FileText, Plus, MoreHorizontal, Pencil, Unlink } from 'lucide-vue-next';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { CalendarFormResponseDto, CalendarFormQueryDto, PaginationMeta } from '@/types';
 import { calendarFormsApi } from '@/api/calendar-forms.api';
 import { getApiErrorMessage } from '@/utils/error';
@@ -125,9 +126,12 @@ defineExpose({ fetchCalendarForms });
                 <TableRow v-for="cf in calendarForms" :key="cf.id">
                   <TableCell>
                     <div class="flex items-center gap-3">
-                      <div class="bg-muted flex h-8 w-8 items-center justify-center rounded-full">
-                        <FileText class="text-muted-foreground h-4 w-4" />
-                      </div>
+                      <Avatar class="h-8 w-8">
+                        <AvatarImage :src="cf.form.faviconUrl ?? ''" />
+                        <AvatarFallback class="bg-muted">
+                          <FileText class="text-muted-foreground h-4 w-4" />
+                        </AvatarFallback>
+                      </Avatar>
                       <div class="font-medium">{{ cf.form.name }}</div>
                     </div>
                   </TableCell>

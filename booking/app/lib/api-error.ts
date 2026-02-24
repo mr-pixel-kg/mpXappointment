@@ -25,3 +25,24 @@ export class BookingApiError extends Error {
     );
   }
 }
+
+export function getErrorMessageKey(error: unknown): string {
+  if (error instanceof BookingApiError) {
+    switch (error.statusCode) {
+      case 404:
+        return 'publicBooking.errors.notFound';
+      case 422:
+        return 'publicBooking.errors.validation';
+      case 429:
+        return 'publicBooking.errors.rateLimited';
+      default:
+        if (error.statusCode && error.statusCode >= 500) return 'publicBooking.errors.serverError';
+        return 'publicBooking.errors.generic';
+    }
+  }
+  return 'publicBooking.errors.networkError';
+}
+
+export function isRetryableError(error: unknown): boolean {
+  return error instanceof BookingApiError && error.isRetryable;
+}

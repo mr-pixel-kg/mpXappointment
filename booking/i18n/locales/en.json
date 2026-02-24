@@ -43,7 +43,23 @@
       "expired": "This cancellation link has expired or is invalid.",
       "invalidToken": "Invalid cancellation link.",
       "error": "Failed to cancel appointment. Please try again."
+    },
+    "errors": {
+      "notFound": "The requested resource was not found.",
+      "validation": "Please check your input and try again.",
+      "rateLimited": "Too many requests. Please wait a moment and try again.",
+      "serverError": "A server error occurred. Please try again later.",
+      "networkError": "A network error occurred. Please check your connection.",
+      "generic": "An unexpected error occurred. Please try again."
     }
+  },
+  "error": {
+    "pageNotFound": "Page Not Found",
+    "somethingWentWrong": "Something Went Wrong",
+    "pageNotFoundDescription": "The page you are looking for does not exist.",
+    "genericDescription": "An unexpected error occurred.",
+    "goBack": "Go Back",
+    "retry": "Try Again"
   },
   "forms": {
     "render": {

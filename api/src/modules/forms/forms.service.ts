@@ -6,6 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { paginate } from 'nestjs-typeorm-paginate';
 import { Repository } from 'typeorm';
@@ -13,8 +14,13 @@ import { Repository } from 'typeorm';
 import { FormRole } from '../../common/enums/form-role.enum';
 import { FormVisibility } from '../../common/enums/form-visibility.enum';
 import { SortOrder } from '../../common/enums/sort-order.enum';
+import { FAVICON_VALIDATION, StoragePaths } from '../../storage/constants/storage.constants';
+import { ImageService } from '../../storage/image.service';
+import { StorageService } from '../../storage/storage.service';
+import type { StorageConfig } from '../../config/storage.config';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { AdminFormQueryDto, AdminFormSortField } from './dto/admin-form-query.dto';
@@ -31,6 +37,7 @@ import { FormMember } from './entities/form-member.entity';
 @Injectable()
 export class FormsService {
   private readonly logger = new Logger(FormsService.name);
+  private readonly storageBucket: string;
 
   constructor(
     @InjectRepository(Form)
@@ -42,7 +49,14 @@ export class FormsService {
     private readonly auditService: AuditService,
     @Inject(forwardRef(() => OrganizationQuotaService))
     private readonly organizationQuotaService: OrganizationQuotaService,
-  ) {}
+    private readonly storageService: StorageService,
+    private readonly mediaService: MediaService,
+    private readonly imageService: ImageService,
+    private readonly configService: ConfigService,
+  ) {
+    const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
+    this.storageBucket = storageConfig.API_STORAGE_BUCKET;
+  }
 
   toFormResponse(form: Form, role: FormRole | null): FormResponseDto {
     return {
@@ -53,6 +67,9 @@ export class FormsService {
       color: form.color,
       visibility: form.visibility,
       isActive: form.isActive,
+      browserTitle: form.browserTitle ?? null,
+      faviconUrl: form.favicon?.url ?? null,
+      stepper: form.stepper,
       organizationId: form.organization?.id ?? '',
       role,
       createdAt: form.createdAt,
@@ -107,6 +124,8 @@ export class FormsService {
         color: dto.color || null,
         visibility: dto.visibility || FormVisibility.PRIVATE,
         isActive: dto.isActive ?? true,
+        browserTitle: dto.browserTitle || null,
+        stepper: dto.stepper ?? true,
         organization: { id: organizationId },
       });
       savedForm = await queryRunner.manager.save(form);
@@ -150,6 +169,9 @@ export class FormsService {
       color: savedForm.color,
       visibility: savedForm.visibility,
       isActive: savedForm.isActive,
+      browserTitle: savedForm.browserTitle ?? null,
+      faviconUrl: null,
+      stepper: savedForm.stepper,
       organizationId,
       role: FormRole.OWNER,
       createdAt: savedForm.createdAt,
@@ -199,7 +221,8 @@ export class FormsService {
 
     const queryBuilder = this.formRepository
       .createQueryBuilder('form')
-      .leftJoinAndSelect('form.organization', 'organization');
+      .leftJoinAndSelect('form.organization', 'organization')
+      .leftJoinAndSelect('form.favicon', 'favicon');
 
     if (organizationId) {
       queryBuilder.andWhere('form.organizationId = :organizationId', { organizationId });
@@ -268,6 +291,9 @@ export class FormsService {
       color: form.color,
       visibility: form.visibility,
       isActive: form.isActive,
+      browserTitle: form.browserTitle ?? null,
+      faviconUrl: form.favicon?.url ?? null,
+      stepper: form.stepper,
       organizationId: form.organization?.id ?? '',
       organizationName: form.organization?.name ?? '',
       organizationSlug: form.organization?.slug ?? '',
@@ -300,6 +326,7 @@ export class FormsService {
 
     const queryBuilder = this.formRepository
       .createQueryBuilder('form')
+      .leftJoinAndSelect('form.favicon', 'favicon')
       .where('form.organizationId = :organizationId', { organizationId });
 
     if (visibility) {
@@ -380,6 +407,9 @@ export class FormsService {
       color: form.color,
       visibility: form.visibility,
       isActive: form.isActive,
+      browserTitle: form.browserTitle ?? null,
+      faviconUrl: form.favicon?.url ?? null,
+      stepper: form.stepper,
       organizationId,
       role: (roleMap.get(form.id) as FormRole) || null,
       members: membersByForm.get(form.id) || [],
@@ -424,6 +454,12 @@ export class FormsService {
         throw new ForbiddenException('Only the form owner can change visibility');
       }
       changes.visibility = { old: form.visibility, new: dto.visibility };
+    }
+    if (dto.browserTitle !== undefined && dto.browserTitle !== form.browserTitle) {
+      changes.browserTitle = { old: form.browserTitle, new: dto.browserTitle };
+    }
+    if (dto.stepper !== undefined && dto.stepper !== form.stepper) {
+      changes.stepper = { old: form.stepper, new: dto.stepper };
     }
 
     await this.formRepository.update(form.id, dto);
@@ -480,6 +516,84 @@ export class FormsService {
       status: AuditStatus.SUCCESS,
       metadata: { organizationId: form.organization?.id },
     });
+  }
+
+  async uploadFavicon(
+    formId: string,
+    formMember: FormMember | null,
+    file: Express.Multer.File,
+  ): Promise<FormResponseDto> {
+    const form = await this.findById(formId);
+    const oldFavicon = form.favicon;
+
+    const processedImage = await this.imageService.processSquareImage(
+      file.buffer,
+      FAVICON_VALIDATION,
+    );
+
+    const filename = StoragePaths.generateTimestampedFilename(processedImage.extension);
+    const objectKey = StoragePaths.formFavicon(formId, filename);
+
+    const uploadResult = await this.storageService.uploadFile(
+      this.storageBucket,
+      objectKey,
+      processedImage.buffer,
+      { contentType: processedImage.mimeType, size: processedImage.buffer.length },
+    );
+
+    const mediaInput: CreateMediaInput = {
+      bucket: this.storageBucket,
+      key: objectKey,
+      originalName: file.originalname,
+      mimeType: processedImage.mimeType,
+      size: processedImage.buffer.length,
+      etag: uploadResult.etag,
+    };
+    form.favicon = await this.mediaService.create(mediaInput);
+    const updatedForm = await this.formRepository.save(form);
+
+    if (oldFavicon) {
+      await this.mediaService.softDelete(oldFavicon.id);
+    }
+
+    this.auditService.log({
+      actorId: formMember?.user?.id ?? 'system',
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.UPDATED,
+      resourceType: 'form',
+      resourceId: form.id,
+      resourceName: form.name,
+      status: AuditStatus.SUCCESS,
+      metadata: { action: 'favicon_uploaded' },
+    });
+
+    return this.toFormResponse(updatedForm, formMember?.role ?? null);
+  }
+
+  async deleteFavicon(formId: string, formMember: FormMember | null): Promise<FormResponseDto> {
+    const form = await this.findById(formId);
+
+    if (!form.favicon) {
+      throw new NotFoundException('Form does not have a favicon');
+    }
+
+    const oldFavicon = form.favicon;
+    form.favicon = null;
+    const updatedForm = await this.formRepository.save(form);
+    await this.mediaService.softDelete(oldFavicon.id);
+
+    this.auditService.log({
+      actorId: formMember?.user?.id ?? 'system',
+      actorType: ActorType.USER,
+      eventType: EventTypes.FORM.UPDATED,
+      resourceType: 'form',
+      resourceId: form.id,
+      resourceName: form.name,
+      status: AuditStatus.SUCCESS,
+      metadata: { action: 'favicon_deleted' },
+    });
+
+    return this.toFormResponse(updatedForm, formMember?.role ?? null);
   }
 
   private getSortField(sort: FormSortField): string {
