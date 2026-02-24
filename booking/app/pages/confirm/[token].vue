@@ -7,10 +7,11 @@ import { Button } from '~/components/ui/button';
 import { AppointmentStatus } from '~/types';
 
 const route = useRoute();
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const { getByConfirmationToken, confirmByToken } = useBookingApi();
 
 const token = route.params.token as string;
+const { formatDate, formatTime } = useFormatters();
 
 const { data: appointment, error: fetchError } = await useAsyncData(`confirm-${token}`, () =>
   getByConfirmationToken(token),
@@ -27,24 +28,6 @@ useSeoMeta({
   title: t('publicBooking.confirm.title'),
   robots: 'noindex, nofollow',
 });
-
-function formatDate(date: Date | string): string {
-  const d = new Date(date);
-  return d.toLocaleDateString(locale.value, {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
-
-function formatTime(date: Date | string): string {
-  const d = new Date(date);
-  return d.toLocaleTimeString(locale.value, {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 async function confirmAppointment() {
   if (!token) return;

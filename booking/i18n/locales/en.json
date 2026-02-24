@@ -113,7 +113,12 @@
           "appointmentDetails": "Appointment Details",
           "contactDetails": "Contact Details",
           "additionalInfo": "Additional Information",
-          "noData": "No information to display"
+          "noData": "No information to display",
+          "duration": {
+            "minutes": "{count} min",
+            "hours": "{count} hour | {count} hours",
+            "hoursAndMinutes": "{hours}h {minutes}min"
+          }
         }
       }
     }

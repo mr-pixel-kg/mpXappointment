@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Calendar, Clock, Timer, User, Mail, Phone } from 'lucide-vue-next';
 import { Separator } from '~/components/ui/separator';
 import type { FormStep, FormSchema } from '~/types';
 import { FormStepType } from '~/types';
+import { isLayoutElement } from '../utils';
 
 const props = defineProps<{
   step: FormStep;
@@ -10,44 +12,16 @@ const props = defineProps<{
   allValues: Record<string, unknown>;
 }>();
 
-const { t, locale } = useI18n();
-
-function formatDate(dateStr: string): string {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString(locale.value, {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  } catch {
-    return dateStr;
-  }
-}
-
-function formatTime(isoStr: string): string {
-  if (!isoStr) return '-';
-  try {
-    const date = new Date(isoStr);
-    return date.toLocaleTimeString(locale.value, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-  } catch {
-    return isoStr;
-  }
-}
+const { t } = useI18n();
+const { formatDate, formatTime } = useFormatters();
 
 function formatDuration(minutes: number | undefined): string {
   if (!minutes) return '-';
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return t('forms.render.templates.summary.duration.minutes', { count: minutes });
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
-  if (mins === 0) return `${hours} hour${hours > 1 ? 's' : ''}`;
-  return `${hours}h ${mins}min`;
+  if (mins === 0) return t('forms.render.templates.summary.duration.hours', { count: hours });
+  return t('forms.render.templates.summary.duration.hoursAndMinutes', { hours, minutes: mins });
 }
 
 function formatValue(value: unknown): string {
@@ -57,14 +31,14 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-function getCustomFieldEntries(): { label: string; value: string }[] {
+const customFieldEntries = computed(() => {
   const entries: { label: string; value: string }[] = [];
   const steps = props.schema?.steps ?? [];
 
   for (const step of steps) {
     if (step.type === FormStepType.CUSTOM && step.fields) {
       for (const field of step.fields) {
-        if (['heading', 'paragraph', 'divider'].includes(field.type)) continue;
+        if (isLayoutElement(field.type)) continue;
 
         const value = props.allValues[field.id];
         if (value !== undefined && value !== null && value !== '') {
@@ -78,20 +52,20 @@ function getCustomFieldEntries(): { label: string; value: string }[] {
   }
 
   return entries;
-}
+});
 
-const hasDateTimeData = () => {
-  return props.allValues.start_time || props.allValues.end_time || props.allValues.duration;
-};
+const hasDateTimeData = computed(() => {
+  return !!(props.allValues.start_time || props.allValues.end_time || props.allValues.duration);
+});
 
-const hasContactData = () => {
-  return (
+const hasContactData = computed(() => {
+  return !!(
     props.allValues.first_name ||
     props.allValues.last_name ||
     props.allValues.email ||
     props.allValues.phone
   );
-};
+});
 </script>
 
 <template>
@@ -109,7 +83,7 @@ const hasContactData = () => {
     </header>
 
     <div class="space-y-6">
-      <div v-if="hasDateTimeData()">
+      <div v-if="hasDateTimeData">
         <h4 class="mb-3 text-sm font-medium">
           {{ t('forms.render.templates.summary.appointmentDetails') }}
         </h4>
@@ -132,9 +106,9 @@ const hasContactData = () => {
         </div>
       </div>
 
-      <Separator v-if="hasDateTimeData() && hasContactData()" />
+      <Separator v-if="hasDateTimeData && hasContactData" />
 
-      <div v-if="hasContactData()">
+      <div v-if="hasContactData">
         <h4 class="mb-3 text-sm font-medium">
           {{ t('forms.render.templates.summary.contactDetails') }}
         </h4>
@@ -157,17 +131,17 @@ const hasContactData = () => {
       </div>
 
       <Separator
-        v-if="(hasDateTimeData() || hasContactData()) && getCustomFieldEntries().length > 0"
+        v-if="(hasDateTimeData || hasContactData) && customFieldEntries.length > 0"
       />
 
-      <div v-if="getCustomFieldEntries().length > 0">
+      <div v-if="customFieldEntries.length > 0">
         <h4 class="mb-3 text-sm font-medium">
           {{ t('forms.render.templates.summary.additionalInfo') }}
         </h4>
         <div class="bg-muted/50 rounded-lg p-4">
           <dl class="grid gap-2 sm:grid-cols-2 sm:gap-4">
             <div
-              v-for="entry in getCustomFieldEntries()"
+              v-for="entry in customFieldEntries"
               :key="entry.label"
               class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4"
             >
@@ -183,7 +157,7 @@ const hasContactData = () => {
       </div>
 
       <div
-        v-if="!hasDateTimeData() && !hasContactData() && getCustomFieldEntries().length === 0"
+        v-if="!hasDateTimeData && !hasContactData && customFieldEntries.length === 0"
         class="text-muted-foreground py-8 text-center"
       >
         {{ t('forms.render.templates.summary.noData') }}

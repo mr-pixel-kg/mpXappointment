@@ -29,7 +29,7 @@ const submissionResult = ref<PublicBookingSubmissionResponseDto | null>(null);
 
 const formSchema = computed<FormSchema | null>(() => {
   if (!formData.value?.form.schema) return null;
-  return formData.value.form.schema as unknown as FormSchema;
+  return formData.value.form.schema;
 });
 
 const isConfirmed = computed(() => submissionResult.value?.status === AppointmentStatus.CONFIRMED);

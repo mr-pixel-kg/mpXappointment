@@ -1,4 +1,5 @@
 import type { AppointmentStatus, AttendeeInfo } from './appointment.types';
+import type { FormSchema } from './form.types';
 
 export interface PublicBookingSubmitDto {
   data: Record<string, unknown>;
@@ -26,7 +27,7 @@ export interface PublicBookingFormResponseDto {
     id: string;
     name: string;
     description: string | null;
-    schema: Record<string, unknown> | null;
+    schema: FormSchema | null;
   };
 }
 

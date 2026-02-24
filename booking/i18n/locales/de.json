@@ -113,7 +113,12 @@
           "appointmentDetails": "Termindetails",
           "contactDetails": "Kontaktdaten",
           "additionalInfo": "Zusätzliche Informationen",
-          "noData": "Keine Informationen zum Anzeigen"
+          "noData": "Keine Informationen zum Anzeigen",
+          "duration": {
+            "minutes": "{count} Min.",
+            "hours": "{count} Stunde | {count} Stunden",
+            "hoursAndMinutes": "{hours} Std. {minutes} Min."
+          }
         }
       }
     }
