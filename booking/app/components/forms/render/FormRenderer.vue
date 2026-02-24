@@ -1,18 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import { ChevronLeft, ChevronRight, Send } from 'lucide-vue-next';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent } from '~/components/ui/card';
 import { Alert, AlertDescription } from '~/components/ui/alert';
-import {
-  FormStepType,
-  TemplateStepType,
-  FormFieldType,
-  type FormSchema,
-  type FormField,
-} from '~/types';
+import type { FormSchema } from '~/types';
 import { useConditions } from './useConditions';
-import { EMAIL_REGEX, isLayoutElement } from './utils';
+import { useFormValidation } from '~/composables/useFormValidation';
 import FormStepper from './FormStepper.vue';
 import StepRenderer from './StepRenderer.vue';
 
@@ -31,7 +25,6 @@ const { t } = useI18n();
 
 const currentStepIndex = ref(0);
 const values = ref<Record<string, unknown>>({});
-const errors = ref<Record<string, string>>({});
 const isSubmitting = ref(false);
 
 watch(
@@ -48,12 +41,17 @@ watch(
   () => props.schema,
   () => {
     currentStepIndex.value = 0;
-    errors.value = {};
+    clearAllErrors();
   },
 );
 
 const valuesRef = computed(() => values.value);
 const { evaluateCondition } = useConditions(valuesRef);
+const { errors, validateStep, clearError, clearAllErrors } = useFormValidation(
+  valuesRef,
+  t,
+  evaluateCondition,
+);
 
 const visibleSteps = computed(() => {
   if (!props.schema?.steps) return [];
@@ -70,193 +68,34 @@ const isFirstStep = computed(() => currentStepIndex.value === 0);
 const isLastStep = computed(() => currentStepIndex.value === visibleSteps.value.length - 1);
 const hasSteps = computed(() => visibleSteps.value.length > 0);
 
-function isFieldRequired(field: FormField): boolean {
-  if (field.required) return true;
-  if (field.requiredIf) {
-    return evaluateCondition(field.requiredIf);
-  }
-  return false;
+function focusFirstFieldInStep() {
+  const stepContainer = document.querySelector('[data-step-content]');
+  const firstFocusable = stepContainer?.querySelector<HTMLElement>(
+    'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])',
+  );
+  firstFocusable?.focus();
 }
 
-function validateField(field: FormField): boolean {
-  const value = values.value[field.id];
-
-  if (isFieldRequired(field)) {
-    if (
-      value === undefined ||
-      value === null ||
-      value === '' ||
-      (Array.isArray(value) && value.length === 0)
-    ) {
-      errors.value[field.id] = t('forms.render.validation.required');
-      return false;
-    }
-  }
-
-  if (value === undefined || value === null || value === '') return true;
-
-  if (typeof value === 'string' && field.validation) {
-    if (field.validation.minLength && value.length < field.validation.minLength) {
-      errors.value[field.id] =
-        field.validation.customError ||
-        t('forms.render.validation.minLength', { min: field.validation.minLength });
-      return false;
-    }
-    if (field.validation.maxLength && value.length > field.validation.maxLength) {
-      errors.value[field.id] =
-        field.validation.customError ||
-        t('forms.render.validation.maxLength', { max: field.validation.maxLength });
-      return false;
-    }
-    if (field.validation.pattern) {
-      const regex = new RegExp(field.validation.pattern);
-      if (!regex.test(value)) {
-        errors.value[field.id] =
-          field.validation.customError || t('forms.render.validation.pattern');
-        return false;
-      }
-    }
-  }
-
-  if (typeof value === 'number' && field.validation) {
-    if (field.validation.min !== undefined && value < field.validation.min) {
-      errors.value[field.id] =
-        field.validation.customError ||
-        t('forms.render.validation.min', { min: field.validation.min });
-      return false;
-    }
-    if (field.validation.max !== undefined && value > field.validation.max) {
-      errors.value[field.id] =
-        field.validation.customError ||
-        t('forms.render.validation.max', { max: field.validation.max });
-      return false;
-    }
-  }
-
-  if (field.type === FormFieldType.RATING && typeof value === 'number') {
-    const rateMin = field.rateMin ?? 1;
-    const rateMax = field.rateMax ?? 5;
-    if (value < rateMin || value > rateMax) {
-      errors.value[field.id] = t('forms.render.validation.ratingRange', {
-        min: rateMin,
-        max: rateMax,
-      });
-      return false;
-    }
-  }
-
-  if (Array.isArray(value) && field.validation) {
-    if (field.validation.minItems !== undefined && value.length < field.validation.minItems) {
-      errors.value[field.id] =
-        field.validation.customError ||
-        t('forms.render.validation.minItems', { min: field.validation.minItems });
-      return false;
-    }
-    if (field.validation.maxItems !== undefined && value.length > field.validation.maxItems) {
-      errors.value[field.id] =
-        field.validation.customError ||
-        t('forms.render.validation.maxItems', { max: field.validation.maxItems });
-      return false;
-    }
-  }
-
-  if (
-    (field.type === FormFieldType.DATE || field.type === FormFieldType.DATETIME) &&
-    typeof value === 'string' &&
-    field.validation
-  ) {
-    const dateValue = new Date(value);
-    if (!isNaN(dateValue.getTime())) {
-      if (field.validation.minDate) {
-        const minDate = new Date(field.validation.minDate);
-        if (!isNaN(minDate.getTime()) && dateValue < minDate) {
-          errors.value[field.id] =
-            field.validation.customError || t('forms.render.validation.minDate');
-          return false;
-        }
-      }
-      if (field.validation.maxDate) {
-        const maxDate = new Date(field.validation.maxDate);
-        if (!isNaN(maxDate.getTime()) && dateValue > maxDate) {
-          errors.value[field.id] =
-            field.validation.customError || t('forms.render.validation.maxDate');
-          return false;
-        }
-      }
-    }
-  }
-
-  if (field.type === FormFieldType.EMAIL && typeof value === 'string') {
-    if (!EMAIL_REGEX.test(value)) {
-      errors.value[field.id] = t('forms.render.validation.email');
-      return false;
-    }
-  }
-
-  if (field.options && field.options.length > 0 && value !== undefined && value !== null) {
-    const validValues = field.options.map((o) => o.value);
-    if (Array.isArray(value)) {
-      const invalidValues = value.filter((v) => !validValues.includes(String(v)));
-      if (invalidValues.length > 0) {
-        errors.value[field.id] = t('forms.render.validation.invalidOption');
-        return false;
-      }
-    } else {
-      if (!validValues.includes(String(value))) {
-        errors.value[field.id] = t('forms.render.validation.invalidOption');
-        return false;
-      }
-    }
-  }
-
-  return true;
-}
-
-function validateCurrentStep(): boolean {
-  errors.value = {};
-  const step = currentStep.value;
-  if (!step) return true;
-
-  let isValid = true;
-
-  if (step.fields && step.fields.length > 0) {
-    for (const field of step.fields) {
-      if (isLayoutElement(field.type as FormFieldType)) continue;
-
-      if (step.type === FormStepType.CUSTOM) {
-        if (field.visible === false) continue;
-        if (field.visibleIf && !evaluateCondition(field.visibleIf)) continue;
-      }
-
-      if (!validateField(field)) {
-        isValid = false;
-      }
-    }
-  }
-
-  if (step.type === FormStepType.TEMPLATE && step.templateType === TemplateStepType.SUMMARY) {
-    return true;
-  }
-
-  return isValid;
-}
-
-function goToPreviousStep() {
+async function goToPreviousStep() {
   if (!isFirstStep.value) {
     currentStepIndex.value--;
+    await nextTick();
+    focusFirstFieldInStep();
   }
 }
 
-function goToNextStep() {
-  if (!validateCurrentStep()) return;
+async function goToNextStep() {
+  if (!currentStep.value || !validateStep(currentStep.value)) return;
 
   if (!isLastStep.value) {
     currentStepIndex.value++;
+    await nextTick();
+    focusFirstFieldInStep();
   }
 }
 
 function handleSubmit() {
-  if (!validateCurrentStep()) return;
+  if (!currentStep.value || !validateStep(currentStep.value)) return;
 
   if (props.previewMode) {
     return;
@@ -269,10 +108,7 @@ function handleSubmit() {
 
 function handleValueUpdate(fieldId: string, value: unknown) {
   values.value[fieldId] = value;
-  if (errors.value[fieldId]) {
-    const { [fieldId]: _, ...rest } = errors.value;
-    errors.value = rest;
-  }
+  clearError(fieldId);
 }
 </script>
 
@@ -298,7 +134,7 @@ function handleValueUpdate(fieldId: string, value: unknown) {
       />
 
       <Card v-if="currentStep">
-        <CardContent class="pt-6">
+        <CardContent class="pt-6" data-step-content>
           <StepRenderer
             :step="currentStep"
             :schema="schema!"

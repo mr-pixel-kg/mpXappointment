@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Clock } from 'lucide-vue-next';
 import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
 import type { DateValue } from 'reka-ui';
 import { Calendar } from '~/components/ui/calendar';
 import { Button } from '~/components/ui/button';
-import type { AvailabilitySlotDto, FieldOption, FormStep } from '~/types';
+import {
+  TemplateFieldId,
+  type AvailabilitySlotDto,
+  type FieldOption,
+  type FormStep,
+} from '~/types';
 
 const DEFAULT_DURATION_OPTIONS: FieldOption[] = [
   { value: '15', label: '15 min' },
@@ -44,28 +49,15 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
-const { getAvailability } = useBookingApi();
+const { formatTime, formatDateShort, utcToLocalDateString } = useFormatters();
 
-const isLoadingSlots = ref(false);
-const fetchError = ref<string | null>(null);
-const availableSlots = ref<AvailabilitySlotDto[]>([]);
-const selectedCalendarDate = ref<string>('');
+const selectedCalendarDate = ref('');
 
-function utcToLocalDateString(utcIsoString: string): string {
-  try {
-    const date = new Date(utcIsoString);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  } catch {
-    return '';
-  }
-}
-
-const dateField = computed(() => props.step.fields?.find((f) => f.id === 'date'));
-const timeField = computed(() => props.step.fields?.find((f) => f.id === 'time'));
-const durationField = computed(() => props.step.fields?.find((f) => f.id === 'duration'));
+const dateField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.DATE));
+const timeField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.TIME));
+const durationField = computed(() =>
+  props.step.fields?.find((f) => f.id === TemplateFieldId.DURATION),
+);
 
 const dateLabel = computed(
   () => dateField.value?.label ?? t('forms.render.templates.dateTimeSelect.dateLabel'),
@@ -99,6 +91,18 @@ const selectedDate = computed(() => {
 });
 
 const needsDurationSelection = computed(() => durationOptions.value.length > 1);
+
+const calendarFormIdRef = computed(() => props.calendarFormId);
+const previewModeRef = computed(() => !!props.previewMode);
+const selectedDurationRef = computed(() => selectedDuration.value);
+
+const { isLoadingSlots, fetchError, availableSlots, fetchAvailability, generatePreviewSlots } =
+  useAvailability({
+    calendarFormId: calendarFormIdRef,
+    previewMode: previewModeRef,
+    selectedDuration: selectedDurationRef,
+    selectedCalendarDate,
+  });
 
 const slotsForSelectedDate = computed(() => {
   if (!selectedDate.value) return [];
@@ -154,33 +158,6 @@ function calendarDateFromValue(dateStr: string): DateValue | undefined {
     return parseDate(dateStr);
   } catch {
     return undefined;
-  }
-}
-
-function formatTime(isoString: string): string {
-  try {
-    const date = new Date(isoString);
-    return date.toLocaleTimeString(locale.value, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-  } catch {
-    return isoString;
-  }
-}
-
-function formatDateValue(dateStr: string): string {
-  if (!dateStr) return '';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString(locale.value, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
-  } catch {
-    return dateStr;
   }
 }
 
@@ -281,72 +258,6 @@ function selectTimeSlot(slot: AvailabilitySlotDto) {
   });
 }
 
-function generatePreviewSlots(dateStr: string, duration: number): AvailabilitySlotDto[] {
-  const slots: AvailabilitySlotDto[] = [];
-  const baseDate = new Date(dateStr);
-
-  for (let hour = 9; hour < 17; hour++) {
-    const start = new Date(baseDate);
-    start.setHours(hour, 0, 0, 0);
-
-    const end = new Date(start);
-    end.setMinutes(start.getMinutes() + duration);
-
-    if (end.getHours() <= 17) {
-      slots.push({
-        date: dateStr,
-        start: start.toISOString(),
-        end: end.toISOString(),
-      });
-    }
-  }
-  return slots;
-}
-
-async function fetchAvailability() {
-  if (!props.calendarFormId || props.previewMode) return;
-
-  isLoadingSlots.value = true;
-  fetchError.value = null;
-
-  try {
-    const todayDate = today(getLocalTimeZone());
-    const startDate = `${todayDate.year}-${String(todayDate.month).padStart(2, '0')}-${String(todayDate.day).padStart(2, '0')}`;
-    const endDateObj = todayDate.add({ days: 30 });
-    const endDate = `${endDateObj.year}-${String(endDateObj.month).padStart(2, '0')}-${String(endDateObj.day).padStart(2, '0')}`;
-
-    const response = await getAvailability(props.calendarFormId, {
-      startDate,
-      endDate,
-      slotDuration: selectedDuration.value ?? undefined,
-    });
-
-    availableSlots.value = response.availableSlots;
-  } catch (e) {
-    fetchError.value = t('forms.render.templates.dateTimeSelect.fetchError');
-    console.error('Failed to fetch availability:', e);
-  } finally {
-    isLoadingSlots.value = false;
-  }
-}
-
-watch(
-  () => selectedDuration.value,
-  () => {
-    if (props.previewMode) {
-      if (selectedCalendarDate.value && selectedDuration.value) {
-        availableSlots.value = generatePreviewSlots(
-          selectedCalendarDate.value,
-          selectedDuration.value,
-        );
-      }
-    } else {
-      availableSlots.value = [];
-      fetchAvailability();
-    }
-  },
-);
-
 onMounted(() => {
   if (props.modelValue?.duration === null && defaultDuration.value !== undefined) {
     emit('update:modelValue', {
@@ -431,14 +342,19 @@ onMounted(() => {
               <label class="text-base font-medium">
                 {{ timeSlotsLabel }}
                 <span v-if="selectedDate" class="text-muted-foreground ml-2 text-sm">
-                  {{ formatDateValue(selectedDate) }}
+                  {{ formatDateShort(selectedDate) }}
                 </span>
               </label>
               <div
                 class="relative mt-2 flex min-h-0 flex-1 flex-col rounded-lg border p-4"
                 :class="{ 'border-destructive': timeSlotErrors.length > 0 }"
+                aria-live="polite"
               >
-                <div v-if="isLoadingSlots" class="flex h-full items-center justify-center">
+                <div
+                  v-if="isLoadingSlots"
+                  class="flex h-full items-center justify-center"
+                  role="status"
+                >
                   <div class="border-primary h-8 w-8 animate-spin rounded-full border-b-2" />
                 </div>
 

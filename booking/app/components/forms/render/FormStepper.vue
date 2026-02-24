@@ -2,6 +2,8 @@
 import { Check } from 'lucide-vue-next';
 import type { FormStep } from '~/types';
 
+const { t } = useI18n();
+
 const props = defineProps<{
   steps: FormStep[];
   currentStep: number;
@@ -26,12 +28,21 @@ function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
 </script>
 
 <template>
-  <div v-if="steps.length > 1" class="flex w-full items-center gap-2">
+  <nav
+    v-if="steps.length > 1"
+    :aria-label="t('forms.render.navigation.steps')"
+    class="flex w-full items-center gap-2"
+  >
     <template v-for="(step, index) in steps" :key="step.id">
       <div
         class="flex flex-col items-center gap-2"
         :class="{ 'cursor-pointer': allowNavigation }"
+        :role="allowNavigation ? 'button' : undefined"
+        :tabindex="allowNavigation ? 0 : undefined"
+        :aria-current="getStepState(index) === 'current' ? 'step' : undefined"
         @click="handleStepClick(index)"
+        @keydown.enter="handleStepClick(index)"
+        @keydown.space.prevent="handleStepClick(index)"
       >
         <div
           class="flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors"
@@ -66,5 +77,5 @@ function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
         }"
       />
     </template>
-  </div>
+  </nav>
 </template>

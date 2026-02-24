@@ -7,8 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
-import { Label } from '~/components/ui/label';
 import type { FormField } from '~/types';
+import BaseInputField from './BaseInputField.vue';
 
 const props = defineProps<{
   field: FormField;
@@ -32,28 +32,25 @@ const options = computed(() => props.field.options ?? []);
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label :for="field.id" class="flex items-center gap-1">
-      {{ field.label }}
-      <span v-if="field.required" class="text-destructive">*</span>
-    </Label>
-    <Select v-model="value" :disabled="disabled">
-      <SelectTrigger :id="field.id" :class="{ 'border-destructive': error }">
-        <SelectValue
-          :placeholder="field.placeholder || t('forms.render.fields.select.placeholder')"
-        />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem v-for="option in options" :key="option.value" :value="option.value">
-          {{ option.label || option.value }}
-        </SelectItem>
-      </SelectContent>
-    </Select>
-    <p v-if="field.description" class="text-muted-foreground text-sm">
-      {{ field.description }}
-    </p>
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+  <BaseInputField :field="field" :error="error" :disabled="disabled">
+    <template #default="{ fieldId, disabled: isDisabled, hasError, ariaDescribedby, ariaInvalid }">
+      <Select v-model="value" :disabled="isDisabled">
+        <SelectTrigger
+          :id="fieldId"
+          :class="{ 'border-destructive': hasError }"
+          :aria-describedby="ariaDescribedby"
+          :aria-invalid="ariaInvalid"
+        >
+          <SelectValue
+            :placeholder="field.placeholder || t('forms.render.fields.select.placeholder')"
+          />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="option in options" :key="option.value" :value="option.value">
+            {{ option.label || option.value }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </template>
+  </BaseInputField>
 </template>

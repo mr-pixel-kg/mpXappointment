@@ -49,7 +49,8 @@
         "previous": "Zurück",
         "next": "Weiter",
         "submit": "Absenden",
-        "submitPreview": "Absenden (Vorschau)"
+        "submitPreview": "Absenden (Vorschau)",
+        "steps": "Formularschritte"
       },
       "validation": {
         "required": "Dieses Feld ist erforderlich",
@@ -73,7 +74,13 @@
         "number": { "placeholder": "Zahl eingeben" },
         "textarea": { "placeholder": "Geben Sie Ihren Text hier ein" },
         "select": { "placeholder": "Option auswählen" },
-        "multiselect": { "placeholder": "Optionen auswählen" },
+        "multiselect": {
+          "placeholder": "Optionen auswählen",
+          "remove": "{item} entfernen"
+        },
+        "rating": {
+          "ariaLabel": "{rating} von {max} bewerten"
+        },
         "date": { "placeholder": "Datum auswählen" },
         "time": { "placeholder": "Zeit auswählen" },
         "datetime": {

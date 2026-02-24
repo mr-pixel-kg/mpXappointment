@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Star, Smile, Meh, Frown } from 'lucide-vue-next';
-import { Label } from '~/components/ui/label';
 import { Button } from '~/components/ui/button';
 import type { FormField } from '~/types';
+import BaseInputField from './BaseInputField.vue';
 
 const props = defineProps<{
   field: FormField;
@@ -15,6 +15,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [value: number | null];
 }>();
+
+const { t } = useI18n();
 
 const value = computed({
   get: () => props.modelValue ?? null,
@@ -39,78 +41,81 @@ function getSmileyIcon(rating: number, total: number) {
   if (ratio <= 0.66) return Meh;
   return Smile;
 }
+
+function getRatingAriaLabel(rating: number): string {
+  return t('forms.render.fields.rating.ariaLabel', { rating, max: rateMax.value });
+}
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label class="flex items-center gap-1">
-      {{ field.label }}
-      <span v-if="field.required" class="text-destructive">*</span>
-    </Label>
+  <BaseInputField :field="field" :error="error" :disabled="disabled">
+    <template #default="{ disabled: isDisabled }">
+      <div class="flex gap-1" role="radiogroup" :aria-label="field.label">
+        <template v-if="rateType === 'stars'">
+          <Button
+            v-for="rating in ratingItems"
+            :key="rating"
+            type="button"
+            variant="ghost"
+            size="icon"
+            :disabled="isDisabled"
+            :aria-label="getRatingAriaLabel(rating)"
+            :aria-checked="value === rating"
+            role="radio"
+            class="h-8 w-8"
+            @click="value = rating"
+          >
+            <Star
+              class="h-5 w-5"
+              :class="
+                value !== null && rating <= value
+                  ? 'fill-yellow-400 text-yellow-400'
+                  : 'text-muted-foreground'
+              "
+            />
+          </Button>
+        </template>
 
-    <div class="flex gap-1">
-      <template v-if="rateType === 'stars'">
-        <Button
-          v-for="rating in ratingItems"
-          :key="rating"
-          type="button"
-          variant="ghost"
-          size="icon"
-          :disabled="disabled"
-          class="h-8 w-8"
-          @click="value = rating"
-        >
-          <Star
-            class="h-5 w-5"
-            :class="
-              value !== null && rating <= value
-                ? 'fill-yellow-400 text-yellow-400'
-                : 'text-muted-foreground'
-            "
-          />
-        </Button>
-      </template>
+        <template v-else-if="rateType === 'numbers'">
+          <Button
+            v-for="rating in ratingItems"
+            :key="rating"
+            type="button"
+            :variant="value === rating ? 'default' : 'outline'"
+            size="sm"
+            :disabled="isDisabled"
+            :aria-label="getRatingAriaLabel(rating)"
+            :aria-checked="value === rating"
+            role="radio"
+            class="h-8 w-8"
+            @click="value = rating"
+          >
+            {{ rating }}
+          </Button>
+        </template>
 
-      <template v-else-if="rateType === 'numbers'">
-        <Button
-          v-for="rating in ratingItems"
-          :key="rating"
-          type="button"
-          :variant="value === rating ? 'default' : 'outline'"
-          size="sm"
-          :disabled="disabled"
-          class="h-8 w-8"
-          @click="value = rating"
-        >
-          {{ rating }}
-        </Button>
-      </template>
-
-      <template v-else-if="rateType === 'smileys'">
-        <Button
-          v-for="rating in ratingItems"
-          :key="rating"
-          type="button"
-          variant="ghost"
-          size="icon"
-          :disabled="disabled"
-          class="h-8 w-8"
-          @click="value = rating"
-        >
-          <component
-            :is="getSmileyIcon(rating, rateMax)"
-            class="h-5 w-5"
-            :class="value === rating ? 'text-primary' : 'text-muted-foreground'"
-          />
-        </Button>
-      </template>
-    </div>
-
-    <p v-if="field.description" class="text-muted-foreground text-sm">
-      {{ field.description }}
-    </p>
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+        <template v-else-if="rateType === 'smileys'">
+          <Button
+            v-for="rating in ratingItems"
+            :key="rating"
+            type="button"
+            variant="ghost"
+            size="icon"
+            :disabled="isDisabled"
+            :aria-label="getRatingAriaLabel(rating)"
+            :aria-checked="value === rating"
+            role="radio"
+            class="h-8 w-8"
+            @click="value = rating"
+          >
+            <component
+              :is="getSmileyIcon(rating, rateMax)"
+              class="h-5 w-5"
+              :class="value === rating ? 'text-primary' : 'text-muted-foreground'"
+            />
+          </Button>
+        </template>
+      </div>
+    </template>
+  </BaseInputField>
 </template>

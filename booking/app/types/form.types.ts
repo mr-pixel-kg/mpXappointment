@@ -117,7 +117,24 @@ export interface FormField {
   content?: string;
 }
 
-export type TemplateStepConfigData = Record<string, unknown>;
+export interface DateTimeSelectConfig {
+  defaultDuration?: number;
+  allowedDurations?: number[];
+  lookaheadDays?: number;
+  workingHoursStart?: number;
+  workingHoursEnd?: number;
+}
+
+export interface ContactInfoConfig {
+  showPhone?: boolean;
+  requirePhone?: boolean;
+}
+
+export interface SummaryConfig {
+  showCustomFields?: boolean;
+}
+
+export type TemplateStepConfigData = DateTimeSelectConfig | ContactInfoConfig | SummaryConfig;
 
 export interface FormStep {
   id: string;

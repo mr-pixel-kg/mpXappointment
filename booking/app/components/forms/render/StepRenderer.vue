@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { FormStepType, TemplateStepType, type FormStep, type FormSchema } from '~/types';
+import {
+  FormStepType,
+  TemplateStepType,
+  TemplateFieldId,
+  type FormStep,
+  type FormSchema,
+} from '~/types';
 import { useConditions } from './useConditions';
 import FieldRenderer from './FieldRenderer.vue';
 import { DateTimeSelectTemplate, ContactInfoTemplate, SummaryTemplate } from './templates';
@@ -41,38 +47,38 @@ function handleFieldUpdate(fieldId: string, value: unknown) {
 
 const dateTimeSelectValue = computed({
   get: () => {
-    const durationField = props.step.fields?.find((f) => f.id === 'duration');
+    const durationField = props.step.fields?.find((f) => f.id === TemplateFieldId.DURATION);
     const defaultDuration = durationField?.defaultValue ? Number(durationField.defaultValue) : null;
 
     return {
-      date: (props.values.date as string) ?? '',
-      time: (props.values.time as string) ?? '',
-      start_time: (props.values.start_time as string) ?? '',
-      end_time: (props.values.end_time as string) ?? '',
-      duration: (props.values.duration as number | null) ?? defaultDuration,
+      date: (props.values[TemplateFieldId.DATE] as string) ?? '',
+      time: (props.values[TemplateFieldId.TIME] as string) ?? '',
+      start_time: (props.values[TemplateFieldId.START_TIME] as string) ?? '',
+      end_time: (props.values[TemplateFieldId.END_TIME] as string) ?? '',
+      duration: (props.values[TemplateFieldId.DURATION] as number | null) ?? defaultDuration,
     };
   },
   set: (val) => {
-    emit('update:value', 'date', val.date);
-    emit('update:value', 'time', val.time);
-    emit('update:value', 'start_time', val.start_time);
-    emit('update:value', 'end_time', val.end_time);
-    emit('update:value', 'duration', val.duration);
+    emit('update:value', TemplateFieldId.DATE, val.date);
+    emit('update:value', TemplateFieldId.TIME, val.time);
+    emit('update:value', TemplateFieldId.START_TIME, val.start_time);
+    emit('update:value', TemplateFieldId.END_TIME, val.end_time);
+    emit('update:value', TemplateFieldId.DURATION, val.duration);
   },
 });
 
 const contactInfoValue = computed({
   get: () => ({
-    first_name: (props.values.first_name as string) ?? '',
-    last_name: (props.values.last_name as string) ?? '',
-    email: (props.values.email as string) ?? '',
-    phone: (props.values.phone as string) ?? '',
+    first_name: (props.values[TemplateFieldId.FIRST_NAME] as string) ?? '',
+    last_name: (props.values[TemplateFieldId.LAST_NAME] as string) ?? '',
+    email: (props.values[TemplateFieldId.EMAIL] as string) ?? '',
+    phone: (props.values[TemplateFieldId.PHONE] as string) ?? '',
   }),
   set: (val) => {
-    emit('update:value', 'first_name', val.first_name);
-    emit('update:value', 'last_name', val.last_name);
-    emit('update:value', 'email', val.email);
-    emit('update:value', 'phone', val.phone);
+    emit('update:value', TemplateFieldId.FIRST_NAME, val.first_name);
+    emit('update:value', TemplateFieldId.LAST_NAME, val.last_name);
+    emit('update:value', TemplateFieldId.EMAIL, val.email);
+    emit('update:value', TemplateFieldId.PHONE, val.phone);
   },
 });
 </script>

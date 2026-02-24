@@ -1,4 +1,5 @@
 import { ofetch } from 'ofetch';
+import { BookingApiError } from '~/lib/api-error';
 import type {
   PublicBookingFormResponseDto,
   PublicBookingSubmitDto,
@@ -9,7 +10,27 @@ import type {
   PublicAvailabilityResponseDto,
 } from '~/types';
 
-export function useBookingApi() {
+export interface BookingApi {
+  getFormBySlug(
+    orgSlug: string,
+    calendarSlug: string,
+    formSlug: string,
+  ): Promise<PublicBookingFormResponseDto>;
+  submit(
+    calendarFormId: string,
+    payload: PublicBookingSubmitDto,
+  ): Promise<PublicBookingSubmissionResponseDto>;
+  getAvailability(
+    calendarFormId: string,
+    query: PublicAvailabilityQueryDto,
+  ): Promise<PublicAvailabilityResponseDto>;
+  getByConfirmationToken(token: string): Promise<PublicAppointmentResponseDto>;
+  confirmByToken(token: string): Promise<PublicAppointmentResponseDto>;
+  getByCancellationToken(token: string): Promise<PublicAppointmentResponseDto>;
+  cancelByToken(token: string, payload?: CancelAppointmentDto): Promise<void>;
+}
+
+export function useBookingApi(): BookingApi {
   const config = useRuntimeConfig();
   const { locale } = useI18n();
 
@@ -22,6 +43,12 @@ export function useBookingApi() {
     baseURL,
     onRequest({ options }) {
       options.headers.set('x-lang', locale.value);
+    },
+    onResponseError({ response }) {
+      throw BookingApiError.fromFetchError({
+        statusCode: response.status,
+        data: response._data,
+      });
     },
   });
 

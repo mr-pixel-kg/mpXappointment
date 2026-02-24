@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { Mail, Phone } from 'lucide-vue-next';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
-import type { FormStep } from '~/types';
+import { TemplateFieldId, type FormStep } from '~/types';
 
 const props = defineProps<{
   step: FormStep;
@@ -30,10 +30,14 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const firstNameField = computed(() => props.step.fields?.find((f) => f.id === 'first_name'));
-const lastNameField = computed(() => props.step.fields?.find((f) => f.id === 'last_name'));
-const emailField = computed(() => props.step.fields?.find((f) => f.id === 'email'));
-const phoneField = computed(() => props.step.fields?.find((f) => f.id === 'phone'));
+const firstNameField = computed(() =>
+  props.step.fields?.find((f) => f.id === TemplateFieldId.FIRST_NAME),
+);
+const lastNameField = computed(() =>
+  props.step.fields?.find((f) => f.id === TemplateFieldId.LAST_NAME),
+);
+const emailField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.EMAIL));
+const phoneField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.PHONE));
 
 const showPhone = computed(() => !!phoneField.value);
 

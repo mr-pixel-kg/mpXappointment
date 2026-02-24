@@ -2,8 +2,7 @@
 import { computed } from 'vue';
 import { Calendar, Clock, Timer, User, Mail, Phone } from 'lucide-vue-next';
 import { Separator } from '~/components/ui/separator';
-import type { FormStep, FormSchema } from '~/types';
-import { FormStepType } from '~/types';
+import { FormStepType, TemplateFieldId, type FormStep, type FormSchema } from '~/types';
 import { isLayoutElement } from '../utils';
 
 const props = defineProps<{
@@ -55,15 +54,19 @@ const customFieldEntries = computed(() => {
 });
 
 const hasDateTimeData = computed(() => {
-  return !!(props.allValues.start_time || props.allValues.end_time || props.allValues.duration);
+  return !!(
+    props.allValues[TemplateFieldId.START_TIME] ||
+    props.allValues[TemplateFieldId.END_TIME] ||
+    props.allValues[TemplateFieldId.DURATION]
+  );
 });
 
 const hasContactData = computed(() => {
   return !!(
-    props.allValues.first_name ||
-    props.allValues.last_name ||
-    props.allValues.email ||
-    props.allValues.phone
+    props.allValues[TemplateFieldId.FIRST_NAME] ||
+    props.allValues[TemplateFieldId.LAST_NAME] ||
+    props.allValues[TemplateFieldId.EMAIL] ||
+    props.allValues[TemplateFieldId.PHONE]
   );
 });
 </script>
@@ -90,18 +93,22 @@ const hasContactData = computed(() => {
         <div class="bg-muted/50 space-y-3 rounded-lg p-4">
           <div class="flex items-center gap-3">
             <Calendar class="text-muted-foreground h-4 w-4" />
-            <span class="text-sm">{{ formatDate(allValues.start_time as string) }}</span>
+            <span class="text-sm">{{
+              formatDate(allValues[TemplateFieldId.START_TIME] as string)
+            }}</span>
           </div>
           <div class="flex items-center gap-3">
             <Clock class="text-muted-foreground h-4 w-4" />
             <span class="text-sm"
-              >{{ formatTime(allValues.start_time as string) }} -
-              {{ formatTime(allValues.end_time as string) }}</span
+              >{{ formatTime(allValues[TemplateFieldId.START_TIME] as string) }} -
+              {{ formatTime(allValues[TemplateFieldId.END_TIME] as string) }}</span
             >
           </div>
           <div class="flex items-center gap-3">
             <Timer class="text-muted-foreground h-4 w-4" />
-            <span class="text-sm">{{ formatDuration(allValues.duration as number) }}</span>
+            <span class="text-sm">{{
+              formatDuration(allValues[TemplateFieldId.DURATION] as number)
+            }}</span>
           </div>
         </div>
       </div>
@@ -116,23 +123,22 @@ const hasContactData = computed(() => {
           <div class="flex items-center gap-3">
             <User class="text-muted-foreground h-4 w-4" />
             <span class="text-sm">
-              {{ allValues.first_name || '-' }} {{ allValues.last_name || '' }}
+              {{ allValues[TemplateFieldId.FIRST_NAME] || '-' }}
+              {{ allValues[TemplateFieldId.LAST_NAME] || '' }}
             </span>
           </div>
-          <div v-if="allValues.email" class="flex items-center gap-3">
+          <div v-if="allValues[TemplateFieldId.EMAIL]" class="flex items-center gap-3">
             <Mail class="text-muted-foreground h-4 w-4" />
-            <span class="text-sm">{{ allValues.email }}</span>
+            <span class="text-sm">{{ allValues[TemplateFieldId.EMAIL] }}</span>
           </div>
-          <div v-if="allValues.phone" class="flex items-center gap-3">
+          <div v-if="allValues[TemplateFieldId.PHONE]" class="flex items-center gap-3">
             <Phone class="text-muted-foreground h-4 w-4" />
-            <span class="text-sm">{{ allValues.phone }}</span>
+            <span class="text-sm">{{ allValues[TemplateFieldId.PHONE] }}</span>
           </div>
         </div>
       </div>
 
-      <Separator
-        v-if="(hasDateTimeData || hasContactData) && customFieldEntries.length > 0"
-      />
+      <Separator v-if="(hasDateTimeData || hasContactData) && customFieldEntries.length > 0" />
 
       <div v-if="customFieldEntries.length > 0">
         <h4 class="mb-3 text-sm font-medium">

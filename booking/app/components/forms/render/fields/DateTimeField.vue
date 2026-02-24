@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
 import type { FormField } from '~/types';
+import BaseInputField from './BaseInputField.vue';
 
 const props = defineProps<{
   field: FormField;
@@ -29,36 +29,31 @@ const timeValue = computed({
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label class="flex items-center gap-1">
-      {{ field.label }}
-      <span v-if="field.required" class="text-destructive">*</span>
-    </Label>
-    <div class="flex gap-2">
-      <Input
-        :id="`${field.id}-date`"
-        v-model="dateValue"
-        type="date"
-        :placeholder="t('forms.render.fields.datetime.datePlaceholder')"
-        :disabled="disabled"
-        :class="{ 'border-destructive': error }"
-        class="flex-1"
-      />
-      <Input
-        :id="`${field.id}-time`"
-        v-model="timeValue"
-        type="time"
-        :placeholder="t('forms.render.fields.datetime.timePlaceholder')"
-        :disabled="disabled"
-        :class="{ 'border-destructive': error }"
-        class="w-32"
-      />
-    </div>
-    <p v-if="field.description" class="text-muted-foreground text-sm">
-      {{ field.description }}
-    </p>
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+  <BaseInputField :field="field" :error="error" :disabled="disabled">
+    <template #default="{ disabled: isDisabled, hasError, ariaDescribedby, ariaInvalid }">
+      <div class="flex gap-2">
+        <Input
+          :id="`${field.id}-date`"
+          v-model="dateValue"
+          type="date"
+          :placeholder="t('forms.render.fields.datetime.datePlaceholder')"
+          :disabled="isDisabled"
+          :class="{ 'border-destructive': hasError }"
+          :aria-describedby="ariaDescribedby"
+          :aria-invalid="ariaInvalid"
+          class="flex-1"
+        />
+        <Input
+          :id="`${field.id}-time`"
+          v-model="timeValue"
+          type="time"
+          :placeholder="t('forms.render.fields.datetime.timePlaceholder')"
+          :disabled="isDisabled"
+          :class="{ 'border-destructive': hasError }"
+          :aria-invalid="ariaInvalid"
+          class="w-32"
+        />
+      </div>
+    </template>
+  </BaseInputField>
 </template>

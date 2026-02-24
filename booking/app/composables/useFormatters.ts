@@ -1,4 +1,11 @@
-export function useFormatters() {
+export interface Formatters {
+  formatDate: (date: Date | string) => string;
+  formatDateShort: (date: Date | string) => string;
+  formatTime: (date: Date | string) => string;
+  utcToLocalDateString: (utcIsoString: string) => string;
+}
+
+export function useFormatters(): Formatters {
   const { locale } = useI18n();
 
   function formatDate(date: Date | string): string {
@@ -11,6 +18,15 @@ export function useFormatters() {
     });
   }
 
+  function formatDateShort(date: Date | string): string {
+    const d = new Date(date);
+    return d.toLocaleDateString(locale.value, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+  }
+
   function formatTime(date: Date | string): string {
     const d = new Date(date);
     return d.toLocaleTimeString(locale.value, {
@@ -19,5 +35,17 @@ export function useFormatters() {
     });
   }
 
-  return { formatDate, formatTime };
+  function utcToLocalDateString(utcIsoString: string): string {
+    try {
+      const date = new Date(utcIsoString);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    } catch {
+      return '';
+    }
+  }
+
+  return { formatDate, formatDateShort, formatTime, utcToLocalDateString };
 }

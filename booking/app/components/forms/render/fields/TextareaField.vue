@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Textarea } from '~/components/ui/textarea';
-import { Label } from '~/components/ui/label';
 import type { FormField } from '~/types';
+import BaseInputField from './BaseInputField.vue';
 
 const props = defineProps<{
   field: FormField;
@@ -24,24 +24,18 @@ const value = computed({
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label :for="field.id" class="flex items-center gap-1">
-      {{ field.label }}
-      <span v-if="field.required" class="text-destructive">*</span>
-    </Label>
-    <Textarea
-      :id="field.id"
-      v-model="value"
-      :placeholder="field.placeholder || t('forms.render.fields.textarea.placeholder')"
-      :disabled="disabled"
-      :class="{ 'border-destructive': error }"
-      :rows="4"
-    />
-    <p v-if="field.description" class="text-muted-foreground text-sm">
-      {{ field.description }}
-    </p>
-    <p v-if="error" class="text-destructive text-sm">
-      {{ error }}
-    </p>
-  </div>
+  <BaseInputField :field="field" :error="error" :disabled="disabled">
+    <template #default="{ fieldId, disabled: isDisabled, hasError, ariaDescribedby, ariaInvalid }">
+      <Textarea
+        :id="fieldId"
+        v-model="value"
+        :placeholder="field.placeholder || t('forms.render.fields.textarea.placeholder')"
+        :disabled="isDisabled"
+        :class="{ 'border-destructive': hasError }"
+        :rows="4"
+        :aria-describedby="ariaDescribedby"
+        :aria-invalid="ariaInvalid"
+      />
+    </template>
+  </BaseInputField>
 </template>
