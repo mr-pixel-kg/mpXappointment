@@ -3,7 +3,7 @@ description: Lint, type check, test, and build a package
 
 inputs:
   package-dir:
-    description: Package directory (api or web)
+    description: Package directory (api, dashboard, or booking)
     required: true
   has-tests:
     description: Whether the package has unit tests

@@ -3,10 +3,10 @@ description: Verify that the git tag version matches the version in package.json
 
 inputs:
   package:
-    description: Package name for display (e.g., api or web)
+    description: Package name for display (e.g., api, dashboard, or booking)
     required: true
   path:
-    description: Path to package.json (e.g., api/package.json)
+    description: Path to package.json (e.g., packages/api/package.json)
     required: true
 
 runs:

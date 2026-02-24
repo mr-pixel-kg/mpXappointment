@@ -24,17 +24,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            api
+            packages/api
             .github
 
       - name: Test API
         uses: ./.github/actions/test-package
         with:
-          package-dir: api
+          package-dir: packages/api
           has-tests: "true"
 
-  test-web:
-    name: Test Web
+  test-dashboard:
+    name: Test Dashboard
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -44,13 +44,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            web
+            packages/dashboard
             .github
 
-      - name: Test Web
+      - name: Test Dashboard
         uses: ./.github/actions/test-package
         with:
-          package-dir: web
+          package-dir: packages/dashboard
 
   test-booking:
     name: Test Booking
@@ -63,17 +63,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            booking
+            packages/booking
             .github
 
       - name: Test Booking
         uses: ./.github/actions/test-package
         with:
-          package-dir: booking
+          package-dir: packages/booking
 
   docker:
     name: Docker (${{ matrix.package }})
-    needs: [test-api, test-web, test-booking]
+    needs: [test-api, test-dashboard, test-booking]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -85,13 +85,13 @@ jobs:
       matrix:
         include:
           - package: api
-            context: ./api
+            context: ./packages/api
             image: ghcr.io/mr-pixel-kg/mpxappointment-api
-          - package: web
-            context: ./web
-            image: ghcr.io/mr-pixel-kg/mpxappointment-web
+          - package: dashboard
+            context: ./packages/dashboard
+            image: ghcr.io/mr-pixel-kg/mpxappointment-dashboard
           - package: booking
-            context: ./booking
+            context: ./packages/booking
             image: ghcr.io/mr-pixel-kg/mpxappointment-booking
     steps:
       - name: Checkout
@@ -136,7 +136,7 @@ jobs:
       - name: Compute expected version
         id: version
         run: |
-          VERSION=$(jq -r '.version' api/package.json)
+          VERSION=$(jq -r '.version' packages/api/package.json)
           SHORT_SHA="${GITHUB_SHA::7}"
           echo "expected=${VERSION}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 

@@ -1,17 +1,17 @@
 includes:
   api:
-    babfile: ./api/babfiles/babfile.api.yaml
+    babfile: ./packages/api/babfiles/babfile.api.yaml
   booking:
-    babfile: ./booking/babfiles/babfile.booking.yaml
-  web:
-    babfile: ./web/babfiles/babfile.web.yaml
+    babfile: ./packages/booking/babfiles/babfile.booking.yaml
+  dashboard:
+    babfile: ./packages/dashboard/babfiles/babfile.dashboard.yaml
 
 tasks:
   check:
     desc: useful for pre commit checks
     run:
       - task: api:check
-      - task: web:check
+      - task: dashboard:check
       - task: booking:check
 
   lefthook:install:
@@ -67,22 +67,22 @@ tasks:
     desc: install all sub package dependencies
     run:
       - cmd: pnpm install
-        dir: ./web
+        dir: ./packages/dashboard
       - cmd: pnpm install
-        dir: ./api
+        dir: ./packages/api
       - cmd: pnpm install
-        dir: ./booking
+        dir: ./packages/booking
 
   bump:
-    desc: Bump version in api, web and booking package.json
+    desc: Bump version in api, dashboard and booking package.json
     run:
       - cmd: |
           echo "Current versions:"
-          echo "  api: $(node -p "require('./api/package.json').version")"
-          echo "  web: $(node -p "require('./web/package.json').version")"
-          echo "  booking: $(node -p "require('./booking/package.json').version")"
+          echo "  api: $(node -p "require('./packages/api/package.json').version")"
+          echo "  dashboard: $(node -p "require('./packages/dashboard/package.json').version")"
+          echo "  booking: $(node -p "require('./packages/booking/package.json').version")"
           echo ""
-          echo "Auto-bump default: $(node -p "const v=require('./api/package.json').version.split('.');v[2]=+v[2]+1;v.join('.')")"
+          echo "Auto-bump default: $(node -p "const v=require('./packages/api/package.json').version.split('.');v[2]=+v[2]+1;v.join('.')")"
 
       - prompt: version
         type: input
@@ -93,11 +93,11 @@ tasks:
       - cmd: |
           VERSION="${{ version }}"
           if [ -z "$VERSION" ]; then
-            VERSION=$(node -p "const v=require('./api/package.json').version.split('.');v[2]=+v[2]+1;v.join('.')")
+            VERSION=$(node -p "const v=require('./packages/api/package.json').version.split('.');v[2]=+v[2]+1;v.join('.')")
           fi
           node -e "
             const fs = require('fs');
-            ['./api/package.json','./web/package.json','./booking/package.json'].forEach(f => {
+            ['./packages/api/package.json','./packages/dashboard/package.json','./packages/booking/package.json'].forEach(f => {
               const pkg = JSON.parse(fs.readFileSync(f,'utf8'));
               pkg.version = '$VERSION';
               fs.writeFileSync(f, JSON.stringify(pkg, null, 2) + '\n');
@@ -111,6 +111,6 @@ tasks:
         default: true
 
       - cmd: |
-          FINAL=$(node -p "require('./api/package.json').version")
-          git add api/package.json web/package.json booking/package.json && git commit --no-verify -m "chore: bump version $FINAL"
+          FINAL=$(node -p "require('./packages/api/package.json').version")
+          git add packages/api/package.json packages/dashboard/package.json packages/booking/package.json && git commit --no-verify -m "chore: bump version $FINAL"
         when: ${{ commit }}
