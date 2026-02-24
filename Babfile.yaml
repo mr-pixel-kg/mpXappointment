@@ -63,6 +63,16 @@ tasks:
     run:
       - cmd: docker compose ps
 
+  deps:
+    desc: install all sub package dependencies
+    run:
+      - cmd: pnpm install
+        dir: ./web
+      - cmd: pnpm install
+        dir: ./api
+      - cmd: pnpm install
+        dir: ./booking
+
   bump:
     desc: Bump version in api, web and booking package.json
     run:
