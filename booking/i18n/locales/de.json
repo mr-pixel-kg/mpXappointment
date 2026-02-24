@@ -1,0 +1,137 @@
+{
+  "publicBooking": {
+    "title": "Termin buchen",
+    "loading": "Buchungsformular wird geladen...",
+    "notFound": "Buchungsformular nicht gefunden",
+    "inactive": "Dieses Buchungsformular ist derzeit nicht verfügbar",
+    "submitError": "Buchung konnte nicht übermittelt werden. Bitte versuchen Sie es erneut.",
+    "errorTitle": "Fehler",
+    "success": {
+      "title": "Buchung übermittelt",
+      "confirmed": "Ihr Termin wurde bestätigt!",
+      "pending": "Ihre Buchung wurde übermittelt. Bitte überprüfen Sie Ihre E-Mail, um Ihren Termin zu bestätigen.",
+      "checkEmail": "Eine Bestätigungs-E-Mail wurde an Ihre E-Mail-Adresse gesendet.",
+      "appointmentDetails": "Termindetails",
+      "calendar": "Kalender",
+      "dateTime": "Datum & Uhrzeit"
+    },
+    "confirm": {
+      "title": "Termin bestätigen",
+      "description": "Bitte bestätigen Sie Ihren Termin, indem Sie auf die Schaltfläche unten klicken.",
+      "button": "Termin bestätigen",
+      "confirming": "Wird bestätigt...",
+      "success": "Ihr Termin wurde bestätigt!",
+      "alreadyConfirmed": "Dieser Termin ist bereits bestätigt.",
+      "cancelled": "Dieser Termin wurde storniert.",
+      "expired": "Dieser Bestätigungslink ist abgelaufen oder ungültig.",
+      "invalidToken": "Ungültiger Bestätigungslink.",
+      "error": "Termin konnte nicht bestätigt werden. Bitte versuchen Sie es erneut."
+    },
+    "cancel": {
+      "title": "Termin stornieren",
+      "warning": "Sind Sie sicher, dass Sie diesen Termin stornieren möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "reasonLabel": "Grund für die Stornierung (optional)",
+      "reasonPlaceholder": "Teilen Sie uns mit, warum Sie stornieren...",
+      "button": "Termin stornieren",
+      "cancelling": "Wird storniert...",
+      "success": "Ihr Termin wurde storniert.",
+      "alreadyCancelled": "Dieser Termin wurde bereits storniert.",
+      "expired": "Dieser Stornierungslink ist abgelaufen oder ungültig.",
+      "invalidToken": "Ungültiger Stornierungslink.",
+      "error": "Termin konnte nicht storniert werden. Bitte versuchen Sie es erneut."
+    }
+  },
+  "forms": {
+    "render": {
+      "previewModeBanner": "Dies ist eine Vorschau. Formularübermittlung ist deaktiviert.",
+      "noSteps": "Dieses Formular hat noch keine konfigurierten Schritte.",
+      "navigation": {
+        "previous": "Zurück",
+        "next": "Weiter",
+        "submit": "Absenden",
+        "submitPreview": "Absenden (Vorschau)"
+      },
+      "validation": {
+        "required": "Dieses Feld ist erforderlich",
+        "minLength": "Mindestens {min} Zeichen erforderlich",
+        "maxLength": "Maximal {max} Zeichen erlaubt",
+        "min": "Wert muss mindestens {min} sein",
+        "max": "Wert darf höchstens {max} sein",
+        "pattern": "Bitte geben Sie einen gültigen Wert ein",
+        "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+        "invalidOption": "Bitte wählen Sie eine gültige Option",
+        "ratingRange": "Bewertung muss zwischen {min} und {max} liegen",
+        "minItems": "Bitte wählen Sie mindestens {min} Option(en)",
+        "maxItems": "Bitte wählen Sie höchstens {max} Option(en)",
+        "minDate": "Das Datum darf nicht vor dem frühesten erlaubten Datum liegen",
+        "maxDate": "Das Datum darf nicht nach dem spätesten erlaubten Datum liegen"
+      },
+      "fields": {
+        "text": { "placeholder": "Text eingeben" },
+        "email": { "placeholder": "E-Mail-Adresse eingeben" },
+        "phone": { "placeholder": "Telefonnummer eingeben" },
+        "number": { "placeholder": "Zahl eingeben" },
+        "textarea": { "placeholder": "Geben Sie Ihren Text hier ein" },
+        "select": { "placeholder": "Option auswählen" },
+        "multiselect": { "placeholder": "Optionen auswählen" },
+        "date": { "placeholder": "Datum auswählen" },
+        "time": { "placeholder": "Zeit auswählen" },
+        "datetime": {
+          "datePlaceholder": "Datum auswählen",
+          "timePlaceholder": "Zeit auswählen"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "title": "Datum & Zeit auswählen",
+          "dateLabel": "Datum",
+          "timeLabel": "Zeit",
+          "durationLabel": "Dauer",
+          "durationPlaceholder": "Dauer auswählen",
+          "previewNote": "Im Live-Modus werden verfügbare Zeitfenster basierend auf der Kalenderverfügbarkeit angezeigt.",
+          "noSlotsAvailable": "Keine Zeitfenster für dieses Datum verfügbar",
+          "fetchError": "Verfügbare Zeitfenster konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+          "selectDate": "Wählen Sie ein Datum, um verfügbare Zeitfenster zu sehen",
+          "selectDuration": "Wählen Sie zuerst eine Dauer",
+          "selectDateAndDuration": "Wählen Sie Datum und Dauer, um verfügbare Zeitfenster zu sehen",
+          "retry": "Erneut versuchen"
+        },
+        "contactInfo": {
+          "title": "Kontaktinformationen",
+          "firstNameLabel": "Vorname",
+          "firstNamePlaceholder": "Max",
+          "lastNameLabel": "Nachname",
+          "lastNamePlaceholder": "Mustermann",
+          "emailLabel": "E-Mail",
+          "emailPlaceholder": "max.mustermann{'@'}beispiel.de",
+          "phoneLabel": "Telefon (Optional)",
+          "phonePlaceholder": "+49 123 456 789"
+        },
+        "summary": {
+          "title": "Ihre Informationen überprüfen",
+          "description": "Bitte überprüfen Sie Ihre Informationen vor dem Absenden.",
+          "appointmentDetails": "Termindetails",
+          "contactDetails": "Kontaktdaten",
+          "additionalInfo": "Zusätzliche Informationen",
+          "noData": "Keine Informationen zum Anzeigen",
+          "duration": {
+            "minutes": "{count} Min.",
+            "hours": "{count} Stunde | {count} Stunden",
+            "hoursAndMinutes": "{hours} Std. {minutes} Min."
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "required": "Dieses Feld ist erforderlich",
+    "invalid": "Ungültige Eingabe",
+    "minLength": "Muss mindestens {min} Zeichen haben",
+    "maxLength": "Darf maximal {max} Zeichen haben",
+    "minValue": "Muss mindestens {min} sein",
+    "maxValue": "Darf maximal {max} sein",
+    "format": {
+      "email": "Ungültige E-Mail-Adresse"
+    }
+  }
+}

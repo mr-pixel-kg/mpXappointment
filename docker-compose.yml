@@ -215,6 +215,7 @@ services:
       API_STATUS_CACHE_ENABLED: ${API_STATUS_CACHE_ENABLED:-true}
       API_STATUS_CACHE_TTL_SECONDS: ${API_STATUS_CACHE_TTL_SECONDS:-15}
       API_STATUS_REQUEST_TIMEOUT: ${API_STATUS_REQUEST_TIMEOUT:-5000}
+      API_BOOKING_URL: ${API_BOOKING_URL:-http://booking:3000}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health/liveness"]
       interval: 10s
@@ -243,7 +244,7 @@ services:
       - internal
     environment:
       WEB_API_URL: ${WEB_API_URL:-http://api:3000}
-      WEB_BOOK_URL: ${WEB_BOOK_URL:-http://api:3000}
+      WEB_BOOK_URL: ${WEB_BOOK_URL:-}
       WEB_STATUS_URL: ${WEB_STATUS_URL:-}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
@@ -266,6 +267,32 @@ services:
         - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web.service=${APP_STACK_NAME:-mpx}-web"
         - "traefik.http.services.${APP_STACK_NAME:-mpx}-web.loadbalancer.server.port=80"
 
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.rule=Host(`${WEB_BOOK_DOMAIN:-book.localhost}`)"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.entrypoints=web"
-        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-web-book.service=${APP_STACK_NAME:-mpx}-web"
+  booking:
+    image: ghcr.io/mr-pixel-kg/mpxappointment-booking:${BOOKING_IMAGE_TAG:-latest}
+    hostname: booking
+    networks:
+      - public
+      - internal
+    environment:
+      BOOKING_API_URL: ${BOOKING_API_URL:-http://api:3000}
+      BOOKING_PUBLIC_API_URL: ${BOOKING_PUBLIC_API_URL}
+      BOOKING_SITE_URL: ${BOOKING_SITE_URL}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/_health/liveness"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    stop_grace_period: 15s
+    deploy:
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-booking.rule=Host(`${WEB_BOOK_DOMAIN:-book.localhost}`)"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-booking.entrypoints=web"
+        - "traefik.http.routers.${APP_STACK_NAME:-mpx}-booking.service=${APP_STACK_NAME:-mpx}-booking"
+        - "traefik.http.services.${APP_STACK_NAME:-mpx}-booking.loadbalancer.server.port=3000"

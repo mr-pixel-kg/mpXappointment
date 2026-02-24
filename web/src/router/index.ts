@@ -362,35 +362,34 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    path: '/book',
-    component: () => import('@/layouts/PublicLayout.vue'),
-    children: [
-      {
-        path: '',
-        name: 'public-booking-home',
-        redirect: '/book/not-found',
-      },
-      {
-        path: ':orgSlug/:calendarSlug/:calendarFormSlug',
-        name: 'public-booking',
-        component: () => import('@/views/public/PublicBookingView.vue'),
-      },
-      {
-        path: 'confirm/:token',
-        name: 'public-booking-confirm',
-        component: () => import('@/views/public/PublicBookingConfirmView.vue'),
-      },
-      {
-        path: 'cancel/:token',
-        name: 'public-booking-cancel',
-        component: () => import('@/views/public/PublicBookingCancelView.vue'),
-      },
-      {
-        path: ':pathMatch(.*)*',
-        name: 'public-booking-not-found',
-        component: () => import('@/views/NotFound.vue'),
-      },
-    ],
+    path: '/book/:orgSlug/:calendarSlug/:calendarFormSlug',
+    name: 'public-booking',
+    beforeEnter: (to) => {
+      const bookUrl = (import.meta.env.WEB_BOOK_URL || window.location.origin).replace(/\/+$/, '');
+      window.location.href = `${bookUrl}/${to.params.orgSlug}/${to.params.calendarSlug}/${to.params.calendarFormSlug}`;
+      return false;
+    },
+    component: () => import('@/views/NotFound.vue'),
+  },
+  {
+    path: '/book/confirm/:token',
+    name: 'public-booking-confirm',
+    beforeEnter: (to) => {
+      const bookUrl = (import.meta.env.WEB_BOOK_URL || window.location.origin).replace(/\/+$/, '');
+      window.location.href = `${bookUrl}/confirm/${to.params.token}`;
+      return false;
+    },
+    component: () => import('@/views/NotFound.vue'),
+  },
+  {
+    path: '/book/cancel/:token',
+    name: 'public-booking-cancel',
+    beforeEnter: (to) => {
+      const bookUrl = (import.meta.env.WEB_BOOK_URL || window.location.origin).replace(/\/+$/, '');
+      window.location.href = `${bookUrl}/cancel/${to.params.token}`;
+      return false;
+    },
+    component: () => import('@/views/NotFound.vue'),
   },
   {
     path: '/oauth/callback',

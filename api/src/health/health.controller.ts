@@ -9,6 +9,7 @@ import {
 
 import { Public } from '../modules/auth/decorators/public.decorator';
 import { PluginIdEnum } from '../modules/plugins/constants/plugin.constants';
+import { BookingHealthIndicator } from './indicators/booking.indicator';
 import { MailHealthIndicator } from './indicators/mail.indicator';
 import { PluginHealthIndicator } from './indicators/plugin.indicator';
 import { QueueHealthIndicator } from './indicators/queue.indicator';
@@ -24,6 +25,7 @@ export class HealthController {
     private readonly health: HealthCheckService,
     private readonly db: TypeOrmHealthIndicator,
     private readonly disk: DiskHealthIndicator,
+    private readonly bookingIndicator: BookingHealthIndicator,
     private readonly storageIndicator: StorageHealthIndicator,
     private readonly mailIndicator: MailHealthIndicator,
     private readonly queueIndicator: QueueHealthIndicator,
@@ -45,6 +47,7 @@ export class HealthController {
       () => this.redisIndicator.isHealthy('redis'),
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
       () => this.pluginIndicator.checkAll('plugins'),
+      () => this.bookingIndicator.isHealthy('booking'),
     ]);
   }
 
@@ -64,6 +67,7 @@ export class HealthController {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
       () => this.storageIndicator.isHealthy('storage'),
+      () => this.bookingIndicator.isHealthy('booking'),
     ]);
   }
 
@@ -132,6 +136,14 @@ export class HealthController {
   @ApiResponse({ status: 503, description: 'Plugin not found or unhealthy' })
   pluginById(@Param('pluginId') pluginId: PluginIdEnum) {
     return this.health.check([() => this.pluginIndicator.checkOne('plugin', pluginId)]);
+  }
+
+  @Get('booking')
+  @HealthCheck()
+  @ApiOperation({ summary: 'Booking Health' })
+  @ApiResponse({ status: 200, description: 'Booking service health check result' })
+  booking() {
+    return this.health.check([() => this.bookingIndicator.isHealthy('booking')]);
   }
 
   @Get('status-provider')

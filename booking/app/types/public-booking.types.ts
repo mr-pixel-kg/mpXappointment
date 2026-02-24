@@ -1,0 +1,79 @@
+import type { AppointmentStatus, AttendeeInfo } from './appointment.types';
+import type { FormSchema } from './form.types';
+
+export interface PublicBookingSubmitDto {
+  data: Record<string, unknown>;
+  metadata?: SubmissionMetadata;
+}
+
+export interface SubmissionMetadata {
+  locale?: string;
+  timezone?: string;
+  referrer?: string;
+}
+
+export interface PublicBookingFormResponseDto {
+  id: string;
+  slug: string;
+  calendar: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    avatarUrl: string | null;
+  };
+  confirmationRequired: boolean;
+  form: {
+    id: string;
+    name: string;
+    description: string | null;
+    schema: FormSchema | null;
+  };
+}
+
+export interface PublicBookingSubmissionResponseDto {
+  submissionId: string;
+  appointmentId: string | null;
+  status: AppointmentStatus;
+  message: string;
+  confirmationToken?: string;
+  cancellationToken?: string;
+}
+
+export interface PublicAppointmentResponseDto {
+  id: string;
+  calendarName: string;
+  start: Date;
+  end: Date;
+  status: AppointmentStatus;
+  attendeeInfo: AttendeeInfo | null;
+  confirmedAt: Date | null;
+  cancelledAt: Date | null;
+}
+
+export interface PublicAvailabilityQueryDto {
+  startDate: string;
+  endDate: string;
+  slotDuration?: number;
+}
+
+export interface AvailabilitySlotDto {
+  date: string;
+  start: string;
+  end: string;
+}
+
+export interface WeeklyScheduleDto {
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface PublicAvailabilityResponseDto {
+  calendar: { id: string; name: string; slug: string };
+  startDate: string;
+  endDate: string;
+  slotDuration: number;
+  weeklySchedule: WeeklyScheduleDto[];
+  availableSlots: AvailabilitySlotDto[];
+}
