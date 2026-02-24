@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { ImageCropDialog } from '@/components/settings';
+import ChromeTabMockup from './ChromeTabMockup.vue';
 
 const { t } = useI18n();
 
@@ -14,6 +15,7 @@ const VALID_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 const props = defineProps<{
   currentFaviconUrl?: string | null;
+  browserTitle?: string | null;
   isLoading?: boolean;
   disabled?: boolean;
 }>();
@@ -69,20 +71,8 @@ function handleDelete() {
 </script>
 
 <template>
-  <div class="flex items-center gap-6">
-    <div class="bg-muted flex h-16 w-16 items-center justify-center rounded-lg border">
-      <img
-        v-if="props.currentFaviconUrl"
-        :src="props.currentFaviconUrl"
-        alt="Favicon"
-        class="h-8 w-8"
-      />
-      <span v-else class="text-muted-foreground text-xs">{{
-        t('forms.settings.favicon.placeholder')
-      }}</span>
-    </div>
-
-    <div class="flex flex-col gap-3">
+  <div class="relative flex items-end">
+    <div class="relative z-10 flex-1">
       <input
         ref="fileInput"
         type="file"
@@ -149,10 +139,16 @@ function handleDelete() {
         </template>
       </div>
 
-      <p class="text-muted-foreground text-sm">
+      <p class="text-muted-foreground mt-3 text-sm">
         {{ t('forms.settings.favicon.hint') }}
       </p>
     </div>
+
+    <ChromeTabMockup
+      class="-mr-6 -mb-6 ml-auto hidden shrink-0 md:block"
+      :favicon-url="props.currentFaviconUrl"
+      :title="props.browserTitle"
+    />
 
     <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
   </div>

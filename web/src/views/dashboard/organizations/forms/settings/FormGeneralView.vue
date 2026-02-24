@@ -26,16 +26,17 @@ const {
 
 <template>
   <div class="space-y-6">
-    <Card>
+    <Card class="overflow-visible">
       <CardHeader>
         <CardTitle>{{ t('forms.settings.favicon.title') }}</CardTitle>
         <CardDescription>
           {{ t('forms.settings.favicon.description') }}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent class="overflow-visible">
         <FormFaviconForm
           :current-favicon-url="currentForm?.faviconUrl"
+          :browser-title="currentForm?.browserTitle || currentForm?.name"
           :is-loading="faviconLoading"
           :disabled="!isOwner"
           @upload="handleUploadFavicon"
