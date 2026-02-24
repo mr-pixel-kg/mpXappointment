@@ -1,6 +1,8 @@
 includes:
   api:
     babfile: ./api/babfiles/babfile.api.yaml
+  booking:
+    babfile: ./booking/babfiles/babfile.booking.yaml
   web:
     babfile: ./web/babfiles/babfile.web.yaml
 
@@ -10,6 +12,7 @@ tasks:
     run:
       - task: api:check
       - task: web:check
+      - task: booking:check
 
   lefthook:install:
     desc: Install lefthook git hooks
@@ -61,12 +64,13 @@ tasks:
       - cmd: docker compose ps
 
   bump:
-    desc: Bump version in web and api package.json
+    desc: Bump version in api, web and booking package.json
     run:
       - cmd: |
           echo "Current versions:"
           echo "  api: $(node -p "require('./api/package.json').version")"
           echo "  web: $(node -p "require('./web/package.json').version")"
+          echo "  booking: $(node -p "require('./booking/package.json').version")"
           echo ""
           echo "Auto-bump default: $(node -p "const v=require('./api/package.json').version.split('.');v[2]=+v[2]+1;v.join('.')")"
 
@@ -83,7 +87,7 @@ tasks:
           fi
           node -e "
             const fs = require('fs');
-            ['./api/package.json','./web/package.json'].forEach(f => {
+            ['./api/package.json','./web/package.json','./booking/package.json'].forEach(f => {
               const pkg = JSON.parse(fs.readFileSync(f,'utf8'));
               pkg.version = '$VERSION';
               fs.writeFileSync(f, JSON.stringify(pkg, null, 2) + '\n');
@@ -98,5 +102,5 @@ tasks:
 
       - cmd: |
           FINAL=$(node -p "require('./api/package.json').version")
-          git add api/package.json web/package.json && git commit --no-verify -m "chore: bump version $FINAL"
+          git add api/package.json web/package.json booking/package.json && git commit --no-verify -m "chore: bump version $FINAL"
         when: ${{ commit }}

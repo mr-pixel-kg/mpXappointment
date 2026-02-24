@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-alpine AS base
+
+WORKDIR /app
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
+
+COPY package.json pnpm-lock.yaml ./
+
+FROM base AS deps
+RUN --mount=type=cache,id=pnpm-booking,target=/pnpm/store pnpm install --frozen-lockfile
+
+FROM deps AS build
+COPY . .
+RUN pnpm build
+
+FROM node:${NODE_VERSION}-alpine AS production
+
+RUN apk add --no-cache tini
+
+WORKDIR /app
+
+COPY --from=build /app/.output .output
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/_health || exit 1
+
+LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment" \
+      org.opencontainers.image.description="mpXappointment Booking Frontend (SSR)" \
+      org.opencontainers.image.licenses="MIT"
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["sh", "-c", "export NUXT_API_BASE_URL=${BOOKING_API_URL} && export NUXT_PUBLIC_API_BASE_URL=${BOOKING_PUBLIC_API_URL} && export NUXT_PUBLIC_SITE_URL=${BOOKING_SITE_URL} && node .output/server/index.mjs"]
