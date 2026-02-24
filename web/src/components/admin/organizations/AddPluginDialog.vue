@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Loader2, Search, Package } from 'lucide-vue-next';
+import { Loader2, Search, Package, Dot } from 'lucide-vue-next';
 import type { PluginListItemDto } from '@/types';
 import { organizationPluginsApi } from '@/api/plugins.api';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -116,7 +116,7 @@ function getInitials(name: string): string {
 
 <template>
   <Dialog :open="open" @update:open="close">
-    <DialogContent class="sm:max-w-lg">
+    <DialogContent class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>{{ t('admin.organizations.addPluginDialog.title') }}</DialogTitle>
         <DialogDescription>
@@ -128,9 +128,9 @@ function getInitials(name: string): string {
         <div v-if="isFetchingPlugins" class="space-y-3">
           <Skeleton class="h-10 w-full" />
           <div class="space-y-2">
-            <Skeleton class="h-16 w-full" />
-            <Skeleton class="h-16 w-full" />
-            <Skeleton class="h-16 w-full" />
+            <Skeleton class="h-[72px] w-full" />
+            <Skeleton class="h-[72px] w-full" />
+            <Skeleton class="h-[72px] w-full" />
           </div>
         </div>
 
@@ -150,12 +150,12 @@ function getInitials(name: string): string {
           </div>
 
           <ScrollArea v-if="filteredPlugins.length > 0" class="h-64 rounded-md border">
-            <div class="p-2">
+            <div class="divide-y">
               <button
                 v-for="plugin in filteredPlugins"
                 :key="plugin.manifest.id"
                 type="button"
-                class="hover:bg-muted flex w-full items-start gap-3 rounded-lg p-3 text-left transition-colors"
+                class="hover:bg-muted flex w-full items-center gap-3 p-3 text-left transition-colors"
                 @click="selectPlugin(plugin)"
               >
                 <Avatar class="size-10 shrink-0 rounded-lg border">
@@ -169,15 +169,30 @@ function getInitials(name: string): string {
                   </AvatarFallback>
                 </Avatar>
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2">
-                    <p class="font-medium">{{ plugin.manifest.name }}</p>
-                    <Badge variant="outline" class="text-muted-foreground text-xs">
-                      {{ plugin.manifest.version }}
-                    </Badge>
-                  </div>
-                  <p class="text-muted-foreground mt-0.5 line-clamp-2 text-sm">
+                  <p class="truncate text-sm font-medium">{{ plugin.manifest.name }}</p>
+                  <p
+                    v-if="plugin.manifest.description"
+                    class="text-muted-foreground mt-0.5 line-clamp-1 text-sm break-words"
+                  >
                     {{ plugin.manifest.description }}
                   </p>
+                  <div class="text-muted-foreground mt-0.5 flex items-center text-xs">
+                    <span class="font-mono">
+                      {{
+                        t('organizations.settings.pluginsManager.versionShort', {
+                          version: plugin.manifest.version,
+                        })
+                      }}
+                    </span>
+                    <Dot class="size-4 shrink-0" />
+                    <span class="truncate">
+                      {{
+                        t('organizations.settings.pluginsManager.by', {
+                          author: plugin.manifest.author,
+                        })
+                      }}
+                    </span>
+                  </div>
                 </div>
               </button>
             </div>
@@ -200,7 +215,7 @@ function getInitials(name: string): string {
 
         <div v-else class="space-y-4">
           <Label>{{ t('admin.organizations.addPluginDialog.selectedPlugin') }}</Label>
-          <div class="bg-muted/50 flex items-start gap-3 rounded-lg border p-4">
+          <div class="bg-muted/50 flex items-start gap-3 rounded-lg border p-3">
             <Avatar class="size-10 shrink-0 rounded-lg border">
               <AvatarImage
                 v-if="selectedPlugin.manifest.iconUrl"
@@ -213,14 +228,28 @@ function getInitials(name: string): string {
             </Avatar>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
-                <p class="font-medium">{{ selectedPlugin.manifest.name }}</p>
-                <Badge variant="outline" class="text-muted-foreground text-xs">
+                <p class="text-sm font-medium break-words">
+                  {{ selectedPlugin.manifest.name }}
+                </p>
+                <Badge variant="outline" class="text-muted-foreground shrink-0 text-xs">
                   {{ selectedPlugin.manifest.version }}
                 </Badge>
               </div>
-              <p class="text-muted-foreground mt-0.5 text-sm">
+              <p
+                v-if="selectedPlugin.manifest.description"
+                class="text-muted-foreground mt-0.5 line-clamp-2 text-sm break-words"
+              >
                 {{ selectedPlugin.manifest.description }}
               </p>
+              <div class="text-muted-foreground mt-1 flex items-center text-xs">
+                <span class="truncate">
+                  {{
+                    t('organizations.settings.pluginsManager.by', {
+                      author: selectedPlugin.manifest.author,
+                    })
+                  }}
+                </span>
+              </div>
             </div>
             <Button variant="ghost" size="sm" class="shrink-0" @click="clearSelection">
               {{ t('common.actions.change') }}
