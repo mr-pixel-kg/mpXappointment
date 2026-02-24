@@ -7,37 +7,37 @@ pre-commit:
   parallel: true
   commands:
     api-format:
-      root: api/
+      root: packages/api/
       run: pnpm format --log-level error
       stage_fixed: true
     api-lint:
-      root: api/
+      root: packages/api/
       run: pnpm lint:fix --quiet
       stage_fixed: true
     api-typecheck:
-      root: api/
+      root: packages/api/
       run: pnpm typecheck
-    web-format:
-      root: web/
+    dashboard-format:
+      root: packages/dashboard/
       run: pnpm format --log-level error
       stage_fixed: true
-    web-lint:
-      root: web/
+    dashboard-lint:
+      root: packages/dashboard/
       run: pnpm lint:fix --quiet
       stage_fixed: true
-    web-typecheck:
-      root: web/
+    dashboard-typecheck:
+      root: packages/dashboard/
       run: pnpm typecheck
     booking-format:
-      root: web/
+      root: packages/booking/
       run: pnpm format --log-level error
       stage_fixed: true
     booking-lint:
-      root: booking/
+      root: packages/booking/
       run: pnpm lint:fix --quiet
       stage_fixed: true
     booking-typecheck:
-      root: booking/
+      root: packages/booking/
       run: pnpm typecheck
 
 commit-msg:

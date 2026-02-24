@@ -16,7 +16,7 @@ inputs:
     required: false
     default: ""
   cache-scope:
-    description: GHA cache scope (e.g., api or web)
+    description: GHA cache scope (e.g., api, dashboard, or booking)
     required: true
   registry-password:
     description: GITHUB_TOKEN for GHCR authentication

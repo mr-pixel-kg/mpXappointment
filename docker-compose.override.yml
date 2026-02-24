@@ -20,7 +20,7 @@ services:
         condition: service_healthy
 
   api:
-    build: ./api
+    build: ./packages/api
     ports:
       - "3000:3000"
     depends_on:
@@ -29,8 +29,8 @@ services:
       - redis
       - mailpit
 
-  web:
-    build: ./web
+  dashboard:
+    build: ./packages/dashboard
     ports:
       - "8080:80"
 

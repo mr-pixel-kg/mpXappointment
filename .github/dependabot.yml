@@ -22,7 +22,7 @@ updates:
     open-pull-requests-limit: 5
 
   - package-ecosystem: "npm"
-    directory: "/api"
+    directory: "/packages/api"
     versioning-strategy: increase
     schedule:
       interval: "weekly"
@@ -89,7 +89,7 @@ updates:
     open-pull-requests-limit: 10
 
   - package-ecosystem: "npm"
-    directory: "/web"
+    directory: "/packages/dashboard"
     versioning-strategy: increase
     schedule:
       interval: "weekly"
@@ -149,7 +149,53 @@ updates:
         update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
-      - "web"
+      - "dashboard"
+    assignees:
+      - "Sebastian-Stepper"
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "npm"
+    directory: "/packages/booking"
+    versioning-strategy: increase
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      nuxt:
+        patterns:
+          - "nuxt"
+          - "@nuxt/*"
+          - "@nuxtjs/*"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "typescript-eslint"
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+          - "tailwind-*"
+      ui:
+        patterns:
+          - "reka-ui"
+          - "lucide-vue-next"
+          - "shadcn-nuxt"
+          - "class-variance-authority"
+          - "clsx"
+          - "tailwind-merge"
+      i18n:
+        patterns:
+          - "vue-i18n"
+          - "@intlify/*"
+    ignore:
+      - dependency-name: "@types/node"
+    labels:
+      - "dependencies"
+      - "booking"
     assignees:
       - "Sebastian-Stepper"
     open-pull-requests-limit: 10
@@ -169,7 +215,7 @@ updates:
     open-pull-requests-limit: 5
 
   - package-ecosystem: "docker"
-    directory: "/api"
+    directory: "/packages/api"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -183,7 +229,21 @@ updates:
       - "Sebastian-Stepper"
 
   - package-ecosystem: "docker"
-    directory: "/web"
+    directory: "/packages/dashboard"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "docker"
+    assignees:
+      - "Sebastian-Stepper"
+
+  - package-ecosystem: "docker"
+    directory: "/packages/booking"
     schedule:
       interval: "weekly"
       day: "monday"
