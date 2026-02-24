@@ -6,6 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/com
 const { t } = useI18n();
 const router = useRouter();
 
+useSeoMeta({
+  robots: 'noindex, nofollow',
+});
+
 const { error } = defineProps<{
   error: {
     statusCode: number;

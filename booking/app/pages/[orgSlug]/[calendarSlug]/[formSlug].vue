@@ -12,6 +12,7 @@ import { BookingApiError, getErrorMessageKey, isRetryableError } from '~/lib/api
 
 const route = useRoute();
 const { t } = useI18n();
+const runtimeConfig = useRuntimeConfig();
 const { getFormBySlug, submit } = useBookingApi();
 
 const { orgSlug, calendarSlug, formSlug } = route.params as {
@@ -19,6 +20,8 @@ const { orgSlug, calendarSlug, formSlug } = route.params as {
   calendarSlug: string;
   formSlug: string;
 };
+
+const canonicalUrl = `${runtimeConfig.public.siteUrl}/${orgSlug}/${calendarSlug}/${formSlug}`;
 
 const { data: formData, error: fetchError } = await useAsyncData(
   `booking-form-${orgSlug}-${calendarSlug}-${formSlug}`,
@@ -57,25 +60,85 @@ function resolveBrowserTitle(): string {
     .replace(/\{organizationName\}/g, '');
 }
 
+function resolveMetaDescription(): string {
+  const data = formData.value;
+  if (data?.calendar.description) return data.calendar.description;
+  if (data?.calendar.name) {
+    return t('publicBooking.seo.descriptionWithContext', {
+      calendarName: data.calendar.name,
+      formName: data.form.name ?? '',
+    });
+  }
+  return t('publicBooking.seo.description');
+}
+
 useSeoMeta({
   title: () => resolveBrowserTitle(),
-  description: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
+  description: () => resolveMetaDescription(),
   ogTitle: () => resolveBrowserTitle(),
-  ogDescription: () => formData.value?.calendar.description ?? t('publicBooking.seo.description'),
+  ogDescription: () => resolveMetaDescription(),
+  ogUrl: canonicalUrl,
   ogType: 'website',
   twitterCard: 'summary_large_image',
   twitterTitle: () => resolveBrowserTitle(),
-  twitterDescription: () =>
-    formData.value?.calendar.description ?? t('publicBooking.seo.description'),
+  twitterDescription: () => resolveMetaDescription(),
 });
 
 useHead({
   link: computed(() => {
+    const links: Array<Record<string, string>> = [{ rel: 'canonical', href: canonicalUrl }];
     const url = formData.value?.form.faviconUrl;
-    if (!url) return [];
-    return [{ rel: 'icon', type: 'image/png', sizes: '32x32', href: url, key: 'favicon' }];
+    if (url) {
+      links.push({ rel: 'icon', type: 'image/png', sizes: '32x32', href: url, key: 'favicon' });
+    }
+    return links;
   }),
 });
+
+if (formData.value) {
+  useSchemaOrg([
+    defineOrganization({
+      name: formData.value.calendar.name,
+      url: `${runtimeConfig.public.siteUrl}/${orgSlug}`,
+      ...(formData.value.calendar.avatarUrl && {
+        logo: formData.value.calendar.avatarUrl,
+        image: formData.value.calendar.avatarUrl,
+      }),
+    }),
+    defineWebPage({
+      name: resolveBrowserTitle(),
+      description: resolveMetaDescription(),
+      url: canonicalUrl,
+    }),
+  ]);
+
+  useHead({
+    script: [
+      {
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: formData.value.form.name ?? formData.value.calendar.name,
+          description: formData.value.calendar.description ?? resolveMetaDescription(),
+          provider: {
+            '@type': 'Organization',
+            name: formData.value.calendar.name,
+            ...(formData.value.calendar.avatarUrl && {
+              logo: formData.value.calendar.avatarUrl,
+            }),
+          },
+          url: canonicalUrl,
+          potentialAction: {
+            '@type': 'ReserveAction',
+            target: canonicalUrl,
+            name: formData.value.form.name ?? t('publicBooking.title'),
+          },
+        }),
+      },
+    ],
+  });
+}
 
 defineOgImageComponent('Booking', {
   title: formData.value?.calendar.name,
@@ -118,14 +181,14 @@ function retrySubmit() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl">
+  <main class="mx-auto max-w-3xl">
     <Alert v-if="fetchError" variant="destructive" class="mb-6">
       <AlertCircle class="h-4 w-4" />
       <AlertTitle>{{ t('publicBooking.errorTitle') }}</AlertTitle>
       <AlertDescription>{{ fetchErrorMessage }}</AlertDescription>
     </Alert>
 
-    <template v-else-if="submissionResult">
+    <article v-else-if="submissionResult">
       <Card>
         <CardHeader class="text-center">
           <div
@@ -168,10 +231,10 @@ function retrySubmit() {
           </p>
         </CardContent>
       </Card>
-    </template>
+    </article>
 
     <template v-else-if="formData">
-      <div class="mb-6 text-center">
+      <header class="mb-6 text-center">
         <Avatar v-if="formData.calendar.avatarUrl" class="mx-auto mb-3 size-48">
           <AvatarImage :src="formData.calendar.avatarUrl" :alt="formData.calendar.name" />
           <AvatarFallback>{{ formData.calendar.name.slice(0, 2).toUpperCase() }}</AvatarFallback>
@@ -180,7 +243,7 @@ function retrySubmit() {
         <p v-if="formData.calendar.description" class="text-muted-foreground mt-1">
           {{ formData.calendar.description }}
         </p>
-      </div>
+      </header>
 
       <Alert v-if="submitError" variant="destructive" class="mb-6">
         <AlertCircle class="h-4 w-4" />
@@ -192,13 +255,15 @@ function retrySubmit() {
         </AlertDescription>
       </Alert>
 
-      <FormRenderer
-        :schema="formSchema"
-        :calendar-form-id="formData.id"
-        :disabled="isSubmitting"
-        :stepper="formData.form.stepper"
-        @submit="handleSubmit"
-      />
+      <section :aria-label="t('publicBooking.title')">
+        <FormRenderer
+          :schema="formSchema"
+          :calendar-form-id="formData.id"
+          :disabled="isSubmitting"
+          :stepper="formData.form.stepper"
+          @submit="handleSubmit"
+        />
+      </section>
     </template>
-  </div>
+  </main>
 </template>

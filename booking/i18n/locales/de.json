@@ -8,6 +8,7 @@
     "errorTitle": "Fehler",
     "seo": {
       "description": "Buchen Sie Ihren Termin online - schnell, einfach und bequem.",
+      "descriptionWithContext": "Buchen Sie Ihren {formName}-Termin bei {calendarName} online - schnell und einfach.",
       "ogImageTitle": "Termin buchen"
     },
     "success": {

@@ -8,6 +8,7 @@
     "errorTitle": "Error",
     "seo": {
       "description": "Book your appointment online - quick, easy and convenient.",
+      "descriptionWithContext": "Book your {formName} appointment with {calendarName} online - quick and easy.",
       "ogImageTitle": "Book an Appointment"
     },
     "success": {
