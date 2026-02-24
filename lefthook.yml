@@ -28,6 +28,17 @@ pre-commit:
     web-typecheck:
       root: web/
       run: pnpm typecheck
+    booking-format:
+      root: web/
+      run: pnpm format --log-level error
+      stage_fixed: true
+    booking-lint:
+      root: booking/
+      run: pnpm lint:fix --quiet
+      stage_fixed: true
+    booking-typecheck:
+      root: booking/
+      run: pnpm typecheck
 
 commit-msg:
   commands:
