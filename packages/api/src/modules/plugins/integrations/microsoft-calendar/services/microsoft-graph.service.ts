@@ -4,6 +4,7 @@ import { Client } from '@microsoft/microsoft-graph-client';
 import type { BusySlot } from '../../../infrastructure/interfaces/data-provider.interface';
 import { PluginIdEnum } from '../../../constants/plugin.constants';
 import { CalendarPluginsService } from '../../../services/calendar-plugins.service';
+import { PluginInternalDataService } from '../../../infrastructure/services/plugin-internal-data.service';
 import type {
   MicrosoftCalendarInfo,
   MicrosoftEventData,
@@ -47,11 +48,12 @@ export class MicrosoftGraphService {
 
   constructor(
     private readonly calendarPluginsService: CalendarPluginsService,
+    private readonly pluginInternalDataService: PluginInternalDataService,
     private readonly msalService: MsalService,
   ) {}
 
   private async getClient(calendarId: string): Promise<Client> {
-    const internalData = await this.calendarPluginsService.getInternalData(
+    const internalData = await this.pluginInternalDataService.getCalendarInternalData(
       calendarId,
       PluginIdEnum.MICROSOFT_CALENDAR,
     );
@@ -64,7 +66,7 @@ export class MicrosoftGraphService {
     const tokenResult = await this.msalService.acquireTokenSilent(msalCache);
 
     if (tokenResult.cache !== msalCache) {
-      await this.calendarPluginsService.updateInternalData(
+      await this.pluginInternalDataService.updateCalendarInternalData(
         calendarId,
         PluginIdEnum.MICROSOFT_CALENDAR,
         { msalCache: tokenResult.cache },
@@ -80,7 +82,7 @@ export class MicrosoftGraphService {
 
   async isConnected(calendarId: string): Promise<boolean> {
     try {
-      const internalData = await this.calendarPluginsService.getInternalData(
+      const internalData = await this.pluginInternalDataService.getCalendarInternalData(
         calendarId,
         PluginIdEnum.MICROSOFT_CALENDAR,
       );
@@ -96,7 +98,7 @@ export class MicrosoftGraphService {
     connectedAt?: string;
   }> {
     try {
-      const internalData = await this.calendarPluginsService.getInternalData(
+      const internalData = await this.pluginInternalDataService.getCalendarInternalData(
         calendarId,
         PluginIdEnum.MICROSOFT_CALENDAR,
       );

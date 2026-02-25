@@ -15,22 +15,20 @@ import type {
   IPluginEventHandler,
   PluginEventPayload,
 } from '../interfaces/event-handler.interface';
-import { EventDispatcherService } from './event-dispatcher.service';
+import { PluginInvokerService } from './plugin-invoker.service';
 import { PluginConfigService } from './plugin-config.service';
 import { PluginDataService } from './plugin-data.service';
-import { PluginDiscoveryService } from './plugin-discovery.service';
+import { PluginRegistryService } from './plugin-registry.service';
 import { PluginContextFactory } from './plugin-context.factory';
-import { PluginLifecycleService } from './plugin-lifecycle.service';
 
-describe('EventDispatcherService', () => {
-  let service: EventDispatcherService;
+describe('PluginInvokerService', () => {
+  let service: PluginInvokerService;
   let mockEventEmitter: jest.Mocked<EventEmitter2>;
   let mockPluginConfigService: jest.Mocked<PluginConfigService>;
   let mockAuditService: jest.Mocked<AuditService>;
   let mockPluginDataService: jest.Mocked<PluginDataService>;
-  let mockDiscoveryService: jest.Mocked<PluginDiscoveryService>;
+  let mockRegistry: jest.Mocked<PluginRegistryService>;
   let mockContextFactory: jest.Mocked<PluginContextFactory>;
-  let mockLifecycleService: jest.Mocked<PluginLifecycleService>;
 
   const mockHandlerInstance: jest.Mocked<IPluginEventHandler> = {
     handle: jest.fn(),
@@ -42,26 +40,22 @@ describe('EventDispatcherService', () => {
   };
 
   beforeEach(async () => {
-    const handlersMap = new Map();
-    handlersMap.set(PluginIdEnum.MICROSOFT_CALENDAR, [
-      {
-        metadata: mockHandlerMetadata,
-        metatype: class TestHandler {},
-        instance: mockHandlerInstance,
-      },
-    ]);
-
-    mockDiscoveryService = {
-      getComponents: jest.fn().mockReturnValue({
-        plugins: new Map(),
-        eventHandlers: handlersMap,
-        dataProviders: new Map(),
-        healthProviders: new Map(),
-        inferredCapabilities: new Map(),
-        inferredHandledEvents: new Map(),
-        inferredProvidedData: new Map(),
-      }),
-    } as unknown as jest.Mocked<PluginDiscoveryService>;
+    mockRegistry = {
+      getEventHandlersForEvent: jest.fn().mockReturnValue([
+        {
+          metadata: mockHandlerMetadata,
+          metatype: class TestHandler {},
+          instance: mockHandlerInstance,
+        },
+      ]),
+      getDataProviders: jest.fn().mockReturnValue([]),
+      getHealthProviders: jest.fn().mockReturnValue([]),
+      getAllPlugins: jest.fn().mockReturnValue([]),
+      isReady: jest.fn().mockReturnValue(true),
+      getStatus: jest.fn().mockReturnValue('ready'),
+      markReady: jest.fn(),
+      markError: jest.fn(),
+    } as unknown as jest.Mocked<PluginRegistryService>;
 
     mockEventEmitter = {
       emit: jest.fn(),
@@ -106,25 +100,19 @@ describe('EventDispatcherService', () => {
       create: jest.fn().mockReturnValue(mockContext),
     } as unknown as jest.Mocked<PluginContextFactory>;
 
-    mockLifecycleService = {
-      isReady: jest.fn().mockReturnValue(true),
-      getState: jest.fn().mockReturnValue('ready'),
-    } as unknown as jest.Mocked<PluginLifecycleService>;
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        EventDispatcherService,
+        PluginInvokerService,
         { provide: EventEmitter2, useValue: mockEventEmitter },
         { provide: PluginConfigService, useValue: mockPluginConfigService },
         { provide: PluginDataService, useValue: mockPluginDataService },
         { provide: AuditService, useValue: mockAuditService },
-        { provide: PluginDiscoveryService, useValue: mockDiscoveryService },
+        { provide: PluginRegistryService, useValue: mockRegistry },
         { provide: PluginContextFactory, useValue: mockContextFactory },
-        { provide: PluginLifecycleService, useValue: mockLifecycleService },
       ],
     }).compile();
 
-    service = module.get<EventDispatcherService>(EventDispatcherService);
+    service = module.get<PluginInvokerService>(PluginInvokerService);
   });
 
   afterEach(() => {
@@ -132,15 +120,8 @@ describe('EventDispatcherService', () => {
   });
 
   describe('onModuleInit', () => {
-    it('should consume discovery service and set up event listeners', () => {
-      service.onModuleInit();
-
-      expect(mockDiscoveryService.getComponents).toHaveBeenCalled();
-      expect(mockEventEmitter.on).toHaveBeenCalled();
-    });
-
-    it('should set up listeners for all PluginEventType values', () => {
-      service.onModuleInit();
+    it('should set up event listeners', async () => {
+      await service.onModuleInit();
 
       const eventTypeCount = Object.values(PluginEventType).length;
       expect(mockEventEmitter.on).toHaveBeenCalledTimes(eventTypeCount);
@@ -148,10 +129,10 @@ describe('EventDispatcherService', () => {
   });
 
   describe('onModuleDestroy', () => {
-    it('should remove all event listeners and clear handler maps', () => {
-      service.onModuleInit();
+    it('should remove all event listeners', async () => {
+      await service.onModuleInit();
 
-      service.onModuleDestroy();
+      await service.onModuleDestroy();
 
       expect(mockEventEmitter.off).toHaveBeenCalled();
     });
@@ -216,7 +197,7 @@ describe('EventDispatcherService', () => {
       actor: { type: 'user', userId: 'user-1' },
     };
 
-    beforeEach(() => {
+    beforeEach(async () => {
       mockEventEmitter.on.mockImplementation((event: string, listener: any) => {
         if (event === (PluginEventType.APPOINTMENT_CREATED as string)) {
           capturedListener = listener as (payload: PluginEventPayload) => void;
@@ -224,7 +205,7 @@ describe('EventDispatcherService', () => {
         return mockEventEmitter;
       });
 
-      service.onModuleInit();
+      await service.onModuleInit();
     });
 
     it('should invoke handler when plugin config is found', async () => {
@@ -342,7 +323,7 @@ describe('EventDispatcherService', () => {
     });
 
     it('should skip handler when plugin is not ready', async () => {
-      mockLifecycleService.isReady.mockReturnValue(false);
+      mockRegistry.isReady.mockReturnValue(false);
       mockPluginConfigService.getEffectiveConfig.mockResolvedValue({
         pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
         organizationId: 'org-1',

@@ -114,42 +114,4 @@ export class PluginConfigService {
       isEnabled: true,
     };
   }
-
-  async getOrganizationPluginConfig(
-    organizationId: string,
-    pluginId: PluginIdEnum,
-  ): Promise<OrganizationPluginConfig | null> {
-    return this.orgConfigRepo.findOne({
-      where: {
-        organization: { id: organizationId },
-        pluginId,
-      },
-    });
-  }
-
-  async getCalendarPluginConfig(
-    calendarId: string,
-    pluginId: PluginIdEnum,
-  ): Promise<CalendarPluginConfig | null> {
-    return this.calConfigRepo.findOne({
-      where: {
-        calendar: { id: calendarId },
-        pluginId,
-      },
-    });
-  }
-
-  async getOrganizationPlugins(organizationId: string): Promise<OrganizationPluginConfig[]> {
-    return this.orgConfigRepo.find({
-      where: { organization: { id: organizationId } },
-      order: { createdAt: 'ASC' },
-    });
-  }
-
-  async getCalendarPlugins(calendarId: string): Promise<CalendarPluginConfig[]> {
-    return this.calConfigRepo.find({
-      where: { calendar: { id: calendarId } },
-      order: { createdAt: 'ASC' },
-    });
-  }
 }

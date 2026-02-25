@@ -1,27 +1,27 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HealthIndicatorResult, HealthIndicatorService } from '@nestjs/terminus';
 
-import { HealthProviderRegistryService } from '../../modules/plugins/infrastructure/services/health-provider-registry.service';
+import { PluginInvokerService } from '../../modules/plugins/infrastructure/services/plugin-invoker.service';
 
 @Injectable()
 export class PluginHealthIndicator {
   private readonly logger = new Logger(PluginHealthIndicator.name);
 
   constructor(
-    private readonly healthProviderRegistry: HealthProviderRegistryService,
+    private readonly pluginInvoker: PluginInvokerService,
     private readonly healthIndicatorService: HealthIndicatorService,
   ) {}
 
   async checkAll(key: string): Promise<HealthIndicatorResult> {
     const indicator = this.healthIndicatorService.check(key);
 
-    if (!this.healthProviderRegistry.hasProviders()) {
+    if (!this.pluginInvoker.hasHealthProviders()) {
       this.logger.debug('No plugin health providers registered');
       return indicator.up({ message: 'No plugin health providers registered' });
     }
 
     try {
-      const results = await this.healthProviderRegistry.checkAllProviders();
+      const results = await this.pluginInvoker.checkAllHealth();
 
       const pluginStatuses: Record<string, unknown> = {};
       let allHealthy = true;
@@ -58,7 +58,7 @@ export class PluginHealthIndicator {
   async checkOne(key: string, pluginId: string): Promise<HealthIndicatorResult> {
     const indicator = this.healthIndicatorService.check(key);
 
-    const provider = this.healthProviderRegistry.getProvider(pluginId);
+    const provider = this.pluginInvoker.getHealthProvider(pluginId);
 
     if (!provider) {
       return indicator.down({
@@ -67,13 +67,13 @@ export class PluginHealthIndicator {
     }
 
     try {
-      const result = await this.healthProviderRegistry.checkProvider(provider);
+      const result = await this.pluginInvoker.checkHealthForPlugin(pluginId);
 
-      if (!result.status.healthy) {
+      if (!result || !result.status.healthy) {
         return indicator.down({
-          name: result.name,
-          message: result.status.message,
-          details: result.status.details,
+          name: result?.name ?? provider.name,
+          message: result?.status.message,
+          details: result?.status.details,
         });
       }
 

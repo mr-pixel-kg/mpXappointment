@@ -1,7 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { CalendarPluginsService } from '../../services/calendar-plugins.service';
-import type { OrganizationPluginsService } from '../../services/organization-plugins.service';
 import type {
   PluginContext,
   PluginDataAccessor,
@@ -10,6 +8,7 @@ import type {
 import type { PluginIdEnum } from '../../constants/plugin.constants';
 import { PluginDataService } from './plugin-data.service';
 import { PluginI18nService } from './plugin-i18n.service';
+import { PluginInternalDataService } from './plugin-internal-data.service';
 
 class ScopedPluginDataAccessor implements PluginDataAccessor {
   constructor(
@@ -39,40 +38,41 @@ class ScopedPluginDataAccessor implements PluginDataAccessor {
 }
 
 class ScopedInternalDataAccessor implements PluginInternalDataAccessor {
+  private readonly scope: 'calendar' | 'organization';
+  private readonly scopeId: string;
+
   constructor(
     private readonly pluginId: PluginIdEnum,
-    private readonly calendarId: string | undefined,
-    private readonly organizationId: string,
-    private readonly calService: CalendarPluginsService,
-    private readonly orgService: OrganizationPluginsService,
-  ) {}
+    calendarId: string | undefined,
+    organizationId: string,
+    private readonly internalDataService: PluginInternalDataService,
+  ) {
+    this.scope = calendarId ? 'calendar' : 'organization';
+    this.scopeId = calendarId ?? organizationId;
+  }
 
   async get(): Promise<Record<string, unknown>> {
-    if (this.calendarId) {
-      return this.calService.getInternalData(this.calendarId, this.pluginId);
-    }
-    return this.orgService.getInternalData(this.organizationId, this.pluginId);
+    return this.scope === 'calendar'
+      ? this.internalDataService.getCalendarInternalData(this.scopeId, this.pluginId)
+      : this.internalDataService.getOrgInternalData(this.scopeId, this.pluginId);
   }
 
   async update(data: Record<string, unknown>): Promise<void> {
-    if (this.calendarId) {
-      return this.calService.updateInternalData(this.calendarId, this.pluginId, data);
-    }
-    return this.orgService.updateInternalData(this.organizationId, this.pluginId, data);
+    return this.scope === 'calendar'
+      ? this.internalDataService.updateCalendarInternalData(this.scopeId, this.pluginId, data)
+      : this.internalDataService.updateOrgInternalData(this.scopeId, this.pluginId, data);
   }
 
   async set(data: Record<string, unknown>): Promise<void> {
-    if (this.calendarId) {
-      return this.calService.setInternalData(this.calendarId, this.pluginId, data);
-    }
-    return this.orgService.setInternalData(this.organizationId, this.pluginId, data);
+    return this.scope === 'calendar'
+      ? this.internalDataService.setCalendarInternalData(this.scopeId, this.pluginId, data)
+      : this.internalDataService.setOrgInternalData(this.scopeId, this.pluginId, data);
   }
 
   async clear(): Promise<void> {
-    if (this.calendarId) {
-      return this.calService.clearInternalData(this.calendarId, this.pluginId);
-    }
-    return this.orgService.clearInternalData(this.organizationId, this.pluginId);
+    return this.scope === 'calendar'
+      ? this.internalDataService.clearCalendarInternalData(this.scopeId, this.pluginId)
+      : this.internalDataService.clearOrgInternalData(this.scopeId, this.pluginId);
   }
 }
 
@@ -81,18 +81,8 @@ export class PluginContextFactory {
   constructor(
     private readonly pluginDataService: PluginDataService,
     private readonly pluginI18nService: PluginI18nService,
+    private readonly pluginInternalDataService: PluginInternalDataService,
   ) {}
-
-  private calendarPluginsService!: CalendarPluginsService;
-  private organizationPluginsService!: OrganizationPluginsService;
-
-  setCalendarPluginsService(service: CalendarPluginsService): void {
-    this.calendarPluginsService = service;
-  }
-
-  setOrganizationPluginsService(service: OrganizationPluginsService): void {
-    this.organizationPluginsService = service;
-  }
 
   create<TConfig = Record<string, unknown>>(params: {
     pluginId: PluginIdEnum;
@@ -111,8 +101,7 @@ export class PluginContextFactory {
         params.pluginId,
         params.calendarId,
         params.organizationId,
-        this.calendarPluginsService,
-        this.organizationPluginsService,
+        this.pluginInternalDataService,
       ),
       i18n: this.pluginI18nService.forPlugin(params.pluginId),
     };

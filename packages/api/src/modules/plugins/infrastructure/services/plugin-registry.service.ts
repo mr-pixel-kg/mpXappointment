@@ -1,47 +1,329 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { basename, extname, join } from 'path';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, Type } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { DiscoveryService, Reflector } from '@nestjs/core';
 
-import type { PluginManifest, RegisteredPlugin } from '../interfaces/plugin.interface';
-import { PluginIdEnum } from '../../constants/plugin.constants';
 import type { AppConfig } from '../../../../config/app.config';
-import { PluginDiscoveryService } from './plugin-discovery.service';
+import {
+  DataProviderType,
+  PluginCapability,
+  PluginEventType,
+  PluginIdEnum,
+} from '../../constants/plugin.constants';
+import { PLUGIN_METADATA_KEY } from '../decorators/plugin.decorator';
+import {
+  EVENT_HANDLER_METADATA_KEY,
+  type EventHandlerMetadata,
+} from '../decorators/event-handler.decorator';
+import {
+  DATA_PROVIDER_METADATA_KEY,
+  type DataProviderMetadata,
+} from '../decorators/data-provider.decorator';
+import {
+  HEALTH_PROVIDER_METADATA_KEY,
+  type HealthProviderMetadata,
+} from '../decorators/health-provider.decorator';
+import type { IPlugin, PluginManifest } from '../interfaces/plugin.interface';
+import type { IPluginEventHandler } from '../interfaces/event-handler.interface';
+import type { ICalendarAvailabilityProvider } from '../interfaces/data-provider.interface';
+import type { IPluginHealthProvider } from '../interfaces/health-provider.interface';
+import { PluginI18nService } from './plugin-i18n.service';
+
+export enum PluginStatus {
+  LOADING = 'loading',
+  READY = 'ready',
+  ERROR = 'error',
+}
+
+export interface DiscoveredEventHandler {
+  metadata: EventHandlerMetadata;
+  metatype: Type;
+  instance: IPluginEventHandler;
+}
+
+export interface DiscoveredDataProvider {
+  metadata: DataProviderMetadata;
+  metatype: Type;
+  instance: ICalendarAvailabilityProvider;
+}
+
+export interface DiscoveredHealthProvider {
+  metadata: HealthProviderMetadata;
+  metatype: Type;
+  instance: IPluginHealthProvider;
+}
+
+export interface PluginRegistration {
+  pluginId: string;
+  manifest: PluginManifest;
+  instance: IPlugin;
+  iconPath?: string;
+  translations: Record<string, Record<string, unknown>>;
+  eventHandlers: DiscoveredEventHandler[];
+  dataProviders: DiscoveredDataProvider[];
+  healthProvider?: DiscoveredHealthProvider;
+  status: PluginStatus;
+}
 
 @Injectable()
 export class PluginRegistryService implements OnModuleInit {
   private readonly logger = new Logger(PluginRegistryService.name);
-  private readonly plugins = new Map<string, RegisteredPlugin>();
+  private readonly plugins = new Map<string, PluginRegistration>();
   private readonly manifestCache = new Map<string, PluginManifest & { iconUrl?: string }>();
   private readonly apiBaseUrl: string;
 
   constructor(
     private readonly configService: ConfigService,
-    private readonly pluginDiscoveryService: PluginDiscoveryService,
+    private readonly discoveryService: DiscoveryService,
+    private readonly reflector: Reflector,
+    private readonly pluginI18nService: PluginI18nService,
   ) {
     this.apiBaseUrl =
       this.configService.get<AppConfig>('app')?.API_BASE_URL?.replace(/\/+$/, '') ?? '';
   }
 
   onModuleInit(): void {
-    const { plugins } = this.pluginDiscoveryService.getComponents();
+    this.discover();
+    this.validate();
+  }
 
-    for (const [pluginId, discovered] of plugins) {
-      const manifest = discovered.instance.createManifest();
+  getPlugin(pluginId: PluginIdEnum | string): PluginRegistration | undefined {
+    return this.plugins.get(pluginId);
+  }
+
+  getAllPlugins(): PluginRegistration[] {
+    return Array.from(this.plugins.values());
+  }
+
+  hasPlugin(pluginId: PluginIdEnum | string): boolean {
+    return this.plugins.has(pluginId);
+  }
+
+  isReady(pluginId: string): boolean {
+    return this.plugins.get(pluginId)?.status === PluginStatus.READY;
+  }
+
+  getStatus(pluginId: string): PluginStatus | undefined {
+    return this.plugins.get(pluginId)?.status;
+  }
+
+  getIconPath(pluginId: PluginIdEnum | string): string | undefined {
+    return this.plugins.get(pluginId)?.iconPath;
+  }
+
+  getManifest(
+    pluginId: PluginIdEnum | string,
+    lang?: string,
+  ): (PluginManifest & { iconUrl?: string }) | undefined {
+    const cacheKey = `${pluginId}:${lang || 'default'}`;
+    const cached = this.manifestCache.get(cacheKey);
+    if (cached) return cached;
+
+    const reg = this.plugins.get(pluginId);
+    if (!reg) return undefined;
+
+    const iconUrl = reg.iconPath ? `${this.apiBaseUrl}/plugins/${reg.manifest.id}/icon` : undefined;
+
+    const manifest = lang ? reg.instance.createManifest(lang) : reg.manifest;
+
+    const result = {
+      ...manifest,
+      capabilities: manifest.capabilities ?? this.inferCapabilities(reg),
+      handledEvents: manifest.handledEvents ?? this.inferHandledEvents(reg),
+      providedData: manifest.providedData ?? this.inferProvidedData(reg),
+      iconUrl,
+    };
+
+    this.manifestCache.set(cacheKey, result);
+    return result;
+  }
+
+  getAllManifests(): PluginManifest[] {
+    return Array.from(this.plugins.values()).map((reg) => ({
+      ...reg.manifest,
+      capabilities: reg.manifest.capabilities ?? this.inferCapabilities(reg),
+      handledEvents: reg.manifest.handledEvents ?? this.inferHandledEvents(reg),
+      providedData: reg.manifest.providedData ?? this.inferProvidedData(reg),
+    }));
+  }
+
+  getEventHandlersForEvent(eventType: PluginEventType): DiscoveredEventHandler[] {
+    const result: DiscoveredEventHandler[] = [];
+    for (const reg of this.plugins.values()) {
+      for (const handler of reg.eventHandlers) {
+        if (handler.metadata.events.includes(eventType)) {
+          result.push(handler);
+        }
+      }
+    }
+    return result;
+  }
+
+  getDataProviders(type: DataProviderType): DiscoveredDataProvider[] {
+    const result: DiscoveredDataProvider[] = [];
+    for (const reg of this.plugins.values()) {
+      for (const provider of reg.dataProviders) {
+        if (provider.metadata.dataType === type) {
+          result.push(provider);
+        }
+      }
+    }
+    return result;
+  }
+
+  getHealthProviders(): Array<{ pluginId: string; provider: DiscoveredHealthProvider }> {
+    const result: Array<{ pluginId: string; provider: DiscoveredHealthProvider }> = [];
+    for (const reg of this.plugins.values()) {
+      if (reg.healthProvider && typeof reg.healthProvider.instance.checkHealth === 'function') {
+        result.push({ pluginId: reg.pluginId, provider: reg.healthProvider });
+      }
+    }
+    return result;
+  }
+
+  private discover(): void {
+    const pluginMap = new Map<string, { metatype: Type; instance: IPlugin }>();
+    const eventHandlerMap = new Map<string, DiscoveredEventHandler[]>();
+    const dataProviderMap = new Map<string, DiscoveredDataProvider[]>();
+    const healthProviderMap = new Map<string, DiscoveredHealthProvider>();
+
+    const providers = this.discoveryService.getProviders();
+
+    for (const wrapper of providers) {
+      const metatype = wrapper.metatype as Type | undefined;
+      const instance: unknown = wrapper.instance;
+      if (!metatype || !instance) continue;
+
+      const pluginId = this.reflector.get<PluginIdEnum>(PLUGIN_METADATA_KEY, metatype);
+      if (pluginId) {
+        if (pluginMap.has(pluginId)) {
+          throw new Error(`Duplicate plugin registration: ${pluginId}`);
+        }
+        pluginMap.set(pluginId, { metatype, instance: instance as IPlugin });
+      }
+
+      const ehMeta = this.reflector.get<EventHandlerMetadata>(EVENT_HANDLER_METADATA_KEY, metatype);
+      if (ehMeta) {
+        const existing = eventHandlerMap.get(ehMeta.pluginId) || [];
+        existing.push({ metadata: ehMeta, metatype, instance: instance as IPluginEventHandler });
+        eventHandlerMap.set(ehMeta.pluginId, existing);
+      }
+
+      const dpMeta = this.reflector.get<DataProviderMetadata>(DATA_PROVIDER_METADATA_KEY, metatype);
+      if (dpMeta) {
+        const existing = dataProviderMap.get(dpMeta.pluginId) || [];
+        existing.push({
+          metadata: dpMeta,
+          metatype,
+          instance: instance as ICalendarAvailabilityProvider,
+        });
+        dataProviderMap.set(dpMeta.pluginId, existing);
+      }
+
+      const hpMeta = this.reflector.get<HealthProviderMetadata>(
+        HEALTH_PROVIDER_METADATA_KEY,
+        metatype,
+      );
+      if (hpMeta) {
+        healthProviderMap.set(hpMeta.pluginId, {
+          metadata: hpMeta,
+          metatype,
+          instance: instance as IPluginHealthProvider,
+        });
+      }
+    }
+
+    for (const [pluginId, { instance }] of pluginMap) {
+      const manifest = instance.createManifest();
       const iconPath = this.findIconPath(pluginId);
       const translations = this.loadTranslations(pluginId);
       const hasI18n = Object.keys(translations).length > 0;
 
+      this.pluginI18nService.registerTranslations(pluginId, translations);
+
       this.plugins.set(pluginId, {
+        pluginId,
         manifest,
-        instance: discovered.instance,
+        instance,
         iconPath,
         translations,
+        eventHandlers: eventHandlerMap.get(pluginId) || [],
+        dataProviders: dataProviderMap.get(pluginId) || [],
+        healthProvider: healthProviderMap.get(pluginId),
+        status: PluginStatus.LOADING,
       });
+
       this.logger.log(
         `Registered plugin: ${manifest.name} (${pluginId}) v${manifest.version}${iconPath ? ' [icon]' : ''}${hasI18n ? ' [i18n]' : ''}`,
       );
     }
+
+    this._pendingEventHandlers = eventHandlerMap;
+    this._pendingDataProviders = dataProviderMap;
+    this._pendingHealthProviders = healthProviderMap;
+  }
+
+  private _pendingEventHandlers = new Map<string, DiscoveredEventHandler[]>();
+  private _pendingDataProviders = new Map<string, DiscoveredDataProvider[]>();
+  private _pendingHealthProviders = new Map<string, DiscoveredHealthProvider>();
+
+  private validate(): void {
+    for (const [pluginId] of this._pendingEventHandlers) {
+      if (!this.plugins.has(pluginId)) {
+        throw new Error(`PluginEventHandler references unregistered plugin: ${pluginId}`);
+      }
+    }
+
+    for (const [pluginId] of this._pendingHealthProviders) {
+      if (!this.plugins.has(pluginId)) {
+        throw new Error(`PluginHealthProvider references unregistered plugin: ${pluginId}`);
+      }
+    }
+
+    for (const [, dpList] of this._pendingDataProviders) {
+      for (const p of dpList) {
+        if (!this.plugins.has(p.metadata.pluginId)) {
+          throw new Error(
+            `PluginDataProvider references unregistered plugin: ${p.metadata.pluginId}`,
+          );
+        }
+      }
+    }
+
+    this._pendingEventHandlers = new Map();
+    this._pendingDataProviders = new Map();
+    this._pendingHealthProviders = new Map();
+
+    this.logger.log(`Plugin discovery complete: ${this.plugins.size} plugin(s), validated.`);
+  }
+
+  markReady(pluginId: string): void {
+    const reg = this.plugins.get(pluginId);
+    if (reg) reg.status = PluginStatus.READY;
+  }
+
+  markError(pluginId: string): void {
+    const reg = this.plugins.get(pluginId);
+    if (reg) reg.status = PluginStatus.ERROR;
+  }
+
+  private inferCapabilities(reg: PluginRegistration): PluginCapability[] {
+    const caps: PluginCapability[] = [];
+    if (reg.eventHandlers.length > 0) caps.push(PluginCapability.EVENT_HANDLER);
+    if (reg.dataProviders.length > 0) caps.push(PluginCapability.DATA_PROVIDER);
+    if (reg.healthProvider) caps.push(PluginCapability.HEALTH_PROVIDER);
+    return caps;
+  }
+
+  private inferHandledEvents(reg: PluginRegistration): PluginEventType[] {
+    const events = reg.eventHandlers.flatMap((h) => h.metadata.events);
+    return [...new Set(events)];
+  }
+
+  private inferProvidedData(reg: PluginRegistration): DataProviderType[] {
+    const types = reg.dataProviders.map((p) => p.metadata.dataType);
+    return [...new Set(types)];
   }
 
   private getIntegrationDir(pluginId: string): string {
@@ -91,66 +373,5 @@ export class PluginRegistryService implements OnModuleInit {
     }
 
     return translations;
-  }
-
-  getAllPlugins(): RegisteredPlugin[] {
-    return Array.from(this.plugins.values());
-  }
-
-  getPlugin(pluginId: PluginIdEnum | string): RegisteredPlugin | undefined {
-    return this.plugins.get(pluginId);
-  }
-
-  getManifest(
-    pluginId: PluginIdEnum | string,
-    lang?: string,
-  ): (PluginManifest & { iconUrl?: string }) | undefined {
-    const cacheKey = `${pluginId}:${lang || 'default'}`;
-    const cached = this.manifestCache.get(cacheKey);
-    if (cached) return cached;
-
-    const plugin = this.plugins.get(pluginId);
-    if (!plugin) return undefined;
-
-    const iconUrl = plugin.iconPath
-      ? `${this.apiBaseUrl}/plugins/${plugin.manifest.id}/icon`
-      : undefined;
-
-    const manifest = lang ? plugin.instance.createManifest(lang) : plugin.manifest;
-
-    const inferred = this.pluginDiscoveryService.getComponents();
-    const result = {
-      ...manifest,
-      capabilities: manifest.capabilities ?? inferred.inferredCapabilities.get(pluginId) ?? [],
-      handledEvents: manifest.handledEvents ?? inferred.inferredHandledEvents.get(pluginId) ?? [],
-      providedData: manifest.providedData ?? inferred.inferredProvidedData.get(pluginId) ?? [],
-      iconUrl,
-    };
-
-    this.manifestCache.set(cacheKey, result);
-    return result;
-  }
-
-  getIconPath(pluginId: PluginIdEnum | string): string | undefined {
-    return this.plugins.get(pluginId)?.iconPath;
-  }
-
-  hasPlugin(pluginId: PluginIdEnum | string): boolean {
-    return this.plugins.has(pluginId);
-  }
-
-  getAllManifests(): PluginManifest[] {
-    return Array.from(this.plugins.values()).map((p) => {
-      const inferred = this.pluginDiscoveryService.getComponents();
-      return {
-        ...p.manifest,
-        capabilities:
-          p.manifest.capabilities ?? inferred.inferredCapabilities.get(p.manifest.id) ?? [],
-        handledEvents:
-          p.manifest.handledEvents ?? inferred.inferredHandledEvents.get(p.manifest.id) ?? [],
-        providedData:
-          p.manifest.providedData ?? inferred.inferredProvidedData.get(p.manifest.id) ?? [],
-      };
-    });
   }
 }

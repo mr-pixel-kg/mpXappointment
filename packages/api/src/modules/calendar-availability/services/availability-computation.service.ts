@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { DataProviderRegistryService } from '../../plugins/infrastructure/services/data-provider-registry.service';
+import { PluginInvokerService } from '../../plugins/infrastructure/services/plugin-invoker.service';
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
 import { DAY_INDEX_TO_ENUM, DayOfWeek } from '../enums/day-of-week.enum';
@@ -30,7 +30,7 @@ export class AvailabilityComputationService {
     private readonly scheduleRepository: Repository<AvailabilitySchedule>,
     @InjectRepository(AvailabilityOverride)
     private readonly overrideRepository: Repository<AvailabilityOverride>,
-    private readonly dataProviderRegistry: DataProviderRegistryService,
+    private readonly pluginInvoker: PluginInvokerService,
   ) {}
 
   async computeAvailableSlots(
@@ -355,6 +355,6 @@ export class AvailabilityComputationService {
     start: Date,
     end: Date,
   ): Promise<BusySlot[]> {
-    return this.dataProviderRegistry.getExternalBusySlots(organizationId, calendarId, start, end);
+    return this.pluginInvoker.getExternalBusySlots(organizationId, calendarId, start, end);
   }
 }

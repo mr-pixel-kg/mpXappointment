@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { DiscoveryService, Reflector } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 
 jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
@@ -13,12 +14,13 @@ import {
   PluginScope,
 } from '../../constants/plugin.constants';
 import type { IPlugin, PluginManifest } from '../interfaces/plugin.interface';
-import { PluginRegistryService } from './plugin-registry.service';
-import { PluginDiscoveryService } from './plugin-discovery.service';
+import { PLUGIN_METADATA_KEY } from '../decorators/plugin.decorator';
+import { PluginRegistryService, PluginStatus } from './plugin-registry.service';
+import { PluginI18nService } from './plugin-i18n.service';
 
 describe('PluginRegistryService', () => {
   let service: PluginRegistryService;
-  let mockDiscoveryService: jest.Mocked<PluginDiscoveryService>;
+  let mockReflector: jest.Mocked<Reflector>;
 
   const testManifest: PluginManifest = {
     id: PluginIdEnum.MICROSOFT_CALENDAR,
@@ -38,30 +40,41 @@ describe('PluginRegistryService', () => {
     createManifest: jest.fn().mockReturnValue(testManifest),
   };
 
-  beforeEach(async () => {
-    const mockPlugins = new Map();
-    mockPlugins.set(PluginIdEnum.MICROSOFT_CALENDAR, {
-      pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
-      metatype: class TestPlugin {},
-      instance: mockPluginInstance,
-    });
+  class TestPlugin {}
+  Reflect.defineMetadata(PLUGIN_METADATA_KEY, PluginIdEnum.MICROSOFT_CALENDAR, TestPlugin);
 
-    mockDiscoveryService = {
-      getComponents: jest.fn().mockReturnValue({
-        plugins: mockPlugins,
-        eventHandlers: new Map(),
-        dataProviders: new Map(),
-        healthProviders: new Map(),
-        inferredCapabilities: new Map(),
-        inferredHandledEvents: new Map(),
-        inferredProvidedData: new Map(),
+  const createProviderWrapper = (metatype: new () => unknown, instance: unknown) => ({
+    metatype,
+    instance,
+    name: metatype.name,
+    token: metatype,
+    isAlias: false,
+  });
+
+  beforeEach(async () => {
+    mockReflector = {
+      get: jest.fn().mockImplementation((key: string, target: unknown) => {
+        return Reflect.getMetadata(key, target as object);
       }),
-    } as unknown as jest.Mocked<PluginDiscoveryService>;
+    } as unknown as jest.Mocked<Reflector>;
+
+    const mockDiscovery = {
+      getProviders: jest
+        .fn()
+        .mockReturnValue([createProviderWrapper(TestPlugin, mockPluginInstance)]),
+    } as unknown as jest.Mocked<DiscoveryService>;
+
+    const mockI18nService = {
+      registerTranslations: jest.fn(),
+      forPlugin: jest.fn(),
+    } as unknown as jest.Mocked<PluginI18nService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PluginRegistryService,
-        { provide: PluginDiscoveryService, useValue: mockDiscoveryService },
+        { provide: DiscoveryService, useValue: mockDiscovery },
+        { provide: Reflector, useValue: mockReflector },
+        { provide: PluginI18nService, useValue: mockI18nService },
         { provide: ConfigService, useValue: { get: () => ({}) } },
       ],
     }).compile();
@@ -74,11 +87,17 @@ describe('PluginRegistryService', () => {
   });
 
   describe('onModuleInit', () => {
-    it('should register plugins from discovery service', () => {
+    it('should discover and register plugins', () => {
       service.onModuleInit();
 
-      expect(mockDiscoveryService.getComponents).toHaveBeenCalled();
       expect(service.getAllPlugins()).toHaveLength(1);
+    });
+
+    it('should set plugins to LOADING status after discovery', () => {
+      service.onModuleInit();
+
+      const plugin = service.getPlugin(PluginIdEnum.MICROSOFT_CALENDAR);
+      expect(plugin?.status).toBe(PluginStatus.LOADING);
     });
 
     it('should make plugins available via getAllPlugins after init', () => {
@@ -87,22 +106,6 @@ describe('PluginRegistryService', () => {
       const plugins = service.getAllPlugins();
       expect(plugins).toHaveLength(1);
       expect(plugins[0].manifest.name).toBe('Microsoft Calendar');
-    });
-
-    it('should handle empty plugins gracefully', () => {
-      mockDiscoveryService.getComponents.mockReturnValue({
-        plugins: new Map(),
-        eventHandlers: new Map(),
-        dataProviders: new Map(),
-        healthProviders: new Map(),
-        inferredCapabilities: new Map(),
-        inferredHandledEvents: new Map(),
-        inferredProvidedData: new Map(),
-      } as any);
-
-      service.onModuleInit();
-
-      expect(service.getAllPlugins()).toHaveLength(0);
     });
   });
 
@@ -171,6 +174,33 @@ describe('PluginRegistryService', () => {
       const manifests = service.getAllManifests();
       expect(manifests).toHaveLength(1);
       expect(manifests[0]).toMatchObject(testManifest);
+    });
+  });
+
+  describe('isReady / markReady / markError', () => {
+    it('should return false for unknown plugin', () => {
+      expect(service.isReady('unknown')).toBe(false);
+    });
+
+    it('should return false for discovered but not-yet-loaded plugin', () => {
+      service.onModuleInit();
+
+      expect(service.isReady(PluginIdEnum.MICROSOFT_CALENDAR)).toBe(false);
+    });
+
+    it('should return true after markReady', () => {
+      service.onModuleInit();
+      service.markReady(PluginIdEnum.MICROSOFT_CALENDAR);
+
+      expect(service.isReady(PluginIdEnum.MICROSOFT_CALENDAR)).toBe(true);
+    });
+
+    it('should set ERROR status after markError', () => {
+      service.onModuleInit();
+      service.markError(PluginIdEnum.MICROSOFT_CALENDAR);
+
+      expect(service.getStatus(PluginIdEnum.MICROSOFT_CALENDAR)).toBe(PluginStatus.ERROR);
+      expect(service.isReady(PluginIdEnum.MICROSOFT_CALENDAR)).toBe(false);
     });
   });
 });
