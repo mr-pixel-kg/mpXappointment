@@ -2,15 +2,15 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { PluginIdEnum } from '../../constants/plugin.constants';
 import { Plugin } from '../../infrastructure/decorators/plugin.decorator';
+import { BasePlugin, type TranslateFunction } from '../../infrastructure/base-plugin';
 import type {
   ConfigFieldOption,
   IDynamicOptionsProvider,
   IOAuthStatusProvider,
-  IPlugin,
   OAuthFieldStatus,
   PluginManifest,
 } from '../../infrastructure/interfaces/plugin.interface';
-import { PluginI18nService } from '../../infrastructure/services/plugin-i18n.service';
+import type { PluginContext } from '../../infrastructure/interfaces/plugin-context.interface';
 import { createMicrosoftCalendarManifest } from './microsoft-calendar.manifest';
 import { MicrosoftGraphService } from './services/microsoft-graph.service';
 import { DYNAMIC_OPTIONS_CALENDARS } from './types/microsoft-calendar.types';
@@ -18,25 +18,25 @@ import { DYNAMIC_OPTIONS_CALENDARS } from './types/microsoft-calendar.types';
 @Injectable()
 @Plugin(PluginIdEnum.MICROSOFT_CALENDAR)
 export class MicrosoftCalendarPlugin
-  implements IPlugin, IDynamicOptionsProvider, IOAuthStatusProvider
+  extends BasePlugin
+  implements IDynamicOptionsProvider, IOAuthStatusProvider
 {
   private readonly logger = new Logger(MicrosoftCalendarPlugin.name);
 
-  constructor(
-    private readonly graphService: MicrosoftGraphService,
-    readonly pluginI18n: PluginI18nService,
-  ) {}
-
-  createManifest(lang?: string): PluginManifest {
-    return createMicrosoftCalendarManifest(this.pluginI18n, lang);
+  constructor(private readonly graphService: MicrosoftGraphService) {
+    super();
   }
 
-  onLoad(): void {
-    this.logger.log('Microsoft Calendar plugin loaded');
+  protected defineManifest(t: TranslateFunction): Omit<PluginManifest, 'id'> {
+    return createMicrosoftCalendarManifest(t);
   }
 
-  onUnload(): void {
-    this.logger.log('Microsoft Calendar plugin unloaded');
+  onLoad(context: PluginContext): void {
+    context.logger.log('Microsoft Calendar plugin loaded');
+  }
+
+  onUnload(context: PluginContext): void {
+    context.logger.log('Microsoft Calendar plugin unloaded');
   }
 
   getSupportedOptionTypes(): string[] {
@@ -45,15 +45,15 @@ export class MicrosoftCalendarPlugin
 
   async getDynamicOptions(
     optionType: string,
-    config: Record<string, unknown>,
+    context: PluginContext,
   ): Promise<ConfigFieldOption[]> {
     if (optionType !== DYNAMIC_OPTIONS_CALENDARS) {
       throw new Error(`Unsupported option type: ${optionType}`);
     }
 
-    const calendarId = config.__calendarId as string | undefined;
+    const calendarId = context.calendarId;
     if (!calendarId) {
-      this.logger.warn('No calendar ID in config for dynamic options');
+      this.logger.warn('No calendar ID in context for dynamic options');
       return [];
     }
 
@@ -77,8 +77,13 @@ export class MicrosoftCalendarPlugin
     }
   }
 
-  async getOAuthStatus(calendarId: string, provider: PluginIdEnum): Promise<OAuthFieldStatus> {
-    if (provider !== PluginIdEnum.MICROSOFT_CALENDAR) {
+  async getOAuthStatus(context: PluginContext, provider: string): Promise<OAuthFieldStatus> {
+    if (provider !== String(PluginIdEnum.MICROSOFT_CALENDAR)) {
+      return { connected: false };
+    }
+
+    const calendarId = context.calendarId;
+    if (!calendarId) {
       return { connected: false };
     }
 

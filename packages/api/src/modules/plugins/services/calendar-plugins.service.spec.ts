@@ -9,7 +9,8 @@ jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 import { createMockRepository, createMockQueryBuilder } from '../../../test/mocks';
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
-import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
+import { PluginQuotaPort } from '../infrastructure/interfaces/plugin-quota.port';
+import { PluginContextFactory } from '../infrastructure/services/plugin-context.factory';
 import {
   PluginCapability,
   PluginEventType,
@@ -30,7 +31,8 @@ describe('CalendarPluginsService', () => {
   let mockPluginRegistry: jest.Mocked<PluginRegistryService>;
   let mockPluginConfigService: jest.Mocked<PluginConfigService>;
   let mockAuditService: jest.Mocked<AuditService>;
-  let mockQuotaService: jest.Mocked<OrganizationQuotaService>;
+  let mockQuotaService: jest.Mocked<PluginQuotaPort>;
+  let mockContextFactory: jest.Mocked<PluginContextFactory>;
 
   const pluginId = PluginIdEnum.MICROSOFT_CALENDAR;
   const organizationId = 'org-123';
@@ -76,7 +78,26 @@ describe('CalendarPluginsService', () => {
     mockQuotaService = {
       isPluginProvisioned: jest.fn(),
       getProvisionedPlugins: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<OrganizationQuotaService>;
+    } as unknown as jest.Mocked<PluginQuotaPort>;
+
+    mockContextFactory = {
+      create: jest.fn().mockReturnValue({
+        pluginId,
+        organizationId,
+        calendarId,
+        config: {},
+        logger: new Logger('test'),
+        data: {
+          get: jest.fn(),
+          set: jest.fn(),
+          delete: jest.fn(),
+          getAll: jest.fn(),
+          findByValue: jest.fn(),
+        },
+        internalData: { get: jest.fn(), update: jest.fn(), set: jest.fn(), clear: jest.fn() },
+        i18n: { t: jest.fn() },
+      }),
+    } as unknown as jest.Mocked<PluginContextFactory>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -86,7 +107,8 @@ describe('CalendarPluginsService', () => {
         { provide: PluginRegistryService, useValue: mockPluginRegistry },
         { provide: PluginConfigService, useValue: mockPluginConfigService },
         { provide: AuditService, useValue: mockAuditService },
-        { provide: OrganizationQuotaService, useValue: mockQuotaService },
+        { provide: PluginQuotaPort, useValue: mockQuotaService },
+        { provide: PluginContextFactory, useValue: mockContextFactory },
       ],
     }).compile();
 
@@ -326,103 +348,6 @@ describe('CalendarPluginsService', () => {
 
       await expect(service.removePlugin(calendarId, pluginId, userId)).rejects.toThrow(
         NotFoundException,
-      );
-    });
-  });
-
-  describe('getInternalData', () => {
-    it('should return internal data for installed plugin', async () => {
-      mockCalPluginRepo.findOne!.mockResolvedValue({
-        id: 'calcfg-1',
-        internalData: { token: 'abc', cursor: 123 },
-      });
-
-      const result = await service.getInternalData(calendarId, pluginId);
-
-      expect(result).toEqual({ token: 'abc', cursor: 123 });
-    });
-
-    it('should return empty object when internalData is null', async () => {
-      mockCalPluginRepo.findOne!.mockResolvedValue({
-        id: 'calcfg-1',
-        internalData: null,
-      });
-
-      const result = await service.getInternalData(calendarId, pluginId);
-
-      expect(result).toEqual({});
-    });
-
-    it('should throw NotFoundException when plugin is not installed', async () => {
-      mockCalPluginRepo.findOne!.mockResolvedValue(null);
-
-      await expect(service.getInternalData(calendarId, pluginId)).rejects.toThrow(
-        NotFoundException,
-      );
-    });
-  });
-
-  describe('updateInternalData', () => {
-    it('should merge new data into existing internal data', async () => {
-      const existingConfig = {
-        id: 'calcfg-1',
-        internalData: { existingKey: 'existingVal' },
-      };
-      mockCalPluginRepo.findOne!.mockResolvedValue(existingConfig);
-      mockCalPluginRepo.save!.mockResolvedValue(existingConfig);
-
-      await service.updateInternalData(calendarId, pluginId, { newKey: 'newVal' });
-
-      expect(mockCalPluginRepo.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          internalData: { existingKey: 'existingVal', newKey: 'newVal' },
-        }),
-      );
-    });
-
-    it('should throw NotFoundException when plugin is not installed', async () => {
-      mockCalPluginRepo.findOne!.mockResolvedValue(null);
-
-      await expect(
-        service.updateInternalData(calendarId, pluginId, { key: 'val' }),
-      ).rejects.toThrow(NotFoundException);
-    });
-  });
-
-  describe('setInternalData', () => {
-    it('should replace internal data entirely', async () => {
-      const existingConfig = {
-        id: 'calcfg-1',
-        internalData: { oldKey: 'oldVal' },
-      };
-      mockCalPluginRepo.findOne!.mockResolvedValue(existingConfig);
-      mockCalPluginRepo.save!.mockResolvedValue(existingConfig);
-
-      await service.setInternalData(calendarId, pluginId, { replacement: 'data' });
-
-      expect(mockCalPluginRepo.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          internalData: { replacement: 'data' },
-        }),
-      );
-    });
-  });
-
-  describe('clearInternalData', () => {
-    it('should set internal data to empty object', async () => {
-      const existingConfig = {
-        id: 'calcfg-1',
-        internalData: { someKey: 'someVal' },
-      };
-      mockCalPluginRepo.findOne!.mockResolvedValue(existingConfig);
-      mockCalPluginRepo.save!.mockResolvedValue(existingConfig);
-
-      await service.clearInternalData(calendarId, pluginId);
-
-      expect(mockCalPluginRepo.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          internalData: {},
-        }),
       );
     });
   });

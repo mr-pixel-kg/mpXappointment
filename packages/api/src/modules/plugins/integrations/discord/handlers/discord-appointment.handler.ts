@@ -1,14 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { PluginEventType, PluginIdEnum } from '../../../constants/plugin.constants';
 import { PluginEventHandler } from '../../../infrastructure/decorators/event-handler.decorator';
 import type {
   AppointmentEventData,
-  EventHandlerContext,
   EventHandlerResult,
   IPluginEventHandler,
   PluginEventPayload,
 } from '../../../infrastructure/interfaces/event-handler.interface';
+import type { PluginContext } from '../../../infrastructure/interfaces/plugin-context.interface';
 import { DiscordWebhookService } from '../services/discord-webhook.service';
 import type { DiscordPluginConfig } from '../types/discord.types';
 import { buildDiscordPayload } from '../utils/embed-builder';
@@ -23,38 +23,39 @@ import { buildDiscordPayload } from '../utils/embed-builder';
     PluginEventType.APPOINTMENT_UPDATED,
   ],
 })
-export class DiscordAppointmentHandler implements IPluginEventHandler<AppointmentEventData> {
-  private readonly logger = new Logger(DiscordAppointmentHandler.name);
-
+export class DiscordAppointmentHandler implements IPluginEventHandler<
+  AppointmentEventData,
+  DiscordPluginConfig
+> {
   constructor(private readonly webhookService: DiscordWebhookService) {}
 
   async handle(
     event: PluginEventPayload<AppointmentEventData>,
-    context: EventHandlerContext,
+    ctx: PluginContext<DiscordPluginConfig>,
   ): Promise<EventHandlerResult> {
-    const config = context.config as DiscordPluginConfig;
+    const { config, logger } = ctx;
 
     const webhookUrl = config.calendarWebhookUrl || config.webhookUrl;
     if (!webhookUrl) {
-      this.logger.debug('No webhook URL configured for Discord plugin, skipping');
+      logger.debug('No webhook URL configured for Discord plugin, skipping');
       return { success: true };
     }
 
     if (!this.isEventEnabled(event.eventType, config)) {
-      this.logger.debug(`Discord notification disabled for event type: ${event.eventType}`);
+      logger.debug(`Discord notification disabled for event type: ${event.eventType}`);
       return { success: true };
     }
 
     try {
       const payload = buildDiscordPayload(event.eventType, event.data, config);
       await this.webhookService.sendWebhook(webhookUrl, payload);
-      this.logger.debug(
-        `Discord notification sent for ${event.eventType} (calendar: ${context.calendarId || 'org-level'})`,
+      logger.debug(
+        `Discord notification sent for ${event.eventType} (calendar: ${ctx.calendarId || 'org-level'})`,
       );
       return { success: true };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      this.logger.error(`Failed to send Discord notification: ${errorMessage}`, error);
+      logger.error(`Failed to send Discord notification: ${errorMessage}`, error);
       return { success: false, error: errorMessage };
     }
   }

@@ -41,7 +41,7 @@ import { SubmissionStatus } from '../forms/enums/submission-status.enum';
 import { AuditService } from '../audit/audit.service';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { CalendarMembersService } from '../calendars/calendar-members.service';
-import { EventDispatcherService } from '../plugins/infrastructure/services/event-dispatcher.service';
+import { PluginInvokerService } from '../plugins/infrastructure/services/plugin-invoker.service';
 import { MailService } from '../mail/mail.service';
 import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { Appointment } from './entities/appointment.entity';
@@ -59,7 +59,7 @@ describe('AppointmentsService', () => {
   let submissionRepository: MockRepository<FormSubmission>;
   let mockDataSource: jest.Mocked<DataSource>;
   let mockAuditService: jest.Mocked<AuditService>;
-  let mockEventDispatcher: jest.Mocked<EventDispatcherService>;
+  let mockPluginInvoker: jest.Mocked<PluginInvokerService>;
   let mockAvailabilityService: jest.Mocked<CalendarAvailabilityService>;
   let mockMailService: jest.Mocked<MailService>;
   let mockCalendarMembersService: jest.Mocked<CalendarMembersService>;
@@ -97,9 +97,9 @@ describe('AppointmentsService', () => {
       log: jest.fn(),
     } as unknown as jest.Mocked<AuditService>;
 
-    mockEventDispatcher = {
+    mockPluginInvoker = {
       emit: jest.fn(),
-    } as unknown as jest.Mocked<EventDispatcherService>;
+    } as unknown as jest.Mocked<PluginInvokerService>;
 
     mockAvailabilityService = {
       isSlotAvailable: jest.fn().mockResolvedValue({ available: true }),
@@ -135,7 +135,7 @@ describe('AppointmentsService', () => {
         { provide: getRepositoryToken(FormSubmission), useValue: submissionRepository },
         { provide: DataSource, useValue: mockDataSource },
         { provide: AuditService, useValue: mockAuditService },
-        { provide: EventDispatcherService, useValue: mockEventDispatcher },
+        { provide: PluginInvokerService, useValue: mockPluginInvoker },
         { provide: CalendarAvailabilityService, useValue: mockAvailabilityService },
         { provide: MailService, useValue: mockMailService },
         { provide: CalendarMembersService, useValue: mockCalendarMembersService },
@@ -255,7 +255,7 @@ describe('AppointmentsService', () => {
           resourceId: mockAppointment.id,
         }),
       );
-      expect(mockEventDispatcher.emit).toHaveBeenCalledWith(
+      expect(mockPluginInvoker.emit).toHaveBeenCalledWith(
         'appointment.confirmed',
         expect.objectContaining({
           organizationId: mockOrg.id,
@@ -333,7 +333,7 @@ describe('AppointmentsService', () => {
           metadata: { reason },
         }),
       );
-      expect(mockEventDispatcher.emit).toHaveBeenCalledWith(
+      expect(mockPluginInvoker.emit).toHaveBeenCalledWith(
         'appointment.cancelled',
         expect.objectContaining({
           organizationId: mockOrg.id,
@@ -433,7 +433,7 @@ describe('AppointmentsService', () => {
           metadata: { via: 'token' },
         }),
       );
-      expect(mockEventDispatcher.emit).toHaveBeenCalledWith(
+      expect(mockPluginInvoker.emit).toHaveBeenCalledWith(
         'appointment.confirmed',
         expect.objectContaining({
           organizationId: mockOrg.id,
@@ -592,7 +592,7 @@ describe('AppointmentsService', () => {
           metadata: { via: 'token', reason: 'Changed plans' },
         }),
       );
-      expect(mockEventDispatcher.emit).toHaveBeenCalledWith(
+      expect(mockPluginInvoker.emit).toHaveBeenCalledWith(
         'appointment.cancelled',
         expect.objectContaining({
           organizationId: mockOrg.id,
@@ -821,7 +821,7 @@ describe('AppointmentsService', () => {
 
       expect(mockQueryRunner.manager.save).toHaveBeenCalled();
 
-      expect(mockEventDispatcher.emit).toHaveBeenCalledWith(
+      expect(mockPluginInvoker.emit).toHaveBeenCalledWith(
         'appointment.created',
         expect.objectContaining({
           organizationId: mockCalendarForm.calendar.organization.id,
@@ -988,7 +988,7 @@ describe('AppointmentsService', () => {
 
       await service.createFromSubmission(mockCalendarForm, mockSubmission);
 
-      expect(mockEventDispatcher.emit).toHaveBeenCalledWith(
+      expect(mockPluginInvoker.emit).toHaveBeenCalledWith(
         'appointment.created',
         expect.objectContaining({
           organizationId: mockCalendarForm.calendar.organization.id,

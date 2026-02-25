@@ -1,35 +1,15 @@
-import {
-  PluginCapability,
-  PluginEventType,
-  PluginIdEnum,
-  PluginScope,
-} from '../../constants/plugin.constants';
+import { PluginScope } from '../../constants/plugin.constants';
 import type { PluginManifest } from '../../infrastructure/interfaces/plugin.interface';
-import { PluginI18nService } from '../../infrastructure/services/plugin-i18n.service';
+import type { TranslateFunction } from '../../infrastructure/base-plugin';
 
-export function createDiscordManifest(
-  pluginI18n: PluginI18nService,
-  lang?: string,
-): PluginManifest {
-  const i18n = pluginI18n.forPlugin(PluginIdEnum.DISCORD);
-  const t = (key: string) => i18n.t(key, { lang });
-
+export function createDiscordManifest(t: TranslateFunction): Omit<PluginManifest, 'id'> {
   return {
-    id: PluginIdEnum.DISCORD,
     name: t('manifest.name'),
     version: '1.0.0',
     author: 'mpXappointment',
     description: t('manifest.description'),
     longDescription: t('manifest.longDescription'),
     scopes: [PluginScope.ORGANIZATION, PluginScope.CALENDAR],
-    capabilities: [PluginCapability.EVENT_HANDLER, PluginCapability.HEALTH_PROVIDER],
-    handledEvents: [
-      PluginEventType.APPOINTMENT_CREATED,
-      PluginEventType.APPOINTMENT_CONFIRMED,
-      PluginEventType.APPOINTMENT_CANCELLED,
-      PluginEventType.APPOINTMENT_UPDATED,
-    ],
-    providedData: [],
     configSchema: {
       organization: {
         webhookUrl: {

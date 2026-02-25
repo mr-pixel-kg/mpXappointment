@@ -1,5 +1,3 @@
-import type { HealthProviderMetadata } from '../decorators/health-provider.decorator';
-
 export interface PluginHealthStatus {
   healthy: boolean;
   message?: string;
@@ -8,9 +6,4 @@ export interface PluginHealthStatus {
 
 export interface IPluginHealthProvider {
   checkHealth(): Promise<PluginHealthStatus>;
-}
-
-export interface RegisteredHealthProvider {
-  metadata: HealthProviderMetadata;
-  instance: IPluginHealthProvider;
 }

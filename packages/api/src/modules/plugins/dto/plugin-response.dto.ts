@@ -82,9 +82,9 @@ export class PluginManifestResponseDto {
   description?: string;
   longDescription?: string;
   scopes: PluginScope[];
-  capabilities: PluginCapability[];
-  handledEvents: PluginEventType[];
-  providedData: DataProviderType[];
+  capabilities?: PluginCapability[];
+  handledEvents?: PluginEventType[];
+  providedData?: DataProviderType[];
   configSchema?: PluginConfigSchemaResponseDto;
   iconUrl?: string;
 }

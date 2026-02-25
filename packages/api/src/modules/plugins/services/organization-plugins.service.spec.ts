@@ -9,7 +9,7 @@ jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 import { createMockRepository, createMockQueryBuilder } from '../../../test/mocks';
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
-import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
+import { PluginQuotaPort } from '../infrastructure/interfaces/plugin-quota.port';
 import {
   PluginCapability,
   PluginEventType,
@@ -28,7 +28,7 @@ describe('OrganizationPluginsService', () => {
   let mockCalPluginRepo: ReturnType<typeof createMockRepository>;
   let mockPluginRegistry: jest.Mocked<PluginRegistryService>;
   let mockAuditService: jest.Mocked<AuditService>;
-  let mockQuotaService: jest.Mocked<OrganizationQuotaService>;
+  let mockQuotaService: jest.Mocked<PluginQuotaPort>;
 
   const pluginId = PluginIdEnum.MICROSOFT_CALENDAR;
   const organizationId = 'org-123';
@@ -69,7 +69,7 @@ describe('OrganizationPluginsService', () => {
     mockQuotaService = {
       isPluginProvisioned: jest.fn(),
       getProvisionedPlugins: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<OrganizationQuotaService>;
+    } as unknown as jest.Mocked<PluginQuotaPort>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -78,7 +78,7 @@ describe('OrganizationPluginsService', () => {
         { provide: getRepositoryToken(CalendarPluginConfig), useValue: mockCalPluginRepo },
         { provide: PluginRegistryService, useValue: mockPluginRegistry },
         { provide: AuditService, useValue: mockAuditService },
-        { provide: OrganizationQuotaService, useValue: mockQuotaService },
+        { provide: PluginQuotaPort, useValue: mockQuotaService },
       ],
     }).compile();
 
@@ -356,103 +356,6 @@ describe('OrganizationPluginsService', () => {
       await service.updatePlugin(organizationId, pluginId, userId, {});
 
       expect(mockAuditService.log).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('getInternalData', () => {
-    it('should return internal data for configured plugin', async () => {
-      mockOrgPluginRepo.findOne!.mockResolvedValue({
-        id: 'orgcfg-1',
-        internalData: { refreshToken: 'xyz', lastSync: '2025-01-01' },
-      });
-
-      const result = await service.getInternalData(organizationId, pluginId);
-
-      expect(result).toEqual({ refreshToken: 'xyz', lastSync: '2025-01-01' });
-    });
-
-    it('should return empty object when internalData is null', async () => {
-      mockOrgPluginRepo.findOne!.mockResolvedValue({
-        id: 'orgcfg-1',
-        internalData: null,
-      });
-
-      const result = await service.getInternalData(organizationId, pluginId);
-
-      expect(result).toEqual({});
-    });
-
-    it('should throw NotFoundException when plugin is not configured', async () => {
-      mockOrgPluginRepo.findOne!.mockResolvedValue(null);
-
-      await expect(service.getInternalData(organizationId, pluginId)).rejects.toThrow(
-        NotFoundException,
-      );
-    });
-  });
-
-  describe('updateInternalData', () => {
-    it('should merge new data into existing internal data', async () => {
-      const existingConfig = {
-        id: 'orgcfg-1',
-        internalData: { existingKey: 'existingVal' },
-      };
-      mockOrgPluginRepo.findOne!.mockResolvedValue(existingConfig);
-      mockOrgPluginRepo.save!.mockResolvedValue(existingConfig);
-
-      await service.updateInternalData(organizationId, pluginId, { newKey: 'newVal' });
-
-      expect(mockOrgPluginRepo.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          internalData: { existingKey: 'existingVal', newKey: 'newVal' },
-        }),
-      );
-    });
-
-    it('should throw NotFoundException when plugin is not configured', async () => {
-      mockOrgPluginRepo.findOne!.mockResolvedValue(null);
-
-      await expect(
-        service.updateInternalData(organizationId, pluginId, { key: 'val' }),
-      ).rejects.toThrow(NotFoundException);
-    });
-  });
-
-  describe('setInternalData', () => {
-    it('should replace internal data entirely', async () => {
-      const existingConfig = {
-        id: 'orgcfg-1',
-        internalData: { oldKey: 'oldVal' },
-      };
-      mockOrgPluginRepo.findOne!.mockResolvedValue(existingConfig);
-      mockOrgPluginRepo.save!.mockResolvedValue(existingConfig);
-
-      await service.setInternalData(organizationId, pluginId, { replacement: 'data' });
-
-      expect(mockOrgPluginRepo.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          internalData: { replacement: 'data' },
-        }),
-      );
-    });
-  });
-
-  describe('clearInternalData', () => {
-    it('should set internal data to empty object', async () => {
-      const existingConfig = {
-        id: 'orgcfg-1',
-        internalData: { someKey: 'someVal' },
-      };
-      mockOrgPluginRepo.findOne!.mockResolvedValue(existingConfig);
-      mockOrgPluginRepo.save!.mockResolvedValue(existingConfig);
-
-      await service.clearInternalData(organizationId, pluginId);
-
-      expect(mockOrgPluginRepo.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          internalData: {},
-        }),
-      );
     });
   });
 });

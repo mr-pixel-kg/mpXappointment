@@ -11,7 +11,7 @@ import {
   resetAvailabilityOverrideFactory,
 } from '../../../test/factories/availability-override.factory';
 import { resetCalendarFactory } from '../../../test/factories/calendar.factory';
-import { DataProviderRegistryService } from '../../plugins/infrastructure/services/data-provider-registry.service';
+import { PluginInvokerService } from '../../plugins/infrastructure/services/plugin-invoker.service';
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
 import { DayOfWeek } from '../enums/day-of-week.enum';
@@ -21,9 +21,7 @@ describe('AvailabilityComputationService', () => {
   let service: AvailabilityComputationService;
   let scheduleRepo: MockRepository<AvailabilitySchedule>;
   let overrideRepo: MockRepository<AvailabilityOverride>;
-  let mockDataProviderRegistry: jest.Mocked<
-    Pick<DataProviderRegistryService, 'getExternalBusySlots'>
-  >;
+  let mockPluginInvoker: jest.Mocked<Pick<PluginInvokerService, 'getExternalBusySlots'>>;
 
   const CALENDAR_ID = 'calendar-1';
   const ORG_ID = 'org-1';
@@ -36,7 +34,7 @@ describe('AvailabilityComputationService', () => {
 
     scheduleRepo = createMockRepository<AvailabilitySchedule>();
     overrideRepo = createMockRepository<AvailabilityOverride>();
-    mockDataProviderRegistry = {
+    mockPluginInvoker = {
       getExternalBusySlots: jest.fn().mockResolvedValue([]),
     };
 
@@ -52,8 +50,8 @@ describe('AvailabilityComputationService', () => {
           useValue: overrideRepo,
         },
         {
-          provide: DataProviderRegistryService,
-          useValue: mockDataProviderRegistry,
+          provide: PluginInvokerService,
+          useValue: mockPluginInvoker,
         },
       ],
     }).compile();
@@ -378,11 +376,11 @@ describe('AvailabilityComputationService', () => {
         },
       ];
 
-      mockDataProviderRegistry.getExternalBusySlots.mockResolvedValue(busySlots);
+      mockPluginInvoker.getExternalBusySlots.mockResolvedValue(busySlots);
 
       const result = await service.getExternalBusySlots(ORG_ID, CALENDAR_ID, start, end);
 
-      expect(mockDataProviderRegistry.getExternalBusySlots).toHaveBeenCalledWith(
+      expect(mockPluginInvoker.getExternalBusySlots).toHaveBeenCalledWith(
         ORG_ID,
         CALENDAR_ID,
         start,
@@ -395,7 +393,7 @@ describe('AvailabilityComputationService', () => {
       const start = new Date('2030-01-07T00:00:00.000Z');
       const end = new Date('2030-01-07T23:59:59.999Z');
 
-      mockDataProviderRegistry.getExternalBusySlots.mockResolvedValue([]);
+      mockPluginInvoker.getExternalBusySlots.mockResolvedValue([]);
 
       const result = await service.getExternalBusySlots(ORG_ID, CALENDAR_ID, start, end);
 

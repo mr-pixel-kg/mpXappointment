@@ -1,7 +1,6 @@
 import {
   ConflictException,
   ForbiddenException,
-  forwardRef,
   Inject,
   Injectable,
   Logger,
@@ -12,7 +11,6 @@ import { Repository } from 'typeorm';
 
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
-import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
 import { PluginIdEnum, PluginScope } from '../constants/plugin.constants';
 import {
   InstallCalendarPluginDto,
@@ -23,12 +21,13 @@ import { CalendarPluginConfig } from '../entities/calendar-plugin-config.entity'
 import { OrganizationPluginConfig } from '../entities/organization-plugin-config.entity';
 import { PluginConfigService } from '../infrastructure/services/plugin-config.service';
 import { PluginRegistryService } from '../infrastructure/services/plugin-registry.service';
-import type {
-  ConfigField,
-  IDynamicOptionsProvider,
-  IOAuthStatusProvider,
-  PluginManifest,
-} from '../infrastructure/interfaces/plugin.interface';
+import { PluginContextFactory } from '../infrastructure/services/plugin-context.factory';
+import { PluginQuotaPort } from '../infrastructure/interfaces/plugin-quota.port';
+import type { ConfigField, PluginManifest } from '../infrastructure/interfaces/plugin.interface';
+import {
+  isDynamicOptionsProvider,
+  isOAuthStatusProvider,
+} from '../infrastructure/utils/plugin-type-guards';
 import { assertValidPluginConfig } from '../infrastructure/utils/plugin-config.validator';
 
 @Injectable()
@@ -43,8 +42,9 @@ export class CalendarPluginsService {
     private readonly pluginRegistry: PluginRegistryService,
     private readonly pluginConfigService: PluginConfigService,
     private readonly auditService: AuditService,
-    @Inject(forwardRef(() => OrganizationQuotaService))
-    private readonly quotaService: OrganizationQuotaService,
+    @Inject(PluginQuotaPort)
+    private readonly quotaService: PluginQuotaPort,
+    private readonly pluginContextFactory: PluginContextFactory,
   ) {}
 
   async getPlugins(
@@ -57,12 +57,16 @@ export class CalendarPluginsService {
     const orgConfigs = await this.orgPluginRepo.find({
       where: { organization: { id: organizationId } },
     });
-    const orgConfigMap = new Map(orgConfigs.map((c) => [c.pluginId, c]));
+    const orgConfigMap = new Map<string, (typeof orgConfigs)[0]>(
+      orgConfigs.map((c) => [c.pluginId, c]),
+    );
 
     const calConfigs = await this.calPluginRepo.find({
       where: { calendar: { id: calendarId } },
     });
-    const calConfigMap = new Map(calConfigs.map((c) => [c.pluginId, c]));
+    const calConfigMap = new Map<string, (typeof calConfigs)[0]>(
+      calConfigs.map((c) => [c.pluginId, c]),
+    );
 
     const provisionedPlugins = await this.quotaService.getProvisionedPlugins(organizationId);
     const provisionedPluginIds = new Set(provisionedPlugins.map((p) => p.pluginId));
@@ -110,21 +114,22 @@ export class CalendarPluginsService {
 
     const lang = options?.lang;
     const manifest = this.pluginRegistry.getManifest(pluginId, lang);
-    let resolvedManifest = manifest;
 
+    const orgConfig = await this.orgPluginRepo.findOne({
+      where: { pluginId },
+      relations: ['organization'],
+    });
+
+    let resolvedManifest = manifest;
     if (options?.resolveSchema && manifest?.configSchema?.calendar) {
       resolvedManifest = await this.resolveSchemaOptions(
         manifest,
         'calendar',
         config.config,
         calendarId,
+        orgConfig?.organization?.id,
       );
     }
-
-    const orgConfig = await this.orgPluginRepo.findOne({
-      where: { pluginId },
-      relations: ['organization'],
-    });
 
     let isProvisioned = false;
     if (orgConfig?.organization?.id) {
@@ -322,6 +327,7 @@ export class CalendarPluginsService {
     scope: 'organization' | 'calendar',
     currentConfig: Record<string, unknown>,
     calendarId?: string,
+    organizationId?: string,
   ): Promise<PluginManifest> {
     const schema = manifest.configSchema?.[scope];
     if (!schema) return manifest;
@@ -331,11 +337,15 @@ export class CalendarPluginsService {
 
     const resolvedSchema = JSON.parse(JSON.stringify(schema)) as Record<string, ConfigField>;
 
-    const optionsProvider = plugin.instance as unknown as IDynamicOptionsProvider;
-    const oauthProvider = plugin.instance as unknown as IOAuthStatusProvider;
+    const ctx = this.pluginContextFactory.create({
+      pluginId: manifest.id as PluginIdEnum,
+      organizationId: organizationId || '',
+      calendarId,
+      config: currentConfig,
+    });
 
     for (const [fieldKey, field] of Object.entries(resolvedSchema)) {
-      if (field.dynamicOptions && optionsProvider?.getDynamicOptions) {
+      if (field.dynamicOptions && isDynamicOptionsProvider(plugin.instance)) {
         const depsOk =
           !field.dynamicOptions.dependsOn?.length ||
           field.dynamicOptions.dependsOn.every((dep) => {
@@ -349,15 +359,7 @@ export class CalendarPluginsService {
 
         if (depsOk) {
           try {
-            const configWithContext = {
-              ...currentConfig,
-              __calendarId: calendarId,
-            };
-
-            field.options = await optionsProvider.getDynamicOptions(
-              field.dynamicOptions.type,
-              configWithContext,
-            );
+            field.options = await plugin.instance.getDynamicOptions(field.dynamicOptions.type, ctx);
           } catch (error) {
             this.logger.warn(`Failed to resolve options for ${fieldKey}`, error);
             field.options = [];
@@ -369,10 +371,10 @@ export class CalendarPluginsService {
         field.type === 'oauth' &&
         field.oauthProvider &&
         calendarId &&
-        oauthProvider?.getOAuthStatus
+        isOAuthStatusProvider(plugin.instance)
       ) {
         try {
-          field.oauthStatus = await oauthProvider.getOAuthStatus(calendarId, field.oauthProvider);
+          field.oauthStatus = await plugin.instance.getOAuthStatus(ctx, field.oauthProvider);
         } catch (error) {
           this.logger.warn(`Failed to resolve OAuth status for ${fieldKey}`, error);
           field.oauthStatus = { connected: false };
@@ -387,68 +389,5 @@ export class CalendarPluginsService {
         [scope]: resolvedSchema,
       },
     };
-  }
-
-  async getInternalData(
-    calendarId: string,
-    pluginId: PluginIdEnum,
-  ): Promise<Record<string, unknown>> {
-    const config = await this.calPluginRepo.findOne({
-      where: { calendar: { id: calendarId }, pluginId },
-      select: ['id', 'internalData'],
-    });
-
-    if (!config) {
-      throw new NotFoundException(`Plugin ${pluginId} not installed for this calendar`);
-    }
-
-    return config.internalData || {};
-  }
-
-  async updateInternalData(
-    calendarId: string,
-    pluginId: PluginIdEnum,
-    data: Record<string, unknown>,
-  ): Promise<void> {
-    const config = await this.calPluginRepo.findOne({
-      where: { calendar: { id: calendarId }, pluginId },
-    });
-
-    if (!config) {
-      throw new NotFoundException(`Plugin ${pluginId} not installed for this calendar`);
-    }
-
-    config.internalData = {
-      ...(config.internalData || {}),
-      ...data,
-    };
-
-    await this.calPluginRepo.save(config);
-
-    this.logger.debug(`Internal data updated for plugin ${pluginId} on calendar ${calendarId}`);
-  }
-
-  async setInternalData(
-    calendarId: string,
-    pluginId: PluginIdEnum,
-    data: Record<string, unknown>,
-  ): Promise<void> {
-    const config = await this.calPluginRepo.findOne({
-      where: { calendar: { id: calendarId }, pluginId },
-    });
-
-    if (!config) {
-      throw new NotFoundException(`Plugin ${pluginId} not installed for this calendar`);
-    }
-
-    config.internalData = data;
-
-    await this.calPluginRepo.save(config);
-
-    this.logger.debug(`Internal data set for plugin ${pluginId} on calendar ${calendarId}`);
-  }
-
-  async clearInternalData(calendarId: string, pluginId: PluginIdEnum): Promise<void> {
-    await this.setInternalData(calendarId, pluginId, {});
   }
 }

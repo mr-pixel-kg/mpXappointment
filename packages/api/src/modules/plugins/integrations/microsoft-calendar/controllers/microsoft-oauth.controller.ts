@@ -30,6 +30,7 @@ import { Calendar } from '../../../../calendars/entities/calendar.entity';
 import { RequirePermissions } from '../../../../rbac/decorators/require-permissions.decorator';
 import { PluginIdEnum } from '../../../constants/plugin.constants';
 import { CalendarPluginsService } from '../../../services/calendar-plugins.service';
+import { PluginInternalDataService } from '../../../infrastructure/services/plugin-internal-data.service';
 import type { OAuthStatusData } from '../types/microsoft-calendar.types';
 import { MsalService } from '../services/msal.service';
 import { RedisService } from '../../../../../redis/redis.service';
@@ -50,6 +51,7 @@ export class MicrosoftOAuthController {
   constructor(
     private readonly msalService: MsalService,
     private readonly calendarPluginsService: CalendarPluginsService,
+    private readonly pluginInternalDataService: PluginInternalDataService,
     private readonly configService: ConfigService,
     private readonly redisService: RedisService,
   ) {}
@@ -172,7 +174,7 @@ export class MicrosoftOAuthController {
         PluginIdEnum.MICROSOFT_CALENDAR,
       );
 
-      await this.calendarPluginsService.setInternalData(
+      await this.pluginInternalDataService.setCalendarInternalData(
         stateData.calendarId,
         PluginIdEnum.MICROSOFT_CALENDAR,
         {
@@ -234,7 +236,7 @@ export class MicrosoftOAuthController {
     @ActiveCalendar('calendar') calendar: Calendar,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    await this.calendarPluginsService.clearInternalData(
+    await this.pluginInternalDataService.clearCalendarInternalData(
       calendar.id,
       PluginIdEnum.MICROSOFT_CALENDAR,
     );

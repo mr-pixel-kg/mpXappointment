@@ -1,40 +1,16 @@
-import {
-  DataProviderType,
-  PluginCapability,
-  PluginEventType,
-  PluginIdEnum,
-  PluginScope,
-} from '../../constants/plugin.constants';
+import { PluginIdEnum, PluginScope } from '../../constants/plugin.constants';
 import type { PluginManifest } from '../../infrastructure/interfaces/plugin.interface';
-import { PluginI18nService } from '../../infrastructure/services/plugin-i18n.service';
+import type { TranslateFunction } from '../../infrastructure/base-plugin';
 import { DYNAMIC_OPTIONS_CALENDARS } from './types/microsoft-calendar.types';
 
-export function createMicrosoftCalendarManifest(
-  pluginI18n: PluginI18nService,
-  lang?: string,
-): PluginManifest {
-  const i18n = pluginI18n.forPlugin(PluginIdEnum.MICROSOFT_CALENDAR);
-  const t = (key: string) => i18n.t(key, { lang });
-
+export function createMicrosoftCalendarManifest(t: TranslateFunction): Omit<PluginManifest, 'id'> {
   return {
-    id: PluginIdEnum.MICROSOFT_CALENDAR,
     name: t('manifest.name'),
     version: '3.0.0',
     author: 'mpXappointment',
     description: t('manifest.description'),
     longDescription: t('manifest.longDescription'),
     scopes: [PluginScope.CALENDAR],
-    capabilities: [
-      PluginCapability.EVENT_HANDLER,
-      PluginCapability.DATA_PROVIDER,
-      PluginCapability.HEALTH_PROVIDER,
-    ],
-    handledEvents: [
-      PluginEventType.APPOINTMENT_CREATED,
-      PluginEventType.APPOINTMENT_CONFIRMED,
-      PluginEventType.APPOINTMENT_CANCELLED,
-    ],
-    providedData: [DataProviderType.CALENDAR_AVAILABILITY],
     configSchema: {
       calendar: {
         oauthStatus: {

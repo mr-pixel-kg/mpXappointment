@@ -25,7 +25,7 @@ import { generateIcsAttachment } from '../mail/utils/ics.util';
 import type { IcsEventStatus } from '../mail/utils/ics.util';
 import { PluginEventType } from '../plugins/constants/plugin.constants';
 import type { AppointmentEventData } from '../plugins/infrastructure/interfaces/event-handler.interface';
-import { EventDispatcherService } from '../plugins/infrastructure/services/event-dispatcher.service';
+import { PluginInvokerService } from '../plugins/infrastructure/services/plugin-invoker.service';
 import { Appointment, AttendeeInfo } from './entities/appointment.entity';
 import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
 import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
@@ -64,7 +64,7 @@ export class AppointmentsService {
     private readonly submissionRepository: Repository<FormSubmission>,
     private readonly dataSource: DataSource,
     private readonly auditService: AuditService,
-    private readonly eventDispatcher: EventDispatcherService,
+    private readonly pluginInvoker: PluginInvokerService,
     private readonly availabilityService: CalendarAvailabilityService,
     private readonly mailService: MailService,
     private readonly calendarMembersService: CalendarMembersService,
@@ -233,7 +233,7 @@ export class AppointmentsService {
 
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
 
-    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CREATED, {
+    this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CREATED, {
       organizationId: calendar.organization.id,
       calendarId: calendar.id,
       data: {
@@ -478,7 +478,7 @@ export class AppointmentsService {
       where: { appointment: { id: appointment.id }, isUsed: false },
     });
 
-    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
+    this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
       organizationId: appointment.calendar.organization.id,
       calendarId: appointment.calendar.id,
       data: {
@@ -538,7 +538,7 @@ export class AppointmentsService {
     const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
     const formSubmission = appointment.formSubmission;
 
-    this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
+    this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
       organizationId: appointment.calendar.organization.id,
       calendarId: appointment.calendar.id,
       data: {
@@ -645,7 +645,7 @@ export class AppointmentsService {
         where: { appointment: { id: appointment.id }, isUsed: false },
       });
 
-      this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
+      this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
         organizationId: appointment.calendar.organization.id,
         calendarId: appointment.calendar.id,
         data: {
@@ -758,7 +758,7 @@ export class AppointmentsService {
         (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
       );
 
-      this.eventDispatcher.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
+      this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
         organizationId: appointment.calendar.organization.id,
         calendarId: appointment.calendar.id,
         data: {

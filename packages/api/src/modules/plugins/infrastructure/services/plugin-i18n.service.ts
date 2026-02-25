@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { PluginIdEnum } from '../../constants/plugin.constants';
-import { PluginRegistryService } from './plugin-registry.service';
+import type { PluginIdEnum } from '../../constants/plugin.constants';
 
 export interface PluginTranslateOptions {
   lang?: string;
@@ -11,12 +10,18 @@ export interface PluginTranslateOptions {
 @Injectable()
 export class PluginI18nService {
   private static readonly FALLBACK_LANGUAGE = 'en';
+  private readonly translationsMap = new Map<string, Record<string, Record<string, unknown>>>();
 
-  constructor(private readonly pluginRegistry: PluginRegistryService) {}
+  registerTranslations(
+    pluginId: string,
+    translations: Record<string, Record<string, unknown>>,
+  ): void {
+    this.translationsMap.set(pluginId, translations);
+  }
 
   forPlugin(pluginId: string | PluginIdEnum): PluginTranslator {
-    const plugin = this.pluginRegistry.getPlugin(pluginId as PluginIdEnum);
-    return new PluginTranslator(plugin?.translations ?? {}, PluginI18nService.FALLBACK_LANGUAGE);
+    const translations = this.translationsMap.get(pluginId) ?? {};
+    return new PluginTranslator(translations, PluginI18nService.FALLBACK_LANGUAGE);
   }
 }
 
@@ -48,7 +53,7 @@ export class PluginTranslator {
   }
 
   private interpolate(value: string, args: Record<string, unknown>): string {
-    return value.replace(/\{(\w+)\}/g, (match, k: string) => {
+    return value.replace(/\{(\w+)}/g, (match, k: string) => {
       const v = args[k];
       return v != null ? String(v as string | number | boolean) : match;
     });

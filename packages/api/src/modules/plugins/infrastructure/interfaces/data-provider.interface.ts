@@ -1,10 +1,4 @@
-import type { DataProviderMetadata } from '../decorators/data-provider.decorator';
-
-export interface ProviderContext {
-  organizationId: string;
-  calendarId: string;
-  config: Record<string, unknown>;
-}
+import type { PluginContext } from './plugin-context.interface';
 
 export interface BusySlot {
   start: Date;
@@ -14,11 +8,6 @@ export interface BusySlot {
   subject?: string;
 }
 
-export interface ICalendarAvailabilityProvider {
-  getBusySlots(context: ProviderContext, start: Date, end: Date): Promise<BusySlot[]>;
-}
-
-export interface RegisteredDataProvider {
-  metadata: DataProviderMetadata;
-  instance: ICalendarAvailabilityProvider;
+export interface ICalendarAvailabilityProvider<TConfig = Record<string, unknown>> {
+  getBusySlots(context: PluginContext<TConfig>, start: Date, end: Date): Promise<BusySlot[]>;
 }

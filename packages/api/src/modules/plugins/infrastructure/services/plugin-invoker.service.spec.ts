@@ -1,5 +1,4 @@
 import { Logger } from '@nestjs/common';
-import { DiscoveryService, Reflector } from '@nestjs/core';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -11,24 +10,25 @@ jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 import { AuditService } from '../../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../../audit/constants/audit.constants';
 import { PluginEventType, PluginIdEnum } from '../../constants/plugin.constants';
-import { EVENT_HANDLER_METADATA_KEY } from '../decorators/event-handler.decorator';
 import type {
   EventHandlerResult,
   IPluginEventHandler,
   PluginEventPayload,
 } from '../interfaces/event-handler.interface';
-import { EventDispatcherService } from './event-dispatcher.service';
+import { PluginInvokerService } from './plugin-invoker.service';
 import { PluginConfigService } from './plugin-config.service';
 import { PluginDataService } from './plugin-data.service';
+import { PluginRegistryService } from './plugin-registry.service';
+import { PluginContextFactory } from './plugin-context.factory';
 
-describe('EventDispatcherService', () => {
-  let service: EventDispatcherService;
+describe('PluginInvokerService', () => {
+  let service: PluginInvokerService;
   let mockEventEmitter: jest.Mocked<EventEmitter2>;
-  let mockReflector: jest.Mocked<Reflector>;
-  let mockDiscoveryService: jest.Mocked<DiscoveryService>;
   let mockPluginConfigService: jest.Mocked<PluginConfigService>;
   let mockAuditService: jest.Mocked<AuditService>;
   let mockPluginDataService: jest.Mocked<PluginDataService>;
+  let mockRegistry: jest.Mocked<PluginRegistryService>;
+  let mockContextFactory: jest.Mocked<PluginContextFactory>;
 
   const mockHandlerInstance: jest.Mocked<IPluginEventHandler> = {
     handle: jest.fn(),
@@ -40,13 +40,22 @@ describe('EventDispatcherService', () => {
   };
 
   beforeEach(async () => {
-    mockDiscoveryService = {
-      getProviders: jest.fn().mockReturnValue([]),
-    } as unknown as jest.Mocked<DiscoveryService>;
-
-    mockReflector = {
-      get: jest.fn().mockReturnValue(undefined),
-    } as unknown as jest.Mocked<Reflector>;
+    mockRegistry = {
+      getEventHandlersForEvent: jest.fn().mockReturnValue([
+        {
+          metadata: mockHandlerMetadata,
+          metatype: class TestHandler {},
+          instance: mockHandlerInstance,
+        },
+      ]),
+      getDataProviders: jest.fn().mockReturnValue([]),
+      getHealthProviders: jest.fn().mockReturnValue([]),
+      getAllPlugins: jest.fn().mockReturnValue([]),
+      isReady: jest.fn().mockReturnValue(true),
+      getStatus: jest.fn().mockReturnValue('ready'),
+      markReady: jest.fn(),
+      markError: jest.fn(),
+    } as unknown as jest.Mocked<PluginRegistryService>;
 
     mockEventEmitter = {
       emit: jest.fn(),
@@ -70,19 +79,40 @@ describe('EventDispatcherService', () => {
       findByValue: jest.fn().mockResolvedValue(null),
     } as unknown as jest.Mocked<PluginDataService>;
 
+    const mockContext = {
+      pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+      organizationId: 'org-1',
+      calendarId: 'cal-1',
+      config: { apiKey: 'test-key' },
+      logger: new Logger('test'),
+      data: {
+        get: jest.fn(),
+        set: jest.fn(),
+        delete: jest.fn(),
+        getAll: jest.fn(),
+        findByValue: jest.fn(),
+      },
+      internalData: { get: jest.fn(), update: jest.fn(), set: jest.fn(), clear: jest.fn() },
+      i18n: { t: jest.fn() },
+    };
+
+    mockContextFactory = {
+      create: jest.fn().mockReturnValue(mockContext),
+    } as unknown as jest.Mocked<PluginContextFactory>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        EventDispatcherService,
-        { provide: DiscoveryService, useValue: mockDiscoveryService },
-        { provide: Reflector, useValue: mockReflector },
+        PluginInvokerService,
         { provide: EventEmitter2, useValue: mockEventEmitter },
         { provide: PluginConfigService, useValue: mockPluginConfigService },
         { provide: PluginDataService, useValue: mockPluginDataService },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: PluginRegistryService, useValue: mockRegistry },
+        { provide: PluginContextFactory, useValue: mockContextFactory },
       ],
     }).compile();
 
-    service = module.get<EventDispatcherService>(EventDispatcherService);
+    service = module.get<PluginInvokerService>(PluginInvokerService);
   });
 
   afterEach(() => {
@@ -90,43 +120,8 @@ describe('EventDispatcherService', () => {
   });
 
   describe('onModuleInit', () => {
-    it('should discover handlers and set up event listeners', () => {
-      mockDiscoveryService.getProviders.mockReturnValue([]);
-
-      service.onModuleInit();
-
-      expect(mockDiscoveryService.getProviders).toHaveBeenCalled();
-      expect(mockEventEmitter.on).toHaveBeenCalled();
-    });
-
-    it('should register discovered handlers by event type', () => {
-      const mockMetatype = class TestHandler {};
-      mockDiscoveryService.getProviders.mockReturnValue([
-        { metatype: mockMetatype, instance: mockHandlerInstance },
-      ] as any);
-      mockReflector.get.mockReturnValue(mockHandlerMetadata);
-
-      service.onModuleInit();
-
-      expect(mockReflector.get).toHaveBeenCalledWith(EVENT_HANDLER_METADATA_KEY, mockMetatype);
-    });
-
-    it('should skip providers without metatype or instance', () => {
-      mockDiscoveryService.getProviders.mockReturnValue([
-        { metatype: undefined, instance: undefined },
-        { metatype: null, instance: mockHandlerInstance },
-        { metatype: class {}, instance: null },
-      ] as any);
-
-      service.onModuleInit();
-
-      expect(mockReflector.get).not.toHaveBeenCalled();
-    });
-
-    it('should set up listeners for all PluginEventType values', () => {
-      mockDiscoveryService.getProviders.mockReturnValue([]);
-
-      service.onModuleInit();
+    it('should set up event listeners', async () => {
+      await service.onModuleInit();
 
       const eventTypeCount = Object.values(PluginEventType).length;
       expect(mockEventEmitter.on).toHaveBeenCalledTimes(eventTypeCount);
@@ -134,11 +129,10 @@ describe('EventDispatcherService', () => {
   });
 
   describe('onModuleDestroy', () => {
-    it('should remove all event listeners and clear handler maps', () => {
-      mockDiscoveryService.getProviders.mockReturnValue([]);
-      service.onModuleInit();
+    it('should remove all event listeners', async () => {
+      await service.onModuleInit();
 
-      service.onModuleDestroy();
+      await service.onModuleDestroy();
 
       expect(mockEventEmitter.off).toHaveBeenCalled();
     });
@@ -203,13 +197,7 @@ describe('EventDispatcherService', () => {
       actor: { type: 'user', userId: 'user-1' },
     };
 
-    beforeEach(() => {
-      const mockMetatype = class TestHandler {};
-      mockDiscoveryService.getProviders.mockReturnValue([
-        { metatype: mockMetatype, instance: mockHandlerInstance },
-      ] as any);
-      mockReflector.get.mockReturnValue(mockHandlerMetadata);
-
+    beforeEach(async () => {
       mockEventEmitter.on.mockImplementation((event: string, listener: any) => {
         if (event === (PluginEventType.APPOINTMENT_CREATED as string)) {
           capturedListener = listener as (payload: PluginEventPayload) => void;
@@ -217,7 +205,7 @@ describe('EventDispatcherService', () => {
         return mockEventEmitter;
       });
 
-      service.onModuleInit();
+      await service.onModuleInit();
     });
 
     it('should invoke handler when plugin config is found', async () => {
@@ -332,6 +320,21 @@ describe('EventDispatcherService', () => {
           }),
         }),
       );
+    });
+
+    it('should skip handler when plugin is not ready', async () => {
+      mockRegistry.isReady.mockReturnValue(false);
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue({
+        pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+        organizationId: 'org-1',
+        config: {},
+        isEnabled: true,
+      });
+
+      capturedListener(mockPayload);
+      await new Promise((r) => setTimeout(r, 50));
+
+      expect(mockHandlerInstance.handle).not.toHaveBeenCalled();
     });
   });
 });

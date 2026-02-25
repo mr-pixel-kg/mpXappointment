@@ -7,7 +7,7 @@ jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 import { createMockRepository } from '../../../../test/mocks';
-import { OrganizationQuotaService } from '../../../organizations/services/organization-quota.service';
+import { PluginQuotaPort } from '../interfaces/plugin-quota.port';
 import {
   PluginCapability,
   PluginIdEnum,
@@ -25,7 +25,7 @@ describe('PluginConfigService', () => {
   let mockOrgConfigRepo: ReturnType<typeof createMockRepository>;
   let mockCalConfigRepo: ReturnType<typeof createMockRepository>;
   let mockPluginRegistry: jest.Mocked<PluginRegistryService>;
-  let mockQuotaService: jest.Mocked<OrganizationQuotaService>;
+  let mockQuotaService: jest.Mocked<PluginQuotaPort>;
 
   const pluginId = PluginIdEnum.MICROSOFT_CALENDAR;
   const organizationId = 'org-123';
@@ -69,7 +69,7 @@ describe('PluginConfigService', () => {
     mockQuotaService = {
       isPluginProvisioned: jest.fn(),
       getProvisionedPlugins: jest.fn(),
-    } as unknown as jest.Mocked<OrganizationQuotaService>;
+    } as unknown as jest.Mocked<PluginQuotaPort>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -77,7 +77,7 @@ describe('PluginConfigService', () => {
         { provide: getRepositoryToken(OrganizationPluginConfig), useValue: mockOrgConfigRepo },
         { provide: getRepositoryToken(CalendarPluginConfig), useValue: mockCalConfigRepo },
         { provide: PluginRegistryService, useValue: mockPluginRegistry },
-        { provide: OrganizationQuotaService, useValue: mockQuotaService },
+        { provide: PluginQuotaPort, useValue: mockQuotaService },
       ],
     }).compile();
 
@@ -231,70 +231,6 @@ describe('PluginConfigService', () => {
 
       expect(result).not.toBeNull();
       expect(mockCalConfigRepo.findOne).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('getOrganizationPluginConfig', () => {
-    it('should query org config by organizationId and pluginId', async () => {
-      const expected = { id: 'cfg-1', pluginId, isEnabled: true, config: {} };
-      mockOrgConfigRepo.findOne!.mockResolvedValue(expected);
-
-      const result = await service.getOrganizationPluginConfig(organizationId, pluginId);
-
-      expect(result).toEqual(expected);
-      expect(mockOrgConfigRepo.findOne).toHaveBeenCalledWith({
-        where: {
-          organization: { id: organizationId },
-          pluginId,
-        },
-      });
-    });
-  });
-
-  describe('getCalendarPluginConfig', () => {
-    it('should query calendar config by calendarId and pluginId', async () => {
-      const expected = { id: 'cfg-2', pluginId, isEnabled: true, config: {} };
-      mockCalConfigRepo.findOne!.mockResolvedValue(expected);
-
-      const result = await service.getCalendarPluginConfig(calendarId, pluginId);
-
-      expect(result).toEqual(expected);
-      expect(mockCalConfigRepo.findOne).toHaveBeenCalledWith({
-        where: {
-          calendar: { id: calendarId },
-          pluginId,
-        },
-      });
-    });
-  });
-
-  describe('getOrganizationPlugins', () => {
-    it('should return all plugin configs for an organization', async () => {
-      const configs = [{ id: 'cfg-1', pluginId, isEnabled: true }];
-      mockOrgConfigRepo.find!.mockResolvedValue(configs);
-
-      const result = await service.getOrganizationPlugins(organizationId);
-
-      expect(result).toEqual(configs);
-      expect(mockOrgConfigRepo.find).toHaveBeenCalledWith({
-        where: { organization: { id: organizationId } },
-        order: { createdAt: 'ASC' },
-      });
-    });
-  });
-
-  describe('getCalendarPlugins', () => {
-    it('should return all plugin configs for a calendar', async () => {
-      const configs = [{ id: 'cfg-2', pluginId, isEnabled: true }];
-      mockCalConfigRepo.find!.mockResolvedValue(configs);
-
-      const result = await service.getCalendarPlugins(calendarId);
-
-      expect(result).toEqual(configs);
-      expect(mockCalConfigRepo.find).toHaveBeenCalledWith({
-        where: { calendar: { id: calendarId } },
-        order: { createdAt: 'ASC' },
-      });
     });
   });
 });

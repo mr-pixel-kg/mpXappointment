@@ -1,7 +1,6 @@
 import {
   ConflictException,
   ForbiddenException,
-  forwardRef,
   Inject,
   Injectable,
   Logger,
@@ -12,13 +11,13 @@ import { Repository } from 'typeorm';
 
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
-import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
 import { ConfigureOrgPluginDto } from '../dto/configure-org-plugin.dto';
 import type { PluginListItemDto, PluginConfigDto } from '../dto/plugin-response.dto';
 import { OrganizationPluginConfig } from '../entities/organization-plugin-config.entity';
 import { PluginRegistryService } from '../infrastructure/services/plugin-registry.service';
 import { CalendarPluginConfig } from '../entities/calendar-plugin-config.entity';
 import { PluginIdEnum } from '../constants/plugin.constants';
+import { PluginQuotaPort } from '../infrastructure/interfaces/plugin-quota.port';
 import { assertValidPluginConfig } from '../infrastructure/utils/plugin-config.validator';
 
 @Injectable()
@@ -32,8 +31,8 @@ export class OrganizationPluginsService {
     private readonly calPluginRepo: Repository<CalendarPluginConfig>,
     private readonly pluginRegistry: PluginRegistryService,
     private readonly auditService: AuditService,
-    @Inject(forwardRef(() => OrganizationQuotaService))
-    private readonly quotaService: OrganizationQuotaService,
+    @Inject(PluginQuotaPort)
+    private readonly quotaService: PluginQuotaPort,
   ) {}
 
   async getPlugins(organizationId: string, lang?: string): Promise<PluginListItemDto[]> {
@@ -42,7 +41,9 @@ export class OrganizationPluginsService {
       where: { organization: { id: organizationId } },
     });
 
-    const configMap = new Map(orgConfigs.map((c) => [c.pluginId, c]));
+    const configMap = new Map<string, (typeof orgConfigs)[0]>(
+      orgConfigs.map((c) => [c.pluginId, c]),
+    );
 
     const provisionedPlugins = await this.quotaService.getProvisionedPlugins(organizationId);
     const provisionedPluginIds = new Set(provisionedPlugins.map((p) => p.pluginId));
@@ -288,70 +289,5 @@ export class OrganizationPluginsService {
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
     };
-  }
-
-  async getInternalData(
-    organizationId: string,
-    pluginId: PluginIdEnum,
-  ): Promise<Record<string, unknown>> {
-    const config = await this.orgPluginRepo.findOne({
-      where: { organization: { id: organizationId }, pluginId },
-      select: ['id', 'internalData'],
-    });
-
-    if (!config) {
-      throw new NotFoundException(`Plugin ${pluginId} not configured for this organization`);
-    }
-
-    return config.internalData || {};
-  }
-
-  async updateInternalData(
-    organizationId: string,
-    pluginId: PluginIdEnum,
-    data: Record<string, unknown>,
-  ): Promise<void> {
-    const config = await this.orgPluginRepo.findOne({
-      where: { organization: { id: organizationId }, pluginId },
-    });
-
-    if (!config) {
-      throw new NotFoundException(`Plugin ${pluginId} not configured for this organization`);
-    }
-
-    config.internalData = {
-      ...(config.internalData || {}),
-      ...data,
-    };
-
-    await this.orgPluginRepo.save(config);
-
-    this.logger.debug(
-      `Internal data updated for plugin ${pluginId} on organization ${organizationId}`,
-    );
-  }
-
-  async setInternalData(
-    organizationId: string,
-    pluginId: PluginIdEnum,
-    data: Record<string, unknown>,
-  ): Promise<void> {
-    const config = await this.orgPluginRepo.findOne({
-      where: { organization: { id: organizationId }, pluginId },
-    });
-
-    if (!config) {
-      throw new NotFoundException(`Plugin ${pluginId} not configured for this organization`);
-    }
-
-    config.internalData = data;
-
-    await this.orgPluginRepo.save(config);
-
-    this.logger.debug(`Internal data set for plugin ${pluginId} on organization ${organizationId}`);
-  }
-
-  async clearInternalData(organizationId: string, pluginId: PluginIdEnum): Promise<void> {
-    await this.setInternalData(organizationId, pluginId, {});
   }
 }

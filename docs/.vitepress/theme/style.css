@@ -1,0 +1,190 @@
+:root {
+  --vp-c-gray-1: #d4d4d4;
+  --vp-c-gray-2: #e5e5e5;
+  --vp-c-gray-3: #f5f5f5;
+  --vp-c-gray-soft: rgba(115, 115, 115, 0.12);
+}
+
+.dark {
+  --vp-c-gray-1: #525252;
+  --vp-c-gray-2: #404040;
+  --vp-c-gray-3: #2a2a2a;
+  --vp-c-gray-soft: rgba(163, 163, 163, 0.22);
+}
+
+:root {
+  --vp-c-brand-1: #171717;
+  --vp-c-brand-2: #262626;
+  --vp-c-brand-3: #171717;
+  --vp-c-brand-soft: rgba(23, 23, 23, 0.1);
+
+  --vp-c-brand: var(--vp-c-brand-1);
+}
+
+.dark {
+  --vp-c-brand-1: #e5e5e5;
+  --vp-c-brand-2: #d4d4d4;
+  --vp-c-brand-3: #e5e5e5;
+  --vp-c-brand-soft: rgba(229, 229, 229, 0.12);
+}
+
+:root {
+  --vp-c-default-1: var(--vp-c-gray-1);
+  --vp-c-default-2: var(--vp-c-gray-2);
+  --vp-c-default-3: var(--vp-c-gray-3);
+  --vp-c-default-soft: var(--vp-c-gray-soft);
+
+  --vp-c-tip-1: var(--vp-c-brand-1);
+  --vp-c-tip-2: var(--vp-c-brand-2);
+  --vp-c-tip-3: var(--vp-c-brand-3);
+  --vp-c-tip-soft: var(--vp-c-brand-soft);
+
+  --vp-c-note-1: var(--vp-c-brand-1);
+  --vp-c-note-2: var(--vp-c-brand-2);
+  --vp-c-note-3: var(--vp-c-brand-3);
+  --vp-c-note-soft: var(--vp-c-brand-soft);
+
+  --vp-c-success-1: var(--vp-c-green-1);
+  --vp-c-success-2: var(--vp-c-green-2);
+  --vp-c-success-3: var(--vp-c-green-3);
+  --vp-c-success-soft: var(--vp-c-green-soft);
+
+  --vp-c-important-1: var(--vp-c-gray-1);
+  --vp-c-important-2: var(--vp-c-gray-2);
+  --vp-c-important-3: var(--vp-c-gray-3);
+  --vp-c-important-soft: var(--vp-c-gray-soft);
+
+  --vp-c-warning-1: var(--vp-c-yellow-1);
+  --vp-c-warning-2: var(--vp-c-yellow-2);
+  --vp-c-warning-3: var(--vp-c-yellow-3);
+  --vp-c-warning-soft: var(--vp-c-yellow-soft);
+
+  --vp-c-danger-1: var(--vp-c-red-1);
+  --vp-c-danger-2: var(--vp-c-red-2);
+  --vp-c-danger-3: var(--vp-c-red-3);
+  --vp-c-danger-soft: var(--vp-c-red-soft);
+
+  --vp-c-caution-1: var(--vp-c-red-1);
+  --vp-c-caution-2: var(--vp-c-red-2);
+  --vp-c-caution-3: var(--vp-c-red-3);
+  --vp-c-caution-soft: var(--vp-c-red-soft);
+}
+
+:root {
+  --vp-c-bg: #ffffff;
+  --vp-c-bg-alt: #fafafa;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-bg-soft: #f5f5f5;
+}
+
+.dark {
+  --vp-c-bg: #0a0a0a;
+  --vp-c-bg-alt: #171717;
+  --vp-c-bg-elv: #1c1c1c;
+  --vp-c-bg-soft: #1c1c1c;
+}
+
+:root {
+  --vp-c-border: #e5e5e5;
+  --vp-c-divider: #e5e5e5;
+  --vp-c-gutter: #e5e5e5;
+}
+
+.dark {
+  --vp-c-border: rgba(255, 255, 255, 0.15);
+  --vp-c-divider: rgba(255, 255, 255, 0.12);
+  --vp-c-gutter: #000000;
+}
+
+:root {
+  --vp-c-text-1: #0a0a0a;
+  --vp-c-text-2: #737373;
+  --vp-c-text-3: #a3a3a3;
+}
+
+.dark {
+  --vp-c-text-1: #fafafa;
+  --vp-c-text-2: #a3a3a3;
+  --vp-c-text-3: #737373;
+}
+
+:root {
+  --vp-font-family-base: 'Inter', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica,
+    Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
+  --vp-font-family-mono: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo,
+    Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-optical-sizing: auto;
+}
+
+:root {
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #171717;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #262626;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #0a0a0a;
+}
+
+.dark {
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #171717;
+  --vp-button-brand-bg: #e5e5e5;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #171717;
+  --vp-button-brand-hover-bg: #d4d4d4;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #171717;
+  --vp-button-brand-active-bg: #fafafa;
+}
+
+:root {
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+  --vp-home-hero-name-background: transparent;
+
+  --vp-home-hero-image-background-image: radial-gradient(
+    circle,
+    rgba(163, 163, 163, 0.25) 0%,
+    transparent 70%
+  );
+  --vp-home-hero-image-filter: blur(44px);
+}
+
+.dark {
+  --vp-home-hero-image-background-image: radial-gradient(
+    circle,
+    rgba(163, 163, 163, 0.12) 0%,
+    transparent 70%
+  );
+}
+
+@media (min-width: 640px) {
+  :root {
+    --vp-home-hero-image-filter: blur(56px);
+  }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --vp-home-hero-image-filter: blur(68px);
+  }
+}
+
+:root {
+  --vp-custom-block-tip-border: transparent;
+  --vp-custom-block-tip-text: var(--vp-c-text-1);
+  --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
+  --vp-custom-block-tip-code-bg: var(--vp-c-brand-soft);
+}
+
+.DocSearch {
+  --docsearch-primary-color: var(--vp-c-brand-1) !important;
+}
+
+.mermaid {
+  cursor: zoom-in;
+}
