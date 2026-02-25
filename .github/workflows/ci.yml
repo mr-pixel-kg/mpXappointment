@@ -3,7 +3,6 @@ name: CI
 on:
   push:
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions: {}
@@ -70,80 +69,3 @@ jobs:
         uses: ./.github/actions/test-package
         with:
           package-dir: packages/booking
-
-  docker:
-    name: Docker (${{ matrix.package }})
-    needs: [test-api, test-dashboard, test-booking]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - package: api
-            context: ./packages/api
-            image: ghcr.io/mr-pixel-kg/mpxappointment-api
-          - package: dashboard
-            context: ./packages/dashboard
-            image: ghcr.io/mr-pixel-kg/mpxappointment-dashboard
-          - package: booking
-            context: ./packages/booking
-            image: ghcr.io/mr-pixel-kg/mpxappointment-booking
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Stamp version with short SHA
-        run: |
-          SHORT_SHA="${GITHUB_SHA::7}"
-          cd ${{ matrix.context }}
-          VERSION=$(jq -r '.version' package.json)
-          jq --arg v "${VERSION}-${SHORT_SHA}" '.version = $v' package.json > package.json.tmp && mv package.json.tmp package.json
-          echo "Stamped version: ${VERSION}-${SHORT_SHA}"
-
-      - name: Docker metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ matrix.image }}
-          tags: type=raw,value=dev
-
-      - name: Build and push
-        uses: ./.github/actions/docker-build
-        with:
-          context: ${{ matrix.context }}
-          image: ${{ matrix.image }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-scope: ${{ matrix.package }}
-          registry-password: ${{ secrets.GITHUB_TOKEN }}
-
-  deploy:
-    name: Deploy Staging
-    needs: docker
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Compute expected version
-        id: version
-        run: |
-          VERSION=$(jq -r '.version' packages/api/package.json)
-          SHORT_SHA="${GITHUB_SHA::7}"
-          echo "expected=${VERSION}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-
-      - name: Deploy
-        uses: ./.github/actions/deploy-portainer
-        with:
-          webhook-url: ${{ secrets.PORTAINER_STAGING_WEBHOOK_URL }}
-          environment: staging
-          api-url: ${{ vars.STAGING_API_URL }}
-          expected-version: ${{ steps.version.outputs.expected }}
