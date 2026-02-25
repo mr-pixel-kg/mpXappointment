@@ -20,7 +20,6 @@ export type PluginEventType = (typeof PluginEventType)[keyof typeof PluginEventT
 
 export const DataProviderType = {
   CALENDAR_AVAILABILITY: 'CALENDAR_AVAILABILITY',
-  CALENDAR_EVENTS: 'CALENDAR_EVENTS',
 } as const;
 export type DataProviderType = (typeof DataProviderType)[keyof typeof DataProviderType];
 

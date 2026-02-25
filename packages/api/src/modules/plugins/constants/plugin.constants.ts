@@ -23,5 +23,4 @@ export enum PluginCapability {
 
 export enum DataProviderType {
   CALENDAR_AVAILABILITY = 'CALENDAR_AVAILABILITY',
-  CALENDAR_EVENTS = 'CALENDAR_EVENTS',
 }
