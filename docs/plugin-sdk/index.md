@@ -12,7 +12,7 @@ The Plugin SDK lets you extend the booking platform with custom integrations. Pl
 | Page                           | Description                                        |
 |--------------------------------|----------------------------------------------------|
 | [Quick Start](./quick-start)   | Build a working plugin in 10 minutes               |
-| [Architecture](./architecture) | System overview, lifecycle, and data flow diagrams |
+| [Architecture](./architecture/) | System overview, lifecycle, and data flow diagrams |
 
 ## Guide
 
@@ -30,7 +30,7 @@ The Plugin SDK lets you extend the booking platform with custom integrations. Pl
 
 | Page                                     | Description                                      |
 |------------------------------------------|--------------------------------------------------|
-| [Overview](./providers)                  | What providers are and how they work             |
+| [Overview](./providers/)                 | What providers are and how they work             |
 | [Availability](./providers/availability) | Supply external busy slots to the booking engine |
 | [Health](./providers/health)             | Expose health check endpoints for monitoring     |
 
