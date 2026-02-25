@@ -13,6 +13,7 @@ import {
   getDeviceToken,
   setDeviceToken,
 } from '@/utils/storage';
+import { useOrganizationStore } from '@/stores/organization.store';
 import type { User, LoginDto, RegisterDto, AuthResponse } from '@/types';
 
 const REFRESH_BUFFER_MS = 2 * 60 * 1000;
@@ -192,6 +193,10 @@ export const useAuthStore = defineStore('auth', () => {
     cleanupVisibilityListener();
     clearTokens();
     user.value = null;
+    isInitialized.value = false;
+
+    const organizationStore = useOrganizationStore();
+    organizationStore.reset();
   }
 
   return {
