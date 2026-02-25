@@ -6,6 +6,7 @@ import type {
 } from '../../../forms/entities/form-submission.entity';
 import { PluginEventType, PluginIdEnum } from '../../constants/plugin.constants';
 import type { EventHandlerMetadata } from '../decorators/event-handler.decorator';
+import type { PluginContext } from './plugin-context.interface';
 
 export interface EventHandlerContext {
   pluginId: PluginIdEnum;
@@ -75,8 +76,11 @@ export interface EventHandlerResult {
   error?: string;
 }
 
-export interface IPluginEventHandler<T = unknown> {
-  handle(event: PluginEventPayload<T>, context: EventHandlerContext): Promise<EventHandlerResult>;
+export interface IPluginEventHandler<T = unknown, TConfig = Record<string, unknown>> {
+  handle(
+    event: PluginEventPayload<T>,
+    context: PluginContext<TConfig>,
+  ): Promise<EventHandlerResult>;
 }
 
 export interface RegisteredEventHandler {

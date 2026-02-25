@@ -1,24 +1,20 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Type } from '@nestjs/common';
-import { DiscoveryService, Reflector } from '@nestjs/core';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { AuditService } from '../../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../../audit/constants/audit.constants';
 import { PluginEventType } from '../../constants/plugin.constants';
 import type { AppointmentEventData } from '../interfaces/event-handler.interface';
-import {
-  EVENT_HANDLER_METADATA_KEY,
-  type EventHandlerMetadata,
-} from '../decorators/event-handler.decorator';
 import type {
   EventData,
-  EventHandlerContext,
-  IPluginEventHandler,
   PluginEventPayload,
   RegisteredEventHandler,
 } from '../interfaces/event-handler.interface';
 import { PluginConfigService } from './plugin-config.service';
 import { PluginDataService } from './plugin-data.service';
+import { PluginDiscoveryService } from './plugin-discovery.service';
+import { PluginContextFactory } from './plugin-context.factory';
+import { PluginLifecycleService } from './plugin-lifecycle.service';
 
 @Injectable()
 export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
@@ -30,17 +26,36 @@ export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
   >();
 
   constructor(
-    private readonly discoveryService: DiscoveryService,
-    private readonly reflector: Reflector,
     private readonly eventEmitter: EventEmitter2,
     private readonly pluginConfigService: PluginConfigService,
     private readonly pluginDataService: PluginDataService,
     private readonly auditService: AuditService,
+    private readonly pluginDiscoveryService: PluginDiscoveryService,
+    private readonly pluginContextFactory: PluginContextFactory,
+    private readonly lifecycleService: PluginLifecycleService,
   ) {}
 
   onModuleInit(): void {
-    this.discoverHandlers();
+    const { eventHandlers } = this.pluginDiscoveryService.getComponents();
+
+    for (const [pluginId, handlers] of eventHandlers) {
+      for (const handler of handlers) {
+        for (const eventType of handler.metadata.events) {
+          const existing = this.handlers.get(eventType) || [];
+          existing.push({ metadata: handler.metadata, instance: handler.instance });
+          this.handlers.set(eventType, existing);
+        }
+      }
+      this.logger.log(
+        `Discovered event handler: ${pluginId} for events: ${handlers.flatMap((h) => h.metadata.events).join(', ')}`,
+      );
+    }
+
     this.setupEventListeners();
+
+    this.logger.log(
+      `Event handler discovery complete. Found handlers for ${this.handlers.size} event type(s).`,
+    );
   }
 
   onModuleDestroy(): void {
@@ -50,36 +65,6 @@ export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
     this.boundListeners.clear();
     this.handlers.clear();
     this.logger.log('Event dispatcher cleaned up');
-  }
-
-  private discoverHandlers(): void {
-    const providers = this.discoveryService.getProviders();
-
-    for (const wrapper of providers) {
-      const metatype = wrapper.metatype as Type<IPluginEventHandler> | undefined;
-      const instance = wrapper.instance as IPluginEventHandler | undefined;
-      if (!metatype || !instance) continue;
-
-      const metadata = this.reflector.get<EventHandlerMetadata>(
-        EVENT_HANDLER_METADATA_KEY,
-        metatype,
-      );
-      if (!metadata) continue;
-
-      this.logger.log(
-        `Discovered event handler: ${metadata.pluginId} for events: ${metadata.events.join(', ')}`,
-      );
-
-      for (const eventType of metadata.events) {
-        const existing = this.handlers.get(eventType) || [];
-        existing.push({ metadata, instance });
-        this.handlers.set(eventType, existing);
-      }
-    }
-
-    this.logger.log(
-      `Event handler discovery complete. Found handlers for ${this.handlers.size} event type(s).`,
-    );
   }
 
   private setupEventListeners(): void {
@@ -137,6 +122,13 @@ export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
   ): Promise<void> {
     const { metadata, instance } = handler;
 
+    if (!this.lifecycleService.isReady(metadata.pluginId)) {
+      this.logger.warn(
+        `Skipping handler for ${metadata.pluginId}: plugin not ready (state: ${this.lifecycleService.getState(metadata.pluginId)})`,
+      );
+      return;
+    }
+
     const config = await this.pluginConfigService.getEffectiveConfig(
       metadata.pluginId,
       payload.organizationId,
@@ -150,12 +142,12 @@ export class EventDispatcherService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    const context: EventHandlerContext = {
+    const context = this.pluginContextFactory.create({
       pluginId: metadata.pluginId,
       organizationId: payload.organizationId,
       calendarId: payload.calendarId,
       config: config.config,
-    };
+    });
 
     try {
       this.logger.debug(`Invoking handler ${metadata.pluginId} for ${payload.eventType}`);

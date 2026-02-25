@@ -1,12 +1,12 @@
-import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { OrganizationQuotaService } from '../../../organizations/services/organization-quota.service';
 import { PluginIdEnum, PluginScope } from '../../constants/plugin.constants';
 import { CalendarPluginConfig } from '../../entities/calendar-plugin-config.entity';
 import { OrganizationPluginConfig } from '../../entities/organization-plugin-config.entity';
 import type { EffectivePluginConfig, PluginManifest } from '../interfaces/plugin.interface';
+import { PluginQuotaPort } from '../interfaces/plugin-quota.port';
 import { PluginRegistryService } from './plugin-registry.service';
 
 @Injectable()
@@ -19,16 +19,16 @@ export class PluginConfigService {
     @InjectRepository(CalendarPluginConfig)
     private readonly calConfigRepo: Repository<CalendarPluginConfig>,
     private readonly pluginRegistry: PluginRegistryService,
-    @Inject(forwardRef(() => OrganizationQuotaService))
-    private readonly quotaService: OrganizationQuotaService,
+    @Inject(PluginQuotaPort)
+    private readonly quotaService: PluginQuotaPort,
   ) {}
 
   async getEffectiveConfig(
-    pluginId: PluginIdEnum,
+    pluginId: PluginIdEnum | string,
     organizationId: string,
     calendarId?: string,
   ): Promise<EffectivePluginConfig | null> {
-    const manifest = this.pluginRegistry.getManifest(pluginId);
+    const manifest = this.pluginRegistry.getManifest(pluginId as PluginIdEnum);
     if (!manifest) {
       this.logger.warn(`Plugin ${pluginId} not found in registry`);
       return null;
@@ -50,7 +50,7 @@ export class PluginConfigService {
       orgConfig = await this.orgConfigRepo.findOne({
         where: {
           organization: { id: organizationId },
-          pluginId,
+          pluginId: pluginId as PluginIdEnum,
           isEnabled: true,
         },
       });
@@ -64,7 +64,7 @@ export class PluginConfigService {
       calConfig = await this.calConfigRepo.findOne({
         where: {
           calendar: { id: calendarId },
-          pluginId,
+          pluginId: pluginId as PluginIdEnum,
           isEnabled: true,
         },
       });
@@ -107,7 +107,7 @@ export class PluginConfigService {
     }
 
     return {
-      pluginId: manifest.id,
+      pluginId: manifest.id as PluginIdEnum,
       organizationId,
       calendarId,
       config,

@@ -1,18 +1,11 @@
-import { Injectable, Logger, OnModuleInit, Type } from '@nestjs/common';
-import { DiscoveryService, Reflector } from '@nestjs/core';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import { DataProviderType } from '../../constants/plugin.constants';
-import {
-  DATA_PROVIDER_METADATA_KEY,
-  type DataProviderMetadata,
-} from '../decorators/data-provider.decorator';
-import type {
-  BusySlot,
-  ICalendarAvailabilityProvider,
-  ProviderContext,
-  RegisteredDataProvider,
-} from '../interfaces/data-provider.interface';
+import type { BusySlot, RegisteredDataProvider } from '../interfaces/data-provider.interface';
 import { PluginConfigService } from './plugin-config.service';
+import { PluginDiscoveryService } from './plugin-discovery.service';
+import { PluginContextFactory } from './plugin-context.factory';
+import { PluginLifecycleService } from './plugin-lifecycle.service';
 
 @Injectable()
 export class DataProviderRegistryService implements OnModuleInit {
@@ -20,36 +13,29 @@ export class DataProviderRegistryService implements OnModuleInit {
   private readonly providers = new Map<DataProviderType, RegisteredDataProvider[]>();
 
   constructor(
-    private readonly discoveryService: DiscoveryService,
-    private readonly reflector: Reflector,
     private readonly pluginConfigService: PluginConfigService,
+    private readonly pluginDiscoveryService: PluginDiscoveryService,
+    private readonly pluginContextFactory: PluginContextFactory,
+    private readonly lifecycleService: PluginLifecycleService,
   ) {}
 
   onModuleInit(): void {
-    this.discoverProviders();
-  }
+    const { dataProviders } = this.pluginDiscoveryService.getComponents();
 
-  private discoverProviders(): void {
-    const providers = this.discoveryService.getProviders();
-
-    for (const wrapper of providers) {
-      const metatype = wrapper.metatype as Type<ICalendarAvailabilityProvider> | undefined;
-      const instance = wrapper.instance as ICalendarAvailabilityProvider | undefined;
-      if (!metatype || !instance) continue;
-
-      const metadata = this.reflector.get<DataProviderMetadata>(
-        DATA_PROVIDER_METADATA_KEY,
-        metatype,
-      );
-      if (!metadata) continue;
-
-      this.logger.log(
-        `Discovered data provider: ${metadata.pluginId} for type: ${metadata.dataType}`,
+    for (const [dataType, dpList] of dataProviders) {
+      this.providers.set(
+        dataType as DataProviderType,
+        dpList.map((p) => ({
+          metadata: p.metadata,
+          instance: p.instance,
+        })),
       );
 
-      const existing = this.providers.get(metadata.dataType) || [];
-      existing.push({ metadata, instance });
-      this.providers.set(metadata.dataType, existing);
+      for (const p of dpList) {
+        this.logger.log(
+          `Discovered data provider: ${p.metadata.pluginId} for type: ${p.metadata.dataType}`,
+        );
+      }
     }
 
     this.logger.log(
@@ -72,6 +58,13 @@ export class DataProviderRegistryService implements OnModuleInit {
     const results: BusySlot[] = [];
 
     for (const provider of availabilityProviders) {
+      if (!this.lifecycleService.isReady(provider.metadata.pluginId)) {
+        this.logger.warn(
+          `Skipping data provider for ${provider.metadata.pluginId}: plugin not ready`,
+        );
+        continue;
+      }
+
       const config = await this.pluginConfigService.getEffectiveConfig(
         provider.metadata.pluginId,
         organizationId,
@@ -85,11 +78,12 @@ export class DataProviderRegistryService implements OnModuleInit {
         continue;
       }
 
-      const context: ProviderContext = {
+      const context = this.pluginContextFactory.create({
+        pluginId: provider.metadata.pluginId,
         organizationId,
         calendarId,
         config: config.config,
-      };
+      });
 
       try {
         this.logger.debug(

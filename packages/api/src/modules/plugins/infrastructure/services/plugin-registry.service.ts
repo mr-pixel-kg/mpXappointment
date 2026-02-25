@@ -1,65 +1,47 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { basename, extname, join } from 'path';
-import { Injectable, Logger, OnModuleInit, Type } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DiscoveryService, Reflector } from '@nestjs/core';
 
-import { PLUGIN_METADATA_KEY } from '../decorators/plugin.decorator';
-import type { IPlugin, PluginManifest, RegisteredPlugin } from '../interfaces/plugin.interface';
+import type { PluginManifest, RegisteredPlugin } from '../interfaces/plugin.interface';
 import { PluginIdEnum } from '../../constants/plugin.constants';
 import type { AppConfig } from '../../../../config/app.config';
+import { PluginDiscoveryService } from './plugin-discovery.service';
 
 @Injectable()
 export class PluginRegistryService implements OnModuleInit {
   private readonly logger = new Logger(PluginRegistryService.name);
   private readonly plugins = new Map<string, RegisteredPlugin>();
+  private readonly manifestCache = new Map<string, PluginManifest & { iconUrl?: string }>();
   private readonly apiBaseUrl: string;
 
   constructor(
-    private readonly discoveryService: DiscoveryService,
-    private readonly reflector: Reflector,
     private readonly configService: ConfigService,
+    private readonly pluginDiscoveryService: PluginDiscoveryService,
   ) {
     this.apiBaseUrl =
       this.configService.get<AppConfig>('app')?.API_BASE_URL?.replace(/\/+$/, '') ?? '';
   }
 
-  async onModuleInit(): Promise<void> {
-    await this.discoverPlugins();
-  }
+  onModuleInit(): void {
+    const { plugins } = this.pluginDiscoveryService.getComponents();
 
-  private async discoverPlugins(): Promise<void> {
-    const providers = this.discoveryService.getProviders();
-
-    for (const wrapper of providers) {
-      const metatype = wrapper.metatype as Type<IPlugin> | undefined;
-      const instance = wrapper.instance as IPlugin | undefined;
-      if (!metatype || !instance) continue;
-
-      const pluginId = this.reflector.get<PluginIdEnum>(PLUGIN_METADATA_KEY, metatype);
-      if (!pluginId) continue;
-
-      const manifest = instance.createManifest();
-      const iconPath = this.discoverIcon(manifest.id);
-      const translations = this.discoverTranslations(manifest.id);
+    for (const [pluginId, discovered] of plugins) {
+      const manifest = discovered.instance.createManifest();
+      const iconPath = this.findIconPath(pluginId);
+      const translations = this.loadTranslations(pluginId);
       const hasI18n = Object.keys(translations).length > 0;
 
-      this.plugins.set(manifest.id, { manifest, instance, iconPath, translations });
+      this.plugins.set(pluginId, {
+        manifest,
+        instance: discovered.instance,
+        iconPath,
+        translations,
+      });
       this.logger.log(
-        `Discovered plugin: ${manifest.name} (${manifest.id}) v${manifest.version}${iconPath ? ' [icon]' : ''}${hasI18n ? ' [i18n]' : ''}`,
+        `Registered plugin: ${manifest.name} (${pluginId}) v${manifest.version}${iconPath ? ' [icon]' : ''}${hasI18n ? ' [i18n]' : ''}`,
       );
-
-      if (instance.onLoad) {
-        try {
-          await instance.onLoad();
-          this.logger.debug(`Plugin ${manifest.id} loaded successfully`);
-        } catch (error) {
-          this.logger.error(`Plugin ${manifest.id} failed to load`, error);
-        }
-      }
     }
-
-    this.logger.log(`Plugin discovery complete. Found ${this.plugins.size} plugin(s).`);
   }
 
   private getIntegrationDir(pluginId: string): string {
@@ -80,7 +62,7 @@ export class PluginRegistryService implements OnModuleInit {
     );
   }
 
-  private discoverIcon(pluginId: string): string | undefined {
+  private findIconPath(pluginId: string): string | undefined {
     const integrationDir = this.getIntegrationDir(pluginId);
     const svgPath = join(integrationDir, 'icon.svg');
     if (existsSync(svgPath)) return svgPath;
@@ -89,7 +71,7 @@ export class PluginRegistryService implements OnModuleInit {
     return undefined;
   }
 
-  private discoverTranslations(pluginId: string): Record<string, Record<string, unknown>> {
+  private loadTranslations(pluginId: string): Record<string, Record<string, unknown>> {
     const i18nDir = join(this.getIntegrationDir(pluginId), 'i18n');
     if (!existsSync(i18nDir)) return {};
 
@@ -115,14 +97,18 @@ export class PluginRegistryService implements OnModuleInit {
     return Array.from(this.plugins.values());
   }
 
-  getPlugin(pluginId: PluginIdEnum): RegisteredPlugin | undefined {
+  getPlugin(pluginId: PluginIdEnum | string): RegisteredPlugin | undefined {
     return this.plugins.get(pluginId);
   }
 
   getManifest(
-    pluginId: PluginIdEnum,
+    pluginId: PluginIdEnum | string,
     lang?: string,
   ): (PluginManifest & { iconUrl?: string }) | undefined {
+    const cacheKey = `${pluginId}:${lang || 'default'}`;
+    const cached = this.manifestCache.get(cacheKey);
+    if (cached) return cached;
+
     const plugin = this.plugins.get(pluginId);
     if (!plugin) return undefined;
 
@@ -132,18 +118,39 @@ export class PluginRegistryService implements OnModuleInit {
 
     const manifest = lang ? plugin.instance.createManifest(lang) : plugin.manifest;
 
-    return { ...manifest, iconUrl };
+    const inferred = this.pluginDiscoveryService.getComponents();
+    const result = {
+      ...manifest,
+      capabilities: manifest.capabilities ?? inferred.inferredCapabilities.get(pluginId) ?? [],
+      handledEvents: manifest.handledEvents ?? inferred.inferredHandledEvents.get(pluginId) ?? [],
+      providedData: manifest.providedData ?? inferred.inferredProvidedData.get(pluginId) ?? [],
+      iconUrl,
+    };
+
+    this.manifestCache.set(cacheKey, result);
+    return result;
   }
 
-  getIconPath(pluginId: PluginIdEnum): string | undefined {
+  getIconPath(pluginId: PluginIdEnum | string): string | undefined {
     return this.plugins.get(pluginId)?.iconPath;
   }
 
-  hasPlugin(pluginId: PluginIdEnum): boolean {
+  hasPlugin(pluginId: PluginIdEnum | string): boolean {
     return this.plugins.has(pluginId);
   }
 
   getAllManifests(): PluginManifest[] {
-    return Array.from(this.plugins.values()).map((p) => p.manifest);
+    return Array.from(this.plugins.values()).map((p) => {
+      const inferred = this.pluginDiscoveryService.getComponents();
+      return {
+        ...p.manifest,
+        capabilities:
+          p.manifest.capabilities ?? inferred.inferredCapabilities.get(p.manifest.id) ?? [],
+        handledEvents:
+          p.manifest.handledEvents ?? inferred.inferredHandledEvents.get(p.manifest.id) ?? [],
+        providedData:
+          p.manifest.providedData ?? inferred.inferredProvidedData.get(p.manifest.id) ?? [],
+      };
+    });
   }
 }

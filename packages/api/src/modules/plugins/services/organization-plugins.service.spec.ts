@@ -9,7 +9,7 @@ jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 import { createMockRepository, createMockQueryBuilder } from '../../../test/mocks';
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
-import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
+import { PluginQuotaPort } from '../infrastructure/interfaces/plugin-quota.port';
 import {
   PluginCapability,
   PluginEventType,
@@ -28,7 +28,7 @@ describe('OrganizationPluginsService', () => {
   let mockCalPluginRepo: ReturnType<typeof createMockRepository>;
   let mockPluginRegistry: jest.Mocked<PluginRegistryService>;
   let mockAuditService: jest.Mocked<AuditService>;
-  let mockQuotaService: jest.Mocked<OrganizationQuotaService>;
+  let mockQuotaService: jest.Mocked<PluginQuotaPort>;
 
   const pluginId = PluginIdEnum.MICROSOFT_CALENDAR;
   const organizationId = 'org-123';
@@ -69,7 +69,7 @@ describe('OrganizationPluginsService', () => {
     mockQuotaService = {
       isPluginProvisioned: jest.fn(),
       getProvisionedPlugins: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<OrganizationQuotaService>;
+    } as unknown as jest.Mocked<PluginQuotaPort>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -78,7 +78,7 @@ describe('OrganizationPluginsService', () => {
         { provide: getRepositoryToken(CalendarPluginConfig), useValue: mockCalPluginRepo },
         { provide: PluginRegistryService, useValue: mockPluginRegistry },
         { provide: AuditService, useValue: mockAuditService },
-        { provide: OrganizationQuotaService, useValue: mockQuotaService },
+        { provide: PluginQuotaPort, useValue: mockQuotaService },
       ],
     }).compile();
 

@@ -5,6 +5,7 @@ import {
   PluginIdEnum,
   PluginScope,
 } from '../../constants/plugin.constants';
+import type { PluginContext } from './plugin-context.interface';
 
 export interface TemplateVariable {
   key: string;
@@ -69,28 +70,25 @@ export interface ConfigField {
 }
 
 export interface IDynamicOptionsProvider {
-  getDynamicOptions(
-    optionType: string,
-    config: Record<string, unknown>,
-  ): Promise<ConfigFieldOption[]>;
+  getDynamicOptions(optionType: string, context: PluginContext): Promise<ConfigFieldOption[]>;
   getSupportedOptionTypes(): string[];
 }
 
 export interface IOAuthStatusProvider {
-  getOAuthStatus(calendarId: string, provider: string): Promise<OAuthFieldStatus>;
+  getOAuthStatus(context: PluginContext, provider: string): Promise<OAuthFieldStatus>;
 }
 
 export interface PluginManifest {
-  id: PluginIdEnum;
+  id: PluginIdEnum | string;
   name: string;
   version: string;
   author: string;
   description?: string;
   longDescription?: string;
   scopes: PluginScope[];
-  capabilities: PluginCapability[];
-  handledEvents: PluginEventType[];
-  providedData: DataProviderType[];
+  capabilities?: PluginCapability[];
+  handledEvents?: PluginEventType[];
+  providedData?: DataProviderType[];
   configSchema: {
     organization?: Record<string, ConfigField>;
     calendar?: Record<string, ConfigField>;
@@ -98,8 +96,8 @@ export interface PluginManifest {
 }
 
 export interface IPlugin {
-  onLoad?(): Promise<void> | void;
-  onUnload?(): Promise<void> | void;
+  onLoad?(context: PluginContext): Promise<void> | void;
+  onUnload?(context: PluginContext): Promise<void> | void;
   createManifest(lang?: string): PluginManifest;
 }
 

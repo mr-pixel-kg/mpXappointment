@@ -1,27 +1,24 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { PluginIdEnum } from '../../constants/plugin.constants';
 import { Plugin } from '../../infrastructure/decorators/plugin.decorator';
-import type { IPlugin, PluginManifest } from '../../infrastructure/interfaces/plugin.interface';
-import { PluginI18nService } from '../../infrastructure/services/plugin-i18n.service';
+import { BasePlugin, type TranslateFunction } from '../../infrastructure/base-plugin';
+import type { PluginManifest } from '../../infrastructure/interfaces/plugin.interface';
+import type { PluginContext } from '../../infrastructure/interfaces/plugin-context.interface';
 import { createDiscordManifest } from './discord.manifest';
 
 @Injectable()
 @Plugin(PluginIdEnum.DISCORD)
-export class DiscordPlugin implements IPlugin {
-  private readonly logger = new Logger(DiscordPlugin.name);
-
-  constructor(private readonly pluginI18n: PluginI18nService) {}
-
-  createManifest(lang?: string): PluginManifest {
-    return createDiscordManifest(this.pluginI18n, lang);
+export class DiscordPlugin extends BasePlugin {
+  protected defineManifest(t: TranslateFunction): Omit<PluginManifest, 'id'> {
+    return createDiscordManifest(t);
   }
 
-  onLoad(): void {
-    this.logger.log('Discord plugin loaded');
+  onLoad(context: PluginContext): void {
+    context.logger.log('Discord plugin loaded');
   }
 
-  onUnload(): void {
-    this.logger.log('Discord plugin unloaded');
+  onUnload(context: PluginContext): void {
+    context.logger.log('Discord plugin unloaded');
   }
 }

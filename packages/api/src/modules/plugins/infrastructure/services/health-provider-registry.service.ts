@@ -1,15 +1,11 @@
-import { Injectable, Logger, OnModuleInit, Type } from '@nestjs/common';
-import { DiscoveryService, Reflector } from '@nestjs/core';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
-import {
-  HEALTH_PROVIDER_METADATA_KEY,
-  type HealthProviderMetadata,
-} from '../decorators/health-provider.decorator';
 import type {
-  IPluginHealthProvider,
   PluginHealthStatus,
   RegisteredHealthProvider,
 } from '../interfaces/health-provider.interface';
+import { PluginDiscoveryService } from './plugin-discovery.service';
+import { PluginLifecycleService } from './plugin-lifecycle.service';
 
 const DEFAULT_TIMEOUT = 5000;
 
@@ -25,35 +21,23 @@ export class HealthProviderRegistryService implements OnModuleInit {
   private readonly providers = new Map<string, RegisteredHealthProvider>();
 
   constructor(
-    private readonly discoveryService: DiscoveryService,
-    private readonly reflector: Reflector,
+    private readonly pluginDiscoveryService: PluginDiscoveryService,
+    private readonly lifecycleService: PluginLifecycleService,
   ) {}
 
   onModuleInit(): void {
-    this.discoverProviders();
-  }
+    const { healthProviders } = this.pluginDiscoveryService.getComponents();
 
-  private discoverProviders(): void {
-    const providers = this.discoveryService.getProviders();
-
-    for (const wrapper of providers) {
-      const metatype = wrapper.metatype as Type<IPluginHealthProvider> | undefined;
-      const instance = wrapper.instance as IPluginHealthProvider | undefined;
-      if (!metatype || !instance) continue;
-
-      const metadata = this.reflector.get<HealthProviderMetadata>(
-        HEALTH_PROVIDER_METADATA_KEY,
-        metatype,
-      );
-      if (!metadata) continue;
-
-      if (typeof instance.checkHealth !== 'function') {
-        this.logger.warn(`Health provider ${metadata.name} does not implement checkHealth method`);
+    for (const [pluginId, hp] of healthProviders) {
+      if (typeof hp.instance.checkHealth !== 'function') {
+        this.logger.warn(
+          `Health provider ${hp.metadata.name} does not implement checkHealth method`,
+        );
         continue;
       }
 
-      this.providers.set(metadata.pluginId, { metadata, instance });
-      this.logger.log(`Discovered health provider: ${metadata.name} (${metadata.pluginId})`);
+      this.providers.set(pluginId, { metadata: hp.metadata, instance: hp.instance });
+      this.logger.log(`Discovered health provider: ${hp.metadata.name} (${pluginId})`);
     }
 
     this.logger.log(
@@ -74,6 +58,17 @@ export class HealthProviderRegistryService implements OnModuleInit {
   }
 
   async checkProvider(provider: RegisteredHealthProvider): Promise<HealthCheckResult> {
+    if (!this.lifecycleService.isReady(provider.metadata.pluginId)) {
+      return {
+        pluginId: provider.metadata.pluginId,
+        name: provider.metadata.name,
+        status: {
+          healthy: false,
+          message: `Plugin not ready (state: ${this.lifecycleService.getState(provider.metadata.pluginId)})`,
+        },
+      };
+    }
+
     const timeout = provider.metadata.timeout || DEFAULT_TIMEOUT;
 
     try {
