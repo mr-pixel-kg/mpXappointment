@@ -43,6 +43,6 @@ runs:
         tags: ${{ inputs.tags }}
         labels: ${{ inputs.labels }}
         provenance: true
-        sbom: true
-        cache-from: type=gha,scope=${{ inputs.cache-scope }}
-        cache-to: type=gha,mode=max,scope=${{ inputs.cache-scope }}
+        sbom: false
+        cache-from: type=registry,ref=${{ inputs.image }}:cache
+        cache-to: type=registry,ref=${{ inputs.image }}:cache,mode=max

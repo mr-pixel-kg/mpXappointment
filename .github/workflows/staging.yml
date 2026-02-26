@@ -23,6 +23,7 @@ jobs:
       packages: write
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - package: api
@@ -37,6 +38,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ${{ matrix.context }}
+            .github
 
       - name: Stamp version with short SHA
         run: |
