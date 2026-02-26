@@ -23,7 +23,6 @@ jobs:
       packages: write
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         include:
           - package: api
