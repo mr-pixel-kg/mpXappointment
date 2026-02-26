@@ -23,7 +23,6 @@ const developerSidebar: DefaultTheme.SidebarItem[] = [
   {
     text: 'Developer Docs',
     items: [
-      { text: 'Overview', link: '/developer/' },
       { text: 'Architecture', link: '/developer/architecture' },
       { text: 'Plugin SDK', link: '/developer/plugin-sdk/' },
     ],
