@@ -159,6 +159,19 @@
       "registrationError": "Unable to create account. Please try again.",
       "verifySuccess": "Email verified!",
       "verifySuccessDescription": "You can now sign in to your account"
+    },
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "description": "Enter the verification code to continue signing in.",
+      "codeLabel": "Verification Code",
+      "codePlaceholder": "Enter 6-digit code",
+      "submit": "Verify",
+      "submitting": "Verifying...",
+      "useBackupCode": "Use a backup code",
+      "useAuthCode": "Use authentication code",
+      "backupCodePlaceholder": "Enter 8-character backup code",
+      "backToLogin": "Back to sign in",
+      "rememberDevice": "Remember this device"
     }
   },
   "validation": {
@@ -351,6 +364,50 @@
       "success": "Language updated successfully",
       "updateError": "Failed to update language"
     },
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "description": "Add an extra layer of security to your account.",
+      "status": "Status",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enabledSince": "Enabled since {date}",
+      "method": "Method",
+      "methodTotp": "Authenticator App",
+      "methodEmail": "Email",
+      "backupCodesRemaining": "{count} backup codes remaining",
+      "chooseMethod": "Choose a method to enable two-factor authentication.",
+      "setupTotp": {
+        "title": "Set Up Authenticator App",
+        "description": "Scan the QR code with your authenticator app (e.g. Google Authenticator, Authy), then enter the 6-digit code.",
+        "scanQrCode": "Scan QR Code",
+        "manualEntry": "Manual entry key",
+        "enterCode": "Enter the code from your app"
+      },
+      "setupEmail": {
+        "title": "Set Up Email Verification",
+        "description": "A verification code has been sent to your email address.",
+        "enterCode": "Enter the code from your email"
+      },
+      "backupCodes": {
+        "title": "Backup Codes",
+        "description": "Save these backup codes in a safe place. Each code can only be used once. If you lose access to your authenticator, you can use these codes to sign in.",
+        "copy": "Copy codes",
+        "copied": "Codes copied to clipboard",
+        "done": "I've saved my codes"
+      },
+      "disable": {
+        "title": "Disable Two-Factor Authentication",
+        "description": "Enter your password to disable two-factor authentication. This will make your account less secure.",
+        "passwordLabel": "Password",
+        "passwordPlaceholder": "Enter your password"
+      },
+      "regenerate": {
+        "title": "Regenerate Backup Codes",
+        "description": "This will invalidate all existing backup codes and generate new ones. Enter your password to continue.",
+        "passwordLabel": "Password",
+        "passwordPlaceholder": "Enter your password"
+      }
+    },
     "messages": {
       "profileUpdated": "Profile updated successfully",
       "profileUpdateError": "Failed to update profile",
@@ -366,7 +423,15 @@
       "avatarUpdateError": "Failed to upload avatar",
       "avatarRemoved": "Avatar removed successfully",
       "avatarRemoveError": "Failed to remove avatar",
-      "sessionsLoadError": "Failed to load sessions"
+      "sessionsLoadError": "Failed to load sessions",
+      "twoFactorEnabled": "Two-factor authentication enabled",
+      "twoFactorEnableError": "Failed to enable two-factor authentication",
+      "twoFactorDisabled": "Two-factor authentication disabled",
+      "twoFactorDisableError": "Failed to disable two-factor authentication",
+      "twoFactorVerifyError": "Invalid verification code. Please try again.",
+      "backupCodesRegenerated": "Backup codes regenerated",
+      "backupCodesRegenerateError": "Failed to regenerate backup codes",
+      "twoFactorStatusError": "Failed to load two-factor status"
     }
   },
   "organizations": {

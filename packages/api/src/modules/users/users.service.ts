@@ -751,4 +751,27 @@ export class UsersService {
 
     return { invalidatedCount };
   }
+
+  async validateCredentialsById(userId: string, password: string): Promise<User | null> {
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.id = :userId', { userId })
+      .getOne();
+
+    if (!user) {
+      return null;
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return null;
+    }
+
+    return user;
+  }
+
+  async updateTwoFactorEnabled(userId: string, enabled: boolean): Promise<void> {
+    await this.userRepository.update(userId, { twoFactorEnabled: enabled });
+  }
 }

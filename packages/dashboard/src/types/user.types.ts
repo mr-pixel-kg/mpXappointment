@@ -18,6 +18,7 @@ export interface User {
   role: Role;
   language: string;
   avatar?: MediaResponse | null;
+  twoFactorEnabled?: boolean;
   emailVerifiedAt?: string | null;
   createdAt: string;
   updatedAt: string;

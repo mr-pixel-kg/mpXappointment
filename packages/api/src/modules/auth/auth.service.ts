@@ -11,6 +11,7 @@ import { MailService } from '../mail/mail.service';
 import { RequestMetadata } from '../sessions/interfaces/request-metadata.interface';
 import { Session } from '../sessions/entities/session.entity';
 import { SessionsService } from '../sessions/sessions.service';
+import { TwoFactorService } from '../two-factor/two-factor.service';
 import { UserResponseDto } from '../users/dto/user-response.dto';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
@@ -30,6 +31,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
+    private readonly twoFactorService: TwoFactorService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly mailService: MailService,
@@ -91,57 +93,80 @@ export class AuthService {
       throw new UnauthorizedException('Please verify your email before logging in');
     }
 
-    const { session, hash } = await this.sessionsService.create(user.id, metadata);
-    const response = await this.generateTokens(user, session, hash);
+    if (user.twoFactorEnabled) {
+      if (dto.deviceToken) {
+        const trustedDevice = await this.sessionsService.findTrustedDevice(
+          user.id,
+          dto.deviceToken,
+        );
+        if (trustedDevice) {
+          this.sessionsService
+            .updateTrustedDeviceUsage(trustedDevice.id, metadata.ipAddress)
+            .catch((error: Error) => {
+              this.logger.error(
+                `Failed to update trusted device usage: ${error.message}`,
+                error.stack,
+              );
+            });
 
-    this.auditService.log({
-      actorId: user.id,
-      actorType: ActorType.USER,
-      eventType: EventTypes.USER.LOGIN,
-      resourceType: 'session',
-      resourceId: session.id,
-      status: AuditStatus.SUCCESS,
-      durationMs: Date.now() - startTime,
-      metadata: { ...metadata },
-    });
-
-    let isNewDevice = true;
-
-    if (dto.deviceToken) {
-      const trustedDevice = await this.sessionsService.findTrustedDevice(user.id, dto.deviceToken);
-      if (trustedDevice) {
-        isNewDevice = false;
-        this.sessionsService
-          .updateTrustedDeviceUsage(trustedDevice.id, metadata.ipAddress)
-          .catch((error: Error) => {
-            this.logger.error(
-              `Failed to update trusted device usage: ${error.message}`,
-              error.stack,
-            );
-          });
+          return this.completeLogin(user, metadata, startTime, false);
+        }
       }
+
+      const { challengeToken, method } = await this.twoFactorService.createChallenge(
+        user,
+        dto.rememberDevice ?? false,
+        metadata,
+      );
+
+      this.auditService.log({
+        actorId: user.id,
+        actorType: ActorType.USER,
+        eventType: EventTypes.USER.LOGIN,
+        resourceType: 'auth',
+        resourceId: user.id,
+        status: AuditStatus.SUCCESS,
+        durationMs: Date.now() - startTime,
+        metadata: { ...metadata, twoFactorRequired: true },
+      });
+
+      const response = new AuthResponseDto();
+      response.twoFactorRequired = true;
+      response.challengeToken = challengeToken;
+      response.twoFactorMethod = method;
+      return response;
     }
 
-    if (isNewDevice) {
-      response.deviceToken = await this.sessionsService.createTrustedDevice(user.id, metadata);
+    const authResponse = await this.completeLogin(user, metadata, startTime, false);
+    await this.handleDeviceTrust(user, dto, metadata, authResponse);
+    return authResponse;
+  }
 
-      this.mailService
-        .sendLoginNotificationEmail(user, {
-          timestamp: new Date(),
-          device: metadata.device ?? 'Unknown',
-          browser: metadata.browser ?? 'Unknown',
-          location: 'Unknown',
-          ipAddress: metadata.ipAddress ?? 'Unknown',
-        })
-        .catch((error: Error) => {
-          this.logger.error(
-            `Failed to send login notification email: ${error.message}`,
-            error.stack,
-          );
-        });
+  async completeTwoFactorLogin(
+    challengeToken: string,
+    code: string,
+    method: string,
+    rememberDevice: boolean,
+    metadata: RequestMetadata,
+  ): Promise<AuthResponseDto> {
+    const startTime = Date.now();
+
+    const challenge = await this.twoFactorService.verifyChallenge(challengeToken, code, method);
+    const user = challenge.user;
+    const challengeMetadata = (challenge.metadata as unknown as RequestMetadata) ?? metadata;
+
+    const authResponse = await this.completeLogin(user, challengeMetadata, startTime, true);
+
+    if (rememberDevice) {
+      authResponse.deviceToken = await this.sessionsService.createTrustedDevice(
+        user.id,
+        challengeMetadata,
+      );
     }
 
-    return response;
+    this.sendLoginNotification(user, challengeMetadata);
+
+    return authResponse;
   }
 
   async refresh(userId: string, sessionId: string): Promise<AuthResponseDto> {
@@ -271,6 +296,77 @@ export class AuthService {
     });
 
     return { message: 'Password reset successfully. Please log in with your new password.' };
+  }
+
+  private async completeLogin(
+    user: User,
+    metadata: RequestMetadata,
+    startTime: number,
+    skipAudit: boolean,
+  ): Promise<AuthResponseDto> {
+    const { session, hash } = await this.sessionsService.create(user.id, metadata);
+    const response = await this.generateTokens(user, session, hash);
+
+    if (!skipAudit) {
+      this.auditService.log({
+        actorId: user.id,
+        actorType: ActorType.USER,
+        eventType: EventTypes.USER.LOGIN,
+        resourceType: 'session',
+        resourceId: session.id,
+        status: AuditStatus.SUCCESS,
+        durationMs: Date.now() - startTime,
+        metadata: { ...metadata },
+      });
+    }
+
+    return response;
+  }
+
+  private async handleDeviceTrust(
+    user: User,
+    dto: LoginDto,
+    metadata: RequestMetadata,
+    response: AuthResponseDto,
+  ): Promise<void> {
+    let isNewDevice = true;
+
+    if (dto.deviceToken) {
+      const trustedDevice = await this.sessionsService.findTrustedDevice(user.id, dto.deviceToken);
+      if (trustedDevice) {
+        isNewDevice = false;
+        this.sessionsService
+          .updateTrustedDeviceUsage(trustedDevice.id, metadata.ipAddress)
+          .catch((error: Error) => {
+            this.logger.error(
+              `Failed to update trusted device usage: ${error.message}`,
+              error.stack,
+            );
+          });
+      }
+    }
+
+    if (isNewDevice && dto.rememberDevice) {
+      response.deviceToken = await this.sessionsService.createTrustedDevice(user.id, metadata);
+    }
+
+    if (isNewDevice) {
+      this.sendLoginNotification(user, metadata);
+    }
+  }
+
+  private sendLoginNotification(user: User, metadata: RequestMetadata): void {
+    this.mailService
+      .sendLoginNotificationEmail(user, {
+        timestamp: new Date(),
+        device: metadata.device ?? 'Unknown',
+        browser: metadata.browser ?? 'Unknown',
+        location: 'Unknown',
+        ipAddress: metadata.ipAddress ?? 'Unknown',
+      })
+      .catch((error: Error) => {
+        this.logger.error(`Failed to send login notification email: ${error.message}`, error.stack);
+      });
   }
 
   private async generateTokens(

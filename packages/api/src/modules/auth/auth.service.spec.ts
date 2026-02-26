@@ -12,6 +12,7 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { AuditService } from '../audit/audit.service';
 import { MailService } from '../mail/mail.service';
 import { SessionsService } from '../sessions/sessions.service';
+import { TwoFactorService } from '../two-factor/two-factor.service';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
 
@@ -77,6 +78,14 @@ describe('AuthService', () => {
         AuthService,
         { provide: UsersService, useValue: mockUsersService },
         { provide: SessionsService, useValue: mockSessionsService },
+        {
+          provide: TwoFactorService,
+          useValue: {
+            getConfig: jest.fn().mockResolvedValue(null),
+            createChallenge: jest.fn(),
+            verifyChallenge: jest.fn(),
+          },
+        },
         { provide: JwtService, useValue: mockJwtService },
         { provide: MailService, useValue: mockMailService },
         { provide: AuditService, useValue: mockAuditService },
@@ -236,10 +245,6 @@ describe('AuthService', () => {
 
       await service.login(loginDto, mockMetadata);
 
-      expect(mockSessionsService.createTrustedDevice).toHaveBeenCalledWith(
-        mockUser.id,
-        mockMetadata,
-      );
       expect(mockMailService.sendLoginNotificationEmail).toHaveBeenCalledWith(
         mockUser,
         expect.objectContaining({
@@ -272,7 +277,7 @@ describe('AuthService', () => {
       expect(mockSessionsService.createTrustedDevice).not.toHaveBeenCalled();
     });
 
-    it('should return deviceToken for new device', async () => {
+    it('should return deviceToken for new device with rememberDevice', async () => {
       const mockUser = createMockUser({ emailVerifiedAt: new Date() });
       const mockSession = createMockSession();
       mockUsersService.validateCredentials.mockResolvedValue(mockUser);
@@ -283,9 +288,13 @@ describe('AuthService', () => {
       mockSessionsService.findTrustedDevice.mockResolvedValue(null);
       mockSessionsService.createTrustedDevice.mockResolvedValue('new-device-token');
 
-      const result = await service.login(loginDto, mockMetadata);
+      const result = await service.login({ ...loginDto, rememberDevice: true }, mockMetadata);
 
       expect(result.deviceToken).toBe('new-device-token');
+      expect(mockSessionsService.createTrustedDevice).toHaveBeenCalledWith(
+        mockUser.id,
+        mockMetadata,
+      );
     });
 
     it('should not return deviceToken for recognized device', async () => {

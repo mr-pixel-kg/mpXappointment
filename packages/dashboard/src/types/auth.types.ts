@@ -4,6 +4,7 @@ export interface LoginDto {
   email: string;
   password: string;
   deviceToken?: string;
+  rememberDevice?: boolean;
 }
 
 export interface RegisterDto {
@@ -14,12 +15,17 @@ export interface RegisterDto {
   lastName?: string;
 }
 
+export type TwoFactorMethod = 'totp' | 'email';
+
 export interface AuthResponse {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-  user: User;
+  accessToken?: string;
+  refreshToken?: string;
+  expiresIn?: number;
+  user?: User;
   deviceToken?: string;
+  twoFactorRequired?: boolean;
+  challengeToken?: string;
+  twoFactorMethod?: TwoFactorMethod;
 }
 
 export interface MessageResponse {
@@ -41,4 +47,41 @@ export interface ForgotPasswordDto {
 export interface ResetPasswordDto {
   token: string;
   newPassword: string;
+}
+
+export interface Verify2faDto {
+  challengeToken: string;
+  code: string;
+  method: TwoFactorMethod | 'backup';
+  rememberDevice?: boolean;
+}
+
+export interface TwoFactorStatusResponse {
+  enabled: boolean;
+  method?: TwoFactorMethod;
+  enabledAt?: string;
+  backupCodesRemaining: number;
+}
+
+export interface SetupTotpResponse {
+  uri: string;
+  setupToken: string;
+}
+
+export interface SetupEmailResponse {
+  setupToken: string;
+  message: string;
+}
+
+export interface BackupCodesResponse {
+  backupCodes: string[];
+}
+
+export interface Verify2faSetupDto {
+  setupToken: string;
+  code: string;
+}
+
+export interface PasswordConfirmDto {
+  password: string;
 }

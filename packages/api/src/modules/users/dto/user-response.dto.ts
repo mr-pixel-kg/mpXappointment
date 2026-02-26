@@ -34,6 +34,10 @@ export class UserResponseDto {
   @Expose()
   language: string;
 
+  @ApiProperty({ example: false })
+  @Expose()
+  twoFactorEnabled: boolean;
+
   @ApiPropertyOptional({ type: () => MediaResponseDto, nullable: true })
   @Expose()
   @Type(() => MediaResponseDto)
