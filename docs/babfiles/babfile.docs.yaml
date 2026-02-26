@@ -1,0 +1,51 @@
+dir: ..
+
+tasks:
+  dev:
+    desc: Start VitePress development server
+    run:
+      - cmd: pnpm docs:dev
+
+  build:
+    desc: Build docs for production
+    run:
+      - cmd: pnpm docs:build
+
+  preview:
+    desc: Preview production build
+    run:
+      - cmd: pnpm docs:preview
+
+  lint:
+    desc: Lint code
+    run:
+      - cmd: pnpm lint
+
+  lint:fix:
+    desc: Lint and fix code
+    run:
+      - cmd: pnpm lint:fix --max-warnings 0
+
+  format:
+    desc: Format code with Prettier
+    run:
+      - cmd: pnpm format
+
+  format:check:
+    desc: Check code formatting
+    run:
+      - cmd: pnpm format:check
+
+  lint:i18n:
+    desc: Validate i18n file structure mirrors en
+    run:
+      - cmd: pnpm lint:i18n
+
+  check:
+    desc: Pre-commit check (fix and verify)
+    run:
+      - task: format
+      - task: lint:fix
+      - task: lint:i18n
+      - log: All checks passed
+        level: info

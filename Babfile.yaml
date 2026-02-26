@@ -5,6 +5,8 @@ includes:
     babfile: ./packages/booking/babfiles/babfile.booking.yaml
   dashboard:
     babfile: ./packages/dashboard/babfiles/babfile.dashboard.yaml
+  docs:
+    babfile: ./docs/babfiles/babfile.docs.yaml
 
 tasks:
   check:
@@ -13,6 +15,7 @@ tasks:
       - task: api:check
       - task: dashboard:check
       - task: booking:check
+      - task: docs:check
 
   lefthook:install:
     desc: Install lefthook git hooks
@@ -72,6 +75,8 @@ tasks:
         dir: ./packages/api
       - cmd: pnpm install
         dir: ./packages/booking
+      - cmd: pnpm install
+        dir: ./docs
 
   bump:
     desc: Bump version in api, dashboard and booking package.json

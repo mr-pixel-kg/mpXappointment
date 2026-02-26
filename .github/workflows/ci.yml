@@ -69,3 +69,22 @@ jobs:
         uses: ./.github/actions/test-package
         with:
           package-dir: packages/booking
+
+  test-docs:
+    name: Test Docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs
+            .github
+
+      - name: Test Docs
+        uses: ./.github/actions/test-package
+        with:
+          package-dir: docs
