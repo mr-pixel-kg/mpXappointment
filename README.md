@@ -10,7 +10,13 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.3.10-blue?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/node-%3E%3D22-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white" alt="NestJS" />
+  <img src="https://img.shields.io/badge/Vue.js-4FC08D?style=flat-square&logo=vue.js&logoColor=white" alt="Vue.js" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+</p>
+
+<p align="center">
   <a href="https://status.mpxappointment.app">
     <img src="https://status.mpxappointment.app/api/badge/3/uptime?style=flat-square&label=API" alt="API Uptime" />
   </a>
@@ -29,7 +35,9 @@
   <a href="https://status.mpxappointment.app">Status</a>
 </p>
 
----
+<div align="center" style="background-color:#ffffff;width:100%;padding:20px 0;">
+  <img src="https://github.com/user-attachments/assets/26de9a47-8ca0-4fd1-8ae4-6672ff8d3af8" alt="mpXappointment Preview" width="100%" />
+</div>
 
 ## About
 
