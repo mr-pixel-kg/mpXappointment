@@ -44,7 +44,7 @@ const { t } = useI18n();
             <Skeleton class="h-2 w-full rounded-full" />
           </div>
         </template>
-        <template v-else>
+        <template v-else-if="props.quotas">
           <div class="space-y-2">
             <div class="flex items-center justify-between text-sm">
               <span class="text-muted-foreground flex items-center gap-2">

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { organizationsApi } from '@/api/organizations.api';
 import router from '@/router';
+import { useAuthStore } from './auth.store';
 import { useCalendarStore } from './calendar.store';
 import { useFormStore } from './form.store';
 import type {
@@ -45,6 +46,9 @@ export const useOrganizationStore = defineStore('organization', () => {
 
   async function initialize(): Promise<void> {
     if (isInitialized.value) return;
+
+    const authStore = useAuthStore();
+    if (!authStore.isAuthenticated) return;
 
     isLoading.value = true;
     try {

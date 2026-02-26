@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { Verify2faDto } from '../two-factor/dto/verify-2fa.dto';
 import { AuthService } from './auth.service';
 import { ActiveUser } from './decorators/active-user.decorator';
 import { Public } from './decorators/public.decorator';
@@ -48,6 +49,25 @@ export class AuthController {
     @GetRequestMetadata() metadata: RequestMetadata,
   ): Promise<AuthResponseDto> {
     return this.authService.login(dto, metadata);
+  }
+
+  @Post('2fa/verify')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Verify 2FA' })
+  @ApiResponse({ status: 200, description: '2FA verified, login complete', type: AuthResponseDto })
+  @ApiResponse({ status: 401, description: 'Invalid or expired challenge' })
+  async verify2fa(
+    @Body() dto: Verify2faDto,
+    @GetRequestMetadata() metadata: RequestMetadata,
+  ): Promise<AuthResponseDto> {
+    return this.authService.completeTwoFactorLogin(
+      dto.challengeToken,
+      dto.code,
+      dto.method,
+      dto.rememberDevice ?? false,
+      metadata,
+    );
   }
 
   @Post('refresh')

@@ -131,6 +131,16 @@ export const EventTypes = {
     EXPORT_STARTED: 'bulk.export_started',
     EXPORT_COMPLETED: 'bulk.export_completed',
   },
+  TWO_FACTOR: {
+    SETUP_INITIATED: 'two_factor.setup_initiated',
+    SETUP_COMPLETED: 'two_factor.setup_completed',
+    DISABLED: 'two_factor.disabled',
+    CHALLENGE_CREATED: 'two_factor.challenge_created',
+    CHALLENGE_VERIFIED: 'two_factor.challenge_verified',
+    CHALLENGE_FAILED: 'two_factor.challenge_failed',
+    BACKUP_CODE_USED: 'two_factor.backup_code_used',
+    BACKUP_CODES_REGENERATED: 'two_factor.backup_codes_regenerated',
+  },
 } as const;
 
 export const AUDIT_METADATA_KEY = 'audit';

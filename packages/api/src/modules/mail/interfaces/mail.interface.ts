@@ -170,6 +170,17 @@ export interface AttendeeDetailsLabels {
   phoneLabel: string;
 }
 
+export interface TwoFactorOtpEmailTranslations {
+  preview: string;
+  heading: string;
+  greeting: string;
+  body: string;
+  codeLabel: string;
+  expires: string;
+  ignore: string;
+  footer: FooterTranslations;
+}
+
 export interface AppointmentOwnerNotificationTranslations {
   preview: string;
   heading: string;

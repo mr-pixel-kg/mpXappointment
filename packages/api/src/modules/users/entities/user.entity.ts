@@ -46,6 +46,9 @@ export class User {
   @Column({ type: 'varchar', length: 10, default: 'en' })
   language: string;
 
+  @Column({ type: 'boolean', default: false })
+  twoFactorEnabled: boolean;
+
   @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'avatar_id' })
   avatar: Media | null;

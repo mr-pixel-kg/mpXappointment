@@ -114,6 +114,7 @@ export class CalendarMembersService {
           }
         : null,
       emailVerifiedAt: user.emailVerifiedAt,
+      twoFactorEnabled: user.twoFactorEnabled,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       isEmailVerified: !!user.emailVerifiedAt,

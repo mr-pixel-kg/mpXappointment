@@ -147,5 +147,25 @@
       "calendarLabel": "Kalender"
     },
     "viewButton": "Im Dashboard anzeigen"
+  },
+  "twoFactorOtp": {
+    "subject": "Ihr Bestätigungscode für {appName}",
+    "preview": "Ihr Zwei-Faktor-Authentifizierungscode",
+    "heading": "Bestätigungscode",
+    "greeting": "Hallo {userName},",
+    "body": "Verwenden Sie den folgenden Code, um Ihre Anmeldung bei {appName} abzuschließen.",
+    "codeLabel": "Ihr Bestätigungscode:",
+    "expires": "Dieser Code läuft in {expiresIn} ab.",
+    "ignore": "Wenn Sie sich nicht angemeldet haben, versucht möglicherweise jemand, auf Ihr Konto zuzugreifen. Bitte ändern Sie sofort Ihr Passwort."
+  },
+  "twoFactorSetup": {
+    "subject": "Zwei-Faktor-Authentifizierung einrichten für {appName}",
+    "preview": "Ihr Code zur Aktivierung der Zwei-Faktor-Authentifizierung",
+    "heading": "Zwei-Faktor-Authentifizierung aktivieren",
+    "greeting": "Hallo {userName},",
+    "body": "Verwenden Sie den folgenden Code, um die Einrichtung der Zwei-Faktor-Authentifizierung für Ihr {appName}-Konto abzuschließen.",
+    "codeLabel": "Ihr Einrichtungscode:",
+    "expires": "Dieser Code läuft in {expiresIn} ab.",
+    "ignore": "Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren. Es wurden keine Änderungen an Ihrem Konto vorgenommen."
   }
 }

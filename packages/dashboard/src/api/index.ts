@@ -20,8 +20,20 @@ function processQueue(error: unknown, token: string | null = null): void {
   failedQueue = [];
 }
 
+const PUBLIC_AUTH_ROUTES = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/verify-email',
+  '/auth/resend-verification',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/2fa/verify',
+];
+
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  if (!config.url?.startsWith('/auth/')) {
+  const isPublic = PUBLIC_AUTH_ROUTES.some((route) => config.url?.startsWith(route));
+  if (!isPublic) {
     const token = getAccessToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -40,7 +52,8 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (originalRequest.url?.startsWith('/auth/')) {
+    const isPublicAuth = PUBLIC_AUTH_ROUTES.some((route) => originalRequest.url?.startsWith(route));
+    if (isPublicAuth) {
       return Promise.reject(error);
     }
 
