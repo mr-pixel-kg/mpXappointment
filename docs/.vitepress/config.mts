@@ -92,6 +92,7 @@ export default withMermaid(
   defineConfig({
     title: 'mpXappointment Docs',
     description: 'Developer and User Documentation for mpXappointment SaaS',
+    cleanUrls: true,
 
     markdown: {
       codeTransformers: [transformerTwoslash()],
