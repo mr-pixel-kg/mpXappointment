@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import ms from 'ms';
 import { render } from '@react-email/render';
 import { Queue } from 'bullmq';
 import { I18nService } from 'nestjs-i18n';
@@ -9,6 +10,7 @@ import { createElement } from 'react';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { AuditService } from '../audit/audit.service';
 import { AppConfig } from '../../config/app.config';
+import { AuthConfig } from '../../config/auth.config';
 import { MailConfig } from '../../config/mail.config';
 import { InjectRegisteredQueue } from '../../queue/decorators/inject-registered-queue.decorator';
 import { DEFAULT_JOB_OPTIONS, JobPriority } from '../../queue/queue.constants';
@@ -28,6 +30,7 @@ import type {
   OrganizationInvitationEmailTranslations,
   PasswordResetEmailTranslations,
   SendEmailOptions,
+  TwoFactorOtpEmailTranslations,
   VerificationEmailTranslations,
   WelcomeEmailTranslations,
 } from './interfaces/mail.interface';
@@ -40,6 +43,7 @@ import {
   OwnerNotificationEventType,
 } from './templates/AppointmentOwnerNotificationEmail';
 import { LoginNotificationEmail } from './templates/LoginNotificationEmail';
+import { TwoFactorOtpEmail } from './templates/TwoFactorOtpEmail';
 import { OrganizationInvitationEmail } from './templates/OrganizationInvitationEmail';
 import { PasswordResetEmail } from './templates/PasswordResetEmail';
 import { VerificationEmail } from './templates/VerificationEmail';
@@ -368,6 +372,94 @@ export class MailService {
       },
       'login_notification',
       JobPriority.LOW,
+    );
+  }
+
+  async sendTwoFactorOtpEmail(user: EmailUser, otpCode: string): Promise<void> {
+    const lang = this.getLanguage(user);
+    const userName = this.getUserName(user);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+    const otpExpiresMs = ms(
+      this.configService.getOrThrow<AuthConfig>('auth')
+        .API_2FA_EMAIL_OTP_EXPIRES_IN as ms.StringValue,
+    );
+    const otpMinutes = Math.round(otpExpiresMs / 60_000);
+    const expiresIn = lang === 'de' ? `${otpMinutes} Minuten` : `${otpMinutes} minutes`;
+
+    const translations: TwoFactorOtpEmailTranslations = {
+      preview: this.translate('mail.twoFactorOtp.preview', lang),
+      heading: this.translate('mail.twoFactorOtp.heading', lang),
+      greeting: this.translate('mail.twoFactorOtp.greeting', lang, { userName }),
+      body: this.translate('mail.twoFactorOtp.body', lang, { appName }),
+      codeLabel: this.translate('mail.twoFactorOtp.codeLabel', lang),
+      expires: this.translate('mail.twoFactorOtp.expires', lang, { expiresIn }),
+      ignore: this.translate('mail.twoFactorOtp.ignore', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.twoFactorOtp.subject', lang, { appName });
+
+    const { html, text } = await this.renderTemplate(
+      createElement(TwoFactorOtpEmail, { translations, otpCode }),
+    );
+
+    await this.sendEmail(
+      {
+        to: user.email,
+        subject,
+        html,
+        text,
+      },
+      'two_factor_otp',
+      JobPriority.HIGH,
+    );
+  }
+
+  async sendTwoFactorSetupEmail(user: EmailUser, otpCode: string): Promise<void> {
+    const lang = this.getLanguage(user);
+    const userName = this.getUserName(user);
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+    const otpExpiresMs = ms(
+      this.configService.getOrThrow<AuthConfig>('auth')
+        .API_2FA_EMAIL_OTP_EXPIRES_IN as ms.StringValue,
+    );
+    const otpMinutes = Math.round(otpExpiresMs / 60_000);
+    const expiresIn = lang === 'de' ? `${otpMinutes} Minuten` : `${otpMinutes} minutes`;
+
+    const translations: TwoFactorOtpEmailTranslations = {
+      preview: this.translate('mail.twoFactorSetup.preview', lang),
+      heading: this.translate('mail.twoFactorSetup.heading', lang),
+      greeting: this.translate('mail.twoFactorSetup.greeting', lang, { userName }),
+      body: this.translate('mail.twoFactorSetup.body', lang, { appName }),
+      codeLabel: this.translate('mail.twoFactorSetup.codeLabel', lang),
+      expires: this.translate('mail.twoFactorSetup.expires', lang, { expiresIn }),
+      ignore: this.translate('mail.twoFactorSetup.ignore', lang),
+      footer: {
+        automated: this.translate('mail.footer.automated', lang),
+        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      },
+    };
+
+    const subject = this.translate('mail.twoFactorSetup.subject', lang, { appName });
+
+    const { html, text } = await this.renderTemplate(
+      createElement(TwoFactorOtpEmail, { translations, otpCode }),
+    );
+
+    await this.sendEmail(
+      {
+        to: user.email,
+        subject,
+        html,
+        text,
+      },
+      'two_factor_setup',
+      JobPriority.HIGH,
     );
   }
 

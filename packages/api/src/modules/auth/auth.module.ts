@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 
 import { SessionsModule } from '../sessions/sessions.module';
+import { TwoFactorModule } from '../two-factor/two-factor.module';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -18,6 +19,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     JwtModule.register({}),
     UsersModule,
     SessionsModule,
+    TwoFactorModule,
   ],
   controllers: [AuthController],
   providers: [

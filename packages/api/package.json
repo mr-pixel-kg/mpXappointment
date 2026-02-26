@@ -25,7 +25,7 @@
     "migration:generate": "pnpm typeorm migration:generate -d src/database/data-source.ts",
     "migration:run": "pnpm typeorm migration:run -d src/database/data-source.ts",
     "migration:revert": "pnpm typeorm migration:revert -d src/database/data-source.ts",
-    "email:dev": "email dev --dir src/modules/mail/templates --port 3001"
+    "email:dev": "email dev --dir src/modules/mail/templates --port 3002"
   },
   "dependencies": {
     "@azure/msal-node": "^5.0.4",
@@ -62,6 +62,7 @@
     "nestjs-i18n": "^10.6.0",
     "nestjs-typeorm-paginate": "^4.1.0",
     "nodemailer": "^8.0.1",
+    "otpauth": "^9.5.0",
     "papaparse": "^5.5.3",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",

@@ -14,7 +14,7 @@ import {
   setDeviceToken,
 } from '@/utils/storage';
 import { useOrganizationStore } from '@/stores/organization.store';
-import type { User, LoginDto, RegisterDto, AuthResponse } from '@/types';
+import type { User, LoginDto, RegisterDto, AuthResponse, Verify2faDto } from '@/types';
 
 const REFRESH_BUFFER_MS = 2 * 60 * 1000;
 
@@ -42,7 +42,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     try {
       const response = await authApi.refresh(refreshToken);
-      setTokens(response.accessToken, response.refreshToken);
+      setTokens(response.accessToken!, response.refreshToken!);
       return true;
     } catch {
       return false;
@@ -140,6 +140,19 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  function finalizeLogin(response: AuthResponse): void {
+    setTokens(response.accessToken!, response.refreshToken!);
+    if (response.deviceToken) {
+      setDeviceToken(response.deviceToken);
+    }
+    user.value = response.user!;
+    if (response.user!.language) {
+      syncUserLanguage(response.user!.language);
+    }
+    scheduleTokenRefresh();
+    setupVisibilityListener();
+  }
+
   async function login(dto: LoginDto): Promise<AuthResponse> {
     isLoading.value = true;
     try {
@@ -148,18 +161,23 @@ export const useAuthStore = defineStore('auth', () => {
         ...dto,
         ...(deviceToken && { deviceToken }),
       });
-      setTokens(response.accessToken, response.refreshToken);
-      if (response.deviceToken) {
-        setDeviceToken(response.deviceToken);
-      }
-      user.value = response.user;
-      if (response.user.language) {
-        await syncUserLanguage(response.user.language);
+
+      if (response.twoFactorRequired) {
+        return response;
       }
 
-      scheduleTokenRefresh();
-      setupVisibilityListener();
+      finalizeLogin(response);
+      return response;
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
+  async function verify2fa(dto: Verify2faDto): Promise<AuthResponse> {
+    isLoading.value = true;
+    try {
+      const response = await authApi.verify2fa(dto);
+      finalizeLogin(response);
       return response;
     } finally {
       isLoading.value = false;
@@ -206,6 +224,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     initialize,
     login,
+    verify2fa,
     register,
     logout,
     clearAuthState,

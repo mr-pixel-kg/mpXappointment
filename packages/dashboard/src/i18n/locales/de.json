@@ -159,6 +159,19 @@
       "registrationError": "Konto konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
       "verifySuccess": "E-Mail verifiziert!",
       "verifySuccessDescription": "Sie können sich jetzt bei Ihrem Konto anmelden"
+    },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "description": "Geben Sie den Bestätigungscode ein, um sich anzumelden.",
+      "codeLabel": "Bestätigungscode",
+      "codePlaceholder": "6-stelligen Code eingeben",
+      "submit": "Bestätigen",
+      "submitting": "Wird überprüft...",
+      "useBackupCode": "Backup-Code verwenden",
+      "useAuthCode": "Authentifizierungscode verwenden",
+      "backupCodePlaceholder": "8-stelligen Backup-Code eingeben",
+      "backToLogin": "Zurück zur Anmeldung",
+      "rememberDevice": "Dieses Gerät merken"
     }
   },
   "validation": {
@@ -351,6 +364,50 @@
       "success": "Sprache erfolgreich aktualisiert",
       "updateError": "Sprache konnte nicht aktualisiert werden"
     },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "description": "Fügen Sie Ihrem Konto eine zusätzliche Sicherheitsebene hinzu.",
+      "status": "Status",
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "enabledSince": "Aktiviert seit {date}",
+      "method": "Methode",
+      "methodTotp": "Authenticator-App",
+      "methodEmail": "E-Mail",
+      "backupCodesRemaining": "{count} Backup-Codes verbleibend",
+      "chooseMethod": "Wählen Sie eine Methode, um die Zwei-Faktor-Authentifizierung zu aktivieren.",
+      "setupTotp": {
+        "title": "Authenticator-App einrichten",
+        "description": "Scannen Sie den QR-Code mit Ihrer Authenticator-App (z.B. Google Authenticator, Authy) und geben Sie den 6-stelligen Code ein.",
+        "scanQrCode": "QR-Code scannen",
+        "manualEntry": "Manueller Schlüssel",
+        "enterCode": "Geben Sie den Code aus Ihrer App ein"
+      },
+      "setupEmail": {
+        "title": "E-Mail-Verifizierung einrichten",
+        "description": "Ein Bestätigungscode wurde an Ihre E-Mail-Adresse gesendet.",
+        "enterCode": "Geben Sie den Code aus Ihrer E-Mail ein"
+      },
+      "backupCodes": {
+        "title": "Backup-Codes",
+        "description": "Speichern Sie diese Backup-Codes an einem sicheren Ort. Jeder Code kann nur einmal verwendet werden. Wenn Sie den Zugang zu Ihrem Authenticator verlieren, können Sie diese Codes zur Anmeldung verwenden.",
+        "copy": "Codes kopieren",
+        "copied": "Codes in die Zwischenablage kopiert",
+        "done": "Ich habe meine Codes gespeichert"
+      },
+      "disable": {
+        "title": "Zwei-Faktor-Authentifizierung deaktivieren",
+        "description": "Geben Sie Ihr Passwort ein, um die Zwei-Faktor-Authentifizierung zu deaktivieren. Dadurch wird Ihr Konto weniger sicher.",
+        "passwordLabel": "Passwort",
+        "passwordPlaceholder": "Geben Sie Ihr Passwort ein"
+      },
+      "regenerate": {
+        "title": "Backup-Codes neu generieren",
+        "description": "Dadurch werden alle bestehenden Backup-Codes ungültig und neue generiert. Geben Sie Ihr Passwort ein, um fortzufahren.",
+        "passwordLabel": "Passwort",
+        "passwordPlaceholder": "Geben Sie Ihr Passwort ein"
+      }
+    },
     "messages": {
       "profileUpdated": "Profil erfolgreich aktualisiert",
       "profileUpdateError": "Profil konnte nicht aktualisiert werden",
@@ -366,7 +423,15 @@
       "avatarUpdateError": "Avatar konnte nicht hochgeladen werden",
       "avatarRemoved": "Avatar erfolgreich entfernt",
       "avatarRemoveError": "Avatar konnte nicht entfernt werden",
-      "sessionsLoadError": "Sitzungen konnten nicht geladen werden"
+      "sessionsLoadError": "Sitzungen konnten nicht geladen werden",
+      "twoFactorEnabled": "Zwei-Faktor-Authentifizierung aktiviert",
+      "twoFactorEnableError": "Zwei-Faktor-Authentifizierung konnte nicht aktiviert werden",
+      "twoFactorDisabled": "Zwei-Faktor-Authentifizierung deaktiviert",
+      "twoFactorDisableError": "Zwei-Faktor-Authentifizierung konnte nicht deaktiviert werden",
+      "twoFactorVerifyError": "Ungültiger Bestätigungscode. Bitte versuchen Sie es erneut.",
+      "backupCodesRegenerated": "Backup-Codes neu generiert",
+      "backupCodesRegenerateError": "Backup-Codes konnten nicht neu generiert werden",
+      "twoFactorStatusError": "Zwei-Faktor-Status konnte nicht geladen werden"
     }
   },
   "organizations": {

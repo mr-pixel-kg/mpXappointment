@@ -8,6 +8,7 @@ import type {
   ResendVerificationDto,
   ForgotPasswordDto,
   ResetPasswordDto,
+  Verify2faDto,
 } from '@/types';
 
 export const authApi = {
@@ -55,6 +56,11 @@ export const authApi = {
 
   resetPassword: async (dto: ResetPasswordDto): Promise<MessageResponse> => {
     const response = await apiClient.post<MessageResponse>('/auth/reset-password', dto);
+    return response.data;
+  },
+
+  verify2fa: async (dto: Verify2faDto): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/2fa/verify', dto);
     return response.data;
   },
 };

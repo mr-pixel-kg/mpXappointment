@@ -147,5 +147,25 @@
       "calendarLabel": "Calendar"
     },
     "viewButton": "View in Dashboard"
+  },
+  "twoFactorOtp": {
+    "subject": "Your verification code for {appName}",
+    "preview": "Your two-factor authentication code",
+    "heading": "Verification Code",
+    "greeting": "Hi {userName},",
+    "body": "Use the following code to complete your sign-in to {appName}.",
+    "codeLabel": "Your verification code:",
+    "expires": "This code expires in {expiresIn}.",
+    "ignore": "If you didn't try to sign in, someone may be trying to access your account. Please change your password immediately."
+  },
+  "twoFactorSetup": {
+    "subject": "Set up two-factor authentication for {appName}",
+    "preview": "Your code to enable two-factor authentication",
+    "heading": "Enable Two-Factor Authentication",
+    "greeting": "Hi {userName},",
+    "body": "Use the following code to complete the setup of two-factor authentication for your {appName} account.",
+    "codeLabel": "Your setup code:",
+    "expires": "This code expires in {expiresIn}.",
+    "ignore": "If you didn't request this, you can safely ignore this email. No changes have been made to your account."
   }
 }

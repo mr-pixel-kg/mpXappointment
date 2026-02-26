@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class LoginDto {
   @ApiProperty({ example: 'john@example.com', format: 'email' })
@@ -18,4 +18,12 @@ export class LoginDto {
   @IsOptional()
   @IsString()
   deviceToken?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'Remember this device (stores trusted device token)',
+  })
+  @IsOptional()
+  @IsBoolean()
+  rememberDevice?: boolean;
 }

@@ -4,6 +4,10 @@ export interface MockConfigOverrides {
     API_JWT_EXPIRES_IN?: string;
     API_JWT_REFRESH_SECRET?: string;
     API_JWT_REFRESH_EXPIRES_IN?: string;
+    API_2FA_ENCRYPTION_KEY?: string;
+    API_2FA_CHALLENGE_EXPIRES_IN?: string;
+    API_2FA_EMAIL_OTP_EXPIRES_IN?: string;
+    API_2FA_APP_NAME?: string;
   };
   mail?: {
     API_MAIL_PROVIDER?: string;
@@ -25,6 +29,10 @@ const defaultConfig: Required<MockConfigOverrides> = {
     API_JWT_EXPIRES_IN: '15m',
     API_JWT_REFRESH_SECRET: 'test-refresh-secret',
     API_JWT_REFRESH_EXPIRES_IN: '7d',
+    API_2FA_ENCRYPTION_KEY: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2',
+    API_2FA_CHALLENGE_EXPIRES_IN: '5m',
+    API_2FA_EMAIL_OTP_EXPIRES_IN: '10m',
+    API_2FA_APP_NAME: 'TestApp',
   },
   mail: {
     API_MAIL_PROVIDER: 'smtp',
