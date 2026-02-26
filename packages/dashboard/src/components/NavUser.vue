@@ -50,11 +50,8 @@ const displayName = computed(() => {
 const currentAvatar = computed(() => user.value?.avatar);
 
 const handleLogout = async () => {
-  try {
-    await authStore.logout();
-  } finally {
-    await router.push('/auth/login');
-  }
+  await authStore.logout();
+  await router.push('/auth/login');
 };
 </script>
 

@@ -211,7 +211,6 @@ export const useAuthStore = defineStore('auth', () => {
     cleanupVisibilityListener();
     clearTokens();
     user.value = null;
-    isInitialized.value = false;
 
     const organizationStore = useOrganizationStore();
     organizationStore.reset();
