@@ -30,6 +30,8 @@ jobs:
           tags: ghcr.io/mr-pixel-kg/mpxappointment-docs:latest
           cache-scope: docs
           registry-password: ${{ secrets.GITHUB_TOKEN }}
+          build-args: |
+            GIT_HASH=${{ github.sha }}
 
   deploy:
     name: Deploy

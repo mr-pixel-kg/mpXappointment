@@ -21,6 +21,10 @@ inputs:
   registry-password:
     description: GITHUB_TOKEN for GHCR authentication
     required: true
+  build-args:
+    description: Newline-separated list of build arguments
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -44,5 +48,6 @@ runs:
         labels: ${{ inputs.labels }}
         provenance: true
         sbom: false
+        build-args: ${{ inputs.build-args }}
         cache-from: type=registry,ref=${{ inputs.image }}:cache
         cache-to: type=registry,ref=${{ inputs.image }}:cache,mode=max
