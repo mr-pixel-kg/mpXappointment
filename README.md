@@ -35,9 +35,9 @@
   <a href="https://status.mpxappointment.app">Status</a>
 </p>
 
-<div align="center" style="background-color:#ffffff;width:100%;padding:20px 0;">
-  <img src="https://github.com/user-attachments/assets/26de9a47-8ca0-4fd1-8ae4-6672ff8d3af8" alt="mpXappointment Preview" width="100%" />
-</div>
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/10eb68d3-dce6-48b0-8aef-8d6d33e3d119" width="100%" alt="mpXappointment Preview" />
+</p>
 
 ## About
 
