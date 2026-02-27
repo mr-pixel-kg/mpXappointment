@@ -4,6 +4,8 @@ ARG NODE_VERSION=22
 
 FROM node:${NODE_VERSION}-alpine AS base
 
+RUN apk add --no-cache git
+
 WORKDIR /app
 
 ENV PNPM_HOME="/pnpm"
