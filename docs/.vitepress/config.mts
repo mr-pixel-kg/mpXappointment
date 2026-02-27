@@ -1,9 +1,12 @@
+import { execSync } from 'child_process';
 import { transformerTwoslash } from '@shikijs/vitepress-twoslash';
 import type { DefaultTheme } from 'vitepress';
 import { defineConfig } from 'vitepress';
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons';
 import timeline from 'vitepress-markdown-timeline';
 import { withMermaid } from 'vitepress-plugin-mermaid';
+
+const gitHash = execSync('git rev-parse --short HEAD').toString().trim();
 
 const userSidebarEn: DefaultTheme.SidebarItem[] = [
   {
@@ -174,6 +177,9 @@ export default withMermaid(
     },
 
     vite: {
+      define: {
+        __GIT_HASH__: JSON.stringify(gitHash),
+      },
       plugins: [groupIconVitePlugin()],
       optimizeDeps: {
         include: ['mermaid'],

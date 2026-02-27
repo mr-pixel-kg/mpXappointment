@@ -41,11 +41,18 @@ tasks:
     run:
       - cmd: pnpm lint:i18n
 
+  typecheck:
+    desc: Run TypeScript type checking
+    run:
+      - cmd: pnpm typecheck
+
   check:
     desc: Pre-commit check (fix and verify)
     run:
       - task: format
       - task: lint:fix
-      - task: lint:i18n
+      - cmd: pnpm format:check
+      - cmd: pnpm lint --max-warnings 0
+      - task: typecheck
       - log: All checks passed
         level: info
