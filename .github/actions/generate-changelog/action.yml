@@ -25,7 +25,7 @@ runs:
       with:
         fetch-depth: 0
 
-    - name: Build Changelog
+    - name: Build changelog
       id: changelog
       uses: mikepenz/release-changelog-builder-action@v6
       with:
@@ -35,7 +35,7 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
 
-    - name: Update Release
+    - name: Update release
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ inputs.tag-name }}

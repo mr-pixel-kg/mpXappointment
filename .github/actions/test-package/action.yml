@@ -13,12 +13,12 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup pnpm
+    - name: Set up pnpm
       uses: pnpm/action-setup@v4
       with:
         version: "10.30.1"
 
-    - name: Setup Node.js
+    - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
         node-version: 22
@@ -35,7 +35,7 @@ runs:
       working-directory: ./${{ inputs.package-dir }}
       run: pnpm lint --max-warnings 0
 
-    - name: Type Check
+    - name: Type check
       shell: bash
       working-directory: ./${{ inputs.package-dir }}
       run: pnpm typecheck

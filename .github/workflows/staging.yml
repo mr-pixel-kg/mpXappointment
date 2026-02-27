@@ -37,7 +37,7 @@ jobs:
             ${{ matrix.context }}
             .github
 
-      - name: Stamp version with short SHA
+      - name: Stamp dev version
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
           cd ${{ matrix.context }}
@@ -45,7 +45,7 @@ jobs:
           jq --arg v "${VERSION}-${SHORT_SHA}" '.version = $v' package.json > package.json.tmp && mv package.json.tmp package.json
           echo "Stamped version: ${VERSION}-${SHORT_SHA}"
 
-      - name: Docker metadata
+      - name: Generate Docker metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
