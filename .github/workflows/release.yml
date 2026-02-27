@@ -59,6 +59,8 @@ jobs:
 
   tests:
     needs: validate-version
+    permissions:
+      contents: read
     uses: ./.github/workflows/test.yml
 
   docker:
