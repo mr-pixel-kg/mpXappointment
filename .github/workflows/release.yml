@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   validate-version:
-    name: Validate Version (${{ matrix.package }})
+    name: Validate (${{ matrix.package }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -37,8 +37,8 @@ jobs:
           package: ${{ matrix.package }}
           path: ${{ matrix.path }}
 
-  generate-changelog:
-    name: Generate Changelog
+  changelog:
+    name: Changelog
     needs: validate-version
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -57,15 +57,15 @@ jobs:
           release-body: ${{ github.event.release.body }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-  tests:
+  test:
     needs: validate-version
     permissions:
       contents: read
     uses: ./.github/workflows/test.yml
 
-  docker:
-    name: Docker (${{ matrix.package }})
-    needs: tests
+  build:
+    name: Build (${{ matrix.package }})
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -112,8 +112,8 @@ jobs:
           registry-password: ${{ secrets.GITHUB_TOKEN }}
 
   deploy:
-    name: Deploy Production
-    needs: docker
+    name: Deploy
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
