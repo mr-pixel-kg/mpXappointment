@@ -106,6 +106,12 @@ const handleLogout = async () => {
                 {{ t('navigation.settings') }}
               </RouterLink>
             </DropdownMenuItem>
+            <DropdownMenuItem as-child>
+              <a :href="t('navigation.documentationUrl')" class="flex w-full items-center gap-2">
+                <Settings class="size-4" />
+                {{ t('navigation.help') }}
+              </a>
+            </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" @click="handleLogout">
