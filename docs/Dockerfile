@@ -1,12 +1,39 @@
-FROM node:22-alpine AS build
+# syntax=docker/dockerfile:1
+
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-alpine AS base
+
 WORKDIR /app
-RUN corepack enable
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
+
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+
+FROM base AS deps
+RUN --mount=type=cache,id=pnpm-docs,target=/pnpm/store pnpm install --frozen-lockfile
+
+FROM deps AS build
 COPY . .
 RUN pnpm docs:build
 
-FROM nginx:alpine
+FROM nginx:alpine AS production
+
+RUN apk add --no-cache tini wget
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/.vitepress/dist /usr/share/nginx/html
+
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:80/ || exit 1
+
+LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment" \
+      org.opencontainers.image.description="mpXappointment Documentation" \
+      org.opencontainers.image.licenses="MIT"
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["nginx", "-g", "daemon off;"]

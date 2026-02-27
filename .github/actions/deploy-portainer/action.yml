@@ -37,7 +37,7 @@ runs:
       run: |
         [ -n "$ENV_LABEL" ] && ENV_LABEL=" ($ENV_LABEL)"
 
-        response=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$WEBHOOK_URL")
+        response=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 2 -X POST "$WEBHOOK_URL")
 
         if [ "$response" -ge 200 ] && [ "$response" -lt 300 ]; then
           echo "Deployment triggered${ENV_LABEL} (HTTP $response)"
@@ -62,14 +62,17 @@ runs:
           echo "Expecting version: ${EXPECTED_VERSION}"
         fi
 
+        RESPONSE_FILE=$(mktemp)
+        trap 'rm -f "$RESPONSE_FILE"' EXIT
+
         elapsed=0
 
         while [ "$elapsed" -lt "$TIMEOUT" ]; do
-          http_code=$(curl -s -o /tmp/deploy-response.json -w "%{http_code}" "$API_URL/" 2>/dev/null) || true
+          http_code=$(curl -s -o "$RESPONSE_FILE" -w "%{http_code}" --max-time 10 "$API_URL/" 2>/dev/null) || true
 
           if [ "$http_code" = "200" ]; then
-            status=$(jq -r '.status // empty' /tmp/deploy-response.json 2>/dev/null) || true
-            version=$(jq -r '.version // empty' /tmp/deploy-response.json 2>/dev/null) || true
+            status=$(jq -r '.status // empty' "$RESPONSE_FILE" 2>/dev/null) || true
+            version=$(jq -r '.version // empty' "$RESPONSE_FILE" 2>/dev/null) || true
 
             if [ "$status" = "ok" ]; then
               if [ -z "$EXPECTED_VERSION" ] || [ "$version" = "$EXPECTED_VERSION" ]; then
