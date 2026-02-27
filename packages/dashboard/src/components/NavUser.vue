@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDown, LogOut, Settings } from 'lucide-vue-next';
+import { ChevronsUpDown, LogOut, Settings, LifeBuoy } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -105,6 +105,12 @@ const handleLogout = async () => {
                 <Settings class="size-4" />
                 {{ t('navigation.settings') }}
               </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuItem as-child>
+              <a :href="t('navigation.documentationUrl')" class="flex w-full items-center gap-2">
+                <LifeBuoy class="size-4" />
+                {{ t('navigation.help') }}
+              </a>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
