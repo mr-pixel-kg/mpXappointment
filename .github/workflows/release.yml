@@ -57,70 +57,15 @@ jobs:
           release-body: ${{ github.event.release.body }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-  test-api:
-    name: Test API
+  tests:
     needs: validate-version
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
     permissions:
       contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            packages/api
-            .github
-
-      - name: Test API
-        uses: ./.github/actions/test-package
-        with:
-          package-dir: packages/api
-          has-tests: "true"
-
-  test-dashboard:
-    name: Test Dashboard
-    needs: validate-version
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            packages/dashboard
-            .github
-
-      - name: Test Dashboard
-        uses: ./.github/actions/test-package
-        with:
-          package-dir: packages/dashboard
-
-  test-booking:
-    name: Test Booking
-    needs: validate-version
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            packages/booking
-            .github
-
-      - name: Test Booking
-        uses: ./.github/actions/test-package
-        with:
-          package-dir: packages/booking
+    uses: ./.github/workflows/test.yml
 
   docker:
     name: Docker (${{ matrix.package }})
-    needs: [test-api, test-dashboard, test-booking]
+    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
