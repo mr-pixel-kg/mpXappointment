@@ -46,7 +46,11 @@ function getDiagramId(target: HTMLElement): string | null {
 }
 
 function updateHash(diagramId: string) {
-  history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${diagramId}`);
+  history.replaceState(
+    null,
+    '',
+    `${window.location.pathname}${window.location.search}#${diagramId}`,
+  );
 }
 
 function clearHash() {
