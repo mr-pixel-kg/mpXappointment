@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -12,86 +13,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test-api:
-    name: Test API
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            packages/api
-            .github
-
-      - name: Test API
-        uses: ./.github/actions/test-package
-        with:
-          package-dir: packages/api
-          has-tests: "true"
-
-  test-dashboard:
-    name: Test Dashboard
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            packages/dashboard
-            .github
-
-      - name: Test Dashboard
-        uses: ./.github/actions/test-package
-        with:
-          package-dir: packages/dashboard
-
-  test-booking:
-    name: Test Booking
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            packages/booking
-            .github
-
-      - name: Test Booking
-        uses: ./.github/actions/test-package
-        with:
-          package-dir: packages/booking
-
-  test-docs:
-    name: Test Docs
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            docs
-            .github
-
-      - name: Test Docs
-        uses: ./.github/actions/test-package
-        with:
-          package-dir: docs
+  tests:
+    uses: ./.github/workflows/test.yml
 
   staging:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [test-api, test-dashboard, test-booking, test-docs]
+    needs: tests
     permissions:
       contents: read
       packages: write

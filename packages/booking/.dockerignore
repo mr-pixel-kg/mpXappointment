@@ -1,0 +1,28 @@
+node_modules
+
+# Build output
+.output
+.nuxt
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# Docs
+*.md
+
+# Environment files
+.env
+.env.*
+
+# Docker files
+Dockerfile
+.dockerignore
+
+# Test files
+coverage
+test

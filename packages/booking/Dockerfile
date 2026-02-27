@@ -21,11 +21,14 @@ RUN pnpm build
 
 FROM node:${NODE_VERSION}-alpine AS production
 
-RUN apk add --no-cache tini
+RUN apk add --no-cache tini wget
+
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nuxtjs --ingroup nodejs
 
 WORKDIR /app
 
-COPY --from=build /app/.output .output
+COPY --from=build --chown=nuxtjs:nodejs /app/.output .output
 
 EXPOSE 3000
 
@@ -35,6 +38,8 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
 LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappointment" \
       org.opencontainers.image.description="mpXappointment Booking Frontend (SSR)" \
       org.opencontainers.image.licenses="MIT"
+
+USER nuxtjs
 
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["sh", "-c", "export NUXT_API_BASE_URL=${BOOKING_API_URL} && export NUXT_PUBLIC_API_BASE_URL=${BOOKING_PUBLIC_API_URL} && export NUXT_PUBLIC_SITE_URL=${BOOKING_SITE_URL} && node .output/server/index.mjs"]
