@@ -39,6 +39,17 @@ pre-commit:
     booking-typecheck:
       root: packages/booking/
       run: pnpm typecheck
+    docs-format:
+      root: docs/
+      run: pnpm format --log-level error
+      stage_fixed: true
+    docs-lint:
+      root: docs/
+      run: pnpm lint:fix --quiet
+      stage_fixed: true
+    docs-typecheck:
+      root: docs/
+      run: pnpm typecheck
 
 commit-msg:
   commands:
