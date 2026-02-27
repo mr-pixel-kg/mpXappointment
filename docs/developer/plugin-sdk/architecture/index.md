@@ -9,6 +9,7 @@ The plugin system is organized into three layers:
 
 ```mermaid
 flowchart LR
+    accTitle: Plugin Architecture Layers
     subgraph Application["Application Layer"]
         direction TB
         AS(["Appointment Service"])

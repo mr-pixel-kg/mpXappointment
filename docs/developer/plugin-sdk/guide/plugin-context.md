@@ -43,6 +43,7 @@ The plugin system uses three database entities for persistent storage:
 
 ```mermaid
 erDiagram
+    accTitle: Plugin Storage Entities
     Organization ||--o{ OrganizationPluginConfig : "has"
     OrganizationPluginConfig ||--o{ CalendarPluginConfig : "parent"
     Calendar ||--o{ CalendarPluginConfig : "has"
@@ -139,6 +140,7 @@ The accessor automatically routes to the correct storage based on the context:
 
 ```mermaid
 flowchart LR
+    accTitle: Storage Routing
     CTX["PluginContext"] --> CHECK{{"calendarId present?"}}
     CHECK -->|Yes| CAL["CalendarPluginConfig.internalData"]
     CHECK -->|No| ORG["OrganizationPluginConfig.internalData"]

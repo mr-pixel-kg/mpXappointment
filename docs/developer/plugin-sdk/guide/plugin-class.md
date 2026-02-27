@@ -37,6 +37,7 @@ export class MyPlugin extends BasePlugin {
 
 ```mermaid
 classDiagram
+    accTitle: Plugin Class Hierarchy
     class IPlugin {
         <<interface>>
         +createManifest(lang?) PluginManifest

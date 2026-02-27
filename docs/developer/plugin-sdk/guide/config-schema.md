@@ -66,6 +66,7 @@ configSchema: {
 
 ```mermaid
 flowchart LR
+    accTitle: Config Merge Order
     MD["Manifest Defaults"] --> OC["Organization Config"]
     OC --> CC["Calendar Config"]
     CC --> EC["Effective Config"]

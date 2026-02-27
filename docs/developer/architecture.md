@@ -19,6 +19,7 @@
 
 ```mermaid
 graph TB
+  accTitle: System Overview
   Browser["Browser"]
 
   subgraph Gateway["Reverse Proxy"]

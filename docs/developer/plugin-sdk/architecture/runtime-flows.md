@@ -13,6 +13,7 @@ When an appointment event occurs, `PluginInvokerService` resolves config, builds
 
 ```mermaid
 sequenceDiagram
+    accTitle: Event Dispatch Flow
     participant App as Application
     participant EE as EventEmitter
     participant PI as PluginInvokerService
@@ -62,6 +63,7 @@ When the availability service needs external busy slots, `PluginInvokerService` 
 
 ```mermaid
 sequenceDiagram
+    accTitle: Data Provider Flow
     participant AS as Availability Service
     participant PI as PluginInvokerService
     participant PCS as PluginConfigService
@@ -101,6 +103,7 @@ Health checks bypass config resolution and context creation entirely. They check
 
 ```mermaid
 sequenceDiagram
+    accTitle: Health Check Flow
     participant HE as Health Endpoint
     participant PI as PluginInvokerService
     participant HP as Your Health Provider
