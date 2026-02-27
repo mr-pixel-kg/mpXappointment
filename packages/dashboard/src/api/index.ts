@@ -24,6 +24,7 @@ const PUBLIC_AUTH_ROUTES = [
   '/auth/login',
   '/auth/register',
   '/auth/refresh',
+  '/auth/logout',
   '/auth/verify-email',
   '/auth/resend-verification',
   '/auth/forgot-password',

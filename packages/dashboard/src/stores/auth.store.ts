@@ -194,13 +194,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout(): Promise<void> {
-    isLoading.value = true;
-    try {
-      await authApi.logout();
-    } finally {
-      clearAuthState();
-      isLoading.value = false;
-    }
+    clearAuthState();
+    isInitialized.value = false;
+    await authApi.logout().catch(console.warn);
   }
 
   function clearAuthState(): void {
@@ -211,6 +207,7 @@ export const useAuthStore = defineStore('auth', () => {
     cleanupVisibilityListener();
     clearTokens();
     user.value = null;
+    isLoading.value = false;
 
     const organizationStore = useOrganizationStore();
     organizationStore.reset();

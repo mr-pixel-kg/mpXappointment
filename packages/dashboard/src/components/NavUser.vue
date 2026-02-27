@@ -51,7 +51,7 @@ const currentAvatar = computed(() => user.value?.avatar);
 
 const handleLogout = async () => {
   await authStore.logout();
-  await router.push('/auth/login');
+  router.replace({ name: 'login' });
 };
 </script>
 
