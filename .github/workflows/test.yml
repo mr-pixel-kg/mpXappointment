@@ -6,8 +6,8 @@ on:
 permissions: {}
 
 jobs:
-  test-api:
-    name: Test API
+  api:
+    name: API
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -20,14 +20,14 @@ jobs:
             packages/api
             .github
 
-      - name: Test API
+      - name: Lint, test & build
         uses: ./.github/actions/test-package
         with:
           package-dir: packages/api
           has-tests: "true"
 
-  test-dashboard:
-    name: Test Dashboard
+  dashboard:
+    name: Dashboard
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -40,13 +40,13 @@ jobs:
             packages/dashboard
             .github
 
-      - name: Test Dashboard
+      - name: Lint, test & build
         uses: ./.github/actions/test-package
         with:
           package-dir: packages/dashboard
 
-  test-booking:
-    name: Test Booking
+  booking:
+    name: Booking
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -59,13 +59,13 @@ jobs:
             packages/booking
             .github
 
-      - name: Test Booking
+      - name: Lint, test & build
         uses: ./.github/actions/test-package
         with:
           package-dir: packages/booking
 
-  test-docs:
-    name: Test Docs
+  docs:
+    name: Docs
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -78,7 +78,7 @@ jobs:
             docs
             .github
 
-      - name: Test Docs
+      - name: Lint, test & build
         uses: ./.github/actions/test-package
         with:
           package-dir: docs

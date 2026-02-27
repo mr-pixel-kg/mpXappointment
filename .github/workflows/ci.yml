@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
+  test:
     permissions:
       contents: read
     uses: ./.github/workflows/test.yml
