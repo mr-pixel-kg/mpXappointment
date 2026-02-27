@@ -35,9 +35,30 @@ function centerOnViewport() {
   applyTransform();
 }
 
+function getDiagramId(target: HTMLElement): string | null {
+  const svg = target.querySelector('svg');
+  if (!svg) return null;
+  const id = svg.getAttribute('id');
+  if (id?.startsWith('mermaid-')) return id;
+  const allMermaids = Array.from(document.querySelectorAll('.mermaid'));
+  const index = allMermaids.indexOf(target);
+  return index >= 0 ? `d${index}` : null;
+}
+
+function updateHash(diagramId: string) {
+  history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${diagramId}`);
+}
+
+function clearHash() {
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
 function open(target: HTMLElement) {
   const svg = target.querySelector('svg');
   if (!svg) return;
+
+  const diagramId = getDiagramId(target);
+  if (diagramId) updateHash(diagramId);
 
   isOpen.value = true;
 
@@ -84,6 +105,7 @@ function close() {
   isOpen.value = false;
   if (contentRef.value) contentRef.value.innerHTML = '';
   document.removeEventListener('keydown', onKeydown);
+  clearHash();
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -149,13 +171,77 @@ function onDoubleClick(e: MouseEvent) {
   centerOnViewport();
 }
 
+let hashObserver: MutationObserver | null = null;
+
+function parseDiagramHash(): string | null {
+  const hash = window.location.hash.slice(1);
+  if (!hash) return null;
+  if (/^mermaid-\d+$/.test(hash) || /^d\d+$/.test(hash)) return hash;
+  return null;
+}
+
+function findTargetForHash(diagramId: string): HTMLElement | null {
+  if (diagramId.startsWith('mermaid-')) {
+    const svg = document.getElementById(diagramId);
+    if (svg) {
+      const parent = svg.closest('.mermaid') as HTMLElement | null;
+      return parent;
+    }
+    return null;
+  }
+  const index = parseInt(diagramId.slice(1), 10);
+  const el = document.querySelectorAll('.mermaid')[index] as HTMLElement | undefined;
+  return el && el.querySelector('svg') ? el : null;
+}
+
+function stopHashObserver() {
+  hashObserver?.disconnect();
+  hashObserver = null;
+}
+
+function tryOpenFromHash() {
+  const diagramId = parseDiagramHash();
+  if (!diagramId || isOpen.value) return;
+
+  const target = findTargetForHash(diagramId);
+  if (target) {
+    stopHashObserver();
+    open(target);
+    return;
+  }
+
+  if (hashObserver) return;
+  hashObserver = new MutationObserver(() => {
+    const t = findTargetForHash(diagramId);
+    if (t) {
+      stopHashObserver();
+      open(t);
+    }
+  });
+  hashObserver.observe(document.body, { childList: true, subtree: true });
+
+  setTimeout(() => stopHashObserver(), 15000);
+}
+
+function onHashChange() {
+  if (parseDiagramHash()) {
+    if (!isOpen.value) tryOpenFromHash();
+  } else if (isOpen.value) {
+    close();
+  }
+}
+
 onMounted(() => {
   document.addEventListener('click', onClick);
+  window.addEventListener('hashchange', onHashChange);
+  tryOpenFromHash();
 });
 
 onUnmounted(() => {
   document.removeEventListener('click', onClick);
   document.removeEventListener('keydown', onKeydown);
+  window.removeEventListener('hashchange', onHashChange);
+  stopHashObserver();
 });
 </script>
 
