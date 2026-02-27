@@ -36,7 +36,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/10eb68d3-dce6-48b0-8aef-8d6d33e3d119" width="100%" alt="mpXappointment Preview" />
+  <img src="https://github.com/user-attachments/assets/fc25363f-ca6c-41d2-912c-b94d9e8033f1" width="100%" alt="mpXappointment Preview" />
 </p>
 
 ## About
