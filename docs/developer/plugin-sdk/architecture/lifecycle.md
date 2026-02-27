@@ -13,6 +13,7 @@ At server startup, two infrastructure services initialize the plugin system in s
 
 ```mermaid
 flowchart LR
+    accTitle: Plugin Initialization
     PRS(["PluginRegistryService"])
     PIS(["PluginInvokerService"])
     PP["Your Plugin Class"]
@@ -34,6 +35,7 @@ Each plugin tracks its status via the `PluginStatus` enum:
 
 ```mermaid
 stateDiagram-v2
+    accTitle: Plugin Status Lifecycle
     [*] --> LOADING : PluginRegistryService discovers plugin
 
     state "onLoad() result" as choice

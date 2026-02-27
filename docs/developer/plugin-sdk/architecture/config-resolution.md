@@ -13,6 +13,7 @@ Every time a handler or data provider is invoked, the `PluginConfigService` reso
 
 ```mermaid
 flowchart LR
+    accTitle: Config Resolution Layers
     B["Organization Config"] --> C["Calendar Config Overlay"]
     C --> D{{"inheritsFrom Fallback"}}
     D --> E(["Effective Config"])
@@ -56,6 +57,7 @@ When an admin installs a plugin via the REST API:
 
 ```mermaid
 sequenceDiagram
+    accTitle: Plugin Installation Flow
     participant Admin
     participant Ctrl as Controller
     participant QP as PluginQuotaPort

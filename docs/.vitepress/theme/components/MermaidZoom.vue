@@ -23,6 +23,14 @@ const MAX_SCALE = 8;
 const ZOOM_SENSITIVITY = 0.003;
 const ZOOM_STEP = 0.85;
 
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function applyTransform() {
   displayTransform.value = `translate(${currentX}px, ${currentY}px) scale(${currentScale})`;
 }
@@ -36,13 +44,25 @@ function centerOnViewport() {
 }
 
 function getDiagramId(target: HTMLElement): string | null {
-  const svg = target.querySelector('svg');
-  if (!svg) return null;
-  const id = svg.getAttribute('id');
-  if (id?.startsWith('mermaid-')) return id;
-  const allMermaids = Array.from(document.querySelectorAll('.mermaid'));
-  const index = allMermaids.indexOf(target);
-  return index >= 0 ? `d${index}` : null;
+  try {
+    const svg = target.querySelector('svg');
+    if (!svg) return null;
+
+    const titleEl = svg.querySelector('title');
+    if (titleEl?.textContent) {
+      const slug = slugify(titleEl.textContent);
+      if (slug) return `diagram-${slug}`;
+    }
+
+    const id = svg.getAttribute('id');
+    if (id?.startsWith('mermaid-')) return id;
+
+    const allMermaids = Array.from(document.querySelectorAll('.mermaid'));
+    const index = allMermaids.indexOf(target);
+    return index >= 0 ? `d${index}` : null;
+  } catch {
+    return null;
+  }
 }
 
 function updateHash(diagramId: string) {
@@ -67,41 +87,55 @@ function open(target: HTMLElement) {
   isOpen.value = true;
 
   nextTick(() => {
-    if (!contentRef.value) return;
+    try {
+      if (!contentRef.value) {
+        throw new Error('Content container not available');
+      }
 
-    const clone = svg.cloneNode(true) as SVGElement;
+      const clone = svg.cloneNode(true) as SVGElement;
 
-    let svgW = 0;
-    let svgH = 0;
-    const viewBox = svg.getAttribute('viewBox');
-    if (viewBox) {
-      const parts = viewBox.split(/[\s,]+/).map(Number);
-      svgW = parts[2];
-      svgH = parts[3];
+      let svgW = 0;
+      let svgH = 0;
+      const viewBox = svg.getAttribute('viewBox');
+      if (viewBox) {
+        const parts = viewBox.split(/[\s,]+/).map(Number);
+        if (parts.length >= 4 && isFinite(parts[2]) && isFinite(parts[3])) {
+          svgW = parts[2];
+          svgH = parts[3];
+        }
+      }
+      if (!svgW || !svgH) {
+        const rect = svg.getBoundingClientRect();
+        svgW = rect.width;
+        svgH = rect.height;
+      }
+      if (!svgW || !svgH) {
+        throw new Error('Could not determine SVG dimensions');
+      }
+
+      const maxW = window.innerWidth * 0.85;
+      const maxH = window.innerHeight * 0.85;
+      const fitScale = Math.min(maxW / svgW, maxH / svgH, 1);
+      svgDisplayW = svgW * fitScale;
+      svgDisplayH = svgH * fitScale;
+
+      clone.removeAttribute('style');
+      clone.setAttribute('width', String(svgDisplayW));
+      clone.setAttribute('height', String(svgDisplayH));
+
+      contentRef.value.innerHTML = '';
+      contentRef.value.appendChild(clone);
+
+      currentScale = 1;
+      centerOnViewport();
+
+      document.addEventListener('keydown', onKeydown);
+    } catch (err) {
+      console.warn('[MermaidZoom] Failed to open diagram:', err);
+      isOpen.value = false;
+      if (contentRef.value) contentRef.value.innerHTML = '';
+      clearHash();
     }
-    if (!svgW || !svgH) {
-      const rect = svg.getBoundingClientRect();
-      svgW = rect.width;
-      svgH = rect.height;
-    }
-
-    const maxW = window.innerWidth * 0.85;
-    const maxH = window.innerHeight * 0.85;
-    const fitScale = Math.min(maxW / svgW, maxH / svgH, 1);
-    svgDisplayW = svgW * fitScale;
-    svgDisplayH = svgH * fitScale;
-
-    clone.removeAttribute('style');
-    clone.setAttribute('width', String(svgDisplayW));
-    clone.setAttribute('height', String(svgDisplayH));
-
-    contentRef.value.innerHTML = '';
-    contentRef.value.appendChild(clone);
-
-    currentScale = 1;
-    centerOnViewport();
-
-    document.addEventListener('keydown', onKeydown);
   });
 }
 
@@ -142,7 +176,8 @@ function onWheel(e: WheelEvent) {
 }
 
 function onPointerDown(e: PointerEvent) {
-  if ((e.target as HTMLElement).closest('.mermaid-zoom-close')) return;
+  const t = e.target;
+  if (t instanceof Element && t.closest('.mermaid-zoom-close')) return;
   if (e.button !== 0) return;
   isDragging.value = true;
   dragStartX = e.clientX;
@@ -165,40 +200,64 @@ function onPointerUp() {
 
 function onClick(e: MouseEvent) {
   if (isOpen.value) return;
-  const target = (e.target as HTMLElement).closest('.mermaid') as HTMLElement | null;
+  const t = e.target;
+  if (!(t instanceof Element)) return;
+  const target = t.closest('.mermaid') as HTMLElement | null;
   if (target) open(target);
 }
 
 function onDoubleClick(e: MouseEvent) {
-  if ((e.target as HTMLElement).closest('.mermaid-zoom-close')) return;
+  const t = e.target;
+  if (t instanceof Element && t.closest('.mermaid-zoom-close')) return;
   currentScale = 1;
   centerOnViewport();
 }
 
 let hashObserver: MutationObserver | null = null;
+let hashObserverTimer: ReturnType<typeof setTimeout> | null = null;
 
 function parseDiagramHash(): string | null {
   const hash = window.location.hash.slice(1);
   if (!hash) return null;
-  if (/^mermaid-\d+$/.test(hash) || /^d\d+$/.test(hash)) return hash;
+  if (/^diagram-[\w-]+$/.test(hash)) return hash;
+  if (/^mermaid-\d+$/.test(hash)) return hash;
+  if (/^d\d+$/.test(hash)) return hash;
   return null;
 }
 
 function findTargetForHash(diagramId: string): HTMLElement | null {
-  if (diagramId.startsWith('mermaid-')) {
-    const svg = document.getElementById(diagramId);
-    if (svg) {
-      const parent = svg.closest('.mermaid') as HTMLElement | null;
-      return parent;
+  try {
+    if (diagramId.startsWith('diagram-')) {
+      const slug = diagramId.slice(8);
+      const all = document.querySelectorAll('.mermaid');
+      for (const el of all) {
+        const titleEl = el.querySelector('svg title');
+        if (titleEl?.textContent && slugify(titleEl.textContent) === slug) {
+          return el as HTMLElement;
+        }
+      }
+      return null;
     }
+
+    if (diagramId.startsWith('mermaid-')) {
+      const svg = document.getElementById(diagramId);
+      return (svg?.closest('.mermaid') as HTMLElement | null) ?? null;
+    }
+
+    const index = parseInt(diagramId.slice(1), 10);
+    if (isNaN(index)) return null;
+    const el = document.querySelectorAll('.mermaid')[index] as HTMLElement | undefined;
+    return el?.querySelector('svg') ? el : null;
+  } catch {
     return null;
   }
-  const index = parseInt(diagramId.slice(1), 10);
-  const el = document.querySelectorAll('.mermaid')[index] as HTMLElement | undefined;
-  return el && el.querySelector('svg') ? el : null;
 }
 
 function stopHashObserver() {
+  if (hashObserverTimer !== null) {
+    clearTimeout(hashObserverTimer);
+    hashObserverTimer = null;
+  }
   hashObserver?.disconnect();
   hashObserver = null;
 }
@@ -224,7 +283,7 @@ function tryOpenFromHash() {
   });
   hashObserver.observe(document.body, { childList: true, subtree: true });
 
-  setTimeout(() => stopHashObserver(), 15000);
+  hashObserverTimer = setTimeout(() => stopHashObserver(), 15000);
 }
 
 function onHashChange() {
