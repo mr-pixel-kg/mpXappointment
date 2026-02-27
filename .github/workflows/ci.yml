@@ -88,3 +88,13 @@ jobs:
         uses: ./.github/actions/test-package
         with:
           package-dir: docs
+
+  staging:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [test-api, test-dashboard, test-booking, test-docs]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/staging.yml
+    secrets:
+      PORTAINER_STAGING_WEBHOOK_URL: ${{ secrets.PORTAINER_STAGING_WEBHOOK_URL }}
