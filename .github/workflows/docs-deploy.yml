@@ -22,6 +22,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Compute short SHA
+        id: sha
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
       - name: Build and push
         uses: ./.github/actions/docker-build
         with:
@@ -31,7 +35,7 @@ jobs:
           cache-scope: docs
           registry-password: ${{ secrets.GITHUB_TOKEN }}
           build-args: |
-            GIT_HASH=${{ github.sha }}
+            GIT_HASH=${{ steps.sha.outputs.short }}
 
   deploy:
     name: Deploy
