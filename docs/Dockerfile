@@ -4,8 +4,6 @@ ARG NODE_VERSION=22
 
 FROM node:${NODE_VERSION}-alpine AS base
 
-RUN apk add --no-cache git
-
 WORKDIR /app
 
 ENV PNPM_HOME="/pnpm"
@@ -18,6 +16,8 @@ FROM base AS deps
 RUN --mount=type=cache,id=pnpm-docs,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM deps AS build
+ARG GIT_HASH=unknown
+ENV GIT_HASH=${GIT_HASH}
 COPY . .
 RUN pnpm docs:build
 

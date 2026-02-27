@@ -6,7 +6,14 @@ import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-i
 import timeline from 'vitepress-markdown-timeline';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 
-const gitHash = execSync('git rev-parse --short HEAD').toString().trim();
+let gitHash = process.env.GIT_HASH || '';
+if (!gitHash) {
+  try {
+    gitHash = execSync('git rev-parse --short HEAD').toString().trim();
+  } catch {
+    gitHash = 'unknown';
+  }
+}
 
 const userSidebarEn: DefaultTheme.SidebarItem[] = [
   {
