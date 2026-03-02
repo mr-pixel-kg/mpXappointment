@@ -24,7 +24,7 @@ import { ActiveUser } from '../../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../../auth/interfaces/active-user.interface';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { RequirePermissions } from '../../rbac/decorators/require-permissions.decorator';
-import { ConfigureOrgPluginDto } from '../dto/configure-org-plugin.dto';
+import { UpdateOrgPluginDto } from '../dto/update-org-plugin.dto';
 import type { PluginListItemDto, PluginConfigDto } from '../dto/plugin-response.dto';
 import { OrganizationPluginsService } from '../services/organization-plugins.service';
 import { PluginIdEnum } from '../constants/plugin.constants';
@@ -85,7 +85,7 @@ export class OrganizationPluginsController {
   @ApiOperation({ summary: 'Update plugin config' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'pluginId', description: 'Plugin ID' })
-  @ApiBody({ type: ConfigureOrgPluginDto })
+  @ApiBody({ type: UpdateOrgPluginDto })
   @ApiResponse({ status: 200, description: 'Plugin configuration updated' })
   @ApiResponse({ status: 403, description: 'Plugin not provisioned' })
   @ApiResponse({ status: 404, description: 'Plugin not found' })
@@ -93,7 +93,7 @@ export class OrganizationPluginsController {
     @ActiveOrganization('organization') organization: Organization,
     @Param('pluginId') pluginId: PluginIdEnum,
     @ActiveUser() user: ActiveUserData,
-    @Body() dto: ConfigureOrgPluginDto,
+    @Body() dto: UpdateOrgPluginDto,
     @I18nLang() lang: string,
   ): Promise<PluginConfigDto> {
     return this.pluginsService.updatePlugin(organization.id, pluginId, user.userId, dto, lang);

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HealthIndicatorResult, HealthIndicatorService } from '@nestjs/terminus';
 
+import { PluginIdEnum } from '../../modules/plugins/constants/plugin.constants';
 import { PluginInvokerService } from '../../modules/plugins/infrastructure/services/plugin-invoker.service';
 
 @Injectable()
@@ -55,7 +56,7 @@ export class PluginHealthIndicator {
     }
   }
 
-  async checkOne(key: string, pluginId: string): Promise<HealthIndicatorResult> {
+  async checkOne(key: string, pluginId: PluginIdEnum): Promise<HealthIndicatorResult> {
     const indicator = this.healthIndicatorService.check(key);
 
     const provider = this.pluginInvoker.getHealthProvider(pluginId);

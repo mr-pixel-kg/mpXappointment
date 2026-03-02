@@ -28,6 +28,7 @@ All paths relative to `packages/api/src/modules/plugins/`.
 | `PluginScope`                   | `constants/plugin.constants`                          |
 | `PluginCapability`              | `constants/plugin.constants`                          |
 | `DataProviderType`              | `constants/plugin.constants`                          |
+| `PluginStatus`                  | `constants/plugin.constants`                          |
 | `Plugin`                        | `infrastructure/decorators/plugin.decorator`          |
 | `PluginEventHandler`            | `infrastructure/decorators/event-handler.decorator`   |
 | `PluginDataProvider`            | `infrastructure/decorators/data-provider.decorator`   |
@@ -49,6 +50,7 @@ All paths relative to `packages/api/src/modules/plugins/`.
 | `IPluginEventHandler`           | `infrastructure/interfaces/event-handler.interface`   |
 | `PluginEventPayload`            | `infrastructure/interfaces/event-handler.interface`   |
 | `EventActor`                    | `infrastructure/interfaces/event-handler.interface`   |
+| `EventData`                     | `infrastructure/interfaces/event-handler.interface`   |
 | `EventHandlerResult`            | `infrastructure/interfaces/event-handler.interface`   |
 | `AppointmentEventData`          | `infrastructure/interfaces/event-handler.interface`   |
 | `AppointmentFormSubmission`     | `infrastructure/interfaces/event-handler.interface`   |
@@ -59,6 +61,7 @@ All paths relative to `packages/api/src/modules/plugins/`.
 | `BusySlot`                      | `infrastructure/interfaces/data-provider.interface`   |
 | `IPluginHealthProvider`         | `infrastructure/interfaces/health-provider.interface` |
 | `PluginHealthStatus`            | `infrastructure/interfaces/health-provider.interface` |
+| `HealthCheckResult`             | `infrastructure/interfaces/health-provider.interface` |
 | `PluginContext`                 | `infrastructure/interfaces/plugin-context.interface`  |
 | `PluginDataAccessor`            | `infrastructure/interfaces/plugin-context.interface`  |
 | `PluginInternalDataAccessor`    | `infrastructure/interfaces/plugin-context.interface`  |

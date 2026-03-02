@@ -1,7 +1,7 @@
 import { IsBoolean, IsObject, IsOptional } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-export class ConfigureOrgPluginDto {
+export class UpdateOrgPluginDto {
   @ApiPropertyOptional({
     description: 'Plugin configuration object. Schema varies by plugin.',
     type: 'object',

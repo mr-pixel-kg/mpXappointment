@@ -12,10 +12,11 @@ import {
   PluginEventType,
   PluginIdEnum,
   PluginScope,
+  PluginStatus,
 } from '../../constants/plugin.constants';
 import type { IPlugin, PluginManifest } from '../interfaces/plugin.interface';
 import { PLUGIN_METADATA_KEY } from '../decorators/plugin.decorator';
-import { PluginRegistryService, PluginStatus } from './plugin-registry.service';
+import { PluginRegistryService } from './plugin-registry.service';
 import { PluginI18nService } from './plugin-i18n.service';
 
 describe('PluginRegistryService', () => {
@@ -179,7 +180,7 @@ describe('PluginRegistryService', () => {
 
   describe('isReady / markReady / markError', () => {
     it('should return false for unknown plugin', () => {
-      expect(service.isReady('unknown')).toBe(false);
+      expect(service.isReady('unknown' as PluginIdEnum)).toBe(false);
     });
 
     it('should return false for discovered but not-yet-loaded plugin', () => {

@@ -30,9 +30,9 @@ The SDK interfaces are organized by concern. All paths are relative to `packages
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `plugin.interface.ts`          | `IPlugin`, `PluginManifest`, `EffectivePluginConfig`                                                                                                  |
 | `plugin-context.interface.ts`  | `PluginContext`, `PluginDataAccessor`, `PluginInternalDataAccessor`                                                                                   |
-| `event-handler.interface.ts`   | `IPluginEventHandler`, `PluginEventPayload`, `EventHandlerResult`, `EventActor`                                                                       |
+| `event-handler.interface.ts`   | `IPluginEventHandler`, `PluginEventPayload`, `EventData`, `EventHandlerResult`, `EventActor`                                                          |
 | `data-provider.interface.ts`   | `ICalendarAvailabilityProvider`, `BusySlot`                                                                                                           |
-| `health-provider.interface.ts` | `IPluginHealthProvider`, `PluginHealthStatus`                                                                                                         |
+| `health-provider.interface.ts` | `IPluginHealthProvider`, `PluginHealthStatus`, `HealthCheckResult`                                                                                    |
 | `config-schema.types.ts`       | `ConfigField`, `ConfigFieldOption`, `DynamicOptionsConfig`, `TemplateVariable`, `OAuthFieldStatus`, `IDynamicOptionsProvider`, `IOAuthStatusProvider` |
 | `appointment-event.types.ts`   | `AppointmentEventData`, `AppointmentFormSubmission`, `AppointmentCalendarForm`, `AppointmentOrganization`, `AppointmentUrls`                          |
 
