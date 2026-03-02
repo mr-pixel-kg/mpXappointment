@@ -5,69 +5,9 @@ import {
   PluginIdEnum,
   PluginScope,
 } from '../constants/plugin.constants';
+import type { ConfigField } from '../infrastructure/interfaces/config-schema.types';
 
-export class TemplateVariableResponseDto {
-  key: string;
-  label: string;
-  group?: string;
-}
-
-export class ConfigFieldOptionResponseDto {
-  value: string;
-  label: string;
-  description?: string;
-}
-
-export class DynamicOptionsConfigResponseDto {
-  type: string;
-  dependsOn?: string[];
-}
-
-export class OAuthFieldStatusResponseDto {
-  connected: boolean;
-  email?: string;
-  connectedAt?: string;
-}
-
-export class ConfigFieldResponseDto {
-  type:
-    | 'string'
-    | 'number'
-    | 'boolean'
-    | 'object'
-    | 'array'
-    | 'enum'
-    | 'oauth'
-    | 'textarea'
-    | 'checkbox'
-    | 'radio'
-    | 'slider'
-    | 'stepper'
-    | 'url'
-    | 'template';
-  label?: string;
-  required?: boolean;
-  secret?: boolean;
-  description?: string;
-  default?: unknown;
-  inheritsFrom?: string;
-  options?: ConfigFieldOptionResponseDto[];
-  dynamicOptions?: DynamicOptionsConfigResponseDto;
-  allowCustomValue?: boolean;
-  oauthProvider?: string;
-  oauthStatus?: OAuthFieldStatusResponseDto;
-  group?: string;
-  placeholder?: string;
-  min?: number;
-  max?: number;
-  step?: number;
-  rows?: number;
-  suffix?: string;
-  hidden?: boolean;
-  variables?: TemplateVariableResponseDto[];
-}
-
-export type ConfigSchemaResponseDto = Record<string, ConfigFieldResponseDto>;
+export type ConfigSchemaResponseDto = Record<string, ConfigField>;
 
 export class PluginConfigSchemaResponseDto {
   organization?: ConfigSchemaResponseDto;
@@ -75,7 +15,7 @@ export class PluginConfigSchemaResponseDto {
 }
 
 export class PluginManifestResponseDto {
-  id: string;
+  id: PluginIdEnum;
   name: string;
   version: string;
   author: string;
@@ -106,4 +46,26 @@ export class PluginConfigDto {
   manifest?: PluginManifestResponseDto;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export function toPluginConfigDto(params: {
+  id: string;
+  pluginId: PluginIdEnum;
+  isProvisioned: boolean;
+  isEnabled: boolean;
+  config: Record<string, unknown>;
+  manifest?: PluginManifestResponseDto;
+  createdAt: Date;
+  updatedAt: Date;
+}): PluginConfigDto {
+  return {
+    id: params.id,
+    pluginId: params.pluginId,
+    isProvisioned: params.isProvisioned,
+    isEnabled: params.isEnabled,
+    config: params.config,
+    manifest: params.manifest,
+    createdAt: params.createdAt,
+    updatedAt: params.updatedAt,
+  };
 }

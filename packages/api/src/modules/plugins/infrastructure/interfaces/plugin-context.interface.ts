@@ -1,5 +1,6 @@
 import type { Logger } from '@nestjs/common';
 
+import type { PluginIdEnum } from '../../constants/plugin.constants';
 import type { PluginTranslator } from '../services/plugin-i18n.service';
 
 export interface PluginDataAccessor {
@@ -18,7 +19,7 @@ export interface PluginInternalDataAccessor {
 }
 
 export interface PluginContext<TConfig = Record<string, unknown>> {
-  pluginId: string;
+  pluginId: PluginIdEnum;
   organizationId: string;
   calendarId?: string;
   config: TConfig;

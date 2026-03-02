@@ -24,3 +24,9 @@ export enum PluginCapability {
 export enum DataProviderType {
   CALENDAR_AVAILABILITY = 'CALENDAR_AVAILABILITY',
 }
+
+export enum PluginStatus {
+  LOADING = 'loading',
+  READY = 'ready',
+  ERROR = 'error',
+}

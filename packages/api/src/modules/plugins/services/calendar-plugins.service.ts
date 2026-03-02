@@ -16,7 +16,11 @@ import {
   InstallCalendarPluginDto,
   UpdateCalendarPluginDto,
 } from '../dto/configure-calendar-plugin.dto';
-import type { PluginConfigDto, PluginListItemDto } from '../dto/plugin-response.dto';
+import {
+  toPluginConfigDto,
+  type PluginConfigDto,
+  type PluginListItemDto,
+} from '../dto/plugin-response.dto';
 import { CalendarPluginConfig } from '../entities/calendar-plugin-config.entity';
 import { OrganizationPluginConfig } from '../entities/organization-plugin-config.entity';
 import { PluginConfigService } from '../infrastructure/services/plugin-config.service';
@@ -140,7 +144,7 @@ export class CalendarPluginsService {
       isProvisioned = quotaProvisioned && !!orgConfig;
     }
 
-    return {
+    return toPluginConfigDto({
       id: config.id,
       pluginId: config.pluginId,
       isProvisioned,
@@ -149,7 +153,7 @@ export class CalendarPluginsService {
       manifest: resolvedManifest,
       createdAt: config.createdAt,
       updatedAt: config.updatedAt,
-    };
+    });
   }
 
   async installPlugin(
@@ -226,7 +230,7 @@ export class CalendarPluginsService {
 
     this.logger.log(`Plugin ${pluginId} installed on calendar ${calendarId}`);
 
-    return {
+    return toPluginConfigDto({
       id: saved.id,
       pluginId: saved.pluginId,
       isProvisioned: true,
@@ -235,7 +239,7 @@ export class CalendarPluginsService {
       manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
-    };
+    });
   }
 
   async updatePlugin(
@@ -286,7 +290,7 @@ export class CalendarPluginsService {
       });
     }
 
-    return {
+    return toPluginConfigDto({
       id: saved.id,
       pluginId: saved.pluginId,
       isProvisioned: true,
@@ -295,7 +299,7 @@ export class CalendarPluginsService {
       manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
-    };
+    });
   }
 
   async removePlugin(calendarId: string, pluginId: PluginIdEnum, userId: string): Promise<void> {
@@ -338,7 +342,7 @@ export class CalendarPluginsService {
     const resolvedSchema = JSON.parse(JSON.stringify(schema)) as Record<string, ConfigField>;
 
     const ctx = this.pluginContextFactory.create({
-      pluginId: manifest.id as PluginIdEnum,
+      pluginId: manifest.id,
       organizationId: organizationId || '',
       calendarId,
       config: currentConfig,

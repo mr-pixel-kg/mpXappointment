@@ -3,8 +3,12 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { AuditService } from '../../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../../audit/constants/audit.constants';
-import { DataProviderType, PluginEventType, PluginIdEnum } from '../../constants/plugin.constants';
-import { PluginStatus } from './plugin-registry.service';
+import {
+  DataProviderType,
+  PluginEventType,
+  PluginIdEnum,
+  PluginStatus,
+} from '../../constants/plugin.constants';
 import type {
   AppointmentEventData,
   EventData,
@@ -13,18 +17,15 @@ import type {
   PluginEventPayload,
 } from '../interfaces/event-handler.interface';
 import type { BusySlot } from '../interfaces/data-provider.interface';
-import type { PluginHealthStatus } from '../interfaces/health-provider.interface';
+import type {
+  HealthCheckResult,
+  PluginHealthStatus,
+} from '../interfaces/health-provider.interface';
 import type { PluginContext } from '../interfaces/plugin-context.interface';
 import { PluginConfigService } from './plugin-config.service';
 import { PluginContextFactory } from './plugin-context.factory';
 import { PluginDataService } from './plugin-data.service';
 import { PluginRegistryService } from './plugin-registry.service';
-
-export interface HealthCheckResult {
-  pluginId: string;
-  name: string;
-  status: PluginHealthStatus;
-}
 
 const DEFAULT_HEALTH_TIMEOUT = 5000;
 
@@ -70,7 +71,7 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
       try {
         if (reg.instance.onUnload) {
           const ctx = this.contextFactory.create({
-            pluginId: reg.pluginId as PluginIdEnum,
+            pluginId: reg.pluginId,
             organizationId: '',
             config: {},
           });
@@ -88,7 +89,7 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
       try {
         if (reg.instance.onLoad) {
           const ctx = this.contextFactory.create({
-            pluginId: reg.pluginId as PluginIdEnum,
+            pluginId: reg.pluginId,
             organizationId: '',
             config: {},
           });
@@ -165,14 +166,14 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
     return Promise.all(providers.map((p) => this.checkOneHealth(p.pluginId, p.provider)));
   }
 
-  getHealthProvider(pluginId: string): { pluginId: string; name: string } | undefined {
+  getHealthProvider(pluginId: PluginIdEnum): { pluginId: PluginIdEnum; name: string } | undefined {
     const providers = this.registry.getHealthProviders();
     const found = providers.find((p) => p.pluginId === pluginId);
     if (!found) return undefined;
     return { pluginId: found.pluginId, name: found.provider.metadata.name };
   }
 
-  async checkHealthForPlugin(pluginId: string): Promise<HealthCheckResult | undefined> {
+  async checkHealthForPlugin(pluginId: PluginIdEnum): Promise<HealthCheckResult | undefined> {
     const providers = this.registry.getHealthProviders();
     const found = providers.find((p) => p.pluginId === pluginId);
     if (!found) return undefined;
@@ -180,7 +181,7 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async invokeWithContext<T>(
-    pluginId: string,
+    pluginId: PluginIdEnum,
     organizationId: string,
     calendarId: string | undefined,
     fn: (ctx: PluginContext) => Promise<T>,
@@ -247,8 +248,8 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async invokeEventHandler(
-    pluginId: string,
-    handler: { metadata: { pluginId: string }; instance: IPluginEventHandler },
+    pluginId: PluginIdEnum,
+    handler: { metadata: { pluginId: PluginIdEnum }; instance: IPluginEventHandler },
     payload: PluginEventPayload,
   ): Promise<void> {
     try {
@@ -268,7 +269,7 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
         const eventData = payload.data as AppointmentEventData;
         if (eventData?.appointment?.id) {
           await this.dataService.set(
-            pluginId as PluginIdEnum,
+            pluginId,
             eventData.appointment.id,
             'externalId',
             handlerResult.externalId,
@@ -317,9 +318,9 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async checkOneHealth(
-    pluginId: string,
+    pluginId: PluginIdEnum,
     provider: {
-      metadata: { pluginId: string; name: string; timeout?: number };
+      metadata: { pluginId: PluginIdEnum; name: string; timeout?: number };
       instance: { checkHealth(): Promise<PluginHealthStatus> };
     },
   ): Promise<HealthCheckResult> {

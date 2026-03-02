@@ -10,6 +10,7 @@ import {
   PluginCapability,
   PluginEventType,
   PluginIdEnum,
+  PluginStatus,
 } from '../../constants/plugin.constants';
 import { PLUGIN_METADATA_KEY } from '../decorators/plugin.decorator';
 import {
@@ -30,12 +31,6 @@ import type { ICalendarAvailabilityProvider } from '../interfaces/data-provider.
 import type { IPluginHealthProvider } from '../interfaces/health-provider.interface';
 import { PluginI18nService } from './plugin-i18n.service';
 
-export enum PluginStatus {
-  LOADING = 'loading',
-  READY = 'ready',
-  ERROR = 'error',
-}
-
 export interface DiscoveredEventHandler {
   metadata: EventHandlerMetadata;
   metatype: Type;
@@ -55,14 +50,14 @@ export interface DiscoveredHealthProvider {
 }
 
 export interface PluginRegistration {
-  pluginId: string;
+  pluginId: PluginIdEnum;
   manifest: PluginManifest;
   instance: IPlugin;
   iconPath?: string;
   translations: Record<string, Record<string, unknown>>;
   eventHandlers: DiscoveredEventHandler[];
   dataProviders: DiscoveredDataProvider[];
-  healthProvider?: DiscoveredHealthProvider;
+  healthProviders: DiscoveredHealthProvider[];
   status: PluginStatus;
 }
 
@@ -88,7 +83,7 @@ export class PluginRegistryService implements OnModuleInit {
     this.validate();
   }
 
-  getPlugin(pluginId: PluginIdEnum | string): PluginRegistration | undefined {
+  getPlugin(pluginId: PluginIdEnum): PluginRegistration | undefined {
     return this.plugins.get(pluginId);
   }
 
@@ -96,24 +91,24 @@ export class PluginRegistryService implements OnModuleInit {
     return Array.from(this.plugins.values());
   }
 
-  hasPlugin(pluginId: PluginIdEnum | string): boolean {
+  hasPlugin(pluginId: PluginIdEnum): boolean {
     return this.plugins.has(pluginId);
   }
 
-  isReady(pluginId: string): boolean {
+  isReady(pluginId: PluginIdEnum): boolean {
     return this.plugins.get(pluginId)?.status === PluginStatus.READY;
   }
 
-  getStatus(pluginId: string): PluginStatus | undefined {
+  getStatus(pluginId: PluginIdEnum): PluginStatus | undefined {
     return this.plugins.get(pluginId)?.status;
   }
 
-  getIconPath(pluginId: PluginIdEnum | string): string | undefined {
+  getIconPath(pluginId: PluginIdEnum): string | undefined {
     return this.plugins.get(pluginId)?.iconPath;
   }
 
   getManifest(
-    pluginId: PluginIdEnum | string,
+    pluginId: PluginIdEnum,
     lang?: string,
   ): (PluginManifest & { iconUrl?: string }) | undefined {
     const cacheKey = `${pluginId}:${lang || 'default'}`;
@@ -172,11 +167,13 @@ export class PluginRegistryService implements OnModuleInit {
     return result;
   }
 
-  getHealthProviders(): Array<{ pluginId: string; provider: DiscoveredHealthProvider }> {
-    const result: Array<{ pluginId: string; provider: DiscoveredHealthProvider }> = [];
+  getHealthProviders(): Array<{ pluginId: PluginIdEnum; provider: DiscoveredHealthProvider }> {
+    const result: Array<{ pluginId: PluginIdEnum; provider: DiscoveredHealthProvider }> = [];
     for (const reg of this.plugins.values()) {
-      if (reg.healthProvider && typeof reg.healthProvider.instance.checkHealth === 'function') {
-        result.push({ pluginId: reg.pluginId, provider: reg.healthProvider });
+      for (const provider of reg.healthProviders) {
+        if (typeof provider.instance.checkHealth === 'function') {
+          result.push({ pluginId: reg.pluginId, provider });
+        }
       }
     }
     return result;
@@ -186,7 +183,7 @@ export class PluginRegistryService implements OnModuleInit {
     const pluginMap = new Map<string, { metatype: Type; instance: IPlugin }>();
     const eventHandlerMap = new Map<string, DiscoveredEventHandler[]>();
     const dataProviderMap = new Map<string, DiscoveredDataProvider[]>();
-    const healthProviderMap = new Map<string, DiscoveredHealthProvider>();
+    const healthProviderMap = new Map<string, DiscoveredHealthProvider[]>();
 
     const providers = this.discoveryService.getProviders();
 
@@ -226,15 +223,18 @@ export class PluginRegistryService implements OnModuleInit {
         metatype,
       );
       if (hpMeta) {
-        healthProviderMap.set(hpMeta.pluginId, {
+        const existing = healthProviderMap.get(hpMeta.pluginId) || [];
+        existing.push({
           metadata: hpMeta,
           metatype,
           instance: instance as IPluginHealthProvider,
         });
+        healthProviderMap.set(hpMeta.pluginId, existing);
       }
     }
 
-    for (const [pluginId, { instance }] of pluginMap) {
+    for (const [pluginIdStr, { instance }] of pluginMap) {
+      const pluginId = pluginIdStr as PluginIdEnum;
       const manifest = instance.createManifest();
       const iconPath = this.findIconPath(pluginId);
       const translations = this.loadTranslations(pluginId);
@@ -250,7 +250,7 @@ export class PluginRegistryService implements OnModuleInit {
         translations,
         eventHandlers: eventHandlerMap.get(pluginId) || [],
         dataProviders: dataProviderMap.get(pluginId) || [],
-        healthProvider: healthProviderMap.get(pluginId),
+        healthProviders: healthProviderMap.get(pluginId) || [],
         status: PluginStatus.LOADING,
       });
 
@@ -266,7 +266,7 @@ export class PluginRegistryService implements OnModuleInit {
 
   private _pendingEventHandlers = new Map<string, DiscoveredEventHandler[]>();
   private _pendingDataProviders = new Map<string, DiscoveredDataProvider[]>();
-  private _pendingHealthProviders = new Map<string, DiscoveredHealthProvider>();
+  private _pendingHealthProviders = new Map<string, DiscoveredHealthProvider[]>();
 
   private validate(): void {
     for (const [pluginId] of this._pendingEventHandlers) {
@@ -298,12 +298,12 @@ export class PluginRegistryService implements OnModuleInit {
     this.logger.log(`Plugin discovery complete: ${this.plugins.size} plugin(s), validated.`);
   }
 
-  markReady(pluginId: string): void {
+  markReady(pluginId: PluginIdEnum): void {
     const reg = this.plugins.get(pluginId);
     if (reg) reg.status = PluginStatus.READY;
   }
 
-  markError(pluginId: string): void {
+  markError(pluginId: PluginIdEnum): void {
     const reg = this.plugins.get(pluginId);
     if (reg) reg.status = PluginStatus.ERROR;
   }
@@ -312,7 +312,7 @@ export class PluginRegistryService implements OnModuleInit {
     const caps: PluginCapability[] = [];
     if (reg.eventHandlers.length > 0) caps.push(PluginCapability.EVENT_HANDLER);
     if (reg.dataProviders.length > 0) caps.push(PluginCapability.DATA_PROVIDER);
-    if (reg.healthProvider) caps.push(PluginCapability.HEALTH_PROVIDER);
+    if (reg.healthProviders.length > 0) caps.push(PluginCapability.HEALTH_PROVIDER);
     return caps;
   }
 
@@ -326,7 +326,7 @@ export class PluginRegistryService implements OnModuleInit {
     return [...new Set(types)];
   }
 
-  private getIntegrationDir(pluginId: string): string {
+  private getIntegrationDir(pluginId: PluginIdEnum): string {
     const relativePath = join(__dirname, '..', '..', 'integrations', pluginId);
     if (existsSync(join(relativePath, 'i18n'))) return relativePath;
 
@@ -344,7 +344,7 @@ export class PluginRegistryService implements OnModuleInit {
     );
   }
 
-  private findIconPath(pluginId: string): string | undefined {
+  private findIconPath(pluginId: PluginIdEnum): string | undefined {
     const integrationDir = this.getIntegrationDir(pluginId);
     const svgPath = join(integrationDir, 'icon.svg');
     if (existsSync(svgPath)) return svgPath;
@@ -353,7 +353,7 @@ export class PluginRegistryService implements OnModuleInit {
     return undefined;
   }
 
-  private loadTranslations(pluginId: string): Record<string, Record<string, unknown>> {
+  private loadTranslations(pluginId: PluginIdEnum): Record<string, Record<string, unknown>> {
     const i18nDir = join(this.getIntegrationDir(pluginId), 'i18n');
     if (!existsSync(i18nDir)) return {};
 

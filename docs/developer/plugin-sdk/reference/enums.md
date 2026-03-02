@@ -38,6 +38,14 @@ Each plugin registers a unique ID in this enum. Add your own entry when creating
 | `DATA_PROVIDER`   | Plugin provides data (e.g., availability) |
 | `HEALTH_PROVIDER` | Plugin exposes a health check             |
 
+## PluginStatus
+
+| Value     | String      |
+| --------- | ----------- |
+| `LOADING` | `'loading'` |
+| `READY`   | `'ready'`   |
+| `ERROR`   | `'error'`   |
+
 ## DataProviderType
 
 | Value                   | Description                          |

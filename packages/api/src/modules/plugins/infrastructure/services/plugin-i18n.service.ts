@@ -13,13 +13,13 @@ export class PluginI18nService {
   private readonly translationsMap = new Map<string, Record<string, Record<string, unknown>>>();
 
   registerTranslations(
-    pluginId: string,
+    pluginId: PluginIdEnum,
     translations: Record<string, Record<string, unknown>>,
   ): void {
     this.translationsMap.set(pluginId, translations);
   }
 
-  forPlugin(pluginId: string | PluginIdEnum): PluginTranslator {
+  forPlugin(pluginId: PluginIdEnum): PluginTranslator {
     const translations = this.translationsMap.get(pluginId) ?? {};
     return new PluginTranslator(translations, PluginI18nService.FALLBACK_LANGUAGE);
   }

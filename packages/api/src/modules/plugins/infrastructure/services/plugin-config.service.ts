@@ -24,11 +24,11 @@ export class PluginConfigService {
   ) {}
 
   async getEffectiveConfig(
-    pluginId: PluginIdEnum | string,
+    pluginId: PluginIdEnum,
     organizationId: string,
     calendarId?: string,
   ): Promise<EffectivePluginConfig | null> {
-    const manifest = this.pluginRegistry.getManifest(pluginId as PluginIdEnum);
+    const manifest = this.pluginRegistry.getManifest(pluginId);
     if (!manifest) {
       this.logger.warn(`Plugin ${pluginId} not found in registry`);
       return null;
@@ -50,7 +50,7 @@ export class PluginConfigService {
       orgConfig = await this.orgConfigRepo.findOne({
         where: {
           organization: { id: organizationId },
-          pluginId: pluginId as PluginIdEnum,
+          pluginId,
           isEnabled: true,
         },
       });
@@ -64,7 +64,7 @@ export class PluginConfigService {
       calConfig = await this.calConfigRepo.findOne({
         where: {
           calendar: { id: calendarId },
-          pluginId: pluginId as PluginIdEnum,
+          pluginId,
           isEnabled: true,
         },
       });
@@ -107,7 +107,7 @@ export class PluginConfigService {
     }
 
     return {
-      pluginId: manifest.id as PluginIdEnum,
+      pluginId: manifest.id,
       organizationId,
       calendarId,
       config,

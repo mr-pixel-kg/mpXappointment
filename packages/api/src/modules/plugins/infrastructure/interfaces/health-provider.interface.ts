@@ -1,3 +1,5 @@
+import type { PluginIdEnum } from '../../constants/plugin.constants';
+
 export interface PluginHealthStatus {
   healthy: boolean;
   message?: string;
@@ -6,4 +8,10 @@ export interface PluginHealthStatus {
 
 export interface IPluginHealthProvider {
   checkHealth(): Promise<PluginHealthStatus>;
+}
+
+export interface HealthCheckResult {
+  pluginId: PluginIdEnum;
+  name: string;
+  status: PluginHealthStatus;
 }

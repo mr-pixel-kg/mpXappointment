@@ -11,8 +11,12 @@ import { Repository } from 'typeorm';
 
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
-import { ConfigureOrgPluginDto } from '../dto/configure-org-plugin.dto';
-import type { PluginListItemDto, PluginConfigDto } from '../dto/plugin-response.dto';
+import { UpdateOrgPluginDto } from '../dto/update-org-plugin.dto';
+import {
+  toPluginConfigDto,
+  type PluginListItemDto,
+  type PluginConfigDto,
+} from '../dto/plugin-response.dto';
 import { OrganizationPluginConfig } from '../entities/organization-plugin-config.entity';
 import { PluginRegistryService } from '../infrastructure/services/plugin-registry.service';
 import { CalendarPluginConfig } from '../entities/calendar-plugin-config.entity';
@@ -87,7 +91,7 @@ export class OrganizationPluginsService {
     const manifest = this.pluginRegistry.getManifest(pluginId);
     const isProvisioned = await this.quotaService.isPluginProvisioned(organizationId, pluginId);
 
-    return {
+    return toPluginConfigDto({
       id: config.id,
       pluginId: config.pluginId,
       isProvisioned,
@@ -96,7 +100,7 @@ export class OrganizationPluginsService {
       manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: config.createdAt,
       updatedAt: config.updatedAt,
-    };
+    });
   }
 
   async installPlugin(
@@ -143,7 +147,7 @@ export class OrganizationPluginsService {
 
     this.logger.log(`Plugin ${pluginId} installed for org ${organizationId}`);
 
-    return {
+    return toPluginConfigDto({
       id: saved.id,
       pluginId: saved.pluginId,
       isProvisioned: true,
@@ -152,7 +156,7 @@ export class OrganizationPluginsService {
       manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
-    };
+    });
   }
 
   async uninstallPlugin(
@@ -232,7 +236,7 @@ export class OrganizationPluginsService {
     organizationId: string,
     pluginId: PluginIdEnum,
     userId: string,
-    dto: ConfigureOrgPluginDto,
+    dto: UpdateOrgPluginDto,
     lang?: string,
   ): Promise<PluginConfigDto> {
     const config = await this.orgPluginRepo.findOne({
@@ -279,7 +283,7 @@ export class OrganizationPluginsService {
         metadata: { organizationId, pluginId },
       });
     }
-    return {
+    return toPluginConfigDto({
       id: saved.id,
       pluginId: saved.pluginId,
       isProvisioned: true,
@@ -288,6 +292,6 @@ export class OrganizationPluginsService {
       manifest: this.pluginRegistry.getManifest(pluginId, lang) ?? manifest,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,
-    };
+    });
   }
 }

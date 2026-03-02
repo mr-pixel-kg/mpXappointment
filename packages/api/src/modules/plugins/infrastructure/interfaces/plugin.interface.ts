@@ -20,7 +20,7 @@ export type {
 import type { ConfigField } from './config-schema.types';
 
 export interface PluginManifest {
-  id: PluginIdEnum | string;
+  id: PluginIdEnum;
   name: string;
   version: string;
   author: string;

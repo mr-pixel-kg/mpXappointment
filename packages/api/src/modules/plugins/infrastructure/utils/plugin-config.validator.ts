@@ -33,7 +33,9 @@ export function validatePluginConfig(
     if (isEmpty) continue;
 
     switch (field.type) {
-      case 'number': {
+      case 'number':
+      case 'slider':
+      case 'stepper': {
         const num = Number(value);
         if (isNaN(num)) {
           errors.push({ field: key, message: `${field.label ?? key} must be a number` });
@@ -53,13 +55,15 @@ export function validatePluginConfig(
         }
         break;
       }
-      case 'boolean': {
+      case 'boolean':
+      case 'checkbox': {
         if (typeof value !== 'boolean') {
           errors.push({ field: key, message: `${field.label ?? key} must be a boolean` });
         }
         break;
       }
-      case 'enum': {
+      case 'enum':
+      case 'radio': {
         if (field.options && !field.allowCustomValue && !field.dynamicOptions) {
           const validValues = field.options.map((o) => o.value);
           if (!validValues.includes(String(value as string | number | boolean))) {
@@ -72,7 +76,8 @@ export function validatePluginConfig(
         break;
       }
       case 'string':
-      case 'template': {
+      case 'template':
+      case 'textarea': {
         if (typeof value !== 'string') {
           errors.push({ field: key, message: `${field.label ?? key} must be a string` });
         }

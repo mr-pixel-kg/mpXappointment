@@ -23,12 +23,7 @@ export interface PluginEventPayload<T = unknown> {
   actor: EventActor;
 }
 
-export interface EventData<T = unknown> {
-  organizationId: string;
-  calendarId?: string;
-  data: T;
-  actor: EventActor;
-}
+export type EventData<T = unknown> = Omit<PluginEventPayload<T>, 'eventType' | 'timestamp'>;
 
 export interface EventHandlerResult {
   success: boolean;
