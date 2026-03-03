@@ -15,7 +15,7 @@ COPY modules/booking-core/package.json modules/booking-core/
 COPY modules/booking-theme/package.json modules/booking-theme/
 
 FROM base AS deps
-RUN --mount=type=cache,id=pnpm-booking,target=/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm-booking,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts
 
 FROM deps AS build
 COPY . .
