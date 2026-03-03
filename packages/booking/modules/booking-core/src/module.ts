@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineNuxtModule, createResolver, addImportsDir, addServerHandler } from '@nuxt/kit';
 import { updateSiteConfig } from 'nuxt-site-config-kit';
 
@@ -64,6 +66,10 @@ export default defineNuxtModule<ModuleOptions>({
       options.publicApiUrl || nuxt.options.runtimeConfig.public.apiBaseUrl || '';
     nuxt.options.runtimeConfig.public.siteUrl =
       options.siteUrl || nuxt.options.runtimeConfig.public.siteUrl || '';
+
+    const appPkgPath = join(nuxt.options.rootDir, 'package.json');
+    const appVersion = JSON.parse(readFileSync(appPkgPath, 'utf-8')).version || '0.0.0';
+    nuxt.options.runtimeConfig.public.appVersion = appVersion;
 
     if (nuxt._siteConfig) {
       updateSiteConfig({
