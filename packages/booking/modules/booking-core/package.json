@@ -1,6 +1,6 @@
 {
   "name": "@mr-pixel-kg/booking-core",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "description": "Core business logic module for mpXappointment booking",
   "repository": {
     "type": "git",
