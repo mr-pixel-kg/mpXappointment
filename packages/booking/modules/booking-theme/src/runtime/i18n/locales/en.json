@@ -1,0 +1,153 @@
+{
+  "publicBooking": {
+    "title": "Book an Appointment",
+    "loading": "Loading booking form...",
+    "notFound": "Booking form not found",
+    "inactive": "This booking form is currently unavailable",
+    "submitError": "Failed to submit booking. Please try again.",
+    "errorTitle": "Error",
+    "seo": {
+      "description": "Book your appointment online - quick, easy and convenient.",
+      "descriptionWithContext": "Book your {formName} appointment with {calendarName} online - quick and easy.",
+      "ogImageTitle": "Book an Appointment"
+    },
+    "success": {
+      "title": "Booking Submitted",
+      "confirmed": "Your appointment has been confirmed!",
+      "pending": "Your booking has been submitted. Please check your email to confirm your appointment.",
+      "checkEmail": "A confirmation email has been sent to your email address.",
+      "appointmentDetails": "Appointment Details",
+      "calendar": "Calendar",
+      "dateTime": "Date & Time"
+    },
+    "confirm": {
+      "title": "Confirm Your Appointment",
+      "description": "Please confirm your appointment by clicking the button below.",
+      "button": "Confirm Appointment",
+      "confirming": "Confirming...",
+      "success": "Your appointment has been confirmed!",
+      "alreadyConfirmed": "This appointment is already confirmed.",
+      "cancelled": "This appointment has been cancelled.",
+      "expired": "This confirmation link has expired or is invalid.",
+      "error": "Failed to confirm appointment. Please try again."
+    },
+    "cancel": {
+      "title": "Cancel Your Appointment",
+      "warning": "Are you sure you want to cancel this appointment? This action cannot be undone.",
+      "reasonLabel": "Reason for cancellation (optional)",
+      "reasonPlaceholder": "Let us know why you're cancelling...",
+      "button": "Cancel Appointment",
+      "cancelling": "Cancelling...",
+      "success": "Your appointment has been cancelled.",
+      "alreadyCancelled": "This appointment has already been cancelled.",
+      "expired": "This cancellation link has expired or is invalid.",
+      "error": "Failed to cancel appointment. Please try again."
+    },
+    "errors": {
+      "notFound": "The requested resource was not found.",
+      "validation": "Please check your input and try again.",
+      "rateLimited": "Too many requests. Please wait a moment and try again.",
+      "serverError": "A server error occurred. Please try again later.",
+      "networkError": "A network error occurred. Please check your connection.",
+      "generic": "An unexpected error occurred. Please try again."
+    }
+  },
+  "error": {
+    "pageNotFound": "Page Not Found",
+    "somethingWentWrong": "Something Went Wrong",
+    "pageNotFoundDescription": "The page you are looking for does not exist.",
+    "genericDescription": "An unexpected error occurred.",
+    "goBack": "Go Back",
+    "retry": "Try Again"
+  },
+  "forms": {
+    "render": {
+      "previewModeBanner": "This is a preview. Form submission is disabled.",
+      "noSteps": "This form has no steps configured yet.",
+      "navigation": {
+        "previous": "Previous",
+        "next": "Next",
+        "submit": "Submit",
+        "submitPreview": "Submit (Preview)",
+        "steps": "Form steps",
+        "stepFallback": "Step {number}"
+      },
+      "validation": {
+        "required": "This field is required",
+        "minLength": "Minimum {min} characters required",
+        "maxLength": "Maximum {max} characters allowed",
+        "min": "Value must be at least {min}",
+        "max": "Value must be at most {max}",
+        "pattern": "Please enter a valid value",
+        "email": "Please enter a valid email address",
+        "invalidOption": "Please select a valid option",
+        "ratingRange": "Rating must be between {min} and {max}",
+        "minItems": "Please select at least {min} option(s)",
+        "maxItems": "Please select at most {max} option(s)",
+        "minDate": "Date must not be before the minimum allowed date",
+        "maxDate": "Date must not be after the maximum allowed date"
+      },
+      "fields": {
+        "text": { "placeholder": "Enter text" },
+        "email": { "placeholder": "Enter email address" },
+        "phone": { "placeholder": "Enter phone number" },
+        "number": { "placeholder": "Enter number" },
+        "textarea": { "placeholder": "Enter your text here" },
+        "select": { "placeholder": "Select an option" },
+        "multiselect": {
+          "placeholder": "Select options",
+          "remove": "Remove {item}"
+        },
+        "rating": {
+          "ariaLabel": "Rate {rating} of {max}"
+        },
+        "date": { "placeholder": "Select date" },
+        "time": { "placeholder": "Select time" },
+        "datetime": {
+          "datePlaceholder": "Select date",
+          "timePlaceholder": "Select time"
+        }
+      },
+      "templates": {
+        "dateTimeSelect": {
+          "title": "Select Date & Time",
+          "dateLabel": "Date",
+          "timeLabel": "Time",
+          "durationLabel": "Duration",
+          "durationPlaceholder": "Select duration",
+          "previewNote": "In live mode, available time slots will be shown based on calendar availability.",
+          "noSlotsAvailable": "No time slots available for this date",
+          "fetchError": "Failed to load available time slots. Please try again.",
+          "selectDate": "Select a date to see available time slots",
+          "selectDuration": "Select a duration first",
+          "selectDateAndDuration": "Select a date and duration to see available time slots",
+          "retry": "Retry"
+        },
+        "contactInfo": {
+          "title": "Contact Information",
+          "firstNameLabel": "First Name",
+          "firstNamePlaceholder": "John",
+          "lastNameLabel": "Last Name",
+          "lastNamePlaceholder": "Doe",
+          "emailLabel": "Email",
+          "emailPlaceholder": "john.doe{'@'}example.com",
+          "phoneLabel": "Phone (Optional)",
+          "phonePlaceholder": "+1 234 567 890"
+        },
+        "summary": {
+          "title": "Review Your Information",
+          "description": "Please review your information before submitting.",
+          "appointmentDetails": "Appointment Details",
+          "contactDetails": "Contact Details",
+          "additionalInfo": "Additional Information",
+          "noData": "No information to display",
+          "duration": {
+            "minutes": "{count} min",
+            "hours": "{count} hour | {count} hours",
+            "hoursAndMinutes": "{hours}h {minutes}min"
+          }
+        }
+      }
+    }
+  }
+}

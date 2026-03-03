@@ -1,10 +1,9 @@
-// @ts-check
 import withNuxt from './.nuxt/eslint.config.mjs';
 import vueI18n from '@intlify/eslint-plugin-vue-i18n';
 
 export default withNuxt(
   {
-    ignores: ['app/components/ui/**'],
+    ignores: ['modules/booking-theme/src/runtime/components/ui/**'],
   },
   {
     rules: {
@@ -22,8 +21,8 @@ export default withNuxt(
     },
   },
   {
-    files: ['app/**/*.{js,ts,vue}'],
-    ignores: ['app/components/ui/**'],
+    files: ['modules/**/*.{js,ts,vue}'],
+    ignores: ['modules/booking-theme/src/runtime/components/ui/**'],
     plugins: { 'vue-i18n': vueI18n },
     rules: {
       'vue-i18n/no-raw-text': [
@@ -36,7 +35,7 @@ export default withNuxt(
     },
     settings: {
       'vue-i18n': {
-        localeDir: './i18n/locales/*.{json,json5,yaml,yml}',
+        localeDir: './modules/booking-theme/src/runtime/i18n/locales/*.{json,json5,yaml,yml}',
       },
     },
   },

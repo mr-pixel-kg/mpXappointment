@@ -34,6 +34,13 @@ services:
     ports:
       - "8080:80"
 
+  booking:
+    build: ./packages/booking
+    ports:
+      - "3001:3000"
+    depends_on:
+      - api
+
   mailpit:
     image: axllent/mailpit:latest
     networks:

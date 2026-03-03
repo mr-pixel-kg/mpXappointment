@@ -10,14 +10,16 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY modules/booking-core/package.json modules/booking-core/
+COPY modules/booking-theme/package.json modules/booking-theme/
 
 FROM base AS deps
 RUN --mount=type=cache,id=pnpm-booking,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM deps AS build
 COPY . .
-RUN pnpm build
+RUN pnpm -r dev:prepare && pnpm nuxt build
 
 FROM node:${NODE_VERSION}-alpine AS production
 

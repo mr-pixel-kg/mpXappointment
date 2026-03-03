@@ -79,13 +79,15 @@ tasks:
         dir: ./docs
 
   bump:
-    desc: Bump version in api, dashboard and booking package.json
+    desc: Bump version in all packages (api, dashboard, booking + modules)
     run:
       - cmd: |
           echo "Current versions:"
-          echo "  api: $(node -p "require('./packages/api/package.json').version")"
-          echo "  dashboard: $(node -p "require('./packages/dashboard/package.json').version")"
-          echo "  booking: $(node -p "require('./packages/booking/package.json').version")"
+          echo "  api:            $(node -p "require('./packages/api/package.json').version")"
+          echo "  dashboard:      $(node -p "require('./packages/dashboard/package.json').version")"
+          echo "  booking:        $(node -p "require('./packages/booking/package.json').version")"
+          echo "  booking-core:   $(node -p "require('./packages/booking/modules/booking-core/package.json').version")"
+          echo "  booking-theme:  $(node -p "require('./packages/booking/modules/booking-theme/package.json').version")"
           echo ""
           echo "Auto-bump default: $(node -p "const v=require('./packages/api/package.json').version.split('.');v[2]=+v[2]+1;v.join('.')")"
 
@@ -102,7 +104,13 @@ tasks:
           fi
           node -e "
             const fs = require('fs');
-            ['./packages/api/package.json','./packages/dashboard/package.json','./packages/booking/package.json'].forEach(f => {
+            [
+              './packages/api/package.json',
+              './packages/dashboard/package.json',
+              './packages/booking/package.json',
+              './packages/booking/modules/booking-core/package.json',
+              './packages/booking/modules/booking-theme/package.json'
+            ].forEach(f => {
               const pkg = JSON.parse(fs.readFileSync(f,'utf8'));
               pkg.version = '$VERSION';
               fs.writeFileSync(f, JSON.stringify(pkg, null, 2) + '\n');
@@ -117,5 +125,5 @@ tasks:
 
       - cmd: |
           FINAL=$(node -p "require('./packages/api/package.json').version")
-          git add packages/api/package.json packages/dashboard/package.json packages/booking/package.json && git commit --no-verify -m "chore: bump version $FINAL"
+          git add packages/api/package.json packages/dashboard/package.json packages/booking/package.json packages/booking/modules/booking-core/package.json packages/booking/modules/booking-theme/package.json && git commit --no-verify -m "chore: bump version $FINAL"
         when: ${{ commit }}
