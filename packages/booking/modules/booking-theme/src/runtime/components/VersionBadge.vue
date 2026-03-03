@@ -8,5 +8,5 @@ const version = computed(() => {
 </script>
 
 <template>
-  <span class="text-xs text-muted-foreground">{{ version }}</span>
+  <span class="text-muted-foreground text-xs">{{ version }}</span>
 </template>
