@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cn } from '../../../lib/utils';
 import type { HTMLAttributes, Ref } from 'vue';
 import { defaultDocument, useEventListener, useMediaQuery, useVModel } from '@vueuse/core';
 import { TooltipProvider } from 'reka-ui';

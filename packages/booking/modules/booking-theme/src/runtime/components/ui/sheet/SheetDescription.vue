@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cn } from '../../../lib/utils';
 import type { DialogDescriptionProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

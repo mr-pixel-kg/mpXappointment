@@ -11,6 +11,10 @@ inputs:
   registry-token:
     description: GITHUB_TOKEN for GPR authentication
     required: true
+  dev-version:
+    description: "Optional dev version suffix (e.g. short SHA). When set, the package version is stamped as {version}-dev.{dev-version} and published with --tag dev."
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -33,6 +37,16 @@ runs:
       working-directory: ${{ inputs.workspace-dir }}
       run: pnpm install --frozen-lockfile --prefer-offline
 
+    - name: Stamp dev version
+      if: inputs.dev-version != ''
+      shell: bash
+      working-directory: ${{ inputs.module-dir }}
+      run: |
+        VERSION=$(jq -r '.version' package.json)
+        DEV_VERSION="${VERSION}-dev.${{ inputs.dev-version }}"
+        jq --arg v "$DEV_VERSION" '.version = $v' package.json > package.json.tmp && mv package.json.tmp package.json
+        echo "Stamped version: $DEV_VERSION"
+
     - name: Build
       shell: bash
       working-directory: ${{ inputs.module-dir }}
@@ -43,4 +57,9 @@ runs:
       working-directory: ${{ inputs.module-dir }}
       env:
         NODE_AUTH_TOKEN: ${{ inputs.registry-token }}
-      run: pnpm publish --no-git-checks --access restricted || echo "Version may already exist"
+      run: |
+        if [ -n "${{ inputs.dev-version }}" ]; then
+          pnpm publish --no-git-checks --access restricted --tag dev || echo "Version may already exist"
+        else
+          pnpm publish --no-git-checks --access restricted || echo "Version may already exist"
+        fi

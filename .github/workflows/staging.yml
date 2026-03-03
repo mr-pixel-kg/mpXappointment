@@ -16,6 +16,38 @@ jobs:
       contents: read
     uses: ./.github/workflows/test.yml
 
+  publish-modules:
+    name: Publish Modules (dev)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            packages/booking
+            .github
+
+      - name: Publish booking-core
+        uses: ./.github/actions/publish-module
+        with:
+          module-dir: packages/booking/modules/booking-core
+          workspace-dir: packages/booking
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+          dev-version: ${{ github.sha }}
+
+      - name: Publish booking-theme
+        uses: ./.github/actions/publish-module
+        with:
+          module-dir: packages/booking/modules/booking-theme
+          workspace-dir: packages/booking
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+          dev-version: ${{ github.sha }}
+
   build:
     name: Build (${{ matrix.package }})
     needs: test

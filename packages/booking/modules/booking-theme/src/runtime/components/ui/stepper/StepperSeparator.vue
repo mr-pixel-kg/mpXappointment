@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { cn } from '../../../lib/utils';
 import type { StepperSeparatorProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';

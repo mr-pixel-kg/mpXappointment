@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cn } from '../../../lib/utils';
 import type { ListboxItemEmits, ListboxItemProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit, useCurrentElement } from '@vueuse/core';

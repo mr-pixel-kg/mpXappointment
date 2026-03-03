@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { cn } from '../../../lib/utils';
 import type { HTMLAttributes } from 'vue';
 import { ChevronRight } from 'lucide-vue-next';
 

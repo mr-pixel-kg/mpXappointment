@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { cn } from '../../../lib/utils';
 import type { ToasterProps } from 'vue-sonner';
 import {
   CircleCheckIcon,

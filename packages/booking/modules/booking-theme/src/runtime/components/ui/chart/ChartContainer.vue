@@ -8,6 +8,7 @@ import ChartStyle from './ChartStyle.vue';
 </script>
 
 <script setup lang="ts">
+import { cn } from '../../../lib/utils';
 const props = defineProps<{
   id?: HTMLAttributes['id'];
   class?: HTMLAttributes['class'];
