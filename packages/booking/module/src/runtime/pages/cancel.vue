@@ -13,7 +13,7 @@ import {
 import { AlertTriangle, XCircle } from 'lucide-vue-next';
 import { useBookingApi } from '../composables/useBookingApi';
 import { AppointmentStatus } from '../types';
-import { useFetchErrorMessage } from '../composables/useErrorMessage';
+import { useFetchErrorMessage } from '../composables/useFetchErrorMessage';
 const route = useRoute();
 const { t } = useI18n();
 const { getByCancellationToken, cancelByToken } = useBookingApi();

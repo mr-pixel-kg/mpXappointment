@@ -5,7 +5,7 @@ import { reactiveOmit } from '@vueuse/core';
 import { ChevronRight } from 'lucide-vue-next';
 import { CalendarNext, useForwardProps } from 'reka-ui';
 import { buttonVariants } from '../button';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = defineProps<CalendarNextProps & { class?: HTMLAttributes['class'] }>();
 

@@ -5,7 +5,7 @@ import SheetDescription from '../sheet/SheetDescription.vue';
 import SheetHeader from '../sheet/SheetHeader.vue';
 import SheetTitle from '../sheet/SheetTitle.vue';
 import { SIDEBAR_WIDTH_MOBILE, useSidebar } from './utils';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 defineOptions({
   inheritAttrs: false,

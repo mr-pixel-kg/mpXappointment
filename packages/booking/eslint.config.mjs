@@ -3,7 +3,7 @@ import vueI18n from '@intlify/eslint-plugin-vue-i18n';
 
 export default withNuxt(
   {
-    ignores: ['modules/booking-theme/src/runtime/components/ui/**'],
+    ignores: ['module/src/runtime/components/ui/**'],
   },
   {
     rules: {
@@ -21,8 +21,8 @@ export default withNuxt(
     },
   },
   {
-    files: ['modules/**/*.{js,ts,vue}'],
-    ignores: ['modules/booking-theme/src/runtime/components/ui/**'],
+    files: ['module/**/*.{js,ts,vue}'],
+    ignores: ['module/src/runtime/components/ui/**'],
     plugins: { 'vue-i18n': vueI18n },
     rules: {
       'vue-i18n/no-raw-text': [
@@ -35,7 +35,7 @@ export default withNuxt(
     },
     settings: {
       'vue-i18n': {
-        localeDir: './modules/booking-theme/src/runtime/i18n/locales/*.{json,json5,yaml,yml}',
+        localeDir: './module/src/runtime/i18n/locales/*.{json,json5,yaml,yml}',
       },
     },
   },

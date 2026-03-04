@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from 'vue';
 import { DialogClose } from 'reka-ui';
 import { Button } from '../button';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = withDefaults(
   defineProps<{

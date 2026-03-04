@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from 'vue';
 import type { ChartConfig } from '.';
 import { useId } from 'reka-ui';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 import { computed, toRefs } from 'vue';
 import { provideChartContext } from '.';
 import ChartStyle from './ChartStyle.vue';

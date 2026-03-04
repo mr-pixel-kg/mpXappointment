@@ -5,7 +5,7 @@ import { reactiveOmit } from '@vueuse/core';
 import { Primitive } from 'reka-ui';
 import { computed } from 'vue';
 import { useCommand } from '.';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = defineProps<PrimitiveProps & { class?: HTMLAttributes['class'] }>();
 

@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'vue';
 import { PanelLeft } from 'lucide-vue-next';
 import { Button } from '../button';
 import { useSidebar } from './utils';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = defineProps<{
   class?: HTMLAttributes['class'];

@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
 import { AlertDialogAction } from 'reka-ui';
 import { buttonVariants } from '../button';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = defineProps<AlertDialogActionProps & { class?: HTMLAttributes['class'] }>();
 

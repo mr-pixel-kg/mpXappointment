@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'vue';
 import type { SidebarMenuButtonVariants } from '.';
 import { Primitive } from 'reka-ui';
 import { sidebarMenuButtonVariants } from '.';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 export interface SidebarMenuButtonProps extends PrimitiveProps {
   variant?: SidebarMenuButtonVariants['variant'];

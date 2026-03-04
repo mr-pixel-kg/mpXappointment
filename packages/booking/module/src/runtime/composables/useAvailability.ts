@@ -3,7 +3,7 @@ import { useI18n } from '#imports';
 import { getLocalTimeZone, today } from '@internationalized/date';
 import type { AvailabilitySlotDto, UserFacingError } from '../types';
 import { useBookingApi } from './useBookingApi';
-import { formatCalendarDate } from '../utils/utils';
+import { formatCalendarDate } from '../utils/helpers';
 
 const PREVIEW_WORKING_HOURS_START = 9;
 const PREVIEW_WORKING_HOURS_END = 17;

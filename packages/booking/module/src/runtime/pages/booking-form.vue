@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAsyncData, useI18n, useRoute } from '#imports';
 import { useBooking } from '../composables/useBooking';
-import { useFetchErrorMessage } from '../composables/useErrorMessage';
+import { useFetchErrorMessage } from '../composables/useFetchErrorMessage';
 import { useBookingSeo } from '../composables/useBookingSeo';
 const route = useRoute();
 const { t } = useI18n();

@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from 'vue';
 import type { EmptyMediaVariants } from '.';
 import { emptyMediaVariants } from '.';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = defineProps<{
   class?: HTMLAttributes['class'];

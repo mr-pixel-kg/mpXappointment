@@ -91,6 +91,11 @@ export default defineNuxtModule<ModuleOptions>({
     });
 
     addServerHandler({
+      middleware: true,
+      handler: resolve('./runtime/server/middleware/book-redirect'),
+    });
+
+    addServerHandler({
       route: '/_health/liveness',
       handler: resolve('./runtime/server/routes/_health/liveness.get'),
     });
@@ -142,11 +147,11 @@ export default defineNuxtModule<ModuleOptions>({
     ogDefaults.width ??= 1200;
     ogDefaults.height ??= 630;
 
+    nuxt.options.css.push(resolve('./runtime/assets/css/tailwind.css'));
+
     const appTailwindCss = join(nuxt.options.srcDir, 'assets/css/tailwind.css');
     if (existsSync(appTailwindCss)) {
       nuxt.options.css.push(appTailwindCss);
-    } else {
-      nuxt.options.css.push(resolve('./runtime/assets/css/tailwind.css'));
     }
 
     addVitePlugin(tailwindcss());

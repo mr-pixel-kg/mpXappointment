@@ -5,7 +5,7 @@ import { reactiveOmit } from '@vueuse/core';
 import { ListboxGroup, ListboxGroupLabel, useId } from 'reka-ui';
 import { computed, onMounted, onUnmounted } from 'vue';
 import { provideCommandGroupContext, useCommand } from '.';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = defineProps<
   ListboxGroupProps & {

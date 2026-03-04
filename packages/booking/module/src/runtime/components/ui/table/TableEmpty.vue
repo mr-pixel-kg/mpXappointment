@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
 import TableCell from './TableCell.vue';
 import TableRow from './TableRow.vue';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 const props = withDefaults(
   defineProps<{

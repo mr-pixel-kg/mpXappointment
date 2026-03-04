@@ -5,7 +5,7 @@ import { reactiveOmit } from '@vueuse/core';
 import { X } from 'lucide-vue-next';
 import { DialogClose, DialogContent, DialogPortal, useForwardPropsEmits } from 'reka-ui';
 import SheetOverlay from './SheetOverlay.vue';
-import { cn } from '../../../lib/utils';
+import { cn } from '../../../utils/cn';
 
 interface SheetContentProps extends DialogContentProps {
   class?: HTMLAttributes['class'];

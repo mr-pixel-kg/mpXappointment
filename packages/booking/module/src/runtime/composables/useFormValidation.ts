@@ -1,7 +1,7 @@
 import { ref, type Ref } from 'vue';
 import type { FormField, FormStep, ConditionGroup } from '../types';
 import { FormFieldType, FormStepType, TemplateStepType } from '../types';
-import { EMAIL_REGEX, isLayoutElement } from '../utils/utils';
+import { EMAIL_REGEX, isLayoutElement } from '../utils/helpers';
 
 type TranslateFunction = (key: string, params?: Record<string, unknown>) => string;
 type ConditionEvaluator = (condition: ConditionGroup | undefined) => boolean;
