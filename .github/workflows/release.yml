@@ -27,10 +27,8 @@ jobs:
             path: packages/dashboard/package.json
           - package: booking
             path: packages/booking/package.json
-          - package: booking-core
-            path: packages/booking/modules/booking-core/package.json
-          - package: booking-theme
-            path: packages/booking/modules/booking-theme/package.json
+          - package: booking-module
+            path: packages/booking/module/package.json
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,17 +81,10 @@ jobs:
             packages/booking
             .github
 
-      - name: Publish booking-core
+      - name: Publish booking
         uses: ./.github/actions/publish-module
         with:
-          module-dir: packages/booking/modules/booking-core
-          workspace-dir: packages/booking
-          registry-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish booking-theme
-        uses: ./.github/actions/publish-module
-        with:
-          module-dir: packages/booking/modules/booking-theme
+          module-dir: packages/booking/module
           workspace-dir: packages/booking
           registry-token: ${{ secrets.GITHUB_TOKEN }}
 

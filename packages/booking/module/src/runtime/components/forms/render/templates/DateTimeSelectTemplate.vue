@@ -1,0 +1,403 @@
+<script setup lang="ts">
+import {
+  type FormStep,
+  type FormSchema,
+  type FieldOption,
+  type AvailabilitySlotDto,
+  useI18n,
+  useFormatters,
+  computed,
+  ref,
+  TemplateFieldId,
+  useAvailability,
+  formatCalendarDate,
+  onMounted,
+} from '#imports';
+import { Clock } from 'lucide-vue-next';
+import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
+import type { DateValue } from 'reka-ui';
+
+const DEFAULT_DURATION_VALUES = [15, 30, 45, 60, 90, 120];
+
+const props = defineProps<{
+  step: FormStep;
+  schema: FormSchema;
+  values: Record<string, unknown>;
+  errors: Record<string, string>;
+  disabled?: boolean;
+  previewMode?: boolean;
+  calendarFormId?: string;
+}>();
+
+const emit = defineEmits<{
+  'update:value': [fieldId: string, value: unknown];
+}>();
+
+const { t, locale } = useI18n();
+const { formatTime, formatDateShort, utcToLocalDateString } = useFormatters();
+
+const selectedCalendarDate = ref('');
+
+const dateField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.DATE));
+const timeField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.TIME));
+const durationField = computed(() =>
+  props.step.fields?.find((f) => f.id === TemplateFieldId.DURATION),
+);
+
+const dateLabel = computed(
+  () => dateField.value?.label ?? t('forms.render.templates.dateTimeSelect.dateLabel'),
+);
+const timeSlotsLabel = computed(
+  () => timeField.value?.label ?? t('forms.render.templates.dateTimeSelect.timeLabel'),
+);
+const durationLabel = computed(
+  () => durationField.value?.label ?? t('forms.render.templates.dateTimeSelect.durationLabel'),
+);
+
+function formatDurationLabel(minutes: number): string {
+  if (minutes < 60) return t('forms.render.templates.summary.duration.minutes', { count: minutes });
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (mins === 0) return t('forms.render.templates.summary.duration.hours', { count: hours });
+  return t('forms.render.templates.summary.duration.hoursAndMinutes', { hours, minutes: mins });
+}
+
+const defaultDurationOptions = computed<FieldOption[]>(() =>
+  DEFAULT_DURATION_VALUES.map((min) => ({
+    value: String(min),
+    label: formatDurationLabel(min),
+  })),
+);
+
+const durationOptions = computed<FieldOption[]>(
+  () => durationField.value?.options ?? defaultDurationOptions.value,
+);
+
+const defaultDuration = computed(() => {
+  const defaultVal = durationField.value?.defaultValue;
+  if (typeof defaultVal === 'string') return Number(defaultVal);
+  if (typeof defaultVal === 'number') return defaultVal;
+  return undefined;
+});
+
+const currentDuration = computed(
+  () => (props.values[TemplateFieldId.DURATION] as number | null) ?? null,
+);
+const selectedDuration = computed(() => currentDuration.value ?? defaultDuration.value ?? null);
+
+const selectedDate = computed(() => {
+  const startTime = props.values[TemplateFieldId.START_TIME] as string | undefined;
+  if (startTime) {
+    return utcToLocalDateString(startTime);
+  }
+  return selectedCalendarDate.value;
+});
+
+const needsDurationSelection = computed(() => durationOptions.value.length > 1);
+
+const calendarFormIdRef = computed(() => props.calendarFormId);
+const previewModeRef = computed(() => !!props.previewMode);
+const selectedDurationRef = computed(() => selectedDuration.value);
+
+const {
+  isLoadingSlots,
+  fetchError,
+  availableSlots,
+  fetchAvailability,
+  clearSlots,
+  setPreviewSlots,
+} = useAvailability({
+  calendarFormId: calendarFormIdRef,
+  previewMode: previewModeRef,
+  selectedDuration: selectedDurationRef,
+  selectedCalendarDate,
+});
+
+const slotsForSelectedDate = computed(() => {
+  if (!selectedDate.value) return [];
+  return availableSlots.value.filter(
+    (slot) => utcToLocalDateString(slot.start) === selectedDate.value,
+  );
+});
+
+const datesWithSlots = computed(() => {
+  const dates = new Set<string>();
+  availableSlots.value.forEach((slot) => dates.add(utcToLocalDateString(slot.start)));
+  return dates;
+});
+
+const canShowNoSlotsMessage = computed(() => {
+  return selectedDate.value && (!needsDurationSelection.value || selectedDuration.value);
+});
+
+const selectedTimeSlot = computed(() => {
+  const startTime = props.values[TemplateFieldId.START_TIME] as string | undefined;
+  if (!startTime) return undefined;
+  return availableSlots.value.find((slot) => slot.start === startTime);
+});
+
+const durationErrors = computed(() => {
+  if (props.errors?.duration) return [props.errors.duration];
+  if (needsDurationSelection.value && !selectedDuration.value && props.errors?.start_time) {
+    return [props.errors.start_time];
+  }
+  return [];
+});
+
+const dateErrors = computed(() => {
+  const durationOk = !needsDurationSelection.value || selectedDuration.value;
+  if (durationOk && !selectedDate.value && props.errors?.start_time) {
+    return [props.errors.start_time];
+  }
+  return [];
+});
+
+const timeSlotErrors = computed(() => {
+  if (selectedDate.value) {
+    if (props.errors?.start_time) return [props.errors.start_time];
+    if (props.errors?.end_time) return [props.errors.end_time];
+  }
+  return [];
+});
+
+function calendarDateFromValue(dateStr: string): DateValue | undefined {
+  if (!dateStr) return undefined;
+  try {
+    return parseDate(dateStr);
+  } catch {
+    return undefined;
+  }
+}
+
+function isDateDisabled(date: DateValue): boolean {
+  if (props.previewMode) return false;
+  const todayDate = today(getLocalTimeZone());
+  if (date.compare(todayDate) < 0) return true;
+  return !datesWithSlots.value.has(formatCalendarDate(date));
+}
+
+function clearTimeFields() {
+  emit('update:value', TemplateFieldId.DATE, '');
+  emit('update:value', TemplateFieldId.TIME, '');
+  emit('update:value', TemplateFieldId.START_TIME, '');
+  emit('update:value', TemplateFieldId.END_TIME, '');
+}
+
+function handleDateChange(newDate: DateValue | undefined) {
+  if (!newDate) {
+    selectedCalendarDate.value = '';
+    if (props.previewMode) {
+      clearSlots();
+    }
+    clearTimeFields();
+    return;
+  }
+
+  const dateStr = formatCalendarDate(newDate);
+
+  if (dateStr === selectedCalendarDate.value || dateStr === selectedDate.value) {
+    selectedCalendarDate.value = '';
+    if (props.previewMode) {
+      clearSlots();
+    }
+    clearTimeFields();
+    return;
+  }
+
+  selectedCalendarDate.value = dateStr;
+  emit('update:value', TemplateFieldId.DATE, dateStr);
+  emit('update:value', TemplateFieldId.TIME, '');
+  emit('update:value', TemplateFieldId.START_TIME, '');
+  emit('update:value', TemplateFieldId.END_TIME, '');
+
+  if (props.previewMode && selectedDuration.value) {
+    setPreviewSlots(dateStr, selectedDuration.value);
+  }
+}
+
+function updateDuration(value: string) {
+  const numValue = Number(value);
+
+  if (selectedDuration.value === numValue) {
+    selectedCalendarDate.value = '';
+    if (props.previewMode) {
+      clearSlots();
+    }
+    emit('update:value', TemplateFieldId.DURATION, null);
+    clearTimeFields();
+    return;
+  }
+
+  selectedCalendarDate.value = '';
+  emit('update:value', TemplateFieldId.DURATION, numValue);
+  clearTimeFields();
+}
+
+function selectTimeSlot(slot: AvailabilitySlotDto) {
+  const dateStr = utcToLocalDateString(slot.start);
+  const timeStr = formatTime(slot.start);
+  emit('update:value', TemplateFieldId.DATE, dateStr);
+  emit('update:value', TemplateFieldId.TIME, timeStr);
+  emit('update:value', TemplateFieldId.START_TIME, slot.start);
+  emit('update:value', TemplateFieldId.END_TIME, slot.end);
+}
+
+onMounted(() => {
+  if (currentDuration.value === null && defaultDuration.value !== undefined) {
+    emit('update:value', TemplateFieldId.DURATION, defaultDuration.value);
+  }
+
+  if (!props.previewMode && props.calendarFormId) {
+    fetchAvailability();
+  }
+});
+</script>
+
+<template>
+  <div class="space-y-6">
+    <header class="text-center">
+      <h2 class="text-2xl font-semibold">
+        {{ step.title || t('forms.render.templates.dateTimeSelect.title') }}
+      </h2>
+      <p v-if="step.description" class="text-muted-foreground">
+        {{ step.description }}
+      </p>
+    </header>
+
+    <form @submit.prevent>
+      <div class="space-y-6">
+        <div v-if="durationOptions.length > 1" class="space-y-2">
+          <label class="text-base font-medium">
+            {{ durationLabel }}
+          </label>
+          <div
+            class="flex w-full flex-row gap-2 overflow-x-auto rounded-lg border p-2"
+            :class="{ 'border-destructive': durationErrors.length > 0 }"
+          >
+            <Button
+              v-for="option in durationOptions"
+              :key="option.value"
+              :variant="selectedDuration === Number(option.value) ? 'default' : 'outline'"
+              type="button"
+              class="flex-1 justify-center"
+              :disabled="disabled"
+              @click="updateDuration(option.value)"
+            >
+              {{ option.label }}
+            </Button>
+          </div>
+          <p v-if="durationErrors.length > 0" class="text-destructive text-sm">
+            {{ durationErrors[0] }}
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 md:flex-row md:items-start">
+          <div class="flex flex-1">
+            <div class="flex w-full flex-col space-y-2">
+              <label class="text-base font-medium">{{ dateLabel }}</label>
+              <div
+                class="rounded-lg border"
+                :class="{ 'border-destructive': dateErrors.length > 0 }"
+              >
+                <Calendar
+                  :default-placeholder="today(getLocalTimeZone())"
+                  :model-value="calendarDateFromValue(selectedDate || '')"
+                  :locale="locale"
+                  :week-starts-on="1"
+                  class="w-full"
+                  :disabled="disabled"
+                  :is-date-disabled="isDateDisabled"
+                  :min-value="today(getLocalTimeZone())"
+                  layout="month-and-year"
+                  @update:model-value="handleDateChange"
+                />
+              </div>
+              <p v-if="dateErrors.length > 0" class="text-destructive text-sm">
+                {{ dateErrors[0] }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex min-h-80 flex-1 md:min-h-0 md:self-stretch">
+            <div class="flex w-full flex-col">
+              <label class="text-base font-medium">
+                {{ timeSlotsLabel }}
+                <span v-if="selectedDate" class="text-muted-foreground ml-2 text-sm">
+                  {{ formatDateShort(selectedDate) }}
+                </span>
+              </label>
+              <div
+                class="relative mt-2 flex min-h-0 flex-1 flex-col rounded-lg border p-4"
+                :class="{ 'border-destructive': timeSlotErrors.length > 0 }"
+                aria-live="polite"
+              >
+                <div
+                  v-if="isLoadingSlots"
+                  class="flex h-full items-center justify-center"
+                  role="status"
+                >
+                  <div class="border-primary h-8 w-8 animate-spin rounded-full border-b-2" />
+                </div>
+
+                <div
+                  v-else-if="fetchError"
+                  class="text-destructive absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
+                >
+                  <p>{{ fetchError.message }}</p>
+                  <Button variant="outline" size="sm" class="mt-2" @click="fetchAvailability">
+                    {{ t('forms.render.templates.dateTimeSelect.retry') }}
+                  </Button>
+                </div>
+
+                <div
+                  v-else-if="slotsForSelectedDate.length > 0"
+                  class="absolute inset-4 space-y-2 overflow-y-auto"
+                >
+                  <Button
+                    v-for="slot in slotsForSelectedDate"
+                    :key="slot.start"
+                    :variant="selectedTimeSlot?.start === slot.start ? 'default' : 'outline'"
+                    type="button"
+                    class="w-full justify-start"
+                    :disabled="disabled"
+                    @click="selectTimeSlot(slot)"
+                  >
+                    {{ formatTime(slot.start) }} - {{ formatTime(slot.end) }}
+                  </Button>
+                </div>
+
+                <div
+                  v-else
+                  class="text-muted-foreground absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
+                >
+                  <Clock class="mb-3 h-12 w-12 opacity-50" />
+                  <p v-if="previewMode && needsDurationSelection && !selectedDuration">
+                    {{ t('forms.render.templates.dateTimeSelect.selectDuration') }}
+                  </p>
+                  <p v-else-if="previewMode && !selectedDate">
+                    {{ t('forms.render.templates.dateTimeSelect.selectDate') }}
+                  </p>
+                  <p v-else-if="canShowNoSlotsMessage">
+                    {{ t('forms.render.templates.dateTimeSelect.noSlotsAvailable') }}
+                  </p>
+                  <p v-else-if="!selectedDate && needsDurationSelection">
+                    {{ t('forms.render.templates.dateTimeSelect.selectDateAndDuration') }}
+                  </p>
+                  <p v-else-if="needsDurationSelection && !selectedDuration">
+                    {{ t('forms.render.templates.dateTimeSelect.selectDuration') }}
+                  </p>
+                  <p v-else>
+                    {{ t('forms.render.templates.dateTimeSelect.selectDate') }}
+                  </p>
+                </div>
+              </div>
+              <p v-if="timeSlotErrors.length > 0" class="text-destructive mt-2 text-sm">
+                {{ timeSlotErrors[0] }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</template>

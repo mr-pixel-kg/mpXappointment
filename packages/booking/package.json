@@ -17,24 +17,9 @@
     "format:check": "prettier . --check"
   },
   "dependencies": {
-    "@mr-pixel-kg/booking-core": "workspace:*",
-    "@mr-pixel-kg/booking-theme": "workspace:*",
-    "@nuxtjs/i18n": "10.2.3",
-    "@nuxtjs/seo": "3.4.0",
-    "@pinia/nuxt": "^0.11.3",
-    "@tanstack/vue-table": "^8.21.3",
-    "@unovis/ts": "^1.6.4",
-    "@unovis/vue": "^1.6.4",
-    "@vueuse/core": "^14.2.1",
-    "lucide-vue-next": "^0.575.0",
+    "@mr-pixel-kg/booking": "workspace:*",
     "nuxt": "^4.3.1",
-    "pinia": "^3.0.4",
-    "reka-ui": "^2.8.2",
-    "shadcn-nuxt": "2.4.3",
-    "tailwindcss": "^4.2.1",
-    "vue": "^3.5.29",
-    "vue-router": "^5.0.3",
-    "vue-sonner": "^2.0.9"
+    "tailwindcss": "^4.2.1"
   },
   "devDependencies": {
     "@intlify/eslint-plugin-vue-i18n": "^4.3.0",
@@ -43,7 +28,7 @@
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.56.0",
+    "typescript-eslint": "^8.56.1",
     "vue-tsc": "^3.2.5"
   }
 }

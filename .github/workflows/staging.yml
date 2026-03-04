@@ -32,18 +32,10 @@ jobs:
             packages/booking
             .github
 
-      - name: Publish booking-core
+      - name: Publish booking
         uses: ./.github/actions/publish-module
         with:
-          module-dir: packages/booking/modules/booking-core
-          workspace-dir: packages/booking
-          registry-token: ${{ secrets.GITHUB_TOKEN }}
-          dev-version: ${{ github.sha }}
-
-      - name: Publish booking-theme
-        uses: ./.github/actions/publish-module
-        with:
-          module-dir: packages/booking/modules/booking-theme
+          module-dir: packages/booking/module
           workspace-dir: packages/booking
           registry-token: ${{ secrets.GITHUB_TOKEN }}
           dev-version: ${{ github.sha }}
