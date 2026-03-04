@@ -1,4 +1,4 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 import { MoreHorizontal } from 'lucide-vue-next';
 import { cn } from '../../../utils/cn';

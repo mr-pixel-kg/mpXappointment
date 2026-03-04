@@ -1,6 +1,5 @@
 import { computed, type Ref } from 'vue';
-import { useI18n } from '#imports';
-import { BookingApiError, getErrorMessageKey } from '../utils/api-error';
+import { useI18n, BookingApiError, getErrorMessageKey } from '#imports';
 
 export function useFetchErrorMessage(
   fetchError: Ref<Error | null | undefined>,

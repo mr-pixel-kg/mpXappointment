@@ -21,7 +21,7 @@ const { t } = useI18n();
     <AlertDescription class="flex items-center justify-between">
       <span>{{ message }}</span>
       <Button v-if="retryable" variant="outline" size="sm" @click="emit('retry')">
-        {{ t('error.retry') }}
+        {{ t('publicBooking.errors.retry') }}
       </Button>
     </AlertDescription>
   </Alert>

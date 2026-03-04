@@ -1,15 +1,17 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { useI18n, useNuxtApp } from '#imports';
-import type {
-  PublicBookingFormResponseDto,
-  PublicBookingSubmissionResponseDto,
-  FormSchema,
-  UserFacingError,
-} from '../types';
-import { useBookingApi } from '../composables/useBookingApi';
-import { AppointmentStatus } from '../types';
-import { getErrorMessageKey, isRetryableError } from '../utils/api-error';
+import {
+  useI18n,
+  useNuxtApp,
+  useBookingApi,
+  AppointmentStatus,
+  getErrorMessageKey,
+  isRetryableError,
+  type PublicBookingFormResponseDto,
+  type PublicBookingSubmissionResponseDto,
+  type FormSchema,
+  type UserFacingError,
+} from '#imports';
 
 export const useBookingStore = defineStore('booking', () => {
   const { t } = useI18n();

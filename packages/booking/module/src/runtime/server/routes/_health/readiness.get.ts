@@ -2,7 +2,8 @@ import { defineEventHandler, setResponseStatus } from 'h3';
 import { useRuntimeConfig } from 'nitropack/runtime';
 
 export default defineEventHandler(async (event) => {
-  const { apiBaseUrl } = useRuntimeConfig(event) as { apiBaseUrl: string };
+  const config = useRuntimeConfig(event);
+  const apiBaseUrl = config.apiBaseUrl as string;
 
   const checks: Record<string, { status: string; message?: string }> = {};
 

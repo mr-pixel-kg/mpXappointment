@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Calendar, Clock } from 'lucide-vue-next';
-import { useFormatters } from '../../composables/useFormatters';
+import { useFormatters } from '#imports';
 
 defineProps<{
   calendarName: string;

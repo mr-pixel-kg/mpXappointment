@@ -11,5 +11,7 @@ export interface BookingModuleOptions {
   siteName?: string;
   siteDescription?: string;
   fallbackLocale?: string;
+  organizationSlug?: string;
   routes?: BookingRouteConfig;
+  disableRedirectMiddleware?: boolean;
 }

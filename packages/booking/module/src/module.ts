@@ -84,10 +84,12 @@ export default defineNuxtModule<ModuleOptions>({
       pathPrefix: false,
     });
 
-    addServerHandler({
-      middleware: true,
-      handler: resolve('./runtime/server/middleware/book-redirect'),
-    });
+    if (!options.disableRedirectMiddleware) {
+      addServerHandler({
+        middleware: true,
+        handler: resolve('./runtime/server/middleware/book-redirect'),
+      });
+    }
 
     addServerHandler({
       route: '/_health/liveness',
@@ -111,7 +113,12 @@ export default defineNuxtModule<ModuleOptions>({
     appVersion = JSON.parse(readFileSync(appPkgPath, 'utf-8')).version || '0.0.0';
     nuxt.options.runtimeConfig.public.appVersion = appVersion;
 
+    nuxt.options.runtimeConfig.public.organizationSlug = options.organizationSlug || '';
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
+    nuxt.options.runtimeConfig.public.siteName =
+      options.siteName || nuxt.options.runtimeConfig.public.siteName || 'mpXappointment';
+    nuxt.options.runtimeConfig.public.siteDescription =
+      options.siteDescription || nuxt.options.runtimeConfig.public.siteDescription || '';
 
     const nuxtOpts = nuxt.options as unknown as Record<string, Record<string, unknown>>;
     const i18nConfig = (nuxtOpts.i18n ??= {});
@@ -173,7 +180,11 @@ export default defineNuxtModule<ModuleOptions>({
         { name: 'home', path: '/', file: 'index.vue' },
         {
           name: 'booking-form',
-          path: routeConfig?.bookingForm ?? '/:orgSlug/:calendarSlug/:formSlug',
+          path:
+            routeConfig?.bookingForm ??
+            (options.organizationSlug
+              ? '/:calendarSlug/:formSlug'
+              : '/:orgSlug/:calendarSlug/:formSlug'),
           file: 'booking-form.vue',
         },
         {
@@ -217,7 +228,10 @@ declare module '@nuxt/schema' {
   interface PublicRuntimeConfig {
     apiBaseUrl: string;
     siteUrl: string;
+    siteName: string;
+    siteDescription: string;
     appVersion: string;
+    organizationSlug: string;
     bookingRoutes: import('./runtime/types/definitions/module-options').BookingRouteConfig;
   }
   interface RuntimeConfig {

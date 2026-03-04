@@ -1,13 +1,26 @@
 import { readonly, ref, watch, type DeepReadonly, type Ref } from 'vue';
-import { useI18n } from '#imports';
+import {
+  useI18n,
+  useBookingApi,
+  formatCalendarDate,
+  type AvailabilitySlotDto,
+  type UserFacingError,
+} from '#imports';
 import { getLocalTimeZone, today } from '@internationalized/date';
-import type { AvailabilitySlotDto, UserFacingError } from '../types';
-import { useBookingApi } from './useBookingApi';
-import { formatCalendarDate } from '../utils/helpers';
 
-const PREVIEW_WORKING_HOURS_START = 9;
-const PREVIEW_WORKING_HOURS_END = 17;
-const LOOKAHEAD_DAYS = 30;
+const DEFAULT_PREVIEW_HOURS_START = 9;
+const DEFAULT_PREVIEW_HOURS_END = 17;
+const DEFAULT_LOOKAHEAD_DAYS = 30;
+
+export interface AvailabilityOptions {
+  calendarFormId: Ref<string | undefined>;
+  previewMode: Ref<boolean>;
+  selectedDuration: Ref<number | null>;
+  selectedCalendarDate: Ref<string>;
+  lookaheadDays?: Ref<number>;
+  previewHoursStart?: Ref<number>;
+  previewHoursEnd?: Ref<number>;
+}
 
 export interface AvailabilityState {
   isLoadingSlots: Readonly<Ref<boolean>>;
@@ -19,12 +32,7 @@ export interface AvailabilityState {
   setPreviewSlots: (dateStr: string, duration: number) => void;
 }
 
-export function useAvailability(options: {
-  calendarFormId: Ref<string | undefined>;
-  previewMode: Ref<boolean>;
-  selectedDuration: Ref<number | null>;
-  selectedCalendarDate: Ref<string>;
-}): AvailabilityState {
+export function useAvailability(options: AvailabilityOptions): AvailabilityState {
   const { t } = useI18n();
   const { getAvailability } = useBookingApi();
 
@@ -35,15 +43,17 @@ export function useAvailability(options: {
   function generatePreviewSlots(dateStr: string, duration: number): AvailabilitySlotDto[] {
     const slots: AvailabilitySlotDto[] = [];
     const baseDate = new Date(dateStr);
+    const hoursStart = options.previewHoursStart?.value ?? DEFAULT_PREVIEW_HOURS_START;
+    const hoursEnd = options.previewHoursEnd?.value ?? DEFAULT_PREVIEW_HOURS_END;
 
-    for (let hour = PREVIEW_WORKING_HOURS_START; hour < PREVIEW_WORKING_HOURS_END; hour++) {
+    for (let hour = hoursStart; hour < hoursEnd; hour++) {
       const start = new Date(baseDate);
       start.setHours(hour, 0, 0, 0);
 
       const end = new Date(start);
       end.setMinutes(start.getMinutes() + duration);
 
-      if (end.getHours() <= PREVIEW_WORKING_HOURS_END) {
+      if (end.getHours() <= hoursEnd) {
         slots.push({
           date: dateStr,
           start: start.toISOString(),
@@ -71,7 +81,9 @@ export function useAvailability(options: {
     try {
       const todayDate = today(getLocalTimeZone());
       const startDate = formatCalendarDate(todayDate);
-      const endDateObj = todayDate.add({ days: LOOKAHEAD_DAYS });
+      const endDateObj = todayDate.add({
+        days: options.lookaheadDays?.value ?? DEFAULT_LOOKAHEAD_DAYS,
+      });
       const endDate = formatCalendarDate(endDateObj);
 
       const response = await getAvailability(options.calendarFormId.value, {

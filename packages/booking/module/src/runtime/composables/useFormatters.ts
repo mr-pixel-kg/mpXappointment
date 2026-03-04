@@ -4,7 +4,7 @@ export interface Formatters {
   formatDate: (date: Date | string) => string;
   formatDateShort: (date: Date | string) => string;
   formatTime: (date: Date | string) => string;
-  utcToLocalDateString: (utcIsoString: string) => string;
+  isoToLocalDateString: (isoString: string) => string;
 }
 
 export function useFormatters(): Formatters {
@@ -37,9 +37,9 @@ export function useFormatters(): Formatters {
     });
   }
 
-  function utcToLocalDateString(utcIsoString: string): string {
+  function isoToLocalDateString(isoString: string): string {
     try {
-      const date = new Date(utcIsoString);
+      const date = new Date(isoString);
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
@@ -49,5 +49,5 @@ export function useFormatters(): Formatters {
     }
   }
 
-  return { formatDate, formatDateShort, formatTime, utcToLocalDateString };
+  return { formatDate, formatDateShort, formatTime, isoToLocalDateString };
 }

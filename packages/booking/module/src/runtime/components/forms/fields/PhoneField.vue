@@ -2,8 +2,16 @@
 import type { FormField } from '#imports';
 import BaseInput from './BaseInput.vue';
 
-defineProps<{ field: FormField; modelValue?: string | null; error?: string; disabled?: boolean }>();
-defineEmits<{ 'update:modelValue': [value: string] }>();
+defineProps<{
+  field: FormField;
+  modelValue?: string | null;
+  error?: string;
+  disabled?: boolean;
+}>();
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string];
+}>();
 </script>
 
 <template>
@@ -14,6 +22,6 @@ defineEmits<{ 'update:modelValue': [value: string] }>();
     :disabled="disabled"
     input-type="tel"
     placeholder-key="forms.render.fields.phone.placeholder"
-    @update:model-value="$emit('update:modelValue', $event)"
+    @update:model-value="emit('update:modelValue', $event)"
   />
 </template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
-  type FormStep,
-  type FormSchema,
+  type TemplateComponentProps,
   TemplateFieldId,
   useI18n,
   useFormatters,
@@ -11,15 +10,7 @@ import {
 } from '#imports';
 import { Calendar, Clock, Timer, User, Mail, Phone } from 'lucide-vue-next';
 
-const props = defineProps<{
-  step: FormStep;
-  schema: FormSchema;
-  values: Record<string, unknown>;
-  errors: Record<string, string>;
-  disabled?: boolean;
-  previewMode?: boolean;
-  calendarFormId?: string;
-}>();
+const props = defineProps<TemplateComponentProps>();
 
 defineEmits<{
   'update:value': [fieldId: string, value: unknown];

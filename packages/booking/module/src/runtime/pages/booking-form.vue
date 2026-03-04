@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { useAsyncData, useI18n, useRoute } from '#imports';
-import { useBooking } from '../composables/useBooking';
-import { useFetchErrorMessage } from '../composables/useFetchErrorMessage';
-import { useBookingSeo } from '../composables/useBookingSeo';
+import {
+  useAsyncData,
+  useI18n,
+  useRoute,
+  useRuntimeConfig,
+  useBooking,
+  useFetchErrorMessage,
+  useBookingSeo,
+} from '#imports';
 const route = useRoute();
 const { t } = useI18n();
 const booking = useBooking();
-const { orgSlug, calendarSlug, formSlug } = route.params as {
-  orgSlug: string;
-  calendarSlug: string;
-  formSlug: string;
-};
+const config = useRuntimeConfig();
+const configuredOrgSlug = config.public.organizationSlug as string;
+
+const orgSlug = configuredOrgSlug || (route.params.orgSlug as string);
+const calendarSlug = route.params.calendarSlug as string;
+const formSlug = route.params.formSlug as string;
 
 const { error: fetchError } = await useAsyncData(
   `booking-form-${orgSlug}-${calendarSlug}-${formSlug}`,

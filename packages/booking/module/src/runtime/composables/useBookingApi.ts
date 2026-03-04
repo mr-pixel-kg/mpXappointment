@@ -1,15 +1,16 @@
-import { useRuntimeConfig, useI18n } from '#imports';
+import {
+  useRuntimeConfig,
+  useI18n,
+  BookingApiError,
+  type PublicBookingFormResponseDto,
+  type PublicBookingSubmitDto,
+  type PublicBookingSubmissionResponseDto,
+  type PublicAppointmentResponseDto,
+  type CancelAppointmentDto,
+  type PublicAvailabilityQueryDto,
+  type PublicAvailabilityResponseDto,
+} from '#imports';
 import { ofetch } from 'ofetch';
-import type {
-  PublicBookingFormResponseDto,
-  PublicBookingSubmitDto,
-  PublicBookingSubmissionResponseDto,
-  PublicAppointmentResponseDto,
-  CancelAppointmentDto,
-  PublicAvailabilityQueryDto,
-  PublicAvailabilityResponseDto,
-} from '../types';
-import { BookingApiError } from '../utils/api-error';
 
 export interface BookingApi {
   getFormBySlug(

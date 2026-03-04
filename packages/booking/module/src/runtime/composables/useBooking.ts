@@ -1,15 +1,12 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useI18n } from '#imports';
-import { useBookingStore } from '../stores/booking';
-import { useConditions } from './useConditions';
-import { useFormValidation } from './useFormValidation';
+import { useI18n, useBookingStore, useConditions, useFormValidation } from '#imports';
 
 export function useBooking() {
   const store = useBookingStore();
   const { t } = useI18n();
   const { evaluateCondition } = useConditions(computed(() => store.values));
-  const { errors, validateStep, clearError, clearAllErrors } = useFormValidation(
+  const { errors, validateStep, validateField, clearError, clearAllErrors } = useFormValidation(
     computed(() => store.values),
     t,
     evaluateCondition,
@@ -35,12 +32,13 @@ export function useBooking() {
     isFirstStep,
     isLastStep,
     validateStep,
+    validateField,
     clearError,
     clearAllErrors,
     updateValue: store.updateValue,
     submitBooking: store.submitBooking,
     retrySubmit: store.retrySubmit,
     fetchForm: store.fetchForm,
-    resetBooking: store.$reset,
+    reset: store.$reset,
   };
 }

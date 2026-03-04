@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import {
-  type FormStep,
-  type FormSchema,
   type FieldOption,
+  type FormField,
   type AvailabilitySlotDto,
+  type TemplateComponentProps,
+  type DateTimeSelectConfig,
   useI18n,
   useFormatters,
   computed,
@@ -19,29 +20,25 @@ import type { DateValue } from 'reka-ui';
 
 const DEFAULT_DURATION_VALUES = [15, 30, 45, 60, 90, 120];
 
-const props = defineProps<{
-  step: FormStep;
-  schema: FormSchema;
-  values: Record<string, unknown>;
-  errors: Record<string, string>;
-  disabled?: boolean;
-  previewMode?: boolean;
-  calendarFormId?: string;
-}>();
+const props = defineProps<TemplateComponentProps>();
 
 const emit = defineEmits<{
   'update:value': [fieldId: string, value: unknown];
 }>();
 
 const { t, locale } = useI18n();
-const { formatTime, formatDateShort, utcToLocalDateString } = useFormatters();
+const { formatTime, formatDateShort, isoToLocalDateString } = useFormatters();
 
 const selectedCalendarDate = ref('');
 
-const dateField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.DATE));
-const timeField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.TIME));
+const dateField = computed(() =>
+  props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.DATE),
+);
+const timeField = computed(() =>
+  props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.TIME),
+);
 const durationField = computed(() =>
-  props.step.fields?.find((f) => f.id === TemplateFieldId.DURATION),
+  props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.DURATION),
 );
 
 const dateLabel = computed(
@@ -88,7 +85,7 @@ const selectedDuration = computed(() => currentDuration.value ?? defaultDuration
 const selectedDate = computed(() => {
   const startTime = props.values[TemplateFieldId.START_TIME] as string | undefined;
   if (startTime) {
-    return utcToLocalDateString(startTime);
+    return isoToLocalDateString(startTime);
   }
   return selectedCalendarDate.value;
 });
@@ -98,6 +95,12 @@ const needsDurationSelection = computed(() => durationOptions.value.length > 1);
 const calendarFormIdRef = computed(() => props.calendarFormId);
 const previewModeRef = computed(() => !!props.previewMode);
 const selectedDurationRef = computed(() => selectedDuration.value);
+const templateConfig = computed(
+  () => props.step.templateConfig as DateTimeSelectConfig | undefined,
+);
+const lookaheadDaysRef = computed(() => templateConfig.value?.lookaheadDays ?? 30);
+const previewHoursStartRef = computed(() => templateConfig.value?.workingHoursStart ?? 9);
+const previewHoursEndRef = computed(() => templateConfig.value?.workingHoursEnd ?? 17);
 
 const {
   isLoadingSlots,
@@ -111,18 +114,21 @@ const {
   previewMode: previewModeRef,
   selectedDuration: selectedDurationRef,
   selectedCalendarDate,
+  lookaheadDays: lookaheadDaysRef,
+  previewHoursStart: previewHoursStartRef,
+  previewHoursEnd: previewHoursEndRef,
 });
 
 const slotsForSelectedDate = computed(() => {
   if (!selectedDate.value) return [];
   return availableSlots.value.filter(
-    (slot) => utcToLocalDateString(slot.start) === selectedDate.value,
+    (slot) => isoToLocalDateString(slot.start) === selectedDate.value,
   );
 });
 
 const datesWithSlots = computed(() => {
   const dates = new Set<string>();
-  availableSlots.value.forEach((slot) => dates.add(utcToLocalDateString(slot.start)));
+  availableSlots.value.forEach((slot) => dates.add(isoToLocalDateString(slot.start)));
   return dates;
 });
 
@@ -234,7 +240,7 @@ function updateDuration(value: string) {
 }
 
 function selectTimeSlot(slot: AvailabilitySlotDto) {
-  const dateStr = utcToLocalDateString(slot.start);
+  const dateStr = isoToLocalDateString(slot.start);
   const timeStr = formatTime(slot.start);
   emit('update:value', TemplateFieldId.DATE, dateStr);
   emit('update:value', TemplateFieldId.TIME, timeStr);

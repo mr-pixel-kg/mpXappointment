@@ -13,7 +13,7 @@ export interface BookingPluginOptions {
   templates?: Partial<Record<TemplateStepType, Component>>;
 }
 
-export function registerBookingOverrides(options: BookingPluginOptions) {
+export function defineBookingPlugin(options: BookingPluginOptions) {
   clearFieldOverrides();
   clearTemplateOverrides();
 

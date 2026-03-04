@@ -8,8 +8,8 @@ import {
   defineOrganization,
   defineWebPage,
   defineOgImageComponent,
+  type PublicBookingFormResponseDto,
 } from '#imports';
-import type { PublicBookingFormResponseDto } from '../types';
 
 export function useBookingSeo(options: {
   formData: Ref<PublicBookingFormResponseDto | null>;
@@ -20,8 +20,11 @@ export function useBookingSeo(options: {
   const { t } = useI18n();
   const runtimeConfig = useRuntimeConfig();
   const { formData, orgSlug, calendarSlug, formSlug } = options;
+  const configuredOrgSlug = runtimeConfig.public.organizationSlug as string;
 
-  const canonicalUrl = `${runtimeConfig.public.siteUrl}/${orgSlug}/${calendarSlug}/${formSlug}`;
+  const canonicalUrl = configuredOrgSlug
+    ? `${runtimeConfig.public.siteUrl}/${calendarSlug}/${formSlug}`
+    : `${runtimeConfig.public.siteUrl}/${orgSlug}/${calendarSlug}/${formSlug}`;
 
   function resolveBrowserTitle(): string {
     const data = formData.value;

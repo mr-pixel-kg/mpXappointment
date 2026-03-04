@@ -1,6 +1,5 @@
 import type { Ref } from 'vue';
-import type { ConditionGroup } from '../types';
-import { ConditionOperator } from '../types';
+import { ConditionOperator, type ConditionGroup } from '#imports';
 
 export function useConditions(allValues: Ref<Record<string, unknown>>) {
   function evaluateCondition(condition: ConditionGroup | undefined): boolean {

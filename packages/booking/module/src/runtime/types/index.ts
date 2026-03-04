@@ -1,3 +1,5 @@
+import type { FormField, FormSchema, FormStep } from './definitions/form.types';
+
 export { AppointmentStatus } from './definitions/appointment.types';
 export type { AttendeeInfo, CancelAppointmentDto } from './definitions/appointment.types';
 
@@ -55,4 +57,11 @@ export interface TemplateComponentProps {
   disabled?: boolean;
   previewMode?: boolean;
   calendarFormId?: string;
+}
+
+export interface FieldComponentProps {
+  field: FormField;
+  modelValue: unknown;
+  error?: string;
+  disabled?: boolean;
 }

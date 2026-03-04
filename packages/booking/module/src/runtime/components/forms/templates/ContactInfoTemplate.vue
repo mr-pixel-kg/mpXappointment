@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { type FormStep, type FormSchema, TemplateFieldId, computed, useI18n } from '#imports';
+import {
+  type FormField,
+  type TemplateComponentProps,
+  TemplateFieldId,
+  computed,
+  useI18n,
+} from '#imports';
 import { Mail, Phone } from 'lucide-vue-next';
 
-const props = defineProps<{
-  step: FormStep;
-  schema: FormSchema;
-  values: Record<string, unknown>;
-  errors: Record<string, string>;
-  disabled?: boolean;
-  previewMode?: boolean;
-  calendarFormId?: string;
-}>();
+const props = defineProps<TemplateComponentProps>();
 
 const emit = defineEmits<{
   'update:value': [fieldId: string, value: unknown];
@@ -19,13 +17,17 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const firstNameField = computed(() =>
-  props.step.fields?.find((f) => f.id === TemplateFieldId.FIRST_NAME),
+  props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.FIRST_NAME),
 );
 const lastNameField = computed(() =>
-  props.step.fields?.find((f) => f.id === TemplateFieldId.LAST_NAME),
+  props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.LAST_NAME),
 );
-const emailField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.EMAIL));
-const phoneField = computed(() => props.step.fields?.find((f) => f.id === TemplateFieldId.PHONE));
+const emailField = computed(() =>
+  props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.EMAIL),
+);
+const phoneField = computed(() =>
+  props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.PHONE),
+);
 
 const showPhone = computed(() => !!phoneField.value);
 
