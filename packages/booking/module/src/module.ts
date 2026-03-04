@@ -12,17 +12,11 @@ import {
 } from '@nuxt/kit';
 import { updateSiteConfig } from 'nuxt-site-config-kit';
 import tailwindcss from '@tailwindcss/vite';
+import type { BookingModuleOptions } from './runtime/types/definitions/module-options';
 
 const { resolve } = createResolver(import.meta.url);
 
-export interface ModuleOptions {
-  serverApiUrl?: string;
-  publicApiUrl?: string;
-  siteUrl?: string;
-  siteName?: string;
-  siteDescription?: string;
-  fallbackLocale?: string;
-}
+export type ModuleOptions = BookingModuleOptions;
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
@@ -113,8 +107,11 @@ export default defineNuxtModule<ModuleOptions>({
 
     const appPkgPath = join(nuxt.options.rootDir, 'package.json');
 
-    nuxt.options.runtimeConfig.public.appVersion =
-      JSON.parse(readFileSync(appPkgPath, 'utf-8')).version || '0.0.0';
+    let appVersion = '0.0.0';
+    appVersion = JSON.parse(readFileSync(appPkgPath, 'utf-8')).version || '0.0.0';
+    nuxt.options.runtimeConfig.public.appVersion = appVersion;
+
+    nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
 
     const nuxtOpts = nuxt.options as unknown as Record<string, Record<string, unknown>>;
     const i18nConfig = (nuxtOpts.i18n ??= {});
@@ -170,31 +167,60 @@ export default defineNuxtModule<ModuleOptions>({
     });
 
     extendPages((pages) => {
-      pages.push(
-        {
-          name: 'home',
-          path: '/',
-          file: resolve('./runtime/pages/index.vue'),
-        },
+      const routeConfig = options.routes;
+
+      const modulePages = [
+        { name: 'home', path: '/', file: 'index.vue' },
         {
           name: 'booking-form',
-          path: '/:orgSlug/:calendarSlug/:formSlug',
-          file: resolve('./runtime/pages/booking-form.vue'),
+          path: routeConfig?.bookingForm ?? '/:orgSlug/:calendarSlug/:formSlug',
+          file: 'booking-form.vue',
         },
         {
           name: 'booking-confirm',
-          path: '/confirm/:token',
-          file: resolve('./runtime/pages/confirm.vue'),
+          path: routeConfig?.confirm ?? '/confirm/:token',
+          file: 'confirm.vue',
         },
         {
           name: 'booking-cancel',
-          path: '/cancel/:token',
-          file: resolve('./runtime/pages/cancel.vue'),
+          path: routeConfig?.cancel ?? '/cancel/:token',
+          file: 'cancel.vue',
         },
-      );
+      ];
+
+      for (const modulePage of modulePages) {
+        const existsInConsumer = pages.some(
+          (p) => p.path === modulePage.path || p.name === modulePage.name,
+        );
+        if (!existsInConsumer) {
+          pages.push({
+            name: modulePage.name,
+            path: modulePage.path,
+            file: resolve(`./runtime/pages/${modulePage.file}`),
+          });
+        }
+      }
     });
 
     addPlugin(resolve('./runtime/plugins/register-components'));
     addPlugin(resolve('./runtime/plugins/ssr-width'));
   },
 });
+
+declare module '@nuxt/schema' {
+  interface NuxtConfig {
+    booking?: Partial<BookingModuleOptions>;
+  }
+  interface NuxtOptions {
+    booking: BookingModuleOptions;
+  }
+  interface PublicRuntimeConfig {
+    apiBaseUrl: string;
+    siteUrl: string;
+    appVersion: string;
+    bookingRoutes: import('./runtime/types/definitions/module-options').BookingRouteConfig;
+  }
+  interface RuntimeConfig {
+    apiBaseUrl: string;
+  }
+}

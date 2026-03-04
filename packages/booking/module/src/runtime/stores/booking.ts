@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { useI18n } from '#imports';
+import { useI18n, useNuxtApp } from '#imports';
 import type {
   PublicBookingFormResponseDto,
   PublicBookingSubmissionResponseDto,
@@ -13,6 +13,7 @@ import { getErrorMessageKey, isRetryableError } from '../utils/api-error';
 
 export const useBookingStore = defineStore('booking', () => {
   const { t } = useI18n();
+  const nuxtApp = useNuxtApp();
   const api = useBookingApi();
 
   const formData = ref<PublicBookingFormResponseDto | null>(null);
@@ -37,6 +38,15 @@ export const useBookingStore = defineStore('booking', () => {
   async function submitBooking(data: Record<string, unknown>) {
     if (!formData.value) return;
 
+    let cancelled = false;
+    await nuxtApp.callHook('booking:before-submit', {
+      data,
+      cancel: () => {
+        cancelled = true;
+      },
+    });
+    if (cancelled) return;
+
     lastSubmittedData.value = data;
     isSubmitting.value = true;
     submitError.value = null;
@@ -52,11 +62,19 @@ export const useBookingStore = defineStore('booking', () => {
             }
           : {},
       });
+      await nuxtApp.callHook('booking:after-submit', {
+        result: submissionResult.value,
+      });
     } catch (e) {
+      const retryable = isRetryableError(e);
       submitError.value = {
         message: t(getErrorMessageKey(e)),
-        retryable: isRetryableError(e),
+        retryable,
       };
+      await nuxtApp.callHook('booking:submit-error', {
+        error: e,
+        retryable,
+      });
     } finally {
       isSubmitting.value = false;
     }

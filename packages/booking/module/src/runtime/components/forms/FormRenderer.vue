@@ -7,6 +7,7 @@ import {
   useConditions,
   useFormValidation,
   useI18n,
+  useNuxtApp,
   watch,
   type FormSchema,
   type FormStep,
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const nuxtApp = useNuxtApp();
 
 const booking = props.previewMode ? null : useBooking();
 
@@ -147,24 +149,52 @@ function focusFirstFieldInStep() {
 
 async function goToPreviousStep() {
   if (!isFirstStep.value) {
+    const from = currentStepIndex.value;
     currentStepIndex.value--;
+    await nuxtApp.callHook('booking:step-change', {
+      from,
+      to: currentStepIndex.value,
+      step: currentStep.value,
+    });
     await nextTick();
     focusFirstFieldInStep();
   }
 }
 
 async function goToNextStep() {
-  if (!currentStep.value || !validateStep(currentStep.value)) return;
+  if (!currentStep.value) return;
+
+  if (!validateStep(currentStep.value)) {
+    await nuxtApp.callHook('booking:validation-error', {
+      stepId: currentStep.value.id,
+      errors: { ...errors.value },
+    });
+    return;
+  }
 
   if (!isLastStep.value) {
+    const from = currentStepIndex.value;
     currentStepIndex.value++;
+    await nuxtApp.callHook('booking:step-change', {
+      from,
+      to: currentStepIndex.value,
+      step: currentStep.value,
+    });
     await nextTick();
     focusFirstFieldInStep();
   }
 }
 
-function handleSubmit() {
-  if (!currentStep.value || !validateStep(currentStep.value)) return;
+async function handleSubmit() {
+  if (!currentStep.value) return;
+
+  if (!validateStep(currentStep.value)) {
+    await nuxtApp.callHook('booking:validation-error', {
+      stepId: currentStep.value.id,
+      errors: { ...errors.value },
+    });
+    return;
+  }
 
   if (props.previewMode) return;
 

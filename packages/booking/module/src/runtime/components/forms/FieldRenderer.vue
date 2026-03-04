@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, isLayoutElement, resolveField, type FormField } from '#imports';
+import { computed, isLayoutElement, resolveField, warnUnresolved, type FormField } from '#imports';
 import { TextField } from './fields';
 
 const props = defineProps<{
@@ -21,9 +21,7 @@ const value = computed({
 const componentToRender = computed(() => {
   const component = resolveField(props.field.type);
   if (!component) {
-    console.warn(
-      `[FieldRenderer] Unknown field type: "${props.field.type}". Falling back to TextField.`,
-    );
+    warnUnresolved('field', props.field.type, 'TextField');
   }
   return component || TextField;
 });

@@ -7,6 +7,7 @@ import {
   useConditions,
   FormStepType,
   resolveTemplate,
+  warnUnresolved,
 } from '#imports';
 
 const props = defineProps<{
@@ -45,7 +46,11 @@ function handleFieldUpdate(fieldId: string, value: unknown) {
 
 const templateComponent = computed(() => {
   if (props.step.type !== FormStepType.TEMPLATE || !props.step.templateType) return null;
-  return resolveTemplate(props.step.templateType) ?? null;
+  const component = resolveTemplate(props.step.templateType);
+  if (!component) {
+    warnUnresolved('template', props.step.templateType);
+  }
+  return component ?? null;
 });
 </script>
 

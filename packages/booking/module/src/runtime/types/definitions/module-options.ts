@@ -1,0 +1,15 @@
+export interface BookingRouteConfig {
+  bookingForm?: string;
+  confirm?: string;
+  cancel?: string;
+}
+
+export interface BookingModuleOptions {
+  serverApiUrl?: string;
+  publicApiUrl?: string;
+  siteUrl?: string;
+  siteName?: string;
+  siteDescription?: string;
+  fallbackLocale?: string;
+  routes?: BookingRouteConfig;
+}

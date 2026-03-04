@@ -15,6 +15,12 @@
     ".": {
       "types": "./dist/types.d.mts",
       "import": "./dist/module.mjs"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/types/index.d.ts"
+    },
+    "./types": {
+      "types": "./dist/runtime/types/index.d.ts"
     }
   },
   "main": "./dist/module.mjs",
@@ -22,6 +28,12 @@
     "*": {
       ".": [
         "./dist/types.d.mts"
+      ],
+      "types": [
+        "./dist/runtime/types/index.d.ts"
+      ],
+      "runtime": [
+        "./dist/runtime/types/index.d.ts"
       ]
     }
   },

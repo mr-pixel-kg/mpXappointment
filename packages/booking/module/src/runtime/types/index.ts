@@ -1,7 +1,46 @@
-export * from './appointment.types';
-export * from './public-booking.types';
-export * from './form.types';
-export * from './field-ids';
+export { AppointmentStatus } from './definitions/appointment.types';
+export type { AttendeeInfo, CancelAppointmentDto } from './definitions/appointment.types';
+
+export type {
+  PublicBookingFormResponseDto,
+  PublicBookingSubmissionResponseDto,
+  PublicBookingSubmitDto,
+  PublicAppointmentResponseDto,
+  PublicAvailabilityQueryDto,
+  PublicAvailabilityResponseDto,
+  AvailabilitySlotDto,
+  WeeklyScheduleDto,
+  SubmissionMetadata,
+} from './definitions/public-booking.types';
+
+export {
+  FormFieldType,
+  TemplateStepType,
+  FormStepType,
+  RatingType,
+  ConditionOperator,
+  ConditionLogic,
+} from './definitions/form.types';
+export type {
+  FormField,
+  FormStep,
+  FormSchema,
+  FormSchemaSettings,
+  FieldOption,
+  FieldValidation,
+  ConditionGroup,
+  ConditionRule,
+  DateTimeSelectConfig,
+  ContactInfoConfig,
+  SummaryConfig,
+  TemplateStepConfigData,
+} from './definitions/form.types';
+
+export { TemplateFieldId } from './definitions/field-ids';
+
+export type { BookingModuleOptions, BookingRouteConfig } from './definitions/module-options';
+
+export type { BookingRuntimeHooks } from './definitions/hooks';
 
 export interface UserFacingError {
   message: string;
@@ -9,8 +48,8 @@ export interface UserFacingError {
 }
 
 export interface TemplateComponentProps {
-  step: import('./form.types').FormStep;
-  schema: import('./form.types').FormSchema;
+  step: FormStep;
+  schema: FormSchema;
   values: Record<string, unknown>;
   errors: Record<string, string>;
   disabled?: boolean;

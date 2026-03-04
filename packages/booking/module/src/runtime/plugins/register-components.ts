@@ -1,6 +1,6 @@
 import { defineNuxtPlugin } from '#imports';
-import { registerField, registerTemplate } from '../utils/component-registry';
-import { FormFieldType, TemplateStepType } from '../types/form.types';
+import { registerField, registerTemplate, logRegistrySummary } from '../utils/component-registry';
+import { FormFieldType, TemplateStepType } from '../types';
 import TextField from '../components/forms/fields/TextField.vue';
 import EmailField from '../components/forms/fields/EmailField.vue';
 import PhoneField from '../components/forms/fields/PhoneField.vue';
@@ -22,7 +22,7 @@ import ContactInfoTemplate from '../components/forms/templates/ContactInfoTempla
 import SummaryTemplate from '../components/forms/templates/SummaryTemplate.vue';
 
 export default defineNuxtPlugin({
-  name: 'booking-theme:register-components',
+  name: 'booking:register-components',
   enforce: 'pre',
   setup() {
     registerField(FormFieldType.TEXT, TextField);
@@ -45,5 +45,7 @@ export default defineNuxtPlugin({
     registerTemplate(TemplateStepType.DATE_TIME_SELECT, DateTimeSelectTemplate);
     registerTemplate(TemplateStepType.CONTACT_INFO, ContactInfoTemplate);
     registerTemplate(TemplateStepType.SUMMARY, SummaryTemplate);
+
+    logRegistrySummary('defaults');
   },
 });
