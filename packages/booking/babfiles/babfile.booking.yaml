@@ -41,11 +41,60 @@ tasks:
     run:
       - cmd: pnpm typecheck
 
+  typecheck:module:
+    desc: Type check the booking module
+    dir: ../module
+    run:
+      - cmd: pnpm typecheck
+
   check:
     desc: Pre-commit check (fix and verify)
     run:
       - task: format
       - task: lint:fix
+      - task: typecheck:module
       - task: typecheck
       - log: All checks passed
         level: info
+
+  publish:dev:
+    desc: Build and publish @mr-pixel-kg/booking to GPR with a dev tag
+    dir: ../module
+    run:
+      - cmd: |
+          set -e
+
+          CURRENT_VERSION=$(node -p "require('./package.json').version")
+          TIMESTAMP=$(date +%Y%m%d%H%M%S)
+          DEV_VERSION="0.0.0-dev.${TIMESTAMP}"
+          echo "Publishing dev version: ${DEV_VERSION}"
+
+          cleanup() {
+            node -e "
+              const fs = require('fs');
+              const pkg = JSON.parse(fs.readFileSync('./package.json','utf8'));
+              pkg.version = '${CURRENT_VERSION}';
+              fs.writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
+            "
+          }
+          trap cleanup EXIT
+
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('./package.json','utf8'));
+            pkg.version = '${DEV_VERSION}';
+            fs.writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+
+          echo "Building @mr-pixel-kg/booking..."
+          pnpm prepack
+
+          echo "Publishing @mr-pixel-kg/booking@${DEV_VERSION}..."
+          pnpm publish --no-git-checks --access restricted --tag dev
+
+          echo ""
+          echo "Done! Published:"
+          echo "  @mr-pixel-kg/booking@${DEV_VERSION}"
+          echo ""
+          echo "To consume in another project:"
+          echo "  pnpm add @mr-pixel-kg/booking@dev"
