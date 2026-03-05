@@ -49,5 +49,5 @@ runs:
         provenance: true
         sbom: false
         build-args: ${{ inputs.build-args }}
-        cache-from: type=registry,ref=${{ inputs.image }}:cache
-        cache-to: type=registry,ref=${{ inputs.image }}:cache,mode=max
+        cache-from: type=gha,scope=${{ inputs.cache-scope }}
+        cache-to: type=gha,scope=${{ inputs.cache-scope }},mode=max

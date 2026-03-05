@@ -123,3 +123,11 @@ mpXappointment is a full-stack SaaS platform for managing appointments, calendar
 |:--------------------------------------------------------------------------------------------------:|:-----------------------|:----------------------------------------------------------------------------------------------------------------|
 | <img src="packages/api/src/modules/plugins/integrations/microsoft-calendar/icon.svg" width="24" /> | **Microsoft Calendar** | Two-way sync with Microsoft 365, availability checks, Teams meeting creation, and customizable event templates. |
 |      <img src="packages/api/src/modules/plugins/integrations/discord/icon.svg" width="24" />       | **Discord**            | Rich embed notifications via webhooks for appointment events with role mentions and custom templates.           |
+
+## Booking Components
+
+All available form fields and step templates rendered from the booking module.
+
+<p align="center">
+  <img src="https://github.com/mr-pixel-kg/mpXappointment/releases/latest/download/booking-preview.png" width="100%" alt="Booking Components Preview" />
+</p>
