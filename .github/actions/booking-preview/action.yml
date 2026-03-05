@@ -35,7 +35,7 @@ runs:
 
     - uses: actions/setup-node@v6
       with:
-        node-version-file: .nvmrc
+        node-version: 22
         cache: pnpm
         registry-url: https://npm.pkg.github.com
 
@@ -54,7 +54,7 @@ runs:
     - name: Install Playwright
       shell: bash
       run: |
-        npm install --no-save playwright@${{ inputs.playwright-version }}
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@${{ inputs.playwright-version }}
         npx playwright install --with-deps chromium
 
     - name: Generate preview
@@ -67,9 +67,7 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        VERSION=$(jq -r '.version' package.json)
-        SHORT_SHA=$(git rev-parse --short HEAD)
-        FILENAME="mpxappointment-booking-preview-${VERSION}-${SHORT_SHA}.png"
+        FILENAME="booking-preview.png"
         mv preview.png "$FILENAME"
         echo "file=${{ inputs.working-directory }}/${FILENAME}" >> "$GITHUB_OUTPUT"
         echo "filename=${FILENAME}" >> "$GITHUB_OUTPUT"

@@ -220,13 +220,11 @@ export default defineNuxtModule<ModuleOptions>({
         }
       }
 
-      if (options.enablePreviewPage || nuxt.options.dev) {
-        pages.push({
-          name: 'booking-preview',
-          path: '/__preview',
-          file: resolve('./runtime/pages/preview.vue'),
-        });
-      }
+      pages.push({
+        name: 'booking-preview',
+        path: '/__preview',
+        file: resolve('./runtime/pages/preview.vue'),
+      });
     });
 
     addPlugin(resolve('./runtime/plugins/register-components'));

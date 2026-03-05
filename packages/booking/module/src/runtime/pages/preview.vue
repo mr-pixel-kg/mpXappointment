@@ -190,7 +190,8 @@ const fieldOverrideCount = computed(() => {
       <div class="min-w-0 flex-1">
         <h1 class="truncate text-lg leading-tight font-bold">{{ siteName }}</h1>
         <p class="text-muted-foreground text-xs">
-          {{ registeredFields.size }} fields &middot; {{ registeredTemplates.size }} templates
+          v{{ config.public.appVersion }} &middot; {{ registeredFields.size }} fields &middot;
+          {{ registeredTemplates.size }} templates
           <template v-if="fieldOverrideCount > 0">
             &middot; {{ fieldOverrideCount }} custom
           </template>
