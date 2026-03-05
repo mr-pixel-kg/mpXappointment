@@ -1,0 +1,82 @@
+name: Generate Booking Preview
+description: Capture a preview screenshot of the booking frontend and optionally upload to a release
+
+inputs:
+  registry-token:
+    description: Token for GitHub Packages registry
+    required: true
+  working-directory:
+    description: Directory containing the booking project
+    required: false
+    default: "."
+  release-tag:
+    description: Release tag to upload preview to (skips upload if empty)
+    required: false
+    default: ""
+  playwright-version:
+    description: Playwright version to use
+    required: false
+    default: "1.52.0"
+
+outputs:
+  file:
+    description: Path to the generated preview image
+    value: ${{ steps.meta.outputs.file }}
+  filename:
+    description: Filename of the generated preview image
+    value: ${{ steps.meta.outputs.filename }}
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: "10.30.1"
+
+    - uses: actions/setup-node@v6
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+        registry-url: https://npm.pkg.github.com
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: pnpm install --frozen-lockfile
+      env:
+        NODE_AUTH_TOKEN: ${{ inputs.registry-token }}
+
+    - name: Prepare
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: pnpm dev:prepare
+
+    - name: Install Playwright
+      shell: bash
+      run: |
+        npm install --no-save playwright@${{ inputs.playwright-version }}
+        npx playwright install --with-deps chromium
+
+    - name: Generate preview
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: node "$GITHUB_ACTION_PATH/preview.mjs"
+
+    - name: Prepare artifact
+      id: meta
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        VERSION=$(jq -r '.version' package.json)
+        SHORT_SHA=$(git rev-parse --short HEAD)
+        FILENAME="mpxappointment-booking-preview-${VERSION}-${SHORT_SHA}.png"
+        mv preview.png "$FILENAME"
+        echo "file=${{ inputs.working-directory }}/${FILENAME}" >> "$GITHUB_OUTPUT"
+        echo "filename=${FILENAME}" >> "$GITHUB_OUTPUT"
+
+    - name: Upload to release
+      if: inputs.release-tag != ''
+      shell: bash
+      run: gh release upload "${{ inputs.release-tag }}" "${{ steps.meta.outputs.file }}" --clobber
+      env:
+        GH_TOKEN: ${{ inputs.registry-token }}

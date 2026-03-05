@@ -136,6 +136,28 @@ jobs:
           cache-scope: ${{ matrix.package }}
           registry-password: ${{ secrets.GITHUB_TOKEN }}
 
+  booking-preview:
+    name: Booking Preview
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            packages/booking
+            .github
+
+      - name: Generate booking preview
+        uses: ./.github/actions/booking-preview
+        with:
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: packages/booking
+          release-tag: ${{ github.event.release.tag_name }}
+
   deploy:
     name: Deploy
     needs: build

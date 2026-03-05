@@ -74,6 +74,13 @@ export default defineNuxtModule<ModuleOptions>({
       }
     }
 
+    nuxt.options.nitro.publicAssets ??= [];
+    nuxt.options.nitro.publicAssets.push({
+      dir: resolve('./runtime/public'),
+      maxAge: 60 * 60 * 24 * 365,
+      fallthrough: true,
+    });
+
     addImportsDir(resolve('./runtime/composables'));
     addImportsDir(resolve('./runtime/utils'));
     addImportsDir(resolve('./runtime/stores'));
@@ -115,6 +122,7 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.runtimeConfig.public.organizationSlug = options.organizationSlug || '';
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
+    nuxt.options.runtimeConfig.public.enablePreviewPage = options.enablePreviewPage || false;
     nuxt.options.runtimeConfig.public.siteName =
       options.siteName || nuxt.options.runtimeConfig.public.siteName || 'mpXappointment';
     nuxt.options.runtimeConfig.public.siteDescription =
@@ -211,6 +219,14 @@ export default defineNuxtModule<ModuleOptions>({
           });
         }
       }
+
+      if (options.enablePreviewPage || nuxt.options.dev) {
+        pages.push({
+          name: 'booking-preview',
+          path: '/__preview',
+          file: resolve('./runtime/pages/preview.vue'),
+        });
+      }
     });
 
     addPlugin(resolve('./runtime/plugins/register-components'));
@@ -233,6 +249,7 @@ declare module '@nuxt/schema' {
     appVersion: string;
     organizationSlug: string;
     bookingRoutes: import('./runtime/types/definitions/module-options').BookingRouteConfig;
+    enablePreviewPage: boolean;
   }
   interface RuntimeConfig {
     apiBaseUrl: string;

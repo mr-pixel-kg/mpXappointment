@@ -22,7 +22,7 @@ export default withNuxt(
   },
   {
     files: ['module/**/*.{js,ts,vue}'],
-    ignores: ['module/src/runtime/components/ui/**'],
+    ignores: ['module/src/runtime/components/ui/**', 'module/src/runtime/pages/preview.vue'],
     plugins: { 'vue-i18n': vueI18n },
     rules: {
       'vue-i18n/no-raw-text': [

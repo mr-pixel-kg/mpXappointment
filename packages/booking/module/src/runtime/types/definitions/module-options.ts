@@ -14,4 +14,5 @@ export interface BookingModuleOptions {
   organizationSlug?: string;
   routes?: BookingRouteConfig;
   disableRedirectMiddleware?: boolean;
+  enablePreviewPage?: boolean;
 }
