@@ -13,10 +13,6 @@ inputs:
     description: Release tag to upload preview to (skips upload if empty)
     required: false
     default: ""
-  playwright-version:
-    description: Playwright version to use
-    required: false
-    default: "1.52.0"
 
 outputs:
   file:
@@ -53,27 +49,28 @@ runs:
       run: pnpm dev:prepare
 
     - name: Cache Playwright browsers
-      uses: actions/cache@v4
       id: playwright-cache
+      uses: actions/cache@v4
       with:
         path: ~/.cache/ms-playwright
-        key: playwright-chromium-${{ inputs.playwright-version }}
+        key: playwright-${{ runner.os }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', inputs.working-directory)) }}
 
-    - name: Install Playwright
+    - name: Install Playwright browsers
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: |
-        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm add --save-dev --registry https://registry.npmjs.org playwright@${{ inputs.playwright-version }}
-        if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
-          pnpm exec playwright install --with-deps chromium
-        else
-          pnpm exec playwright install-deps chromium
-        fi
+      run: pnpm exec playwright install --with-deps chromium
+
+    - name: Install Playwright OS deps (cached)
+      if: steps.playwright-cache.outputs.cache-hit == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: pnpm exec playwright install-deps chromium
 
     - name: Generate preview
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: node "$GITHUB_ACTION_PATH/preview.mjs"
+      run: pnpm run preview:screenshot
 
     - name: Prepare artifact
       id: meta
