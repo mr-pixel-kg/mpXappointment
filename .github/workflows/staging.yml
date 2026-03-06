@@ -17,7 +17,7 @@ jobs:
     uses: ./.github/workflows/test.yml
 
   publish-modules:
-    name: Publish Modules (dev)
+    name: Publish Modules
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
