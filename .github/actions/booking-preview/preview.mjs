@@ -29,7 +29,7 @@ const URL = `http://localhost:${PORT}/__preview`;
 
 const env = {
   ...process.env,
-  NUXT_PUBLIC_ENABLE_PREVIEW_PAGE: 'true',
+  BOOKING_ENABLE_PREVIEW_PAGE: 'true',
   NITRO_PRESET: 'node-server',
 };
 

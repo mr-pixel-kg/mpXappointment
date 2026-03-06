@@ -4,7 +4,6 @@ import {
   computed,
   useRuntimeConfig,
   useSeoMeta,
-  showError,
   getAllFields,
   getAllTemplates,
   FormFieldType,
@@ -21,10 +20,6 @@ import {
 definePageMeta({ layout: false });
 
 const config = useRuntimeConfig();
-
-if (!config.public.enablePreviewPage && import.meta.server) {
-  showError({ statusCode: 404, statusMessage: 'Page Not Found' });
-}
 
 useSeoMeta({ robots: 'noindex, nofollow' });
 

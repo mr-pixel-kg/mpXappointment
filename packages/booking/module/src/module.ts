@@ -122,7 +122,8 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.runtimeConfig.public.organizationSlug = options.organizationSlug || '';
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
-    nuxt.options.runtimeConfig.public.enablePreviewPage = options.enablePreviewPage || false;
+    const enablePreviewPage =
+      options.enablePreviewPage ?? process.env.BOOKING_ENABLE_PREVIEW_PAGE === 'true';
     nuxt.options.runtimeConfig.public.siteName =
       options.siteName || nuxt.options.runtimeConfig.public.siteName || 'mpXappointment';
     nuxt.options.runtimeConfig.public.siteDescription =
@@ -220,11 +221,13 @@ export default defineNuxtModule<ModuleOptions>({
         }
       }
 
-      pages.push({
-        name: 'booking-preview',
-        path: '/__preview',
-        file: resolve('./runtime/pages/preview.vue'),
-      });
+      if (enablePreviewPage) {
+        pages.push({
+          name: 'booking-preview',
+          path: '/__preview',
+          file: resolve('./runtime/pages/preview.vue'),
+        });
+      }
     });
 
     addPlugin(resolve('./runtime/plugins/register-components'));
