@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { chromium } from 'playwright';
 import { execSync, spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -26,6 +25,16 @@ const TIMEOUT = Number(values.timeout);
 const FULL_PAGE = values['full-page'];
 const SCALE = Number(values.scale);
 const URL = `http://localhost:${PORT}/__preview`;
+
+// Ensure Playwright chromium browser is installed
+try {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  await browser.close();
+} catch {
+  console.log('Installing Playwright chromium browser...');
+  execSync('npx playwright install chromium', { stdio: 'inherit' });
+}
 
 const env = {
   ...process.env,
@@ -77,6 +86,7 @@ console.log(`Server ready, taking screenshot of ${URL}`);
 
 let exitCode = 0;
 try {
+  const { chromium } = await import('playwright');
   const browser = await chromium.launch();
   const page = await browser.newPage({
     viewport: { width: WIDTH, height: HEIGHT },

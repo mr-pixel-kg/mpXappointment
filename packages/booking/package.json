@@ -15,7 +15,7 @@
     "typecheck": "nuxt typecheck",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "preview:screenshot": "node bin/preview.mjs"
+    "preview:screenshot": "booking-preview"
   },
   "dependencies": {
     "@mr-pixel-kg/booking": "workspace:*",
@@ -26,7 +26,6 @@
     "@intlify/eslint-plugin-vue-i18n": "^4.3.0",
     "@nuxt/eslint": "1.15.2",
     "eslint": "^10.0.2",
-    "playwright": "^1.52.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "typescript": "~5.9.3",
