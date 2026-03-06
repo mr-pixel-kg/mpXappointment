@@ -1,8 +1,13 @@
 #!/usr/bin/env node
+import { chromium } from 'playwright';
 import { execSync, spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const playwrightCli = join(dirname(require.resolve('playwright/package.json')), 'cli.js');
 
 const { values } = parseArgs({
   options: {
@@ -26,14 +31,14 @@ const FULL_PAGE = values['full-page'];
 const SCALE = Number(values.scale);
 const URL = `http://localhost:${PORT}/__preview`;
 
-// Ensure Playwright chromium browser is installed
-try {
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch();
-  await browser.close();
-} catch {
-  console.log('Installing Playwright chromium browser...');
-  execSync('npx playwright install chromium', { stdio: 'inherit' });
+async function launchBrowser() {
+  try {
+    return await chromium.launch();
+  } catch {
+    console.log('Chromium not found, installing...');
+    execSync(`node "${playwrightCli}" install chromium`, { stdio: 'inherit' });
+    return await chromium.launch();
+  }
 }
 
 const env = {
@@ -86,8 +91,7 @@ console.log(`Server ready, taking screenshot of ${URL}`);
 
 let exitCode = 0;
 try {
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   const page = await browser.newPage({
     viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: SCALE,

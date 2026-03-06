@@ -55,17 +55,17 @@ runs:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', inputs.working-directory)) }}
 
-    - name: Install Playwright browsers
-      if: steps.playwright-cache.outputs.cache-hit != 'true'
+    - name: Install Playwright OS dependencies
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: pnpm exec playwright install --with-deps chromium
-
-    - name: Install Playwright OS deps (cached)
-      if: steps.playwright-cache.outputs.cache-hit == 'true'
-      shell: bash
-      working-directory: ${{ inputs.working-directory }}
-      run: pnpm exec playwright install-deps chromium
+      run: |
+        node -e "
+          const {join,dirname}=require('path');
+          const {createRequire}=require('module');
+          const r=createRequire(require.resolve('@mr-pixel-kg/booking/package.json'));
+          const cli=join(dirname(r.resolve('playwright/package.json')),'cli.js');
+          require('child_process').execSync('node '+JSON.stringify(cli)+' install-deps chromium',{stdio:'inherit'});
+        "
 
     - name: Generate preview
       shell: bash
