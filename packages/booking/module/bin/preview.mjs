@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 import { execSync, spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const playwrightCli = join(dirname(require.resolve('playwright/package.json')), 'cli.js');
 
 const { values } = parseArgs({
   options: {
@@ -33,7 +37,7 @@ try {
   await browser.close();
 } catch {
   console.log('Installing Playwright chromium browser...');
-  execSync('npx playwright install chromium', { stdio: 'inherit' });
+  execSync(`node "${playwrightCli}" install --with-deps chromium`, { stdio: 'inherit' });
 }
 
 const env = {
