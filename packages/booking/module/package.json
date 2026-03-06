@@ -21,7 +21,8 @@
     },
     "./types": {
       "types": "./dist/runtime/types/index.d.ts"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/module.mjs",
   "bin": {
