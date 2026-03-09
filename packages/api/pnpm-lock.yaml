@@ -54,8 +54,8 @@ importers:
         specifier: ^2.0.4
         version: 2.0.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@scalar/nestjs-api-reference':
-        specifier: ^1.0.27
-        version: 1.0.27
+        specifier: ^1.1.0
+        version: 1.1.0
       adm-zip:
         specifier: ^0.5.16
         version: 0.5.16
@@ -1870,21 +1870,21 @@ packages:
     peerDependencies:
       react: ^18.0 || ^19.0 || ^19.0.0-rc
 
-  '@scalar/core@0.3.41':
-    resolution: {integrity: sha512-IPgiHOSGBDfBcJELbev0lo+ZHc8Q/vA82neX0Ax1iHNGtf/munH+qN5I+p9rGRS60IRQAwABlUo31Y3Gw1c0EA==}
-    engines: {node: '>=20'}
+  '@scalar/core@0.4.0':
+    resolution: {integrity: sha512-Zcl+V8oBxb0S7vR+Nro8J53GD/w/kSjuyX0UoT3r1sn0bUM3Buf4Ob44n3CSfluQzxmiMuZxfOROHqa9F+ckbg==}
+    engines: {node: '>=22'}
 
-  '@scalar/helpers@0.2.15':
-    resolution: {integrity: sha512-hMHXejGFVOS4HwCo7C2qddChuvMJs3sEOALo7gNOvwLS4dGLrW8flbSglDki4ttyremlKQstP5WJuPxmHQU3sA==}
-    engines: {node: '>=20'}
+  '@scalar/helpers@0.3.0':
+    resolution: {integrity: sha512-lhQdehgighJC+PiSTJbbggM/SM3UydcRQil6Cfp/M4l539qklIh35pt4eh1+H+5Esa03gHnJwhTHF3TwglSOJw==}
+    engines: {node: '>=22'}
 
-  '@scalar/nestjs-api-reference@1.0.27':
-    resolution: {integrity: sha512-Q94M72pb7zyN2U6ZJqCnCKMi+v15PffnQAg26wAu/IsWRmoj9sA1lfDz+HEaBzcWntnFxXy1AGnOzPACEiyhHQ==}
-    engines: {node: '>=20'}
+  '@scalar/nestjs-api-reference@1.1.0':
+    resolution: {integrity: sha512-s5mUCwL3d59KbIvnIOi45B52acSQXeWPbkrfG2w+BCoLDYk7aGgzJSkS0eZnDfRKX6ySnVwRYmhf6pqDqAhiKQ==}
+    engines: {node: '>=22'}
 
-  '@scalar/types@0.6.6':
-    resolution: {integrity: sha512-nr3m23p5MnGy4Wb4JFT7aA+jzvYSs/AS40NUEoQMBE1IwtuvG5gtLL0uu6kWpDq4UAfrWGntlAQNX7G8X9D4sg==}
-    engines: {node: '>=20'}
+  '@scalar/types@0.7.0':
+    resolution: {integrity: sha512-IkG62M4ztmqkYNVhLpcswBojlQctbXLdkDa3UFsY8FfT7yfZ2LppjptycW9tWjD09ZQb4QAZ070FAUHmFRIS7w==}
+    engines: {node: '>=22'}
 
   '@scarf/scarf@1.4.0':
     resolution: {integrity: sha512-xxeapPiUXdZAE3che6f3xogoJPeZgig6omHEy1rIY5WVsB3H2BHNnZH+gHG6x91SCWyQCzWGsuL2Hh3ClO5/qQ==}
@@ -7202,19 +7202,19 @@ snapshots:
     dependencies:
       react: 19.2.4
 
-  '@scalar/core@0.3.41':
+  '@scalar/core@0.4.0':
     dependencies:
-      '@scalar/types': 0.6.6
+      '@scalar/types': 0.7.0
 
-  '@scalar/helpers@0.2.15': {}
+  '@scalar/helpers@0.3.0': {}
 
-  '@scalar/nestjs-api-reference@1.0.27':
+  '@scalar/nestjs-api-reference@1.1.0':
     dependencies:
-      '@scalar/core': 0.3.41
+      '@scalar/core': 0.4.0
 
-  '@scalar/types@0.6.6':
+  '@scalar/types@0.7.0':
     dependencies:
-      '@scalar/helpers': 0.2.15
+      '@scalar/helpers': 0.3.0
       nanoid: 5.1.6
       type-fest: 5.4.4
       zod: 4.3.6
