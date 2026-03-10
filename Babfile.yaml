@@ -9,13 +9,36 @@ includes:
     babfile: ./docs/babfiles/babfile.docs.yaml
 
 tasks:
-  check:
-    desc: useful for pre commit checks
+  dev:
+    desc: Start full development environment (infra + api + booking + dashboard)
     run:
-      - task: api:check
-      - task: dashboard:check
-      - task: booking:check
-      - task: docs:check
+      - task: docker:infra:up
+        silent: true
+      - log: Starting dev servers...
+        level: info
+      - parallel:
+          - task: api:dev
+            label: api
+          - task: booking:dev
+            label: booking
+          - task: dashboard:dev
+            label: dashboard
+        mode: grouped
+
+  check:
+    desc: Run pre-commit checks across all packages
+
+    run:
+      - parallel:
+          - task: api:check
+            label: api
+          - task: dashboard:check
+            label: dashboard
+          - task: booking:check
+            label: booking
+          - task: docs:check
+            label: docs
+        mode: grouped
 
   lefthook:install:
     desc: Install lefthook git hooks
@@ -40,7 +63,8 @@ tasks:
   docker:up:build:
     desc: Start all services with local build (no pull)
     run:
-      - cmd: docker compose build && docker compose up -d
+      - cmd: docker compose build
+      - cmd: docker compose up -d
 
   docker:down:
     desc: Stop all services
@@ -60,23 +84,35 @@ tasks:
     desc: Show logs from all services
     run:
       - cmd: docker compose logs -f
+        silent: true
 
   docker:status:
     desc: Show running services
     run:
       - cmd: docker compose ps
+        silent: true
 
   deps:
-    desc: install all sub package dependencies
+    desc: Install all sub-package dependencies
     run:
-      - cmd: pnpm install
-        dir: ./packages/dashboard
-      - cmd: pnpm install
-        dir: ./packages/api
-      - cmd: pnpm install
-        dir: ./packages/booking
-      - cmd: pnpm install
-        dir: ./docs
+      - parallel:
+          - cmd: pnpm install
+            dir: ./packages/api
+            label: api
+            output: true
+          - cmd: pnpm install
+            dir: ./packages/dashboard
+            label: dashboard
+            output: true
+          - cmd: pnpm install
+            dir: ./packages/booking
+            label: booking
+            output: true
+          - cmd: pnpm install
+            dir: ./docs
+            label: docs
+            output: true
+        mode: grouped
 
   bump:
     desc: Bump version in all packages (api, dashboard, booking + module)
@@ -89,6 +125,7 @@ tasks:
           echo "  booking-module:   $(node -p "require('./packages/booking/module/package.json').version")"
           echo ""
           echo "Auto-bump default: $(node -p "const v=require('./packages/api/package.json').version.split('.');v[2]=+v[2]+1;v.join('.')")"
+        silent: true
 
       - prompt: version
         type: input

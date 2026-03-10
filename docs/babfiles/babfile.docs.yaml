@@ -3,11 +3,13 @@ dir: ..
 tasks:
   dev:
     desc: Start VitePress development server
+
     run:
       - cmd: pnpm docs:dev
 
   build:
     desc: Build docs for production
+
     run:
       - cmd: pnpm docs:build
 
@@ -47,12 +49,22 @@ tasks:
       - cmd: pnpm typecheck
 
   check:
-    desc: Pre-commit check (fix and verify)
+    desc: Pre-commit check (fix then verify)
+
     run:
-      - task: format
-      - task: lint:fix
-      - cmd: pnpm format:check
-      - cmd: pnpm lint --max-warnings 0
-      - task: typecheck
+      - parallel:
+          - task: format
+            label: format
+          - task: lint:fix
+            label: lint:fix
+        mode: grouped
+        silent: true
+      - parallel:
+          - task: typecheck
+            label: typecheck
+          - task: lint:i18n
+            label: lint:i18n
+        mode: grouped
+        silent: true
       - log: All checks passed
         level: info

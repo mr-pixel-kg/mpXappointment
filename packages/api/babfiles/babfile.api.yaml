@@ -78,11 +78,22 @@ tasks:
       - cmd: pnpm test:e2e
 
   check:
-    desc: Pre-commit check (fix and verify)
+    desc: Pre-commit check (fix then verify)
+
     run:
-      - task: format
-      - task: lint:fix
-      - task: typecheck
-      - task: test
+      - parallel:
+          - task: format
+            label: format
+          - task: lint:fix
+            label: lint:fix
+        mode: grouped
+        silent: true
+      - parallel:
+          - task: typecheck
+            label: typecheck
+          - task: test
+            label: test
+        mode: grouped
+        silent: true
       - log: All checks passed
         level: info

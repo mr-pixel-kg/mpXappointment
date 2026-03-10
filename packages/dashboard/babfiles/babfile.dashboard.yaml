@@ -42,10 +42,16 @@ tasks:
       - cmd: pnpm typecheck
 
   check:
-    desc: Pre-commit check (fix and verify)
+    desc: Pre-commit check (fix then verify)
+
     run:
-      - task: format
-      - task: lint:fix
+      - parallel:
+          - task: format
+            label: format
+          - task: lint:fix
+            label: lint:fix
+        mode: grouped
+        silent: true
       - task: typecheck
       - log: All checks passed
         level: info

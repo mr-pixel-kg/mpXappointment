@@ -48,12 +48,23 @@ tasks:
       - cmd: pnpm typecheck
 
   check:
-    desc: Pre-commit check (fix and verify)
+    desc: Pre-commit check (fix then verify)
+
     run:
-      - task: format
-      - task: lint:fix
-      - task: typecheck:module
-      - task: typecheck
+      - parallel:
+          - task: format
+            label: format
+          - task: lint:fix
+            label: lint:fix
+        mode: grouped
+        silent: true
+      - parallel:
+          - task: typecheck:module
+            label: typecheck:module
+          - task: typecheck
+            label: typecheck
+        mode: grouped
+        silent: true
       - log: All checks passed
         level: info
 
@@ -98,3 +109,4 @@ tasks:
           echo ""
           echo "To consume in another project:"
           echo "  pnpm add @mr-pixel-kg/booking@dev"
+        silent: true
