@@ -32,6 +32,7 @@ graph TB
     direction LR
     Dashboard["Dashboard<br/><small>Vue 3 + Vite</small>"]
     Booking["Booking<br/><small>Nuxt 4 SSR</small>"]
+    CustomBooking["Custom Booking<br/><small>Nuxt 4 SSR</small>"]
     subgraph APIContainer["API (NestJS)"]
       direction LR
       Core["Core<br/><small>REST API</small>"]
@@ -42,11 +43,14 @@ graph TB
 
   Traefik --> Dashboard
   Traefik --> Booking
+  Traefik --> CustomBooking
   Traefik --> Core
   Traefik --> Docs
 
   Dashboard -- "REST" --> Core
   Booking -- "REST" --> Core
+  CustomBooking -- "REST" --> Core
+  CustomBooking -. "registry<br/>heartbeat" .-> Core
   Core --> Plugins
 
   subgraph Infrastructure["Infrastructure"]
@@ -93,7 +97,7 @@ graph TB
 
   class Browser browser
   class Traefik gateway
-  class Dashboard,Booking,Docs app
+  class Dashboard,Booking,CustomBooking,Docs app
   class Core api
   class Plugins api
   class Postgres,Cache,BullMQ,MinIO infra
