@@ -8,6 +8,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuditModule } from './modules/audit/audit.module';
+import { BookingRegistryModule } from './modules/booking-registry/booking-registry.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
 import { CalendarsModule } from './modules/calendars/calendars.module';
@@ -72,6 +73,7 @@ import { UsersModule } from './modules/users/users.module';
     PluginsModule,
     BulkModule,
     StatusModule,
+    BookingRegistryModule,
   ],
   controllers: [AppController],
   providers: [

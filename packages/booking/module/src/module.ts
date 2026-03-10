@@ -5,6 +5,7 @@ import {
   addImportsDir,
   addPlugin,
   addServerHandler,
+  addServerPlugin,
   addVitePlugin,
   createResolver,
   defineNuxtModule,
@@ -120,6 +121,9 @@ export default defineNuxtModule<ModuleOptions>({
     appVersion = JSON.parse(readFileSync(appPkgPath, 'utf-8')).version || '0.0.0';
     nuxt.options.runtimeConfig.public.appVersion = appVersion;
 
+    nuxt.options.runtimeConfig.bookingRegistrySecret = options.registrySecret || '';
+    nuxt.options.runtimeConfig.bookingRegistryEnabled = options.registryEnabled ?? false;
+
     nuxt.options.runtimeConfig.public.organizationSlug = options.organizationSlug || '';
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
     const enablePreviewPage =
@@ -232,6 +236,8 @@ export default defineNuxtModule<ModuleOptions>({
 
     addPlugin(resolve('./runtime/plugins/register-components'));
     addPlugin(resolve('./runtime/plugins/ssr-width'));
+
+    addServerPlugin(resolve('./runtime/server/plugins/booking-registry'));
   },
 });
 
@@ -254,5 +260,7 @@ declare module '@nuxt/schema' {
   }
   interface RuntimeConfig {
     apiBaseUrl: string;
+    bookingRegistrySecret: string;
+    bookingRegistryEnabled: boolean;
   }
 }

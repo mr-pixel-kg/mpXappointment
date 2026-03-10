@@ -12,6 +12,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { BookingInstance } from '../../booking-registry/entities/booking-instance.entity';
 import { OrganizationInvitation } from '../../invitations/entities/organization-invitation.entity';
 import { Media } from '../../media/entities/media.entity';
 import { Membership } from '../../memberships/entities/membership.entity';
@@ -42,6 +43,9 @@ export class Organization {
 
   @OneToMany(() => OrganizationPluginConfig, (config) => config.organization)
   pluginConfigs: OrganizationPluginConfig[];
+
+  @OneToMany(() => BookingInstance, (instance) => instance.organization)
+  bookingInstances: BookingInstance[];
 
   @OneToOne(() => OrganizationQuota, (quota) => quota.organization, { eager: true })
   quota?: OrganizationQuota | null;
