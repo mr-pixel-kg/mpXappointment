@@ -196,13 +196,12 @@ const additionalInstances = computed(() =>
   }),
 );
 
-function getBookingUrl(calendarFormSlug: string, baseUrl?: string): string {
-  const resolved = baseUrl?.replace(/\/+$/, '') || defaultBookUrl.value;
-  return `${resolved}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
-}
-
-function openBookingLink(calendarFormSlug: string, baseUrl?: string) {
-  const url = getBookingUrl(calendarFormSlug, baseUrl);
+function openBookingLink(calendarFormSlug: string, instanceBaseUrl?: string) {
+  const isRegisteredInstance = !!instanceBaseUrl;
+  const baseUrl = instanceBaseUrl?.replace(/\/+$/, '') || defaultBookUrl.value;
+  const url = isRegisteredInstance
+    ? `${baseUrl}/${props.calendarSlug}/${calendarFormSlug}`
+    : `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
