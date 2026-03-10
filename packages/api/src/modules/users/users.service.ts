@@ -653,10 +653,36 @@ export class UsersService {
       throw new BadRequestException('Cannot change your own role');
     }
 
+    if (dto.email && dto.email !== user.email) {
+      const existingUser = await this.findByEmail(dto.email);
+      if (existingUser) {
+        throw new ConflictException('A user with this email already exists');
+      }
+    }
+
+    if (dto.username && dto.username !== user.username) {
+      const existingUser = await this.findByUsername(dto.username);
+      if (existingUser) {
+        throw new ConflictException('A user with this username already exists');
+      }
+    }
+
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
     if (dto.role && dto.role !== user.role) {
       changes.role = { old: user.role, new: dto.role };
+    }
+    if (dto.email && dto.email !== user.email) {
+      changes.email = { old: user.email, new: dto.email };
+    }
+    if (dto.username && dto.username !== user.username) {
+      changes.username = { old: user.username, new: dto.username };
+    }
+    if (dto.firstName && dto.firstName !== user.firstName) {
+      changes.firstName = { old: user.firstName, new: dto.firstName };
+    }
+    if (dto.lastName && dto.lastName !== user.lastName) {
+      changes.lastName = { old: user.lastName, new: dto.lastName };
     }
 
     if (Object.keys(changes).length > 0) {
