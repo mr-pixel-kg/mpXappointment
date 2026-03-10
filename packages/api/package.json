@@ -43,7 +43,7 @@
     "@nestjs/typeorm": "^11.0.0",
     "@react-email/components": "^1.0.8",
     "@react-email/render": "^2.0.4",
-    "@scalar/nestjs-api-reference": "^1.0.27",
+    "@scalar/nestjs-api-reference": "^1.1.0",
     "adm-zip": "^0.5.16",
     "bcrypt": "^6.0.0",
     "bullmq": "^5.70.1",
