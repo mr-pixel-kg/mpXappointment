@@ -72,7 +72,8 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
 
     if (existing) {
       existing.organization = organization;
-      existing.version = dto.version;
+      existing.instanceVersion = dto.instanceVersion;
+      existing.bookingModuleVersion = dto.bookingModuleVersion;
       existing.baseUrl = dto.baseUrl;
       existing.metadata = dto.metadata ?? existing.metadata;
       existing.status = BookingInstanceStatus.HEALTHY;
@@ -88,7 +89,8 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
     const instance = this.bookingInstanceRepository.create({
       instanceId: dto.instanceId,
       organization,
-      version: dto.version,
+      instanceVersion: dto.instanceVersion,
+      bookingModuleVersion: dto.bookingModuleVersion,
       baseUrl: dto.baseUrl,
       metadata: dto.metadata,
       status: BookingInstanceStatus.HEALTHY,

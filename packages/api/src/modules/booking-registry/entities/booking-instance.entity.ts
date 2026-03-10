@@ -30,8 +30,11 @@ export class BookingInstance {
   @JoinColumn({ name: 'organizationId' })
   organization: Organization | null;
 
-  @Column({ type: 'varchar', length: 50 })
-  version: string;
+  @Column({ type: 'varchar', length: 50, default: '0.0.0' })
+  instanceVersion: string;
+
+  @Column({ type: 'varchar', length: 50, default: '0.0.0' })
+  bookingModuleVersion: string;
 
   @Column({ type: 'varchar', length: 500 })
   baseUrl: string;

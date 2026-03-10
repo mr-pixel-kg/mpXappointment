@@ -58,7 +58,9 @@ export default defineNitroPlugin((nitroApp) => {
     const body = {
       instanceId,
       organizationSlug: (config.public as Record<string, unknown>).organizationSlug || undefined,
-      version: (config.public as Record<string, unknown>).appVersion || '0.0.0',
+      instanceVersion: (config.public as Record<string, unknown>).appVersion || '0.0.0',
+      bookingModuleVersion:
+        (config.public as Record<string, unknown>).bookingModuleVersion || '0.0.0',
       baseUrl: (config.public as Record<string, unknown>).siteUrl || '',
     };
 

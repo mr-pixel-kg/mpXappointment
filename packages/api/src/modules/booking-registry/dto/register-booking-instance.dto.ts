@@ -18,10 +18,15 @@ export class RegisterBookingInstanceDto {
   @IsOptional()
   organizationSlug?: string;
 
-  @ApiProperty({ description: 'Booking module version', example: '0.3.21' })
+  @ApiProperty({ description: 'Consumer app version', example: '0.3.21' })
   @IsString()
   @MaxLength(50)
-  version: string;
+  instanceVersion: string;
+
+  @ApiProperty({ description: '@mr-pixel-kg/booking module version', example: '0.3.21' })
+  @IsString()
+  @MaxLength(50)
+  bookingModuleVersion: string;
 
   @ApiProperty({
     description: 'Public base URL of the instance',

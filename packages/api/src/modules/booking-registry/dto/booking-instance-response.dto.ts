@@ -35,7 +35,11 @@ export class BookingInstanceResponseDto {
 
   @ApiProperty({ example: '0.3.21' })
   @Expose()
-  version: string;
+  instanceVersion: string;
+
+  @ApiProperty({ example: '0.3.21' })
+  @Expose()
+  bookingModuleVersion: string;
 
   @ApiProperty({ example: 'https://booking-mrpixel.mpxappointment.app' })
   @Expose()
