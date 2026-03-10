@@ -71,6 +71,8 @@ mpXappointment is a full-stack SaaS platform for managing appointments, calendar
   - English and German across all services with browser detection and user preference.
 * Session Management
   - Active session overview, device tracking, single and bulk session revocation.
+* Booking Instance Registry
+  - Monitor and manage deployed booking instances with health tracking, version info, and decommissioning.
 * Docker-Ready Deployment
   - Full Docker Compose stack with Traefik reverse proxy, health checks, and auto-restart.
 
