@@ -1579,7 +1579,8 @@
       "organizations": "Organizations",
       "calendars": "Calendars",
       "forms": "Forms",
-      "auditLogs": "Audit Logs"
+      "auditLogs": "Audit Logs",
+      "bookingRegistry": "Booking Registry"
     },
     "overview": {
       "title": "Admin Dashboard",
@@ -2198,6 +2199,61 @@
         "title": "Related Events",
         "description": "Other events related to this action",
         "resource": "Resource"
+      }
+    },
+    "bookingRegistry": {
+      "title": "Booking Registry",
+      "description": "Manage and monitor registered booking instances",
+      "detail": {
+        "title": "Instance Details",
+        "description": "Booking instance information and actions"
+      },
+      "stats": {
+        "total": "Total Instances",
+        "healthy": "Healthy",
+        "unhealthy": "Unhealthy",
+        "dead": "Dead"
+      },
+      "table": {
+        "instance": "Instance",
+        "instanceVersion": "App Version",
+        "bookingModuleVersion": "Module Version",
+        "baseUrl": "Base URL",
+        "status": "Status",
+        "lastHeartbeat": "Last Heartbeat",
+        "registeredAt": "Registered"
+      },
+      "status": {
+        "healthy": "Healthy",
+        "unhealthy": "Unhealthy",
+        "dead": "Dead",
+        "deregistered": "Deregistered"
+      },
+      "filters": {
+        "allStatus": "All Status"
+      },
+      "actions": {
+        "decommission": "Decommission",
+        "decommissionConfirm": "Are you sure you want to decommission this instance? This action cannot be undone.",
+        "decommissionSuccess": "Instance decommissioned successfully",
+        "decommissionError": "Failed to decommission instance"
+      },
+      "fields": {
+        "instanceId": "Instance ID",
+        "organization": "Organization",
+        "instanceVersion": "App Version",
+        "bookingModuleVersion": "Module Version",
+        "baseUrl": "Base URL",
+        "status": "Status",
+        "registeredAt": "Registered At",
+        "lastHeartbeat": "Last Heartbeat",
+        "created": "Created",
+        "updated": "Updated",
+        "metadata": "Metadata",
+        "metadataDescription": "Additional instance metadata",
+        "noOrganization": "No organization",
+        "dangerZone": "Danger Zone",
+        "dangerDescription": "Decommission this booking instance. This will soft-delete the instance from the registry."
       }
     },
     "filters": {

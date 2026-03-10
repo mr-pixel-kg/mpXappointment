@@ -1575,7 +1575,8 @@
       "organizations": "Organisationen",
       "calendars": "Kalender",
       "forms": "Formulare",
-      "auditLogs": "Audit-Protokolle"
+      "auditLogs": "Audit-Protokolle",
+      "bookingRegistry": "Buchungs-Registry"
     },
     "overview": {
       "title": "Admin-Dashboard",
@@ -2194,6 +2195,61 @@
         "title": "Verwandte Ereignisse",
         "description": "Andere Ereignisse im Zusammenhang mit dieser Aktion",
         "resource": "Ressource"
+      }
+    },
+    "bookingRegistry": {
+      "title": "Buchungs-Registry",
+      "description": "Registrierte Buchungsinstanzen verwalten und überwachen",
+      "detail": {
+        "title": "Instanzdetails",
+        "description": "Informationen und Aktionen zur Buchungsinstanz"
+      },
+      "stats": {
+        "total": "Instanzen gesamt",
+        "healthy": "Gesund",
+        "unhealthy": "Fehlerhaft",
+        "dead": "Tot"
+      },
+      "table": {
+        "instance": "Instanz",
+        "instanceVersion": "App-Version",
+        "bookingModuleVersion": "Modul-Version",
+        "baseUrl": "Basis-URL",
+        "status": "Status",
+        "lastHeartbeat": "Letzter Heartbeat",
+        "registeredAt": "Registriert"
+      },
+      "status": {
+        "healthy": "Gesund",
+        "unhealthy": "Fehlerhaft",
+        "dead": "Tot",
+        "deregistered": "Abgemeldet"
+      },
+      "filters": {
+        "allStatus": "Alle Status"
+      },
+      "actions": {
+        "decommission": "Stilllegen",
+        "decommissionConfirm": "Sind Sie sicher, dass Sie diese Instanz stilllegen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+        "decommissionSuccess": "Instanz erfolgreich stillgelegt",
+        "decommissionError": "Stilllegen der Instanz fehlgeschlagen"
+      },
+      "fields": {
+        "instanceId": "Instanz-ID",
+        "organization": "Organisation",
+        "instanceVersion": "App-Version",
+        "bookingModuleVersion": "Modul-Version",
+        "baseUrl": "Basis-URL",
+        "status": "Status",
+        "registeredAt": "Registriert am",
+        "lastHeartbeat": "Letzter Heartbeat",
+        "created": "Erstellt",
+        "updated": "Aktualisiert",
+        "metadata": "Metadaten",
+        "metadataDescription": "Zusätzliche Instanz-Metadaten",
+        "noOrganization": "Keine Organisation",
+        "dangerZone": "Gefahrenzone",
+        "dangerDescription": "Diese Buchungsinstanz stilllegen. Die Instanz wird aus der Registry soft-gelöscht."
       }
     },
     "filters": {

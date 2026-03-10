@@ -27,7 +27,8 @@ export interface BookingInstanceResponseDto {
   id: string;
   instanceId: string;
   organization: BookingInstanceOrganizationDto | null;
-  version: string;
+  instanceVersion: string;
+  bookingModuleVersion: string;
   baseUrl: string;
   status: BookingInstanceStatus;
   lastHeartbeat: string;

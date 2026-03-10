@@ -2,7 +2,15 @@
 import { computed } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { LayoutDashboard, Users, Building2, ScrollText, Calendar, FileText } from 'lucide-vue-next';
+import {
+  LayoutDashboard,
+  Users,
+  Building2,
+  ScrollText,
+  Calendar,
+  FileText,
+  ServerCog,
+} from 'lucide-vue-next';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -44,6 +52,11 @@ const navItems = computed(() => [
     title: t('admin.navigation.auditLogs'),
     to: { name: 'admin-audit' },
     icon: ScrollText,
+  },
+  {
+    title: t('admin.navigation.bookingRegistry'),
+    to: { name: 'admin-booking-registry' },
+    icon: ServerCog,
   },
 ]);
 

@@ -69,7 +69,7 @@ export function useAdminBookingRegistry() {
     decommissionLoading.value = true;
     try {
       await bookingRegistryApi.decommission(id);
-      toast.success(t('errors.generic'));
+      toast.success(t('admin.bookingRegistry.actions.decommissionSuccess'));
       await fetchInstances();
       await fetchStats();
       return true;
