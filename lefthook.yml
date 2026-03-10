@@ -6,50 +6,22 @@ output:
 pre-commit:
   parallel: true
   commands:
-    api-format:
-      root: packages/api/
-      run: pnpm format --log-level error
+    api-check:
+      glob: "packages/api/**/*"
+      run: bab api:check
       stage_fixed: true
-    api-lint:
-      root: packages/api/
-      run: pnpm lint:fix --quiet
+    dashboard-check:
+      glob: "packages/dashboard/**/*"
+      run: bab dashboard:check
       stage_fixed: true
-    api-typecheck:
-      root: packages/api/
-      run: pnpm typecheck
-    dashboard-format:
-      root: packages/dashboard/
-      run: pnpm format --log-level error
+    booking-check:
+      glob: "packages/booking/**/*"
+      run: bab booking:check
       stage_fixed: true
-    dashboard-lint:
-      root: packages/dashboard/
-      run: pnpm lint:fix --quiet
+    docs-check:
+      glob: "docs/**/*"
+      run: bab docs:check
       stage_fixed: true
-    dashboard-typecheck:
-      root: packages/dashboard/
-      run: pnpm typecheck
-    booking-format:
-      root: packages/booking/
-      run: pnpm format --log-level error
-      stage_fixed: true
-    booking-lint:
-      root: packages/booking/
-      run: pnpm lint:fix --quiet
-      stage_fixed: true
-    booking-typecheck:
-      root: packages/booking/
-      run: pnpm typecheck
-    docs-format:
-      root: docs/
-      run: pnpm format --log-level error
-      stage_fixed: true
-    docs-lint:
-      root: docs/
-      run: pnpm lint:fix --quiet
-      stage_fixed: true
-    docs-typecheck:
-      root: docs/
-      run: pnpm typecheck
 
 commit-msg:
   commands:

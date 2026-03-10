@@ -51,12 +51,9 @@ tasks:
     desc: Pre-commit check (fix then verify)
 
     run:
-      - parallel:
-          - task: format
-            label: format
-          - task: lint:fix
-            label: lint:fix
-        mode: grouped
+      - task: format
+        silent: true
+      - task: lint:fix
         silent: true
       - parallel:
           - task: typecheck:module
