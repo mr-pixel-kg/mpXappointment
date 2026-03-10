@@ -152,6 +152,7 @@ tasks:
             });
             console.log('Bumped to ' + '$VERSION');
           "
+        silent: true
 
       - prompt: commit
         type: confirm
@@ -161,4 +162,5 @@ tasks:
       - cmd: |
           FINAL=$(node -p "require('./packages/api/package.json').version")
           git add packages/api/package.json packages/dashboard/package.json packages/booking/package.json packages/booking/module/package.json && git commit --no-verify -m "chore: bump version $FINAL"
+        silent: true
         when: ${{ commit }}
