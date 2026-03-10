@@ -250,6 +250,16 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
     return organization;
   }
 
+  async findByOrganization(organizationId: string): Promise<BookingInstance[]> {
+    return this.bookingInstanceRepository.find({
+      where: {
+        organization: { id: organizationId },
+        status: In([BookingInstanceStatus.HEALTHY, BookingInstanceStatus.UNHEALTHY]),
+      },
+      order: { registeredAt: 'DESC' },
+    });
+  }
+
   async cleanupStaleInstances(): Promise<void> {
     const config = this.configService.get<BookingRegistryConfig>('bookingRegistry');
     if (!config) return;

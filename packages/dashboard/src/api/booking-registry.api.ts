@@ -3,6 +3,7 @@ import type {
   BookingInstanceResponseDto,
   BookingInstanceQueryDto,
   BookingRegistryStatsDto,
+  OrgBookingInstanceResponseDto,
   PaginatedResponse,
 } from '@/types';
 
@@ -30,6 +31,13 @@ export const bookingRegistryApi = {
   decommission: async (id: string): Promise<{ success: boolean }> => {
     const { data } = await apiClient.patch<{ success: boolean }>(
       `/booking-registry/${id}/decommission`,
+    );
+    return data;
+  },
+
+  findByOrganization: async (organizationId: string): Promise<OrgBookingInstanceResponseDto[]> => {
+    const { data } = await apiClient.get<OrgBookingInstanceResponseDto[]>(
+      `/organizations/${organizationId}/booking-instances`,
     );
     return data;
   },

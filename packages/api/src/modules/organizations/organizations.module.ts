@@ -1,6 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { BookingRegistryModule } from '../booking-registry/booking-registry.module';
 import { CalendarsModule } from '../calendars/calendars.module';
 import { MembershipsModule } from '../memberships/memberships.module';
 import { PluginsModule } from '../plugins/plugins.module';
@@ -18,6 +19,7 @@ import { StatsService } from './services/stats.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Organization, OrganizationQuota, OrganizationQuotaPlugin, Form]),
+    BookingRegistryModule,
     forwardRef(() => MembershipsModule),
     forwardRef(() => CalendarsModule),
     forwardRef(() => PluginsModule),

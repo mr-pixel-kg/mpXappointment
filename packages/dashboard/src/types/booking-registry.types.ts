@@ -45,6 +45,13 @@ export interface BookingInstanceQueryDto extends PaginationQueryDto {
   sortOrder?: 'asc' | 'desc';
 }
 
+export interface OrgBookingInstanceResponseDto {
+  id: string;
+  baseUrl: string;
+  status: BookingInstanceStatus;
+  instanceVersion: string;
+}
+
 export interface BookingRegistryStatsDto {
   healthy: number;
   unhealthy: number;
