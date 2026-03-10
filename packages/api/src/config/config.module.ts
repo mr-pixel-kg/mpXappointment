@@ -6,6 +6,7 @@ import { validateSync, ValidationError } from 'class-validator';
 import { AppConfig } from './app.config';
 import { AuthConfig } from './auth.config';
 import { BookingConfig } from './booking.config';
+import { BookingRegistryConfig } from './booking-registry.config';
 import { DatabaseConfig } from './database.config';
 import { MailConfig } from './mail.config';
 import { PluginsConfig } from './plugins.config';
@@ -105,6 +106,7 @@ function checkAllValidationErrors(): void {
         createConfigLoader(RedisConfig, 'redis'),
         createConfigLoader(StatusConfig, 'status'),
         createConfigLoader(BookingConfig, 'booking'),
+        createConfigLoader(BookingRegistryConfig, 'bookingRegistry'),
         () => {
           checkAllValidationErrors();
           return {};

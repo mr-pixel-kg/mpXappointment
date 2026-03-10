@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CalendarFormsManager } from '@/components/calendars/settings';
@@ -7,11 +8,14 @@ import { AttachFormDialog } from '@/components/calendars/settings';
 import { EditCalendarFormDialog } from '@/components/calendars/settings';
 import { useCalendarSettings } from '@/composables/useCalendarSettings';
 import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
+import { useOrganizationStore } from '@/stores/organization.store';
 import type { AttachFormDto, CalendarFormResponseDto, UpdateCalendarFormDto } from '@/types';
 
 const { t } = useI18n();
 
 const { canManageForms } = useCalendarPermissions();
+const organizationStore = useOrganizationStore();
+const { currentOrganizationId } = storeToRefs(organizationStore);
 const {
   calendarForms,
   calendarFormsMeta,
@@ -89,6 +93,7 @@ async function onDetachForm(calendarFormId: string) {
         :org-slug="currentOrganizationSlug ?? ''"
         :calendar-slug="currentCalendar?.slug ?? ''"
         :can-manage="canManageForms"
+        :organization-id="currentOrganizationId ?? undefined"
         @update:search-value="(v) => (calendarFormsSearchInput = v)"
         @page-change="setCalendarFormsPage"
         @page-size-change="setCalendarFormsPageSize"

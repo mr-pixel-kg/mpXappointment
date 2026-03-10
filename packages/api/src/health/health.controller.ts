@@ -10,6 +10,7 @@ import {
 import { Public } from '../modules/auth/decorators/public.decorator';
 import { PluginIdEnum } from '../modules/plugins/constants/plugin.constants';
 import { BookingHealthIndicator } from './indicators/booking.indicator';
+import { BookingRegistryHealthIndicator } from './indicators/booking-registry.indicator';
 import { MailHealthIndicator } from './indicators/mail.indicator';
 import { PluginHealthIndicator } from './indicators/plugin.indicator';
 import { QueueHealthIndicator } from './indicators/queue.indicator';
@@ -26,6 +27,7 @@ export class HealthController {
     private readonly db: TypeOrmHealthIndicator,
     private readonly disk: DiskHealthIndicator,
     private readonly bookingIndicator: BookingHealthIndicator,
+    private readonly bookingRegistryIndicator: BookingRegistryHealthIndicator,
     private readonly storageIndicator: StorageHealthIndicator,
     private readonly mailIndicator: MailHealthIndicator,
     private readonly queueIndicator: QueueHealthIndicator,
@@ -144,6 +146,14 @@ export class HealthController {
   @ApiResponse({ status: 200, description: 'Booking service health check result' })
   booking() {
     return this.health.check([() => this.bookingIndicator.isHealthy('booking')]);
+  }
+
+  @Get('booking-registry')
+  @HealthCheck()
+  @ApiOperation({ summary: 'Booking Registry Health' })
+  @ApiResponse({ status: 200, description: 'Booking registry health check result' })
+  bookingRegistry() {
+    return this.health.check([() => this.bookingRegistryIndicator.isHealthy('booking-registry')]);
   }
 
   @Get('status-provider')

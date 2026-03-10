@@ -27,9 +27,9 @@ commit-msg:
   commands:
     commitlint:
       run: |
-        MSG=$(cat {1})
+        HEADER=$(head -1 {1})
         if ! npx --no -- commitlint --edit {1} 2>/dev/null; then
-          echo "Invalid: \"$MSG\""
-          echo "Expected: <type>: <description>  (e.g. feat: add login)"
+          echo "Invalid: \"$HEADER\""
+          echo "Expected: <type>(scope): description  (e.g. feat(api): add login)"
           exit 1
         fi

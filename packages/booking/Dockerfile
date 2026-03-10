@@ -43,4 +43,4 @@ LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappoint
 USER nuxtjs
 
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["sh", "-c", "export NUXT_API_BASE_URL=${BOOKING_API_URL} && export NUXT_PUBLIC_API_BASE_URL=${BOOKING_PUBLIC_API_URL} && export NUXT_PUBLIC_SITE_URL=${BOOKING_SITE_URL} && node .output/server/index.mjs"]
+CMD ["sh", "-c", "export NUXT_API_BASE_URL=${BOOKING_API_URL} && export NUXT_PUBLIC_API_BASE_URL=${BOOKING_PUBLIC_API_URL} && export NUXT_PUBLIC_SITE_URL=${BOOKING_SITE_URL} && export NUXT_BOOKING_REGISTRY_SECRET=${BOOKING_REGISTRY_SECRET:-} && export NUXT_BOOKING_REGISTRY_ENABLED=${BOOKING_REGISTRY_ENABLED:-false} && node .output/server/index.mjs"]

@@ -357,6 +357,26 @@ const routes: RouteRecordRaw[] = [
               },
             ],
           },
+          {
+            path: 'booking-registry',
+            meta: {
+              requiresAdmin: true,
+              breadcrumb: { labelKey: 'admin.navigation.bookingRegistry' },
+            },
+            children: [
+              {
+                path: '',
+                name: 'admin-booking-registry',
+                component: () => import('@/views/admin/AdminBookingRegistryView.vue'),
+              },
+              {
+                path: ':instanceId',
+                name: 'admin-booking-registry-detail',
+                component: () => import('@/views/admin/AdminBookingRegistryDetailView.vue'),
+                meta: { requiresAdmin: true, breadcrumb: { paramKey: 'instanceId' } },
+              },
+            ],
+          },
         ],
       },
     ],

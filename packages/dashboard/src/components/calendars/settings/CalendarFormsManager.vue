@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
@@ -15,6 +15,7 @@ import {
 } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { CalendarFormResponseDto, CalendarRole, PaginationMeta } from '@/types';
+import { useBookingInstances } from '@/composables/useBookingInstances';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -65,6 +66,7 @@ const props = defineProps<{
   orgSlug: string;
   calendarSlug: string;
   canManage?: boolean;
+  organizationId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -76,6 +78,12 @@ const emit = defineEmits<{
   pageSizeChange: [size: number];
   attachForm: [];
 }>();
+
+const organizationIdRef = computed(() => props.organizationId);
+const { healthyInstances, fetchInstances: fetchBookingInstances } =
+  useBookingInstances(organizationIdRef);
+
+onMounted(fetchBookingInstances);
 
 const showDetachDialog = ref(false);
 const formToDetach = ref<CalendarFormResponseDto | null>(null);
@@ -169,17 +177,41 @@ function confirmDetach() {
   formToDetach.value = null;
 }
 
-function getBookingUrl(calendarFormSlug: string): string {
-  let baseUrl = import.meta.env.DASHBOARD_BOOK_URL || window.location.origin;
-  if (!baseUrl.startsWith('http://') && !baseUrl.startsWith('https://')) {
-    baseUrl = `https://${baseUrl}`;
+const defaultBookUrl = computed(() => {
+  let url: string = import.meta.env.DASHBOARD_BOOK_URL || window.location.origin;
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    url = `https://${url}`;
   }
-  return `${baseUrl.replace(/\/+$/, '')}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
+  return url.replace(/\/+$/, '');
+});
+
+const additionalInstances = computed(() =>
+  healthyInstances.value.filter((i) => {
+    try {
+      const instanceHost = new URL(i.baseUrl).origin;
+      return instanceHost !== defaultBookUrl.value;
+    } catch {
+      return true;
+    }
+  }),
+);
+
+function getBookingUrl(calendarFormSlug: string, baseUrl?: string): string {
+  const resolved = baseUrl?.replace(/\/+$/, '') || defaultBookUrl.value;
+  return `${resolved}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
 }
 
-function openBookingLink(calendarFormSlug: string) {
-  const url = getBookingUrl(calendarFormSlug);
+function openBookingLink(calendarFormSlug: string, baseUrl?: string) {
+  const url = getBookingUrl(calendarFormSlug, baseUrl);
   window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function formatBaseUrlLabel(baseUrl: string): string {
+  try {
+    return new URL(baseUrl).host;
+  } catch {
+    return baseUrl;
+  }
 }
 
 function goToFormSettings(formSlug: string) {
@@ -254,16 +286,44 @@ function goToFormSettings(formSlug: string) {
                   <div>
                     <div class="flex items-center gap-1">
                       <span class="font-medium">{{ row.original.form.name }}</span>
-                      <Button
-                        v-if="row.original.isActive"
-                        variant="ghost"
-                        size="icon"
-                        class="h-6 w-6"
-                        :title="t('calendars.settings.formsManager.openBookingLink')"
-                        @click="openBookingLink(row.original.slug)"
-                      >
-                        <ExternalLink class="h-3.5 w-3.5" />
-                      </Button>
+                      <template v-if="row.original.isActive">
+                        <DropdownMenu v-if="additionalInstances.length > 0">
+                          <DropdownMenuTrigger as-child>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              class="h-6 w-6"
+                              :title="t('calendars.settings.formsManager.openBookingLink')"
+                            >
+                              <ExternalLink class="h-3.5 w-3.5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start">
+                            <DropdownMenuItem @click="openBookingLink(row.original.slug)">
+                              <ExternalLink class="mr-2 h-3.5 w-3.5" />
+                              {{ formatBaseUrlLabel(defaultBookUrl) }}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              v-for="inst in additionalInstances"
+                              :key="inst.id"
+                              @click="openBookingLink(row.original.slug, inst.baseUrl)"
+                            >
+                              <ExternalLink class="mr-2 h-3.5 w-3.5" />
+                              {{ formatBaseUrlLabel(inst.baseUrl) }}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        <Button
+                          v-else
+                          variant="ghost"
+                          size="icon"
+                          class="h-6 w-6"
+                          :title="t('calendars.settings.formsManager.openBookingLink')"
+                          @click="openBookingLink(row.original.slug)"
+                        >
+                          <ExternalLink class="h-3.5 w-3.5" />
+                        </Button>
+                      </template>
                     </div>
                     <div v-if="row.original.form.description" class="text-muted-foreground text-sm">
                       {{ row.original.form.description }}

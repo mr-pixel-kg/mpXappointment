@@ -26,6 +26,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { plainToInstance } from 'class-transformer';
 
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
@@ -61,6 +62,8 @@ import { QuotasStatsResponseDto } from './dto/stats/quotas-stats.dto';
 import { UpcomingQueryDto, UpcomingStatsResponseDto } from './dto/stats/upcoming-stats.dto';
 import { ActivityQueryDto, ActivityStatsResponseDto } from './dto/stats/activity-stats.dto';
 import { Organization } from './entities/organization.entity';
+import { BookingRegistryService } from '../booking-registry/booking-registry.service';
+import { OrgBookingInstanceResponseDto } from '../booking-registry/dto/org-booking-instance-response.dto';
 import { OrganizationsService } from './organizations.service';
 import { OrganizationQuotaService } from './services/organization-quota.service';
 import { StatsService } from './services/stats.service';
@@ -75,6 +78,7 @@ export class OrganizationsController {
     private readonly membershipsService: MembershipsService,
     private readonly quotaService: OrganizationQuotaService,
     private readonly statsService: StatsService,
+    private readonly bookingRegistryService: BookingRegistryService,
   ) {}
 
   @Get()
@@ -356,6 +360,25 @@ export class OrganizationsController {
     @Query() query: ActivityQueryDto,
   ): Promise<ActivityStatsResponseDto> {
     return this.statsService.getActivityStats(organizationId, activeUser.userId, query.limit ?? 5);
+  }
+
+  @Get(':organizationId/booking-instances')
+  @RequirePermissions(['organization:org.read'])
+  @ApiOperation({ summary: 'List Booking Instances' })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Active booking instances for the organization',
+    type: [OrgBookingInstanceResponseDto],
+  })
+  @ApiResponse({ status: 403, description: 'Insufficient permissions' })
+  async getBookingInstances(
+    @ActiveOrganization('organization') organization: Organization,
+  ): Promise<OrgBookingInstanceResponseDto[]> {
+    const instances = await this.bookingRegistryService.findByOrganization(organization.id);
+    return plainToInstance(OrgBookingInstanceResponseDto, instances, {
+      excludeExtraneousValues: true,
+    });
   }
 
   @Get(':organizationId/stats')

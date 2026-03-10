@@ -5,10 +5,12 @@ import {
   addImportsDir,
   addPlugin,
   addServerHandler,
+  addServerPlugin,
   addVitePlugin,
   createResolver,
   defineNuxtModule,
   extendPages,
+  useLogger,
 } from '@nuxt/kit';
 import { updateSiteConfig } from 'nuxt-site-config-kit';
 import tailwindcss from '@tailwindcss/vite';
@@ -61,6 +63,7 @@ export default defineNuxtModule<ModuleOptions>({
     },
   },
   setup(options, nuxt) {
+    const logger = useLogger('booking');
     const runtimeDir = resolve('./runtime');
 
     nuxt.options.build.transpile.push(runtimeDir);
@@ -119,6 +122,18 @@ export default defineNuxtModule<ModuleOptions>({
     let appVersion = '0.0.0';
     appVersion = JSON.parse(readFileSync(appPkgPath, 'utf-8')).version || '0.0.0';
     nuxt.options.runtimeConfig.public.appVersion = appVersion;
+
+    const modulePkgPath = resolve('../package.json');
+    let bookingModuleVersion = '0.0.0';
+    try {
+      bookingModuleVersion = JSON.parse(readFileSync(modulePkgPath, 'utf-8')).version || '0.0.0';
+    } catch (error) {
+      logger.warn('Failed to read module package.json version:', error);
+    }
+    nuxt.options.runtimeConfig.public.bookingModuleVersion = bookingModuleVersion;
+
+    nuxt.options.runtimeConfig.bookingRegistrySecret = options.registrySecret || '';
+    nuxt.options.runtimeConfig.bookingRegistryEnabled = options.registryEnabled ?? false;
 
     nuxt.options.runtimeConfig.public.organizationSlug = options.organizationSlug || '';
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
@@ -232,6 +247,8 @@ export default defineNuxtModule<ModuleOptions>({
 
     addPlugin(resolve('./runtime/plugins/register-components'));
     addPlugin(resolve('./runtime/plugins/ssr-width'));
+
+    addServerPlugin(resolve('./runtime/server/plugins/booking-registry'));
   },
 });
 
@@ -248,11 +265,14 @@ declare module '@nuxt/schema' {
     siteName: string;
     siteDescription: string;
     appVersion: string;
+    bookingModuleVersion: string;
     organizationSlug: string;
     bookingRoutes: import('./runtime/types/definitions/module-options').BookingRouteConfig;
     enablePreviewPage: boolean;
   }
   interface RuntimeConfig {
     apiBaseUrl: string;
+    bookingRegistrySecret: string;
+    bookingRegistryEnabled: boolean;
   }
 }

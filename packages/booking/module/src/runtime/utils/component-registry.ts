@@ -1,7 +1,8 @@
 import type { Component } from 'vue';
+import { consola } from 'consola';
 import type { FormFieldType, TemplateStepType } from '../types';
 
-const LOG_PREFIX = 'Booking';
+const logger = consola.withTag('booking:components');
 
 type FieldKey = FormFieldType | (string & {});
 type TemplateKey = TemplateStepType | (string & {});
@@ -55,9 +56,7 @@ export function logRegistrySummary(phase: 'defaults' | 'overrides') {
   if (phase === 'defaults') {
     const fieldCount = fieldRegistry.getDefaults().size;
     const templateCount = templateRegistry.getDefaults().size;
-    console.info(
-      `${LOG_PREFIX} Registered ${fieldCount} built-in fields, ${templateCount} built-in templates`,
-    );
+    logger.info(`Registered ${fieldCount} built-in fields, ${templateCount} built-in templates`);
     return;
   }
 
@@ -65,26 +64,24 @@ export function logRegistrySummary(phase: 'defaults' | 'overrides') {
   const templateOverrides = templateRegistry.getOverrides();
 
   if (fieldOverrides.size === 0 && templateOverrides.size === 0) {
-    console.info(`${LOG_PREFIX} No consumer overrides`);
+    logger.info('No consumer overrides');
     return;
   }
 
   if (fieldOverrides.size > 0) {
     const names = [...fieldOverrides.keys()].join(', ');
-    console.info(`${LOG_PREFIX} Consumer overrides: ${fieldOverrides.size} field(s) → ${names}`);
+    logger.info(`Consumer overrides: ${fieldOverrides.size} field(s) → ${names}`);
   }
   if (templateOverrides.size > 0) {
     const names = [...templateOverrides.keys()].join(', ');
-    console.info(
-      `${LOG_PREFIX} Consumer overrides: ${templateOverrides.size} template(s) → ${names}`,
-    );
+    logger.info(`Consumer overrides: ${templateOverrides.size} template(s) → ${names}`);
   }
 }
 
 export function warnUnresolved(kind: 'field' | 'template', type: string, fallback?: string) {
   if (!import.meta.dev) return;
   const msg = fallback
-    ? `${LOG_PREFIX} Unknown ${kind} "${type}" — falling back to "${fallback}"`
-    : `${LOG_PREFIX} Unknown ${kind} "${type}" — no fallback available`;
-  console.warn(msg);
+    ? `Unknown ${kind} "${type}" — falling back to "${fallback}"`
+    : `Unknown ${kind} "${type}" — no fallback available`;
+  logger.warn(msg);
 }

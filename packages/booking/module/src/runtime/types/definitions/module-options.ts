@@ -15,4 +15,6 @@ export interface BookingModuleOptions {
   routes?: BookingRouteConfig;
   disableRedirectMiddleware?: boolean;
   enablePreviewPage?: boolean;
+  registrySecret?: string;
+  registryEnabled?: boolean;
 }
