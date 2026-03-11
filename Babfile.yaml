@@ -93,26 +93,9 @@ tasks:
         silent: true
 
   deps:
-    desc: Install all sub-package dependencies
+    desc: Install all dependencies
     run:
-      - parallel:
-          - cmd: pnpm install
-            dir: ./packages/api
-            label: api
-            output: true
-          - cmd: pnpm install
-            dir: ./packages/dashboard
-            label: dashboard
-            output: true
-          - cmd: pnpm install
-            dir: ./packages/booking
-            label: booking
-            output: true
-          - cmd: pnpm install
-            dir: ./docs
-            label: docs
-            output: true
-        mode: grouped
+      - cmd: pnpm install
 
   bump:
     desc: Bump version in all packages (api, dashboard, booking + module)

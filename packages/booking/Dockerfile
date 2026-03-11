@@ -5,20 +5,26 @@ ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine AS base
 
 WORKDIR /app
-
+ENV CI=true
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY module/package.json module/
+COPY packages/api/package.json ./packages/api/
+COPY packages/booking/package.json ./packages/booking/
+COPY packages/booking/module/package.json ./packages/booking/module/
+COPY packages/dashboard/package.json ./packages/dashboard/
+COPY docs/package.json ./docs/
 
 FROM base AS deps
-RUN --mount=type=cache,id=pnpm-booking,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking...
 
 FROM deps AS build
-COPY . .
-RUN pnpm -r dev:prepare && pnpm nuxt build
+COPY packages/booking/ ./packages/booking/
+WORKDIR /app/packages/booking
+RUN pnpm --filter @mr-pixel-kg/booking dev:prepare && pnpm nuxt build
 
 FROM node:${NODE_VERSION}-alpine AS production
 
@@ -29,7 +35,7 @@ RUN addgroup --system --gid 1001 nodejs && \
 
 WORKDIR /app
 
-COPY --from=build --chown=nuxtjs:nodejs /app/.output .output
+COPY --from=build --chown=nuxtjs:nodejs /app/packages/booking/.output .output
 
 EXPOSE 3000
 

@@ -3,7 +3,10 @@ description: Lint, type check, test, and build a package
 
 inputs:
   package-dir:
-    description: Package directory (api, dashboard, or booking)
+    description: Package directory (e.g. packages/api, packages/dashboard, docs)
+    required: true
+  package-name:
+    description: Package name for pnpm --filter (e.g. mpxappointment-api)
     required: true
   has-tests:
     description: Whether the package has unit tests
@@ -13,21 +16,20 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Set up pnpm
-      uses: pnpm/action-setup@v4
-      with:
-        version: "10.30.1"
+    - name: Enable corepack
+      shell: bash
+      run: corepack enable
 
     - name: Set up Node.js
       uses: actions/setup-node@v6
       with:
         node-version: 22
         cache: pnpm
-        cache-dependency-path: ${{ inputs.package-dir }}/pnpm-lock.yaml
+        cache-dependency-path: pnpm-lock.yaml
 
     - name: Install dependencies
       shell: bash
-      run: pnpm install --frozen-lockfile --prefer-offline
+      run: pnpm install --frozen-lockfile --prefer-offline --filter ${{ inputs.package-name }}...
       working-directory: ./${{ inputs.package-dir }}
 
     - name: Lint

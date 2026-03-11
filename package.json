@@ -2,6 +2,7 @@
   "name": "mpxappointment",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@10.30.1",
   "scripts": {
     "prepare": "lefthook install"
   },

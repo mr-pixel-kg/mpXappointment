@@ -5,8 +5,8 @@ inputs:
   module-dir:
     description: Path to the module directory
     required: true
-  workspace-dir:
-    description: Path to the pnpm workspace root
+  package-name:
+    description: pnpm filter name for the parent package (e.g. mpxappointment-booking)
     required: true
   registry-token:
     description: GITHUB_TOKEN for GPR authentication
@@ -19,10 +19,9 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Set up pnpm
-      uses: pnpm/action-setup@v4
-      with:
-        version: "10.30.1"
+    - name: Enable corepack
+      shell: bash
+      run: corepack enable
 
     - name: Set up Node.js
       uses: actions/setup-node@v6
@@ -30,12 +29,11 @@ runs:
         node-version: 22
         registry-url: https://npm.pkg.github.com
         cache: pnpm
-        cache-dependency-path: ${{ inputs.workspace-dir }}/pnpm-lock.yaml
+        cache-dependency-path: pnpm-lock.yaml
 
     - name: Install dependencies
       shell: bash
-      working-directory: ${{ inputs.workspace-dir }}
-      run: pnpm install --frozen-lockfile --prefer-offline
+      run: pnpm install --frozen-lockfile --prefer-offline --filter ${{ inputs.package-name }}...
 
     - name: Stamp dev version
       if: inputs.dev-version != ''
@@ -58,8 +56,17 @@ runs:
       env:
         NODE_AUTH_TOKEN: ${{ inputs.registry-token }}
       run: |
+        TAG_ARGS=""
         if [ -n "${{ inputs.dev-version }}" ]; then
-          pnpm publish --no-git-checks --access restricted --tag dev || echo "Version may already exist"
-        else
-          pnpm publish --no-git-checks --access restricted || echo "Version may already exist"
+          TAG_ARGS="--tag dev"
+        fi
+        pnpm publish --no-git-checks --access restricted $TAG_ARGS 2>&1 | tee /tmp/publish-output.txt
+        EXIT_CODE=${PIPESTATUS[0]}
+        if [ $EXIT_CODE -ne 0 ]; then
+          if grep -qi "already exists\|previously published\|cannot publish over" /tmp/publish-output.txt; then
+            echo "::warning::Version already published, skipping"
+          else
+            echo "::error::Publish failed"
+            exit $EXIT_CODE
+          fi
         fi

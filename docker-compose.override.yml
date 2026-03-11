@@ -20,7 +20,9 @@ services:
         condition: service_healthy
 
   api:
-    build: ./packages/api
+    build:
+      context: .
+      dockerfile: packages/api/Dockerfile
     ports:
       - "3000:3000"
     depends_on:
@@ -30,12 +32,16 @@ services:
       - mailpit
 
   dashboard:
-    build: ./packages/dashboard
+    build:
+      context: .
+      dockerfile: packages/dashboard/Dockerfile
     ports:
       - "8080:80"
 
   booking:
-    build: ./packages/booking
+    build:
+      context: .
+      dockerfile: packages/booking/Dockerfile
     ports:
       - "3001:3000"
     depends_on:
