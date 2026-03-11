@@ -9,7 +9,6 @@
 <h4 align="center">Modern appointment scheduling platform for teams and organizations.</h4>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.10-blue?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white" alt="NestJS" />
   <img src="https://img.shields.io/badge/Vue.js-4FC08D?style=flat-square&logo=vue.js&logoColor=white" alt="Vue.js" />
   <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
