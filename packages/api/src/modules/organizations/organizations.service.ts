@@ -287,8 +287,10 @@ export class OrganizationsService {
 
       await queryRunner.manager.delete(Form, { organization: { id: organizationId } });
 
-      await queryRunner.manager.softDelete(Membership, { organizationId });
-      await queryRunner.manager.softDelete(OrganizationInvitation, { organizationId });
+      await queryRunner.manager.softDelete(Membership, { organization: { id: organizationId } });
+      await queryRunner.manager.softDelete(OrganizationInvitation, {
+        organization: { id: organizationId },
+      });
       await queryRunner.manager.softDelete(Organization, organizationId);
 
       await queryRunner.commitTransaction();
