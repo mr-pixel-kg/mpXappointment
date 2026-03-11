@@ -101,7 +101,7 @@ onMounted(fetchInstance);
 
     <DecommissionInstanceDialog
       :open="decommissionDialogOpen"
-      :instance="instance"
+      :instance-id="instance?.id ?? null"
       :is-updating="isDecommissioning"
       @update:open="decommissionDialogOpen = $event"
       @confirm="handleDecommission"

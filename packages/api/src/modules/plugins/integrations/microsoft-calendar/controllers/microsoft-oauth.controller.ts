@@ -58,7 +58,7 @@ export class MicrosoftOAuthController {
 
   private getFrontendUrl(): string {
     const appConfig = this.configService.get<AppConfig>('app');
-    return appConfig?.API_WEB_URL || 'http://localhost:5173';
+    return appConfig?.API_DASHBOARD_URL || 'http://localhost:5173';
   }
 
   @Post(

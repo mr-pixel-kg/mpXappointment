@@ -240,7 +240,7 @@ export class MailService {
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const baseUrl = this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
     const verificationUrl = `${baseUrl}/auth/verify?token=${verificationToken}`;
     const expiresIn = lang === 'de' ? '24 Stunden' : '24 hours';
 
@@ -282,7 +282,7 @@ export class MailService {
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const baseUrl = this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
     const resetUrl = `${baseUrl}/auth/reset-password?token=${resetToken}`;
     const expiresIn = lang === 'de' ? '1 Stunde' : '1 hour';
 
@@ -472,7 +472,7 @@ export class MailService {
     const lang = user.language || 'de';
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
     const year = new Date().getFullYear();
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const baseUrl = this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
     const invitationUrl = `${baseUrl}/invitations/accept?token=${token}`;
     const expiresIn = lang === 'de' ? '7 Tage' : '7 days';
 

@@ -10,6 +10,14 @@ export class RegisterBookingInstanceDto {
   instanceId: string;
 
   @ApiPropertyOptional({
+    description: 'Deployment identifier (changes per container restart)',
+    example: '770e8400-e29b-41d4-a716-446655440000',
+  })
+  @IsUUID()
+  @IsOptional()
+  deploymentId?: string;
+
+  @ApiPropertyOptional({
     description: 'Organization slug this instance serves',
     example: 'mr-pixel-kg',
   })

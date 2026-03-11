@@ -30,6 +30,9 @@ export class BookingInstance {
   @JoinColumn({ name: 'organizationId' })
   organization: Organization | null;
 
+  @Column({ type: 'uuid', nullable: true })
+  deploymentId: string | null;
+
   @Column({ type: 'varchar', length: 50, default: '0.0.0' })
   instanceVersion: string;
 

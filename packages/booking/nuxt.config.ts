@@ -10,5 +10,7 @@ export default defineNuxtConfig({
     siteName: 'mpXappointment',
     siteDescription: 'Online appointment booking',
     fallbackLocale: 'de',
+    registryEnabled: process.env.BOOKING_REGISTRY_ENABLED === 'true',
+    registrySecret: process.env.BOOKING_REGISTRY_SECRET,
   },
 });

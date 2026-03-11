@@ -30,7 +30,6 @@ export default defineConfig({
         return {
           DASHBOARD_VERSION: packageJson.version,
           DASHBOARD_API_URL: env.DASHBOARD_API_URL || '',
-          DASHBOARD_BOOK_URL: env.DASHBOARD_BOOK_URL || '',
         };
       },
     }),

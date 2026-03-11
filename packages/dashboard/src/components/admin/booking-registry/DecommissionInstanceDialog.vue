@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { PowerOff } from 'lucide-vue-next';
-import type { BookingInstanceResponseDto } from '@/types';
-
 import {
   AlertDialog,
   AlertDialogContent,
@@ -15,7 +13,7 @@ import { Button } from '@/components/ui/button';
 
 defineProps<{
   open: boolean;
-  instance: BookingInstanceResponseDto | null;
+  instanceId: string | null;
   isUpdating: boolean;
 }>();
 

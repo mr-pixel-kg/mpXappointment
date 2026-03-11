@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import {
   useI18n,
   useNuxtApp,
+  useRuntimeConfig,
   useBookingApi,
   AppointmentStatus,
   getErrorMessageKey,
@@ -16,6 +17,7 @@ import {
 export const useBookingStore = defineStore('booking', () => {
   const { t } = useI18n();
   const nuxtApp = useNuxtApp();
+  const config = useRuntimeConfig();
   const api = useBookingApi();
 
   const formData = ref<PublicBookingFormResponseDto | null>(null);
@@ -54,6 +56,7 @@ export const useBookingStore = defineStore('booking', () => {
     submitError.value = null;
 
     try {
+      const bookingInstanceId = config.public.bookingInstanceId as string;
       submissionResult.value = await api.submit(formData.value.id, {
         data,
         metadata: import.meta.client
@@ -61,8 +64,11 @@ export const useBookingStore = defineStore('booking', () => {
               locale: navigator.language,
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
               referrer: document.referrer || undefined,
+              ...(bookingInstanceId ? { bookingInstanceId } : {}),
             }
-          : {},
+          : bookingInstanceId
+            ? { bookingInstanceId }
+            : undefined,
       });
       await nuxtApp.callHook('booking:after-submit', {
         result: submissionResult.value,

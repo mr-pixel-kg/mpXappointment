@@ -10,6 +10,7 @@ export interface SubmissionMetadata {
   locale?: string;
   timezone?: string;
   referrer?: string;
+  bookingInstanceId?: string;
 }
 
 export interface PublicBookingFormResponseDto {

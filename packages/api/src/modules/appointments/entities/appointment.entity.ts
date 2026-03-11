@@ -10,6 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { BookingInstance } from '../../booking-registry/entities/booking-instance.entity';
 import { Calendar } from '../../calendars/entities/calendar.entity';
 import { FormSubmission } from '../../forms/entities/form-submission.entity';
 import { AppointmentStatus } from '../enums/appointment-status.enum';
@@ -51,6 +52,10 @@ export class Appointment {
   @OneToOne(() => FormSubmission, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'formSubmissionId' })
   formSubmission: FormSubmission | null;
+
+  @ManyToOne(() => BookingInstance, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'bookingInstanceId' })
+  bookingInstance: BookingInstance | null;
 
   @Column({ type: 'jsonb', nullable: true })
   attendeeInfo: AttendeeInfo | null;

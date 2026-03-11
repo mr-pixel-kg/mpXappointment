@@ -28,6 +28,10 @@ export class BookingInstanceResponseDto {
   @Expose()
   instanceId: string;
 
+  @ApiPropertyOptional({ example: '770e8400-e29b-41d4-a716-446655440000', nullable: true })
+  @Expose()
+  deploymentId: string | null;
+
   @ApiPropertyOptional({ type: () => BookingInstanceOrganizationDto, nullable: true })
   @Expose()
   @Type(() => BookingInstanceOrganizationDto)

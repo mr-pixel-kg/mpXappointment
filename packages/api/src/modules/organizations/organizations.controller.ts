@@ -376,7 +376,11 @@ export class OrganizationsController {
     @ActiveOrganization('organization') organization: Organization,
   ): Promise<OrgBookingInstanceResponseDto[]> {
     const instances = await this.bookingRegistryService.findByOrganization(organization.id);
-    return plainToInstance(OrgBookingInstanceResponseDto, instances, {
+    const mapped = instances.map((inst) => ({
+      ...inst,
+      organizationSlug: inst.organization?.slug ?? null,
+    }));
+    return plainToInstance(OrgBookingInstanceResponseDto, mapped, {
       excludeExtraneousValues: true,
     });
   }

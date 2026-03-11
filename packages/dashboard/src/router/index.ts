@@ -382,45 +382,6 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    path: '/book/:orgSlug/:calendarSlug/:calendarFormSlug',
-    name: 'public-booking',
-    beforeEnter: (to) => {
-      const bookUrl = (import.meta.env.DASHBOARD_BOOK_URL || window.location.origin).replace(
-        /\/+$/,
-        '',
-      );
-      window.location.href = `${bookUrl}/${to.params.orgSlug}/${to.params.calendarSlug}/${to.params.calendarFormSlug}`;
-      return false;
-    },
-    component: () => import('@/views/NotFound.vue'),
-  },
-  {
-    path: '/book/confirm/:token',
-    name: 'public-booking-confirm',
-    beforeEnter: (to) => {
-      const bookUrl = (import.meta.env.DASHBOARD_BOOK_URL || window.location.origin).replace(
-        /\/+$/,
-        '',
-      );
-      window.location.href = `${bookUrl}/confirm/${to.params.token}`;
-      return false;
-    },
-    component: () => import('@/views/NotFound.vue'),
-  },
-  {
-    path: '/book/cancel/:token',
-    name: 'public-booking-cancel',
-    beforeEnter: (to) => {
-      const bookUrl = (import.meta.env.DASHBOARD_BOOK_URL || window.location.origin).replace(
-        /\/+$/,
-        '',
-      );
-      window.location.href = `${bookUrl}/cancel/${to.params.token}`;
-      return false;
-    },
-    component: () => import('@/views/NotFound.vue'),
-  },
-  {
     path: '/oauth/callback',
     name: 'oauth-callback',
     component: () => import('@/views/OAuthCallbackView.vue'),

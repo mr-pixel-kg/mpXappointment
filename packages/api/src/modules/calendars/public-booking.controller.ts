@@ -251,7 +251,16 @@ export class PublicBookingController {
       metadata,
     });
 
-    const result = await this.appointmentsService.createFromSubmission(calendarForm, submission);
+    const bookingInstanceId =
+      metadata.bookingInstanceId && typeof metadata.bookingInstanceId === 'string'
+        ? metadata.bookingInstanceId
+        : undefined;
+
+    const result = await this.appointmentsService.createFromSubmission(
+      calendarForm,
+      submission,
+      bookingInstanceId,
+    );
 
     return {
       submissionId: submission.id,

@@ -737,7 +737,7 @@ describe('InvitationsService', () => {
       const result = await service.getInvitationLink('invitation-1', 'org-1');
 
       expect(result).toBe('http://localhost:5173/invitations/accept?token=abc123token');
-      expect(mockConfigService.get).toHaveBeenCalledWith('API_WEB_URL');
+      expect(mockConfigService.get).toHaveBeenCalledWith('API_DASHBOARD_URL');
       expect(invitationRepository.findOne).toHaveBeenCalledWith({
         where: {
           id: 'invitation-1',
