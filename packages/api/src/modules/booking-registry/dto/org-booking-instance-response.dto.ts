@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Exclude, Expose } from 'class-transformer';
 
 import { BookingInstanceStatus } from '../constants/booking-registry.constants';
@@ -20,4 +20,8 @@ export class OrgBookingInstanceResponseDto {
   @ApiProperty({ example: '0.3.21' })
   @Expose()
   instanceVersion: string;
+
+  @ApiPropertyOptional({ example: 'mr-pixel-kg', nullable: true })
+  @Expose()
+  organizationSlug: string | null;
 }

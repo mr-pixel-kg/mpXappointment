@@ -43,6 +43,7 @@ import { CalendarAvailabilityService } from '../calendar-availability/calendar-a
 import { CalendarMembersService } from '../calendars/calendar-members.service';
 import { PluginInvokerService } from '../plugins/infrastructure/services/plugin-invoker.service';
 import { MailService } from '../mail/mail.service';
+import { BookingInstance } from '../booking-registry/entities/booking-instance.entity';
 import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { Appointment } from './entities/appointment.entity';
 import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
@@ -117,7 +118,7 @@ describe('AppointmentsService', () => {
     } as unknown as jest.Mocked<CalendarMembersService>;
 
     mockConfigService = {
-      getOrThrow: jest.fn().mockReturnValue({ API_WEB_URL: 'http://localhost:5173' }),
+      getOrThrow: jest.fn().mockReturnValue({ API_DASHBOARD_URL: 'http://localhost:5173' }),
     } as unknown as jest.Mocked<ConfigService>;
 
     const module: TestingModule = await Test.createTestingModule({
@@ -133,6 +134,7 @@ describe('AppointmentsService', () => {
           useValue: cancellationTokenRepository,
         },
         { provide: getRepositoryToken(FormSubmission), useValue: submissionRepository },
+        { provide: getRepositoryToken(BookingInstance), useValue: createMockRepository() },
         { provide: DataSource, useValue: mockDataSource },
         { provide: AuditService, useValue: mockAuditService },
         { provide: PluginInvokerService, useValue: mockPluginInvoker },
@@ -213,7 +215,7 @@ describe('AppointmentsService', () => {
       expect(result).toEqual(mockAppointment);
       expect(appointmentRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockAppointment.id },
-        relations: ['calendar', 'calendar.organization', 'formSubmission'],
+        relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
       });
     });
 
@@ -668,7 +670,7 @@ describe('AppointmentsService', () => {
       });
       expect(appointmentRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockAppointment.id },
-        relations: ['calendar', 'calendar.organization', 'formSubmission'],
+        relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
       });
     });
 
@@ -711,7 +713,7 @@ describe('AppointmentsService', () => {
       });
       expect(appointmentRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockAppointment.id },
-        relations: ['calendar', 'calendar.organization', 'formSubmission'],
+        relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
       });
     });
   });
@@ -1001,10 +1003,10 @@ describe('AppointmentsService', () => {
               data: mockSubmission.data,
             }),
             urls: expect.objectContaining({
-              confirmationUrl: expect.stringContaining('/book/confirm/'),
-              cancellationUrl: expect.stringContaining('/book/cancel/'),
+              confirmationUrl: expect.stringContaining('/confirm/'),
+              cancellationUrl: expect.stringContaining('/cancel/'),
               dashboardUrl: expect.stringContaining(
-                `/calendars/${mockCalendarForm.calendar.id}/appointments`,
+                `/organizations/${mockCalendarForm.calendar.organization.slug}/calendars/${mockCalendarForm.calendar.slug}/appointments`,
               ),
             }),
           }),

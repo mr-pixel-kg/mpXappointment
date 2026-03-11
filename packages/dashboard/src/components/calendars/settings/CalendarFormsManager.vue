@@ -14,7 +14,12 @@ import {
   ClipboardList,
 } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { CalendarFormResponseDto, CalendarRole, PaginationMeta } from '@/types';
+import type {
+  CalendarFormResponseDto,
+  CalendarRole,
+  OrgBookingInstanceResponseDto,
+  PaginationMeta,
+} from '@/types';
 import { useBookingInstances } from '@/composables/useBookingInstances';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -177,31 +182,12 @@ function confirmDetach() {
   formToDetach.value = null;
 }
 
-const defaultBookUrl = computed(() => {
-  let url: string = import.meta.env.DASHBOARD_BOOK_URL || window.location.origin;
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    url = `https://${url}`;
-  }
-  return url.replace(/\/+$/, '');
-});
-
-const additionalInstances = computed(() =>
-  healthyInstances.value.filter((i) => {
-    try {
-      const instanceHost = new URL(i.baseUrl).origin;
-      return instanceHost !== defaultBookUrl.value;
-    } catch {
-      return true;
-    }
-  }),
-);
-
-function openBookingLink(calendarFormSlug: string, instanceBaseUrl?: string) {
-  const isRegisteredInstance = !!instanceBaseUrl;
-  const baseUrl = instanceBaseUrl?.replace(/\/+$/, '') || defaultBookUrl.value;
-  const url = isRegisteredInstance
-    ? `${baseUrl}/${props.calendarSlug}/${calendarFormSlug}`
-    : `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`;
+function openBookingLink(calendarFormSlug: string, instance: OrgBookingInstanceResponseDto) {
+  const baseUrl = instance.baseUrl.replace(/\/+$/, '');
+  const url =
+    instance.organizationSlug === null
+      ? `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`
+      : `${baseUrl}/${props.calendarSlug}/${calendarFormSlug}`;
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
@@ -285,8 +271,8 @@ function goToFormSettings(formSlug: string) {
                   <div>
                     <div class="flex items-center gap-1">
                       <span class="font-medium">{{ row.original.form.name }}</span>
-                      <template v-if="row.original.isActive">
-                        <DropdownMenu v-if="additionalInstances.length > 0">
+                      <template v-if="row.original.isActive && healthyInstances.length > 0">
+                        <DropdownMenu v-if="healthyInstances.length > 1">
                           <DropdownMenuTrigger as-child>
                             <Button
                               variant="ghost"
@@ -298,14 +284,10 @@ function goToFormSettings(formSlug: string) {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="start">
-                            <DropdownMenuItem @click="openBookingLink(row.original.slug)">
-                              <ExternalLink class="mr-2 h-3.5 w-3.5" />
-                              {{ formatBaseUrlLabel(defaultBookUrl) }}
-                            </DropdownMenuItem>
                             <DropdownMenuItem
-                              v-for="inst in additionalInstances"
+                              v-for="inst in healthyInstances"
                               :key="inst.id"
-                              @click="openBookingLink(row.original.slug, inst.baseUrl)"
+                              @click="openBookingLink(row.original.slug, inst)"
                             >
                               <ExternalLink class="mr-2 h-3.5 w-3.5" />
                               {{ formatBaseUrlLabel(inst.baseUrl) }}
@@ -318,7 +300,7 @@ function goToFormSettings(formSlug: string) {
                           size="icon"
                           class="h-6 w-6"
                           :title="t('calendars.settings.formsManager.openBookingLink')"
-                          @click="openBookingLink(row.original.slug)"
+                          @click="openBookingLink(row.original.slug, healthyInstances[0])"
                         >
                           <ExternalLink class="h-3.5 w-3.5" />
                         </Button>

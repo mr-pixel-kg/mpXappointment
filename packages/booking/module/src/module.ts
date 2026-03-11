@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -17,6 +18,17 @@ import tailwindcss from '@tailwindcss/vite';
 import type { BookingModuleOptions } from './runtime/types/definitions/module-options';
 
 const { resolve } = createResolver(import.meta.url);
+
+function deriveInstanceId(packageName: string): string {
+  const hash = createHash('sha256').update(packageName).digest('hex');
+  return [
+    hash.slice(0, 8),
+    hash.slice(8, 12),
+    '5' + hash.slice(13, 16),
+    ((parseInt(hash.slice(16, 18), 16) & 0x3f) | 0x80).toString(16) + hash.slice(18, 20),
+    hash.slice(20, 32),
+  ].join('-');
+}
 
 export type ModuleOptions = BookingModuleOptions;
 
@@ -119,9 +131,17 @@ export default defineNuxtModule<ModuleOptions>({
 
     const appPkgPath = join(nuxt.options.rootDir, 'package.json');
 
-    let appVersion = '0.0.0';
-    appVersion = JSON.parse(readFileSync(appPkgPath, 'utf-8')).version || '0.0.0';
+    let appPkg: Record<string, string> = {};
+    try {
+      appPkg = JSON.parse(readFileSync(appPkgPath, 'utf-8'));
+    } catch {
+      logger.warn('Could not read app package.json at', appPkgPath);
+    }
+    const appVersion = appPkg.version || '0.0.0';
+    const appName = appPkg.name || '';
     nuxt.options.runtimeConfig.public.appVersion = appVersion;
+    nuxt.options.runtimeConfig.public.appName = appName;
+    nuxt.options.runtimeConfig.public.bookingInstanceId = appName ? deriveInstanceId(appName) : '';
 
     const modulePkgPath = resolve('../package.json');
     let bookingModuleVersion = '0.0.0';
@@ -182,7 +202,8 @@ export default defineNuxtModule<ModuleOptions>({
       nuxt.options.css.push(appTailwindCss);
     }
 
-    addVitePlugin(tailwindcss());
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    addVitePlugin(tailwindcss() as any);
 
     nuxt.options.pages = true;
 
@@ -265,6 +286,8 @@ declare module '@nuxt/schema' {
     siteName: string;
     siteDescription: string;
     appVersion: string;
+    appName: string;
+    bookingInstanceId: string;
     bookingModuleVersion: string;
     organizationSlug: string;
     bookingRoutes: import('./runtime/types/definitions/module-options').BookingRouteConfig;

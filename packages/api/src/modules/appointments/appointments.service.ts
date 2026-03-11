@@ -14,6 +14,7 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import { AppConfig } from '../../config/app.config';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { BookingInstance } from '../booking-registry/entities/booking-instance.entity';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { CalendarMembersService } from '../calendars/calendar-members.service';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
@@ -62,6 +63,8 @@ export class AppointmentsService {
     private readonly cancellationTokenRepository: Repository<AppointmentCancellationToken>,
     @InjectRepository(FormSubmission)
     private readonly submissionRepository: Repository<FormSubmission>,
+    @InjectRepository(BookingInstance)
+    private readonly bookingInstanceRepository: Repository<BookingInstance>,
     private readonly dataSource: DataSource,
     private readonly auditService: AuditService,
     private readonly pluginInvoker: PluginInvokerService,
@@ -75,6 +78,26 @@ export class AppointmentsService {
 
   private generateSecureToken(): string {
     return randomBytes(32).toString('hex');
+  }
+
+  private getBookingBaseUrl(appointment: Appointment): string {
+    return (
+      appointment.bookingInstance?.baseUrl ||
+      this.appConfig.API_DASHBOARD_URL ||
+      'http://localhost:5173'
+    );
+  }
+
+  private getDashboardBaseUrl(): string {
+    return this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
+  }
+
+  private getDashboardCalendarUrl(calendar: {
+    slug: string;
+    organization: { slug: string };
+  }): string {
+    const base = this.getDashboardBaseUrl();
+    return `${base}/organizations/${calendar.organization.slug}/calendars/${calendar.slug}/appointments`;
   }
 
   async checkConflicts(
@@ -103,6 +126,7 @@ export class AppointmentsService {
   async createFromSubmission(
     calendarForm: CalendarForm,
     submission: FormSubmission,
+    bookingInstanceId?: string,
   ): Promise<CreateAppointmentResult> {
     const calendar = calendarForm.calendar;
     const extractedFields = submission.extractedFields;
@@ -158,6 +182,18 @@ export class AppointmentsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
+    let bookingInstance: BookingInstance | null = null;
+    if (bookingInstanceId) {
+      bookingInstance = await this.bookingInstanceRepository.findOne({
+        where: { instanceId: bookingInstanceId },
+      });
+      if (!bookingInstance) {
+        this.logger.warn(
+          `BookingInstance with instanceId ${bookingInstanceId} not found, proceeding without relation`,
+        );
+      }
+    }
+
     let savedAppointment: Appointment;
     let confirmationToken: string | undefined;
     let cancellationToken: string;
@@ -166,6 +202,7 @@ export class AppointmentsService {
       const appointment = queryRunner.manager.create(Appointment, {
         calendar: { id: calendar.id },
         formSubmission: { id: submission.id },
+        bookingInstance: bookingInstance ?? undefined,
         start,
         end,
         status,
@@ -231,7 +268,8 @@ export class AppointmentsService {
       },
     });
 
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    savedAppointment.bookingInstance = bookingInstance;
+    const bookingBaseUrl = this.getBookingBaseUrl(savedAppointment);
 
     this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CREATED, {
       organizationId: calendar.organization.id,
@@ -256,10 +294,10 @@ export class AppointmentsService {
         },
         urls: {
           confirmationUrl: confirmationToken
-            ? `${baseUrl}/book/confirm/${confirmationToken}`
+            ? `${bookingBaseUrl}/confirm/${confirmationToken}`
             : undefined,
-          cancellationUrl: `${baseUrl}/book/cancel/${cancellationToken}`,
-          dashboardUrl: `${baseUrl}/calendars/${calendar.id}/appointments`,
+          cancellationUrl: `${bookingBaseUrl}/cancel/${cancellationToken}`,
+          dashboardUrl: this.getDashboardCalendarUrl(calendar),
         },
       },
       actor: { type: 'system' },
@@ -292,18 +330,24 @@ export class AppointmentsService {
 
   private async sendAppointmentCreatedEmails(
     appointment: Appointment,
-    calendar: { id: string; name: string; timezone: string },
+    calendar: {
+      id: string;
+      name: string;
+      slug: string;
+      timezone: string;
+      organization: { slug: string };
+    },
     attendeeInfo: AttendeeInfo,
     status: AppointmentStatus,
     confirmationToken?: string,
     cancellationToken?: string,
   ): Promise<void> {
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const bookingBaseUrl = this.getBookingBaseUrl(appointment);
     const confirmationUrl = confirmationToken
-      ? `${baseUrl}/book/confirm/${confirmationToken}`
+      ? `${bookingBaseUrl}/confirm/${confirmationToken}`
       : undefined;
     const cancellationUrl = cancellationToken
-      ? `${baseUrl}/book/cancel/${cancellationToken}`
+      ? `${bookingBaseUrl}/cancel/${cancellationToken}`
       : undefined;
 
     const attendeeEmailData: AttendeeEmailData = {
@@ -360,7 +404,7 @@ export class AppointmentsService {
 
     try {
       const owners = await this.calendarMembersService.getCalendarOwners(calendar.id);
-      const dashboardUrl = `${baseUrl}/calendars/${calendar.id}/appointments`;
+      const dashboardUrl = this.getDashboardCalendarUrl(calendar);
 
       for (const owner of owners) {
         try {
@@ -391,7 +435,7 @@ export class AppointmentsService {
   async findById(appointmentId: string): Promise<Appointment> {
     const appointment = await this.appointmentRepository.findOne({
       where: { id: appointmentId },
-      relations: ['calendar', 'calendar.organization', 'formSubmission'],
+      relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
     });
 
     if (!appointment) {
@@ -461,6 +505,7 @@ export class AppointmentsService {
     appointment.confirmedAt = new Date();
 
     const updated = await this.appointmentRepository.save(appointment);
+    updated.bookingInstance = appointment.bookingInstance;
 
     this.auditService.log({
       actorId: userId,
@@ -471,7 +516,7 @@ export class AppointmentsService {
       status: AuditStatus.SUCCESS,
     });
 
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const bookingBaseUrl = this.getBookingBaseUrl(appointment);
     const formSubmission = appointment.formSubmission;
 
     const cancelToken = await this.cancellationTokenRepository.findOne({
@@ -497,8 +542,10 @@ export class AppointmentsService {
           name: appointment.calendar.organization.name,
         },
         urls: {
-          cancellationUrl: cancelToken ? `${baseUrl}/book/cancel/${cancelToken.token}` : undefined,
-          dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+          cancellationUrl: cancelToken
+            ? `${bookingBaseUrl}/cancel/${cancelToken.token}`
+            : undefined,
+          dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
         },
       },
       actor: { type: 'user', userId },
@@ -535,7 +582,6 @@ export class AppointmentsService {
       metadata: { reason },
     });
 
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
     const formSubmission = appointment.formSubmission;
 
     this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
@@ -558,7 +604,7 @@ export class AppointmentsService {
           name: appointment.calendar.organization.name,
         },
         urls: {
-          dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+          dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
         },
       },
       actor: { type: 'user', userId },
@@ -604,6 +650,7 @@ export class AppointmentsService {
           'formSubmission',
           'formSubmission.calendarForm',
           'formSubmission.calendarForm.form',
+          'bookingInstance',
         ],
       });
 
@@ -620,6 +667,7 @@ export class AppointmentsService {
       appointment.status = AppointmentStatus.CONFIRMED;
       appointment.confirmedAt = new Date();
       const updated = await manager.save(Appointment, appointment);
+      updated.bookingInstance = appointment.bookingInstance;
 
       lockedToken.isUsed = true;
       lockedToken.usedAt = new Date();
@@ -634,7 +682,7 @@ export class AppointmentsService {
         metadata: { via: 'token' },
       });
 
-      const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+      const bookingBaseUrl = this.getBookingBaseUrl(appointment);
       const formSubmission = appointment.formSubmission;
       const calendarForm = formSubmission?.calendarForm;
       const slotDuration = Math.round(
@@ -672,9 +720,9 @@ export class AppointmentsService {
           },
           urls: {
             cancellationUrl: cancelToken
-              ? `${baseUrl}/book/cancel/${cancelToken.token}`
+              ? `${bookingBaseUrl}/cancel/${cancelToken.token}`
               : undefined,
-            dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+            dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
           },
         },
         actor: { type: 'token' },
@@ -721,6 +769,7 @@ export class AppointmentsService {
           'formSubmission',
           'formSubmission.calendarForm',
           'formSubmission.calendarForm.form',
+          'bookingInstance',
         ],
       });
 
@@ -751,7 +800,6 @@ export class AppointmentsService {
         metadata: { via: 'token', reason },
       });
 
-      const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
       const formSubmission = appointment.formSubmission;
       const calendarForm = formSubmission?.calendarForm;
       const slotDuration = Math.round(
@@ -785,7 +833,7 @@ export class AppointmentsService {
             name: appointment.calendar.organization.name,
           },
           urls: {
-            dashboardUrl: `${baseUrl}/calendars/${appointment.calendar.id}/appointments`,
+            dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
           },
         },
         actor: { type: 'token' },
@@ -825,12 +873,12 @@ export class AppointmentsService {
   }
 
   private async sendAppointmentConfirmedEmails(appointment: Appointment): Promise<void> {
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
+    const bookingBaseUrl = this.getBookingBaseUrl(appointment);
 
     const cancelToken = await this.cancellationTokenRepository.findOne({
       where: { appointment: { id: appointment.id }, isUsed: false },
     });
-    const cancellationUrl = cancelToken ? `${baseUrl}/book/cancel/${cancelToken.token}` : '';
+    const cancellationUrl = cancelToken ? `${bookingBaseUrl}/cancel/${cancelToken.token}` : '';
 
     const attendeeEmailData: AttendeeEmailData = {
       firstName: appointment.attendeeInfo?.firstName,
@@ -887,7 +935,7 @@ export class AppointmentsService {
     if (appointment.calendar?.id) {
       try {
         const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
-        const dashboardUrl = `${baseUrl}/calendars/${appointment.calendar.id}/appointments`;
+        const dashboardUrl = this.getDashboardCalendarUrl(appointment.calendar);
 
         for (const owner of owners) {
           try {
@@ -921,8 +969,6 @@ export class AppointmentsService {
     cancelledBy: 'attendee' | 'admin',
     reason?: string,
   ): Promise<void> {
-    const baseUrl = this.appConfig.API_WEB_URL || 'http://localhost:5173';
-
     const attendeeEmailData: AttendeeEmailData = {
       firstName: appointment.attendeeInfo?.firstName,
       lastName: appointment.attendeeInfo?.lastName,
@@ -978,7 +1024,7 @@ export class AppointmentsService {
     if (appointment.calendar?.id) {
       try {
         const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
-        const dashboardUrl = `${baseUrl}/calendars/${appointment.calendar.id}/appointments`;
+        const dashboardUrl = this.getDashboardCalendarUrl(appointment.calendar);
 
         for (const owner of owners) {
           try {

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   Logger,
   NotFoundException,
@@ -8,7 +9,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { paginate, Pagination } from 'nestjs-typeorm-paginate';
-import { In, LessThan, Repository } from 'typeorm';
+import { In, IsNull, LessThan, Repository } from 'typeorm';
 
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { BookingRegistryConfig } from '../../config/booking-registry.config';
@@ -72,6 +73,7 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
 
     if (existing) {
       existing.organization = organization;
+      existing.deploymentId = dto.deploymentId ?? null;
       existing.instanceVersion = dto.instanceVersion;
       existing.bookingModuleVersion = dto.bookingModuleVersion;
       existing.baseUrl = dto.baseUrl;
@@ -88,6 +90,7 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
 
     const instance = this.bookingInstanceRepository.create({
       instanceId: dto.instanceId,
+      deploymentId: dto.deploymentId ?? null,
       organization,
       instanceVersion: dto.instanceVersion,
       bookingModuleVersion: dto.bookingModuleVersion,
@@ -241,10 +244,9 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
     });
 
     if (!organization) {
-      this.logger.warn(
-        `Organization with slug "${slug}" not found, registering without organization`,
+      throw new BadRequestException(
+        `Organization with slug "${slug}" not found. Check the organizationSlug configuration of your booking instance.`,
       );
-      return null;
     }
 
     return organization;
@@ -252,10 +254,17 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
 
   async findByOrganization(organizationId: string): Promise<BookingInstance[]> {
     return this.bookingInstanceRepository.find({
-      where: {
-        organization: { id: organizationId },
-        status: In([BookingInstanceStatus.HEALTHY, BookingInstanceStatus.UNHEALTHY]),
-      },
+      where: [
+        {
+          organization: { id: organizationId },
+          status: In([BookingInstanceStatus.HEALTHY, BookingInstanceStatus.UNHEALTHY]),
+        },
+        {
+          organization: IsNull(),
+          status: In([BookingInstanceStatus.HEALTHY, BookingInstanceStatus.UNHEALTHY]),
+        },
+      ],
+      relations: ['organization'],
       order: { registeredAt: 'DESC' },
     });
   }

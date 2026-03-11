@@ -22,6 +22,7 @@ export class PublicBookingSubmitDto {
     utmCampaign?: string;
     locale?: string;
     timezone?: string;
+    bookingInstanceId?: string;
   };
 }
 

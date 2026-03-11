@@ -367,7 +367,7 @@ export class InvitationsService {
       throw new NotFoundException('Invitation not found or not pending');
     }
 
-    const webUrl = this.configService.get<string>('API_WEB_URL');
+    const webUrl = this.configService.get<string>('API_DASHBOARD_URL');
     return `${webUrl}/invitations/accept?token=${invitation.token}`;
   }
 

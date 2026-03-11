@@ -1,32 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { consola } from 'consola';
 import { defineNitroPlugin, useRuntimeConfig } from 'nitropack/runtime';
 
 const logger = consola.withTag('booking:registry');
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
-const REGISTER_RETRY_DELAY_MS = 5_000;
-const REGISTER_MAX_RETRIES = 3;
-const REGISTER_BACKGROUND_RETRY_MS = 60_000;
-const INSTANCE_ID_FILE = join(tmpdir(), '.booking-registry-instance-id');
-
-function getOrCreateInstanceId(): string {
-  if (existsSync(INSTANCE_ID_FILE)) {
-    const id = readFileSync(INSTANCE_ID_FILE, 'utf-8').trim();
-    if (id) return id;
-  }
-
-  const id = randomUUID();
-  try {
-    writeFileSync(INSTANCE_ID_FILE, id, 'utf-8');
-  } catch (error) {
-    logger.warn('Failed to persist instance ID to disk:', error);
-  }
-  return id;
-}
+const REGISTER_RETRY_DELAY_MS = 10_000;
+const REGISTER_MAX_RETRIES = 60;
+const REGISTER_BACKGROUND_RETRY_MS = 120_000;
 
 async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -45,7 +26,14 @@ export default defineNitroPlugin((nitroApp) => {
     return;
   }
 
-  const instanceId = getOrCreateInstanceId();
+  const instanceId = (config.public as Record<string, unknown>).bookingInstanceId as string;
+  if (!instanceId) {
+    logger.warn('No bookingInstanceId configured, skipping registration');
+    return;
+  }
+
+  const deploymentId = randomUUID();
+
   const headers: Record<string, string> = {
     'X-Booking-Registry-Secret': config.bookingRegistrySecret as string,
     'Content-Type': 'application/json',
@@ -57,6 +45,7 @@ export default defineNitroPlugin((nitroApp) => {
   const register = async (retries = REGISTER_MAX_RETRIES): Promise<boolean> => {
     const body = {
       instanceId,
+      deploymentId,
       organizationSlug: (config.public as Record<string, unknown>).organizationSlug || undefined,
       instanceVersion: (config.public as Record<string, unknown>).appVersion || '0.0.0',
       bookingModuleVersion:
@@ -71,7 +60,7 @@ export default defineNitroPlugin((nitroApp) => {
           headers,
           body,
         });
-        logger.success('Registered instance', instanceId);
+        logger.success('Registered instance', instanceId, '(deployment:', deploymentId + ')');
         return true;
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';

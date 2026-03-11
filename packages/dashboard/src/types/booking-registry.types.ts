@@ -50,6 +50,7 @@ export interface OrgBookingInstanceResponseDto {
   baseUrl: string;
   status: BookingInstanceStatus;
   instanceVersion: string;
+  organizationSlug: string | null;
 }
 
 export interface BookingRegistryStatsDto {

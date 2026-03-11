@@ -34,6 +34,7 @@ export class BookingRegistryController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Register Booking Instance' })
   @ApiResponse({ status: 200, description: 'Instance registered successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid organizationSlug' })
   @ApiResponse({ status: 401, description: 'Invalid registry secret' })
   @ApiResponse({ status: 503, description: 'Registry is disabled' })
   async register(@Body() dto: RegisterBookingInstanceDto) {

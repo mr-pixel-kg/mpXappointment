@@ -28,7 +28,7 @@ export class AppConfig {
 
   @IsUrl({ require_tld: false })
   @IsOptional()
-  API_WEB_URL?: string;
+  API_DASHBOARD_URL?: string;
 
   @IsUrl({ require_tld: false })
   @IsOptional()

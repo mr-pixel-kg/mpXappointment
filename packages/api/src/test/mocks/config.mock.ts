@@ -15,7 +15,7 @@ export interface MockConfigOverrides {
     API_MAIL_FROM_ADDRESS?: string;
   };
   app?: {
-    API_WEB_URL?: string;
+    API_DASHBOARD_URL?: string;
     API_PORT?: number;
   };
   storage?: {
@@ -40,7 +40,7 @@ const defaultConfig: Required<MockConfigOverrides> = {
     API_MAIL_FROM_ADDRESS: 'test@example.com',
   },
   app: {
-    API_WEB_URL: 'http://localhost:5173',
+    API_DASHBOARD_URL: 'http://localhost:5173',
     API_PORT: 3000,
   },
   storage: {
