@@ -101,7 +101,21 @@ export default defineNitroPlugin((nitroApp) => {
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
-      logger.warn('Heartbeat failed:', message);
+      const is404 =
+        error instanceof Error &&
+        'statusCode' in error &&
+        (error as { statusCode: number }).statusCode === 404;
+
+      if (is404) {
+        logger.warn('Heartbeat 404 — instance not found, re-registering...');
+        register(1).then((success) => {
+          if (success) {
+            logger.success('Re-registered after heartbeat 404');
+          }
+        });
+      } else {
+        logger.warn('Heartbeat failed:', message);
+      }
     }
   };
 
@@ -119,7 +133,7 @@ export default defineNitroPlugin((nitroApp) => {
       await globalThis.$fetch(`${apiBaseUrl}/booking-registry/deregister`, {
         method: 'POST',
         headers,
-        body: { instanceId },
+        body: { instanceId, deploymentId },
       });
       logger.success('Deregistered instance', instanceId);
     } catch (error) {

@@ -62,7 +62,7 @@ export class BookingRegistryController {
   @ApiResponse({ status: 200, description: 'Instance deregistered' })
   @ApiResponse({ status: 404, description: 'Instance not found' })
   async deregister(@Body() dto: DeregisterBookingInstanceDto) {
-    await this.bookingRegistryService.deregister(dto.instanceId);
+    await this.bookingRegistryService.deregister(dto.instanceId, dto.deploymentId);
     return { success: true, instanceId: dto.instanceId };
   }
 

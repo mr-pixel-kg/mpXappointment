@@ -127,13 +127,23 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  async deregister(instanceId: string): Promise<void> {
-    const result = await this.bookingInstanceRepository.update(
-      { instanceId },
-      { status: BookingInstanceStatus.DEREGISTERED },
-    );
+  async deregister(instanceId: string, deploymentId?: string): Promise<void> {
+    const where: Record<string, unknown> = { instanceId };
+    if (deploymentId) {
+      where.deploymentId = deploymentId;
+    }
+
+    const result = await this.bookingInstanceRepository.update(where, {
+      status: BookingInstanceStatus.DEREGISTERED,
+    });
 
     if (result.affected === 0) {
+      if (deploymentId) {
+        this.logger.log(
+          `Skipped deregistration for ${instanceId} — deploymentId ${deploymentId} no longer matches (superseded by newer deployment)`,
+        );
+        return;
+      }
       throw new NotFoundException(`Booking instance ${instanceId} not found`);
     }
 
