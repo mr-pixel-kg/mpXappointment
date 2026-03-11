@@ -5,21 +5,29 @@ ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine AS base
 
 WORKDIR /app
-
+ENV CI=true
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
 
-COPY package.json pnpm-lock.yaml ./
-
-FROM base AS deps
-RUN --mount=type=cache,id=pnpm-api,target=/pnpm/store pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/api/package.json ./packages/api/
+COPY packages/booking/package.json ./packages/booking/
+COPY packages/booking/module/package.json ./packages/booking/module/
+COPY packages/dashboard/package.json ./packages/dashboard/
+COPY docs/package.json ./docs/
 
 FROM base AS prod-deps
-RUN --mount=type=cache,id=pnpm-api,target=/pnpm/store pnpm install --frozen-lockfile --prod
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --prod --filter mpxappointment-api
+
+FROM base AS deps
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-api
 
 FROM deps AS build
-COPY . .
+COPY packages/api/ ./packages/api/
+WORKDIR /app/packages/api
 RUN pnpm build
 
 FROM node:${NODE_VERSION}-alpine AS production
@@ -31,9 +39,9 @@ RUN addgroup --system --gid 1001 nodejs && \
 
 WORKDIR /app
 
-COPY --from=build --chown=nestjs:nodejs /app/dist ./dist
-COPY --from=prod-deps --chown=nestjs:nodejs /app/node_modules ./node_modules
-COPY --from=build --chown=nestjs:nodejs /app/package.json ./
+COPY --from=build --chown=nestjs:nodejs /app/packages/api/dist ./dist
+COPY --from=prod-deps --chown=nestjs:nodejs /app/packages/api/node_modules ./node_modules
+COPY --from=build --chown=nestjs:nodejs /app/packages/api/package.json ./
 
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0

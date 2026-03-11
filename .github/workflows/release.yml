@@ -32,6 +32,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            ${{ matrix.path }}
+            .github
 
       - name: Validate version
         uses: ./.github/actions/validate-version
@@ -78,14 +82,20 @@ jobs:
         uses: actions/checkout@v6
         with:
           sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
             packages/booking
+            packages/api/package.json
+            packages/dashboard/package.json
+            docs/package.json
             .github
 
       - name: Publish booking
         uses: ./.github/actions/publish-module
         with:
           module-dir: packages/booking/module
-          workspace-dir: packages/booking
+          package-name: mpxappointment-booking
           registry-token: ${{ secrets.GITHUB_TOKEN }}
 
   build:
@@ -101,20 +111,32 @@ jobs:
       matrix:
         include:
           - package: api
-            context: ./packages/api
+            package-dir: packages/api
+            dockerfile: packages/api/Dockerfile
             image: ghcr.io/mr-pixel-kg/mpxappointment-api
           - package: dashboard
-            context: ./packages/dashboard
+            package-dir: packages/dashboard
+            dockerfile: packages/dashboard/Dockerfile
             image: ghcr.io/mr-pixel-kg/mpxappointment-dashboard
           - package: booking
-            context: ./packages/booking
+            package-dir: packages/booking
+            dockerfile: packages/booking/Dockerfile
             image: ghcr.io/mr-pixel-kg/mpxappointment-booking
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           sparse-checkout: |
-            ${{ matrix.context }}
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            .dockerignore
+            ${{ matrix.package-dir }}
+            packages/api/package.json
+            packages/booking/package.json
+            packages/booking/module/package.json
+            packages/dashboard/package.json
+            docs/package.json
             .github
 
       - name: Generate Docker metadata
@@ -129,7 +151,8 @@ jobs:
       - name: Build and push
         uses: ./.github/actions/docker-build
         with:
-          context: ${{ matrix.context }}
+          context: .
+          dockerfile: ${{ matrix.dockerfile }}
           image: ${{ matrix.image }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -148,7 +171,13 @@ jobs:
         uses: actions/checkout@v6
         with:
           sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
             packages/booking
+            packages/api/package.json
+            packages/dashboard/package.json
+            docs/package.json
             .github
 
       - name: Generate booking preview
@@ -169,6 +198,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            packages/api/package.json
+            .github
 
       - name: Compute expected version
         id: version

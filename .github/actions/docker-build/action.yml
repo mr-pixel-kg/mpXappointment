@@ -3,8 +3,12 @@ description: Build and push a Docker image to GHCR with caching and provenance
 
 inputs:
   context:
-    description: Docker build context path (e.g., ./api)
+    description: Docker build context path (e.g., .)
     required: true
+  dockerfile:
+    description: Path to Dockerfile (e.g., packages/api/Dockerfile)
+    required: false
+    default: ""
   image:
     description: Full image name (e.g., ghcr.io/mr-pixel-kg/mpxappointment-api)
     required: true
@@ -43,6 +47,7 @@ runs:
       uses: docker/build-push-action@v6
       with:
         context: ${{ inputs.context }}
+        file: ${{ inputs.dockerfile }}
         push: true
         tags: ${{ inputs.tags }}
         labels: ${{ inputs.labels }}
