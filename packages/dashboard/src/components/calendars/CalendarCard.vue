@@ -42,9 +42,6 @@ const remainingMembersCount = computed(() =>
     :class="isLocked ? 'opacity-50' : 'cursor-pointer'"
     @click="!isLocked && emit('click')"
   >
-    <div v-if="isLocked" class="absolute inset-0 z-10 flex items-center justify-center">
-      <Lock class="text-muted-foreground h-10 w-10" />
-    </div>
     <div
       class="absolute inset-y-0 left-0 w-1"
       :style="{ backgroundColor: calendar.color || '#6b7280' }"
