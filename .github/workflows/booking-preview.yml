@@ -1,0 +1,44 @@
+name: Booking Preview
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: booking-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  booking-preview:
+    name: Generate Booking Preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            packages/booking
+            packages/api/package.json
+            packages/dashboard/package.json
+            docs/package.json
+            .github
+
+      - name: Generate booking preview
+        id: preview
+        uses: ./.github/actions/booking-preview
+        with:
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: packages/booking
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-preview
+          path: ${{ steps.preview.outputs.file }}
+          retention-days: 30
