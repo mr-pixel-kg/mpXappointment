@@ -29,6 +29,22 @@ inputs:
     description: Newline-separated list of build arguments
     required: false
     default: ""
+  provenance:
+    description: Generate provenance attestation
+    required: false
+    default: "true"
+  sbom:
+    description: Generate SBOM
+    required: false
+    default: "true"
+  cache-to-gha:
+    description: Write cache to GitHub Actions cache (fast reads but slow writes for large images)
+    required: false
+    default: "true"
+  cache-to-registry:
+    description: Also write cache to registry (persists across workflows and branches)
+    required: false
+    default: "true"
 
 runs:
   using: composite
@@ -51,12 +67,12 @@ runs:
         push: true
         tags: ${{ inputs.tags }}
         labels: ${{ inputs.labels }}
-        provenance: true
-        sbom: true
+        provenance: ${{ inputs.provenance }}
+        sbom: ${{ inputs.sbom }}
         build-args: ${{ inputs.build-args }}
         cache-from: |
           type=gha,scope=${{ inputs.cache-scope }}
           type=registry,ref=${{ inputs.image }}:buildcache
         cache-to: |
-          type=gha,scope=${{ inputs.cache-scope }},mode=max,ignore-error=true
-          type=registry,ref=${{ inputs.image }}:buildcache,mode=max,compression=zstd,ignore-error=true
+          ${{ inputs.cache-to-gha == 'true' && format('type=gha,scope={0},mode=max,ignore-error=true', inputs.cache-scope) || '' }}
+          ${{ inputs.cache-to-registry == 'true' && format('type=registry,ref={0}:buildcache,mode=max,compression=zstd,compression-level=3,ignore-error=true', inputs.image) || '' }}

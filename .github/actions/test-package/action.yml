@@ -1,5 +1,5 @@
 name: Test Package
-description: Lint, type check, test, and build a package
+description: Lint, type check, and test a package
 
 inputs:
   package-dir:
@@ -46,9 +46,4 @@ runs:
       if: inputs.has-tests == 'true'
       shell: bash
       run: pnpm test
-      working-directory: ./${{ inputs.package-dir }}
-
-    - name: Build
-      shell: bash
-      run: pnpm build
       working-directory: ./${{ inputs.package-dir }}

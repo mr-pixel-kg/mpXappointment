@@ -33,7 +33,12 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: pnpm install --frozen-lockfile --prefer-offline --filter ${{ inputs.package-name }}...
+      run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts --filter ${{ inputs.package-name }}...
+
+    - name: Prepare module
+      shell: bash
+      working-directory: ${{ inputs.module-dir }}
+      run: pnpm dev:prepare
 
     - name: Stamp dev version
       if: inputs.dev-version != ''

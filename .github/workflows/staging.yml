@@ -112,6 +112,10 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-scope: ${{ matrix.package }}
           registry-password: ${{ secrets.GITHUB_TOKEN }}
+          provenance: "false"
+          sbom: "false"
+          cache-to-gha: "false"
+          cache-to-registry: "true"
 
   deploy:
     name: Deploy

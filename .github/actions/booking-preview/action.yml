@@ -47,11 +47,6 @@ runs:
       env:
         NODE_AUTH_TOKEN: ${{ inputs.registry-token }}
 
-    - name: Prepare
-      shell: bash
-      working-directory: ${{ inputs.working-directory }}
-      run: pnpm dev:prepare
-
     - name: Cache Playwright browsers
       id: playwright-cache
       uses: actions/cache@v5
@@ -61,7 +56,7 @@ runs:
         restore-keys: |
           playwright-${{ runner.os }}-
 
-    - name: Install Playwright OS dependencies
+    - name: Install Playwright
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
@@ -70,7 +65,7 @@ runs:
           const {createRequire}=require('module');
           const r=createRequire(require.resolve('@mr-pixel-kg/booking/package.json'));
           const cli=join(dirname(r.resolve('playwright/package.json')),'cli.js');
-          require('child_process').execSync('node '+JSON.stringify(cli)+' install-deps chromium',{stdio:'inherit'});
+          require('child_process').execSync('node '+JSON.stringify(cli)+' install chromium',{stdio:'inherit'});
         "
 
     - name: Generate preview
