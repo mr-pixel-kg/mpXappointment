@@ -98,7 +98,7 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
               {{ getMemberInitials(member.user.firstName, member.user.lastName) }}
             </AvatarFallback>
           </Avatar>
-          <Avatar v-if="remainingMembersCount > 0" class="h-5 w-5">
+          <Avatar v-if="remainingMembersCount > 0" class="h-5 w-5 rounded-full">
             <AvatarFallback class="bg-muted text-[8px]">
               +{{ remainingMembersCount }}
             </AvatarFallback>

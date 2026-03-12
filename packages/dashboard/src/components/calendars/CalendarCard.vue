@@ -105,7 +105,7 @@ const remainingMembersCount = computed(() =>
               {{ getMemberInitials(member.user.firstName, member.user.lastName) }}
             </AvatarFallback>
           </Avatar>
-          <Avatar v-if="remainingMembersCount > 0" class="h-7 w-7">
+          <Avatar v-if="remainingMembersCount > 0" class="h-7 w-7 rounded-full">
             <AvatarFallback class="bg-muted text-xs"> +{{ remainingMembersCount }} </AvatarFallback>
           </Avatar>
         </div>
