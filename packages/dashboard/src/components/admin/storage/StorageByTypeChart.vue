@@ -4,14 +4,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Donut } from '@unovis/ts';
 import { VisDonut, VisSingleContainer } from '@unovis/vue';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   ChartContainer,
@@ -76,7 +69,7 @@ const chartConfig = computed<ChartConfig>(() => {
 </script>
 
 <template>
-  <Card class="flex flex-col">
+  <Card class="flex flex-1 flex-col">
     <CardHeader class="items-center pb-0">
       <template v-if="loading">
         <Skeleton class="h-5 w-36" />
@@ -126,22 +119,5 @@ const chartConfig = computed<ChartConfig>(() => {
         </ChartContainer>
       </template>
     </CardContent>
-    <CardFooter class="flex-col gap-2 text-sm">
-      <template v-if="loading">
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <Skeleton v-for="i in 3" :key="i" class="h-4 w-24" />
-        </div>
-      </template>
-      <template v-else>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <div v-for="item in chartData" :key="item._key" class="flex items-center gap-1.5">
-            <span class="size-2.5 shrink-0 rounded-[2px]" :style="{ backgroundColor: item.fill }" />
-            <span class="text-muted-foreground text-xs">
-              {{ item._label }} ({{ item[item._key] }})
-            </span>
-          </div>
-        </div>
-      </template>
-    </CardFooter>
   </Card>
 </template>

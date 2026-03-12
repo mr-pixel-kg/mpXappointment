@@ -44,7 +44,7 @@ onMounted(() => {
       :format-bytes="formatBytes"
     />
 
-    <div class="grid gap-4 md:grid-cols-12">
+    <div class="grid grid-rows-1 gap-4 md:grid-cols-12">
       <div class="md:col-span-8">
         <StorageGrowthChart
           :data="storageStats?.growth ?? []"
@@ -52,7 +52,7 @@ onMounted(() => {
           :format-bytes="formatBytes"
         />
       </div>
-      <div class="space-y-4 md:col-span-4">
+      <div class="flex flex-col gap-4 md:col-span-4">
         <StorageByTypeChart
           :data="storageStats?.byMimeType ?? []"
           :loading="isLoading"

@@ -10,8 +10,7 @@ import type { StorageGrowthItem } from '@/types';
 
 interface ChartData {
   date: Date;
-  value: number;
-  label: string;
+  storage: number;
 }
 
 const props = withDefaults(
@@ -27,18 +26,32 @@ const { t, locale } = useI18n();
 
 const chartConfig = computed<ChartConfig>(() => ({
   storage: {
-    label: t('admin.storage.growthDescription'),
+    label: t('admin.storage.growth'),
     color: 'var(--chart-1)',
   },
 }));
 
-const chartData = computed<ChartData[]>(() =>
-  props.data.map((item) => ({
+const MIN_MONTHS = 4;
+
+const chartData = computed<ChartData[]>(() => {
+  const mapped = props.data.map((item) => ({
     date: new Date(item.month + '-01'),
-    value: Number(item.cumulativeSize),
-    label: props.formatBytes(item.cumulativeSize),
-  })),
-);
+    storage: Number(item.cumulativeSize),
+  }));
+
+  if (mapped.length >= MIN_MONTHS) return mapped;
+
+  const now = new Date();
+  const earliest =
+    mapped.length > 0 ? mapped[0].date : new Date(now.getFullYear(), now.getMonth(), 1);
+  const totalNeeded = MIN_MONTHS - mapped.length;
+  const padding: ChartData[] = Array.from({ length: totalNeeded }, (_, i) => {
+    const d = new Date(earliest.getFullYear(), earliest.getMonth() - totalNeeded + i, 1);
+    return { date: d, storage: 0 };
+  });
+
+  return [...padding, ...mapped];
+});
 
 const getTickValues = computed(() => {
   if (chartData.value.length <= 6) return chartData.value.map((d) => d.date);
@@ -61,6 +74,27 @@ const formatTickLabel = (d: number) => {
   }
   return date.toLocaleDateString(locale.value, { month: 'short' });
 };
+
+const formatYAxisLabel = (d: number) => {
+  if (d <= 0) return '0 B';
+  return props.formatBytes(d);
+};
+
+const crosshairTemplate = (_data: Record<string, unknown>) => {
+  const data = ('data' in _data ? _data.data : _data) as ChartData;
+  const label = new Date(data.date).toLocaleDateString(locale.value, {
+    month: 'short',
+    year: 'numeric',
+  });
+  const value = props.formatBytes(data.storage);
+  return `<div class="border-border/50 bg-background rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
+    <div class="font-medium">${label}</div>
+    <div class="text-foreground font-mono font-medium tabular-nums">${value}</div>
+  </div>`;
+};
+
+const x = (d: ChartData) => d.date;
+const y = (d: ChartData) => d.storage;
 </script>
 
 <template>
@@ -75,33 +109,36 @@ const formatTickLabel = (d: number) => {
         <CardDescription>{{ t('admin.storage.growthDescription') }}</CardDescription>
       </template>
     </CardHeader>
-    <CardContent class="flex flex-1 flex-col">
+    <CardContent class="flex flex-1 flex-col px-2 pb-4 sm:px-6">
       <template v-if="loading">
-        <Skeleton class="min-h-40 w-full flex-1" />
+        <Skeleton class="h-[250px] w-full" />
       </template>
       <template v-else>
-        <ChartContainer :config="chartConfig" class="min-h-40 w-full flex-1" cursor>
-          <VisXYContainer
-            :data="chartData"
-            :margin="{ left: 0, right: 0 }"
-            :y-domain="[0, undefined]"
-          >
-            <VisLine
-              :x="(d: ChartData) => d.date"
-              :y="(d: ChartData) => d.value"
-              :color="chartConfig.storage.color"
-            />
+        <ChartContainer
+          :config="chartConfig"
+          class="aspect-auto h-full min-h-[250px] w-full flex-1"
+          cursor
+        >
+          <VisXYContainer :data="chartData" :margin="{ left: 8 }" :y-domain="[0, undefined]">
+            <VisLine :x="x" :y="y" :color="chartConfig.storage.color" />
             <VisAxis
               type="x"
-              :x="(d: ChartData) => d.date"
+              :x="x"
               :tick-line="false"
               :domain-line="false"
               :grid-line="false"
               :tick-format="formatTickLabel"
               :tick-values="getTickValues"
             />
+            <VisAxis
+              type="y"
+              :num-ticks="3"
+              :tick-line="false"
+              :domain-line="false"
+              :tick-format="formatYAxisLabel"
+            />
             <ChartTooltip />
-            <ChartCrosshair :color="chartConfig.storage.color" />
+            <ChartCrosshair :template="crosshairTemplate" :color="chartConfig.storage.color" />
           </VisXYContainer>
         </ChartContainer>
       </template>

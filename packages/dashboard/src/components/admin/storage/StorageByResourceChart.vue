@@ -23,7 +23,7 @@ const maxSize = computed(() => {
 </script>
 
 <template>
-  <Card>
+  <Card class="flex flex-1 flex-col">
     <CardHeader>
       <template v-if="loading">
         <Skeleton class="h-5 w-28" />
