@@ -151,6 +151,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
     scheduleTokenRefresh();
     setupVisibilityListener();
+    isInitialized.value = true;
+
+    usersApi
+      .getMe()
+      .then((fullUser) => {
+        user.value = fullUser;
+      })
+      .catch(() => undefined);
   }
 
   async function login(dto: LoginDto): Promise<AuthResponse> {
