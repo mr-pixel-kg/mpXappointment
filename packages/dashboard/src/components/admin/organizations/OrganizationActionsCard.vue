@@ -28,7 +28,9 @@ const { t } = useI18n();
       <div class="space-y-4">
         <div class="border-destructive/50 flex items-center justify-between rounded-lg border p-4">
           <div>
-            <h4 class="font-medium">{{ t('admin.organizations.actions.deleteOrganization') }}</h4>
+            <h4 class="text-sm font-medium">
+              {{ t('admin.organizations.actions.deleteOrganization') }}
+            </h4>
             <p class="text-muted-foreground text-sm">
               {{ t('admin.organizations.actions.deleteWarning') }}
             </p>

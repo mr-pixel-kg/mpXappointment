@@ -57,7 +57,7 @@ function formatTimestamp(date: string): string {
           <span class="text-muted-foreground shrink-0 text-sm">{{
             t('admin.audit.event.logId')
           }}</span>
-          <span class="text-right font-mono text-sm break-all">{{ log.id }}</span>
+          <span class="text-right font-mono text-sm font-medium break-all">{{ log.id }}</span>
         </div>
       </div>
 
@@ -75,7 +75,9 @@ function formatTimestamp(date: string): string {
           <span class="text-muted-foreground shrink-0 text-sm">{{
             t('admin.audit.event.resourceId')
           }}</span>
-          <span class="text-right font-mono text-sm break-all">{{ log.resourceId }}</span>
+          <span class="text-right font-mono text-sm font-medium break-all">{{
+            log.resourceId
+          }}</span>
         </div>
 
         <div v-if="log.resourceName" class="flex items-center justify-between">

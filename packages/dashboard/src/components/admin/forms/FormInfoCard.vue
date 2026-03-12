@@ -81,7 +81,7 @@ function navigateToOrganization() {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.forms.info.slug') }}</span>
-          <code class="font-mono text-sm">{{ form.slug }}</code>
+          <code class="font-mono text-sm font-medium">{{ form.slug }}</code>
         </div>
 
         <div class="flex items-center justify-between">
@@ -107,7 +107,7 @@ function navigateToOrganization() {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.labels.created') }}</span>
-          <span class="font-medium">{{ formatRelativeTime(form.createdAt) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(form.createdAt) }}</span>
         </div>
       </div>
     </CardContent>

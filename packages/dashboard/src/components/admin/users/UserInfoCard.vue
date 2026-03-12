@@ -152,7 +152,7 @@ async function handleAvatarDelete() {
         </div>
         <div>
           <h3 class="text-lg font-semibold">{{ user.username }}</h3>
-          <p v-if="getFullName()" class="text-muted-foreground">{{ getFullName() }}</p>
+          <p v-if="getFullName()" class="text-muted-foreground text-sm">{{ getFullName() }}</p>
         </div>
       </div>
 
@@ -162,7 +162,7 @@ async function handleAvatarDelete() {
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.labels.email') }}</span>
           <div class="flex items-center gap-2">
-            <span class="font-medium">{{ user.email }}</span>
+            <span class="text-sm font-medium">{{ user.email }}</span>
             <Badge
               :variant="user.emailVerifiedAt ? 'secondary' : 'outline'"
               :class="
@@ -185,7 +185,7 @@ async function handleAvatarDelete() {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.labels.created') }}</span>
-          <span class="font-medium">{{ formatRelativeTime(user.createdAt) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(user.createdAt) }}</span>
         </div>
       </div>
     </CardContent>

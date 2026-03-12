@@ -131,7 +131,7 @@ function getPluginInitials(pluginId: string): string {
 
         <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <h4 class="font-medium">{{ t('admin.organizations.quota.pluginQuotas') }}</h4>
+            <h4 class="text-sm font-medium">{{ t('admin.organizations.quota.pluginQuotas') }}</h4>
             <Button variant="outline" size="sm" @click="emit('openAddPlugin')">
               <Plus class="mr-1 h-4 w-4" />
               {{ t('admin.organizations.quota.addPlugin') }}

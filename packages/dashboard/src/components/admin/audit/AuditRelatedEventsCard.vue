@@ -38,10 +38,10 @@ const { t } = useI18n();
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead class="text-sm">{{ t('admin.audit.event.eventType') }}</TableHead>
-              <TableHead class="text-sm">{{ t('admin.labels.status') }}</TableHead>
-              <TableHead class="text-sm">{{ t('admin.audit.relatedEvents.resource') }}</TableHead>
-              <TableHead class="text-sm">{{ t('admin.labels.timestamp') }}</TableHead>
+              <TableHead>{{ t('admin.audit.event.eventType') }}</TableHead>
+              <TableHead>{{ t('admin.labels.status') }}</TableHead>
+              <TableHead>{{ t('admin.audit.relatedEvents.resource') }}</TableHead>
+              <TableHead>{{ t('admin.labels.timestamp') }}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

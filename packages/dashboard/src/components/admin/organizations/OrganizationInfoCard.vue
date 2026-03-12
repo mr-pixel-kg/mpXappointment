@@ -152,7 +152,7 @@ async function handleLogoDelete() {
         </div>
         <div>
           <h3 class="text-lg font-semibold">{{ organization.name }}</h3>
-          <p class="text-muted-foreground">{{ organization.slug }}</p>
+          <p class="text-muted-foreground text-sm">{{ organization.slug }}</p>
         </div>
       </div>
 
@@ -161,7 +161,7 @@ async function handleLogoDelete() {
       <div class="grid gap-3">
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.common.id') }}</span>
-          <span class="font-mono text-sm">{{ organization.id }}</span>
+          <span class="font-mono text-sm font-medium">{{ organization.id }}</span>
         </div>
 
         <div class="flex items-center justify-between">
@@ -173,7 +173,7 @@ async function handleLogoDelete() {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.labels.created') }}</span>
-          <span class="font-medium">{{ formatRelativeTime(organization.createdAt) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(organization.createdAt) }}</span>
         </div>
       </div>
     </CardContent>

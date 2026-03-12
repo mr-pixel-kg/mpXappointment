@@ -52,14 +52,14 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
 
         <div v-if="log.actor?.email" class="flex items-center justify-between gap-4">
           <span class="text-muted-foreground shrink-0 text-sm">{{ t('admin.labels.email') }}</span>
-          <span class="text-right text-sm break-all">{{ log.actor.email }}</span>
+          <span class="text-right text-sm font-medium break-all">{{ log.actor.email }}</span>
         </div>
 
         <div v-if="log.actorId" class="flex items-start justify-between gap-4">
           <span class="text-muted-foreground shrink-0 text-sm">{{
             t('admin.audit.actorInfo.actorId')
           }}</span>
-          <span class="text-right font-mono text-sm break-all">{{ log.actorId }}</span>
+          <span class="text-right font-mono text-sm font-medium break-all">{{ log.actorId }}</span>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.ipAddress')
           }}</span>
-          <span class="font-mono">{{ log.ipAddress }}</span>
+          <span class="font-mono font-medium">{{ log.ipAddress }}</span>
         </div>
 
         <div v-if="log.userAgent" class="flex items-start gap-2 text-sm">
@@ -81,7 +81,7 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.userAgent')
           }}</span>
-          <span class="font-mono break-words">{{ log.userAgent }}</span>
+          <span class="font-mono font-medium break-words">{{ log.userAgent }}</span>
         </div>
 
         <div v-if="log.requestId" class="flex items-start gap-2 text-sm">
@@ -89,7 +89,7 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.requestId')
           }}</span>
-          <span class="font-mono break-all">{{ log.requestId }}</span>
+          <span class="font-mono font-medium break-all">{{ log.requestId }}</span>
         </div>
 
         <div v-if="log.correlationId" class="flex items-start gap-2 text-sm">
@@ -97,7 +97,7 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.correlationId')
           }}</span>
-          <span class="font-mono break-all">{{ log.correlationId }}</span>
+          <span class="font-mono font-medium break-all">{{ log.correlationId }}</span>
         </div>
 
         <div v-if="log.durationMs != null" class="flex items-center gap-2 text-sm">
@@ -105,7 +105,7 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.duration')
           }}</span>
-          <span class="font-mono"
+          <span class="font-mono font-medium"
             >{{ log.durationMs }}{{ t('admin.audit.requestDetails.ms') }}</span
           >
         </div>

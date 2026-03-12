@@ -31,14 +31,14 @@ const { t } = useI18n();
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead class="text-sm">{{ t('admin.audit.changes.field') }}</TableHead>
-              <TableHead class="text-sm">{{ t('admin.audit.changes.oldValue') }}</TableHead>
-              <TableHead class="text-sm">{{ t('admin.audit.changes.newValue') }}</TableHead>
+              <TableHead>{{ t('admin.audit.changes.field') }}</TableHead>
+              <TableHead>{{ t('admin.audit.changes.oldValue') }}</TableHead>
+              <TableHead>{{ t('admin.audit.changes.newValue') }}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-for="(change, field) in changes" :key="String(field)">
-              <TableCell class="align-top text-sm font-medium">{{ field }}</TableCell>
+              <TableCell class="align-top font-medium">{{ field }}</TableCell>
               <TableCell class="align-top">
                 <AuditValueDisplay :value="(change as { old?: unknown })?.old" />
               </TableCell>

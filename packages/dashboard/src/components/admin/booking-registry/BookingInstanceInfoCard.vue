@@ -95,14 +95,14 @@ function navigateToOrganization(organizationId: string) {
           <span class="text-muted-foreground text-sm">{{
             t('admin.bookingRegistry.fields.instanceVersion')
           }}</span>
-          <code class="font-mono text-sm">{{ instance.instanceVersion }}</code>
+          <code class="font-mono text-sm font-medium">{{ instance.instanceVersion }}</code>
         </div>
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{
             t('admin.bookingRegistry.fields.bookingModuleVersion')
           }}</span>
-          <code class="font-mono text-sm">{{ instance.bookingModuleVersion }}</code>
+          <code class="font-mono text-sm font-medium">{{ instance.bookingModuleVersion }}</code>
         </div>
 
         <div class="flex items-center justify-between">
@@ -113,7 +113,7 @@ function navigateToOrganization(organizationId: string) {
             :href="instance.baseUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-sm hover:underline"
+            class="inline-flex items-center gap-1 text-sm font-medium hover:underline"
           >
             {{ instance.baseUrl }}
             <ExternalLink class="h-3 w-3" />
@@ -136,28 +136,28 @@ function navigateToOrganization(organizationId: string) {
           <span class="text-muted-foreground text-sm">{{
             t('admin.bookingRegistry.fields.registeredAt')
           }}</span>
-          <span class="text-sm">{{ formatRelativeTime(instance.registeredAt) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(instance.registeredAt) }}</span>
         </div>
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{
             t('admin.bookingRegistry.fields.lastHeartbeat')
           }}</span>
-          <span class="text-sm">{{ formatRelativeTime(instance.lastHeartbeat) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(instance.lastHeartbeat) }}</span>
         </div>
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{
             t('admin.bookingRegistry.fields.created')
           }}</span>
-          <span class="text-sm">{{ formatRelativeTime(instance.createdAt) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(instance.createdAt) }}</span>
         </div>
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{
             t('admin.bookingRegistry.fields.updated')
           }}</span>
-          <span class="text-sm">{{ formatRelativeTime(instance.updatedAt) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(instance.updatedAt) }}</span>
         </div>
       </div>
     </CardContent>

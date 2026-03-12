@@ -48,7 +48,7 @@ const { t } = useI18n();
       <Separator />
 
       <div>
-        <h4 class="mb-2 text-sm font-medium text-red-600">
+        <h4 class="text-destructive mb-2 text-sm font-medium">
           {{ t('admin.users.actionsCard.dangerZone') }}
         </h4>
         <Button variant="destructive" :disabled="isUpdating" @click="emit('openDelete')">

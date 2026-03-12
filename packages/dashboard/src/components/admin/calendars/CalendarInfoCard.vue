@@ -187,7 +187,7 @@ async function handleAvatarDelete() {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.calendars.info.slug') }}</span>
-          <code class="font-mono text-sm">{{ calendar.slug }}</code>
+          <code class="font-mono text-sm font-medium">{{ calendar.slug }}</code>
         </div>
 
         <div class="flex items-center justify-between">
@@ -217,12 +217,12 @@ async function handleAvatarDelete() {
           <span class="text-muted-foreground text-sm">{{
             t('admin.calendars.info.timezone')
           }}</span>
-          <span class="text-sm">{{ calendar.timezone }}</span>
+          <span class="text-sm font-medium">{{ calendar.timezone }}</span>
         </div>
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.labels.created') }}</span>
-          <span class="font-medium">{{ formatRelativeTime(calendar.createdAt) }}</span>
+          <span class="text-sm font-medium">{{ formatRelativeTime(calendar.createdAt) }}</span>
         </div>
       </div>
     </CardContent>
