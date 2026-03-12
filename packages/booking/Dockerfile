@@ -21,7 +21,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 FROM deps AS build
 COPY packages/booking/ ./packages/booking/
 WORKDIR /app/packages/booking
-RUN pnpm --filter @mr-pixel-kg/booking dev:prepare && pnpm nuxt build
+RUN pnpm --filter @mr-pixel-kg/mpxappointment-booking dev:prepare && pnpm nuxt build
 
 FROM node:${NODE_VERSION}-alpine3.21 AS production
 

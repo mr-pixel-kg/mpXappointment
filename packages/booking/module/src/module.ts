@@ -34,7 +34,7 @@ export type ModuleOptions = BookingModuleOptions;
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
-    name: '@mr-pixel-kg/booking',
+    name: '@mr-pixel-kg/mpxappointment-booking',
     configKey: 'booking',
     compatibility: { nuxt: '>=4.0.0' },
   },
@@ -182,7 +182,7 @@ export default defineNuxtModule<ModuleOptions>({
 
     if (nuxt._siteConfig) {
       updateSiteConfig({
-        _context: '@mr-pixel-kg/booking',
+        _context: '@mr-pixel-kg/mpxappointment-booking',
         url: options.siteUrl,
         name: options.siteName,
         description: options.siteDescription,

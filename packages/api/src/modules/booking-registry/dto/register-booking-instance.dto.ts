@@ -31,7 +31,10 @@ export class RegisterBookingInstanceDto {
   @MaxLength(50)
   instanceVersion: string;
 
-  @ApiProperty({ description: '@mr-pixel-kg/booking module version', example: '0.3.21' })
+  @ApiProperty({
+    description: '@mr-pixel-kg/mpxappointment-booking module version',
+    example: '0.3.21',
+  })
   @IsString()
   @MaxLength(50)
   bookingModuleVersion: string;

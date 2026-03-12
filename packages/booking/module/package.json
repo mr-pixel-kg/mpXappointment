@@ -1,5 +1,5 @@
 {
-  "name": "@mr-pixel-kg/booking",
+  "name": "@mr-pixel-kg/mpxappointment-booking",
   "version": "0.4.1",
   "description": "mpXappointment booking module — core logic + default theme",
   "repository": {

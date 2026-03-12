@@ -66,7 +66,7 @@ tasks:
         level: info
 
   publish:dev:
-    desc: Build and publish @mr-pixel-kg/booking to GPR with a dev tag
+    desc: Build and publish @mr-pixel-kg/mpxappointment-booking to GPR with a dev tag
     dir: ../module
     run:
       - cmd: |
@@ -94,16 +94,16 @@ tasks:
             fs.writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
           "
 
-          echo "Building @mr-pixel-kg/booking..."
+          echo "Building @mr-pixel-kg/mpxappointment-booking..."
           pnpm prepack
 
-          echo "Publishing @mr-pixel-kg/booking@${DEV_VERSION}..."
+          echo "Publishing @mr-pixel-kg/mpxappointment-booking@${DEV_VERSION}..."
           pnpm publish --no-git-checks --access restricted --tag dev
 
           echo ""
           echo "Done! Published:"
-          echo "  @mr-pixel-kg/booking@${DEV_VERSION}"
+          echo "  @mr-pixel-kg/mpxappointment-booking@${DEV_VERSION}"
           echo ""
           echo "To consume in another project:"
-          echo "  pnpm add @mr-pixel-kg/booking@dev"
+          echo "  pnpm add @mr-pixel-kg/mpxappointment-booking@dev"
         silent: true

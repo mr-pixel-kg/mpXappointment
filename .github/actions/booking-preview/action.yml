@@ -63,7 +63,7 @@ runs:
         node -e "
           const {join,dirname}=require('path');
           const {createRequire}=require('module');
-          const r=createRequire(require.resolve('@mr-pixel-kg/booking/package.json'));
+          const r=createRequire(require.resolve('@mr-pixel-kg/mpxappointment-booking/package.json'));
           const cli=join(dirname(r.resolve('playwright/package.json')),'cli.js');
           require('child_process').execSync('node '+JSON.stringify(cli)+' install chromium',{stdio:'inherit'});
         "

@@ -18,7 +18,7 @@
     "preview:screenshot": "booking-preview"
   },
   "dependencies": {
-    "@mr-pixel-kg/booking": "workspace:*",
+    "@mr-pixel-kg/mpxappointment-booking": "workspace:*",
     "nuxt": "^4.3.1",
     "tailwindcss": "^4.2.1"
   },
