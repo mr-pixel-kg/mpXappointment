@@ -2,7 +2,7 @@
 
 ARG NODE_VERSION=22
 
-FROM node:${NODE_VERSION}-alpine AS base
+FROM node:${NODE_VERSION}-alpine3.21 AS base
 
 WORKDIR /app
 ENV CI=true
@@ -12,12 +12,9 @@ RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/api/package.json ./packages/api/
-COPY packages/booking/package.json ./packages/booking/
-COPY packages/booking/module/package.json ./packages/booking/module/
-COPY packages/dashboard/package.json ./packages/dashboard/
-COPY docs/package.json ./docs/
 
 FROM base AS prod-deps
+ENV NODE_ENV=production
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --prod --filter mpxappointment-api \
     --config.node-linker=hoisted --config.shamefully-hoist=true
@@ -31,11 +28,10 @@ COPY packages/api/ ./packages/api/
 WORKDIR /app/packages/api
 RUN pnpm build
 
-FROM node:${NODE_VERSION}-alpine AS production
+FROM node:${NODE_VERSION}-alpine3.21 AS production
 
-RUN apk add --no-cache tini wget
-
-RUN addgroup --system --gid 1001 nodejs && \
+RUN apk add --no-cache tini wget && \
+    addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nestjs
 
 WORKDIR /app

@@ -24,6 +24,8 @@ runs:
       uses: actions/checkout@v6
       with:
         fetch-depth: 0
+        sparse-checkout: .github
+        sparse-checkout-cone-mode: true
 
     - name: Build changelog
       id: changelog

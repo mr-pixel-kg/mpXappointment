@@ -2,7 +2,7 @@
 
 ARG NODE_VERSION=22
 
-FROM node:${NODE_VERSION}-alpine AS base
+FROM node:${NODE_VERSION}-alpine3.21 AS base
 
 WORKDIR /app
 ENV CI=true
@@ -11,11 +11,8 @@ ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/api/package.json ./packages/api/
 COPY packages/booking/package.json ./packages/booking/
 COPY packages/booking/module/package.json ./packages/booking/module/
-COPY packages/dashboard/package.json ./packages/dashboard/
-COPY docs/package.json ./docs/
 
 FROM base AS deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
@@ -26,16 +23,21 @@ COPY packages/booking/ ./packages/booking/
 WORKDIR /app/packages/booking
 RUN pnpm --filter @mr-pixel-kg/booking dev:prepare && pnpm nuxt build
 
-FROM node:${NODE_VERSION}-alpine AS production
+FROM node:${NODE_VERSION}-alpine3.21 AS production
 
-RUN apk add --no-cache tini wget
-
-RUN addgroup --system --gid 1001 nodejs && \
+RUN apk add --no-cache tini wget && \
+    addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nuxtjs --ingroup nodejs
 
 WORKDIR /app
 
 COPY --from=build --chown=nuxtjs:nodejs /app/packages/booking/.output .output
+COPY --chown=nuxtjs:nodejs packages/booking/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+ENV NODE_ENV=production
+
+USER nuxtjs
 
 EXPOSE 3000
 
@@ -46,7 +48,5 @@ LABEL org.opencontainers.image.source="https://github.com/mr-pixel-kg/mpxappoint
       org.opencontainers.image.description="mpXappointment Booking Frontend (SSR)" \
       org.opencontainers.image.licenses="MIT"
 
-USER nuxtjs
-
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["sh", "-c", "export NUXT_API_BASE_URL=${BOOKING_API_URL} && export NUXT_PUBLIC_API_BASE_URL=${BOOKING_PUBLIC_API_URL} && export NUXT_PUBLIC_SITE_URL=${BOOKING_SITE_URL} && export NUXT_BOOKING_REGISTRY_SECRET=${BOOKING_REGISTRY_SECRET:-} && export NUXT_BOOKING_REGISTRY_ENABLED=${BOOKING_REGISTRY_ENABLED:-false} && node .output/server/index.mjs"]
+CMD ["/app/entrypoint.sh"]

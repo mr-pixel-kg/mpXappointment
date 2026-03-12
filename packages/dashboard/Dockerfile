@@ -2,7 +2,7 @@
 
 ARG NODE_VERSION=22
 
-FROM node:${NODE_VERSION}-alpine AS base
+FROM node:${NODE_VERSION}-alpine3.21 AS base
 
 WORKDIR /app
 ENV CI=true
@@ -11,11 +11,7 @@ ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/api/package.json ./packages/api/
-COPY packages/booking/package.json ./packages/booking/
-COPY packages/booking/module/package.json ./packages/booking/module/
 COPY packages/dashboard/package.json ./packages/dashboard/
-COPY docs/package.json ./docs/
 
 FROM base AS deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
@@ -26,7 +22,7 @@ COPY packages/dashboard/ ./packages/dashboard/
 WORKDIR /app/packages/dashboard
 RUN pnpm build
 
-FROM nginx:alpine AS production
+FROM nginx:alpine3.21 AS production
 
 RUN apk add --no-cache tini wget bash
 

@@ -52,7 +52,11 @@ runs:
         tags: ${{ inputs.tags }}
         labels: ${{ inputs.labels }}
         provenance: true
-        sbom: false
+        sbom: true
         build-args: ${{ inputs.build-args }}
-        cache-from: type=gha,scope=${{ inputs.cache-scope }}
-        cache-to: type=gha,scope=${{ inputs.cache-scope }},mode=max
+        cache-from: |
+          type=gha,scope=${{ inputs.cache-scope }}
+          type=registry,ref=${{ inputs.image }}:buildcache
+        cache-to: |
+          type=gha,scope=${{ inputs.cache-scope }},mode=max,ignore-error=true
+          type=registry,ref=${{ inputs.image }}:buildcache,mode=max,compression=zstd,ignore-error=true

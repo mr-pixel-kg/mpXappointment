@@ -2,7 +2,7 @@
 
 ARG NODE_VERSION=22
 
-FROM node:${NODE_VERSION}-alpine AS base
+FROM node:${NODE_VERSION}-alpine3.21 AS base
 
 WORKDIR /app
 ENV CI=true
@@ -11,10 +11,6 @@ ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable && corepack prepare pnpm@10.30.1 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/api/package.json ./packages/api/
-COPY packages/booking/package.json ./packages/booking/
-COPY packages/booking/module/package.json ./packages/booking/module/
-COPY packages/dashboard/package.json ./packages/dashboard/
 COPY docs/package.json ./docs/
 
 FROM base AS deps
@@ -22,13 +18,13 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-docs
 
 FROM deps AS build
-ARG GIT_HASH=unknown
-ENV GIT_HASH=${GIT_HASH}
 COPY docs/ ./docs/
 WORKDIR /app/docs
+ARG GIT_HASH=unknown
+ENV GIT_HASH=${GIT_HASH}
 RUN pnpm docs:build
 
-FROM nginx:alpine AS production
+FROM nginx:alpine3.21 AS production
 
 RUN apk add --no-cache tini wget
 
