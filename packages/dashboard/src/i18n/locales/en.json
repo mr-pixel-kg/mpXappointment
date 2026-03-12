@@ -1580,7 +1580,8 @@
       "calendars": "Calendars",
       "forms": "Forms",
       "auditLogs": "Audit Logs",
-      "bookingRegistry": "Booking Registry"
+      "bookingRegistry": "Booking Registry",
+      "storage": "Storage"
     },
     "overview": {
       "title": "Admin Dashboard",
@@ -2254,6 +2255,28 @@
         "noOrganization": "No organization",
         "dangerZone": "Danger Zone",
         "dangerDescription": "Decommission this booking instance. This will soft-delete the instance from the registry."
+      }
+    },
+    "storage": {
+      "title": "Storage",
+      "description": "Platform storage usage and analytics",
+      "totalSize": "Total Size",
+      "totalSizeSubtitle": "Across all files",
+      "totalFiles": "Total Files",
+      "totalFilesSubtitle": "Stored on platform",
+      "avgFileSize": "Avg File Size",
+      "avgFileSizeSubtitle": "Average per file",
+      "allOrganizations": "All Organizations",
+      "byMimeType": "By File Type",
+      "byMimeTypeDescription": "Storage distribution by MIME type",
+      "byResourceType": "By Resource",
+      "byResourceTypeDescription": "Storage usage by resource type",
+      "growth": "Storage Growth",
+      "growthDescription": "Cumulative storage over time",
+      "table": {
+        "files": "Files",
+        "storageUsed": "Storage Used",
+        "share": "Share"
       }
     },
     "filters": {

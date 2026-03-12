@@ -1,6 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 
+import { Media } from '../modules/media/entities/media.entity';
 import { createMockStorageProvider } from '../test/mocks';
 import { STORAGE_PROVIDER_TOKEN } from './constants/storage.constants';
 import { StorageService } from './storage.service';
@@ -16,6 +18,7 @@ describe('StorageService', () => {
       providers: [
         StorageService,
         { provide: STORAGE_PROVIDER_TOKEN, useValue: mockStorageProvider },
+        { provide: getRepositoryToken(Media), useValue: { manager: { query: jest.fn() } } },
       ],
     }).compile();
 

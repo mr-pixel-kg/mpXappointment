@@ -9,6 +9,7 @@ import {
   ScrollText,
   Calendar,
   FileText,
+  HardDrive,
   ServerCog,
 } from 'lucide-vue-next';
 import {
@@ -52,6 +53,11 @@ const navItems = computed(() => [
     title: t('admin.navigation.auditLogs'),
     to: { name: 'admin-audit' },
     icon: ScrollText,
+  },
+  {
+    title: t('admin.navigation.storage'),
+    to: { name: 'admin-storage' },
+    icon: HardDrive,
   },
   {
     title: t('admin.navigation.bookingRegistry'),

@@ -358,6 +358,15 @@ const routes: RouteRecordRaw[] = [
             ],
           },
           {
+            path: 'storage',
+            name: 'admin-storage',
+            component: () => import('@/views/admin/AdminStorageView.vue'),
+            meta: {
+              requiresAdmin: true,
+              breadcrumb: { labelKey: 'admin.navigation.storage' },
+            },
+          },
+          {
             path: 'booking-registry',
             meta: {
               requiresAdmin: true,

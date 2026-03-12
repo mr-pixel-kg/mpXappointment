@@ -1,8 +1,10 @@
 import { Global, Logger, Module, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'path';
 
 import { StorageConfig, StorageProvider } from '../config/storage.config';
+import { Media } from '../modules/media/entities/media.entity';
 import { STORAGE_PROVIDER_TOKEN } from './constants/storage.constants';
 import { AvatarValidationPipe, LogoValidationPipe } from './file-validation.pipe';
 import { ImageService } from './image.service';
@@ -40,6 +42,7 @@ export function createStorageProvider(configService: ConfigService): IStoragePro
 
 @Global()
 @Module({
+  imports: [TypeOrmModule.forFeature([Media])],
   controllers: [StorageController],
   providers: [
     {

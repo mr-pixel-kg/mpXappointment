@@ -1576,7 +1576,8 @@
       "calendars": "Kalender",
       "forms": "Formulare",
       "auditLogs": "Audit-Protokolle",
-      "bookingRegistry": "Buchungs-Registry"
+      "bookingRegistry": "Buchungs-Registry",
+      "storage": "Speicher"
     },
     "overview": {
       "title": "Admin-Dashboard",
@@ -2250,6 +2251,28 @@
         "noOrganization": "Keine Organisation",
         "dangerZone": "Gefahrenzone",
         "dangerDescription": "Diese Buchungsinstanz stilllegen. Die Instanz wird aus der Registry soft-gelöscht."
+      }
+    },
+    "storage": {
+      "title": "Speicher",
+      "description": "Speichernutzung und Analysen der Plattform",
+      "totalSize": "Gesamtgröße",
+      "totalSizeSubtitle": "Über alle Dateien",
+      "totalFiles": "Dateien gesamt",
+      "totalFilesSubtitle": "Auf der Plattform gespeichert",
+      "avgFileSize": "Ø Dateigröße",
+      "avgFileSizeSubtitle": "Durchschnitt pro Datei",
+      "allOrganizations": "Alle Organisationen",
+      "byMimeType": "Nach Dateityp",
+      "byMimeTypeDescription": "Speicherverteilung nach MIME-Typ",
+      "byResourceType": "Nach Ressource",
+      "byResourceTypeDescription": "Speichernutzung nach Ressourcentyp",
+      "growth": "Speicherwachstum",
+      "growthDescription": "Kumulierter Speicher im Zeitverlauf",
+      "table": {
+        "files": "Dateien",
+        "storageUsed": "Speicherverbrauch",
+        "share": "Anteil"
       }
     },
     "filters": {
