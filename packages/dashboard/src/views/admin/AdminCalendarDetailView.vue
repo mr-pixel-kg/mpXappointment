@@ -155,6 +155,8 @@ onMounted(fetchData);
         ref="formsCardRef"
         :organization-id="organizationId"
         :calendar-id="calendarId"
+        :org-slug="organization!.slug"
+        :calendar-slug="calendar.slug"
         @open-attach-form="showAttachFormDialog = true"
         @open-edit-form="handleOpenEditCalendarForm"
         @open-detach-form="handleOpenDetachForm"

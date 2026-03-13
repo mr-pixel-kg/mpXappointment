@@ -2,11 +2,17 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
-import { FileText, Plus, MoreHorizontal, Pencil, Unlink } from 'lucide-vue-next';
+import { FileText, Plus, MoreHorizontal, Pencil, Unlink, ExternalLink } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { CalendarFormResponseDto, CalendarFormQueryDto, PaginationMeta } from '@/types';
+import type {
+  CalendarFormResponseDto,
+  CalendarFormQueryDto,
+  OrgBookingInstanceResponseDto,
+  PaginationMeta,
+} from '@/types';
 import { calendarFormsApi } from '@/api/calendar-forms.api';
 import { getApiErrorMessage } from '@/utils/error';
+import { useBookingInstances } from '@/composables/useBookingInstances';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,6 +36,8 @@ import {
 const props = defineProps<{
   organizationId: string;
   calendarId: string;
+  orgSlug: string;
+  calendarSlug: string;
 }>();
 
 const emit = defineEmits<{
@@ -39,6 +47,10 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const organizationIdRef = computed(() => props.organizationId);
+const { healthyInstances, fetchInstances: fetchBookingInstances } =
+  useBookingInstances(organizationIdRef);
 
 const calendarForms = ref<CalendarFormResponseDto[]>([]);
 const meta = ref<PaginationMeta | null>(null);
@@ -82,8 +94,28 @@ function handleNextPage() {
   }
 }
 
+function openBookingLink(calendarFormSlug: string, instance: OrgBookingInstanceResponseDto) {
+  const baseUrl = instance.baseUrl.replace(/\/+$/, '');
+  const url =
+    instance.organizationSlug === null
+      ? `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`
+      : `${baseUrl}/${props.calendarSlug}/${calendarFormSlug}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function formatBaseUrlLabel(baseUrl: string): string {
+  try {
+    return new URL(baseUrl).host;
+  } catch {
+    return baseUrl;
+  }
+}
+
 watch(query, fetchCalendarForms, { deep: true });
-onMounted(fetchCalendarForms);
+onMounted(() => {
+  fetchCalendarForms();
+  fetchBookingInstances();
+});
 
 defineExpose({ fetchCalendarForms });
 </script>
@@ -132,7 +164,43 @@ defineExpose({ fetchCalendarForms });
                           <FileText class="text-muted-foreground h-4 w-4" />
                         </AvatarFallback>
                       </Avatar>
-                      <div class="font-medium">{{ cf.form.name }}</div>
+                      <div class="flex items-center gap-1">
+                        <span class="font-medium">{{ cf.form.name }}</span>
+                        <template v-if="cf.isActive && healthyInstances.length > 0">
+                          <DropdownMenu v-if="healthyInstances.length > 1">
+                            <DropdownMenuTrigger as-child>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                class="h-6 w-6"
+                                :title="t('calendars.settings.formsManager.openBookingLink')"
+                              >
+                                <ExternalLink class="h-3.5 w-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start">
+                              <DropdownMenuItem
+                                v-for="inst in healthyInstances"
+                                :key="inst.id"
+                                @click="openBookingLink(cf.slug, inst)"
+                              >
+                                <ExternalLink class="mr-2 h-3.5 w-3.5" />
+                                {{ formatBaseUrlLabel(inst.baseUrl) }}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                          <Button
+                            v-else
+                            variant="ghost"
+                            size="icon"
+                            class="h-6 w-6"
+                            :title="t('calendars.settings.formsManager.openBookingLink')"
+                            @click="openBookingLink(cf.slug, healthyInstances[0])"
+                          >
+                            <ExternalLink class="h-3.5 w-3.5" />
+                          </Button>
+                        </template>
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell class="text-muted-foreground font-mono text-sm">
