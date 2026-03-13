@@ -30,10 +30,16 @@ function getMemberInitials(firstName: string, lastName: string) {
 
 const isPublic = computed(() => props.calendar.visibility === 'organization');
 const isLocked = computed(() => props.calendar.visibility === 'private' && !props.calendar.role);
-const displayedMembers = computed(() => props.calendar.members?.slice(0, 4) || []);
-const remainingMembersCount = computed(() =>
-  Math.max(0, (props.calendar.members?.length || 0) - 4),
-);
+const sortedMembers = computed(() => {
+  const members = props.calendar.members || [];
+  return [...members].sort((a, b) => {
+    if (a.role === 'owner') return -1;
+    if (b.role === 'owner') return 1;
+    return 0;
+  });
+});
+const displayedMembers = computed(() => sortedMembers.value.slice(0, 4));
+const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.length - 4));
 </script>
 
 <template>
@@ -95,6 +101,9 @@ const remainingMembersCount = computed(() =>
           v-if="displayedMembers.length > 0"
           class="*:data-[slot=avatar]:ring-background flex flex-row-reverse -space-x-2 space-x-reverse *:data-[slot=avatar]:ring-2"
         >
+          <Avatar v-if="remainingMembersCount > 0" class="h-7 w-7 rounded-full">
+            <AvatarFallback class="bg-muted text-xs"> +{{ remainingMembersCount }} </AvatarFallback>
+          </Avatar>
           <Avatar
             v-for="member in [...displayedMembers].reverse()"
             :key="member.id"
@@ -104,9 +113,6 @@ const remainingMembersCount = computed(() =>
             <AvatarFallback class="text-xs">
               {{ getMemberInitials(member.user.firstName, member.user.lastName) }}
             </AvatarFallback>
-          </Avatar>
-          <Avatar v-if="remainingMembersCount > 0" class="h-7 w-7 rounded-full">
-            <AvatarFallback class="bg-muted text-xs"> +{{ remainingMembersCount }} </AvatarFallback>
           </Avatar>
         </div>
         <div v-else />

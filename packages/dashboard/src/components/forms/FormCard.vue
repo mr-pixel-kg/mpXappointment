@@ -26,14 +26,17 @@ function getMemberInitials(firstName: string, lastName: string) {
 
 const isPublic = computed(() => props.form.visibility === 'organization');
 const isLocked = computed(() => props.form.visibility === 'private' && !props.form.role);
-const displayedMembers = computed(() => props.form.members?.slice(0, 3) || []);
-const remainingMembersCount = computed(() => Math.max(0, (props.form.members?.length || 0) - 3));
-const memberCount = computed(() => props.form.members?.length || 0);
-
-const roleLabel = computed(() => {
-  if (!props.form.role) return '';
-  return t(`roles.form.${props.form.role}`);
+const sortedMembers = computed(() => {
+  const members = props.form.members || [];
+  return [...members].sort((a, b) => {
+    if (a.role === 'owner') return -1;
+    if (b.role === 'owner') return 1;
+    return 0;
+  });
 });
+const displayedMembers = computed(() => sortedMembers.value.slice(0, 3));
+const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.length - 3));
+const memberCount = computed(() => props.form.members?.length || 0);
 
 const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
 </script>
@@ -74,9 +77,6 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
 
     <div class="text-muted-foreground mt-4 flex items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
-        <Badge v-if="form.role" variant="outline" class="text-xs">
-          {{ roleLabel }}
-        </Badge>
         <span class="flex items-center gap-1">
           <Clock class="h-3 w-3" />
           {{ timeAgo }}
@@ -88,6 +88,11 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
           v-if="displayedMembers.length > 0"
           class="*:data-[slot=avatar]:ring-background flex flex-row-reverse -space-x-1.5 space-x-reverse *:data-[slot=avatar]:ring-1"
         >
+          <Avatar v-if="remainingMembersCount > 0" class="h-5 w-5 rounded-full">
+            <AvatarFallback class="bg-muted text-[8px]">
+              +{{ remainingMembersCount }}
+            </AvatarFallback>
+          </Avatar>
           <Avatar
             v-for="member in [...displayedMembers].reverse()"
             :key="member.id"
@@ -96,11 +101,6 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
             <AvatarImage :src="member.user.avatar?.url ?? ''" />
             <AvatarFallback class="text-[8px]">
               {{ getMemberInitials(member.user.firstName, member.user.lastName) }}
-            </AvatarFallback>
-          </Avatar>
-          <Avatar v-if="remainingMembersCount > 0" class="h-5 w-5 rounded-full">
-            <AvatarFallback class="bg-muted text-[8px]">
-              +{{ remainingMembersCount }}
             </AvatarFallback>
           </Avatar>
         </div>
