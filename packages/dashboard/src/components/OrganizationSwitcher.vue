@@ -83,6 +83,13 @@ async function onOrganizationCreated(organization: OrganizationResponseDto) {
 async function onOrganizationJoined(membership: MemberResponseDto) {
   await organizationStore.refreshOrganizations();
   await organizationStore.setCurrentById(membership.organizationId);
+  const orgSlug = organizationStore.getSlugFromId(membership.organizationId);
+  if (orgSlug) {
+    await router.push({
+      name: 'organization-dashboard',
+      params: { orgSlug },
+    });
+  }
 }
 </script>
 
