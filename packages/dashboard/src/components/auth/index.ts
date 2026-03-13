@@ -5,3 +5,4 @@ export { default as ResetPasswordForm } from './ResetPasswordForm.vue';
 export { default as AuthFormHeader } from './AuthFormHeader.vue';
 export { default as AuthFormFooter } from './AuthFormFooter.vue';
 export { default as TwoFactorVerifyForm } from './TwoFactorVerifyForm.vue';
+export { default as AuthShowcase } from './AuthShowcase.vue';

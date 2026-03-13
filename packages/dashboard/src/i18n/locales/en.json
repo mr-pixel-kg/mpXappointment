@@ -160,6 +160,103 @@
       "verifySuccess": "Email verified!",
       "verifySuccessDescription": "You can now sign in to your account"
     },
+    "showcase": {
+      "calendars": {
+        "label": "Calendars",
+        "title": "Smart calendar management",
+        "description": "Create multiple calendars with custom availability rules, buffer times, and break schedules — all in one place."
+      },
+      "formBuilder": {
+        "label": "Form Builder",
+        "title": "Flexible booking forms",
+        "description": "Build multi-step forms with drag-and-drop fields, conditional logic, and real-time preview to capture exactly what you need."
+      },
+      "team": {
+        "label": "Team",
+        "title": "Collaborative team scheduling",
+        "description": "Invite your team, assign roles, and manage permissions so everyone stays on the same page."
+      },
+      "analytics": {
+        "label": "Analytics",
+        "title": "Actionable booking insights",
+        "description": "Track appointment trends, cancellation rates, and team performance with clear, real-time dashboards."
+      },
+      "plugins": {
+        "label": "Plugins",
+        "title": "Extensible plugin system",
+        "description": "Connect third-party services, automate workflows, and extend functionality with a growing library of plugins."
+      },
+      "mockup": {
+        "calendar": {
+          "week": "Week",
+          "month": "Month",
+          "list": "List",
+          "today": "Today",
+          "monthYear": "March 2026",
+          "consultation": "Consultation",
+          "followUp": "Follow-up",
+          "checkUp": "Check-up",
+          "planning": "Planning",
+          "review": "Review",
+          "call": "Call",
+          "onboarding": "Onboarding",
+          "debrief": "Debrief"
+        },
+        "formBuilder": {
+          "editor": "Editor",
+          "preview": "Preview",
+          "steps": "Steps",
+          "contactInfo": "Contact Info",
+          "service": "Service",
+          "confirmation": "Confirmation",
+          "addStep": "+ Add Step",
+          "contactInformation": "Contact Information",
+          "fullName": "Full Name",
+          "required": "Required",
+          "emailAddress": "Email Address",
+          "phoneNumber": "Phone Number"
+        },
+        "team": {
+          "members": "Members",
+          "invitations": "Invitations",
+          "teamMembers": "Team Members",
+          "invite": "+ Invite",
+          "showingMembers": "Showing 4 of 12 members",
+          "owner": "Owner",
+          "admin": "Admin",
+          "member": "Member"
+        },
+        "analytics": {
+          "overview": "Overview",
+          "reports": "Reports",
+          "appointments": "Appointments",
+          "thisWeek": "This Week",
+          "cancellation": "Cancellation",
+          "appointmentsPerDay": "Appointments per day"
+        },
+        "plugins": {
+          "title": "Plugins",
+          "installed": "Installed",
+          "available": "Available",
+          "searchPlaceholder": "Search plugins...",
+          "statusAll": "Status: All",
+          "installationAll": "All",
+          "install": "Install",
+          "microsoftCalendar": "Microsoft Calendar",
+          "microsoftCalendarDesc": "Two-way sync with Outlook and Microsoft 365 calendars",
+          "microsoftAuthor": "Microsoft",
+          "googleCalendar": "Google Calendar",
+          "googleCalendarDesc": "Sync events and availability with Google Calendar",
+          "googleAuthor": "Google",
+          "discord": "Discord",
+          "discordDesc": "Send booking notifications to Discord channels",
+          "discordAuthor": "Discord Inc.",
+          "kerioExchange": "Kerio Exchange",
+          "kerioExchangeDesc": "Connect with Kerio Connect and Exchange servers",
+          "kerioAuthor": "GFI Software"
+        }
+      }
+    },
     "twoFactor": {
       "title": "Two-Factor Authentication",
       "description": "Enter the verification code to continue signing in.",

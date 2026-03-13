@@ -160,6 +160,103 @@
       "verifySuccess": "E-Mail verifiziert!",
       "verifySuccessDescription": "Sie können sich jetzt bei Ihrem Konto anmelden"
     },
+    "showcase": {
+      "calendars": {
+        "label": "Kalender",
+        "title": "Intelligente Kalenderverwaltung",
+        "description": "Erstellen Sie mehrere Kalender mit individuellen Verfügbarkeitsregeln, Pufferzeiten und Pausenplänen — alles an einem Ort."
+      },
+      "formBuilder": {
+        "label": "Formular-Editor",
+        "title": "Flexible Buchungsformulare",
+        "description": "Erstellen Sie mehrstufige Formulare mit Drag-and-Drop-Feldern, bedingter Logik und Echtzeit-Vorschau."
+      },
+      "team": {
+        "label": "Team",
+        "title": "Gemeinsame Teamplanung",
+        "description": "Laden Sie Ihr Team ein, weisen Sie Rollen zu und verwalten Sie Berechtigungen, damit alle auf dem gleichen Stand bleiben."
+      },
+      "analytics": {
+        "label": "Analysen",
+        "title": "Aussagekräftige Buchungseinblicke",
+        "description": "Verfolgen Sie Termintrends, Stornierungsraten und Teamleistung mit übersichtlichen Echtzeit-Dashboards."
+      },
+      "plugins": {
+        "label": "Plugins",
+        "title": "Erweiterbares Plugin-System",
+        "description": "Verbinden Sie Drittanbieter-Dienste, automatisieren Sie Workflows und erweitern Sie die Funktionalität mit einer wachsenden Bibliothek von Plugins."
+      },
+      "mockup": {
+        "calendar": {
+          "week": "Woche",
+          "month": "Monat",
+          "list": "Liste",
+          "today": "Heute",
+          "monthYear": "März 2026",
+          "consultation": "Beratung",
+          "followUp": "Nachsorge",
+          "checkUp": "Kontrolle",
+          "planning": "Planung",
+          "review": "Review",
+          "call": "Anruf",
+          "onboarding": "Einführung",
+          "debrief": "Nachbesprechung"
+        },
+        "formBuilder": {
+          "editor": "Editor",
+          "preview": "Vorschau",
+          "steps": "Schritte",
+          "contactInfo": "Kontaktdaten",
+          "service": "Service",
+          "confirmation": "Bestätigung",
+          "addStep": "+ Schritt hinzufügen",
+          "contactInformation": "Kontaktinformationen",
+          "fullName": "Vollständiger Name",
+          "required": "Pflichtfeld",
+          "emailAddress": "E-Mail-Adresse",
+          "phoneNumber": "Telefonnummer"
+        },
+        "team": {
+          "members": "Mitglieder",
+          "invitations": "Einladungen",
+          "teamMembers": "Teammitglieder",
+          "invite": "+ Einladen",
+          "showingMembers": "4 von 12 Mitgliedern angezeigt",
+          "owner": "Eigentümer",
+          "admin": "Admin",
+          "member": "Mitglied"
+        },
+        "analytics": {
+          "overview": "Übersicht",
+          "reports": "Berichte",
+          "appointments": "Termine",
+          "thisWeek": "Diese Woche",
+          "cancellation": "Stornierung",
+          "appointmentsPerDay": "Termine pro Tag"
+        },
+        "plugins": {
+          "title": "Plugins",
+          "installed": "Installiert",
+          "available": "Verfügbar",
+          "searchPlaceholder": "Plugins suchen...",
+          "statusAll": "Status: Alle",
+          "installationAll": "Alle",
+          "install": "Installieren",
+          "microsoftCalendar": "Microsoft Kalender",
+          "microsoftCalendarDesc": "Zwei-Wege-Sync mit Outlook und Microsoft 365 Kalendern",
+          "microsoftAuthor": "Microsoft",
+          "googleCalendar": "Google Kalender",
+          "googleCalendarDesc": "Termine und Verfügbarkeit mit Google Kalender synchronisieren",
+          "googleAuthor": "Google",
+          "discord": "Discord",
+          "discordDesc": "Buchungsbenachrichtigungen an Discord-Kanäle senden",
+          "discordAuthor": "Discord Inc.",
+          "kerioExchange": "Kerio Exchange",
+          "kerioExchangeDesc": "Verbindung mit Kerio Connect und Exchange Servern",
+          "kerioAuthor": "GFI Software"
+        }
+      }
+    },
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
       "description": "Geben Sie den Bestätigungscode ein, um sich anzumelden.",

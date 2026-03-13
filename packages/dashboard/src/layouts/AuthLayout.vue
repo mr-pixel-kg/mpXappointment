@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import AuthShowcase from '@/components/auth/AuthShowcase.vue';
 
 const { t } = useI18n();
 </script>
@@ -20,9 +21,7 @@ const { t } = useI18n();
       </div>
     </div>
     <div class="bg-muted relative hidden overflow-hidden lg:block">
-      <div class="flex h-full items-center justify-center">
-        <div class="text-muted-foreground text-center" />
-      </div>
+      <AuthShowcase />
     </div>
   </div>
 </template>
