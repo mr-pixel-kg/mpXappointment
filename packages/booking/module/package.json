@@ -1,6 +1,6 @@
 {
   "name": "@mr-pixel-kg/mpxappointment-booking",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "mpXappointment booking module — core logic + default theme",
   "repository": {
     "type": "git",
