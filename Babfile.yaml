@@ -147,3 +147,21 @@ tasks:
           git add packages/api/package.json packages/dashboard/package.json packages/booking/package.json packages/booking/module/package.json && git commit --no-verify -m "chore: bump version $FINAL"
         silent: true
         when: ${{ commit }}
+
+  clean:
+    desc: Delete all build artifacts, caches, and node_modules for a fresh start
+    run:
+      - prompt: confirm
+        type: confirm
+        message: "This will delete all dist, build, .nuxt, .output, coverage, cache, and node_modules folders. Continue?"
+        default: false
+
+      - cmd: |
+          rm -rf node_modules
+          rm -rf packages/api/dist packages/api/coverage packages/api/node_modules
+          rm -rf packages/booking/.nuxt packages/booking/.output packages/booking/dist packages/booking/node_modules
+          rm -rf packages/booking/module/dist packages/booking/module/.nuxt packages/booking/module/node_modules
+          rm -rf packages/dashboard/dist packages/dashboard/node_modules
+          rm -rf docs/.vitepress/dist docs/.vitepress/cache docs/node_modules
+          echo "All clean! Run 'bab deps' to reinstall dependencies."
+        silent: true
