@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { ForgotPasswordForm } from '@/components/auth';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+
 import { authApi } from '@/api/auth.api';
 import { getApiErrorMessage } from '@/utils/error';
 import type { ForgotPasswordDto } from '@/types';
@@ -27,11 +27,9 @@ async function handleForgotPassword(data: ForgotPasswordDto) {
 </script>
 
 <template>
-  <AuthLayout>
-    <ForgotPasswordForm
-      :is-loading="isLoading"
-      :is-success="isSuccess"
-      @submit="handleForgotPassword"
-    />
-  </AuthLayout>
+  <ForgotPasswordForm
+    :is-loading="isLoading"
+    :is-success="isSuccess"
+    @submit="handleForgotPassword"
+  />
 </template>

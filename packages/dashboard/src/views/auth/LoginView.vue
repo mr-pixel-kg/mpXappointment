@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { LoginForm, TwoFactorVerifyForm } from '@/components/auth';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+
 import { useAuthStore } from '@/stores/auth.store';
 import { useInvitationStore } from '@/stores/invitation.store';
 import { useOrganizationStore } from '@/stores/organization.store';
@@ -100,15 +100,13 @@ function handleBackToLogin() {
 </script>
 
 <template>
-  <AuthLayout>
-    <TwoFactorVerifyForm
-      v-if="twoFactorPending"
-      :challenge-token="challengeToken"
-      :method="twoFactorMethod"
-      :is-loading="isLoading"
-      @submit="handleVerify2fa"
-      @back="handleBackToLogin"
-    />
-    <LoginForm v-else :is-loading="isLoading" @submit="handleLogin" />
-  </AuthLayout>
+  <TwoFactorVerifyForm
+    v-if="twoFactorPending"
+    :challenge-token="challengeToken"
+    :method="twoFactorMethod"
+    :is-loading="isLoading"
+    @submit="handleVerify2fa"
+    @back="handleBackToLogin"
+  />
+  <LoginForm v-else :is-loading="isLoading" @submit="handleLogin" />
 </template>

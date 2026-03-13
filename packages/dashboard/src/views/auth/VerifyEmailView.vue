@@ -6,7 +6,7 @@ import { toast } from 'vue-sonner';
 import type { AxiosError } from 'axios';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+
 import { authApi } from '@/api/auth.api';
 
 const { t } = useI18n();
@@ -45,42 +45,40 @@ onMounted(verify);
 </script>
 
 <template>
-  <AuthLayout>
-    <div class="flex flex-col gap-6">
-      <div v-if="isLoading" class="text-center">
-        <h2 class="mb-2 text-xl font-semibold">
-          {{ t('auth.verify.verifying') }}
-        </h2>
-        <p class="text-muted-foreground">
-          {{ t('auth.verify.verifyingDescription') }}
-        </p>
-      </div>
-
-      <template v-else-if="success">
-        <Alert>
-          <AlertTitle>{{ t('auth.verify.verified') }}</AlertTitle>
-          <AlertDescription>{{ t('auth.verify.verifiedDescription') }}</AlertDescription>
-        </Alert>
-
-        <Button as-child class="w-full">
-          <RouterLink to="/auth/login">
-            {{ t('auth.verify.signInLink') }}
-          </RouterLink>
-        </Button>
-      </template>
-
-      <template v-else-if="error">
-        <Alert variant="destructive">
-          <AlertTitle>{{ t('auth.verify.failed') }}</AlertTitle>
-          <AlertDescription>{{ error }}</AlertDescription>
-        </Alert>
-
-        <Button as-child variant="outline" class="w-full">
-          <RouterLink to="/auth/login">
-            {{ t('auth.verify.backToLogin') }}
-          </RouterLink>
-        </Button>
-      </template>
+  <div class="flex flex-col gap-6">
+    <div v-if="isLoading" class="text-center">
+      <h2 class="mb-2 text-xl font-semibold">
+        {{ t('auth.verify.verifying') }}
+      </h2>
+      <p class="text-muted-foreground">
+        {{ t('auth.verify.verifyingDescription') }}
+      </p>
     </div>
-  </AuthLayout>
+
+    <template v-else-if="success">
+      <Alert>
+        <AlertTitle>{{ t('auth.verify.verified') }}</AlertTitle>
+        <AlertDescription>{{ t('auth.verify.verifiedDescription') }}</AlertDescription>
+      </Alert>
+
+      <Button as-child class="w-full">
+        <RouterLink to="/auth/login">
+          {{ t('auth.verify.signInLink') }}
+        </RouterLink>
+      </Button>
+    </template>
+
+    <template v-else-if="error">
+      <Alert variant="destructive">
+        <AlertTitle>{{ t('auth.verify.failed') }}</AlertTitle>
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
+
+      <Button as-child variant="outline" class="w-full">
+        <RouterLink to="/auth/login">
+          {{ t('auth.verify.backToLogin') }}
+        </RouterLink>
+      </Button>
+    </template>
+  </div>
 </template>

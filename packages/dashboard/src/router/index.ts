@@ -397,33 +397,39 @@ const routes: RouteRecordRaw[] = [
     meta: { public: true },
   },
   {
-    path: '/auth/login',
-    name: 'login',
-    component: () => import('@/views/auth/LoginView.vue'),
-    meta: { guest: true },
-  },
-  {
-    path: '/auth/register',
-    name: 'register',
-    component: () => import('@/views/auth/RegisterView.vue'),
-    meta: { guest: true },
-  },
-  {
-    path: '/auth/forgot-password',
-    name: 'forgot-password',
-    component: () => import('@/views/auth/ForgotPasswordView.vue'),
-    meta: { guest: true },
-  },
-  {
-    path: '/auth/reset-password',
-    name: 'reset-password',
-    component: () => import('@/views/auth/ResetPasswordView.vue'),
-    meta: { guest: true },
-  },
-  {
-    path: '/auth/verify',
-    name: 'verify',
-    component: () => import('@/views/auth/VerifyEmailView.vue'),
+    path: '/auth',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [
+      {
+        path: 'login',
+        name: 'login',
+        component: () => import('@/views/auth/LoginView.vue'),
+        meta: { guest: true },
+      },
+      {
+        path: 'register',
+        name: 'register',
+        component: () => import('@/views/auth/RegisterView.vue'),
+        meta: { guest: true },
+      },
+      {
+        path: 'forgot-password',
+        name: 'forgot-password',
+        component: () => import('@/views/auth/ForgotPasswordView.vue'),
+        meta: { guest: true },
+      },
+      {
+        path: 'reset-password',
+        name: 'reset-password',
+        component: () => import('@/views/auth/ResetPasswordView.vue'),
+        meta: { guest: true },
+      },
+      {
+        path: 'verify',
+        name: 'verify',
+        component: () => import('@/views/auth/VerifyEmailView.vue'),
+      },
+    ],
   },
   {
     path: '/invitations/accept',

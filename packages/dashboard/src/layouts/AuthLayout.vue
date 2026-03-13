@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router';
+import { RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AuthShowcase from '@/components/auth/AuthShowcase.vue';
 
@@ -17,7 +17,7 @@ const { t } = useI18n();
       </div>
       <div class="flex flex-1 items-center justify-center">
         <div class="w-full max-w-xs">
-          <slot />
+          <RouterView />
         </div>
       </div>
     </div>

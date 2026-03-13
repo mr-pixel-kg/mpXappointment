@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { RegisterForm } from '@/components/auth';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+
 import { useAuthStore } from '@/stores/auth.store';
 import { getApiErrorMessage } from '@/utils/error';
 
@@ -42,7 +42,5 @@ async function handleRegister(data: RegisterData) {
 </script>
 
 <template>
-  <AuthLayout>
-    <RegisterForm :is-loading="isLoading" @submit="handleRegister" />
-  </AuthLayout>
+  <RegisterForm :is-loading="isLoading" @submit="handleRegister" />
 </template>

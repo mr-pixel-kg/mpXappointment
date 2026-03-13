@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { ResetPasswordForm } from '@/components/auth';
-import AuthLayout from '@/layouts/AuthLayout.vue';
+
 import { authApi } from '@/api/auth.api';
 import { getApiErrorMessage } from '@/utils/error';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -50,21 +50,14 @@ async function handleResetPassword(data: ResetPasswordDto) {
 </script>
 
 <template>
-  <AuthLayout>
-    <Alert v-if="isInvalidToken" variant="destructive" class="mb-4">
-      <AlertDescription>
-        {{ t('auth.resetPassword.invalidToken') }}
-        <RouterLink to="/auth/forgot-password" class="font-medium underline">
-          {{ t('auth.resetPassword.requestNewLink') }}
-        </RouterLink>
-      </AlertDescription>
-    </Alert>
+  <Alert v-if="isInvalidToken" variant="destructive" class="mb-4">
+    <AlertDescription>
+      {{ t('auth.resetPassword.invalidToken') }}
+      <RouterLink to="/auth/forgot-password" class="font-medium underline">
+        {{ t('auth.resetPassword.requestNewLink') }}
+      </RouterLink>
+    </AlertDescription>
+  </Alert>
 
-    <ResetPasswordForm
-      v-else
-      :token="token"
-      :is-loading="isLoading"
-      @submit="handleResetPassword"
-    />
-  </AuthLayout>
+  <ResetPasswordForm v-else :token="token" :is-loading="isLoading" @submit="handleResetPassword" />
 </template>
