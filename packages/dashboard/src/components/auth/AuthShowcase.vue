@@ -35,9 +35,8 @@ const activeSlide = computed(() => slides[currentSlide.value]);
 
 <template>
   <div class="relative flex h-full flex-col items-center justify-center gap-8 p-10">
-    <div class="showcase-grid pointer-events-none absolute inset-0" />
     <div
-      class="bg-muted pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,hsl(var(--muted))_70%)]"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)] [background-size:16px_16px]"
     />
 
     <div
@@ -99,13 +98,6 @@ const activeSlide = computed(() => slides[currentSlide.value]);
 </template>
 
 <style scoped>
-.showcase-grid {
-  background-image:
-    linear-gradient(hsl(var(--foreground) / 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--foreground) / 0.03) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
 .showcase-mockup-enter-active,
 .showcase-mockup-leave-active {
   transition:
