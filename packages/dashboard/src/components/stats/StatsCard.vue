@@ -57,7 +57,7 @@ const deltaColorClasses = {
         </div>
         <p class="text-muted-foreground text-xs" :class="{ invisible: props.hideDelta }">
           <span :class="deltaColorClasses[props.deltaColor]">
-            {{ props.delta >= 0 ? '+' : '' }}{{ props.deltaPercent }}%
+            {{ props.delta >= 0 ? '+' : '' }}{{ Number(props.deltaPercent.toFixed(1)) }}%
           </span>
           <slot name="delta-label" />
         </p>
