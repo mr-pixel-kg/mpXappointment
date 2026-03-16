@@ -40,21 +40,13 @@ const tabBg = computed(() => (isDark.value ? '#35363a' : '#ffffff'));
             class="active-tab relative mx-2.5 flex h-11 w-56 items-center gap-2.5 overflow-visible rounded-t-lg bg-white px-4 dark:bg-[#35363a]"
           >
             <div
-              class="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-[#dadce0] transition-all dark:bg-[#3c4043]"
-              :style="faviconUrl ? { background: 'transparent' } : {}"
+              class="flex size-5 shrink-0 items-center justify-center overflow-hidden transition-all"
             >
-              <img v-if="faviconUrl" :src="faviconUrl" alt="" class="size-5 object-contain" />
-              <svg
-                v-else
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                class="stroke-[#9aa0a6] dark:stroke-[#8a8e92]"
-                stroke-width="3"
-              >
-                <circle cx="12" cy="12" r="10" />
-              </svg>
+              <img
+                :src="faviconUrl || '/favicon/favicon.ico'"
+                alt=""
+                class="size-5 object-contain"
+              />
             </div>
 
             <span
@@ -64,7 +56,7 @@ const tabBg = computed(() => (isDark.value ? '#35363a' : '#ffffff'));
               {{ props.title || 'My Website' }}
             </span>
 
-            <div class="flex size-[18px] shrink-0 items-center justify-center rounded-full">
+            <div class="flex size-4.5 shrink-0 items-center justify-center rounded-full">
               <X class="size-3 text-[#5f6368] dark:text-[#9aa0a6]" :stroke-width="1.5" />
             </div>
           </div>
