@@ -99,6 +99,7 @@ export class FormMembersService {
       lastName: user.lastName,
       role: user.role,
       language: user.language,
+      theme: user.theme,
       avatar: user.avatar
         ? {
             id: user.avatar.id,

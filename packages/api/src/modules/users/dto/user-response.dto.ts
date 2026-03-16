@@ -3,6 +3,7 @@ import { Exclude, Expose, Type } from 'class-transformer';
 
 import { MediaResponseDto } from '../../media/dto/media-response.dto';
 import { Role } from '../../rbac/enums/role.enum';
+import { Theme } from '../enums/theme.enum';
 
 @Exclude()
 export class UserResponseDto {
@@ -33,6 +34,10 @@ export class UserResponseDto {
   @ApiProperty({ example: 'en', enum: ['en', 'de'] })
   @Expose()
   language: string;
+
+  @ApiProperty({ example: Theme.SYSTEM, enum: Theme })
+  @Expose()
+  theme: Theme;
 
   @ApiProperty({ example: false })
   @Expose()

@@ -314,6 +314,7 @@
     "settings": "Einstellungen",
     "profile": "Profil",
     "avatar": "Avatar",
+    "appearance": "Darstellung",
     "security": "Sicherheit",
     "sessions": "Sitzungen",
     "dangerZone": "Gefahrenzone",
@@ -462,6 +463,18 @@
       },
       "success": "Sprache erfolgreich aktualisiert",
       "updateError": "Sprache konnte nicht aktualisiert werden"
+    },
+    "appearance": {
+      "theme": {
+        "title": "Design",
+        "description": "Wählen Sie Ihr bevorzugtes Farbdesign für die Anwendung.",
+        "label": "Farbdesign",
+        "light": "Hell",
+        "dark": "Dunkel",
+        "system": "System",
+        "success": "Design erfolgreich aktualisiert",
+        "error": "Design konnte nicht aktualisiert werden"
+      }
     },
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
