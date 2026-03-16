@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useColorMode } from '@vueuse/core';
 import { X } from 'lucide-vue-next';
 
 const props = defineProps<{
@@ -7,6 +9,10 @@ const props = defineProps<{
 }>();
 
 const FOOT = 10;
+
+const colorMode = useColorMode({ storageKey: 'app-theme' });
+const isDark = computed(() => colorMode.value === 'dark');
+const tabBg = computed(() => (isDark.value ? '#35363a' : '#ffffff'));
 </script>
 
 <template>
@@ -71,14 +77,6 @@ const FOOT = 10;
 </template>
 
 <style scoped>
-.active-tab {
-  --tab-bg: #ffffff;
-}
-
-:global(.dark) .active-tab {
-  --tab-bg: #35363a;
-}
-
 .active-tab::before,
 .active-tab::after {
   content: '';
@@ -93,7 +91,7 @@ const FOOT = 10;
   background: radial-gradient(
     circle at 0 0,
     transparent v-bind('FOOT + "px"'),
-    var(--tab-bg) v-bind('FOOT + "px"')
+    v-bind(tabBg) v-bind('FOOT + "px"')
   );
 }
 
@@ -102,7 +100,7 @@ const FOOT = 10;
   background: radial-gradient(
     circle at 100% 0,
     transparent v-bind('FOOT + "px"'),
-    var(--tab-bg) v-bind('FOOT + "px"')
+    v-bind(tabBg) v-bind('FOOT + "px"')
   );
 }
 </style>
