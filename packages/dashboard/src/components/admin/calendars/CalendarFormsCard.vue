@@ -182,7 +182,7 @@ defineExpose({ fetchCalendarForms });
                         <span class="font-medium">{{ cf.form.name }}</span>
                         <template v-if="cf.isActive && healthyInstances.length > 0">
                           <DropdownMenu v-if="healthyInstances.length > 1">
-                            <DropdownMenuTrigger as-child>
+                            <DropdownMenuTrigger as-child @click.stop>
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -209,7 +209,7 @@ defineExpose({ fetchCalendarForms });
                             size="icon"
                             class="h-6 w-6"
                             :title="t('calendars.settings.formsManager.openBookingLink')"
-                            @click="openBookingLink(cf.slug, healthyInstances[0])"
+                            @click.stop="openBookingLink(cf.slug, healthyInstances[0])"
                           >
                             <ExternalLink class="h-3.5 w-3.5" />
                           </Button>
