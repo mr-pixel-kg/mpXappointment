@@ -318,10 +318,9 @@ export class OrganizationsController {
   @ApiResponse({ status: 403, description: 'Insufficient permissions' })
   @ApiResponse({ status: 404, description: 'Organization not found' })
   async getQuotasStats(
-    @ActiveUser() activeUser: ActiveUserData,
     @Param('organizationId', ParseUUIDPipe) organizationId: string,
   ): Promise<QuotasStatsResponseDto> {
-    return this.statsService.getQuotasStats(organizationId, activeUser.userId);
+    return this.statsService.getQuotasStats(organizationId);
   }
 
   @Get(':organizationId/stats/upcoming')

@@ -451,7 +451,7 @@ export class StatsService {
     };
   }
 
-  async getQuotasStats(organizationId: string, userId: string): Promise<QuotasStatsResponseDto> {
+  async getQuotasStats(organizationId: string): Promise<QuotasStatsResponseDto> {
     await this.verifyOrganization(organizationId);
     const manager = this.organizationRepository.manager;
 
@@ -465,17 +465,13 @@ export class StatsService {
         }>
       >(
         `SELECT
-          (SELECT COUNT(DISTINCT cm."calendarId")
-           FROM calendar_members cm
-           INNER JOIN calendars c ON c.id = cm."calendarId"
-           WHERE c."organizationId" = $1 AND cm."userId" = $2) as calendars,
-          (SELECT COUNT(DISTINCT fm."formId")
-           FROM form_members fm
-           INNER JOIN forms f ON f.id = fm."formId"
-           WHERE f."organizationId" = $1 AND fm."userId" = $2) as forms,
+          (SELECT COUNT(*) FROM calendars c
+           WHERE c."organizationId" = $1) as calendars,
+          (SELECT COUNT(*) FROM forms f
+           WHERE f."organizationId" = $1) as forms,
           (SELECT COUNT(*) FROM memberships m
            WHERE m."organizationId" = $1 AND m."deletedAt" IS NULL) as members`,
-        [organizationId, userId],
+        [organizationId],
       ),
     ]);
 
