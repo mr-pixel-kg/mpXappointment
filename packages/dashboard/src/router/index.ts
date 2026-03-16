@@ -45,6 +45,12 @@ const routes: RouteRecordRaw[] = [
             meta: { breadcrumb: { labelKey: 'navigation.avatar' } },
           },
           {
+            path: 'appearance',
+            name: 'settings-appearance',
+            component: () => import('@/views/dashboard/settings/AppearanceView.vue'),
+            meta: { breadcrumb: { labelKey: 'navigation.appearance' } },
+          },
+          {
             path: 'security',
             name: 'settings-security',
             component: () => import('@/views/dashboard/settings/SecurityView.vue'),

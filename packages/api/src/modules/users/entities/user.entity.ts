@@ -15,6 +15,7 @@ import {
 import type { AuditLog } from '../../audit/entities/audit-log.entity';
 import { Media } from '../../media/entities/media.entity';
 import { Role } from '../../rbac/enums/role.enum';
+import { Theme } from '../enums/theme.enum';
 import type { Session } from '../../sessions/entities/session.entity';
 
 @Entity('users')
@@ -45,6 +46,9 @@ export class User {
 
   @Column({ type: 'varchar', length: 10, default: 'en' })
   language: string;
+
+  @Column({ type: 'enum', enum: Theme, default: Theme.SYSTEM })
+  theme: Theme;
 
   @Column({ type: 'boolean', default: false })
   twoFactorEnabled: boolean;

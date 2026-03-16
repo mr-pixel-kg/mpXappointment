@@ -314,6 +314,7 @@
     "settings": "Settings",
     "profile": "Profile",
     "avatar": "Avatar",
+    "appearance": "Appearance",
     "security": "Security",
     "sessions": "Sessions",
     "dangerZone": "Danger Zone",
@@ -462,6 +463,18 @@
       },
       "success": "Language updated successfully",
       "updateError": "Failed to update language"
+    },
+    "appearance": {
+      "theme": {
+        "title": "Theme",
+        "description": "Select your preferred color theme for the application.",
+        "label": "Color Theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System",
+        "success": "Theme updated successfully",
+        "error": "Failed to update theme"
+      }
     },
     "twoFactor": {
       "title": "Two-Factor Authentication",
