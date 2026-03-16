@@ -82,7 +82,7 @@
     "@nestjs/schematics": "^11.0.9",
     "@nestjs/testing": "^11.1.16",
     "@react-email/preview-server": "5.2.9",
-    "@swc/cli": "^0.7.10",
+    "@swc/cli": "^0.8.0",
     "@swc/core": "^1.15.18",
     "@types/adm-zip": "^0.5.7",
     "@types/bcrypt": "^6.0.0",
