@@ -51,10 +51,6 @@ function handleViewAllAudit() {
   router.push({ name: 'admin-audit' });
 }
 
-function handleViewAuditDetail(eventId: string) {
-  router.push({ name: 'admin-audit-detail', params: { auditLogId: eventId } });
-}
-
 onMounted(fetchData);
 </script>
 
@@ -96,6 +92,6 @@ onMounted(fetchData);
       />
     </div>
 
-    <OverviewRecentActivity @view-all="handleViewAllAudit" @view-detail="handleViewAuditDetail" />
+    <OverviewRecentActivity @view-all="handleViewAllAudit" />
   </div>
 </template>

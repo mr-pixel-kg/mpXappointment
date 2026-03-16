@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
+  IsEnum,
   IsIn,
   IsNotEmpty,
   IsOptional,
@@ -10,6 +11,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { Theme } from '../enums/theme.enum';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'johndoe', minLength: 3, maxLength: 50 })
@@ -56,4 +58,9 @@ export class CreateUserDto {
   @IsOptional()
   @IsIn(['en', 'de'], { message: 'Language must be either en or de' })
   language?: string;
+
+  @ApiPropertyOptional({ example: Theme.SYSTEM, enum: Theme, default: Theme.SYSTEM })
+  @IsOptional()
+  @IsEnum(Theme, { message: 'Theme must be light, dark, or system' })
+  theme?: Theme;
 }

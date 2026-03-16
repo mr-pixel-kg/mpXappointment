@@ -64,6 +64,7 @@ function toMemberResponseDto(membership: UserMembershipDto): MemberResponseDto |
       lastName: props.user.lastName ?? undefined,
       role: props.user.role,
       language: '',
+      theme: 'system',
       avatar: props.user.avatar,
       createdAt: props.user.createdAt,
       updatedAt: props.user.createdAt,

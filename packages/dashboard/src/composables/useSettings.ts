@@ -8,17 +8,20 @@ import { usersApi } from '@/api/users.api';
 import { sessionsApi } from '@/api/sessions.api';
 import { getApiErrorMessage } from '@/utils/error';
 import { setLocale, type SupportedLocale } from '@/i18n';
+import { useTheme } from '@/composables/useTheme';
 import type {
   ChangePasswordDto,
   PaginationMeta,
   Session,
   SessionQueryDto,
+  Theme,
   UpdateUserDto,
 } from '@/types';
 
 export function useSettings() {
   const router = useRouter();
   const authStore = useAuthStore();
+  const { applyTheme } = useTheme();
 
   const sessions = ref<Session[]>([]);
   const sessionsMeta = ref<PaginationMeta | null>(null);
@@ -35,6 +38,7 @@ export function useSettings() {
   const deleteLoading = ref(false);
   const avatarLoading = ref(false);
   const languageLoading = ref(false);
+  const themeLoading = ref(false);
 
   const { t } = useI18n();
 
@@ -199,6 +203,20 @@ export function useSettings() {
     }
   }
 
+  async function handleThemeChange(theme: Theme) {
+    themeLoading.value = true;
+    try {
+      await usersApi.updateMe({ theme });
+      applyTheme(theme);
+      await refreshUser();
+      toast.success(t('settings.appearance.theme.success'));
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('settings.appearance.theme.error')));
+    } finally {
+      themeLoading.value = false;
+    }
+  }
+
   return {
     user,
     sessions,
@@ -212,6 +230,7 @@ export function useSettings() {
     sessionsLoading,
     avatarLoading,
     languageLoading,
+    themeLoading,
 
     userInitials,
     profileCurrentValues,
@@ -228,5 +247,6 @@ export function useSettings() {
     handleAvatarUpload,
     handleAvatarDelete,
     handleLanguageChange,
+    handleThemeChange,
   };
 }

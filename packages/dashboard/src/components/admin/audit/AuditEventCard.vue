@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Check, X } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { Check, X, ExternalLink } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
 import { AuditStatus } from '@/types';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 defineProps<{
@@ -13,6 +15,30 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const router = useRouter();
+
+const resourceRouteMap: Record<string, { name: string; paramKey: string }> = {
+  organization: { name: 'admin-organization-detail', paramKey: 'organizationId' },
+  user: { name: 'admin-user-detail', paramKey: 'userId' },
+  audit_log: { name: 'admin-audit-detail', paramKey: 'auditLogId' },
+  booking_instance: { name: 'admin-booking-registry-detail', paramKey: 'instanceId' },
+  calendar: { name: 'admin-calendars', paramKey: '' },
+  form: { name: 'admin-forms', paramKey: '' },
+};
+
+function canNavigateToResource(resourceType: string): boolean {
+  return resourceType in resourceRouteMap;
+}
+
+function navigateToResource(resourceType: string, resourceId: string) {
+  const route = resourceRouteMap[resourceType];
+  if (!route) return;
+  if (route.paramKey) {
+    router.push({ name: route.name, params: { [route.paramKey]: resourceId } });
+  } else {
+    router.push({ name: route.name });
+  }
+}
 
 function formatTimestamp(date: string): string {
   return new Date(date).toLocaleString();
@@ -75,7 +101,16 @@ function formatTimestamp(date: string): string {
           <span class="text-muted-foreground shrink-0 text-sm">{{
             t('admin.audit.event.resourceId')
           }}</span>
-          <span class="text-right font-mono text-sm font-medium break-all">{{
+          <Button
+            v-if="!log.resourceName && canNavigateToResource(log.resourceType)"
+            variant="link"
+            class="h-auto p-0 font-mono text-sm"
+            @click="navigateToResource(log.resourceType, log.resourceId)"
+          >
+            {{ log.resourceId }}
+            <ExternalLink class="ml-1 h-3 w-3" />
+          </Button>
+          <span v-else class="text-right font-mono text-sm font-medium break-all">{{
             log.resourceId
           }}</span>
         </div>
@@ -84,7 +119,16 @@ function formatTimestamp(date: string): string {
           <span class="text-muted-foreground text-sm">{{
             t('admin.audit.event.resourceName')
           }}</span>
-          <span class="text-sm font-medium">{{ log.resourceName }}</span>
+          <Button
+            v-if="canNavigateToResource(log.resourceType)"
+            variant="link"
+            class="h-auto p-0"
+            @click="navigateToResource(log.resourceType, log.resourceId)"
+          >
+            {{ log.resourceName }}
+            <ExternalLink class="ml-1 h-3 w-3" />
+          </Button>
+          <span v-else class="text-sm font-medium">{{ log.resourceName }}</span>
         </div>
       </div>
     </CardContent>

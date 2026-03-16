@@ -2,6 +2,8 @@ import type { MediaResponse } from '@/types/media.types.ts';
 import type { OrganizationRole } from './organization.types';
 import type { PaginationQueryDto, SortOrder } from './api.types';
 
+export type Theme = 'light' | 'dark' | 'system';
+
 export const Role = {
   ADMIN: 'admin',
   USER: 'user',
@@ -17,6 +19,7 @@ export interface User {
   lastName?: string;
   role: Role;
   language: string;
+  theme: Theme;
   avatar?: MediaResponse | null;
   twoFactorEnabled?: boolean;
   emailVerifiedAt?: string | null;
@@ -30,6 +33,7 @@ export interface UpdateUserDto {
   firstName?: string;
   lastName?: string;
   language?: string;
+  theme?: Theme;
 }
 
 export interface ChangePasswordDto {

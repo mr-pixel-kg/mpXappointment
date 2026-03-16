@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { User, Camera, Lock, AlertTriangle, Monitor } from 'lucide-vue-next';
+import { User, Camera, Palette, Lock, AlertTriangle, Monitor } from 'lucide-vue-next';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
 
@@ -12,6 +12,7 @@ const route = useRoute();
 const tabs = [
   { value: 'profile', labelKey: 'navigation.profile', icon: User },
   { value: 'avatar', labelKey: 'navigation.avatar', icon: Camera },
+  { value: 'appearance', labelKey: 'navigation.appearance', icon: Palette },
   { value: 'security', labelKey: 'navigation.security', icon: Lock },
   { value: 'sessions', labelKey: 'navigation.sessions', icon: Monitor },
   { value: 'danger', labelKey: 'navigation.dangerZone', icon: AlertTriangle },
@@ -28,7 +29,7 @@ const currentTab = computed(() => {
     <PageHeader :title="t('settings.title')" :description="t('settings.description')" />
 
     <Tabs :model-value="currentTab" class="w-full">
-      <TabsList class="grid w-full grid-cols-5 lg:w-fit">
+      <TabsList class="grid w-full grid-cols-6 lg:w-fit">
         <RouterLink v-for="tab in tabs" :key="tab.value" :to="{ name: `settings-${tab.value}` }">
           <TabsTrigger
             :value="tab.value"

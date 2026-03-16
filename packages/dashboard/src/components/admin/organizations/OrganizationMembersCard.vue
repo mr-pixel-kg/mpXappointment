@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { MoreHorizontal, UserMinus, ShieldCheck, Users, UserPlus, Crown } from 'lucide-vue-next';
@@ -52,6 +53,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const router = useRouter();
 
 const members = ref<MemberResponseDto[]>([]);
 const meta = ref<PaginationMeta | null>(null);
@@ -119,6 +121,10 @@ function getRoleVariant(role: string): 'default' | 'secondary' | 'outline' {
     default:
       return 'outline';
   }
+}
+
+function navigateToUser(member: MemberResponseDto) {
+  router.push({ name: 'admin-user-detail', params: { userId: member.user.id } });
 }
 
 function openUpdateRoleDialog(member: MemberResponseDto) {
@@ -232,7 +238,12 @@ onMounted(fetchMembers);
             </TableHeader>
             <TableBody>
               <template v-if="members.length">
-                <TableRow v-for="member in members" :key="member.id">
+                <TableRow
+                  v-for="member in members"
+                  :key="member.id"
+                  class="cursor-pointer"
+                  @click="navigateToUser(member)"
+                >
                   <TableCell>
                     <div class="flex items-center gap-3">
                       <Avatar class="h-8 w-8">
@@ -263,7 +274,7 @@ onMounted(fetchMembers);
                   <TableCell class="text-muted-foreground">
                     {{ formatRelativeTime(member.createdAt) }}
                   </TableCell>
-                  <TableCell class="text-right">
+                  <TableCell class="text-right" @click.stop>
                     <DropdownMenu v-if="member.role !== OrganizationRole.OWNER">
                       <DropdownMenuTrigger as-child>
                         <Button variant="ghost" size="icon" class="h-8 w-8">
