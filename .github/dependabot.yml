@@ -167,18 +167,42 @@ updates:
       nuxt:
         patterns:
           - "nuxt"
-          - "@nuxt/*"
-          - "@nuxtjs/*"
+          - "@nuxtjs/i18n"
       eslint:
         patterns:
           - "eslint*"
           - "@eslint/*"
           - "typescript-eslint"
-      tailwind:
+      tooling:
         patterns:
-          - "tailwindcss"
-          - "@tailwindcss/*"
-          - "tailwind-*"
+          - "prettier"
+          - "prettier-*"
+          - "typescript"
+          - "vue-tsc"
+    ignore:
+      - dependency-name: "@types/node"
+    labels:
+      - "dependencies"
+      - "booking"
+    assignees:
+      - "Sebastian-Stepper"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "npm"
+    directory: "/packages/booking/module"
+    versioning-strategy: increase
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      nuxt:
+        patterns:
+          - "@nuxt/*"
+          - "@nuxtjs/*"
+          - "nuxt-*"
       ui:
         patterns:
           - "reka-ui"
@@ -187,10 +211,22 @@ updates:
           - "class-variance-authority"
           - "clsx"
           - "tailwind-merge"
-      i18n:
+          - "tw-animate-css"
+          - "vue-sonner"
+      tailwind:
         patterns:
-          - "vue-i18n"
-          - "@intlify/*"
+          - "tailwindcss"
+          - "@tailwindcss/*"
+      pinia:
+        patterns:
+          - "pinia"
+          - "@pinia/*"
+      unovis:
+        patterns:
+          - "@unovis/*"
+      vueuse:
+        patterns:
+          - "@vueuse/*"
     ignore:
       - dependency-name: "@types/node"
     labels:
@@ -199,6 +235,36 @@ updates:
     assignees:
       - "Sebastian-Stepper"
     open-pull-requests-limit: 10
+
+  - package-ecosystem: "npm"
+    directory: "/docs"
+    versioning-strategy: increase
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      vitepress:
+        patterns:
+          - "vitepress"
+          - "vitepress-*"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "typescript-eslint"
+          - "eslint-config-prettier"
+          - "eslint-plugin-*"
+    ignore:
+      - dependency-name: "@types/node"
+    labels:
+      - "dependencies"
+      - "docs"
+    assignees:
+      - "Sebastian-Stepper"
+    open-pull-requests-limit: 5
 
   - package-ecosystem: "github-actions"
     directory: "/"
