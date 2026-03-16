@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { authApi } from '@/api/auth.api';
 import { usersApi } from '@/api/users.api';
 import { setLocale, type SupportedLocale, SUPPORTED_LOCALES } from '@/i18n';
+import { useTheme } from '@/composables/useTheme';
 import {
   getAccessToken,
   setTokens,
@@ -14,7 +15,7 @@ import {
   setDeviceToken,
 } from '@/utils/storage';
 import { useOrganizationStore } from '@/stores/organization.store';
-import type { User, LoginDto, RegisterDto, AuthResponse, Verify2faDto } from '@/types';
+import type { User, LoginDto, RegisterDto, AuthResponse, Verify2faDto, Theme } from '@/types';
 
 const REFRESH_BUFFER_MS = 2 * 60 * 1000;
 
@@ -32,6 +33,12 @@ export const useAuthStore = defineStore('auth', () => {
     if (userLanguage in SUPPORTED_LOCALES) {
       setLocale(userLanguage as SupportedLocale);
     }
+  }
+
+  const { applyTheme } = useTheme();
+
+  function syncUserTheme(userTheme: string): void {
+    applyTheme(userTheme as Theme);
   }
 
   async function refreshTokens(): Promise<boolean> {
@@ -128,6 +135,9 @@ export const useAuthStore = defineStore('auth', () => {
       if (user.value?.language) {
         await syncUserLanguage(user.value.language);
       }
+      if (user.value?.theme) {
+        syncUserTheme(user.value.theme);
+      }
 
       scheduleTokenRefresh();
       setupVisibilityListener();
@@ -148,6 +158,9 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = response.user!;
     if (response.user!.language) {
       syncUserLanguage(response.user!.language);
+    }
+    if (response.user!.theme) {
+      syncUserTheme(response.user!.theme);
     }
     scheduleTokenRefresh();
     setupVisibilityListener();

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
   Check,
@@ -27,10 +28,14 @@ import { Separator } from '@/components/ui/separator';
 
 const emit = defineEmits<{
   viewAll: [];
-  viewDetail: [eventId: string];
 }>();
 
 const { t } = useI18n();
+const router = useRouter();
+
+function navigateToAuditDetail(eventId: string) {
+  router.push({ name: 'admin-audit-detail', params: { auditLogId: eventId } });
+}
 
 const recentActivity = ref<AuditLogResponseDto[]>([]);
 const loading = ref(true);
@@ -185,7 +190,7 @@ onMounted(fetchRecentActivity);
               v-for="event in group.events"
               :key="event.id"
               class="hover:bg-muted/50 group flex cursor-pointer items-start gap-3 rounded-lg p-3 transition-colors"
-              @click="emit('viewDetail', event.id)"
+              @click="navigateToAuditDetail(event.id)"
             >
               <Avatar class="h-9 w-9 shrink-0">
                 <AvatarFallback

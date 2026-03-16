@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Check, X } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
@@ -20,11 +21,12 @@ defineProps<{
   relatedEvents: AuditLogDetailResponseDto['relatedEvents'];
 }>();
 
-const emit = defineEmits<{
-  viewEvent: [eventId: string];
-}>();
-
 const { t } = useI18n();
+const router = useRouter();
+
+function navigateToAuditDetail(eventId: string) {
+  router.push({ name: 'admin-audit-detail', params: { auditLogId: eventId } });
+}
 </script>
 
 <template>
@@ -49,7 +51,7 @@ const { t } = useI18n();
               v-for="relatedEvent in relatedEvents"
               :key="relatedEvent.id"
               class="cursor-pointer"
-              @click="emit('viewEvent', relatedEvent.id)"
+              @click="navigateToAuditDetail(relatedEvent.id)"
             >
               <TableCell class="font-mono text-sm font-medium">{{
                 relatedEvent.eventType

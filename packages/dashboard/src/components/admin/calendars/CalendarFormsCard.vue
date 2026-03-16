@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { FileText, Plus, MoreHorizontal, Pencil, Unlink, ExternalLink } from 'lucide-vue-next';
@@ -47,6 +48,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const router = useRouter();
 
 const organizationIdRef = computed(() => props.organizationId);
 const { healthyInstances, fetchInstances: fetchBookingInstances } =
@@ -92,6 +94,13 @@ function handleNextPage() {
   if (canNextPage.value) {
     query.value = { ...query.value, page: currentPage.value + 1 };
   }
+}
+
+function navigateToForm(cf: CalendarFormResponseDto) {
+  router.push({
+    name: 'admin-form-detail',
+    params: { organizationId: props.organizationId, formId: cf.form.id },
+  });
 }
 
 function openBookingLink(calendarFormSlug: string, instance: OrgBookingInstanceResponseDto) {
@@ -155,7 +164,12 @@ defineExpose({ fetchCalendarForms });
             </TableHeader>
             <TableBody>
               <template v-if="calendarForms.length">
-                <TableRow v-for="cf in calendarForms" :key="cf.id">
+                <TableRow
+                  v-for="cf in calendarForms"
+                  :key="cf.id"
+                  class="cursor-pointer"
+                  @click="navigateToForm(cf)"
+                >
                   <TableCell>
                     <div class="flex items-center gap-3">
                       <Avatar class="h-8 w-8">
@@ -234,7 +248,7 @@ defineExpose({ fetchCalendarForms });
                       }}
                     </Badge>
                   </TableCell>
-                  <TableCell class="text-right">
+                  <TableCell class="text-right" @click.stop>
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
                         <Button variant="ghost" size="icon" class="h-8 w-8">

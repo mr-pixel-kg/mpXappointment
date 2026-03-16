@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Globe, Monitor, FileText, Clock, Link } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { Globe, Monitor, FileText, Clock, Link, ExternalLink } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
 import { ActorType } from '@/types';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
 defineProps<{
@@ -13,6 +15,11 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const router = useRouter();
+
+function navigateToUser(actorId: string) {
+  router.push({ name: 'admin-user-detail', params: { userId: actorId } });
+}
 
 function getActorDisplay(l: AuditLogDetailResponseDto): string {
   if (l.actor) {
@@ -47,7 +54,16 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.audit.actorInfo.actor') }}</span>
-          <span class="text-sm font-medium">{{ getActorDisplay(log) }}</span>
+          <Button
+            v-if="log.actorType === ActorType.USER && log.actorId"
+            variant="link"
+            class="h-auto p-0"
+            @click="navigateToUser(log.actorId)"
+          >
+            {{ getActorDisplay(log) }}
+            <ExternalLink class="ml-1 h-3 w-3" />
+          </Button>
+          <span v-else class="text-sm font-medium">{{ getActorDisplay(log) }}</span>
         </div>
 
         <div v-if="log.actor?.email" class="flex items-center justify-between gap-4">
