@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Save, Pencil, Eye } from 'lucide-vue-next';
+import { Save } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import StepList from './StepList.vue';
 import StepEditor from './StepEditor.vue';
 import FieldEditor from './FieldEditor.vue';
 import AddStepDialog from './AddStepDialog.vue';
-import { FormRenderer } from '@/components/forms/render';
 import { FormStepType, type FormSchema, type FormStep, type FormField } from '@/types';
 
 const props = defineProps<{
@@ -22,8 +20,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-
-const activeTab = ref<'editor' | 'preview'>('editor');
 
 const steps = ref<FormStep[]>([]);
 const selectedStepIndex = ref<number>(0);
@@ -73,15 +69,6 @@ const hasChanges = computed(() => {
 });
 
 const isCustomStep = computed(() => selectedStep.value?.type === FormStepType.CUSTOM);
-
-const currentSchema = computed<FormSchema>(() => ({
-  steps: steps.value,
-  settings: props.schema?.settings || {
-    showProgressBar: true,
-    showStepTitles: true,
-    allowStepNavigation: false,
-  },
-}));
 
 function generateId(): string {
   return `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
@@ -197,33 +184,20 @@ function handleSave() {
 </script>
 
 <template>
-  <Tabs v-model="activeTab" class="flex h-full flex-col">
+  <div class="flex h-full flex-col">
     <div class="flex items-center justify-between pb-4">
-      <TabsList class="grid w-48 grid-cols-2">
-        <TabsTrigger value="editor" class="gap-2">
-          <Pencil class="h-4 w-4" />
-          {{ t('forms.builder.tabs.editor') }}
-        </TabsTrigger>
-        <TabsTrigger value="preview" class="gap-2">
-          <Eye class="h-4 w-4" />
-          {{ t('forms.builder.tabs.preview') }}
-        </TabsTrigger>
-      </TabsList>
-
-      <div class="flex items-center gap-4">
-        <span v-if="activeTab === 'editor'" class="text-muted-foreground text-sm">
-          {{ t('forms.builder.stepCount', { count: steps.length }) }}
-        </span>
-        <Button type="button" :disabled="!hasChanges || isLoading" @click="handleSave">
-          <Save class="mr-2 h-4 w-4" />
-          {{ isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-        </Button>
-      </div>
+      <span class="text-muted-foreground text-sm">
+        {{ t('forms.builder.stepCount', { count: steps.length }) }}
+      </span>
+      <Button type="button" :disabled="!hasChanges || isLoading" @click="handleSave">
+        <Save class="mr-2 h-4 w-4" />
+        {{ isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
+      </Button>
     </div>
 
     <Separator class="mb-4" />
 
-    <TabsContent value="editor" class="mt-0 flex-1">
+    <div class="mt-0 flex-1">
       <div class="flex h-full gap-4">
         <div class="flex w-1/3 shrink-0 flex-col gap-4 overflow-y-auto">
           <StepList
@@ -266,14 +240,8 @@ function handleSave() {
           </div>
         </div>
       </div>
-    </TabsContent>
-
-    <TabsContent value="preview" class="mt-0 flex-1 overflow-auto">
-      <div class="mx-auto max-w-2xl py-4">
-        <FormRenderer :schema="currentSchema" :preview-mode="true" />
-      </div>
-    </TabsContent>
+    </div>
 
     <AddStepDialog v-model:open="addStepDialogOpen" @add="handleAddStep" />
-  </Tabs>
+  </div>
 </template>

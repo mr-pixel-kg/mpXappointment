@@ -1185,10 +1185,6 @@
     "builder": {
       "title": "Builder",
       "description": "Erstellen Sie einfache Formulare, um Informationen vor der Terminbuchung zu erfassen.",
-      "tabs": {
-        "editor": "Editor",
-        "preview": "Vorschau"
-      },
       "stepCount": "{count} Schritt(e)",
       "steps": "Schritte",
       "fields": "Felder",
@@ -1480,99 +1476,6 @@
         "loadError": "Formularschema konnte nicht geladen werden",
         "saveSuccess": "Formularschema erfolgreich gespeichert",
         "saveError": "Formularschema konnte nicht gespeichert werden"
-      }
-    },
-    "render": {
-      "previewModeBanner": "Dies ist eine Vorschau. Formularübermittlung ist deaktiviert.",
-      "noSteps": "Dieses Formular hat noch keine konfigurierten Schritte.",
-      "navigation": {
-        "previous": "Zurück",
-        "next": "Weiter",
-        "submit": "Absenden",
-        "submitPreview": "Absenden (Vorschau)"
-      },
-      "validation": {
-        "required": "Dieses Feld ist erforderlich",
-        "minLength": "Mindestens {min} Zeichen erforderlich",
-        "maxLength": "Maximal {max} Zeichen erlaubt",
-        "min": "Wert muss mindestens {min} sein",
-        "max": "Wert darf höchstens {max} sein",
-        "pattern": "Bitte geben Sie einen gültigen Wert ein",
-        "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
-        "invalidOption": "Bitte wählen Sie eine gültige Option",
-        "ratingRange": "Bewertung muss zwischen {min} und {max} liegen",
-        "minItems": "Bitte wählen Sie mindestens {min} Option(en)",
-        "maxItems": "Bitte wählen Sie höchstens {max} Option(en)",
-        "minDate": "Das Datum darf nicht vor dem frühesten erlaubten Datum liegen",
-        "maxDate": "Das Datum darf nicht nach dem spätesten erlaubten Datum liegen"
-      },
-      "fields": {
-        "text": {
-          "placeholder": "Text eingeben"
-        },
-        "email": {
-          "placeholder": "E-Mail-Adresse eingeben"
-        },
-        "phone": {
-          "placeholder": "Telefonnummer eingeben"
-        },
-        "number": {
-          "placeholder": "Zahl eingeben"
-        },
-        "textarea": {
-          "placeholder": "Geben Sie Ihren Text hier ein"
-        },
-        "select": {
-          "placeholder": "Option auswählen"
-        },
-        "multiselect": {
-          "placeholder": "Optionen auswählen"
-        },
-        "date": {
-          "placeholder": "Datum auswählen"
-        },
-        "time": {
-          "placeholder": "Zeit auswählen"
-        },
-        "datetime": {
-          "datePlaceholder": "Datum auswählen",
-          "timePlaceholder": "Zeit auswählen"
-        }
-      },
-      "templates": {
-        "dateTimeSelect": {
-          "title": "Datum & Zeit auswählen",
-          "dateLabel": "Datum",
-          "timeLabel": "Zeit",
-          "durationLabel": "Dauer",
-          "durationPlaceholder": "Dauer auswählen",
-          "previewNote": "Im Live-Modus werden verfügbare Zeitfenster basierend auf der Kalenderverfügbarkeit angezeigt.",
-          "noSlotsAvailable": "Keine Zeitfenster für dieses Datum verfügbar",
-          "fetchError": "Verfügbare Zeitfenster konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
-          "selectDate": "Wählen Sie ein Datum, um verfügbare Zeitfenster zu sehen",
-          "selectDuration": "Wählen Sie zuerst eine Dauer",
-          "selectDateAndDuration": "Wählen Sie Datum und Dauer, um verfügbare Zeitfenster zu sehen",
-          "retry": "Erneut versuchen"
-        },
-        "contactInfo": {
-          "title": "Kontaktinformationen",
-          "firstNameLabel": "Vorname",
-          "firstNamePlaceholder": "Max",
-          "lastNameLabel": "Nachname",
-          "lastNamePlaceholder": "Mustermann",
-          "emailLabel": "E-Mail",
-          "emailPlaceholder": "max.mustermann{'@'}beispiel.de",
-          "phoneLabel": "Telefon (Optional)",
-          "phonePlaceholder": "+49 123 456 789"
-        },
-        "summary": {
-          "title": "Ihre Informationen überprüfen",
-          "description": "Bitte überprüfen Sie Ihre Informationen vor dem Absenden.",
-          "appointmentDetails": "Termindetails",
-          "contactDetails": "Kontaktdaten",
-          "additionalInfo": "Zusätzliche Informationen",
-          "noData": "Keine Informationen zum Anzeigen"
-        }
       }
     }
   },
