@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@nolebase/vitepress-plugin-highlight-targeted-heading": "^2.18.2",
-    "@shikijs/vitepress-twoslash": "^3.23.0",
+    "@shikijs/vitepress-twoslash": "^4.0.2",
     "mermaid": "^11.13.0",
     "vitepress": "2.0.0-alpha.16",
     "vitepress-markdown-timeline": "^1.2.2",
