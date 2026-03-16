@@ -41,10 +41,6 @@ async function fetchLog() {
   }
 }
 
-function handleViewRelatedEvent(eventId: string) {
-  router.push({ name: 'admin-audit-detail', params: { auditLogId: eventId } });
-}
-
 watch(auditLogId, () => {
   fetchLog();
 });
@@ -83,10 +79,7 @@ onMounted(fetchLog);
 
       <AuditMetadataCard :metadata="log.metadata" :error-message="log.errorMessage" />
 
-      <AuditRelatedEventsCard
-        :related-events="log.relatedEvents"
-        @view-event="handleViewRelatedEvent"
-      />
+      <AuditRelatedEventsCard :related-events="log.relatedEvents" />
     </template>
   </div>
 </template>
