@@ -196,7 +196,7 @@ function groupLabel(group: string): string {
         </ScrollArea>
       </div>
 
-      <div class="bg-muted/30 flex items-center justify-between border-t px-6 py-4">
+      <div class="flex items-center justify-between border-t px-6 py-4">
         <div class="flex gap-2">
           <Button variant="outline" :disabled="isSaving" @click="emit('update:open', false)">
             {{ t('common.actions.cancel') }}

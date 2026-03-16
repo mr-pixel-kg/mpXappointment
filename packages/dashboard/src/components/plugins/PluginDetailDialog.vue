@@ -139,7 +139,7 @@ function close() {
         </div>
       </div>
 
-      <DialogFooter v-if="plugin" class="bg-muted/30 border-t pt-4">
+      <DialogFooter v-if="plugin" class="border-t pt-4">
         <template v-if="isInstalled">
           <div class="flex w-full items-center justify-between">
             <Tooltip v-if="isDisabled">
