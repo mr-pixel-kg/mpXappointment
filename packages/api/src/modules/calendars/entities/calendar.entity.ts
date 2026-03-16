@@ -18,6 +18,7 @@ import { AvailabilitySchedule } from '../../calendar-availability/entities/avail
 import { Media } from '../../media/entities/media.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { CalendarPluginConfig } from '../../plugins/entities/calendar-plugin-config.entity';
+import { CalendarTag } from '../../tags/entities/calendar-tag.entity';
 import { CalendarForm } from './calendar-form.entity';
 import { CalendarMember } from './calendar-member.entity';
 
@@ -74,6 +75,9 @@ export class Calendar {
 
   @OneToMany(() => Appointment, (appointment) => appointment.calendar)
   appointments: Appointment[];
+
+  @OneToMany(() => CalendarTag, (ct) => ct.calendar)
+  tags: CalendarTag[];
 
   @OneToMany(() => CalendarPluginConfig, (config) => config.calendar)
   pluginConfigs: CalendarPluginConfig[];

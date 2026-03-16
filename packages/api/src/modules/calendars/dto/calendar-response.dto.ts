@@ -3,6 +3,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CalendarRole } from '../../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
 import { MediaResponseDto } from '../../media/dto/media-response.dto';
+import { TagResponseDto } from '../../tags/dto/tag-response.dto';
 import { CalendarMemberPreviewDto } from './calendar-member-preview.dto';
 
 export class CalendarResponseDto {
@@ -44,6 +45,9 @@ export class CalendarResponseDto {
     description: 'Preview of calendar members (limited to first 5)',
   })
   members?: CalendarMemberPreviewDto[];
+
+  @ApiPropertyOptional({ type: [TagResponseDto], description: 'Tags assigned to this calendar' })
+  tags?: TagResponseDto[];
 
   @ApiPropertyOptional({ type: () => MediaResponseDto, nullable: true })
   avatar?: MediaResponseDto | null;

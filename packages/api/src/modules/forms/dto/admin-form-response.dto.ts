@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 
 import { PaginationMetaDto } from '../../../common/dto/paginated-response.dto';
 import { FormVisibility } from '../../../common/enums/form-visibility.enum';
+import { TagResponseDto } from '../../tags/dto/tag-response.dto';
 
 export class AdminFormResponseDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
@@ -43,6 +44,9 @@ export class AdminFormResponseDto {
 
   @ApiProperty({ example: 'acme-corp' })
   organizationSlug: string;
+
+  @ApiPropertyOptional({ type: [TagResponseDto], description: 'Tags assigned to this form' })
+  tags?: TagResponseDto[];
 
   @ApiProperty({ example: 3 })
   memberCount: number;

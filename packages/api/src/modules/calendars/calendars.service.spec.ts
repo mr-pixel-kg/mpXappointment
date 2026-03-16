@@ -30,6 +30,7 @@ import { OrganizationQuotaService } from '../organizations/services/organization
 import { Calendar } from './entities/calendar.entity';
 import { CalendarMember } from './entities/calendar-member.entity';
 import { CalendarsService } from './calendars.service';
+import { TagsService } from '../tags/tags.service';
 
 const TEST_STORAGE_BUCKET = 'test-bucket';
 
@@ -52,6 +53,7 @@ describe('CalendarsService', () => {
   let mockMediaService: jest.Mocked<MediaService>;
   let mockImageService: jest.Mocked<ImageService>;
   let mockConfigService: jest.Mocked<ConfigService>;
+  let mockTagsService: jest.Mocked<TagsService>;
 
   let mockQueryRunner: {
     connect: jest.Mock;
@@ -124,6 +126,14 @@ describe('CalendarsService', () => {
       getOrThrow: jest.fn().mockReturnValue({ API_STORAGE_BUCKET: TEST_STORAGE_BUCKET }),
     } as unknown as jest.Mocked<ConfigService>;
 
+    mockTagsService = {
+      toTagResponse: jest.fn(),
+      loadCalendarTags: jest.fn().mockResolvedValue(new Map()),
+      loadFormTags: jest.fn().mockResolvedValue(new Map()),
+      syncCalendarTags: jest.fn().mockResolvedValue(undefined),
+      syncFormTags: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<TagsService>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CalendarsService,
@@ -136,6 +146,7 @@ describe('CalendarsService', () => {
         { provide: MediaService, useValue: mockMediaService },
         { provide: ImageService, useValue: mockImageService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: TagsService, useValue: mockTagsService },
       ],
     }).compile();
 
@@ -168,6 +179,7 @@ describe('CalendarsService', () => {
         timezone: mockCalendar.timezone,
         organizationId: mockOrg.id,
         role: CalendarRole.OWNER,
+        tags: [],
         avatar: {
           id: mockMedia.id,
           bucket: mockMedia.bucket,
@@ -293,7 +305,7 @@ describe('CalendarsService', () => {
       expect(result).toEqual(mockCalendar);
       expect(calendarRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockCalendar.id },
-        relations: ['organization', 'avatar'],
+        relations: ['organization', 'avatar', 'tags', 'tags.tag'],
       });
     });
 
@@ -316,7 +328,7 @@ describe('CalendarsService', () => {
       expect(result).toEqual(mockCalendar);
       expect(calendarRepository.findOne).toHaveBeenCalledWith({
         where: { organization: { id: 'org-1' }, slug: 'team-meetings' },
-        relations: ['organization', 'avatar'],
+        relations: ['organization', 'avatar', 'tags', 'tags.tag'],
       });
     });
 

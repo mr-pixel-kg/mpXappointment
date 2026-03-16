@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { FormRole } from '../../../common/enums/form-role.enum';
 import { FormVisibility } from '../../../common/enums/form-visibility.enum';
+import { TagResponseDto } from '../../tags/dto/tag-response.dto';
 import { FormMemberPreviewDto } from './form-member-preview.dto';
 
 export class FormResponseDto {
@@ -43,6 +44,9 @@ export class FormResponseDto {
     description: "Current user's role in this form (null if org-visible but not a member)",
   })
   role?: FormRole | null;
+
+  @ApiPropertyOptional({ type: [TagResponseDto], description: 'Tags assigned to this form' })
+  tags?: TagResponseDto[];
 
   @ApiPropertyOptional({
     type: [FormMemberPreviewDto],

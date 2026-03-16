@@ -23,6 +23,9 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { TagsService } from '../tags/tags.service';
+import { TagResponseDto } from '../tags/dto/tag-response.dto';
+import { CalendarTag } from '../tags/entities/calendar-tag.entity';
 import { CalendarMemberPreviewDto } from './dto/calendar-member-preview.dto';
 import { AdminCalendarQueryDto, AdminCalendarSortField } from './dto/admin-calendar-query.dto';
 import {
@@ -56,12 +59,25 @@ export class CalendarsService {
     private readonly mediaService: MediaService,
     private readonly imageService: ImageService,
     private readonly configService: ConfigService,
+    @Inject(forwardRef(() => TagsService))
+    private readonly tagsService: TagsService,
   ) {
     const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
     this.storageBucket = storageConfig.API_STORAGE_BUCKET;
   }
 
-  toCalendarResponse(calendar: Calendar, role: CalendarRole | null): CalendarResponseDto {
+  toCalendarResponse(
+    calendar: Calendar,
+    role: CalendarRole | null,
+    tags?: TagResponseDto[],
+  ): CalendarResponseDto {
+    const resolvedTags =
+      tags ??
+      calendar.tags?.map((ct) =>
+        this.tagsService.toTagResponse(ct.tag, calendar.organization?.id ?? ''),
+      ) ??
+      [];
+
     return {
       id: calendar.id,
       name: calendar.name,
@@ -73,6 +89,7 @@ export class CalendarsService {
       timezone: calendar.timezone,
       organizationId: calendar.organization?.id ?? '',
       role,
+      tags: resolvedTags,
       avatar: calendar.avatar
         ? {
             id: calendar.avatar.id,
@@ -195,7 +212,7 @@ export class CalendarsService {
   async findById(calendarId: string): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({
       where: { id: calendarId },
-      relations: ['organization', 'avatar'],
+      relations: ['organization', 'avatar', 'tags', 'tags.tag'],
     });
 
     if (!calendar) {
@@ -208,7 +225,7 @@ export class CalendarsService {
   async findBySlug(organizationId: string, slug: string): Promise<Calendar> {
     const calendar = await this.calendarRepository.findOne({
       where: { organization: { id: organizationId }, slug },
-      relations: ['organization', 'avatar'],
+      relations: ['organization', 'avatar', 'tags', 'tags.tag'],
     });
 
     if (!calendar) {
@@ -297,6 +314,8 @@ export class CalendarsService {
 
     const memberCountMap = new Map(memberCounts.map((m) => [m.calendarId, Number(m.count)]));
 
+    const tagsByCalendar = await this.tagsService.loadCalendarTags(calendarIds);
+
     const items: AdminCalendarResponseDto[] = result.items.map((calendar) => ({
       id: calendar.id,
       name: calendar.name,
@@ -323,6 +342,7 @@ export class CalendarsService {
             updatedAt: calendar.avatar.updatedAt,
           }
         : null,
+      tags: tagsByCalendar.get(calendar.id) ?? [],
       memberCount: memberCountMap.get(calendar.id) ?? 0,
       createdAt: calendar.createdAt,
       updatedAt: calendar.updatedAt,
@@ -348,6 +368,7 @@ export class CalendarsService {
       visibility,
       isActive,
       role,
+      tagIds,
     } = query;
 
     const queryBuilder = this.calendarRepository
@@ -375,6 +396,15 @@ export class CalendarsService {
           WHERE cm2."userId" = :userId AND cm2.role = :role
         )`,
         { userId, role },
+      );
+    }
+
+    if (tagIds?.length) {
+      queryBuilder.innerJoin(
+        CalendarTag,
+        'ct',
+        'ct."calendarId" = calendar.id AND ct."tagId" IN (:...tagIds)',
+        { tagIds },
       );
     }
 
@@ -425,6 +455,8 @@ export class CalendarsService {
       }
     }
 
+    const tagsByCalendar = await this.tagsService.loadCalendarTags(calendarIds);
+
     const items: CalendarResponseDto[] = result.items.map((calendar) => ({
       id: calendar.id,
       name: calendar.name,
@@ -436,6 +468,7 @@ export class CalendarsService {
       timezone: calendar.timezone,
       organizationId,
       role: (roleMap.get(calendar.id) as CalendarRole) || null,
+      tags: tagsByCalendar.get(calendar.id) || [],
       members: membersByCalendar.get(calendar.id) || [],
       avatar: calendar.avatar
         ? {
@@ -497,7 +530,13 @@ export class CalendarsService {
       changes.timezone = { old: calendar.timezone, new: dto.timezone };
     }
 
-    await this.calendarRepository.update(calendar.id, dto);
+    const { tagIds, ...calendarUpdate } = dto;
+    await this.calendarRepository.update(calendar.id, calendarUpdate);
+
+    if (tagIds !== undefined) {
+      await this.tagsService.syncCalendarTags(calendar.id, calendar.organization?.id ?? '', tagIds);
+    }
+
     this.logger.debug(`Calendar updated: ${calendar.id}`);
 
     if (Object.keys(changes).length > 0) {

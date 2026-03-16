@@ -5,6 +5,7 @@ import { Globe, Lock } from 'lucide-vue-next';
 import { Card, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { getContrastColor } from '@/utils/color';
 import type { CalendarResponseDto } from '@/types';
 
 const { t } = useI18n();
@@ -81,6 +82,24 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
         <CardTitle class="truncate text-base leading-tight">
           {{ calendar.name }}
         </CardTitle>
+        <div
+          v-if="calendar.tags?.length"
+          class="mt-1 flex gap-1 overflow-x-auto"
+          style="-ms-overflow-style: none; scrollbar-width: none"
+        >
+          <Badge
+            v-for="tag in calendar.tags"
+            :key="tag.id"
+            class="shrink-0 px-1.5 py-0 text-[10px]"
+            :style="{
+              backgroundColor: tag.color || '#6b7280',
+              color: getContrastColor(tag.color),
+              borderColor: tag.color || '#6b7280',
+            }"
+          >
+            {{ tag.name }}
+          </Badge>
+        </div>
       </div>
     </div>
 

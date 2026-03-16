@@ -7,6 +7,7 @@ export * from './media.types';
 export * from './membership.types';
 export * from './invitation.types.ts';
 export * from './calendar.types';
+export * from './tag.types';
 export * from './calendar-availability.types';
 export * from './calendar-form.types';
 export * from './form.types';

@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
+import { IsArray, IsBoolean, IsEnum, IsOptional, IsUUID } from 'class-validator';
 
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { FormRole } from '../../../common/enums/form-role.enum';
@@ -55,4 +55,13 @@ export class FormQueryDto extends PaginationQueryDto {
   @IsEnum(FormRole)
   @IsOptional()
   role?: FormRole;
+
+  @ApiPropertyOptional({ description: 'Filter by tag IDs (comma-separated)' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsUUID('4', { each: true })
+  tagIds?: string[];
 }

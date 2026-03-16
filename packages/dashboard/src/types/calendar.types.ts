@@ -1,5 +1,6 @@
 import type { PaginationQueryDto, SortOrder } from './api.types';
 import type { MediaResponse } from './media.types';
+import type { TagResponseDto } from './tag.types';
 import type { IANATimezone } from './timezone.types';
 import type { User } from './user.types';
 
@@ -40,6 +41,7 @@ export interface CalendarResponseDto {
   timezone: IANATimezone;
   organizationId: string;
   role: CalendarRole | null;
+  tags?: TagResponseDto[];
   members?: CalendarMemberPreview[];
   avatar?: MediaResponse | null;
   createdAt: string;
@@ -54,6 +56,7 @@ export interface CreateCalendarDto {
   visibility?: CalendarVisibility;
   isActive?: boolean;
   timezone?: IANATimezone;
+  tagIds?: string[];
 }
 
 export interface UpdateCalendarDto {
@@ -64,6 +67,7 @@ export interface UpdateCalendarDto {
   visibility?: CalendarVisibility;
   isActive?: boolean;
   timezone?: IANATimezone;
+  tagIds?: string[];
 }
 
 export const CalendarSortField = {
@@ -80,6 +84,7 @@ export interface CalendarQueryDto extends PaginationQueryDto {
   visibility?: CalendarVisibility;
   isActive?: boolean;
   role?: CalendarRole;
+  tagIds?: string[];
 }
 
 export const AdminCalendarSortField = {

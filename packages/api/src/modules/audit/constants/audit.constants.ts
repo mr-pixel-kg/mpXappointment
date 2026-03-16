@@ -89,6 +89,9 @@ export const EventTypes = {
     MEMBER_LEFT: 'form.member_left',
     SCHEMA_UPDATED: 'form.schema_updated',
   },
+  TAG: {
+    UPDATED: 'tag.updated',
+  },
   CALENDAR_FORM: {
     ATTACHED: 'calendar_form.attached',
     UPDATED: 'calendar_form.updated',

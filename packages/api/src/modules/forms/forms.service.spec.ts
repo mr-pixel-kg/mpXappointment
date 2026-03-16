@@ -29,6 +29,7 @@ import { OrganizationQuotaService } from '../organizations/services/organization
 import { Form } from './entities/form.entity';
 import { FormMember } from './entities/form-member.entity';
 import { FormsService } from './forms.service';
+import { TagsService } from '../tags/tags.service';
 
 jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
@@ -49,6 +50,7 @@ describe('FormsService', () => {
   let mockMediaService: jest.Mocked<MediaService>;
   let mockImageService: jest.Mocked<ImageService>;
   let mockConfigService: jest.Mocked<ConfigService>;
+  let mockTagsService: jest.Mocked<TagsService>;
 
   beforeEach(async () => {
     resetFormFactory();
@@ -85,6 +87,14 @@ describe('FormsService', () => {
       getOrThrow: jest.fn().mockReturnValue({ API_STORAGE_BUCKET: 'test-bucket' }),
     } as unknown as jest.Mocked<ConfigService>;
 
+    mockTagsService = {
+      toTagResponse: jest.fn(),
+      loadCalendarTags: jest.fn().mockResolvedValue(new Map()),
+      loadFormTags: jest.fn().mockResolvedValue(new Map()),
+      syncCalendarTags: jest.fn().mockResolvedValue(undefined),
+      syncFormTags: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<TagsService>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         FormsService,
@@ -97,6 +107,7 @@ describe('FormsService', () => {
         { provide: MediaService, useValue: mockMediaService },
         { provide: ImageService, useValue: mockImageService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: TagsService, useValue: mockTagsService },
       ],
     }).compile();
 
@@ -135,6 +146,7 @@ describe('FormsService', () => {
         stepper: true,
         organizationId: 'org-1',
         role: FormRole.OWNER,
+        tags: [],
         createdAt: mockForm.createdAt,
         updatedAt: mockForm.updatedAt,
       });
@@ -285,7 +297,7 @@ describe('FormsService', () => {
       expect(result).toEqual(mockForm);
       expect(formRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'form-1' },
-        relations: ['organization'],
+        relations: ['organization', 'tags', 'tags.tag'],
       });
     });
 
@@ -312,7 +324,7 @@ describe('FormsService', () => {
       expect(result).toEqual(mockForm);
       expect(formRepository.findOne).toHaveBeenCalledWith({
         where: { organization: { id: 'org-1' }, slug: 'test-form' },
-        relations: ['organization'],
+        relations: ['organization', 'tags', 'tags.tag'],
       });
     });
 
@@ -528,7 +540,7 @@ describe('FormsService', () => {
       expect(result).toEqual(updatedForm);
       expect(formRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'form-1' },
-        relations: ['organization'],
+        relations: ['organization', 'tags', 'tags.tag'],
       });
     });
   });
@@ -676,7 +688,7 @@ describe('FormsService', () => {
 
       expect(mockFormQb.andWhere).toHaveBeenCalledWith(
         expect.stringContaining('fm2."userId" = :userId AND fm2.role = :role'),
-        { role: FormRole.EDITOR },
+        { userId: 'user-1', role: FormRole.EDITOR },
       );
     });
 

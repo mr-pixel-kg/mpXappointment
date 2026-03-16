@@ -1,4 +1,5 @@
 import type { PaginationQueryDto, SortOrder } from './api.types';
+import type { TagResponseDto } from './tag.types';
 import type { User } from './user.types';
 
 export const FormRole = {
@@ -40,6 +41,7 @@ export interface FormResponseDto {
   stepper: boolean;
   organizationId: string;
   role: FormRole | null;
+  tags?: TagResponseDto[];
   members?: FormMemberPreview[];
   createdAt: string;
   updatedAt: string;
@@ -54,6 +56,7 @@ export interface CreateFormDto {
   isActive?: boolean;
   browserTitle?: string;
   stepper?: boolean;
+  tagIds?: string[];
 }
 
 export interface UpdateFormDto {
@@ -65,6 +68,7 @@ export interface UpdateFormDto {
   isActive?: boolean;
   browserTitle?: string;
   stepper?: boolean;
+  tagIds?: string[];
 }
 
 export const FormSortField = {
@@ -81,6 +85,7 @@ export interface FormQueryDto extends PaginationQueryDto {
   visibility?: FormVisibility;
   isActive?: boolean;
   role?: FormRole;
+  tagIds?: string[];
 }
 
 export const AdminFormSortField = {

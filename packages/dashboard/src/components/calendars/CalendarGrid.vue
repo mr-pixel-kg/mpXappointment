@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarX2, Search } from 'lucide-vue-next';
+import { CalendarX2, Search, ChevronRight } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   Select,
   SelectContent,
@@ -13,12 +15,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import CalendarCard from './CalendarCard.vue';
+import { getContrastColor } from '@/utils/color';
+import { useTags } from '@/composables/useTags';
 import {
   CalendarRole,
   CalendarVisibility,
   type CalendarResponseDto,
   type CalendarQueryDto,
   type PaginationMeta,
+  type TagResponseDto,
 } from '@/types';
 
 const { t } = useI18n();
@@ -117,6 +122,43 @@ function handlePageSizeChange(
 function handleCalendarClick(calendar: CalendarResponseDto) {
   emit('calendarClick', calendar);
 }
+
+const { tags: orgTags, fetchTags } = useTags();
+onMounted(() => {
+  fetchTags();
+});
+
+const groupedSections = computed(() => {
+  const tagPositionMap = new Map(orgTags.value.map((t, i) => [t.id, i]));
+
+  const groups = new Map<string, TagResponseDto>();
+  for (const cal of props.calendars) {
+    for (const tag of cal.tags ?? []) {
+      if (tag.isGroup && !groups.has(tag.id)) {
+        groups.set(tag.id, tag);
+      }
+    }
+  }
+
+  const sections: { tag: TagResponseDto; items: CalendarResponseDto[] }[] = [];
+  for (const tag of groups.values()) {
+    const items = props.calendars.filter((c) => c.tags?.some((t) => t.id === tag.id));
+    if (items.length) sections.push({ tag, items });
+  }
+
+  sections.sort(
+    (a, b) => (tagPositionMap.get(a.tag.id) ?? 0) - (tagPositionMap.get(b.tag.id) ?? 0),
+  );
+  return sections;
+});
+
+const hasGroups = computed(() => groupedSections.value.length > 0);
+
+const ungroupedItems = computed(() => {
+  if (!hasGroups.value) return props.calendars;
+  const groupTagIds = new Set(groupedSections.value.map((s) => s.tag.id));
+  return props.calendars.filter((c) => !c.tags?.some((t) => t.isGroup && groupTagIds.has(t.id)));
+});
 </script>
 
 <template>
@@ -202,6 +244,50 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
       <p class="text-muted-foreground mt-1 text-sm">
         {{ props.searchValue ? t('calendars.empty.noResults') : t('calendars.empty.description') }}
       </p>
+    </div>
+
+    <div v-else-if="hasGroups" class="space-y-4">
+      <Collapsible v-for="group in groupedSections" :key="group.tag.id" default-open>
+        <CollapsibleTrigger
+          class="hover:bg-muted/50 flex w-full items-center gap-2 rounded-md px-1 py-2"
+        >
+          <ChevronRight
+            class="text-muted-foreground h-4 w-4 shrink-0 transition-transform duration-200 [[data-state=open]>&]:rotate-90"
+          />
+          <Badge
+            class="shrink-0"
+            :style="{
+              backgroundColor: group.tag.color || '#6b7280',
+              color: getContrastColor(group.tag.color),
+              borderColor: group.tag.color || '#6b7280',
+            }"
+          >
+            {{ group.tag.name }}
+          </Badge>
+          <span class="text-muted-foreground text-xs">{{ group.items.length }}</span>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div class="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <CalendarCard
+              v-for="calendar in group.items"
+              :key="calendar.id"
+              :calendar="calendar"
+              @click="handleCalendarClick(calendar)"
+            />
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      <div v-if="ungroupedItems.length">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <CalendarCard
+            v-for="calendar in ungroupedItems"
+            :key="calendar.id"
+            :calendar="calendar"
+            @click="handleCalendarClick(calendar)"
+          />
+        </div>
+      </div>
     </div>
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
