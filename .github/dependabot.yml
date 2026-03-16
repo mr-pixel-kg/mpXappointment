@@ -26,11 +26,16 @@ updates:
       react-email:
         patterns:
           - "@react-email/*"
+          - "react-email"
           - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
       database:
         patterns:
           - "typeorm"
           - "@nestjs/typeorm"
+          - "nestjs-typeorm-paginate"
           - "pg"
       auth:
         patterns:
@@ -44,15 +49,26 @@ updates:
           - "ioredis"
       minio:
         patterns:
+          - "minio"
           - "@minio/*"
-      swagger:
+      azure:
         patterns:
-          - "@nestjs/swagger"
+          - "@azure/*"
+          - "@microsoft/*"
+      swc:
+        patterns:
+          - "@swc/*"
+      date:
+        patterns:
+          - "date-fns"
+          - "date-fns-tz"
+          - "@internationalized/date"
       vue:
         patterns:
           - "vue"
           - "vue-router"
           - "vue-tsc"
+          - "@vue/*"
           - "@vitejs/plugin-vue"
       vite:
         patterns:
@@ -94,6 +110,7 @@ updates:
       pinia:
         patterns:
           - "pinia"
+          - "pinia-*"
           - "@pinia/*"
       unovis:
         patterns:
@@ -107,11 +124,15 @@ updates:
           - "@intlify/*"
       eslint:
         patterns:
-          - "eslint*"
+          - "eslint"
+          - "eslint-*"
           - "@eslint/*"
           - "typescript-eslint"
-          - "eslint-config-prettier"
-          - "eslint-plugin-*"
+          - "globals"
+      prettier:
+        patterns:
+          - "prettier"
+          - "prettier-*"
       typescript:
         patterns:
           - "typescript"
@@ -121,6 +142,12 @@ updates:
         patterns:
           - "vitepress"
           - "vitepress-*"
+      shiki:
+        patterns:
+          - "@shikijs/*"
+      nolebase:
+        patterns:
+          - "@nolebase/*"
     ignore:
       - dependency-name: "@types/node"
       - dependency-name: "typeorm"
