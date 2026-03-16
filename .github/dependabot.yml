@@ -13,24 +13,6 @@ updates:
       commitlint:
         patterns:
           - "@commitlint/*"
-    ignore:
-      - dependency-name: "@types/node"
-    labels:
-      - "dependencies"
-    assignees:
-      - "Sebastian-Stepper"
-    open-pull-requests-limit: 5
-
-  - package-ecosystem: "npm"
-    directory: "/packages/api"
-    versioning-strategy: increase
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-    groups:
       nestjs:
         patterns:
           - "@nestjs/*"
@@ -41,15 +23,6 @@ updates:
           - "@types/jest"
           - "supertest"
           - "@types/supertest"
-      eslint:
-        patterns:
-          - "eslint*"
-          - "@eslint/*"
-          - "typescript-eslint"
-      typescript:
-        patterns:
-          - "typescript"
-          - "@types/*"
       react-email:
         patterns:
           - "@react-email/*"
@@ -75,29 +48,6 @@ updates:
       swagger:
         patterns:
           - "@nestjs/swagger"
-    ignore:
-      - dependency-name: "@types/node"
-      - dependency-name: "typeorm"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@nestjs/*"
-        update-types: ["version-update:semver-major"]
-    labels:
-      - "dependencies"
-      - "api"
-    assignees:
-      - "Sebastian-Stepper"
-    open-pull-requests-limit: 10
-
-  - package-ecosystem: "npm"
-    directory: "/packages/dashboard"
-    versioning-strategy: increase
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-    groups:
       vue:
         patterns:
           - "vue"
@@ -109,16 +59,6 @@ updates:
           - "vite"
           - "vite-*"
           - "@vitejs/*"
-      eslint:
-        patterns:
-          - "eslint*"
-          - "@eslint/*"
-          - "typescript-eslint"
-      tailwind:
-        patterns:
-          - "tailwindcss"
-          - "@tailwindcss/*"
-          - "tailwind-*"
       validation:
         patterns:
           - "vee-validate"
@@ -130,76 +70,9 @@ updates:
       fullcalendar:
         patterns:
           - "@fullcalendar/*"
-      ui:
-        patterns:
-          - "reka-ui"
-          - "lucide-vue-next"
-          - "class-variance-authority"
-          - "clsx"
-          - "tailwind-merge"
-      i18n:
-        patterns:
-          - "vue-i18n"
-          - "@intlify/*"
-    ignore:
-      - dependency-name: "@types/node"
-      - dependency-name: "vue"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "vue-router"
-        update-types: ["version-update:semver-major"]
-    labels:
-      - "dependencies"
-      - "dashboard"
-    assignees:
-      - "Sebastian-Stepper"
-    open-pull-requests-limit: 10
-
-  - package-ecosystem: "npm"
-    directory: "/packages/booking"
-    versioning-strategy: increase
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-    groups:
       nuxt:
         patterns:
           - "nuxt"
-          - "@nuxtjs/i18n"
-      eslint:
-        patterns:
-          - "eslint*"
-          - "@eslint/*"
-          - "typescript-eslint"
-      tooling:
-        patterns:
-          - "prettier"
-          - "prettier-*"
-          - "typescript"
-          - "vue-tsc"
-    ignore:
-      - dependency-name: "@types/node"
-    labels:
-      - "dependencies"
-      - "booking"
-    assignees:
-      - "Sebastian-Stepper"
-    open-pull-requests-limit: 5
-
-  - package-ecosystem: "npm"
-    directory: "/packages/booking/module"
-    versioning-strategy: increase
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-    groups:
-      nuxt:
-        patterns:
           - "@nuxt/*"
           - "@nuxtjs/*"
           - "nuxt-*"
@@ -217,6 +90,7 @@ updates:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/*"
+          - "tailwind-*"
       pinia:
         patterns:
           - "pinia"
@@ -227,29 +101,10 @@ updates:
       vueuse:
         patterns:
           - "@vueuse/*"
-    ignore:
-      - dependency-name: "@types/node"
-    labels:
-      - "dependencies"
-      - "booking"
-    assignees:
-      - "Sebastian-Stepper"
-    open-pull-requests-limit: 10
-
-  - package-ecosystem: "npm"
-    directory: "/docs"
-    versioning-strategy: increase
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-    groups:
-      vitepress:
+      i18n:
         patterns:
-          - "vitepress"
-          - "vitepress-*"
+          - "vue-i18n"
+          - "@intlify/*"
       eslint:
         patterns:
           - "eslint*"
@@ -257,14 +112,30 @@ updates:
           - "typescript-eslint"
           - "eslint-config-prettier"
           - "eslint-plugin-*"
+      typescript:
+        patterns:
+          - "typescript"
+          - "@types/*"
+      # Docs
+      vitepress:
+        patterns:
+          - "vitepress"
+          - "vitepress-*"
     ignore:
       - dependency-name: "@types/node"
+      - dependency-name: "typeorm"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@nestjs/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vue"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vue-router"
+        update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
-      - "docs"
     assignees:
       - "Sebastian-Stepper"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 15
 
   - package-ecosystem: "github-actions"
     directory: "/"
