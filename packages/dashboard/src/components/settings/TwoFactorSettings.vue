@@ -280,8 +280,11 @@ function openRegenerateDialog() {
 
     <div v-else-if="step === 'enabled'" class="space-y-4">
       <div class="flex items-center gap-2">
-        <ShieldCheck class="h-5 w-5 text-green-600" />
-        <Badge variant="secondary" class="border-green-500/50 bg-green-500/10 text-green-600">
+        <ShieldCheck class="h-5 w-5 text-green-600 dark:text-green-400" />
+        <Badge
+          variant="secondary"
+          class="border-green-500/50 bg-green-500/10 text-green-600 dark:text-green-400"
+        >
           {{ t('settings.twoFactor.enabled') }}
         </Badge>
       </div>

@@ -10,7 +10,7 @@ const members = [
     email: 'anna@company.com',
     roleKey: 'auth.showcase.mockup.team.owner',
     avatarBg: 'bg-amber-600',
-    badgeClass: 'border-amber-500/50 bg-amber-500/10 text-amber-600',
+    badgeClass: 'border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400',
   },
   {
     name: 'Tom Meyer',
@@ -18,7 +18,7 @@ const members = [
     email: 'tom@company.com',
     roleKey: 'auth.showcase.mockup.team.admin',
     avatarBg: 'bg-blue-600',
-    badgeClass: 'border-blue-500/50 bg-blue-500/10 text-blue-600',
+    badgeClass: 'border-blue-500/50 bg-blue-500/10 text-blue-600 dark:text-blue-400',
   },
   {
     name: 'Lisa König',
@@ -26,7 +26,7 @@ const members = [
     email: 'lisa@company.com',
     roleKey: 'auth.showcase.mockup.team.member',
     avatarBg: 'bg-emerald-600',
-    badgeClass: 'border-gray-500/50 bg-gray-500/10 text-gray-600',
+    badgeClass: 'border-gray-500/50 bg-gray-500/10 text-gray-600 dark:text-gray-400',
   },
   {
     name: 'Max Weber',
@@ -34,7 +34,7 @@ const members = [
     email: 'max@company.com',
     roleKey: 'auth.showcase.mockup.team.member',
     avatarBg: 'bg-violet-600',
-    badgeClass: 'border-gray-500/50 bg-gray-500/10 text-gray-600',
+    badgeClass: 'border-gray-500/50 bg-gray-500/10 text-gray-600 dark:text-gray-400',
   },
 ];
 </script>

@@ -24,8 +24,14 @@ const sizeClasses: Record<Size, string> = {
 };
 
 const roleConfig: Record<Role, { labelKey: string; class: string }> = {
-  admin: { labelKey: 'roles.admin', class: 'bg-red-500/10 text-red-600 border-red-500/50' },
-  user: { labelKey: 'roles.user', class: 'bg-gray-500/10 text-gray-600 border-gray-500/50' },
+  admin: {
+    labelKey: 'roles.admin',
+    class: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/50',
+  },
+  user: {
+    labelKey: 'roles.user',
+    class: 'bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/50',
+  },
 };
 
 const config = computed(() => roleConfig[props.role] ?? roleConfig.user);
