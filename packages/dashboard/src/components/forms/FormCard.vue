@@ -86,7 +86,7 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
       <div class="flex items-center gap-2">
         <div
           v-if="displayedMembers.length > 0"
-          class="*:data-[slot=avatar]:ring-background flex flex-row-reverse -space-x-1.5 space-x-reverse *:data-[slot=avatar]:ring-1"
+          class="*:data-[slot=avatar]:border-card flex flex-row-reverse -space-x-1.5 space-x-reverse"
         >
           <Avatar v-if="remainingMembersCount > 0" class="h-5 w-5 rounded-full">
             <AvatarFallback class="bg-muted text-[8px]">

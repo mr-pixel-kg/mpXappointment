@@ -99,7 +99,7 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
       <div class="flex w-full items-center justify-between">
         <div
           v-if="displayedMembers.length > 0"
-          class="*:data-[slot=avatar]:ring-background flex flex-row-reverse -space-x-2 space-x-reverse *:data-[slot=avatar]:ring-2"
+          class="*:data-[slot=avatar]:border-card flex flex-row-reverse -space-x-2 space-x-reverse"
         >
           <Avatar v-if="remainingMembersCount > 0" class="h-7 w-7 rounded-full">
             <AvatarFallback class="bg-muted text-xs"> +{{ remainingMembersCount }} </AvatarFallback>
