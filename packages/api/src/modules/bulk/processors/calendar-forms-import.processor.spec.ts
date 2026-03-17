@@ -45,7 +45,7 @@ describe('CalendarFormsImportProcessor', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
-    it('should throw for duplicate calendar+form pairs in CSV', async () => {
+    it('should throw for duplicate calendar+slug pairs in CSV', async () => {
       const rows = [
         { calendar: 'my-cal', form: 'my-form' },
         { calendar: 'my-cal', form: 'my-form' },
@@ -56,6 +56,31 @@ describe('CalendarFormsImportProcessor', () => {
       await expect(
         processor.process(rows, organization, false, false, queryRunner as never),
       ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should allow same form twice with different slugs in CSV', async () => {
+      const rows = [
+        { calendar: 'my-cal', form: 'my-form', slug: 'personal-1' },
+        { calendar: 'my-cal', form: 'my-form', slug: 'personal-2' },
+      ];
+
+      queryRunner.manager.findOne.mockImplementation((entity: unknown) => {
+        if (entity === Calendar) return Promise.resolve({ id: 'cal-1' });
+        if (entity === Form) return Promise.resolve({ id: 'form-1' });
+        return Promise.resolve(null);
+      });
+
+      const results = await processor.process(
+        rows,
+        organization,
+        false,
+        false,
+        queryRunner as never,
+      );
+
+      expect(results).toHaveLength(2);
+      expect(results[0].status).toBe(BulkRowStatus.CREATED);
+      expect(results[1].status).toBe(BulkRowStatus.CREATED);
     });
 
     it('should throw when calendar slug not found in organization', async () => {

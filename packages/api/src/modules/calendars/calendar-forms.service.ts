@@ -45,26 +45,14 @@ export class CalendarFormsService {
     };
   }
 
-  private async generateUniqueSlug(calendarId: string, formSlug: string): Promise<string> {
-    const existingSlugs = await this.calendarFormRepository
-      .createQueryBuilder('cf')
-      .select('cf.slug')
-      .where('cf.calendarId = :calendarId', { calendarId })
-      .andWhere('cf.slug LIKE :pattern', { pattern: `${formSlug}%` })
-      .getRawMany<{ cf_slug: string }>();
+  private async assertSlugAvailable(calendarId: string, slug: string): Promise<void> {
+    const existing = await this.calendarFormRepository.findOne({
+      where: { calendar: { id: calendarId }, slug },
+    });
 
-    const slugSet = new Set(existingSlugs.map((s) => s.cf_slug));
-
-    if (!slugSet.has(formSlug)) {
-      return formSlug;
+    if (existing) {
+      throw new BadRequestException('Slug is already in use for this calendar');
     }
-
-    let counter = 1;
-    while (slugSet.has(`${formSlug}-${counter}`)) {
-      counter++;
-    }
-
-    return `${formSlug}-${counter}`;
   }
 
   async attachForm(
@@ -78,18 +66,9 @@ export class CalendarFormsService {
       throw new BadRequestException('Form must belong to the same organization as the calendar');
     }
 
-    const existing = await this.calendarFormRepository.findOne({
-      where: {
-        calendar: { id: calendar.id },
-        form: { id: form.id },
-      },
-    });
+    const slug = dto.slug || form.slug;
 
-    if (existing) {
-      throw new BadRequestException('Form is already attached to this calendar');
-    }
-
-    const slug = dto.slug || (await this.generateUniqueSlug(calendar.id, form.slug));
+    await this.assertSlugAvailable(calendar.id, slug);
 
     const calendarForm = this.calendarFormRepository.create({
       calendar: { id: calendar.id },

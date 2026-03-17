@@ -54,14 +54,6 @@ const slug = ref('');
 const isActive = ref(true);
 const confirmationRequired = ref(false);
 
-const attachedFormIds = computed(() => {
-  return props.attachedForms.map((cf) => cf.form.id);
-});
-
-const availableForms = computed(() => {
-  return searchResults.value.filter((form) => !attachedFormIds.value.includes(form.id));
-});
-
 const debouncedSearch = useDebounceFn(async (query: string) => {
   if (!currentOrganizationId.value) {
     searchResults.value = [];
@@ -106,9 +98,17 @@ function resetForm() {
   confirmationRequired.value = false;
 }
 
+function generateUniqueSlug(baseSlug: string): string {
+  const usedSlugs = new Set(props.attachedForms.map((cf) => cf.slug));
+  if (!usedSlugs.has(baseSlug)) return baseSlug;
+  let counter = 1;
+  while (usedSlugs.has(`${baseSlug}-${counter}`)) counter++;
+  return `${baseSlug}-${counter}`;
+}
+
 function selectForm(form: FormResponseDto) {
   selectedForm.value = form;
-  slug.value = form.slug;
+  slug.value = generateUniqueSlug(form.slug);
   searchQuery.value = '';
 }
 
@@ -126,13 +126,10 @@ function handleSubmit() {
 
   const data: AttachFormDto = {
     formId: selectedForm.value.id,
+    slug: slug.value || undefined,
     isActive: isActive.value,
     confirmationRequired: confirmationRequired.value,
   };
-
-  if (slug.value && slug.value !== selectedForm.value.slug) {
-    data.slug = slug.value;
-  }
 
   emit('submit', data);
 }
@@ -171,10 +168,10 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
             <Skeleton class="h-14 w-full" />
           </div>
 
-          <ScrollArea v-else-if="availableForms.length > 0" class="h-48 rounded-md border">
+          <ScrollArea v-else-if="searchResults.length > 0" class="h-48 rounded-md border">
             <div class="p-2">
               <button
-                v-for="form in availableForms"
+                v-for="form in searchResults"
                 :key="form.id"
                 type="button"
                 class="hover:bg-muted flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors"
@@ -205,13 +202,6 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
               </button>
             </div>
           </ScrollArea>
-
-          <div
-            v-else-if="searchResults.length > 0 && availableForms.length === 0"
-            class="text-muted-foreground py-4 text-center text-sm"
-          >
-            {{ t('calendars.settings.attachFormDialog.noFormsAvailable') }}
-          </div>
 
           <p
             v-else-if="!searchLoading && searchResults.length === 0"

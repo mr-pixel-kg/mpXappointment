@@ -90,8 +90,6 @@ describe('CalendarFormsService', () => {
       });
 
       mockFormsService.findById.mockResolvedValue(mockForm);
-      calendarFormRepository.findOne!.mockResolvedValueOnce(null);
-      mockQueryBuilder.getRawMany!.mockResolvedValue([]);
 
       const createdCalendarForm = createMockCalendarForm({
         id: 'cf-1',
@@ -102,12 +100,6 @@ describe('CalendarFormsService', () => {
 
       calendarFormRepository.create!.mockReturnValue(createdCalendarForm);
       calendarFormRepository.save!.mockResolvedValue(createdCalendarForm);
-
-      calendarFormRepository
-        .findOne!.mockResolvedValueOnce(null)
-        .mockResolvedValueOnce(createdCalendarForm);
-
-      calendarFormRepository.findOne!.mockReset();
       calendarFormRepository
         .findOne!.mockResolvedValueOnce(null)
         .mockResolvedValueOnce(createdCalendarForm);
@@ -149,7 +141,6 @@ describe('CalendarFormsService', () => {
       });
 
       mockFormsService.findById.mockResolvedValue(mockForm);
-      calendarFormRepository.findOne!.mockResolvedValueOnce(null);
 
       const createdCalendarForm = createMockCalendarForm({
         id: 'cf-1',
@@ -160,7 +151,9 @@ describe('CalendarFormsService', () => {
 
       calendarFormRepository.create!.mockReturnValue(createdCalendarForm);
       calendarFormRepository.save!.mockResolvedValue(createdCalendarForm);
-      calendarFormRepository.findOne!.mockResolvedValueOnce(createdCalendarForm);
+      calendarFormRepository
+        .findOne!.mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(createdCalendarForm);
 
       const result = await service.attachForm(mockCalendar, userId, {
         formId: 'form-1',
@@ -168,7 +161,6 @@ describe('CalendarFormsService', () => {
       });
 
       expect(result.slug).toBe('custom-slug');
-      expect(calendarFormRepository.createQueryBuilder).not.toHaveBeenCalled();
     });
 
     it('should throw BadRequestException when form belongs to different organization', async () => {
@@ -187,57 +179,65 @@ describe('CalendarFormsService', () => {
       expect(mockAuditService.log).not.toHaveBeenCalled();
     });
 
-    it('should throw BadRequestException when form is already attached', async () => {
+    it('should throw BadRequestException when slug is already taken in calendar', async () => {
       const mockOrg = createMockOrganization({ id: 'org-1' });
       const mockCalendar = createMockCalendar({ id: 'cal-1', organization: mockOrg });
-      const mockForm = createMockForm({ id: 'form-1', organization: mockOrg });
+      const mockForm = createMockForm({
+        id: 'form-1',
+        slug: 'booking',
+        organization: mockOrg,
+      });
+
       const existingCalendarForm = createMockCalendarForm({
+        id: 'cf-1',
         calendar: mockCalendar,
         form: mockForm,
+        slug: 'booking',
       });
 
       mockFormsService.findById.mockResolvedValue(mockForm);
       calendarFormRepository.findOne!.mockResolvedValueOnce(existingCalendarForm);
 
       await expect(service.attachForm(mockCalendar, userId, { formId: 'form-1' })).rejects.toThrow(
-        new BadRequestException('Form is already attached to this calendar'),
+        new BadRequestException('Slug is already in use for this calendar'),
       );
 
       expect(calendarFormRepository.save).not.toHaveBeenCalled();
       expect(mockAuditService.log).not.toHaveBeenCalled();
     });
 
-    it('should generate unique slug when collision exists', async () => {
+    it('should allow attaching the same form with a different explicit slug', async () => {
       const mockOrg = createMockOrganization({ id: 'org-1' });
       const mockCalendar = createMockCalendar({ id: 'cal-1', organization: mockOrg });
-      const mockForm = createMockForm({ id: 'form-1', slug: 'booking', organization: mockOrg });
+      const mockForm = createMockForm({
+        id: 'form-1',
+        slug: 'booking',
+        organization: mockOrg,
+      });
 
       mockFormsService.findById.mockResolvedValue(mockForm);
-      calendarFormRepository.findOne!.mockResolvedValueOnce(null);
-
-      mockQueryBuilder.getRawMany!.mockResolvedValue([
-        { cf_slug: 'booking' },
-        { cf_slug: 'booking-1' },
-      ]);
 
       const createdCalendarForm = createMockCalendarForm({
-        id: 'cf-1',
+        id: 'cf-2',
         calendar: mockCalendar,
         form: mockForm,
-        slug: 'booking-2',
+        slug: 'booking-vip',
       });
 
       calendarFormRepository.create!.mockReturnValue(createdCalendarForm);
       calendarFormRepository.save!.mockResolvedValue(createdCalendarForm);
-      calendarFormRepository.findOne!.mockResolvedValueOnce(createdCalendarForm);
+      calendarFormRepository
+        .findOne!.mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(createdCalendarForm);
 
       const result = await service.attachForm(mockCalendar, userId, {
         formId: 'form-1',
+        slug: 'booking-vip',
       });
 
-      expect(result.slug).toBe('booking-2');
+      expect(result.slug).toBe('booking-vip');
       expect(calendarFormRepository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ slug: 'booking-2' }),
+        expect.objectContaining({ slug: 'booking-vip', form: { id: 'form-1' } }),
       );
     });
   });
