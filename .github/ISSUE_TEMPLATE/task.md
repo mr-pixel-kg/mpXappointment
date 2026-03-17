@@ -3,6 +3,8 @@ name: 📦 Task
 about: General task or maintenance work
 title: "[TASK] "
 assignees: ''
+type: task
+projects: ["mr-pixel-kg/6"]
 ---
 
 ## 📝 Description

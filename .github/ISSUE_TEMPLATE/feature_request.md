@@ -3,6 +3,8 @@ name: ✨ Feature Request
 about: Suggest a new feature
 title: "[FEATURE] "
 labels: enhancement
+type: feature
+projects: ["mr-pixel-kg/6"]
 assignees: ''
 ---
 
