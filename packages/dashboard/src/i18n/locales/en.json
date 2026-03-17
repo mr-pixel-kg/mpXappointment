@@ -2005,6 +2005,8 @@
         "visibility": "Visibility",
         "status": "Status",
         "timezone": "Timezone",
+        "tags": "Tags",
+        "noTags": "No tags",
         "avatarUploaded": "Avatar uploaded successfully",
         "avatarDeleted": "Avatar deleted successfully",
         "avatarUploadError": "Failed to upload avatar",
@@ -2117,6 +2119,8 @@
         "slug": "Slug",
         "visibility": "Visibility",
         "status": "Status",
+        "tags": "Tags",
+        "noTags": "No tags",
         "color": "Color"
       },
       "members": {

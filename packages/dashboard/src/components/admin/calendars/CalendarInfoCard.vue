@@ -8,6 +8,7 @@ import type { CalendarResponseDto } from '@/types';
 import { calendarsApi } from '@/api/calendars.api';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { getApiErrorMessage } from '@/utils/error';
+import { getContrastColor } from '@/utils/color';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -211,6 +212,27 @@ async function handleAvatarDelete() {
           >
             {{ calendar.isActive ? t('admin.common.active') : t('admin.common.inactive') }}
           </Badge>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-muted-foreground text-sm">{{ t('admin.calendars.info.tags') }}</span>
+          <div v-if="calendar.tags?.length" class="flex flex-wrap justify-end gap-1">
+            <Badge
+              v-for="tag in calendar.tags"
+              :key="tag.id"
+              class="shrink-0 px-1.5 py-0 text-[10px]"
+              :style="{
+                backgroundColor: tag.color || '#6b7280',
+                color: getContrastColor(tag.color),
+                borderColor: tag.color || '#6b7280',
+              }"
+            >
+              {{ tag.name }}
+            </Badge>
+          </div>
+          <span v-else class="text-muted-foreground text-sm">
+            {{ t('admin.calendars.info.noTags') }}
+          </span>
         </div>
 
         <div class="flex items-center justify-between">
