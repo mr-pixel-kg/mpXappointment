@@ -176,6 +176,10 @@ export class CalendarsService {
       await queryRunner.release();
     }
 
+    if (dto.tagIds?.length) {
+      await this.tagsService.syncCalendarTags(savedCalendar.id, organizationId, dto.tagIds);
+    }
+
     this.logger.debug(`Calendar created: ${savedCalendar.id} in org: ${organizationId}`);
 
     this.auditService.log({

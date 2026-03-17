@@ -156,6 +156,10 @@ export class FormsService {
       await queryRunner.release();
     }
 
+    if (dto.tagIds?.length) {
+      await this.tagsService.syncFormTags(savedForm.id, organizationId, dto.tagIds);
+    }
+
     this.logger.debug(`Form created: ${savedForm.id} in org: ${organizationId}`);
 
     this.auditService.log({
