@@ -49,14 +49,17 @@ export default defineNuxtModule<ModuleOptions>({
   moduleDependencies: {
     '@nuxtjs/i18n': {
       defaults: {
+        defaultLocale: 'de',
+        langDir: resolve('./runtime/i18n/locales'),
         locales: [
-          { code: 'en', name: 'English' },
-          { code: 'de', name: 'Deutsch' },
+          { code: 'en', name: 'English', file: resolve('./runtime/i18n/locales/en.json') },
+          { code: 'de', name: 'Deutsch', file: resolve('./runtime/i18n/locales/de.json') },
         ],
         strategy: 'no_prefix',
         detectBrowserLanguage: {
           useCookie: true,
           cookieKey: 'i18n_locale',
+          fallbackLocale: 'de',
         },
       },
     },
@@ -164,27 +167,6 @@ export default defineNuxtModule<ModuleOptions>({
     nuxt.options.runtimeConfig.public.siteDescription =
       options.siteDescription || nuxt.options.runtimeConfig.public.siteDescription || '';
 
-    const nuxtOpts = nuxt.options as unknown as Record<string, Record<string, unknown>>;
-    const i18nConfig = (nuxtOpts.i18n ??= {});
-    i18nConfig.defaultLocale ??= options.fallbackLocale;
-    const browserDetect = (i18nConfig.detectBrowserLanguage ??= {}) as Record<string, unknown>;
-    browserDetect.fallbackLocale ??= options.fallbackLocale;
-
-    nuxt.hook(
-      'i18n:registerModule',
-      (
-        register: (config: { langDir: string; locales: { code: string; file: string }[] }) => void,
-      ) => {
-        register({
-          langDir: resolve('./runtime/i18n/locales'),
-          locales: [
-            { code: 'en', file: 'en.json' },
-            { code: 'de', file: 'de.json' },
-          ],
-        });
-      },
-    );
-
     if (nuxt._siteConfig) {
       updateSiteConfig({
         _context: '@mr-pixel-kg/mpxappointment-booking',
@@ -193,12 +175,15 @@ export default defineNuxtModule<ModuleOptions>({
         description: options.siteDescription,
       });
     }
-
-    const ogImageConfig = (nuxtOpts.ogImage ??= {});
-    const ogDefaults = (ogImageConfig.defaults ??= {}) as Record<string, unknown>;
-    ogDefaults.component ??= 'Booking';
-    ogDefaults.width ??= 1200;
-    ogDefaults.height ??= 630;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const opts = nuxt.options as any;
+    const ogConfig = opts.ogImage || (opts.ogImage = {});
+    if (ogConfig) {
+      ogConfig.defaults ??= {};
+      ogConfig.defaults.component ??= 'Booking';
+      ogConfig.defaults.width ??= 1200;
+      ogConfig.defaults.height ??= 630;
+    }
 
     nuxt.options.css.push(resolve('./runtime/assets/css/tailwind.css'));
 
@@ -207,28 +192,20 @@ export default defineNuxtModule<ModuleOptions>({
       nuxt.options.css.push(appTailwindCss);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    addVitePlugin(tailwindcss() as any);
+    addVitePlugin(tailwindcss() as Parameters<typeof addVitePlugin>[0]);
 
     nuxt.options.pages = true;
 
-    nuxt.hook(
-      'app:resolve',
-      (app: {
-        mainComponent?: string;
-        errorComponent?: string;
-        layouts: Record<string, { file: string; name: string }>;
-      }) => {
-        app.mainComponent ||= resolve('./runtime/app.vue');
-        app.errorComponent ||= resolve('./runtime/error.vue');
-        if (!app.layouts['default']) {
-          app.layouts['default'] = {
-            file: resolve('./runtime/layouts/default.vue'),
-            name: 'default',
-          };
-        }
-      },
-    );
+    nuxt.hook('app:resolve', (app) => {
+      app.mainComponent ||= resolve('./runtime/app.vue');
+      app.errorComponent ||= resolve('./runtime/error.vue');
+      if (!app.layouts['default']) {
+        app.layouts['default'] = {
+          file: resolve('./runtime/layouts/default.vue'),
+          name: 'default',
+        };
+      }
+    });
 
     extendPages((pages) => {
       const routeConfig = options.routes;
