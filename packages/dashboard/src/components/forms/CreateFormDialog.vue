@@ -255,7 +255,7 @@ watch(
                 <Command
                   multiple
                   :model-value="selectedTagIds"
-                  @update:model-value="(val: string[]) => (selectedTagIds = val)"
+                  @update:model-value="(val) => (selectedTagIds = val as string[])"
                 >
                   <CommandInput :placeholder="t('forms.settings.generalForm.tagsSearch')" />
                   <CommandList class="max-h-60">

@@ -392,7 +392,7 @@ defineExpose({ reset: resetForm });
             <Command
               multiple
               :model-value="selectedTagIds"
-              @update:model-value="(val: string[]) => (selectedTagIds = val)"
+              @update:model-value="(val) => (selectedTagIds = val as string[])"
             >
               <CommandInput :placeholder="t('calendars.settings.generalForm.tagsSearch')" />
               <CommandList class="max-h-60">
