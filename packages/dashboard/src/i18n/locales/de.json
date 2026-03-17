@@ -1980,6 +1980,8 @@
         "visibility": "Sichtbarkeit",
         "status": "Status",
         "timezone": "Zeitzone",
+        "tags": "Tags",
+        "noTags": "Keine Tags",
         "avatarUploaded": "Avatar erfolgreich hochgeladen",
         "avatarDeleted": "Avatar erfolgreich gelöscht",
         "avatarUploadError": "Avatar konnte nicht hochgeladen werden",
@@ -2113,6 +2115,8 @@
         "slug": "Slug",
         "visibility": "Sichtbarkeit",
         "status": "Status",
+        "tags": "Tags",
+        "noTags": "Keine Tags",
         "color": "Farbe"
       },
       "members": {
