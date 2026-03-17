@@ -6,6 +6,7 @@ import { Globe, Lock, Clock, Users } from 'lucide-vue-next';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { getContrastColor } from '@/utils/color';
 import type { FormResponseDto } from '@/types';
 
 const { t } = useI18n();
@@ -43,7 +44,7 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
 
 <template>
   <Card
-    class="group relative flex flex-col gap-0 overflow-hidden p-4"
+    class="group relative flex h-36 flex-col gap-0 overflow-hidden p-4"
     :class="isLocked ? 'opacity-50' : 'cursor-pointer'"
     @click="!isLocked && emit('click')"
   >
@@ -69,11 +70,30 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
       </Badge>
     </div>
     <CardDescription
-      class="mt-1 line-clamp-2 flex-1 text-xs"
+      class="mt-1 flex-1 truncate text-xs"
       style="hyphens: auto; word-break: break-word"
     >
       {{ form.description || t('forms.noDescription') }}
     </CardDescription>
+
+    <div
+      v-if="form.tags?.length"
+      class="mt-2 flex gap-1 overflow-x-auto"
+      style="-ms-overflow-style: none; scrollbar-width: none"
+    >
+      <Badge
+        v-for="tag in form.tags"
+        :key="tag.id"
+        class="shrink-0 px-1.5 py-0 text-[10px]"
+        :style="{
+          backgroundColor: tag.color || '#6b7280',
+          color: getContrastColor(tag.color),
+          borderColor: tag.color || '#6b7280',
+        }"
+      >
+        {{ tag.name }}
+      </Badge>
+    </div>
 
     <div class="text-muted-foreground mt-4 flex items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">

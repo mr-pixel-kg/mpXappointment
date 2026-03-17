@@ -1,12 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsArray,
   IsBoolean,
   IsEnum,
   IsHexColor,
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -76,4 +78,13 @@ export class CreateFormDto {
   @IsBoolean()
   @IsOptional()
   stepper?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Tag IDs to assign to this form',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  tagIds?: string[];
 }

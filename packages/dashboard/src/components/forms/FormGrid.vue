@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { FileX2, Search } from 'lucide-vue-next';
+import { FileX2, Search, ChevronRight } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
+import { useOrganizationStore } from '@/stores/organization.store';
+import { storeToRefs } from 'pinia';
 import {
   Select,
   SelectContent,
@@ -13,12 +18,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import FormCard from './FormCard.vue';
+import { getContrastColor } from '@/utils/color';
+import { useTags } from '@/composables/useTags';
 import {
   FormRole,
   FormVisibility,
   type FormResponseDto,
   type FormQueryDto,
   type PaginationMeta,
+  type TagResponseDto,
 } from '@/types';
 
 const { t } = useI18n();
@@ -106,17 +114,76 @@ function handleNextPage() {
   }
 }
 
+const uiStore = useUiPreferencesStore();
+const organizationStore = useOrganizationStore();
+const { currentOrganizationId } = storeToRefs(organizationStore);
+
 function handlePageSizeChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
 ) {
   if (value != null) {
-    emit('pageSizeChange', Number(value));
+    const size = Number(value);
+    uiStore.setPageSize('forms', size);
+    emit('pageSizeChange', size);
   }
 }
 
 function handleFormClick(form: FormResponseDto) {
   emit('formClick', form);
 }
+
+function getGroupKey(tagId: string): string {
+  return `${currentOrganizationId.value ?? ''}:${tagId}`;
+}
+
+function handleGroupToggle(tagId: string, open: boolean) {
+  uiStore.toggleGroup(getGroupKey(tagId), open);
+}
+
+const { tags: orgTags, fetchTags } = useTags();
+onMounted(() => {
+  fetchTags();
+});
+
+const groupedSections = computed(() => {
+  const tagPositionMap = new Map(orgTags.value.map((t, i) => [t.id, i]));
+
+  const itemGroupMap = new Map<string, string>();
+  const groupTags = new Map<string, TagResponseDto>();
+
+  for (const form of props.forms) {
+    const formGroupTags = (form.tags ?? []).filter((t) => t.isGroup);
+    if (!formGroupTags.length) continue;
+
+    const bestTag = formGroupTags.reduce((best, tag) =>
+      (tagPositionMap.get(tag.id) ?? Infinity) < (tagPositionMap.get(best.id) ?? Infinity)
+        ? tag
+        : best,
+    );
+
+    itemGroupMap.set(form.id, bestTag.id);
+    if (!groupTags.has(bestTag.id)) groupTags.set(bestTag.id, bestTag);
+  }
+
+  const sections: { tag: TagResponseDto; items: FormResponseDto[] }[] = [];
+  for (const tag of groupTags.values()) {
+    const items = props.forms.filter((f) => itemGroupMap.get(f.id) === tag.id);
+    if (items.length) sections.push({ tag, items });
+  }
+
+  sections.sort(
+    (a, b) => (tagPositionMap.get(a.tag.id) ?? 0) - (tagPositionMap.get(b.tag.id) ?? 0),
+  );
+  return sections;
+});
+
+const hasGroups = computed(() => groupedSections.value.length > 0);
+
+const ungroupedItems = computed(() => {
+  if (!hasGroups.value) return props.forms;
+  const groupedIds = new Set(groupedSections.value.flatMap((s) => s.items.map((f) => f.id)));
+  return props.forms.filter((f) => !groupedIds.has(f.id));
+});
 </script>
 
 <template>
@@ -204,6 +271,56 @@ function handleFormClick(form: FormResponseDto) {
       </p>
     </div>
 
+    <div v-else-if="hasGroups" class="space-y-4">
+      <div
+        v-if="ungroupedItems.length"
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+      >
+        <FormCard
+          v-for="form in ungroupedItems"
+          :key="form.id"
+          :form="form"
+          @click="handleFormClick(form)"
+        />
+      </div>
+
+      <Collapsible
+        v-for="group in groupedSections"
+        :key="group.tag.id"
+        :default-open="!uiStore.isGroupCollapsed(getGroupKey(group.tag.id))"
+        @update:open="(open: boolean) => handleGroupToggle(group.tag.id, open)"
+      >
+        <CollapsibleTrigger
+          class="hover:bg-muted/50 flex w-full items-center gap-2 rounded-md px-1 py-2"
+        >
+          <ChevronRight
+            class="text-muted-foreground h-4 w-4 shrink-0 transition-transform duration-200 [[data-state=open]>&]:rotate-90"
+          />
+          <Badge
+            class="shrink-0"
+            :style="{
+              backgroundColor: group.tag.color || '#6b7280',
+              color: getContrastColor(group.tag.color),
+              borderColor: group.tag.color || '#6b7280',
+            }"
+          >
+            {{ group.tag.name }}
+          </Badge>
+          <span class="text-muted-foreground text-xs">{{ group.items.length }}</span>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div class="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <FormCard
+              v-for="form in group.items"
+              :key="form.id"
+              :form="form"
+              @click="handleFormClick(form)"
+            />
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
+
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <FormCard
         v-for="form in props.forms"
@@ -221,9 +338,10 @@ function handleFormClick(form: FormResponseDto) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="6"> 6 </SelectItem>
             <SelectItem value="12"> 12 </SelectItem>
             <SelectItem value="24"> 24 </SelectItem>
+            <SelectItem value="48"> 48 </SelectItem>
+            <SelectItem value="100"> 100 </SelectItem>
           </SelectContent>
         </Select>
       </div>

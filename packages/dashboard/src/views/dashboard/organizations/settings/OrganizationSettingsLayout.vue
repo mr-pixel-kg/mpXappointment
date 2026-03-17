@@ -10,6 +10,7 @@ import {
   Mail,
   AlertTriangle,
   Plug,
+  Tag,
   Upload,
   Download,
 } from 'lucide-vue-next';
@@ -30,6 +31,7 @@ const tabs = [
   { value: 'members', labelKey: 'organizations.settings.members', icon: Users },
   { value: 'invitations', labelKey: 'organizations.settings.invitations', icon: Mail },
   { value: 'plugins', labelKey: 'organizations.settings.plugins', icon: Plug },
+  { value: 'tags', labelKey: 'organizations.settings.tags', icon: Tag },
   { value: 'import', labelKey: 'organizations.settings.import', icon: Upload },
   { value: 'export', labelKey: 'organizations.settings.export', icon: Download },
   { value: 'danger', labelKey: 'navigation.dangerZone', icon: AlertTriangle },
@@ -49,7 +51,7 @@ const currentTab = computed(() => {
     />
 
     <Tabs :model-value="currentTab" class="w-full">
-      <TabsList class="grid w-full grid-cols-8 lg:w-fit">
+      <TabsList class="grid w-full grid-cols-9 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.value"

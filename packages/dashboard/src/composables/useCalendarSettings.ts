@@ -71,6 +71,7 @@ export function useCalendarSettings() {
     visibility: currentCalendar.value?.visibility ?? 'private',
     isActive: currentCalendar.value?.isActive ?? true,
     timezone: currentCalendar.value?.timezone ?? 'UTC',
+    tagIds: currentCalendar.value?.tags?.map((t) => t.id) ?? [],
   }));
 
   const debouncedMembersSearch = useDebounceFn((value: string) => {

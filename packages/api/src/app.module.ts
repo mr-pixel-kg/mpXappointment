@@ -13,6 +13,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
 import { CalendarsModule } from './modules/calendars/calendars.module';
 import { FormsModule } from './modules/forms/forms.module';
+import { TagsModule } from './modules/tags/tags.module';
 import { BulkModule } from './modules/bulk/bulk.module';
 import { PluginsModule } from './modules/plugins/plugins.module';
 import { ConfigModule } from './config/config.module';
@@ -69,6 +70,7 @@ import { UsersModule } from './modules/users/users.module';
     CalendarsModule,
     CalendarAvailabilityModule,
     FormsModule,
+    TagsModule,
     AppointmentsModule,
     PluginsModule,
     BulkModule,

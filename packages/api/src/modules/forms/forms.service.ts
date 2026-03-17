@@ -23,6 +23,9 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { TagsService } from '../tags/tags.service';
+import { TagResponseDto } from '../tags/dto/tag-response.dto';
+import { FormTag } from '../tags/entities/form-tag.entity';
 import { AdminFormQueryDto, AdminFormSortField } from './dto/admin-form-query.dto';
 import { AdminFormResponseDto, PaginatedAdminFormResponseDto } from './dto/admin-form-response.dto';
 import { CreateFormDto } from './dto/create-form.dto';
@@ -53,12 +56,19 @@ export class FormsService {
     private readonly mediaService: MediaService,
     private readonly imageService: ImageService,
     private readonly configService: ConfigService,
+    @Inject(forwardRef(() => TagsService))
+    private readonly tagsService: TagsService,
   ) {
     const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
     this.storageBucket = storageConfig.API_STORAGE_BUCKET;
   }
 
-  toFormResponse(form: Form, role: FormRole | null): FormResponseDto {
+  toFormResponse(form: Form, role: FormRole | null, tags?: TagResponseDto[]): FormResponseDto {
+    const resolvedTags =
+      tags ??
+      form.tags?.map((ft) => this.tagsService.toTagResponse(ft.tag, form.organization?.id ?? '')) ??
+      [];
+
     return {
       id: form.id,
       name: form.name,
@@ -72,6 +82,7 @@ export class FormsService {
       stepper: form.stepper,
       organizationId: form.organization?.id ?? '',
       role,
+      tags: resolvedTags,
       createdAt: form.createdAt,
       updatedAt: form.updatedAt,
     };
@@ -145,6 +156,10 @@ export class FormsService {
       await queryRunner.release();
     }
 
+    if (dto.tagIds?.length) {
+      await this.tagsService.syncFormTags(savedForm.id, organizationId, dto.tagIds);
+    }
+
     this.logger.debug(`Form created: ${savedForm.id} in org: ${organizationId}`);
 
     this.auditService.log({
@@ -182,7 +197,7 @@ export class FormsService {
   async findById(formId: string): Promise<Form> {
     const form = await this.formRepository.findOne({
       where: { id: formId },
-      relations: ['organization'],
+      relations: ['organization', 'tags', 'tags.tag'],
     });
 
     if (!form) {
@@ -195,7 +210,7 @@ export class FormsService {
   async findBySlug(organizationId: string, slug: string): Promise<Form> {
     const form = await this.formRepository.findOne({
       where: { organization: { id: organizationId }, slug },
-      relations: ['organization'],
+      relations: ['organization', 'tags', 'tags.tag'],
     });
 
     if (!form) {
@@ -283,6 +298,8 @@ export class FormsService {
 
     const memberCountMap = new Map(memberCounts.map((m) => [m.formId, Number(m.count)]));
 
+    const tagsByForm = await this.tagsService.loadFormTags(formIds);
+
     const items: AdminFormResponseDto[] = result.items.map((form) => ({
       id: form.id,
       name: form.name,
@@ -297,6 +314,7 @@ export class FormsService {
       organizationId: form.organization?.id ?? '',
       organizationName: form.organization?.name ?? '',
       organizationSlug: form.organization?.slug ?? '',
+      tags: tagsByForm.get(form.id) ?? [],
       memberCount: memberCountMap.get(form.id) ?? 0,
       createdAt: form.createdAt,
       updatedAt: form.updatedAt,
@@ -322,6 +340,7 @@ export class FormsService {
       visibility,
       isActive,
       role,
+      tagIds,
     } = query;
 
     const queryBuilder = this.formRepository
@@ -348,13 +367,29 @@ export class FormsService {
           SELECT fm2."formId" FROM form_members fm2
           WHERE fm2."userId" = :userId AND fm2.role = :role
         )`,
-        { role },
+        { userId, role },
       );
     }
 
+    if (tagIds?.length) {
+      queryBuilder.innerJoin(
+        FormTag,
+        'ft',
+        'ft."formId" = form.id AND ft."tagId" IN (:...tagIds)',
+        { tagIds },
+      );
+    }
+
+    queryBuilder
+      .leftJoin('form_tags', 'gft', 'gft."formId" = form.id')
+      .leftJoin('tags', 'gt', 'gt.id = gft."tagId" AND gt."isGroup" = true')
+      .addSelect('MIN(gt.position)', 'minGroupPosition')
+      .groupBy('form.id')
+      .addGroupBy('favicon.id');
+
     const sortField = this.getSortField(sort);
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
-    queryBuilder.orderBy(sortField, sortOrder);
+    queryBuilder.orderBy('MIN(gt.position)', 'ASC', 'NULLS FIRST').addOrderBy(sortField, sortOrder);
 
     const result = await paginate<Form>(queryBuilder, { page, limit });
 
@@ -399,6 +434,8 @@ export class FormsService {
       }
     }
 
+    const tagsByForm = await this.tagsService.loadFormTags(formIds);
+
     const items: FormResponseDto[] = result.items.map((form) => ({
       id: form.id,
       name: form.name,
@@ -412,6 +449,7 @@ export class FormsService {
       stepper: form.stepper,
       organizationId,
       role: (roleMap.get(form.id) as FormRole) || null,
+      tags: tagsByForm.get(form.id) || [],
       members: membersByForm.get(form.id) || [],
       createdAt: form.createdAt,
       updatedAt: form.updatedAt,
@@ -462,7 +500,13 @@ export class FormsService {
       changes.stepper = { old: form.stepper, new: dto.stepper };
     }
 
-    await this.formRepository.update(form.id, dto);
+    const { tagIds, ...formUpdate } = dto;
+    await this.formRepository.update(form.id, formUpdate);
+
+    if (tagIds !== undefined) {
+      await this.tagsService.syncFormTags(form.id, form.organization?.id ?? '', tagIds);
+    }
+
     this.logger.debug(`Form updated: ${form.id}`);
 
     if (Object.keys(changes).length > 0) {

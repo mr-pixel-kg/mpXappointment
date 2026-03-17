@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { toTypedSchema } from '@vee-validate/zod';
 import { Form as VeeForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
-import { Loader2, Pipette } from 'lucide-vue-next';
+import { Loader2, Pipette, Check, ChevronsUpDown, X, Tag } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
@@ -23,7 +23,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FormVisibility, type CreateFormDto } from '@/types';
+import { Badge } from '@/components/ui/badge';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
+import { getContrastColor } from '@/utils/color';
+import { useTags } from '@/composables/useTags';
+import { FormVisibility, TagScope, type CreateFormDto } from '@/types';
 
 const { t } = useI18n();
 
@@ -62,6 +74,23 @@ function handleCustomColorChange(event: Event) {
   selectedColor.value = input.value;
 }
 
+const selectedTagIds = ref<string[]>([]);
+const tagsOpen = ref(false);
+
+const { tags: availableTags, fetchTags } = useTags();
+
+const applicableTags = computed(() =>
+  availableTags.value.filter((tag) => tag.scope === null || tag.scope === TagScope.FORM),
+);
+
+function removeTag(tagId: string) {
+  selectedTagIds.value = selectedTagIds.value.filter((id) => id !== tagId);
+}
+
+onMounted(() => {
+  fetchTags();
+});
+
 const schema = computed(() =>
   z.object({
     name: z
@@ -87,6 +116,7 @@ function onSubmit(values: { name?: string; description?: string; visibility?: st
     description: values.description || undefined,
     color: selectedColor.value,
     visibility: values.visibility as FormVisibility,
+    tagIds: selectedTagIds.value.length > 0 ? selectedTagIds.value : undefined,
   });
 }
 
@@ -100,6 +130,7 @@ watch(
     if (!isOpen) {
       formKey.value++;
       selectedColor.value = PRESET_COLORS[5] ?? DEFAULT_COLOR;
+      selectedTagIds.value = [];
     }
   },
 );
@@ -198,6 +229,80 @@ watch(
               </label>
             </div>
             <FieldDescription>{{ t('forms.create.colorDescription') }}</FieldDescription>
+          </Field>
+
+          <Field>
+            <FieldLabel>{{ t('forms.settings.generalForm.tags') }}</FieldLabel>
+            <Popover v-model:open="tagsOpen">
+              <PopoverTrigger as-child>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  :aria-expanded="tagsOpen"
+                  :disabled="props.loading"
+                  class="w-full justify-between"
+                >
+                  <span class="flex items-center gap-2 truncate">
+                    <Tag class="h-4 w-4 shrink-0 opacity-50" />
+                    <span class="truncate">
+                      {{ t('forms.settings.generalForm.tagsPlaceholder') }}
+                    </span>
+                  </span>
+                  <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent class="w-full p-0 sm:w-80" align="start">
+                <Command
+                  multiple
+                  :model-value="selectedTagIds"
+                  @update:model-value="(val: string[]) => (selectedTagIds = val)"
+                >
+                  <CommandInput :placeholder="t('forms.settings.generalForm.tagsSearch')" />
+                  <CommandList class="max-h-60">
+                    <CommandEmpty>{{ t('forms.settings.generalForm.tagsEmpty') }}</CommandEmpty>
+                    <CommandGroup>
+                      <CommandItem v-for="tag in applicableTags" :key="tag.id" :value="tag.id">
+                        <Check
+                          class="mr-2 h-4 w-4"
+                          :class="selectedTagIds.includes(tag.id) ? 'opacity-100' : 'opacity-0'"
+                        />
+                        <Badge
+                          class="mr-2"
+                          :style="{
+                            backgroundColor: tag.color || '#6b7280',
+                            color: getContrastColor(tag.color),
+                            borderColor: tag.color || '#6b7280',
+                          }"
+                        >
+                          {{ tag.name }}
+                        </Badge>
+                      </CommandItem>
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <div v-if="selectedTagIds.length > 0" class="mt-2 flex flex-wrap gap-1.5">
+              <Badge
+                v-for="tagId in selectedTagIds"
+                :key="tagId"
+                :style="{
+                  backgroundColor: applicableTags.find((t) => t.id === tagId)?.color || '#6b7280',
+                  color: getContrastColor(
+                    applicableTags.find((t) => t.id === tagId)?.color ?? null,
+                  ),
+                  borderColor: applicableTags.find((t) => t.id === tagId)?.color || '#6b7280',
+                }"
+                class="cursor-pointer gap-1"
+                @click="removeTag(tagId)"
+              >
+                {{ applicableTags.find((t) => t.id === tagId)?.name ?? tagId }}
+                <X class="h-3 w-3" />
+              </Badge>
+            </div>
+            <FieldDescription>
+              {{ t('forms.settings.generalForm.tagsDescription') }}
+            </FieldDescription>
           </Field>
 
           <VeeField v-slot="{ value, handleChange, errors }" name="visibility">

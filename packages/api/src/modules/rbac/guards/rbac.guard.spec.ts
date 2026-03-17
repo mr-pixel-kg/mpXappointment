@@ -268,7 +268,7 @@ describe('RbacGuard', () => {
       expect(calendarRepository.findOne).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'calendar-1' },
-          relations: ['organization'],
+          relations: ['organization', 'tags', 'tags.tag'],
         }),
       );
       expect(request.roles).toContain('calendar:editor');
@@ -417,7 +417,7 @@ describe('RbacGuard', () => {
       expect(formRepository.findOne).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'form-1' },
-          relations: ['organization'],
+          relations: ['organization', 'tags', 'tags.tag'],
         }),
       );
       expect(request.roles).toContain('form:editor');

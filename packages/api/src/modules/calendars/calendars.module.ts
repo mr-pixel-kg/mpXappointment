@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppointmentsModule } from '../appointments/appointments.module';
 import { CalendarAvailabilityModule } from '../calendar-availability/calendar-availability.module';
 import { FormsModule } from '../forms/forms.module';
+import { TagsModule } from '../tags/tags.module';
 import { MembershipsModule } from '../memberships/memberships.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
 import { CalendarFormsService } from './calendar-forms.service';
@@ -23,6 +24,7 @@ import { CalendarMember } from './entities/calendar-member.entity';
     forwardRef(() => AppointmentsModule),
     forwardRef(() => CalendarAvailabilityModule),
     forwardRef(() => OrganizationsModule),
+    forwardRef(() => TagsModule),
   ],
   controllers: [CalendarsController, PublicBookingController],
   providers: [CalendarsService, CalendarMembersService, CalendarFormsService],

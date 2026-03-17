@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import { PaginationMetaDto } from '../../../common/dto/paginated-response.dto';
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
 import { MediaResponseDto } from '../../media/dto/media-response.dto';
+import { TagResponseDto } from '../../tags/dto/tag-response.dto';
 
 export class AdminCalendarResponseDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
@@ -42,6 +43,9 @@ export class AdminCalendarResponseDto {
   @ApiPropertyOptional({ type: () => MediaResponseDto, nullable: true })
   @Type(() => MediaResponseDto)
   avatar: MediaResponseDto | null;
+
+  @ApiPropertyOptional({ type: [TagResponseDto], description: 'Tags assigned to this calendar' })
+  tags?: TagResponseDto[];
 
   @ApiProperty({ example: 3 })
   memberCount: number;

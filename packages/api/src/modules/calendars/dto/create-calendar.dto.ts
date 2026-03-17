@@ -1,12 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsArray,
   IsBoolean,
   IsEnum,
   IsHexColor,
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -75,4 +77,13 @@ export class CreateCalendarDto {
   @IsTimezone()
   @IsOptional()
   timezone?: string = DEFAULT_TIMEZONE;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Tag IDs to assign to this calendar',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  tagIds?: string[];
 }

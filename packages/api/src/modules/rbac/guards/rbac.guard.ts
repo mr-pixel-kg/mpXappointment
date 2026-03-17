@@ -91,7 +91,7 @@ export class RbacGuard implements CanActivate {
 
       const calendar = await this.calendarRepository.findOne({
         where: { id: calendarId },
-        relations: ['organization'],
+        relations: ['organization', 'tags', 'tags.tag'],
       });
       if (!calendar) {
         throw new NotFoundException('Calendar not found');
@@ -134,7 +134,7 @@ export class RbacGuard implements CanActivate {
 
       const form = await this.formRepository.findOne({
         where: { id: formId },
-        relations: ['organization'],
+        relations: ['organization', 'tags', 'tags.tag'],
       });
       if (!form) {
         throw new NotFoundException('Form not found');

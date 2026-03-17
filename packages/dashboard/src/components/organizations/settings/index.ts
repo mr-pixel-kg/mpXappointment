@@ -4,4 +4,6 @@ export { default as MembersManager } from './MembersManager.vue';
 export { default as InviteDialog } from './InviteDialog.vue';
 export { default as InvitationsManager } from './InvitationsManager.vue';
 export { default as PluginsManager } from './PluginsManager.vue';
+export { default as TagsManager } from './TagsManager.vue';
+export { default as TagDialog } from './TagDialog.vue';
 export { default as DangerZone } from './DangerZone.vue';

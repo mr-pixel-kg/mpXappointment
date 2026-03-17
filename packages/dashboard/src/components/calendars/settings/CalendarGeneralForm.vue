@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
-import { Loader2, Pipette, Globe, MapPin, Check, ChevronsUpDown } from 'lucide-vue-next';
+import { Loader2, Pipette, Globe, MapPin, Check, ChevronsUpDown, X, Tag } from 'lucide-vue-next';
+import { useTags } from '@/composables/useTags';
+import { TagScope } from '@/types';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -28,6 +31,7 @@ import {
 } from '@/components/ui/command';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { getContrastColor } from '@/utils/color';
 import {
   CalendarVisibility,
   type UpdateCalendarDto,
@@ -91,6 +95,7 @@ const props = defineProps<{
     visibility: CalendarVisibility;
     isActive: boolean;
     timezone: IANATimezone;
+    tagIds: string[];
   };
   isOwner?: boolean;
   isLoading?: boolean;
@@ -110,6 +115,22 @@ const selectedVisibility = ref(props.currentValues.visibility);
 const isActive = ref(props.currentValues.isActive);
 const selectedTimezone = ref<IANATimezone>(props.currentValues.timezone);
 const timezoneOpen = ref(false);
+const selectedTagIds = ref<string[]>([...props.currentValues.tagIds]);
+const tagsOpen = ref(false);
+
+const { tags: availableTags, fetchTags } = useTags();
+
+const applicableTags = computed(() =>
+  availableTags.value.filter((tag) => tag.scope === null || tag.scope === TagScope.CALENDAR),
+);
+
+function removeTag(tagId: string) {
+  selectedTagIds.value = selectedTagIds.value.filter((id) => id !== tagId);
+}
+
+onMounted(() => {
+  fetchTags();
+});
 
 const isCustomColor = computed(() => !PRESET_COLORS.includes(selectedColor.value));
 
@@ -157,6 +178,7 @@ watch(
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
     selectedTimezone.value = newValues.timezone;
+    selectedTagIds.value = [...newValues.tagIds];
     resetForm({
       values: {
         name: newValues.name,
@@ -202,7 +224,9 @@ const hasChanges = computed(() => {
     selectedColor.value !== props.currentValues.color ||
     selectedVisibility.value !== props.currentValues.visibility ||
     isActive.value !== props.currentValues.isActive ||
-    selectedTimezone.value !== props.currentValues.timezone
+    selectedTimezone.value !== props.currentValues.timezone ||
+    JSON.stringify([...selectedTagIds.value].sort()) !==
+      JSON.stringify([...props.currentValues.tagIds].sort())
   );
 });
 
@@ -222,6 +246,11 @@ const onSubmit = handleSubmit((formValues) => {
   if (isActive.value !== props.currentValues.isActive) data.isActive = isActive.value;
   if (selectedTimezone.value !== props.currentValues.timezone)
     data.timezone = selectedTimezone.value;
+  if (
+    JSON.stringify([...selectedTagIds.value].sort()) !==
+    JSON.stringify([...props.currentValues.tagIds].sort())
+  )
+    data.tagIds = selectedTagIds.value;
 
   emit('submit', data);
 });
@@ -336,6 +365,81 @@ defineExpose({ reset: resetForm });
         </div>
         <FieldDescription>
           {{ t('calendars.settings.generalForm.colorDescription') }}
+        </FieldDescription>
+      </Field>
+
+      <Field>
+        <FieldLabel>{{ t('calendars.settings.generalForm.tags') }}</FieldLabel>
+        <Popover v-model:open="tagsOpen">
+          <PopoverTrigger as-child>
+            <Button
+              variant="outline"
+              role="combobox"
+              :aria-expanded="tagsOpen"
+              :disabled="isFormDisabled"
+              class="w-full justify-between sm:w-72"
+            >
+              <span class="flex items-center gap-2 truncate">
+                <Tag class="h-4 w-4 shrink-0 opacity-50" />
+                <span class="truncate">
+                  {{ t('calendars.settings.generalForm.tagsPlaceholder') }}
+                </span>
+              </span>
+              <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent class="w-full p-0 sm:w-80" align="start">
+            <Command
+              multiple
+              :model-value="selectedTagIds"
+              @update:model-value="(val: string[]) => (selectedTagIds = val)"
+            >
+              <CommandInput :placeholder="t('calendars.settings.generalForm.tagsSearch')" />
+              <CommandList class="max-h-60">
+                <CommandEmpty>{{ t('calendars.settings.generalForm.tagsEmpty') }}</CommandEmpty>
+                <CommandGroup>
+                  <CommandItem v-for="tag in applicableTags" :key="tag.id" :value="tag.id">
+                    <Check
+                      class="mr-2 h-4 w-4"
+                      :class="selectedTagIds.includes(tag.id) ? 'opacity-100' : 'opacity-0'"
+                    />
+                    <Badge
+                      class="mr-2"
+                      :style="{
+                        backgroundColor: tag.color || '#6b7280',
+                        color: getContrastColor(tag.color),
+                        borderColor: tag.color || '#6b7280',
+                      }"
+                    >
+                      {{ tag.name }}
+                    </Badge>
+                    <span v-if="tag.description" class="text-muted-foreground truncate text-xs">
+                      {{ tag.description }}
+                    </span>
+                  </CommandItem>
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+        <div v-if="selectedTagIds.length > 0" class="mt-2 flex flex-wrap gap-1.5">
+          <Badge
+            v-for="tagId in selectedTagIds"
+            :key="tagId"
+            :style="{
+              backgroundColor: applicableTags.find((t) => t.id === tagId)?.color || '#6b7280',
+              color: getContrastColor(applicableTags.find((t) => t.id === tagId)?.color ?? null),
+              borderColor: applicableTags.find((t) => t.id === tagId)?.color || '#6b7280',
+            }"
+            class="cursor-pointer gap-1"
+            @click="removeTag(tagId)"
+          >
+            {{ applicableTags.find((t) => t.id === tagId)?.name ?? tagId }}
+            <X class="h-3 w-3" />
+          </Badge>
+        </div>
+        <FieldDescription>
+          {{ t('calendars.settings.generalForm.tagsDescription') }}
         </FieldDescription>
       </Field>
 

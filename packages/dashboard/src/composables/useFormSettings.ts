@@ -55,6 +55,7 @@ export function useFormSettings() {
     isActive: currentForm.value?.isActive ?? true,
     browserTitle: currentForm.value?.browserTitle ?? '',
     stepper: currentForm.value?.stepper ?? true,
+    tagIds: currentForm.value?.tags?.map((t) => t.id) ?? [],
   }));
 
   const debouncedMembersSearch = useDebounceFn((value: string) => {

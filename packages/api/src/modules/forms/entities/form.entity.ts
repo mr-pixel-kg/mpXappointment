@@ -13,6 +13,7 @@ import {
 
 import { FormVisibility } from '../../../common/enums/form-visibility.enum';
 import { Organization } from '../../organizations/entities/organization.entity';
+import { FormTag } from '../../tags/entities/form-tag.entity';
 import { FormMember } from './form-member.entity';
 import { Media } from '../../media/entities/media.entity';
 
@@ -63,6 +64,9 @@ export class Form {
 
   @OneToMany(() => FormMember, (member) => member.form)
   members: FormMember[];
+
+  @OneToMany(() => FormTag, (ft) => ft.form)
+  tags: FormTag[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

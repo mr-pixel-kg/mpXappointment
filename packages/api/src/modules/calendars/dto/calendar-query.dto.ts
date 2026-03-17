@@ -6,6 +6,7 @@ import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { CalendarRole } from '../../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
 import { SortOrder } from '../../../common/enums/sort-order.enum';
+import { IsArray, IsUUID } from 'class-validator';
 
 export enum CalendarSortField {
   NAME = 'name',
@@ -55,4 +56,13 @@ export class CalendarQueryDto extends PaginationQueryDto {
   @IsEnum(CalendarRole)
   @IsOptional()
   role?: CalendarRole;
+
+  @ApiPropertyOptional({ description: 'Filter by tag IDs (comma-separated)' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsArray()
+  @IsUUID('4', { each: true })
+  tagIds?: string[];
 }
