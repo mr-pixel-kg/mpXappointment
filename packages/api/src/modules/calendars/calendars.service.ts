@@ -412,9 +412,16 @@ export class CalendarsService {
       );
     }
 
+    queryBuilder
+      .leftJoin('calendar_tags', 'gtc', 'gtc."calendarId" = calendar.id')
+      .leftJoin('tags', 'gt', 'gt.id = gtc."tagId" AND gt."isGroup" = true')
+      .addSelect('MIN(gt.position)', 'minGroupPosition')
+      .groupBy('calendar.id')
+      .addGroupBy('avatar.id');
+
     const sortField = this.getSortField(sort);
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
-    queryBuilder.orderBy(sortField, sortOrder);
+    queryBuilder.orderBy('MIN(gt.position)', 'ASC', 'NULLS FIRST').addOrderBy(sortField, sortOrder);
 
     const result = await paginate<Calendar>(queryBuilder, { page, limit });
 

@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
+import { useOrganizationStore } from '@/stores/organization.store';
+import { storeToRefs } from 'pinia';
 import {
   Select,
   SelectContent,
@@ -111,16 +114,30 @@ function handleNextPage() {
   }
 }
 
+const uiStore = useUiPreferencesStore();
+const organizationStore = useOrganizationStore();
+const { currentOrganizationId } = storeToRefs(organizationStore);
+
 function handlePageSizeChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
 ) {
   if (value != null) {
-    emit('pageSizeChange', Number(value));
+    const size = Number(value);
+    uiStore.setPageSize('calendars', size);
+    emit('pageSizeChange', size);
   }
 }
 
 function handleCalendarClick(calendar: CalendarResponseDto) {
   emit('calendarClick', calendar);
+}
+
+function getGroupKey(tagId: string): string {
+  return `${currentOrganizationId.value ?? ''}:${tagId}`;
+}
+
+function handleGroupToggle(tagId: string, open: boolean) {
+  uiStore.toggleGroup(getGroupKey(tagId), open);
 }
 
 const { tags: orgTags, fetchTags } = useTags();
@@ -131,18 +148,26 @@ onMounted(() => {
 const groupedSections = computed(() => {
   const tagPositionMap = new Map(orgTags.value.map((t, i) => [t.id, i]));
 
-  const groups = new Map<string, TagResponseDto>();
+  const itemGroupMap = new Map<string, string>();
+  const groupTags = new Map<string, TagResponseDto>();
+
   for (const cal of props.calendars) {
-    for (const tag of cal.tags ?? []) {
-      if (tag.isGroup && !groups.has(tag.id)) {
-        groups.set(tag.id, tag);
-      }
-    }
+    const calGroupTags = (cal.tags ?? []).filter((t) => t.isGroup);
+    if (!calGroupTags.length) continue;
+
+    const bestTag = calGroupTags.reduce((best, tag) =>
+      (tagPositionMap.get(tag.id) ?? Infinity) < (tagPositionMap.get(best.id) ?? Infinity)
+        ? tag
+        : best,
+    );
+
+    itemGroupMap.set(cal.id, bestTag.id);
+    if (!groupTags.has(bestTag.id)) groupTags.set(bestTag.id, bestTag);
   }
 
   const sections: { tag: TagResponseDto; items: CalendarResponseDto[] }[] = [];
-  for (const tag of groups.values()) {
-    const items = props.calendars.filter((c) => c.tags?.some((t) => t.id === tag.id));
+  for (const tag of groupTags.values()) {
+    const items = props.calendars.filter((c) => itemGroupMap.get(c.id) === tag.id);
     if (items.length) sections.push({ tag, items });
   }
 
@@ -156,8 +181,8 @@ const hasGroups = computed(() => groupedSections.value.length > 0);
 
 const ungroupedItems = computed(() => {
   if (!hasGroups.value) return props.calendars;
-  const groupTagIds = new Set(groupedSections.value.map((s) => s.tag.id));
-  return props.calendars.filter((c) => !c.tags?.some((t) => t.isGroup && groupTagIds.has(t.id)));
+  const groupedIds = new Set(groupedSections.value.flatMap((s) => s.items.map((c) => c.id)));
+  return props.calendars.filter((c) => !groupedIds.has(c.id));
 });
 </script>
 
@@ -247,7 +272,24 @@ const ungroupedItems = computed(() => {
     </div>
 
     <div v-else-if="hasGroups" class="space-y-4">
-      <Collapsible v-for="group in groupedSections" :key="group.tag.id" default-open>
+      <div
+        v-if="ungroupedItems.length"
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+      >
+        <CalendarCard
+          v-for="calendar in ungroupedItems"
+          :key="calendar.id"
+          :calendar="calendar"
+          @click="handleCalendarClick(calendar)"
+        />
+      </div>
+
+      <Collapsible
+        v-for="group in groupedSections"
+        :key="group.tag.id"
+        :default-open="!uiStore.isGroupCollapsed(getGroupKey(group.tag.id))"
+        @update:open="(open: boolean) => handleGroupToggle(group.tag.id, open)"
+      >
         <CollapsibleTrigger
           class="hover:bg-muted/50 flex w-full items-center gap-2 rounded-md px-1 py-2"
         >
@@ -277,17 +319,6 @@ const ungroupedItems = computed(() => {
           </div>
         </CollapsibleContent>
       </Collapsible>
-
-      <div v-if="ungroupedItems.length">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <CalendarCard
-            v-for="calendar in ungroupedItems"
-            :key="calendar.id"
-            :calendar="calendar"
-            @click="handleCalendarClick(calendar)"
-          />
-        </div>
-      </div>
     </div>
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -307,9 +338,10 @@ const ungroupedItems = computed(() => {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="6"> 6 </SelectItem>
             <SelectItem value="12"> 12 </SelectItem>
             <SelectItem value="24"> 24 </SelectItem>
+            <SelectItem value="48"> 48 </SelectItem>
+            <SelectItem value="100"> 100 </SelectItem>
           </SelectContent>
         </Select>
       </div>

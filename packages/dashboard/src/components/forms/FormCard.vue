@@ -44,7 +44,7 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
 
 <template>
   <Card
-    class="group relative flex flex-col gap-0 overflow-hidden p-4"
+    class="group relative flex h-36 flex-col gap-0 overflow-hidden p-4"
     :class="isLocked ? 'opacity-50' : 'cursor-pointer'"
     @click="!isLocked && emit('click')"
   >
@@ -70,7 +70,7 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
       </Badge>
     </div>
     <CardDescription
-      class="mt-1 line-clamp-2 flex-1 text-xs"
+      class="mt-1 flex-1 truncate text-xs"
       style="hyphens: auto; word-break: break-word"
     >
       {{ form.description || t('forms.noDescription') }}

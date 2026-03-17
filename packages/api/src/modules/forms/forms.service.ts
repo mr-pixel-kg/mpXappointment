@@ -380,9 +380,16 @@ export class FormsService {
       );
     }
 
+    queryBuilder
+      .leftJoin('form_tags', 'gft', 'gft."formId" = form.id')
+      .leftJoin('tags', 'gt', 'gt.id = gft."tagId" AND gt."isGroup" = true')
+      .addSelect('MIN(gt.position)', 'minGroupPosition')
+      .groupBy('form.id')
+      .addGroupBy('favicon.id');
+
     const sortField = this.getSortField(sort);
     const sortOrder = order === SortOrder.ASC ? 'ASC' : 'DESC';
-    queryBuilder.orderBy(sortField, sortOrder);
+    queryBuilder.orderBy('MIN(gt.position)', 'ASC', 'NULLS FIRST').addOrderBy(sortField, sortOrder);
 
     const result = await paginate<Form>(queryBuilder, { page, limit });
 

@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia';
 import { useDebounceFn } from '@vueuse/core';
 import { calendarsApi } from '@/api/calendars.api';
 import { useOrganizationStore } from '@/stores/organization.store';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
 import { getApiErrorMessage } from '@/utils/error';
 import type {
   CalendarResponseDto,
@@ -18,12 +19,13 @@ export function useCalendars() {
 
   const organizationStore = useOrganizationStore();
   const { currentOrganizationId } = storeToRefs(organizationStore);
+  const uiStore = useUiPreferencesStore();
 
   const calendars = ref<CalendarResponseDto[]>([]);
   const calendarsMeta = ref<PaginationMeta | null>(null);
   const calendarsQuery = ref<CalendarQueryDto>({
     page: 1,
-    limit: 12,
+    limit: uiStore.getPageSize('calendars', 12),
     search: '',
   });
   const calendarsSearchInput = ref('');
@@ -48,7 +50,7 @@ export function useCalendars() {
     if (newOrgId && newOrgId !== oldOrgId) {
       calendars.value = [];
       calendarsMeta.value = null;
-      calendarsQuery.value = { page: 1, limit: 12, search: '' };
+      calendarsQuery.value = { page: 1, limit: uiStore.getPageSize('calendars', 12), search: '' };
       calendarsSearchInput.value = '';
       void fetchCalendars();
     }

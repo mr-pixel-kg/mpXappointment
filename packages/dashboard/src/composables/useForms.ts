@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia';
 import { useDebounceFn } from '@vueuse/core';
 import { formsApi } from '@/api/forms.api';
 import { useOrganizationStore } from '@/stores/organization.store';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
 import { getApiErrorMessage } from '@/utils/error';
 import type { FormResponseDto, CreateFormDto, FormQueryDto, PaginationMeta } from '@/types';
 
@@ -13,12 +14,13 @@ export function useForms() {
 
   const organizationStore = useOrganizationStore();
   const { currentOrganizationId } = storeToRefs(organizationStore);
+  const uiStore = useUiPreferencesStore();
 
   const forms = ref<FormResponseDto[]>([]);
   const formsMeta = ref<PaginationMeta | null>(null);
   const formsQuery = ref<FormQueryDto>({
     page: 1,
-    limit: 12,
+    limit: uiStore.getPageSize('forms', 12),
     search: '',
   });
   const formsSearchInput = ref('');
@@ -43,7 +45,7 @@ export function useForms() {
     if (newOrgId && newOrgId !== oldOrgId) {
       forms.value = [];
       formsMeta.value = null;
-      formsQuery.value = { page: 1, limit: 12, search: '' };
+      formsQuery.value = { page: 1, limit: uiStore.getPageSize('forms', 12), search: '' };
       formsSearchInput.value = '';
       void fetchForms();
     }
