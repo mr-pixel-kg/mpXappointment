@@ -45,11 +45,12 @@ export class CalendarFormsImportProcessor {
 
       const calendarSlug = row.calendar.trim().toLowerCase();
       const formSlug = row.form.trim().toLowerCase();
-      const pairKey = `${calendarSlug}:${formSlug}`;
+      const rowSlug = row.slug?.trim().toLowerCase() || formSlug;
+      const pairKey = `${calendarSlug}:${rowSlug}`;
 
       if (pairsSeen.has(pairKey)) {
         errors.push(
-          `Row ${rowNum}: duplicate calendar+form pair "${calendarSlug}" + "${formSlug}" in CSV`,
+          `Row ${rowNum}: duplicate calendar+slug pair "${calendarSlug}" + "${rowSlug}" in CSV`,
         );
         continue;
       }
@@ -92,8 +93,10 @@ export class CalendarFormsImportProcessor {
         continue;
       }
 
+      const slug = row.slug?.trim().toLowerCase() || `${calendarSlug}-${formSlug}`;
+
       const existing = await queryRunner.manager.findOne(CalendarForm, {
-        where: { calendar: { id: calendar.id }, form: { id: form.id } },
+        where: { calendar: { id: calendar.id }, slug },
       });
 
       if (dryRun) {
@@ -115,9 +118,6 @@ export class CalendarFormsImportProcessor {
         }
         continue;
       }
-
-      const slug =
-        row.slug?.trim().toLowerCase() || existing?.slug || `${calendarSlug}-${formSlug}`;
       const isActive = row.isActive?.trim()
         ? row.isActive.trim().toLowerCase() === 'true'
         : (existing?.isActive ?? true);

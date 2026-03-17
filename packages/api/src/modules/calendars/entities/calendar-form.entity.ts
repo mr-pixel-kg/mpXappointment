@@ -15,8 +15,8 @@ import { FormSubmission } from '../../forms/entities/form-submission.entity';
 import { Calendar } from './calendar.entity';
 
 @Entity('calendar_forms')
-@Index(['calendar', 'form'], { unique: true })
-@Index(['slug'])
+@Index(['calendar', 'form'])
+@Index(['calendar', 'slug'], { unique: true })
 export class CalendarForm {
   @PrimaryGeneratedColumn('uuid')
   id: string;
