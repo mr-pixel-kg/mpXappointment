@@ -170,20 +170,15 @@ export default defineNuxtModule<ModuleOptions>({
     const browserDetect = (i18nConfig.detectBrowserLanguage ??= {}) as Record<string, unknown>;
     browserDetect.fallbackLocale ??= options.fallbackLocale;
 
-    nuxt.hook(
-      'i18n:registerModule',
-      (
-        register: (config: { langDir: string; locales: { code: string; file: string }[] }) => void,
-      ) => {
-        register({
-          langDir: resolve('./runtime/i18n/locales'),
-          locales: [
-            { code: 'en', file: 'en.json' },
-            { code: 'de', file: 'de.json' },
-          ],
-        });
-      },
-    );
+    nuxt.hook('i18n:registerModule', (register) => {
+      register({
+        langDir: resolve('./runtime/i18n/locales'),
+        locales: [
+          { code: 'en', file: 'en.json' },
+          { code: 'de', file: 'de.json' },
+        ],
+      });
+    });
 
     if (nuxt._siteConfig) {
       updateSiteConfig({
@@ -212,23 +207,16 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.pages = true;
 
-    nuxt.hook(
-      'app:resolve',
-      (app: {
-        mainComponent?: string;
-        errorComponent?: string;
-        layouts: Record<string, { file: string; name: string }>;
-      }) => {
-        app.mainComponent ||= resolve('./runtime/app.vue');
-        app.errorComponent ||= resolve('./runtime/error.vue');
-        if (!app.layouts['default']) {
-          app.layouts['default'] = {
-            file: resolve('./runtime/layouts/default.vue'),
-            name: 'default',
-          };
-        }
-      },
-    );
+    nuxt.hook('app:resolve', (app) => {
+      app.mainComponent ||= resolve('./runtime/app.vue');
+      app.errorComponent ||= resolve('./runtime/error.vue');
+      if (!app.layouts['default']) {
+        app.layouts['default'] = {
+          file: resolve('./runtime/layouts/default.vue'),
+          name: 'default',
+        };
+      }
+    });
 
     extendPages((pages) => {
       const routeConfig = options.routes;
