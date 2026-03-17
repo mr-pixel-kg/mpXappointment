@@ -634,7 +634,8 @@ describe('FormsService', () => {
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
 
       expect(paginate).toHaveBeenCalledWith(mockFormQb, { page: 1, limit: 20 });
-      expect(mockFormQb.orderBy).toHaveBeenCalledWith('form.name', 'ASC');
+      expect(mockFormQb.orderBy).toHaveBeenCalledWith('MIN(gt.position)', 'ASC', 'NULLS FIRST');
+      expect(mockFormQb.addOrderBy).toHaveBeenCalledWith('form.name', 'ASC');
       expect(result.items).toHaveLength(1);
       expect(result.items[0].role).toBe(FormRole.OWNER);
       expect(result.items[0].members).toHaveLength(1);
@@ -722,7 +723,8 @@ describe('FormsService', () => {
         order: SortOrder.DESC,
       });
 
-      expect(mockFormQb.orderBy).toHaveBeenCalledWith('form.createdAt', 'DESC');
+      expect(mockFormQb.orderBy).toHaveBeenCalledWith('MIN(gt.position)', 'ASC', 'NULLS FIRST');
+      expect(mockFormQb.addOrderBy).toHaveBeenCalledWith('form.createdAt', 'DESC');
     });
 
     it('should limit members preview to 5', async () => {

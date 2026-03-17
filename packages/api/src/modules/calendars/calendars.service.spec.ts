@@ -679,7 +679,8 @@ describe('CalendarsService', () => {
       const result = await service.findByOrganizationPaginated(organizationId, userId, {});
 
       expect(paginate).toHaveBeenCalledWith(mockCalendarQb, { page: 1, limit: 20 });
-      expect(mockCalendarQb.orderBy).toHaveBeenCalledWith('calendar.name', 'ASC');
+      expect(mockCalendarQb.orderBy).toHaveBeenCalledWith('MIN(gt.position)', 'ASC', 'NULLS FIRST');
+      expect(mockCalendarQb.addOrderBy).toHaveBeenCalledWith('calendar.name', 'ASC');
       expect(result.items).toHaveLength(1);
       expect(result.items[0].role).toBe(CalendarRole.OWNER);
       expect(result.items[0].members).toHaveLength(1);
@@ -767,7 +768,8 @@ describe('CalendarsService', () => {
         order: SortOrder.DESC,
       });
 
-      expect(mockCalendarQb.orderBy).toHaveBeenCalledWith('calendar.createdAt', 'DESC');
+      expect(mockCalendarQb.orderBy).toHaveBeenCalledWith('MIN(gt.position)', 'ASC', 'NULLS FIRST');
+      expect(mockCalendarQb.addOrderBy).toHaveBeenCalledWith('calendar.createdAt', 'DESC');
     });
 
     it('should limit members preview to 5', async () => {
