@@ -20,8 +20,12 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 FROM deps AS build
 COPY packages/booking/ ./packages/booking/
+WORKDIR /app
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking... \
+    && cd packages/booking/module && pnpm dev:prepare \
+    && cd /app && pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking...
 WORKDIR /app/packages/booking
-RUN pnpm --filter @mr-pixel-kg/mpxappointment-booking dev:prepare && pnpm nuxt build
+RUN pnpm nuxt build
 
 FROM node:${NODE_VERSION}-alpine3.21 AS production
 
