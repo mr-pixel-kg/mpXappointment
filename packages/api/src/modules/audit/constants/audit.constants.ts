@@ -134,6 +134,13 @@ export const EventTypes = {
     EXPORT_STARTED: 'bulk.export_started',
     EXPORT_COMPLETED: 'bulk.export_completed',
   },
+  BOOKING_LINK_PRESET: {
+    CREATED: 'booking_link_preset.created',
+    UPDATED: 'booking_link_preset.updated',
+    REVOKED: 'booking_link_preset.revoked',
+    DELETED: 'booking_link_preset.deleted',
+    RESOLVED: 'booking_link_preset.resolved',
+  },
   TWO_FACTOR: {
     SETUP_INITIATED: 'two_factor.setup_initiated',
     SETUP_COMPLETED: 'two_factor.setup_completed',

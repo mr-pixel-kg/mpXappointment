@@ -57,11 +57,25 @@ export const rbacConfig = {
         members: ['read', 'add', 'update', 'remove'],
         availability: ['read', 'manage'],
         plugins: ['read', 'manage'],
+        presets: ['read', 'manage'],
       },
       roles: {
         owner: ['*'],
-        editor: ['calendar.read', 'calendar.update', 'members.*', 'availability.*', 'plugins.*'],
-        viewer: ['calendar.read', 'members.read', 'availability.read', 'plugins.read'],
+        editor: [
+          'calendar.read',
+          'calendar.update',
+          'members.*',
+          'availability.*',
+          'plugins.*',
+          'presets.*',
+        ],
+        viewer: [
+          'calendar.read',
+          'members.read',
+          'availability.read',
+          'plugins.read',
+          'presets.read',
+        ],
       },
     },
     form: {

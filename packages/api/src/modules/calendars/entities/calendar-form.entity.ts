@@ -10,6 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { BookingLinkPreset } from '../../booking-link-presets/entities/booking-link-preset.entity';
 import { Form } from '../../forms/entities/form.entity';
 import { FormSubmission } from '../../forms/entities/form-submission.entity';
 import { Calendar } from './calendar.entity';
@@ -42,6 +43,9 @@ export class CalendarForm {
 
   @OneToMany(() => FormSubmission, (submission) => submission.calendarForm)
   submissions: FormSubmission[];
+
+  @OneToMany(() => BookingLinkPreset, (preset) => preset.calendarForm)
+  bookingLinkPresets: BookingLinkPreset[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

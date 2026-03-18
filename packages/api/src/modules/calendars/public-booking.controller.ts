@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   Param,
   ParseUUIDPipe,
   Post,
@@ -18,6 +19,8 @@ import { AppointmentsService } from '../appointments/appointments.service';
 import { AppointmentStatus } from '../appointments/enums/appointment-status.enum';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { CancelAppointmentDto } from '../appointments/dto/cancel-appointment.dto';
+import { BookingLinkPresetsService } from '../booking-link-presets/booking-link-presets.service';
+import { ResolvedBookingLinkPresetDto } from '../booking-link-presets/dto/resolved-booking-link-preset.dto';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { FormSubmissionsService } from '../forms/form-submissions.service';
 import { PublicAvailabilityQueryDto } from './dto/public-availability-query.dto';
@@ -33,10 +36,13 @@ import {
 @Controller('public/book')
 @Public()
 export class PublicBookingController {
+  private readonly logger = new Logger(PublicBookingController.name);
+
   constructor(
     private readonly formSubmissionsService: FormSubmissionsService,
     private readonly appointmentsService: AppointmentsService,
     private readonly availabilityService: CalendarAvailabilityService,
+    private readonly bookingLinkPresetsService: BookingLinkPresetsService,
   ) {}
 
   private toPublicAppointmentResponse(appointment: Appointment): PublicAppointmentResponseDto {
@@ -116,6 +122,16 @@ export class PublicBookingController {
     @Body() dto: CancelAppointmentDto,
   ): Promise<void> {
     await this.appointmentsService.cancelByToken(token, dto.reason);
+  }
+
+  @Get('resolve-preset/:token')
+  @ApiOperation({ summary: 'Resolve a booking link preset token' })
+  @ApiParam({ name: 'token' })
+  @ApiResponse({ status: 200, type: ResolvedBookingLinkPresetDto })
+  @ApiResponse({ status: 400, description: 'Token expired, revoked, or usage limit reached' })
+  @ApiResponse({ status: 404, description: 'Invalid or unknown token' })
+  async resolvePreset(@Param('token') token: string): Promise<ResolvedBookingLinkPresetDto> {
+    return this.bookingLinkPresetsService.resolvePresetPayload(token);
   }
 
   @Get(':orgSlug/:calendarSlug/:calendarFormSlug')
@@ -256,11 +272,24 @@ export class PublicBookingController {
         ? metadata.bookingInstanceId
         : undefined;
 
+    const presetToken =
+      metadata.presetToken && typeof metadata.presetToken === 'string'
+        ? metadata.presetToken
+        : undefined;
+
     const result = await this.appointmentsService.createFromSubmission(
       calendarForm,
       submission,
       bookingInstanceId,
     );
+
+    if (presetToken) {
+      try {
+        await this.bookingLinkPresetsService.consumeUse(presetToken);
+      } catch (error) {
+        this.logger.error(`Failed to consume preset use for token ${presetToken}`, error);
+      }
+    }
 
     return {
       submissionId: submission.id,
