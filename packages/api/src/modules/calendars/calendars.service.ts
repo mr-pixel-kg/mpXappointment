@@ -542,7 +542,10 @@ export class CalendarsService {
     }
 
     const { tagIds, ...calendarUpdate } = dto;
-    await this.calendarRepository.update(calendar.id, calendarUpdate);
+    const cleanUpdate = Object.fromEntries(
+      Object.entries(calendarUpdate).filter(([, v]) => v !== undefined),
+    );
+    await this.calendarRepository.update(calendar.id, cleanUpdate);
 
     if (tagIds !== undefined) {
       await this.tagsService.syncCalendarTags(calendar.id, calendar.organization?.id ?? '', tagIds);
