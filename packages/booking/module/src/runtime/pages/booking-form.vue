@@ -20,7 +20,17 @@ const formSlug = route.params.formSlug as string;
 
 const { error: fetchError } = await useAsyncData(
   `booking-form-${orgSlug}-${calendarSlug}-${formSlug}`,
-  () => booking.fetchForm(orgSlug, calendarSlug, formSlug),
+  async () => {
+    const form = await booking.fetchForm(orgSlug, calendarSlug, formSlug);
+
+    const rawPreset = route.query.preset;
+    const presetToken = Array.isArray(rawPreset) ? rawPreset[0] : (rawPreset ?? undefined);
+    if (presetToken) {
+      await booking.applyPreset(presetToken);
+    }
+
+    return form;
+  },
 );
 
 const fetchErrorMessage = useFetchErrorMessage(fetchError, 'publicBooking.notFound');
@@ -40,6 +50,8 @@ useBookingSeo({ formData: booking.formData, orgSlug, calendarSlug, formSlug });
 
     <template v-else-if="booking.formData.value">
       <BookingHeader :calendar="booking.formData.value.calendar" />
+
+      <BookingError v-if="booking.presetError.value" :message="booking.presetError.value" />
 
       <BookingError
         v-if="booking.submitError.value"

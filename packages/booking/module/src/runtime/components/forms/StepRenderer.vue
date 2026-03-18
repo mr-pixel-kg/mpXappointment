@@ -5,6 +5,7 @@ import {
   type ConditionGroup,
   computed,
   useConditions,
+  useBooking,
   FormStepType,
   resolveTemplate,
   warnUnresolved,
@@ -24,6 +25,8 @@ const emit = defineEmits<{
   'update:value': [fieldId: string, value: unknown];
 }>();
 
+const booking = props.previewMode ? null : useBooking();
+
 const valuesRef = computed(() => props.values);
 const { evaluateCondition } = useConditions(valuesRef);
 
@@ -39,6 +42,10 @@ const visibleFields = computed(() => {
   if (props.step.type !== FormStepType.CUSTOM || !props.step.fields) return [];
   return props.step.fields.filter(isFieldVisible);
 });
+
+function isFieldLocked(fieldId: string): boolean {
+  return booking?.isFieldLocked(fieldId) ?? false;
+}
 
 function handleFieldUpdate(fieldId: string, value: unknown) {
   emit('update:value', fieldId, value);
@@ -72,7 +79,7 @@ const templateComponent = computed(() => {
         :field="field"
         :model-value="values[field.id]"
         :error="errors[field.id]"
-        :disabled="disabled"
+        :disabled="disabled || isFieldLocked(field.id)"
         @update:model-value="handleFieldUpdate(field.id, $event)"
       />
     </div>

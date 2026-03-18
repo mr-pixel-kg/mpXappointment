@@ -50,7 +50,8 @@
       "serverError": "A server error occurred. Please try again later.",
       "networkError": "A network error occurred. Please check your connection.",
       "generic": "An unexpected error occurred. Please try again.",
-      "retry": "Try Again"
+      "retry": "Try Again",
+      "presetInvalid": "This booking link is no longer valid. You can still fill in the form manually."
     }
   },
   "error": {
