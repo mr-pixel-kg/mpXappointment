@@ -48,7 +48,7 @@ const emit = defineEmits<{
   submit: [dto: CreateBookingLinkPresetDto];
 }>();
 
-const LAYOUT_TYPES = new Set([
+const LAYOUT_TYPES = new Set<FormFieldType>([
   FormFieldType.HEADING,
   FormFieldType.PARAGRAPH,
   FormFieldType.DIVIDER,
@@ -64,7 +64,7 @@ const INPUT_TYPE_MAP: Partial<Record<FormFieldType, string>> = {
   [FormFieldType.DATETIME]: 'datetime-local',
 };
 
-const SELECT_TYPES = new Set([
+const SELECT_TYPES = new Set<FormFieldType>([
   FormFieldType.SELECT,
   FormFieldType.MULTISELECT,
   FormFieldType.RADIO,
@@ -148,7 +148,7 @@ function handleFieldToggle(fieldId: string, field: FormField, checked: boolean) 
 
 function getFieldTypeLabel(type: FormFieldType): string {
   const config = FIELD_TYPE_CONFIG[type];
-  return config?.label ?? type;
+  return config?.labelKey ?? type;
 }
 
 function isInputType(type: FormFieldType): boolean {
