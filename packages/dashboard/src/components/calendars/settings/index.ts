@@ -13,3 +13,6 @@ export { default as CalendarPluginsManager } from './CalendarPluginsManager.vue'
 export { default as AppointmentsCalendar } from './AppointmentsCalendar.vue';
 export { default as AppointmentDetailsSheet } from './AppointmentDetailsSheet.vue';
 export { default as AppointmentStatusBadge } from './AppointmentStatusBadge.vue';
+export { default as BookingLinkPresetsSheet } from './BookingLinkPresetsSheet.vue';
+export { default as CreateBookingLinkPresetDialog } from './CreateBookingLinkPresetDialog.vue';
+export { default as EditBookingLinkPresetDialog } from './EditBookingLinkPresetDialog.vue';

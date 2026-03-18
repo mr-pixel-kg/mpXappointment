@@ -12,6 +12,7 @@ import {
   Power,
   ExternalLink,
   ClipboardList,
+  Link,
 } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type {
@@ -58,6 +59,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { BookingLinkPresetsSheet } from '@/components/calendars/settings';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -72,6 +74,7 @@ const props = defineProps<{
   calendarSlug: string;
   canManage?: boolean;
   organizationId?: string;
+  calendarId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -92,6 +95,13 @@ onMounted(fetchBookingInstances);
 
 const showDetachDialog = ref(false);
 const formToDetach = ref<CalendarFormResponseDto | null>(null);
+const presetsSheetOpen = ref(false);
+const selectedFormForPresets = ref<CalendarFormResponseDto | null>(null);
+
+function openPresetsSheet(calendarForm: CalendarFormResponseDto) {
+  selectedFormForPresets.value = calendarForm;
+  presetsSheetOpen.value = true;
+}
 
 const canManageForms = computed(() => {
   if (props.canManage !== undefined) return props.canManage;
@@ -368,6 +378,10 @@ function goToFormSettings(formSlug: string) {
                       <ClipboardList class="mr-2 h-4 w-4" />
                       {{ t('calendars.settings.formsManager.goToFormSettings') }}
                     </DropdownMenuItem>
+                    <DropdownMenuItem @click="openPresetsSheet(row.original)">
+                      <Link class="mr-2 h-4 w-4" />
+                      {{ t('calendars.settings.formsManager.managePresets') }}
+                    </DropdownMenuItem>
                     <DropdownMenuItem @click="handleToggleActive(row.original)">
                       <Power class="mr-2 h-4 w-4" />
                       {{ t('calendars.settings.formsManager.toggleActive') }}
@@ -440,6 +454,15 @@ function goToFormSettings(formSlug: string) {
         </div>
       </div>
     </div>
+
+    <BookingLinkPresetsSheet
+      v-model:open="presetsSheetOpen"
+      :calendar-form="selectedFormForPresets"
+      :organization-id="props.organizationId ?? ''"
+      :calendar-id="props.calendarId ?? ''"
+      :org-slug="props.orgSlug"
+      :calendar-slug="props.calendarSlug"
+    />
 
     <AlertDialog v-model:open="showDetachDialog">
       <AlertDialogContent>
