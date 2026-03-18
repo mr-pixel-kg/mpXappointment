@@ -148,7 +148,7 @@ function handleFieldToggle(fieldId: string, field: FormField, checked: boolean) 
 
 function getFieldTypeLabel(type: FormFieldType): string {
   const config = FIELD_TYPE_CONFIG[type];
-  return config?.labelKey ?? type;
+  return config ? t(config.labelKey) : type;
 }
 
 function isInputType(type: FormFieldType): boolean {
