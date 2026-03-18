@@ -8,8 +8,10 @@ import type {
 } from '@/types/status.types';
 
 export const statusApi = {
-  getStatusOverview: async (signal?: AbortSignal): Promise<StatusOverview> => {
-    const response = await apiClient.get<StatusOverview>('/status', { signal });
+  getStatusOverview: async (signal?: AbortSignal): Promise<StatusOverview | { enabled: false }> => {
+    const response = await apiClient.get<StatusOverview | { enabled: false }>('/status', {
+      signal,
+    });
     return response.data;
   },
 

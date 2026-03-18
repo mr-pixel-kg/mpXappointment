@@ -15,6 +15,7 @@ const incidents = ref<Incident[]>([]);
 const maintenances = ref<Maintenance[]>([]);
 const isLoading = ref(false);
 const isInitialized = ref(false);
+const isDisabled = ref(false);
 const error = ref<string | null>(null);
 
 let isFetching = false;
@@ -30,6 +31,7 @@ function isRetryableError(e: unknown): boolean {
   if (e instanceof Error && 'response' in e) {
     const status = (e as { response?: { status?: number } }).response?.status;
     if (status && status >= 400 && status < 500) return false;
+    if (status === 503) return false;
   }
   return true;
 }
@@ -46,6 +48,14 @@ async function fetchStatus(): Promise<boolean> {
 
   try {
     const overview = await statusApi.getStatusOverview(signal);
+
+    if ('enabled' in overview && overview.enabled === false) {
+      isDisabled.value = true;
+      stopPolling();
+      error.value = null;
+      isInitialized.value = true;
+      return true;
+    }
 
     summary.value = overview;
     monitors.value = overview.monitorsList;
@@ -153,11 +163,12 @@ export function useStatus() {
       isInitialized.value,
   );
 
-  const isVisible = computed(() => isInitialized.value && !error.value);
+  const isVisible = computed(() => isInitialized.value && !error.value && !isDisabled.value);
 
   onMounted(() => {
     activeInstances++;
     if (activeInstances === 1) {
+      isDisabled.value = false;
       fetchWithRetry();
       startPolling();
     }
@@ -182,6 +193,7 @@ export function useStatus() {
     isLoading,
     isInitialized,
     error,
+    isDisabled,
     hasIssues,
     issueCount,
     statusColorClass,

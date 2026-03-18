@@ -33,11 +33,12 @@ export class StatusController {
   @ApiResponse({
     status: 200,
     description: 'Unified status overview with monitors, incidents, and maintenances',
-    type: StatusOverviewResponseDto,
   })
-  @ApiResponse({ status: 503, description: 'Status provider not configured' })
-  async getStatusOverview(): Promise<StatusOverviewResponseDto> {
-    this.ensureEnabled();
+  @ApiResponse({ status: 503, description: 'Failed to fetch status overview' })
+  async getStatusOverview(): Promise<StatusOverviewResponseDto | { enabled: false }> {
+    if (!this.statusService.isEnabled()) {
+      return { enabled: false };
+    }
     const overview = await this.statusService.getStatusOverview();
     if (!overview) {
       throw new ServiceUnavailableException('Failed to fetch status overview');
