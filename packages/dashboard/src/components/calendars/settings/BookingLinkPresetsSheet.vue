@@ -138,7 +138,6 @@ watch(
       reset();
       void fetchInstances();
       void loadFieldLabels();
-      void fetchPresets(props.organizationId, props.calendarId, props.calendarForm.id);
     }
   },
 );
@@ -220,25 +219,22 @@ const canPreviousPage = computed(() => currentPage.value > 1);
 const canNextPage = computed(() => currentPage.value < totalPages.value);
 
 function handlePreviousPage() {
-  if (canPreviousPage.value && props.calendarForm) {
+  if (canPreviousPage.value) {
     setPage(currentPage.value - 1);
-    void fetchPresets(props.organizationId, props.calendarId, props.calendarForm.id);
   }
 }
 
 function handleNextPage() {
-  if (canNextPage.value && props.calendarForm) {
+  if (canNextPage.value) {
     setPage(currentPage.value + 1);
-    void fetchPresets(props.organizationId, props.calendarId, props.calendarForm.id);
   }
 }
 
 function handlePageSizeChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
 ) {
-  if (value != null && props.calendarForm) {
+  if (value != null) {
     setPageSize(Number(value));
-    void fetchPresets(props.organizationId, props.calendarId, props.calendarForm.id);
   }
 }
 
