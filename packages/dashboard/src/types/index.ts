@@ -17,5 +17,6 @@ export * from './timezone.types';
 export * from './audit.types';
 export * from './status.types';
 export * from './bulk.types';
+export * from './booking-link-preset.types';
 export * from './booking-registry.types';
 export * from './storage-stats.types';
