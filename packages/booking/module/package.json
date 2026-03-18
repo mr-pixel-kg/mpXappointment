@@ -48,6 +48,7 @@
   "scripts": {
     "prepack": "nuxt-module-build build",
     "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare",
+    "postinstall": "nuxt-module-build build --stub && nuxt-module-build prepare",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {

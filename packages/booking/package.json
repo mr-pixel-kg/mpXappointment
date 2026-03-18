@@ -6,10 +6,10 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev --dotenv ../../.env",
-    "dev:prepare": "pnpm -r dev:prepare && nuxt prepare",
+    "dev:prepare": "nuxt prepare",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "pnpm dev:prepare",
+    "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "nuxt typecheck",
