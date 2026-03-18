@@ -57,10 +57,11 @@ async function fetchStatus(): Promise<boolean> {
       return true;
     }
 
-    summary.value = overview;
-    monitors.value = overview.monitorsList;
-    incidents.value = overview.incidents;
-    maintenances.value = overview.maintenances;
+    const status = overview as StatusOverview;
+    summary.value = status;
+    monitors.value = status.monitorsList;
+    incidents.value = status.incidents;
+    maintenances.value = status.maintenances;
     error.value = null;
     isInitialized.value = true;
     lastFetchTime = Date.now();
