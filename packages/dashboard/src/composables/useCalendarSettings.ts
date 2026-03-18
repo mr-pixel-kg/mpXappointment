@@ -9,6 +9,7 @@ import { calendarFormsApi } from '@/api/calendar-forms.api';
 import { useCalendarStore } from '@/stores/calendar.store';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useAuthStore } from '@/stores/auth.store';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
 import { getApiErrorMessage } from '@/utils/error';
 import type {
   UpdateCalendarDto,
@@ -30,6 +31,7 @@ export function useCalendarSettings() {
   const calendarStore = useCalendarStore();
   const organizationStore = useOrganizationStore();
   const authStore = useAuthStore();
+  const uiStore = useUiPreferencesStore();
 
   const { currentCalendar, currentCalendarId, isOwner, isEditor, currentUserRole } =
     storeToRefs(calendarStore);
@@ -40,7 +42,7 @@ export function useCalendarSettings() {
   const membersMeta = ref<PaginationMeta | null>(null);
   const membersQuery = ref<CalendarMemberQueryDto>({
     page: 1,
-    limit: 10,
+    limit: uiStore.get<number>('pageSize:calendar-members', 10),
   });
   const membersSearchInput = ref('');
 
@@ -48,7 +50,7 @@ export function useCalendarSettings() {
   const calendarFormsMeta = ref<PaginationMeta | null>(null);
   const calendarFormsQuery = ref<CalendarFormQueryDto>({
     page: 1,
-    limit: 10,
+    limit: uiStore.get<number>('pageSize:calendar-forms', 10),
   });
   const calendarFormsSearchInput = ref('');
 
@@ -93,6 +95,7 @@ export function useCalendarSettings() {
   }
 
   function setMembersPageSize(limit: number) {
+    uiStore.set('pageSize:calendar-members', limit);
     membersQuery.value = { ...membersQuery.value, limit, page: 1 };
     void fetchMembers();
   }
@@ -284,6 +287,7 @@ export function useCalendarSettings() {
   }
 
   function setCalendarFormsPageSize(limit: number) {
+    uiStore.set('pageSize:calendar-forms', limit);
     calendarFormsQuery.value = { ...calendarFormsQuery.value, limit, page: 1 };
     void fetchCalendarForms();
   }

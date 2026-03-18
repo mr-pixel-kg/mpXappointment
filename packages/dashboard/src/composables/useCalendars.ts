@@ -25,7 +25,7 @@ export function useCalendars() {
   const calendarsMeta = ref<PaginationMeta | null>(null);
   const calendarsQuery = ref<CalendarQueryDto>({
     page: 1,
-    limit: uiStore.getPageSize('calendars', 12),
+    limit: uiStore.get<number>('pageSize:calendars', 12),
     search: '',
   });
   const calendarsSearchInput = ref('');
@@ -50,7 +50,11 @@ export function useCalendars() {
     if (newOrgId && newOrgId !== oldOrgId) {
       calendars.value = [];
       calendarsMeta.value = null;
-      calendarsQuery.value = { page: 1, limit: uiStore.getPageSize('calendars', 12), search: '' };
+      calendarsQuery.value = {
+        page: 1,
+        limit: uiStore.get<number>('pageSize:calendars', 12),
+        search: '',
+      };
       calendarsSearchInput.value = '';
       void fetchCalendars();
     }
@@ -62,6 +66,7 @@ export function useCalendars() {
   }
 
   function setCalendarsPageSize(limit: number) {
+    uiStore.set('pageSize:calendars', limit);
     calendarsQuery.value = { ...calendarsQuery.value, limit, page: 1 };
     void fetchCalendars();
   }

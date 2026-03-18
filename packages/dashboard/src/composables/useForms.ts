@@ -20,7 +20,7 @@ export function useForms() {
   const formsMeta = ref<PaginationMeta | null>(null);
   const formsQuery = ref<FormQueryDto>({
     page: 1,
-    limit: uiStore.getPageSize('forms', 12),
+    limit: uiStore.get<number>('pageSize:forms', 12),
     search: '',
   });
   const formsSearchInput = ref('');
@@ -45,7 +45,7 @@ export function useForms() {
     if (newOrgId && newOrgId !== oldOrgId) {
       forms.value = [];
       formsMeta.value = null;
-      formsQuery.value = { page: 1, limit: uiStore.getPageSize('forms', 12), search: '' };
+      formsQuery.value = { page: 1, limit: uiStore.get<number>('pageSize:forms', 12), search: '' };
       formsSearchInput.value = '';
       void fetchForms();
     }
@@ -57,6 +57,7 @@ export function useForms() {
   }
 
   function setFormsPageSize(limit: number) {
+    uiStore.set('pageSize:forms', limit);
     formsQuery.value = { ...formsQuery.value, limit, page: 1 };
     void fetchForms();
   }

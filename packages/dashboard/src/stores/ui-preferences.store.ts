@@ -4,38 +4,33 @@ import { defineStore } from 'pinia';
 export const useUiPreferencesStore = defineStore(
   'uiPreferences',
   () => {
-    const pageSizes = ref<Record<string, number>>({});
-    const collapsedGroups = ref<Record<string, boolean>>({});
+    const preferences = ref<Record<string, unknown>>({});
 
-    function getPageSize(viewKey: string, defaultSize: number): number {
-      return pageSizes.value[viewKey] ?? defaultSize;
+    function get<T>(key: string, defaultValue: T): T {
+      return (preferences.value[key] as T) ?? defaultValue;
     }
 
-    function setPageSize(viewKey: string, size: number) {
-      pageSizes.value[viewKey] = size;
+    function set<T>(key: string, value: T) {
+      preferences.value[key] = value;
     }
 
-    function isGroupCollapsed(groupKey: string): boolean {
-      return collapsedGroups.value[groupKey] ?? false;
+    function remove(key: string) {
+      delete preferences.value[key];
     }
 
-    function toggleGroup(groupKey: string, open: boolean) {
-      collapsedGroups.value[groupKey] = !open;
-    }
-
-    return {
-      pageSizes,
-      collapsedGroups,
-      getPageSize,
-      setPageSize,
-      isGroupCollapsed,
-      toggleGroup,
-    };
+    return { preferences, get, set, remove };
   },
   {
     persist: {
       key: 'ui-preferences',
-      pick: ['pageSizes', 'collapsedGroups'],
+      pick: ['preferences'],
+      afterHydrate(ctx) {
+        const prefs = ctx.store.preferences;
+        if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) {
+          ctx.store.preferences = {};
+          localStorage.removeItem('ui-preferences');
+        }
+      },
     },
   },
 );

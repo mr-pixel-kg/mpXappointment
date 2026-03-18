@@ -123,7 +123,6 @@ function handlePageSizeChange(
 ) {
   if (value != null) {
     const size = Number(value);
-    uiStore.setPageSize('forms', size);
     emit('pageSizeChange', size);
   }
 }
@@ -137,7 +136,7 @@ function getGroupKey(tagId: string): string {
 }
 
 function handleGroupToggle(tagId: string, open: boolean) {
-  uiStore.toggleGroup(getGroupKey(tagId), open);
+  uiStore.set(`collapsed:${getGroupKey(tagId)}`, !open);
 }
 
 const { tags: orgTags, fetchTags } = useTags();
@@ -287,7 +286,7 @@ const ungroupedItems = computed(() => {
       <Collapsible
         v-for="group in groupedSections"
         :key="group.tag.id"
-        :default-open="!uiStore.isGroupCollapsed(getGroupKey(group.tag.id))"
+        :default-open="!uiStore.get(`collapsed:${getGroupKey(group.tag.id)}`, false)"
         @update:open="(open: boolean) => handleGroupToggle(group.tag.id, open)"
       >
         <CollapsibleTrigger

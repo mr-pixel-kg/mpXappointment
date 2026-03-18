@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { useDebounceFn } from '@vueuse/core';
 import { bookingLinkPresetsApi } from '@/api/booking-link-presets.api';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
 import { getApiErrorMessage } from '@/utils/error';
 import type {
   BookingLinkPresetResponseDto,
@@ -14,10 +15,14 @@ import type {
 
 export function useBookingLinkPresets() {
   const { t } = useI18n();
+  const uiStore = useUiPreferencesStore();
 
   const presets = ref<BookingLinkPresetResponseDto[]>([]);
   const presetsMeta = ref<PaginationMeta | null>(null);
-  const presetsQuery = ref<BookingLinkPresetQueryDto>({ page: 1, limit: 10 });
+  const presetsQuery = ref<BookingLinkPresetQueryDto>({
+    page: 1,
+    limit: uiStore.get<number>('pageSize:booking-presets', 10),
+  });
   const searchInput = ref('');
 
   const isLoading = ref(false);
@@ -61,13 +66,14 @@ export function useBookingLinkPresets() {
   }
 
   function setPageSize(limit: number) {
+    uiStore.set('pageSize:booking-presets', limit);
     presetsQuery.value = { ...presetsQuery.value, limit, page: 1 };
   }
 
   function reset() {
     presets.value = [];
     presetsMeta.value = null;
-    presetsQuery.value = { page: 1, limit: 10 };
+    presetsQuery.value = { page: 1, limit: uiStore.get<number>('pageSize:booking-presets', 10) };
     searchInput.value = '';
   }
 

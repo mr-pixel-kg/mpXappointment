@@ -9,6 +9,7 @@ import { sessionsApi } from '@/api/sessions.api';
 import { getApiErrorMessage } from '@/utils/error';
 import { setLocale, type SupportedLocale } from '@/i18n';
 import { useTheme } from '@/composables/useTheme';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
 import type {
   ChangePasswordDto,
   PaginationMeta,
@@ -22,12 +23,13 @@ export function useSettings() {
   const router = useRouter();
   const authStore = useAuthStore();
   const { applyTheme } = useTheme();
+  const uiStore = useUiPreferencesStore();
 
   const sessions = ref<Session[]>([]);
   const sessionsMeta = ref<PaginationMeta | null>(null);
   const sessionsQuery = ref<SessionQueryDto>({
     page: 1,
-    limit: 5,
+    limit: uiStore.get<number>('pageSize:sessions', 5),
     search: '',
   });
   const sessionsSearchInput = ref('');
@@ -74,6 +76,7 @@ export function useSettings() {
   }
 
   function setSessionsPageSize(limit: number) {
+    uiStore.set('pageSize:sessions', limit);
     sessionsQuery.value = { ...sessionsQuery.value, limit, page: 1 };
     void fetchSessions();
   }

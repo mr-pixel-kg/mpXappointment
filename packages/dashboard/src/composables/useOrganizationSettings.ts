@@ -9,6 +9,7 @@ import { membershipApi } from '@/api/memberships.api';
 import { organizationPluginsApi } from '@/api/plugins.api';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useAuthStore } from '@/stores/auth.store';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
 import { getApiErrorMessage } from '@/utils/error';
 import type {
   UpdateOrganizationDto,
@@ -28,6 +29,7 @@ export function useOrganizationSettings() {
 
   const organizationStore = useOrganizationStore();
   const authStore = useAuthStore();
+  const uiStore = useUiPreferencesStore();
 
   const { currentOrganization, currentOrganizationId, isOwner, isAdmin, currentUserRole } =
     storeToRefs(organizationStore);
@@ -36,7 +38,7 @@ export function useOrganizationSettings() {
   const membersMeta = ref<PaginationMeta | null>(null);
   const membersQuery = ref<MembershipQueryDto>({
     page: 1,
-    limit: 10,
+    limit: uiStore.get<number>('pageSize:org-members', 10),
     search: '',
   });
   const membersSearchInput = ref('');
@@ -45,7 +47,7 @@ export function useOrganizationSettings() {
   const invitationsMeta = ref<PaginationMeta | null>(null);
   const invitationsQuery = ref<InvitationQueryDto>({
     page: 1,
-    limit: 10,
+    limit: uiStore.get<number>('pageSize:org-invitations', 10),
     search: '',
   });
   const invitationsSearchInput = ref('');
@@ -98,12 +100,20 @@ export function useOrganizationSettings() {
 
   watch(currentOrganizationId, (newOrgId, oldOrgId) => {
     if (newOrgId && newOrgId !== oldOrgId) {
-      membersQuery.value = { page: 1, limit: 10, search: '' };
+      membersQuery.value = {
+        page: 1,
+        limit: uiStore.get<number>('pageSize:org-members', 10),
+        search: '',
+      };
       membersSearchInput.value = '';
       members.value = [];
       membersMeta.value = null;
 
-      invitationsQuery.value = { page: 1, limit: 10, search: '' };
+      invitationsQuery.value = {
+        page: 1,
+        limit: uiStore.get<number>('pageSize:org-invitations', 10),
+        search: '',
+      };
       invitationsSearchInput.value = '';
       invitations.value = [];
       invitationsMeta.value = null;
@@ -118,6 +128,7 @@ export function useOrganizationSettings() {
   }
 
   function setMembersPageSize(limit: number) {
+    uiStore.set('pageSize:org-members', limit);
     membersQuery.value = { ...membersQuery.value, limit, page: 1 };
     void fetchMembers();
   }
@@ -128,6 +139,7 @@ export function useOrganizationSettings() {
   }
 
   function setInvitationsPageSize(limit: number) {
+    uiStore.set('pageSize:org-invitations', limit);
     invitationsQuery.value = { ...invitationsQuery.value, limit, page: 1 };
     void fetchInvitations();
   }

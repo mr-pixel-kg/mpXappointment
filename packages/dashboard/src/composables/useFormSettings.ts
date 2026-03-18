@@ -8,6 +8,7 @@ import { formsApi } from '@/api/forms.api';
 import { useFormStore } from '@/stores/form.store';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useAuthStore } from '@/stores/auth.store';
+import { useUiPreferencesStore } from '@/stores/ui-preferences.store';
 import { getApiErrorMessage } from '@/utils/error';
 import type {
   UpdateFormDto,
@@ -25,6 +26,7 @@ export function useFormSettings() {
   const formStore = useFormStore();
   const organizationStore = useOrganizationStore();
   const authStore = useAuthStore();
+  const uiStore = useUiPreferencesStore();
 
   const { currentForm, currentFormId, isOwner, isEditor, currentUserRole } = storeToRefs(formStore);
 
@@ -34,7 +36,7 @@ export function useFormSettings() {
   const membersMeta = ref<PaginationMeta | null>(null);
   const membersQuery = ref<FormMemberQueryDto>({
     page: 1,
-    limit: 10,
+    limit: uiStore.get<number>('pageSize:form-members', 10),
   });
   const membersSearchInput = ref('');
 
@@ -77,6 +79,7 @@ export function useFormSettings() {
   }
 
   function setMembersPageSize(limit: number) {
+    uiStore.set('pageSize:form-members', limit);
     membersQuery.value = { ...membersQuery.value, limit, page: 1 };
     void fetchMembers();
   }
