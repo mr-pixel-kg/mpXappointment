@@ -22,8 +22,9 @@ export function useBookingLinkPresets() {
   const presetsQuery = ref<BookingLinkPresetQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:booking-presets', 10),
+    search: uiStore.get<string>('search:booking-presets', '') || undefined,
   });
-  const searchInput = ref('');
+  const searchInput = ref(uiStore.get<string>('search:booking-presets', ''));
 
   const isLoading = ref(false);
   const createLoading = ref(false);
@@ -39,7 +40,8 @@ export function useBookingLinkPresets() {
     };
   }, 300);
 
-  watch(searchInput, () => {
+  watch(searchInput, (value) => {
+    uiStore.set('search:booking-presets', value);
     debouncedSearch();
   });
 

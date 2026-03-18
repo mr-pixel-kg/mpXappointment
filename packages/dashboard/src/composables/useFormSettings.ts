@@ -37,8 +37,9 @@ export function useFormSettings() {
   const membersQuery = ref<FormMemberQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:form-members', 10),
+    search: uiStore.get<string>('search:form-members', ''),
   });
-  const membersSearchInput = ref('');
+  const membersSearchInput = ref(uiStore.get<string>('search:form-members', ''));
 
   const updateLoading = ref(false);
   const membersLoading = ref(false);
@@ -70,6 +71,7 @@ export function useFormSettings() {
   }, 300);
 
   watch(membersSearchInput, (value) => {
+    uiStore.set('search:form-members', value);
     debouncedMembersSearch(value);
   });
 

@@ -28,7 +28,6 @@ export const useUiPreferencesStore = defineStore(
         const prefs = ctx.store.preferences;
         if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) {
           ctx.store.preferences = {};
-          localStorage.removeItem('ui-preferences');
         }
       },
     },

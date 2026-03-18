@@ -21,9 +21,9 @@ export function useForms() {
   const formsQuery = ref<FormQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:forms', 12),
-    search: '',
+    search: uiStore.get<string>('search:forms', ''),
   });
-  const formsSearchInput = ref('');
+  const formsSearchInput = ref(uiStore.get<string>('search:forms', ''));
 
   const formsLoading = ref(false);
   const createLoading = ref(false);
@@ -38,6 +38,7 @@ export function useForms() {
   }, 300);
 
   watch(formsSearchInput, (value) => {
+    uiStore.set('search:forms', value);
     debouncedFormsSearch(value);
   });
 

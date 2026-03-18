@@ -30,9 +30,9 @@ export function useSettings() {
   const sessionsQuery = ref<SessionQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:sessions', 5),
-    search: '',
+    search: uiStore.get<string>('search:sessions', ''),
   });
-  const sessionsSearchInput = ref('');
+  const sessionsSearchInput = ref(uiStore.get<string>('search:sessions', ''));
   const sessionsLoading = ref(false);
 
   const profileLoading = ref(false);
@@ -67,6 +67,7 @@ export function useSettings() {
   }, 300);
 
   watch(sessionsSearchInput, (value) => {
+    uiStore.set('search:sessions', value);
     debouncedSessionsSearch(value);
   });
 

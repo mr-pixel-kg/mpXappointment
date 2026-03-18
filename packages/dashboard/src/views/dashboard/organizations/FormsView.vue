@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
@@ -19,11 +19,9 @@ const { currentOrganizationSlug } = storeToRefs(organizationStore);
 const {
   forms,
   formsMeta,
-  formsQuery,
   formsSearchInput,
   formsLoading,
   createLoading,
-  fetchForms,
   setFormsPage,
   setFormsPageSize,
   setFormsFilter,
@@ -31,10 +29,6 @@ const {
 } = useForms();
 
 const showCreateDialog = ref(false);
-
-onMounted(() => {
-  fetchForms();
-});
 
 async function handleCreate(data: CreateFormDto) {
   const result = await handleCreateForm(data);
@@ -69,7 +63,6 @@ function handleFormClick(form: FormResponseDto) {
     <FormGrid
       :forms="forms"
       :meta="formsMeta"
-      :query="formsQuery"
       :is-loading="formsLoading"
       :search-value="formsSearchInput"
       @update:search-value="(v) => (formsSearchInput = v)"

@@ -39,18 +39,18 @@ export function useOrganizationSettings() {
   const membersQuery = ref<MembershipQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:org-members', 10),
-    search: '',
+    search: uiStore.get<string>('search:org-members', ''),
   });
-  const membersSearchInput = ref('');
+  const membersSearchInput = ref(uiStore.get<string>('search:org-members', ''));
 
   const invitations = ref<InvitationResponseDto[]>([]);
   const invitationsMeta = ref<PaginationMeta | null>(null);
   const invitationsQuery = ref<InvitationQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:org-invitations', 10),
-    search: '',
+    search: uiStore.get<string>('search:org-invitations', ''),
   });
-  const invitationsSearchInput = ref('');
+  const invitationsSearchInput = ref(uiStore.get<string>('search:org-invitations', ''));
 
   const registryPlugins = ref<PluginListItemDto[]>([]);
   const pluginsLoading = ref(false);
@@ -91,10 +91,12 @@ export function useOrganizationSettings() {
   }, 300);
 
   watch(membersSearchInput, (value) => {
+    uiStore.set('search:org-members', value);
     debouncedMembersSearch(value);
   });
 
   watch(invitationsSearchInput, (value) => {
+    uiStore.set('search:org-invitations', value);
     debouncedInvitationsSearch(value);
   });
 

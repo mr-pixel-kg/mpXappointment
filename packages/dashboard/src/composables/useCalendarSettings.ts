@@ -43,16 +43,18 @@ export function useCalendarSettings() {
   const membersQuery = ref<CalendarMemberQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:calendar-members', 10),
+    search: uiStore.get<string>('search:calendar-members', ''),
   });
-  const membersSearchInput = ref('');
+  const membersSearchInput = ref(uiStore.get<string>('search:calendar-members', ''));
 
   const calendarForms = ref<CalendarFormResponseDto[]>([]);
   const calendarFormsMeta = ref<PaginationMeta | null>(null);
   const calendarFormsQuery = ref<CalendarFormQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:calendar-forms', 10),
+    search: uiStore.get<string>('search:calendar-forms', ''),
   });
-  const calendarFormsSearchInput = ref('');
+  const calendarFormsSearchInput = ref(uiStore.get<string>('search:calendar-forms', ''));
 
   const updateLoading = ref(false);
   const membersLoading = ref(false);
@@ -86,6 +88,7 @@ export function useCalendarSettings() {
   }, 300);
 
   watch(membersSearchInput, (value) => {
+    uiStore.set('search:calendar-members', value);
     debouncedMembersSearch(value);
   });
 
@@ -269,16 +272,18 @@ export function useCalendarSettings() {
     }
   }
 
-  const debouncedFormsSearch = useDebounceFn(() => {
+  const debouncedFormsSearch = useDebounceFn((value: string) => {
     calendarFormsQuery.value = {
       ...calendarFormsQuery.value,
+      search: value,
       page: 1,
     };
     void fetchCalendarForms();
   }, 300);
 
-  watch(calendarFormsSearchInput, () => {
-    debouncedFormsSearch();
+  watch(calendarFormsSearchInput, (value) => {
+    uiStore.set('search:calendar-forms', value);
+    debouncedFormsSearch(value);
   });
 
   function setCalendarFormsPage(page: number) {

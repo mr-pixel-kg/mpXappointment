@@ -26,9 +26,9 @@ export function useCalendars() {
   const calendarsQuery = ref<CalendarQueryDto>({
     page: 1,
     limit: uiStore.get<number>('pageSize:calendars', 12),
-    search: '',
+    search: uiStore.get<string>('search:calendars', ''),
   });
-  const calendarsSearchInput = ref('');
+  const calendarsSearchInput = ref(uiStore.get<string>('search:calendars', ''));
 
   const calendarsLoading = ref(false);
   const createLoading = ref(false);
@@ -43,6 +43,7 @@ export function useCalendars() {
   }, 300);
 
   watch(calendarsSearchInput, (value) => {
+    uiStore.set('search:calendars', value);
     debouncedCalendarsSearch(value);
   });
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
@@ -19,11 +19,9 @@ const { currentOrganizationSlug } = storeToRefs(organizationStore);
 const {
   calendars,
   calendarsMeta,
-  calendarsQuery,
   calendarsSearchInput,
   calendarsLoading,
   createLoading,
-  fetchCalendars,
   setCalendarsPage,
   setCalendarsPageSize,
   setCalendarsFilter,
@@ -31,10 +29,6 @@ const {
 } = useCalendars();
 
 const showCreateDialog = ref(false);
-
-onMounted(() => {
-  fetchCalendars();
-});
 
 async function handleCreate(data: CreateCalendarDto) {
   const result = await handleCreateCalendar(data);
@@ -69,7 +63,6 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
     <CalendarGrid
       :calendars="calendars"
       :meta="calendarsMeta"
-      :query="calendarsQuery"
       :is-loading="calendarsLoading"
       :search-value="calendarsSearchInput"
       @update:search-value="(v) => (calendarsSearchInput = v)"

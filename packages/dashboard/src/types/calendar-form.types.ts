@@ -37,5 +37,6 @@ export interface UpdateCalendarFormDto {
 export interface CalendarFormQueryDto {
   page?: number;
   limit?: number;
+  search?: string;
   isActive?: boolean;
 }

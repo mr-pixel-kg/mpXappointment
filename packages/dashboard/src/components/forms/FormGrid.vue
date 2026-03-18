@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { FileX2, Search, ChevronRight } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
@@ -36,7 +36,6 @@ const props = defineProps<{
   meta: PaginationMeta | null;
   isLoading?: boolean;
   searchValue: string;
-  query?: FormQueryDto;
 }>();
 
 const emit = defineEmits<{
@@ -47,53 +46,50 @@ const emit = defineEmits<{
   formClick: [form: FormResponseDto];
 }>();
 
-const statusFilter = ref<string>('all');
-const visibilityFilter = ref<string>('all');
-const roleFilter = ref<string>('all');
+const uiStore = useUiPreferencesStore();
+const organizationStore = useOrganizationStore();
+const { currentOrganizationId } = storeToRefs(organizationStore);
 
-watch(
-  () => props.query,
-  (query) => {
-    if (query) {
-      statusFilter.value =
-        query.isActive === undefined ? 'all' : query.isActive ? 'active' : 'inactive';
-      visibilityFilter.value = query.visibility ?? 'all';
-      roleFilter.value = query.role ?? 'all';
-    }
-  },
-  { immediate: true },
-);
+const statusFilter = ref<string>(uiStore.get('filter:forms:status', 'all'));
+const visibilityFilter = ref<string>(uiStore.get('filter:forms:visibility', 'all'));
+const roleFilter = ref<string>(uiStore.get('filter:forms:role', 'all'));
+
+function buildFiltersFromState(): Partial<FormQueryDto> {
+  return {
+    isActive:
+      statusFilter.value === 'active'
+        ? true
+        : statusFilter.value === 'inactive'
+          ? false
+          : undefined,
+    visibility:
+      visibilityFilter.value !== 'all' ? (visibilityFilter.value as FormVisibility) : undefined,
+    role: roleFilter.value !== 'all' ? (roleFilter.value as FormRole) : undefined,
+  };
+}
 
 function handleStatusChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
 ) {
-  if (value === 'all') {
-    emit('filterChange', { isActive: undefined });
-  } else if (value === 'active') {
-    emit('filterChange', { isActive: true });
-  } else if (value === 'inactive') {
-    emit('filterChange', { isActive: false });
-  }
+  statusFilter.value = String(value ?? 'all');
+  uiStore.set('filter:forms:status', statusFilter.value);
+  emit('filterChange', buildFiltersFromState());
 }
 
 function handleVisibilityChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
 ) {
-  if (value === 'all') {
-    emit('filterChange', { visibility: undefined });
-  } else {
-    emit('filterChange', { visibility: value as FormVisibility });
-  }
+  visibilityFilter.value = String(value ?? 'all');
+  uiStore.set('filter:forms:visibility', visibilityFilter.value);
+  emit('filterChange', buildFiltersFromState());
 }
 
 function handleRoleChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
 ) {
-  if (value === 'all') {
-    emit('filterChange', { role: undefined });
-  } else {
-    emit('filterChange', { role: value as FormRole });
-  }
+  roleFilter.value = String(value ?? 'all');
+  uiStore.set('filter:forms:role', roleFilter.value);
+  emit('filterChange', buildFiltersFromState());
 }
 
 const currentPage = computed(() => props.meta?.currentPage ?? 1);
@@ -113,10 +109,6 @@ function handleNextPage() {
     emit('pageChange', currentPage.value + 1);
   }
 }
-
-const uiStore = useUiPreferencesStore();
-const organizationStore = useOrganizationStore();
-const { currentOrganizationId } = storeToRefs(organizationStore);
 
 function handlePageSizeChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
@@ -142,6 +134,7 @@ function handleGroupToggle(tagId: string, open: boolean) {
 const { tags: orgTags, fetchTags } = useTags();
 onMounted(() => {
   fetchTags();
+  emit('filterChange', buildFiltersFromState());
 });
 
 const groupedSections = computed(() => {
