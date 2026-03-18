@@ -58,7 +58,7 @@ function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
         </div>
 
         <span
-          class="max-w-24 truncate text-center text-sm font-medium"
+          class="line-clamp-2 max-w-32 text-center text-sm font-medium sm:max-w-40"
           :class="{
             'text-foreground': getStepState(index) !== 'upcoming',
             'text-muted-foreground': getStepState(index) === 'upcoming',

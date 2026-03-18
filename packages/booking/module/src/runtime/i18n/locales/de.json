@@ -50,7 +50,8 @@
       "serverError": "Ein Serverfehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
       "networkError": "Ein Netzwerkfehler ist aufgetreten. Bitte überprüfen Sie Ihre Verbindung.",
       "generic": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "presetInvalid": "Dieser Buchungslink ist nicht mehr gültig. Sie können das Formular weiterhin manuell ausfüllen."
     }
   },
   "error": {

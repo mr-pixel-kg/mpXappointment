@@ -23,6 +23,7 @@ export class PublicBookingSubmitDto {
     locale?: string;
     timezone?: string;
     bookingInstanceId?: string;
+    presetToken?: string;
   };
 }
 

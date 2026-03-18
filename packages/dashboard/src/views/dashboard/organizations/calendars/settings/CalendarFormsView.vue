@@ -21,6 +21,7 @@ const {
   calendarFormsMeta,
   calendarFormsSearchInput,
   currentUserRole,
+  currentCalendarId,
   calendarFormsLoading,
   attachFormLoading,
   updateCalendarFormLoading,
@@ -94,6 +95,7 @@ async function onDetachForm(calendarFormId: string) {
         :calendar-slug="currentCalendar?.slug ?? ''"
         :can-manage="canManageForms"
         :organization-id="currentOrganizationId ?? undefined"
+        :calendar-id="currentCalendarId ?? undefined"
         @update:search-value="(v) => (calendarFormsSearchInput = v)"
         @page-change="setCalendarFormsPage"
         @page-size-change="setCalendarFormsPageSize"

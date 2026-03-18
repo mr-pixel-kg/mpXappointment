@@ -13,6 +13,8 @@ export type {
   AvailabilitySlotDto,
   WeeklyScheduleDto,
   SubmissionMetadata,
+  ResolvedFieldOverrideDto,
+  ResolvedBookingLinkPresetDto,
 } from './definitions/public-booking.types';
 
 export {

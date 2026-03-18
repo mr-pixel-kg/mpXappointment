@@ -10,6 +10,7 @@ import {
   isRetryableError,
   type PublicBookingFormResponseDto,
   type PublicBookingSubmissionResponseDto,
+  type ResolvedFieldOverrideDto,
   type FormSchema,
   type UserFacingError,
 } from '#imports';
@@ -28,6 +29,10 @@ export const useBookingStore = defineStore('booking', () => {
   const submissionResult = ref<PublicBookingSubmissionResponseDto | null>(null);
   const lastSubmittedData = ref<Record<string, unknown> | null>(null);
 
+  const presetOverrides = ref<Record<string, ResolvedFieldOverrideDto>>({});
+  const presetToken = ref<string | null>(null);
+  const presetError = ref<string | null>(null);
+
   const formSchema = computed<FormSchema | null>(() => formData.value?.form.schema ?? null);
   const isConfirmed = computed(
     () => submissionResult.value?.status === AppointmentStatus.CONFIRMED,
@@ -37,6 +42,30 @@ export const useBookingStore = defineStore('booking', () => {
   async function fetchForm(orgSlug: string, calendarSlug: string, formSlug: string) {
     formData.value = await api.getFormBySlug(orgSlug, calendarSlug, formSlug);
     return formData.value;
+  }
+
+  async function applyPreset(token: string) {
+    presetError.value = null;
+    try {
+      const resolved = await api.resolvePreset(token);
+      const overrides: Record<string, ResolvedFieldOverrideDto> = {};
+      for (const field of resolved.fields) {
+        overrides[field.fieldId] = field;
+        if ('value' in field) {
+          values.value[field.fieldId] = field.value;
+        }
+      }
+      presetOverrides.value = overrides;
+      presetToken.value = token;
+    } catch (e) {
+      presetOverrides.value = {};
+      presetToken.value = null;
+      presetError.value = e instanceof Error ? e.message : t('publicBooking.errors.presetInvalid');
+    }
+  }
+
+  function isFieldLocked(fieldId: string): boolean {
+    return presetOverrides.value[fieldId]?.isLocked === true;
   }
 
   async function submitBooking(data: Record<string, unknown>) {
@@ -65,10 +94,12 @@ export const useBookingStore = defineStore('booking', () => {
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
               referrer: document.referrer || undefined,
               ...(bookingInstanceId ? { bookingInstanceId } : {}),
+              ...(presetToken.value ? { presetToken: presetToken.value } : {}),
             }
-          : bookingInstanceId
-            ? { bookingInstanceId }
-            : undefined,
+          : {
+              ...(bookingInstanceId ? { bookingInstanceId } : {}),
+              ...(presetToken.value ? { presetToken: presetToken.value } : {}),
+            },
       });
       await nuxtApp.callHook('booking:after-submit', {
         result: submissionResult.value,
@@ -93,6 +124,11 @@ export const useBookingStore = defineStore('booking', () => {
   }
 
   function updateValue(fieldId: string, value: unknown) {
+    if (isFieldLocked(fieldId)) return;
+    values.value[fieldId] = value;
+  }
+
+  function forceSetValue(fieldId: string, value: unknown) {
     values.value[fieldId] = value;
   }
 
@@ -104,6 +140,9 @@ export const useBookingStore = defineStore('booking', () => {
     submitError.value = null;
     submissionResult.value = null;
     lastSubmittedData.value = null;
+    presetOverrides.value = {};
+    presetToken.value = null;
+    presetError.value = null;
   }
 
   return {
@@ -114,10 +153,16 @@ export const useBookingStore = defineStore('booking', () => {
     submitError,
     submissionResult,
     lastSubmittedData,
+    presetOverrides,
+    presetToken,
+    presetError,
     formSchema,
     isConfirmed,
     calendarFormId,
     fetchForm,
+    applyPreset,
+    isFieldLocked,
+    forceSetValue,
     submitBooking,
     retrySubmit,
     updateValue,

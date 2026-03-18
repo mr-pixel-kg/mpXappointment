@@ -39,6 +39,9 @@ export function useBooking() {
     submitBooking: store.submitBooking,
     retrySubmit: store.retrySubmit,
     fetchForm: store.fetchForm,
+    applyPreset: store.applyPreset,
+    isFieldLocked: store.isFieldLocked,
+    forceSetValue: store.forceSetValue,
     reset: store.$reset,
   };
 }

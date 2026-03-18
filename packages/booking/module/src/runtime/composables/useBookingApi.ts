@@ -9,6 +9,7 @@ import {
   type CancelAppointmentDto,
   type PublicAvailabilityQueryDto,
   type PublicAvailabilityResponseDto,
+  type ResolvedBookingLinkPresetDto,
 } from '#imports';
 import { ofetch } from 'ofetch';
 
@@ -30,6 +31,7 @@ export interface BookingApi {
   confirmByToken(token: string): Promise<PublicAppointmentResponseDto>;
   getByCancellationToken(token: string): Promise<PublicAppointmentResponseDto>;
   cancelByToken(token: string, payload?: CancelAppointmentDto): Promise<void>;
+  resolvePreset(token: string): Promise<ResolvedBookingLinkPresetDto>;
 }
 
 export function useBookingApi(): BookingApi {
@@ -101,6 +103,10 @@ export function useBookingApi(): BookingApi {
         method: 'POST',
         body: payload,
       });
+    },
+
+    resolvePreset(token: string): Promise<ResolvedBookingLinkPresetDto> {
+      return apiFetch(`/public/book/resolve-preset/${token}`);
     },
   };
 }

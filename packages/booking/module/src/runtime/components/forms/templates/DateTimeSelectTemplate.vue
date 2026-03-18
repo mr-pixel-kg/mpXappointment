@@ -7,8 +7,10 @@ import {
   type DateTimeSelectConfig,
   useI18n,
   useFormatters,
+  useBooking,
   computed,
   ref,
+  watch,
   TemplateFieldId,
   useAvailability,
   formatCalendarDate,
@@ -28,6 +30,21 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n();
 const { formatTime, formatDateShort, isoToLocalDateString } = useFormatters();
+
+const booking = props.previewMode ? null : useBooking();
+
+function isLocked(fieldId: string): boolean {
+  return booking?.isFieldLocked(fieldId) ?? false;
+}
+
+const isDurationLocked = computed(() => isLocked(TemplateFieldId.DURATION));
+const isDateLocked = computed(
+  () => isLocked(TemplateFieldId.DATE) || isLocked(TemplateFieldId.START_TIME),
+);
+const isTimeLocked = computed(
+  () => isLocked(TemplateFieldId.START_TIME) || isLocked(TemplateFieldId.TIME),
+);
+const hasPresetDate = computed(() => !!(props.values[TemplateFieldId.DATE] as string | undefined));
 
 const selectedCalendarDate = ref('');
 
@@ -77,16 +94,19 @@ const defaultDuration = computed(() => {
   return undefined;
 });
 
-const currentDuration = computed(
-  () => (props.values[TemplateFieldId.DURATION] as number | null) ?? null,
-);
+const currentDuration = computed(() => {
+  const val = props.values[TemplateFieldId.DURATION];
+  if (val === null || val === undefined) return null;
+  const num = Number(val);
+  return Number.isNaN(num) ? null : num;
+});
 const selectedDuration = computed(() => currentDuration.value ?? defaultDuration.value ?? null);
 
 const selectedDate = computed(() => {
   const startTime = props.values[TemplateFieldId.START_TIME] as string | undefined;
-  if (startTime) {
-    return isoToLocalDateString(startTime);
-  }
+  if (startTime) return isoToLocalDateString(startTime);
+  const dateValue = props.values[TemplateFieldId.DATE] as string | undefined;
+  if (dateValue) return dateValue;
   return selectedCalendarDate.value;
 });
 
@@ -166,7 +186,7 @@ const timeSlotErrors = computed(() => {
   return [];
 });
 
-function calendarDateFromValue(dateStr: string): DateValue | undefined {
+function safeParseDateValue(dateStr: string | undefined): DateValue | undefined {
   if (!dateStr) return undefined;
   try {
     return parseDate(dateStr);
@@ -174,6 +194,18 @@ function calendarDateFromValue(dateStr: string): DateValue | undefined {
     return undefined;
   }
 }
+
+const calendarPlaceholder = computed(
+  () =>
+    safeParseDateValue(props.values[TemplateFieldId.DATE] as string | undefined) ??
+    today(getLocalTimeZone()),
+);
+
+const calendarModelValue = computed(() => safeParseDateValue(selectedDate.value));
+
+const calendarMinValue = computed(() =>
+  hasPresetDate.value ? undefined : today(getLocalTimeZone()),
+);
 
 function isDateDisabled(date: DateValue): boolean {
   if (props.previewMode) return false;
@@ -190,11 +222,10 @@ function clearTimeFields() {
 }
 
 function handleDateChange(newDate: DateValue | undefined) {
+  if (isDateLocked.value) return;
   if (!newDate) {
     selectedCalendarDate.value = '';
-    if (props.previewMode) {
-      clearSlots();
-    }
+    if (props.previewMode) clearSlots();
     clearTimeFields();
     return;
   }
@@ -203,9 +234,7 @@ function handleDateChange(newDate: DateValue | undefined) {
 
   if (dateStr === selectedCalendarDate.value || dateStr === selectedDate.value) {
     selectedCalendarDate.value = '';
-    if (props.previewMode) {
-      clearSlots();
-    }
+    if (props.previewMode) clearSlots();
     clearTimeFields();
     return;
   }
@@ -225,18 +254,20 @@ function updateDuration(value: string) {
   const numValue = Number(value);
 
   if (selectedDuration.value === numValue) {
-    selectedCalendarDate.value = '';
-    if (props.previewMode) {
-      clearSlots();
+    if (!isDateLocked.value) {
+      selectedCalendarDate.value = '';
+      clearTimeFields();
     }
+    if (props.previewMode) clearSlots();
     emit('update:value', TemplateFieldId.DURATION, null);
-    clearTimeFields();
     return;
   }
 
-  selectedCalendarDate.value = '';
+  if (!isDateLocked.value) {
+    selectedCalendarDate.value = '';
+    clearTimeFields();
+  }
   emit('update:value', TemplateFieldId.DURATION, numValue);
-  clearTimeFields();
 }
 
 function selectTimeSlot(slot: AvailabilitySlotDto) {
@@ -248,9 +279,50 @@ function selectTimeSlot(slot: AvailabilitySlotDto) {
   emit('update:value', TemplateFieldId.END_TIME, slot.end);
 }
 
+const presetSlotApplied = ref(false);
+
+function tryAutoSelectPresetSlot(slots: readonly AvailabilitySlotDto[]) {
+  if (presetSlotApplied.value || slots.length === 0 || !booking) return;
+  presetSlotApplied.value = true;
+
+  if (selectedTimeSlot.value) return;
+
+  const presetStartTime = props.values[TemplateFieldId.START_TIME] as string | undefined;
+  const presetTime = props.values[TemplateFieldId.TIME] as string | undefined;
+  if (!presetStartTime && !presetTime) return;
+
+  const presetDate = props.values[TemplateFieldId.DATE] as string | undefined;
+  const candidates = presetDate
+    ? slots.filter((s) => isoToLocalDateString(s.start) === presetDate)
+    : slots;
+
+  const match =
+    (presetStartTime && candidates.find((s) => s.start === presetStartTime)) ||
+    (presetTime && candidates.find((s) => formatTime(s.start) === presetTime));
+
+  if (!match) return;
+
+  if (!presetDate) {
+    booking.forceSetValue(TemplateFieldId.DATE, isoToLocalDateString(match.start));
+  }
+  booking.forceSetValue(TemplateFieldId.TIME, formatTime(match.start));
+  booking.forceSetValue(TemplateFieldId.START_TIME, match.start);
+  booking.forceSetValue(TemplateFieldId.END_TIME, match.end);
+}
+
+watch(availableSlots, (slots) => tryAutoSelectPresetSlot(slots));
+
 onMounted(() => {
   if (currentDuration.value === null && defaultDuration.value !== undefined) {
     emit('update:value', TemplateFieldId.DURATION, defaultDuration.value);
+  }
+
+  const presetStartTime = props.values[TemplateFieldId.START_TIME] as string | undefined;
+  const presetDate = props.values[TemplateFieldId.DATE] as string | undefined;
+  if (presetStartTime) {
+    selectedCalendarDate.value = isoToLocalDateString(presetStartTime);
+  } else if (presetDate) {
+    selectedCalendarDate.value = presetDate;
   }
 
   if (!props.previewMode && props.calendarFormId) {
@@ -286,7 +358,7 @@ onMounted(() => {
               :variant="selectedDuration === Number(option.value) ? 'default' : 'outline'"
               type="button"
               class="flex-1 justify-center"
-              :disabled="disabled"
+              :disabled="disabled || isDurationLocked"
               @click="updateDuration(option.value)"
             >
               {{ option.label }}
@@ -303,17 +375,21 @@ onMounted(() => {
               <label class="text-base font-medium">{{ dateLabel }}</label>
               <div
                 class="rounded-lg border"
-                :class="{ 'border-destructive': dateErrors.length > 0 }"
+                :class="[
+                  { 'border-destructive': dateErrors.length > 0 },
+                  isDateLocked ? 'pointer-events-none opacity-60' : '',
+                ]"
               >
                 <Calendar
-                  :default-placeholder="today(getLocalTimeZone())"
-                  :model-value="calendarDateFromValue(selectedDate || '')"
+                  :default-placeholder="calendarPlaceholder"
+                  :model-value="calendarModelValue"
                   :locale="locale"
                   :week-starts-on="1"
                   class="w-full"
                   :disabled="disabled"
-                  :is-date-disabled="isDateDisabled"
-                  :min-value="today(getLocalTimeZone())"
+                  :is-date-disabled="isDateLocked ? undefined : isDateDisabled"
+                  :min-value="calendarMinValue"
+                  :prevent-deselect="true"
                   layout="month-and-year"
                   @update:model-value="handleDateChange"
                 />
@@ -365,7 +441,7 @@ onMounted(() => {
                     :variant="selectedTimeSlot?.start === slot.start ? 'default' : 'outline'"
                     type="button"
                     class="w-full justify-start"
-                    :disabled="disabled"
+                    :disabled="disabled || isTimeLocked"
                     @click="selectTimeSlot(slot)"
                   >
                     {{ formatTime(slot.start) }} - {{ formatTime(slot.end) }}

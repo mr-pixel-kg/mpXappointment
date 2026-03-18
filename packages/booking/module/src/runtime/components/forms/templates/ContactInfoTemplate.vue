@@ -5,6 +5,7 @@ import {
   TemplateFieldId,
   computed,
   useI18n,
+  useBooking,
 } from '#imports';
 import { Mail, Phone } from 'lucide-vue-next';
 
@@ -15,6 +16,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const booking = props.previewMode ? null : useBooking();
 
 const firstNameField = computed(() =>
   props.step.fields?.find((f: FormField) => f.id === TemplateFieldId.FIRST_NAME),
@@ -65,6 +68,10 @@ const isLastNameRequired = computed(() => lastNameField.value?.required !== fals
 const isEmailRequired = computed(() => emailField.value?.required !== false);
 const isPhoneRequired = computed(() => phoneField.value?.required === true);
 
+function isLocked(fieldId: string): boolean {
+  return booking?.isFieldLocked(fieldId) ?? false;
+}
+
 function fieldModel(fieldId: string) {
   return computed({
     get: () => (props.values[fieldId] as string) ?? '',
@@ -101,7 +108,7 @@ const phone = fieldModel(TemplateFieldId.PHONE);
             v-model="firstName"
             type="text"
             :placeholder="firstNamePlaceholder"
-            :disabled="disabled"
+            :disabled="disabled || isLocked(TemplateFieldId.FIRST_NAME)"
             :class="{ 'border-destructive': errors?.first_name }"
           />
           <p v-if="firstNameField?.description" class="text-muted-foreground text-sm">
@@ -122,7 +129,7 @@ const phone = fieldModel(TemplateFieldId.PHONE);
             v-model="lastName"
             type="text"
             :placeholder="lastNamePlaceholder"
-            :disabled="disabled"
+            :disabled="disabled || isLocked(TemplateFieldId.LAST_NAME)"
             :class="{ 'border-destructive': errors?.last_name }"
           />
           <p v-if="lastNameField?.description" class="text-muted-foreground text-sm">
@@ -145,7 +152,7 @@ const phone = fieldModel(TemplateFieldId.PHONE);
           v-model="email"
           type="email"
           :placeholder="emailPlaceholder"
-          :disabled="disabled"
+          :disabled="disabled || isLocked(TemplateFieldId.EMAIL)"
           :class="{ 'border-destructive': errors?.email }"
         />
         <p v-if="emailField?.description" class="text-muted-foreground text-sm">
@@ -167,7 +174,7 @@ const phone = fieldModel(TemplateFieldId.PHONE);
           v-model="phone"
           type="tel"
           :placeholder="phonePlaceholder"
-          :disabled="disabled"
+          :disabled="disabled || isLocked(TemplateFieldId.PHONE)"
           :class="{ 'border-destructive': errors?.phone }"
         />
         <p v-if="phoneField?.description" class="text-muted-foreground text-sm">
