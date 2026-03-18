@@ -11,6 +11,7 @@ export interface SubmissionMetadata {
   timezone?: string;
   referrer?: string;
   bookingInstanceId?: string;
+  presetToken?: string;
 }
 
 export interface PublicBookingFormResponseDto {
@@ -80,4 +81,15 @@ export interface PublicAvailabilityResponseDto {
   slotDuration: number;
   weeklySchedule: WeeklyScheduleDto[];
   availableSlots: AvailabilitySlotDto[];
+}
+
+export interface ResolvedFieldOverrideDto {
+  fieldId: string;
+  isLocked: boolean;
+  value?: unknown;
+}
+
+export interface ResolvedBookingLinkPresetDto {
+  calendarFormId: string;
+  fields: ResolvedFieldOverrideDto[];
 }
