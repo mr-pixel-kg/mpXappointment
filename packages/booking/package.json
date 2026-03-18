@@ -6,10 +6,10 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev --dotenv ../../.env",
-    "dev:prepare": "pnpm -r dev:prepare && nuxt prepare",
+    "dev:prepare": "nuxt prepare",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "pnpm dev:prepare",
+    "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "nuxt typecheck",
@@ -18,7 +18,7 @@
     "preview:screenshot": "booking-preview"
   },
   "dependencies": {
-    "@mr-pixel-kg/mpxappointment-booking": "workspace:*",
+    "@mr-pixel-kg/mpxappointment-booking": "file:./module",
     "nuxt": "^4.4.2",
     "tailwindcss": "^4.2.1",
     "@nuxtjs/i18n": "10.2.3"

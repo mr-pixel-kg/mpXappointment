@@ -1,3 +1,6 @@
 packages:
-  - packages/**
+  - packages/api
+  - packages/dashboard
+  - packages/booking
+  - packages/booking/module
   - docs
