@@ -23,9 +23,7 @@ export class InlineEmbed implements BookingInstance {
     }
 
     this.container = target;
-    const bookingUrl = config.bookingUrl || resolveScriptOrigin();
-
-    this.messenger = new Messenger(bookingUrl);
+    this.messenger = new Messenger(resolveScriptOrigin());
     this.iframeManager = new IframeManager(config);
     this.messenger.bindIframe(this.iframeManager.iframe);
 

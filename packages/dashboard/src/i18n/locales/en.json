@@ -1110,7 +1110,58 @@
         "openBookingLink": "Open booking link",
         "detachConfirmTitle": "Detach Form?",
         "detachConfirmDescription": "Are you sure you want to detach \"{name}\" from this calendar? Existing bookings will not be affected.",
-        "managePresets": "Manage Presets"
+        "managePresets": "Manage Presets",
+        "getEmbedCode": "Get Embed Code"
+      },
+      "embedDialog": {
+        "title": "Embed Booking Form",
+        "description": "Generate embed code for \"{slug}\"",
+        "bookingInstance": "Booking Instance",
+        "types": {
+          "widget": "Link Widget",
+          "inline": "Inline",
+          "popup": "Popup",
+          "floating": "Floating Button"
+        },
+        "theme": {
+          "title": "Theme",
+          "primaryColor": "Primary Color",
+          "borderRadius": "Border Radius",
+          "fontFamily": "Font Family",
+          "darkMode": "Dark Mode",
+          "darkModeAuto": "Auto (System)",
+          "darkModeLight": "Light",
+          "darkModeDark": "Dark"
+        },
+        "options": {
+          "title": "Options",
+          "hideHeader": "Hide Header",
+          "transparent": "Transparent Background",
+          "locale": "Language",
+          "localeAuto": "Auto (Browser)",
+          "redirectUrl": "Redirect URL"
+        },
+        "widget": {
+          "buttonText": "Button Text"
+        },
+        "floating": {
+          "title": "Button",
+          "buttonText": "Button Text",
+          "buttonColor": "Button Color",
+          "buttonTextColor": "Button Text Color",
+          "buttonIcon": "Show Icon",
+          "position": "Position",
+          "bottomRight": "Bottom Right",
+          "bottomLeft": "Bottom Left"
+        },
+        "code": {
+          "title": "Generated Code",
+          "copy": "Copy",
+          "copied": "Copied!"
+        },
+        "preview": "Preview",
+        "previewLaunch": "Test Preview",
+        "previewHint": "Click \"Test Preview\" to launch the popup or floating button"
       },
       "presetsSheet": {
         "title": "Booking Link Presets",

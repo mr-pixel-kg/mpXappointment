@@ -24,8 +24,7 @@ export class PopupEmbed implements BookingInstance {
   constructor(config: PopupConfig) {
     injectStyles();
 
-    const bookingUrl = config.bookingUrl || resolveScriptOrigin();
-    this.messenger = new Messenger(bookingUrl);
+    this.messenger = new Messenger(resolveScriptOrigin());
     this.iframeManager = new IframeManager(config);
     this.messenger.bindIframe(this.iframeManager.iframe);
 
@@ -37,6 +36,11 @@ export class PopupEmbed implements BookingInstance {
 
     this.contentWrapper = document.createElement('div');
     this.contentWrapper.className = 'mpxappointment-overlay-content';
+
+    if (config.theme?.borderRadius) {
+      this.contentWrapper.style.borderRadius = config.theme.borderRadius;
+      this.contentWrapper.style.setProperty('--mpxappointment-radius', config.theme.borderRadius);
+    }
 
     this.closeButton = document.createElement('button');
     this.closeButton.className = 'mpxappointment-overlay-close';

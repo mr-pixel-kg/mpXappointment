@@ -17,11 +17,6 @@ export function createSkeleton(): HTMLElement {
   skeleton.className = 'mpxappointment-skeleton';
   skeleton.setAttribute('aria-label', 'Loading booking form...');
   skeleton.setAttribute('role', 'status');
-  for (let i = 0; i < 4; i++) {
-    const line = document.createElement('div');
-    line.className = 'mpxappointment-skeleton-line';
-    skeleton.appendChild(line);
-  }
   return skeleton;
 }
 

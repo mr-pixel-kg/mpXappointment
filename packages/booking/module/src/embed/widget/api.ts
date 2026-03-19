@@ -27,14 +27,13 @@ interface BookingFormResponse {
 }
 
 export async function fetchWidgetData(
-  apiUrl: string,
+  bookingOrigin: string,
   org: string,
   calendar: string,
   form: string,
-  bookingBaseUrl: string,
   signal?: AbortSignal,
 ): Promise<WidgetData> {
-  const url = `${apiUrl}/public/book/${org}/${calendar}/${form}`;
+  const url = `${bookingOrigin}/api/embed/book/${org}/${calendar}/${form}`;
   const response = await fetch(url, { signal });
 
   if (!response.ok) {
@@ -56,8 +55,6 @@ export async function fetchWidgetData(
     }
   }
 
-  const bookingUrl = `${bookingBaseUrl}/${org}/${calendar}/${form}`;
-
   return {
     calendarName: data.calendar.name,
     calendarDescription: data.calendar.description,
@@ -66,6 +63,6 @@ export async function fetchWidgetData(
     formDescription: data.form.description,
     allowedDurations,
     defaultDuration,
-    bookingUrl,
+    bookingUrl: `${bookingOrigin}/${org}/${calendar}/${form}`,
   };
 }

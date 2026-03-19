@@ -1,4 +1,4 @@
-import type { EmbedConfig } from './types';
+import type { EmbedConfig, InlineConfig } from './types';
 import { resolveScriptOrigin } from './utils';
 
 let counter = 0;
@@ -11,7 +11,7 @@ export class IframeManager {
   readonly iframe: HTMLIFrameElement;
   readonly id: string;
 
-  constructor(config: EmbedConfig) {
+  constructor(config: EmbedConfig | InlineConfig) {
     this.id = `mpxappointment-embed-${++counter}`;
     this.iframe = document.createElement('iframe');
     this.iframe.id = this.id;
@@ -20,7 +20,7 @@ export class IframeManager {
     this.iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
     this.iframe.style.cssText =
       'border:none;width:100%;display:block;opacity:0;height:0;overflow:hidden;position:absolute;pointer-events:none;background:transparent;';
-    if (config.transparent) {
+    if ('transparent' in config && config.transparent) {
       this.iframe.setAttribute('allowtransparency', 'true');
     }
   }
@@ -32,14 +32,14 @@ export class IframeManager {
     this.iframe.style.overflow = '';
   }
 
-  private buildUrl(config: EmbedConfig): string {
-    const base = config.bookingUrl || resolveScriptOrigin();
+  private buildUrl(config: EmbedConfig | InlineConfig): string {
+    const base = resolveScriptOrigin();
     const path = `/embed/${config.org}/${config.calendar}/${config.form}`;
     const url = new URL(path, base);
 
     if (config.preset) url.searchParams.set('preset', config.preset);
     if (config.hideHeader) url.searchParams.set('hideHeader', 'true');
-    if (config.transparent) url.searchParams.set('transparent', 'true');
+    if ('transparent' in config && config.transparent) url.searchParams.set('transparent', 'true');
     if (config.locale) url.searchParams.set('locale', config.locale);
     if (config.redirectUrl) url.searchParams.set('redirectUrl', config.redirectUrl);
     if (config.theme) url.searchParams.set('theme', encodeBase64(config.theme));

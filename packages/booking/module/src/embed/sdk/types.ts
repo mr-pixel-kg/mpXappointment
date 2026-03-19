@@ -2,15 +2,12 @@ export interface EmbedConfig {
   org: string;
   calendar: string;
   form: string;
-  apiUrl?: string;
-  bookingUrl?: string;
   theme?: ThemeConfig;
   locale?: string;
   preset?: string;
   prefill?: PrefillConfig;
   utm?: UtmConfig;
   hideHeader?: boolean;
-  transparent?: boolean;
   redirectUrl?: string;
 }
 
@@ -40,6 +37,7 @@ export interface UtmConfig {
 
 export interface InlineConfig extends EmbedConfig {
   target: string | HTMLElement;
+  transparent?: boolean;
 }
 
 export interface PopupConfig extends EmbedConfig {

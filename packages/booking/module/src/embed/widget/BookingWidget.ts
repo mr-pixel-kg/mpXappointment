@@ -12,17 +12,29 @@ function formatDuration(minutes: number): string {
   return `${hours}h ${remaining}m`;
 }
 
+function resolveBookingOrigin(): string {
+  const scripts = document.querySelectorAll('script[src*="mpxappointment-booking-widget"]');
+  const script = scripts[scripts.length - 1];
+  if (script?.getAttribute('src')) {
+    try {
+      return new URL(script.getAttribute('src')!, window.location.href).origin;
+    } catch {
+      void 0;
+    }
+  }
+  return window.location.origin;
+}
+
 export class BookingWidget extends HTMLElement {
   static observedAttributes = [
     'org',
     'calendar',
     'form',
-    'api-url',
-    'booking-url',
     'theme',
     'locale',
     'show-slots',
     'preset',
+    'button-text',
   ];
 
   private shadow: ShadowRoot;
@@ -74,27 +86,6 @@ export class BookingWidget extends HTMLElement {
     }
   }
 
-  private resolveOrigin(): string {
-    const scripts = document.querySelectorAll('script[src*="mpxappointment-booking-widget"]');
-    const script = scripts[scripts.length - 1];
-    if (script?.getAttribute('src')) {
-      try {
-        return new URL(script.getAttribute('src')!, window.location.href).origin;
-      } catch {
-        void 0;
-      }
-    }
-    return window.location.origin;
-  }
-
-  private getApiUrl(): string {
-    return this.getAttribute('api-url') || this.resolveOrigin();
-  }
-
-  private getBookingUrl(): string {
-    return this.getAttribute('booking-url') || this.resolveOrigin();
-  }
-
   private async loadData() {
     const org = this.getAttribute('org');
     const calendar = this.getAttribute('calendar');
@@ -106,37 +97,22 @@ export class BookingWidget extends HTMLElement {
     }
 
     this.abortController = new AbortController();
+    const origin = resolveBookingOrigin();
 
     try {
-      const data = await fetchWidgetData(
-        this.getApiUrl(),
-        org,
-        calendar,
-        form,
-        this.getBookingUrl(),
-        this.abortController.signal,
-      );
+      const data = await fetchWidgetData(origin, org, calendar, form, this.abortController.signal);
       this.renderWidget(data);
     } catch (error) {
       if ((error as Error).name === 'AbortError') return;
-      const bookingUrl = `${this.getBookingUrl()}/${org}/${calendar}/${form}`;
-      this.renderError(undefined, bookingUrl);
+      const fallbackUrl = `${origin}/${org}/${calendar}/${form}`;
+      this.renderError(undefined, fallbackUrl);
     }
   }
 
   private renderSkeleton() {
     this.shadow.innerHTML = `
       <div class="widget" role="status" aria-label="Loading booking information">
-        <div class="skeleton">
-          <div class="skeleton-header">
-            <div class="skeleton-avatar"></div>
-            <div class="skeleton-lines">
-              <div class="skeleton-line short"></div>
-              <div class="skeleton-line medium"></div>
-            </div>
-          </div>
-          <div class="skeleton-btn"></div>
-        </div>
+        <div class="skeleton"></div>
       </div>
     `;
   }
@@ -183,7 +159,7 @@ export class BookingWidget extends HTMLElement {
           </div>
           ${durationsHtml}
           <a class="cta" href="${this.escapeAttr(bookingHref)}" target="_blank" rel="noopener noreferrer">
-            Book Now ${iconArrowRight}
+            ${this.escapeHtml(this.getAttribute('button-text') || 'Book Now')} ${iconArrowRight}
           </a>
         </div>
       </div>

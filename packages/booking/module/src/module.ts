@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
   addComponentsDir,
   addImportsDir,
+  addLayout,
   addPlugin,
   addServerHandler,
   addServerPlugin,
@@ -162,7 +163,7 @@ export default defineNuxtModule<ModuleOptions>({
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
     const enablePreviewPage =
       options.enablePreviewPage ?? process.env.BOOKING_ENABLE_PREVIEW_PAGE === 'true';
-    const enableEmbed = options.embedEnabled ?? true;
+    const enableEmbed = options.embedEnabled ?? false;
     nuxt.options.runtimeConfig.public.siteName =
       options.siteName || nuxt.options.runtimeConfig.public.siteName || 'mpXappointment';
     nuxt.options.runtimeConfig.public.siteDescription =
@@ -276,6 +277,8 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.pages = true;
 
+    addLayout(resolve('./runtime/layouts/embed.vue'), 'embed');
+
     nuxt.hook('app:resolve', (app) => {
       app.mainComponent ||= resolve('./runtime/app.vue');
       app.errorComponent ||= resolve('./runtime/error.vue');
@@ -283,12 +286,6 @@ export default defineNuxtModule<ModuleOptions>({
         app.layouts['default'] = {
           file: resolve('./runtime/layouts/default.vue'),
           name: 'default',
-        };
-      }
-      if (enableEmbed && !app.layouts['embed']) {
-        app.layouts['embed'] = {
-          file: resolve('./runtime/layouts/embed.vue'),
-          name: 'embed',
         };
       }
     });
@@ -357,6 +354,11 @@ export default defineNuxtModule<ModuleOptions>({
       addServerHandler({
         middleware: true,
         handler: resolve('./runtime/server/middleware/embed-headers'),
+      });
+
+      addServerHandler({
+        route: '/api/embed/book/**',
+        handler: resolve('./runtime/server/routes/api/embed/book/[...path]'),
       });
     }
 

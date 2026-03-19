@@ -16,3 +16,4 @@ export { default as AppointmentStatusBadge } from './AppointmentStatusBadge.vue'
 export { default as BookingLinkPresetsSheet } from './BookingLinkPresetsSheet.vue';
 export { default as CreateBookingLinkPresetDialog } from './CreateBookingLinkPresetDialog.vue';
 export { default as EditBookingLinkPresetDialog } from './EditBookingLinkPresetDialog.vue';
+export { default as EmbedEditorDialog } from './embed/EmbedEditorDialog.vue';

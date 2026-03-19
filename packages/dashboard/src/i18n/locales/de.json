@@ -1110,7 +1110,58 @@
         "openBookingLink": "Buchungslink öffnen",
         "detachConfirmTitle": "Formular entfernen?",
         "detachConfirmDescription": "Möchten Sie \"{name}\" wirklich von diesem Kalender entfernen? Bestehende Buchungen sind davon nicht betroffen.",
-        "managePresets": "Vorlagen verwalten"
+        "managePresets": "Vorlagen verwalten",
+        "getEmbedCode": "Einbettungscode"
+      },
+      "embedDialog": {
+        "title": "Buchungsformular einbetten",
+        "description": "Einbettungscode für \"{slug}\" generieren",
+        "bookingInstance": "Buchungsinstanz",
+        "types": {
+          "widget": "Link-Widget",
+          "inline": "Inline",
+          "popup": "Popup",
+          "floating": "Schaltfläche"
+        },
+        "theme": {
+          "title": "Design",
+          "primaryColor": "Primärfarbe",
+          "borderRadius": "Eckenradius",
+          "fontFamily": "Schriftart",
+          "darkMode": "Dunkelmodus",
+          "darkModeAuto": "Auto (System)",
+          "darkModeLight": "Hell",
+          "darkModeDark": "Dunkel"
+        },
+        "options": {
+          "title": "Optionen",
+          "hideHeader": "Kopfzeile ausblenden",
+          "transparent": "Transparenter Hintergrund",
+          "locale": "Sprache",
+          "localeAuto": "Auto (Browser)",
+          "redirectUrl": "Weiterleitungs-URL"
+        },
+        "widget": {
+          "buttonText": "Schaltflächentext"
+        },
+        "floating": {
+          "title": "Schaltfläche",
+          "buttonText": "Schaltflächentext",
+          "buttonColor": "Schaltflächenfarbe",
+          "buttonTextColor": "Schaltflächen-Textfarbe",
+          "buttonIcon": "Symbol anzeigen",
+          "position": "Position",
+          "bottomRight": "Unten rechts",
+          "bottomLeft": "Unten links"
+        },
+        "code": {
+          "title": "Generierter Code",
+          "copy": "Kopieren",
+          "copied": "Kopiert!"
+        },
+        "preview": "Vorschau",
+        "previewLaunch": "Vorschau testen",
+        "previewHint": "Klicken Sie auf \"Vorschau testen\" um das Popup oder die Schaltfläche zu starten"
       },
       "presetsSheet": {
         "title": "Buchungslink-Vorlagen",
