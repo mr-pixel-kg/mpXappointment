@@ -48,8 +48,8 @@
   "scripts": {
     "build:embed": "vite build --config src/embed/vite.config.ts --mode widget && vite build --config src/embed/vite.config.ts --mode sdk",
     "prepack": "pnpm build:embed && nuxt-module-build build",
-    "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare",
-    "postinstall": "nuxt-module-build build --stub && nuxt-module-build prepare",
+    "dev:prepare": "pnpm build:embed && nuxt-module-build build --stub && nuxt-module-build prepare",
+    "postinstall": "pnpm build:embed && nuxt-module-build build --stub && nuxt-module-build prepare",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {

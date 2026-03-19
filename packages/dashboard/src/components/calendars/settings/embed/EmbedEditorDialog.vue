@@ -539,7 +539,7 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
           </div>
         </div>
 
-        <div class="grid min-h-0 grid-rows-2 gap-4">
+        <div class="grid min-h-0 min-w-0 grid-rows-2 gap-4">
           <div class="flex min-h-0 flex-col gap-2">
             <h3 class="flex-shrink-0 text-sm font-medium">
               {{ t('calendars.settings.embedDialog.preview') }}

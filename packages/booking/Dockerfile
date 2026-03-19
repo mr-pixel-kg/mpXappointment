@@ -24,6 +24,8 @@ WORKDIR /app
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking... \
     && cd packages/booking/module && pnpm dev:prepare \
     && cd /app && pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking...
+WORKDIR /app/packages/booking/module
+RUN pnpm build:embed
 WORKDIR /app/packages/booking
 RUN pnpm nuxt build
 
