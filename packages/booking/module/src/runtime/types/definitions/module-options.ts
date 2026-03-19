@@ -17,4 +17,5 @@ export interface BookingModuleOptions {
   enablePreviewPage?: boolean;
   registrySecret?: string;
   registryEnabled?: boolean;
+  embedEnabled?: boolean;
 }

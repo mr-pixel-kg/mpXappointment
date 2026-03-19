@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, watch as fsWatch } from 'node:fs';
 import { join } from 'node:path';
 import {
   addComponentsDir,
@@ -162,6 +162,7 @@ export default defineNuxtModule<ModuleOptions>({
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
     const enablePreviewPage =
       options.enablePreviewPage ?? process.env.BOOKING_ENABLE_PREVIEW_PAGE === 'true';
+    const enableEmbed = options.embedEnabled ?? true;
     nuxt.options.runtimeConfig.public.siteName =
       options.siteName || nuxt.options.runtimeConfig.public.siteName || 'mpXappointment';
     nuxt.options.runtimeConfig.public.siteDescription =
@@ -175,14 +176,13 @@ export default defineNuxtModule<ModuleOptions>({
         description: options.siteDescription,
       });
     }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const opts = nuxt.options as any;
+    const opts = nuxt.options as unknown as Record<string, Record<string, unknown>>;
     const ogConfig = opts.ogImage || (opts.ogImage = {});
     if (ogConfig) {
       ogConfig.defaults ??= {};
-      ogConfig.defaults.component ??= 'Booking';
-      ogConfig.defaults.width ??= 1200;
-      ogConfig.defaults.height ??= 630;
+      (ogConfig.defaults as Record<string, unknown>).component ??= 'Booking';
+      (ogConfig.defaults as Record<string, unknown>).width ??= 1200;
+      (ogConfig.defaults as Record<string, unknown>).height ??= 630;
     }
 
     nuxt.options.css.push(resolve('./runtime/assets/css/tailwind.css'));
@@ -194,6 +194,86 @@ export default defineNuxtModule<ModuleOptions>({
 
     addVitePlugin(tailwindcss() as Parameters<typeof addVitePlugin>[0]);
 
+    if (enableEmbed && nuxt.options.dev) {
+      const embedOutDir = resolve('./runtime/public/embed');
+      const embedWidgetEntry = resolve('./embed/widget/index.ts');
+      const embedSdkEntry = resolve('./embed/sdk/index.ts');
+      const embedWatchDirs = [resolve('./embed/widget'), resolve('./embed/sdk')];
+
+      async function buildEmbeds() {
+        const { build } = await import('vite');
+        const shared = {
+          outDir: embedOutDir,
+          emptyOutDir: false,
+          target: 'es2020' as const,
+          minify: false as const,
+        };
+        await build({
+          configFile: false,
+          logLevel: 'warn',
+          build: {
+            ...shared,
+            lib: {
+              entry: embedWidgetEntry,
+              formats: ['iife'] as const,
+              name: 'MpxappointmentBookingWidget',
+              fileName: () => 'mpxappointment-booking-widget.js',
+            },
+          },
+        });
+        await build({
+          configFile: false,
+          logLevel: 'warn',
+          build: {
+            ...shared,
+            lib: {
+              entry: embedSdkEntry,
+              formats: ['iife'] as const,
+              name: 'MpxappointmentBooking',
+              fileName: () => 'mpxappointment-booking-embed.js',
+            },
+          },
+        });
+      }
+
+      addVitePlugin({
+        name: 'mpxappointment-embed-dev',
+        apply: 'serve',
+        configureServer() {
+          let building = false;
+          let queued = false;
+          const rebuild = async () => {
+            if (building) {
+              queued = true;
+              return;
+            }
+            building = true;
+            try {
+              await buildEmbeds();
+              logger.success('Embed scripts rebuilt');
+            } catch (e) {
+              logger.error('Embed build failed:', e);
+            }
+            building = false;
+            if (queued) {
+              queued = false;
+              rebuild();
+            }
+          };
+
+          rebuild();
+
+          for (const dir of embedWatchDirs) {
+            if (existsSync(dir)) {
+              fsWatch(dir, { recursive: true }, (_event, filename) => {
+                if (filename && !filename.endsWith('~')) rebuild();
+              });
+            }
+          }
+        },
+      } as Parameters<typeof addVitePlugin>[0]);
+    }
+
     nuxt.options.pages = true;
 
     nuxt.hook('app:resolve', (app) => {
@@ -203,6 +283,12 @@ export default defineNuxtModule<ModuleOptions>({
         app.layouts['default'] = {
           file: resolve('./runtime/layouts/default.vue'),
           name: 'default',
+        };
+      }
+      if (enableEmbed && !app.layouts['embed']) {
+        app.layouts['embed'] = {
+          file: resolve('./runtime/layouts/embed.vue'),
+          name: 'embed',
         };
       }
     });
@@ -253,7 +339,26 @@ export default defineNuxtModule<ModuleOptions>({
           file: resolve('./runtime/pages/preview.vue'),
         });
       }
+
+      if (enableEmbed) {
+        const embedPath = options.organizationSlug
+          ? '/embed/:calendarSlug/:formSlug'
+          : '/embed/:orgSlug/:calendarSlug/:formSlug';
+
+        pages.push({
+          name: 'booking-embed',
+          path: embedPath,
+          file: resolve('./runtime/pages/embed.vue'),
+        });
+      }
     });
+
+    if (enableEmbed) {
+      addServerHandler({
+        middleware: true,
+        handler: resolve('./runtime/server/middleware/embed-headers'),
+      });
+    }
 
     addPlugin(resolve('./runtime/plugins/register-components'));
     addPlugin(resolve('./runtime/plugins/ssr-width'));

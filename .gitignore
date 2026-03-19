@@ -80,3 +80,4 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /packages/api/src/generated
 /docs/.vitepress/cache
 /docs/.vitepress/dist
+/packages/booking/module/src/runtime/public
