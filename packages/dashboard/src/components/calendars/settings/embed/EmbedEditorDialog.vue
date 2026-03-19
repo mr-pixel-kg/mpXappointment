@@ -80,7 +80,7 @@ function destroyPopupInstance() {
 }
 
 function loadSdkScript(url: string): Promise<void> {
-  if (sdkLoaded && (window as Record<string, unknown>).MpxappointmentBooking) {
+  if (sdkLoaded && (window as unknown as Record<string, unknown>).MpxappointmentBooking) {
     return Promise.resolve();
   }
   return new Promise((resolve, reject) => {
@@ -107,8 +107,8 @@ async function openGlobalPopup() {
 
   await loadSdkScript(embedScriptUrl.value);
 
-  const sdk = (window as Record<string, unknown>).MpxappointmentBooking as {
-    popup(config: Record<string, unknown>): { open(): void; destroy(): void };
+  const sdk = (window as unknown as Record<string, unknown>).MpxappointmentBooking as {
+    popup(config: Record<string, unknown>): { open(): void; close(): void; destroy(): void };
   };
   if (!sdk) return;
 
