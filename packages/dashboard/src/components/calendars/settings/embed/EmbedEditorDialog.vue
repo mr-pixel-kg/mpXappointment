@@ -228,31 +228,38 @@ const previewSrcdoc = computed(() => {
       Object.keys(themeObj).length > 0 ? ` theme='${JSON.stringify(themeObj)}'` : '';
     const btnTextAttr = widgetButtonText.value ? ` button-text="${widgetButtonText.value}"` : '';
 
-    return `<!DOCTYPE html>
+    return (
+      `<!DOCTYPE html>
 <html><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>*{margin:0;padding:0;box-sizing:border-box}body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}</style>
 </head><body>
-<script src="${widgetScriptUrl.value}"><\/script>
+<script src="${widgetScriptUrl.value}"><` +
+      `/script>
 <mpxappointment-booking org="${props.orgSlug}" calendar="${props.calendarSlug}" form="${props.calendarFormSlug}"${themeAttr}${btnTextAttr}></mpxappointment-booking>
-</body></html>`;
+</body></html>`
+    );
   }
 
   if (embedType.value === 'inline') {
     const config = buildEmbedConfig();
     config.target = '#mpxappointment-booking';
 
-    return `<!DOCTYPE html>
+    return (
+      `<!DOCTYPE html>
 <html><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>*{margin:0;padding:0;box-sizing:border-box}div.mpxappointment-skeleton{min-height:100vh!important}</style>
 </head><body>
 <div id="mpxappointment-booking"></div>
-<script src="${embedScriptUrl.value}"><\/script>
-<script>MpxappointmentBooking.inline(${JSON.stringify(config)});<\/script>
-</body></html>`;
+<script src="${embedScriptUrl.value}"><` +
+      `/script>
+<script>MpxappointmentBooking.inline(${JSON.stringify(config)});<` +
+      `/script>
+</body></html>`
+    );
   }
 
   if (embedType.value === 'popup') {

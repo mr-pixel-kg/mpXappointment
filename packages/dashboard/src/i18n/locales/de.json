@@ -1139,6 +1139,8 @@
           "transparent": "Transparenter Hintergrund",
           "locale": "Sprache",
           "localeAuto": "Auto (Browser)",
+          "localeEn": "English",
+          "localeDe": "Deutsch",
           "redirectUrl": "Weiterleitungs-URL"
         },
         "widget": {

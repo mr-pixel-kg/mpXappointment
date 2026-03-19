@@ -51,8 +51,12 @@ const redirectUrl = defineModel<string>('redirectUrl', { required: true });
             <SelectItem value="auto">{{
               t('calendars.settings.embedDialog.options.localeAuto')
             }}</SelectItem>
-            <SelectItem value="en">English</SelectItem>
-            <SelectItem value="de">Deutsch</SelectItem>
+            <SelectItem value="en">{{
+              t('calendars.settings.embedDialog.options.localeEn')
+            }}</SelectItem>
+            <SelectItem value="de">{{
+              t('calendars.settings.embedDialog.options.localeDe')
+            }}</SelectItem>
           </SelectContent>
         </Select>
       </div>
