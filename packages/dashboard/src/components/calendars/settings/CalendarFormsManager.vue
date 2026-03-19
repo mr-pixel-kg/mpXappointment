@@ -13,6 +13,7 @@ import {
   ExternalLink,
   ClipboardList,
   Link,
+  Code,
 } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type {
@@ -59,7 +60,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { BookingLinkPresetsSheet } from '@/components/calendars/settings';
+import { BookingLinkPresetsSheet, EmbedEditorDialog } from '@/components/calendars/settings';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -97,6 +98,8 @@ const showDetachDialog = ref(false);
 const formToDetach = ref<CalendarFormResponseDto | null>(null);
 const presetsSheetOpen = ref(false);
 const selectedFormForPresets = ref<CalendarFormResponseDto | null>(null);
+const embedDialogOpen = ref(false);
+const selectedFormForEmbed = ref<CalendarFormResponseDto | null>(null);
 
 function openPresetsSheet(calendarForm: CalendarFormResponseDto) {
   selectedFormForPresets.value = calendarForm;
@@ -211,6 +214,11 @@ function formatBaseUrlLabel(baseUrl: string): string {
 
 function goToFormSettings(formSlug: string) {
   router.push(`/organizations/${props.orgSlug}/forms/${formSlug}`);
+}
+
+function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
+  selectedFormForEmbed.value = calendarForm;
+  embedDialogOpen.value = true;
 }
 </script>
 
@@ -382,6 +390,10 @@ function goToFormSettings(formSlug: string) {
                       <Link class="mr-2 h-4 w-4" />
                       {{ t('calendars.settings.formsManager.managePresets') }}
                     </DropdownMenuItem>
+                    <DropdownMenuItem @click="openEmbedDialog(row.original)">
+                      <Code class="mr-2 h-4 w-4" />
+                      {{ t('calendars.settings.formsManager.getEmbedCode') }}
+                    </DropdownMenuItem>
                     <DropdownMenuItem @click="handleToggleActive(row.original)">
                       <Power class="mr-2 h-4 w-4" />
                       {{ t('calendars.settings.formsManager.toggleActive') }}
@@ -462,6 +474,14 @@ function goToFormSettings(formSlug: string) {
       :calendar-id="props.calendarId ?? ''"
       :org-slug="props.orgSlug"
       :calendar-slug="props.calendarSlug"
+    />
+
+    <EmbedEditorDialog
+      v-model:open="embedDialogOpen"
+      :org-slug="props.orgSlug"
+      :calendar-slug="props.calendarSlug"
+      :calendar-form-slug="selectedFormForEmbed?.slug ?? ''"
+      :booking-instances="healthyInstances"
     />
 
     <AlertDialog v-model:open="showDetachDialog">

@@ -46,7 +46,8 @@
     "bin"
   ],
   "scripts": {
-    "prepack": "nuxt-module-build build",
+    "build:embed": "vite build --config src/embed/vite.config.ts --mode widget && vite build --config src/embed/vite.config.ts --mode sdk",
+    "prepack": "pnpm build:embed && nuxt-module-build build",
     "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare",
     "postinstall": "nuxt-module-build build --stub && nuxt-module-build prepare",
     "typecheck": "vue-tsc --noEmit"
@@ -85,8 +86,11 @@
     "@nuxt/module-builder": "^1.0.2",
     "nuxt": "^4.4.2",
     "tailwindcss": "^4.2.1",
+    "terser": "^5.39.0",
     "typescript": "~5.9.3",
+    "vite": "^6.3.5",
     "vue": "^3.5.30",
+    "vue-router": "^5.0.3",
     "vue-tsc": "^3.2.6"
   }
 }
