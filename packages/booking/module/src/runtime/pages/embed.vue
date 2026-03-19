@@ -11,7 +11,7 @@ import {
   watch,
 } from '#imports';
 
-definePageMeta({ layout: 'embed' });
+definePageMeta({ layout: 'embed' as unknown as 'default' });
 
 const route = useRoute();
 const { t, setLocale } = useI18n();
