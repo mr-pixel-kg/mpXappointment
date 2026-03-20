@@ -201,13 +201,19 @@ function confirmRemove() {
         class="max-w-sm"
         @update:model-value="(value) => emit('update:searchValue', String(value))"
       />
-      <Button v-if="canAddMembers" @click="emit('addMember')">
+      <Button
+        v-if="canAddMembers"
+        @click="emit('addMember')"
+      >
         <UserPlus class="mr-2 h-4 w-4" />
         {{ t('forms.settings.membersManager.addMember') }}
       </Button>
     </div>
 
-    <div v-if="props.isLoading" class="rounded-md border">
+    <div
+      v-if="props.isLoading"
+      class="rounded-md border"
+    >
       <div class="flex items-center gap-4 border-b px-4 py-3">
         <Skeleton class="h-4 w-24" />
         <Skeleton class="h-4 w-20" />
@@ -229,10 +235,16 @@ function confirmRemove() {
       </div>
     </div>
 
-    <div v-else class="rounded-md border">
+    <div
+      v-else
+      class="rounded-md border"
+    >
       <Table>
         <TableHeader>
-          <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+          <TableRow
+            v-for="headerGroup in table.getHeaderGroups()"
+            :key="headerGroup.id"
+          >
             <TableHead
               v-for="header in headerGroup.headers"
               :key="header.id"
@@ -256,7 +268,10 @@ function confirmRemove() {
               <TableCell>
                 <div class="flex items-center gap-3">
                   <Avatar class="h-8 w-8">
-                    <AvatarImage :src="row.original.user.avatar?.url ?? ''" alt="Avatar" />
+                    <AvatarImage
+                      :src="row.original.user.avatar?.url ?? ''"
+                      alt="Avatar"
+                    />
                     <AvatarFallback>{{ getUserInitials(row.original.user) }}</AvatarFallback>
                   </Avatar>
                   <div>
@@ -283,7 +298,10 @@ function confirmRemove() {
               </TableCell>
 
               <TableCell>
-                <Badge variant="secondary" :class="roleBadgeVariants[row.original.role]">
+                <Badge
+                  variant="secondary"
+                  :class="roleBadgeVariants[row.original.role]"
+                >
                   {{ roleLabels[row.original.role] }}
                 </Badge>
               </TableCell>
@@ -291,7 +309,11 @@ function confirmRemove() {
               <TableCell class="text-right">
                 <DropdownMenu v-if="canManageRole(row.original) || canRemoveMember(row.original)">
                   <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon" class="h-8 w-8">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      class="h-8 w-8"
+                    >
                       <MoreHorizontal class="h-4 w-4" />
                       <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                     </Button>
@@ -333,7 +355,10 @@ function confirmRemove() {
             </TableRow>
           </template>
           <TableRow v-else>
-            <TableCell :colspan="5" class="text-muted-foreground h-24 text-center">
+            <TableCell
+              :colspan="5"
+              class="text-muted-foreground h-24 text-center"
+            >
               {{ t('forms.settings.membersManager.empty') }}
             </TableCell>
           </TableRow>
@@ -344,14 +369,23 @@ function confirmRemove() {
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+        <Select
+          :model-value="String(pageSize)"
+          @update:model-value="handlePageSizeChange"
+        >
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5"> 5 </SelectItem>
-            <SelectItem value="10"> 10 </SelectItem>
-            <SelectItem value="20"> 20 </SelectItem>
+            <SelectItem value="5">
+              5
+            </SelectItem>
+            <SelectItem value="10">
+              10
+            </SelectItem>
+            <SelectItem value="20">
+              20
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>

@@ -13,7 +13,10 @@ const { t } = useI18n();
     <p class="mb-8 text-xl text-gray-600">
       {{ t('errors.notFoundPage.title') }}
     </p>
-    <RouterLink to="/" class="text-blue-500 hover:underline">
+    <RouterLink
+      to="/"
+      class="text-blue-500 hover:underline"
+    >
       {{ t('errors.notFoundPage.backHome') }}
     </RouterLink>
   </div>

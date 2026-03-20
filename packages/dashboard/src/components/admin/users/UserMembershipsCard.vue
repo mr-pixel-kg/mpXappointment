@@ -124,10 +124,16 @@ async function handleRemoveMember() {
       <CardDescription>{{ t('admin.users.memberships.description') }}</CardDescription>
     </CardHeader>
     <CardContent>
-      <div v-if="memberships.length === 0" class="text-muted-foreground py-8 text-center text-sm">
+      <div
+        v-if="memberships.length === 0"
+        class="text-muted-foreground py-8 text-center text-sm"
+      >
         {{ t('admin.users.memberships.noMemberships') }}
       </div>
-      <div v-else class="rounded-md border">
+      <div
+        v-else
+        class="rounded-md border"
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -146,7 +152,9 @@ async function handleRemoveMember() {
             >
               <TableCell>
                 <div>
-                  <div class="font-medium">{{ membership.organizationName }}</div>
+                  <div class="font-medium">
+                    {{ membership.organizationName }}
+                  </div>
                   <div class="text-muted-foreground text-sm">
                     {{ membership.organizationSlug }}
                   </div>
@@ -161,10 +169,16 @@ async function handleRemoveMember() {
                 {{ formatRelativeTime(membership.joinedAt) }}
               </TableCell>
               <TableCell class="text-right">
-                <div v-if="membership.role !== OrganizationRole.OWNER" @click.stop>
+                <div
+                  v-if="membership.role !== OrganizationRole.OWNER"
+                  @click.stop
+                >
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                      <Button variant="ghost" size="icon-sm">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                      >
                         <MoreHorizontal class="h-4 w-4" />
                         <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                       </Button>

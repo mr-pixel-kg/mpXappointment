@@ -59,8 +59,15 @@ function openUrl() {
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
       {{ config.label || fieldKey }}
-      <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+      <span
+        v-if="config.required"
+        class="text-destructive"
+      >*</span>
+      <Badge
+        v-if="showInheritedBadge"
+        variant="outline"
+        class="text-xs font-normal"
+      >
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
     </FieldLabel>
@@ -83,8 +90,14 @@ function openUrl() {
           v-if="touched && value && isValidUrl !== null"
           class="absolute top-1/2 right-3 -translate-y-1/2"
         >
-          <Check v-if="isValidUrl" class="h-4 w-4 text-green-500" />
-          <X v-else class="text-destructive h-4 w-4" />
+          <Check
+            v-if="isValidUrl"
+            class="h-4 w-4 text-green-500"
+          />
+          <X
+            v-else
+            class="text-destructive h-4 w-4"
+          />
         </div>
       </div>
       <Button
@@ -101,6 +114,9 @@ function openUrl() {
     <FieldDescription v-if="config.description">
       {{ config.description }}
     </FieldDescription>
-    <FieldError v-if="error" :errors="[error]" />
+    <FieldError
+      v-if="error"
+      :errors="[error]"
+    />
   </Field>
 </template>

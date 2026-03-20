@@ -130,7 +130,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-125">
       <DialogHeader>
         <DialogTitle>{{ t('admin.calendars.addMember.title') }}</DialogTitle>
@@ -155,12 +158,18 @@ function handleCancel() {
           </div>
         </div>
 
-        <div v-if="isSearching" class="space-y-2">
+        <div
+          v-if="isSearching"
+          class="space-y-2"
+        >
           <Skeleton class="h-12 w-full" />
           <Skeleton class="h-12 w-full" />
         </div>
 
-        <ScrollArea v-else-if="members.length > 0" class="h-48">
+        <ScrollArea
+          v-else-if="members.length > 0"
+          class="h-48"
+        >
           <div class="space-y-1">
             <button
               v-for="member in members"
@@ -180,13 +189,21 @@ function handleCancel() {
                   <AvatarFallback>{{ getInitials(member) }}</AvatarFallback>
                 </Avatar>
                 <div class="text-left">
-                  <div class="font-medium">{{ member.user.username }}</div>
-                  <div v-if="getFullName(member)" class="text-muted-foreground text-sm">
+                  <div class="font-medium">
+                    {{ member.user.username }}
+                  </div>
+                  <div
+                    v-if="getFullName(member)"
+                    class="text-muted-foreground text-sm"
+                  >
                     {{ getFullName(member) }}
                   </div>
                 </div>
               </div>
-              <Check v-if="selectedMember?.id === member.id" class="text-primary h-4 w-4" />
+              <Check
+                v-if="selectedMember?.id === member.id"
+                class="text-primary h-4 w-4"
+              />
             </button>
           </div>
         </ScrollArea>
@@ -198,9 +215,15 @@ function handleCancel() {
           {{ t('admin.calendars.addMember.noResults') }}
         </div>
 
-        <div v-if="selectedMember" class="grid gap-2 border-t pt-2">
+        <div
+          v-if="selectedMember"
+          class="grid gap-2 border-t pt-2"
+        >
           <Label>{{ t('admin.calendars.addMember.roleLabel') }}</Label>
-          <Select v-model="selectedRole" :disabled="isAdding">
+          <Select
+            v-model="selectedRole"
+            :disabled="isAdding"
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -220,10 +243,18 @@ function handleCancel() {
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" :disabled="isAdding" @click="handleCancel">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="isAdding"
+          @click="handleCancel"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="isAdding || !selectedMember" @click="handleAdd">
+        <Button
+          :disabled="isAdding || !selectedMember"
+          @click="handleAdd"
+        >
           {{ isAdding ? t('common.status.adding') : t('admin.calendars.addMember.add') }}
         </Button>
       </DialogFooter>

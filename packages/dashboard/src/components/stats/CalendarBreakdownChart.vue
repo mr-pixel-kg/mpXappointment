@@ -91,7 +91,10 @@ const formatTooltip = (d: { data?: CalendarData } | CalendarData) => {
             '--vis-donut-central-sub-label-text-color': 'var(--muted-foreground)',
           }"
         >
-          <VisSingleContainer :data="props.data" :margin="{ top: 30, bottom: 30 }">
+          <VisSingleContainer
+            :data="props.data"
+            :margin="{ top: 30, bottom: 30 }"
+          >
             <VisDonut
               :value="(d: CalendarData) => d.count"
               :color="(d: CalendarData) => d.fill"
@@ -112,13 +115,24 @@ const formatTooltip = (d: { data?: CalendarData } | CalendarData) => {
     <CardFooter class="flex-col gap-2 text-sm">
       <template v-if="props.loading">
         <div class="flex flex-wrap items-center justify-center gap-4">
-          <Skeleton v-for="i in 3" :key="i" class="h-4 w-24" />
+          <Skeleton
+            v-for="i in 3"
+            :key="i"
+            class="h-4 w-24"
+          />
         </div>
       </template>
       <template v-else>
         <div class="flex flex-wrap items-center justify-center gap-4">
-          <div v-for="item in props.data" :key="item.calendarId" class="flex items-center gap-1.5">
-            <span class="size-2.5 shrink-0 rounded-[2px]" :style="{ backgroundColor: item.fill }" />
+          <div
+            v-for="item in props.data"
+            :key="item.calendarId"
+            class="flex items-center gap-1.5"
+          >
+            <span
+              class="size-2.5 shrink-0 rounded-[2px]"
+              :style="{ backgroundColor: item.fill }"
+            />
             <span class="text-muted-foreground text-xs">
               {{ item.calendarName }} ({{ item.count }})
             </span>

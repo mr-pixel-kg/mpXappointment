@@ -59,9 +59,18 @@ onMounted(() => {
             'bg-muted': status === 'loading',
           }"
         >
-          <CheckCircle2 v-if="isSuccess" class="h-8 w-8 text-green-600 dark:text-green-400" />
-          <XCircle v-else-if="isError" class="h-8 w-8 text-red-600 dark:text-red-400" />
-          <Loader2 v-else class="text-muted-foreground h-8 w-8 animate-spin" />
+          <CheckCircle2
+            v-if="isSuccess"
+            class="h-8 w-8 text-green-600 dark:text-green-400"
+          />
+          <XCircle
+            v-else-if="isError"
+            class="h-8 w-8 text-red-600 dark:text-red-400"
+          />
+          <Loader2
+            v-else
+            class="text-muted-foreground h-8 w-8 animate-spin"
+          />
         </div>
         <CardTitle>
           <span v-if="status === 'loading'">{{ t('plugins.oauth.processing') }}</span>
@@ -78,7 +87,12 @@ onMounted(() => {
           <p class="text-muted-foreground text-sm">
             {{ t('plugins.oauth.closingWindow') }}
           </p>
-          <Button variant="outline" size="sm" class="mt-2" @click="closeWindow">
+          <Button
+            variant="outline"
+            size="sm"
+            class="mt-2"
+            @click="closeWindow"
+          >
             {{ t('plugins.oauth.closeNow') }}
           </Button>
         </template>
@@ -87,7 +101,10 @@ onMounted(() => {
           <p class="text-muted-foreground">
             {{ errorMessage }}
           </p>
-          <Button variant="outline" @click="closeWindow">
+          <Button
+            variant="outline"
+            @click="closeWindow"
+          >
             {{ t('common.actions.close') }}
           </Button>
         </template>

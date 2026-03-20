@@ -129,29 +129,38 @@ function hasEditableProperties(fieldId: string): boolean {
   const perms = fieldDef.editPermissions;
   return Boolean(
     perms.label ||
-    perms.description ||
-    perms.placeholder ||
-    perms.required ||
-    perms.options ||
-    perms.defaultValue,
+      perms.description ||
+      perms.placeholder ||
+      perms.required ||
+      perms.options ||
+      perms.defaultValue,
   );
 }
 </script>
 
 <template>
-  <Card v-if="definition && templateType" class="border-primary/20 bg-primary/5">
+  <Card
+    v-if="definition && templateType"
+    class="border-primary/20 bg-primary/5"
+  >
     <CardHeader>
       <div class="flex items-start justify-between">
         <div class="flex items-center gap-3">
           <div
             class="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-lg"
           >
-            <component :is="getTemplateIcon(templateType)" class="h-6 w-6" />
+            <component
+              :is="getTemplateIcon(templateType)"
+              class="h-6 w-6"
+            />
           </div>
           <div>
             <CardTitle class="flex items-center gap-2">
               {{ t(definition.labelKey) }}
-              <Badge variant="secondary" class="text-xs">
+              <Badge
+                variant="secondary"
+                class="text-xs"
+              >
                 <Lock class="mr-1 h-3 w-3" />
                 {{ t('forms.builder.templateBadge') }}
               </Badge>
@@ -171,7 +180,10 @@ function hasEditableProperties(fieldId: string): boolean {
         </AlertDescription>
       </Alert>
 
-      <div v-if="visibleFields.length > 0" class="space-y-2">
+      <div
+        v-if="visibleFields.length > 0"
+        class="space-y-2"
+      >
         <div class="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           {{ t('forms.builder.templateFields') }}
         </div>
@@ -191,16 +203,19 @@ function hasEditableProperties(fieldId: string): boolean {
                   <span class="text-sm font-medium">
                     {{
                       step.fields?.find((f) => f.id === fieldDef.field.id)?.label ||
-                      fieldDef.field.label
+                        fieldDef.field.label
                     }}
                   </span>
-                  <Badge variant="outline" class="text-xs">
+                  <Badge
+                    variant="outline"
+                    class="text-xs"
+                  >
                     {{ t(FIELD_TYPE_CONFIG[fieldDef.field.type].labelKey) }}
                   </Badge>
                   <Badge
                     v-if="
                       step.fields?.find((f) => f.id === fieldDef.field.id)?.required ??
-                      fieldDef.field.required
+                        fieldDef.field.required
                     "
                     variant="secondary"
                     class="text-destructive text-xs"
@@ -216,7 +231,10 @@ function hasEditableProperties(fieldId: string): boolean {
                 </p>
               </div>
 
-              <div v-if="fieldDef.isOptional" class="flex items-center gap-2">
+              <div
+                v-if="fieldDef.isOptional"
+                class="flex items-center gap-2"
+              >
                 <Switch
                   :model-value="isFieldEnabled(fieldDef.field.id)"
                   @update:model-value="toggleOptionalField(fieldDef.field.id, $event)"
@@ -242,8 +260,8 @@ function hasEditableProperties(fieldId: string): boolean {
             <div
               v-if="
                 fieldDef.editPermissions.options &&
-                isFieldEnabled(fieldDef.field.id) &&
-                step.fields?.find((f) => f.id === fieldDef.field.id)?.options
+                  isFieldEnabled(fieldDef.field.id) &&
+                  step.fields?.find((f) => f.id === fieldDef.field.id)?.options
               "
               class="border-t px-3 py-2"
             >
@@ -269,7 +287,10 @@ function hasEditableProperties(fieldId: string): boolean {
         <p>{{ t('forms.builder.templates.dateTimeSelect.integrationNote') }}</p>
       </div>
 
-      <div v-if="templateType === TemplateStepType.SUMMARY" class="text-muted-foreground text-sm">
+      <div
+        v-if="templateType === TemplateStepType.SUMMARY"
+        class="text-muted-foreground text-sm"
+      >
         <p>{{ t('forms.builder.templates.summary.displayNote') }}</p>
       </div>
     </CardContent>
@@ -282,7 +303,10 @@ function hasEditableProperties(fieldId: string): boolean {
             {{ t('forms.builder.templateField.configureFieldDescription') }}
           </SheetDescription>
         </SheetHeader>
-        <div v-if="selectedFieldId" class="grid flex-1 auto-rows-min gap-6 px-4">
+        <div
+          v-if="selectedFieldId"
+          class="grid flex-1 auto-rows-min gap-6 px-4"
+        >
           <TemplateFieldEditor
             :step="step"
             :field-id="selectedFieldId"

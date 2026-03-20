@@ -186,12 +186,18 @@ defineExpose({ refresh });
         <div class="flex flex-wrap gap-2">
           <Popover>
             <PopoverTrigger as-child>
-              <Button variant="outline" :class="hasDateRange ? 'border-primary' : ''">
+              <Button
+                variant="outline"
+                :class="hasDateRange ? 'border-primary' : ''"
+              >
                 <CalendarIcon class="mr-2 h-4 w-4" />
                 {{ dateRangeLabel }}
               </Button>
             </PopoverTrigger>
-            <PopoverContent class="w-auto p-0" align="end">
+            <PopoverContent
+              class="w-auto p-0"
+              align="end"
+            >
               <div class="p-3">
                 <div class="mb-2 flex items-center justify-between">
                   <span class="text-sm font-medium">{{ t('admin.filters.createdDate') }}</span>
@@ -205,7 +211,10 @@ defineExpose({ refresh });
                     {{ t('common.actions.clear') }}
                   </Button>
                 </div>
-                <RangeCalendar v-model="dateRange" :number-of-months="2" />
+                <RangeCalendar
+                  v-model="dateRange"
+                  :number-of-months="2"
+                />
               </div>
             </PopoverContent>
           </Popover>
@@ -215,9 +224,15 @@ defineExpose({ refresh });
               <SelectValue :placeholder="t('admin.filters.allQuota')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('admin.filters.allQuota') }}</SelectItem>
-              <SelectItem value="withQuota">{{ t('admin.filters.hasQuota') }}</SelectItem>
-              <SelectItem value="withoutQuota">{{ t('admin.filters.noQuota') }}</SelectItem>
+              <SelectItem value="all">
+                {{ t('admin.filters.allQuota') }}
+              </SelectItem>
+              <SelectItem value="withQuota">
+                {{ t('admin.filters.hasQuota') }}
+              </SelectItem>
+              <SelectItem value="withoutQuota">
+                {{ t('admin.filters.noQuota') }}
+              </SelectItem>
             </SelectContent>
           </Select>
 
@@ -226,15 +241,24 @@ defineExpose({ refresh });
               <SelectValue :placeholder="t('admin.filters.allStatus')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('admin.filters.allStatus') }}</SelectItem>
-              <SelectItem value="active">{{ t('admin.filters.active') }}</SelectItem>
-              <SelectItem value="inactive">{{ t('admin.filters.inactive') }}</SelectItem>
+              <SelectItem value="all">
+                {{ t('admin.filters.allStatus') }}
+              </SelectItem>
+              <SelectItem value="active">
+                {{ t('admin.filters.active') }}
+              </SelectItem>
+              <SelectItem value="inactive">
+                {{ t('admin.filters.inactive') }}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      <div v-if="organizationsLoading" class="space-y-3">
+      <div
+        v-if="organizationsLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -242,7 +266,10 @@ defineExpose({ refresh });
         <Skeleton class="h-12 w-full" />
       </div>
 
-      <div v-else class="rounded-md border">
+      <div
+        v-else
+        class="rounded-md border"
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -287,12 +314,20 @@ defineExpose({ refresh });
                 <TableCell>
                   <div class="flex items-center gap-3">
                     <Avatar class="h-8 w-8">
-                      <AvatarImage v-if="org.logo?.url" :src="org.logo.url" :alt="org.name" />
+                      <AvatarImage
+                        v-if="org.logo?.url"
+                        :src="org.logo.url"
+                        :alt="org.name"
+                      />
                       <AvatarFallback>{{ getInitials(org) }}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <div class="font-medium">{{ org.name }}</div>
-                      <div class="text-muted-foreground text-sm">{{ org.slug }}</div>
+                      <div class="font-medium">
+                        {{ org.name }}
+                      </div>
+                      <div class="text-muted-foreground text-sm">
+                        {{ org.slug }}
+                      </div>
                     </div>
                   </div>
                 </TableCell>
@@ -306,8 +341,14 @@ defineExpose({ refresh });
                           : 'text-muted-foreground'
                       "
                     >
-                      <Check v-if="org.quota.isActive" class="mr-1 h-3 w-3" />
-                      <X v-else class="mr-1 h-3 w-3" />
+                      <Check
+                        v-if="org.quota.isActive"
+                        class="mr-1 h-3 w-3"
+                      />
+                      <X
+                        v-else
+                        class="mr-1 h-3 w-3"
+                      />
                       {{
                         org.quota.isActive ? t('admin.filters.active') : t('admin.filters.inactive')
                       }}
@@ -317,17 +358,27 @@ defineExpose({ refresh });
                       {{ org.quota.maxCalendars }} {{ t('admin.table.calendars').toLowerCase() }}
                     </div>
                   </template>
-                  <span v-else class="text-muted-foreground text-sm">{{
+                  <span
+                    v-else
+                    class="text-muted-foreground text-sm"
+                  >{{
                     t('admin.filters.noQuota')
                   }}</span>
                 </TableCell>
                 <TableCell class="text-muted-foreground">
                   {{ formatRelativeTime(org.createdAt) }}
                 </TableCell>
-                <TableCell class="text-right" @click.stop>
+                <TableCell
+                  class="text-right"
+                  @click.stop
+                >
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                      <Button variant="ghost" size="icon" class="h-8 w-8">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        class="h-8 w-8"
+                      >
                         <MoreHorizontal class="h-4 w-4" />
                         <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                       </Button>
@@ -343,7 +394,10 @@ defineExpose({ refresh });
               </TableRow>
             </template>
             <TableRow v-else>
-              <TableCell colspan="4" class="text-muted-foreground h-24 text-center">
+              <TableCell
+                colspan="4"
+                class="text-muted-foreground h-24 text-center"
+              >
                 {{ t('common.labels.noResults') }}
               </TableCell>
             </TableRow>
@@ -354,15 +408,26 @@ defineExpose({ refresh });
       <div class="flex items-center justify-between px-2">
         <div class="text-muted-foreground flex items-center gap-2 text-sm">
           <span>{{ t('common.labels.rowsPerPage') }}</span>
-          <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+          <Select
+            :model-value="String(pageSize)"
+            @update:model-value="handlePageSizeChange"
+          >
             <SelectTrigger class="h-8 w-17.5">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="5">5</SelectItem>
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="20">20</SelectItem>
-              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="5">
+                5
+              </SelectItem>
+              <SelectItem value="10">
+                10
+              </SelectItem>
+              <SelectItem value="20">
+                20
+              </SelectItem>
+              <SelectItem value="50">
+                50
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

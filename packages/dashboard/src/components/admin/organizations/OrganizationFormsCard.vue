@@ -96,13 +96,20 @@ onMounted(fetchForms);
           <CardDescription>{{ t('admin.organizations.forms.description') }}</CardDescription>
         </div>
       </div>
-      <Button variant="outline" size="sm" @click="emit('open-create-form')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('open-create-form')"
+      >
         <Plus class="mr-2 h-4 w-4" />
         {{ t('common.actions.create') }}
       </Button>
     </CardHeader>
     <CardContent>
-      <div v-if="isLoading" class="space-y-3">
+      <div
+        v-if="isLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -138,7 +145,9 @@ onMounted(fetchForms);
                           {{ form.name.slice(0, 2).toUpperCase() }}
                         </AvatarFallback>
                       </Avatar>
-                      <div class="font-medium">{{ form.name }}</div>
+                      <div class="font-medium">
+                        {{ form.name }}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell class="text-muted-foreground font-mono text-sm">
@@ -159,7 +168,10 @@ onMounted(fetchForms);
                   <TableCell class="text-muted-foreground">
                     {{ formatRelativeTime(form.createdAt) }}
                   </TableCell>
-                  <TableCell class="text-right" @click.stop>
+                  <TableCell
+                    class="text-right"
+                    @click.stop
+                  >
                     <Button
                       variant="ghost"
                       size="icon"
@@ -173,7 +185,10 @@ onMounted(fetchForms);
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell colspan="5" class="text-muted-foreground h-24 text-center">
+                <TableCell
+                  colspan="5"
+                  class="text-muted-foreground h-24 text-center"
+                >
                   {{ t('admin.organizations.forms.noForms') }}
                 </TableCell>
               </TableRow>
@@ -181,7 +196,10 @@ onMounted(fetchForms);
           </Table>
         </div>
 
-        <div v-if="meta && meta.totalPages > 1" class="mt-4 flex items-center justify-end gap-2">
+        <div
+          v-if="meta && meta.totalPages > 1"
+          class="mt-4 flex items-center justify-end gap-2"
+        >
           <span class="text-muted-foreground text-sm">
             {{ t('common.labels.pageOf', { current: currentPage, total: totalPages }) }}
           </span>

@@ -99,7 +99,10 @@ function clearAll() {
 
 <template>
   <div class="space-y-2">
-    <div v-if="rules.length > 0" class="space-y-2">
+    <div
+      v-if="rules.length > 0"
+      class="space-y-2"
+    >
       <div
         v-for="(rule, index) in rules"
         :key="index"
@@ -126,7 +129,11 @@ function clearAll() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="field in availableFields" :key="field.id" :value="field.id">
+            <SelectItem
+              v-for="field in availableFields"
+              :key="field.id"
+              :value="field.id"
+            >
               {{ field.label || t('forms.builder.untitledField') }}
             </SelectItem>
           </SelectContent>
@@ -140,7 +147,11 @@ function clearAll() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="op in getValidOperators(rule.fieldId)" :key="op" :value="op">
+            <SelectItem
+              v-for="op in getValidOperators(rule.fieldId)"
+              :key="op"
+              :value="op"
+            >
               {{ t(CONDITION_OPERATOR_CONFIG[op].labelKey) }}
             </SelectItem>
           </SelectContent>
@@ -197,7 +208,13 @@ function clearAll() {
         <Plus class="mr-2 h-4 w-4" />
         {{ t('forms.builder.conditions.addCondition') }}
       </Button>
-      <Button v-if="rules.length > 0" type="button" variant="ghost" size="sm" @click="clearAll">
+      <Button
+        v-if="rules.length > 0"
+        type="button"
+        variant="ghost"
+        size="sm"
+        @click="clearAll"
+      >
         {{ t('forms.builder.conditions.clearAll') }}
       </Button>
     </div>

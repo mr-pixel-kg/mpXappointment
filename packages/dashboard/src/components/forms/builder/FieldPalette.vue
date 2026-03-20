@@ -94,7 +94,10 @@ const categories = [
               class="h-8 gap-1.5 text-xs"
               @click="emit('add', fieldType)"
             >
-              <component :is="getIcon(FIELD_TYPE_CONFIG[fieldType].icon)" class="h-3.5 w-3.5" />
+              <component
+                :is="getIcon(FIELD_TYPE_CONFIG[fieldType].icon)"
+                class="h-3.5 w-3.5"
+              />
               {{ t(FIELD_TYPE_CONFIG[fieldType].labelKey) }}
             </Button>
           </div>

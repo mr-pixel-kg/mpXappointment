@@ -53,7 +53,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <AlertDialog :open="props.open" @update:open="emit('update:open', $event)">
+  <AlertDialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ t('admin.calendars.forms.detachTitle') }}</AlertDialogTitle>
@@ -66,10 +69,18 @@ function handleCancel() {
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <Button variant="outline" :disabled="isDetaching" @click="handleCancel">
+        <Button
+          variant="outline"
+          :disabled="isDetaching"
+          @click="handleCancel"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button variant="destructive" :disabled="isDetaching" @click="handleDetach">
+        <Button
+          variant="destructive"
+          :disabled="isDetaching"
+          @click="handleDetach"
+        >
           {{ t('admin.calendars.forms.detach') }}
         </Button>
       </AlertDialogFooter>

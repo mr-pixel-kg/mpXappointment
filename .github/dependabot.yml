@@ -129,10 +129,12 @@ updates:
           - "@eslint/*"
           - "typescript-eslint"
           - "globals"
-      prettier:
+      biome:
         patterns:
-          - "prettier"
-          - "prettier-*"
+          - "@biomejs/*"
+      oxlint:
+        patterns:
+          - "oxlint"
       typescript:
         patterns:
           - "typescript"

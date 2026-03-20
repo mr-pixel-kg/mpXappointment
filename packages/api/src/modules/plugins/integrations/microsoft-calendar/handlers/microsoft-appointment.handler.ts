@@ -25,10 +25,9 @@ import {
     PluginEventType.APPOINTMENT_CANCELLED,
   ],
 })
-export class MicrosoftAppointmentHandler implements IPluginEventHandler<
-  AppointmentEventData,
-  MicrosoftCalendarPluginConfig
-> {
+export class MicrosoftAppointmentHandler
+  implements IPluginEventHandler<AppointmentEventData, MicrosoftCalendarPluginConfig>
+{
   constructor(private readonly graphService: MicrosoftGraphService) {}
 
   async handle(

@@ -25,10 +25,14 @@ export class AuditLog {
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @ManyToOne(() => User, (user) => user.auditLogs, {
-    onDelete: 'SET NULL',
-    nullable: true,
-  })
+  @ManyToOne(
+    () => User,
+    (user) => user.auditLogs,
+    {
+      onDelete: 'SET NULL',
+      nullable: true,
+    },
+  )
   @JoinColumn({ name: 'actorId' })
   actor?: User;
 

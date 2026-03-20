@@ -16,11 +16,19 @@ export class CalendarTag {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Calendar, (calendar) => calendar.tags, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Calendar,
+    (calendar) => calendar.tags,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'calendarId' })
   calendar: Calendar;
 
-  @ManyToOne(() => Tag, (tag) => tag.calendarTags, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Tag,
+    (tag) => tag.calendarTags,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'tagId' })
   tag: Tag;
 

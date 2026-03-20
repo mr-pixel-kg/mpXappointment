@@ -33,16 +33,30 @@ const buttonPosition = defineModel<string>('buttonPosition', { required: true })
       <div class="space-y-1.5">
         <Label>{{ t('calendars.settings.embedDialog.floating.buttonColor') }}</Label>
         <div class="flex gap-2">
-          <Input v-model="buttonColor" type="color" class="w-10 p-1" />
-          <Input v-model="buttonColor" class="flex-1 font-mono text-xs" />
+          <Input
+            v-model="buttonColor"
+            type="color"
+            class="w-10 p-1"
+          />
+          <Input
+            v-model="buttonColor"
+            class="flex-1 font-mono text-xs"
+          />
         </div>
       </div>
     </div>
     <div class="space-y-1.5">
       <Label>{{ t('calendars.settings.embedDialog.floating.buttonTextColor') }}</Label>
       <div class="flex gap-2">
-        <Input v-model="buttonTextColor" type="color" class="w-10 p-1" />
-        <Input v-model="buttonTextColor" class="flex-1 font-mono text-xs" />
+        <Input
+          v-model="buttonTextColor"
+          type="color"
+          class="w-10 p-1"
+        />
+        <Input
+          v-model="buttonTextColor"
+          class="flex-1 font-mono text-xs"
+        />
       </div>
     </div>
     <label class="flex cursor-pointer items-center justify-between rounded-lg border p-3">
@@ -54,12 +68,16 @@ const buttonPosition = defineModel<string>('buttonPosition', { required: true })
       <Select v-model="buttonPosition">
         <SelectTrigger><SelectValue /></SelectTrigger>
         <SelectContent>
-          <SelectItem value="bottom-right">{{
-            t('calendars.settings.embedDialog.floating.bottomRight')
-          }}</SelectItem>
-          <SelectItem value="bottom-left">{{
-            t('calendars.settings.embedDialog.floating.bottomLeft')
-          }}</SelectItem>
+          <SelectItem value="bottom-right">
+            {{
+              t('calendars.settings.embedDialog.floating.bottomRight')
+            }}
+          </SelectItem>
+          <SelectItem value="bottom-left">
+            {{
+              t('calendars.settings.embedDialog.floating.bottomLeft')
+            }}
+          </SelectItem>
         </SelectContent>
       </Select>
     </div>

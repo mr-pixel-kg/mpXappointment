@@ -63,8 +63,13 @@ function navigateToOrganization(organizationId: string) {
     <CardContent class="space-y-4">
       <div class="flex items-center gap-4">
         <div>
-          <h3 class="font-mono text-lg font-semibold">{{ instance.instanceId }}</h3>
-          <p v-if="instance.organization" class="text-muted-foreground text-sm">
+          <h3 class="font-mono text-lg font-semibold">
+            {{ instance.instanceId }}
+          </h3>
+          <p
+            v-if="instance.organization"
+            class="text-muted-foreground text-sm"
+          >
             {{ instance.organization.name }}
           </p>
         </div>
@@ -86,7 +91,10 @@ function navigateToOrganization(organizationId: string) {
             {{ instance.organization.name }} ({{ instance.organization.slug }})
             <ExternalLink class="ml-1 h-3 w-3" />
           </Button>
-          <span v-else class="text-muted-foreground text-sm">{{
+          <span
+            v-else
+            class="text-muted-foreground text-sm"
+          >{{
             t('admin.bookingRegistry.fields.noOrganization')
           }}</span>
         </div>

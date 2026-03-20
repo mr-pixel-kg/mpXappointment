@@ -121,7 +121,10 @@ watch(
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('calendars.create.title') }}</DialogTitle>
@@ -136,7 +139,10 @@ watch(
         @submit="onSubmit"
       >
         <FieldGroup class="gap-4 py-4">
-          <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
+          <VeeField
+            v-slot="{ value, handleChange, handleBlur, errors }"
+            name="name"
+          >
             <Field :data-invalid="!!errors.length">
               <FieldLabel for="admin-calendar-name">
                 {{ t('calendars.create.nameLabel') }}
@@ -152,11 +158,17 @@ watch(
                 @blur="handleBlur"
               />
               <FieldDescription>{{ t('calendars.create.nameDescription') }}</FieldDescription>
-              <FieldError v-if="errors.length" :errors="errors" />
+              <FieldError
+                v-if="errors.length"
+                :errors="errors"
+              />
             </Field>
           </VeeField>
 
-          <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="description">
+          <VeeField
+            v-slot="{ value, handleChange, handleBlur, errors }"
+            name="description"
+          >
             <Field :data-invalid="!!errors.length">
               <FieldLabel for="admin-calendar-description">
                 {{ t('calendars.create.descriptionLabel') }}
@@ -174,7 +186,10 @@ watch(
               <FieldDescription>
                 {{ t('calendars.create.descriptionDescription') }}
               </FieldDescription>
-              <FieldError v-if="errors.length" :errors="errors" />
+              <FieldError
+                v-if="errors.length"
+                :errors="errors"
+              />
             </Field>
           </VeeField>
 
@@ -204,20 +219,26 @@ watch(
                 ]"
                 :style="isCustomColor ? { backgroundColor: selectedColor } : {}"
               >
-                <Pipette v-if="!isCustomColor" class="text-muted-foreground h-4 w-4" />
+                <Pipette
+                  v-if="!isCustomColor"
+                  class="text-muted-foreground h-4 w-4"
+                />
                 <input
                   type="color"
                   class="absolute h-0 w-0 opacity-0"
                   :value="selectedColor"
                   :disabled="isCreating"
                   @input="handleCustomColorChange"
-                />
+                >
               </label>
             </div>
             <FieldDescription>{{ t('calendars.create.colorDescription') }}</FieldDescription>
           </Field>
 
-          <VeeField v-slot="{ value, handleChange, errors }" name="visibility">
+          <VeeField
+            v-slot="{ value, handleChange, errors }"
+            name="visibility"
+          >
             <Field :data-invalid="!!errors.length">
               <FieldLabel for="admin-calendar-visibility">
                 {{ t('calendars.create.visibilityLabel') }}
@@ -240,17 +261,31 @@ watch(
                 </SelectContent>
               </Select>
               <FieldDescription>{{ t('calendars.create.visibilityDescription') }}</FieldDescription>
-              <FieldError v-if="errors.length" :errors="errors" />
+              <FieldError
+                v-if="errors.length"
+                :errors="errors"
+              />
             </Field>
           </VeeField>
         </FieldGroup>
 
         <div class="flex justify-end gap-3 pt-4">
-          <Button type="button" variant="outline" :disabled="isCreating" @click="close">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="isCreating"
+            @click="close"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button type="submit" :disabled="!meta.dirty || isCreating">
-            <Loader2 v-if="isCreating" class="mr-2 h-4 w-4 animate-spin" />
+          <Button
+            type="submit"
+            :disabled="!meta.dirty || isCreating"
+          >
+            <Loader2
+              v-if="isCreating"
+              class="mr-2 h-4 w-4 animate-spin"
+            />
             {{ isCreating ? t('common.status.creating') : t('calendars.create.submit') }}
           </Button>
         </div>

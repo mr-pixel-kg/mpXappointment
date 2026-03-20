@@ -235,10 +235,16 @@ onUnmounted(() => {
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
       {{ config.label || t('plugins.oauth.microsoftAccount') }}
-      <span v-if="config.required" class="text-destructive">*</span>
+      <span
+        v-if="config.required"
+        class="text-destructive"
+      >*</span>
     </FieldLabel>
 
-    <div v-if="connected" class="flex items-center justify-between rounded-lg border p-4">
+    <div
+      v-if="connected"
+      class="flex items-center justify-between rounded-lg border p-4"
+    >
       <div class="flex items-center gap-3">
         <div
           class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30"
@@ -248,11 +254,17 @@ onUnmounted(() => {
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium">{{ accountEmail }}</span>
-            <Badge variant="outline" class="text-xs text-green-700 dark:text-green-400">
+            <Badge
+              variant="outline"
+              class="text-xs text-green-700 dark:text-green-400"
+            >
               {{ t('plugins.oauth.connected') }}
             </Badge>
           </div>
-          <p v-if="connectedAt" class="text-muted-foreground text-xs">
+          <p
+            v-if="connectedAt"
+            class="text-muted-foreground text-xs"
+          >
             {{ t('plugins.oauth.connectedSince', { date: formatDate(connectedAt) }) }}
           </p>
         </div>
@@ -260,9 +272,19 @@ onUnmounted(() => {
 
       <AlertDialog>
         <AlertDialogTrigger as-child>
-          <Button variant="outline" size="sm" :disabled="disabled || isDisconnecting">
-            <Loader2 v-if="isDisconnecting" class="h-4 w-4 animate-spin" />
-            <Unlink v-else class="h-4 w-4" />
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="disabled || isDisconnecting"
+          >
+            <Loader2
+              v-if="isDisconnecting"
+              class="h-4 w-4 animate-spin"
+            />
+            <Unlink
+              v-else
+              class="h-4 w-4"
+            />
             {{ t('plugins.oauth.disconnect') }}
           </Button>
         </AlertDialogTrigger>
@@ -286,9 +308,15 @@ onUnmounted(() => {
       </AlertDialog>
     </div>
 
-    <div v-else class="flex items-center justify-between rounded-lg border border-dashed p-4">
+    <div
+      v-else
+      class="flex items-center justify-between rounded-lg border border-dashed p-4"
+    >
       <div class="min-w-0 flex-1">
-        <FieldDescription v-if="config.description" class="mt-0">
+        <FieldDescription
+          v-if="config.description"
+          class="mt-0"
+        >
           {{ config.description }}
         </FieldDescription>
       </div>
@@ -300,12 +328,21 @@ onUnmounted(() => {
         class="ml-4 shrink-0"
         @click="startConnect"
       >
-        <Loader2 v-if="isConnecting" class="h-4 w-4 animate-spin" />
-        <Link2 v-else class="h-4 w-4" />
+        <Loader2
+          v-if="isConnecting"
+          class="h-4 w-4 animate-spin"
+        />
+        <Link2
+          v-else
+          class="h-4 w-4"
+        />
         {{ t('plugins.oauth.connectMicrosoft') }}
       </Button>
     </div>
 
-    <FieldError v-if="error" :errors="[error]" />
+    <FieldError
+      v-if="error"
+      :errors="[error]"
+    />
   </Field>
 </template>

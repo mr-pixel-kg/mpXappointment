@@ -22,9 +22,13 @@ export class CalendarForm {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Calendar, (calendar) => calendar.calendarForms, {
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(
+    () => Calendar,
+    (calendar) => calendar.calendarForms,
+    {
+      onDelete: 'CASCADE',
+    },
+  )
   @JoinColumn({ name: 'calendarId' })
   calendar: Calendar;
 
@@ -41,10 +45,16 @@ export class CalendarForm {
   @Column({ type: 'boolean', default: false })
   confirmationRequired: boolean;
 
-  @OneToMany(() => FormSubmission, (submission) => submission.calendarForm)
+  @OneToMany(
+    () => FormSubmission,
+    (submission) => submission.calendarForm,
+  )
   submissions: FormSubmission[];
 
-  @OneToMany(() => BookingLinkPreset, (preset) => preset.calendarForm)
+  @OneToMany(
+    () => BookingLinkPreset,
+    (preset) => preset.calendarForm,
+  )
   bookingLinkPresets: BookingLinkPreset[];
 
   @CreateDateColumn({ type: 'timestamptz' })

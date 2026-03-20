@@ -62,10 +62,16 @@ export class Form {
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
-  @OneToMany(() => FormMember, (member) => member.form)
+  @OneToMany(
+    () => FormMember,
+    (member) => member.form,
+  )
   members: FormMember[];
 
-  @OneToMany(() => FormTag, (ft) => ft.form)
+  @OneToMany(
+    () => FormTag,
+    (ft) => ft.form,
+  )
   tags: FormTag[];
 
   @CreateDateColumn({ type: 'timestamptz' })

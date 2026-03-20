@@ -150,26 +150,41 @@ watch(
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('organizations.dialog.title') }}</DialogTitle>
         <DialogDescription>{{ t('organizations.dialog.description') }}</DialogDescription>
       </DialogHeader>
 
-      <Tabs v-model="activeTab" class="w-full">
+      <Tabs
+        v-model="activeTab"
+        class="w-full"
+      >
         <TabsList class="grid w-full grid-cols-2">
-          <TabsTrigger value="create" class="gap-2">
+          <TabsTrigger
+            value="create"
+            class="gap-2"
+          >
             <Building2 class="h-4 w-4" />
             {{ t('organizations.tabs.create') }}
           </TabsTrigger>
-          <TabsTrigger value="join" class="gap-2">
+          <TabsTrigger
+            value="join"
+            class="gap-2"
+          >
             <UserPlus class="h-4 w-4" />
             {{ t('organizations.tabs.join') }}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="create" class="mt-4">
+        <TabsContent
+          value="create"
+          class="mt-4"
+        >
           <VeeForm
             :key="`create-${formKey}`"
             v-slot="{ meta, setFieldValue }"
@@ -178,7 +193,10 @@ watch(
             @submit="onCreateSubmit"
           >
             <FieldGroup class="gap-4 py-4">
-              <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
+              <VeeField
+                v-slot="{ value, handleChange, handleBlur, errors }"
+                name="name"
+              >
                 <Field :data-invalid="!!errors.length">
                   <FieldLabel for="org-name">
                     {{ t('organizations.create.nameLabel') }}
@@ -198,11 +216,17 @@ watch(
                   <FieldDescription>
                     {{ t('organizations.create.nameDescription') }}
                   </FieldDescription>
-                  <FieldError v-if="errors.length" :errors="errors" />
+                  <FieldError
+                    v-if="errors.length"
+                    :errors="errors"
+                  />
                 </Field>
               </VeeField>
 
-              <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
+              <VeeField
+                v-slot="{ value, handleChange, handleBlur, errors }"
+                name="slug"
+              >
                 <Field :data-invalid="!!errors.length">
                   <FieldLabel for="org-slug">
                     {{ t('organizations.create.slugLabel') }}
@@ -220,24 +244,41 @@ watch(
                   <FieldDescription>
                     {{ t('organizations.create.slugDescription') }}
                   </FieldDescription>
-                  <FieldError v-if="errors.length" :errors="errors" />
+                  <FieldError
+                    v-if="errors.length"
+                    :errors="errors"
+                  />
                 </Field>
               </VeeField>
             </FieldGroup>
 
             <div class="flex justify-end gap-3 pt-4">
-              <Button type="button" variant="outline" :disabled="isLoading" @click="close">
+              <Button
+                type="button"
+                variant="outline"
+                :disabled="isLoading"
+                @click="close"
+              >
                 {{ t('common.actions.cancel') }}
               </Button>
-              <Button type="submit" :disabled="!meta.dirty || isLoading">
-                <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+              <Button
+                type="submit"
+                :disabled="!meta.dirty || isLoading"
+              >
+                <Loader2
+                  v-if="isLoading"
+                  class="mr-2 h-4 w-4 animate-spin"
+                />
                 {{ isLoading ? t('common.status.creating') : t('organizations.create.submit') }}
               </Button>
             </div>
           </VeeForm>
         </TabsContent>
 
-        <TabsContent value="join" class="mt-4">
+        <TabsContent
+          value="join"
+          class="mt-4"
+        >
           <VeeForm
             :key="`join-${formKey}`"
             v-slot="{ meta }"
@@ -246,7 +287,10 @@ watch(
             @submit="onJoinSubmit"
           >
             <FieldGroup class="gap-4 py-4">
-              <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="code">
+              <VeeField
+                v-slot="{ value, handleChange, handleBlur, errors }"
+                name="code"
+              >
                 <Field :data-invalid="!!errors.length">
                   <FieldLabel for="invite-code">
                     {{ t('organizations.join.inviteCodeLabel') }}
@@ -266,17 +310,31 @@ watch(
                   <FieldDescription>
                     {{ t('organizations.join.inviteCodeDescription') }}
                   </FieldDescription>
-                  <FieldError v-if="errors.length" :errors="errors" />
+                  <FieldError
+                    v-if="errors.length"
+                    :errors="errors"
+                  />
                 </Field>
               </VeeField>
             </FieldGroup>
 
             <div class="flex justify-end gap-3 pt-4">
-              <Button type="button" variant="outline" :disabled="isLoading" @click="close">
+              <Button
+                type="button"
+                variant="outline"
+                :disabled="isLoading"
+                @click="close"
+              >
                 {{ t('common.actions.cancel') }}
               </Button>
-              <Button type="submit" :disabled="!meta.dirty || isLoading">
-                <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+              <Button
+                type="submit"
+                :disabled="!meta.dirty || isLoading"
+              >
+                <Loader2
+                  v-if="isLoading"
+                  class="mr-2 h-4 w-4 animate-spin"
+                />
                 {{ isLoading ? t('common.status.joining') : t('organizations.join.submit') }}
               </Button>
             </div>

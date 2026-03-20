@@ -103,7 +103,10 @@ const canSubmit = computed(() => {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="close">
+  <Dialog
+    :open="props.open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('admin.calendars.forms.editTitle') }}</DialogTitle>
@@ -112,9 +115,14 @@ const canSubmit = computed(() => {
         </DialogDescription>
       </DialogHeader>
 
-      <div v-if="props.calendarForm" class="space-y-4 py-4">
+      <div
+        v-if="props.calendarForm"
+        class="space-y-4 py-4"
+      >
         <div class="bg-muted/50 rounded-lg border p-3">
-          <p class="truncate font-medium">{{ props.calendarForm.form.name }}</p>
+          <p class="truncate font-medium">
+            {{ props.calendarForm.form.name }}
+          </p>
           <p
             v-if="props.calendarForm.form.description"
             class="text-muted-foreground truncate text-sm"
@@ -145,7 +153,10 @@ const canSubmit = computed(() => {
                 {{ t('admin.calendars.forms.isActiveHint') }}
               </p>
             </div>
-            <Switch v-model:model-value="isActive" :disabled="isUpdating" />
+            <Switch
+              v-model:model-value="isActive"
+              :disabled="isUpdating"
+            />
           </div>
 
           <div class="flex items-center justify-between rounded-lg border p-4">
@@ -155,17 +166,31 @@ const canSubmit = computed(() => {
                 {{ t('admin.calendars.forms.confirmationHint') }}
               </p>
             </div>
-            <Switch v-model:model-value="confirmationRequired" :disabled="isUpdating" />
+            <Switch
+              v-model:model-value="confirmationRequired"
+              :disabled="isUpdating"
+            />
           </div>
         </div>
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" :disabled="isUpdating" @click="close">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="isUpdating"
+          @click="close"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="!canSubmit" @click="handleSubmit">
-          <Loader2 v-if="isUpdating" class="mr-2 h-4 w-4 animate-spin" />
+        <Button
+          :disabled="!canSubmit"
+          @click="handleSubmit"
+        >
+          <Loader2
+            v-if="isUpdating"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
           {{ isUpdating ? t('common.status.saving') : t('common.actions.saveChanges') }}
         </Button>
       </DialogFooter>

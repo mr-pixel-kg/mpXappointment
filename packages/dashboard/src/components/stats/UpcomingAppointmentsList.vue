@@ -34,7 +34,11 @@ const { t } = useI18n();
     <CardContent class="flex flex-1 flex-col p-0">
       <template v-if="props.loading">
         <div class="divide-y">
-          <div v-for="i in 5" :key="i" class="flex items-center gap-4 px-6 py-4">
+          <div
+            v-for="i in 5"
+            :key="i"
+            class="flex items-center gap-4 px-6 py-4"
+          >
             <div class="w-16 shrink-0 text-center">
               <Skeleton class="mx-auto mb-1 h-3 w-12" />
               <Skeleton class="mx-auto h-7 w-12" />
@@ -54,7 +58,10 @@ const { t } = useI18n();
         </div>
       </template>
       <template v-else>
-        <div v-if="props.appointments?.length" class="divide-y">
+        <div
+          v-if="props.appointments?.length"
+          class="divide-y"
+        >
           <div
             v-for="apt in props.appointments"
             :key="apt.id"
@@ -93,7 +100,10 @@ const { t } = useI18n();
             </div>
           </div>
         </div>
-        <div v-else class="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+        <div
+          v-else
+          class="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center"
+        >
           <div class="bg-muted/50 mb-4 rounded-full p-4">
             <CalendarOff class="text-muted-foreground h-8 w-8" />
           </div>

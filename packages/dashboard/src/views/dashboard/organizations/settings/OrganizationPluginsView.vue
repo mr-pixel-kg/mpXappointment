@@ -24,7 +24,10 @@ const organizationId = computed(() => currentOrganizationId.value ?? '');
       </CardDescription>
     </CardHeader>
     <CardContent>
-      <PluginsManager :organization-id="organizationId" :can-manage="canManagePlugins" />
+      <PluginsManager
+        :organization-id="organizationId"
+        :can-manage="canManagePlugins"
+      />
     </CardContent>
   </Card>
 </template>

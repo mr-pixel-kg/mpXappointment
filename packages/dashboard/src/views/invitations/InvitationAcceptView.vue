@@ -66,13 +66,26 @@ async function acceptInvitation() {
 
 <template>
   <div class="flex min-h-screen items-center justify-center">
-    <div v-if="isLoading" class="text-center">
+    <div
+      v-if="isLoading"
+      class="text-center"
+    >
       <Loader2 class="text-muted-foreground mx-auto h-8 w-8 animate-spin" />
-      <p class="text-muted-foreground mt-4">{{ t('invitations.messages.processing') }}</p>
+      <p class="text-muted-foreground mt-4">
+        {{ t('invitations.messages.processing') }}
+      </p>
     </div>
-    <div v-else-if="error" class="text-center">
-      <p class="text-destructive">{{ error }}</p>
-      <RouterLink :to="{ name: 'home' }" class="text-primary mt-4 inline-block underline">
+    <div
+      v-else-if="error"
+      class="text-center"
+    >
+      <p class="text-destructive">
+        {{ error }}
+      </p>
+      <RouterLink
+        :to="{ name: 'home' }"
+        class="text-primary mt-4 inline-block underline"
+      >
         {{ t('common.actions.back') }}
       </RouterLink>
     </div>

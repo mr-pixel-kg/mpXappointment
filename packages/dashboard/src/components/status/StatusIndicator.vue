@@ -41,7 +41,10 @@ const hasAffectedServices = computed(
         :maintenance="maintenance"
       />
 
-      <StatusOutageIndicator v-if="hasAffectedServices" key="outage" />
+      <StatusOutageIndicator
+        v-if="hasAffectedServices"
+        key="outage"
+      />
     </TransitionGroup>
   </Teleport>
 </template>

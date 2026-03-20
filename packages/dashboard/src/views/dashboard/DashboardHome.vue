@@ -61,14 +61,25 @@ const busiestDaysDescription = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="pageTitle" :description="t('dashboard.description')">
+    <PageHeader
+      :title="pageTitle"
+      :description="t('dashboard.description')"
+    >
       <template #actions>
         <Tabs v-model="timeRange">
           <TabsList>
-            <TabsTrigger value="today">{{ t('dashboard.timeRange.today') }}</TabsTrigger>
-            <TabsTrigger value="week">{{ t('dashboard.timeRange.week') }}</TabsTrigger>
-            <TabsTrigger value="month">{{ t('dashboard.timeRange.month') }}</TabsTrigger>
-            <TabsTrigger value="total">{{ t('dashboard.timeRange.total') }}</TabsTrigger>
+            <TabsTrigger value="today">
+              {{ t('dashboard.timeRange.today') }}
+            </TabsTrigger>
+            <TabsTrigger value="week">
+              {{ t('dashboard.timeRange.week') }}
+            </TabsTrigger>
+            <TabsTrigger value="month">
+              {{ t('dashboard.timeRange.month') }}
+            </TabsTrigger>
+            <TabsTrigger value="total">
+              {{ t('dashboard.timeRange.total') }}
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       </template>
@@ -77,8 +88,12 @@ const busiestDaysDescription = computed(() => {
     <template v-if="error">
       <Card>
         <CardContent class="py-12 text-center">
-          <p class="text-muted-foreground mb-4">{{ error }}</p>
-          <Button @click="refetchAll">{{ t('common.actions.retry') }}</Button>
+          <p class="text-muted-foreground mb-4">
+            {{ error }}
+          </p>
+          <Button @click="refetchAll">
+            {{ t('common.actions.retry') }}
+          </Button>
         </CardContent>
       </Card>
     </template>
@@ -97,7 +112,9 @@ const busiestDaysDescription = computed(() => {
           "
           :hide-delta="timeRange === 'total'"
         >
-          <template #delta-label>{{ t('dashboard.stats.fromPrevious') }}</template>
+          <template #delta-label>
+            {{ t('dashboard.stats.fromPrevious') }}
+          </template>
         </StatsCard>
 
         <StatsCard
@@ -110,7 +127,9 @@ const busiestDaysDescription = computed(() => {
           delta-color="amber"
           :hide-delta="timeRange === 'total'"
         >
-          <template #delta-label>{{ t('dashboard.stats.fromPrevious') }}</template>
+          <template #delta-label>
+            {{ t('dashboard.stats.fromPrevious') }}
+          </template>
         </StatsCard>
 
         <StatsCard
@@ -123,7 +142,9 @@ const busiestDaysDescription = computed(() => {
           delta-color="emerald"
           :hide-delta="timeRange === 'total'"
         >
-          <template #delta-label>{{ t('dashboard.stats.fromPrevious') }}</template>
+          <template #delta-label>
+            {{ t('dashboard.stats.fromPrevious') }}
+          </template>
         </StatsCard>
 
         <StatsCard
@@ -137,7 +158,9 @@ const busiestDaysDescription = computed(() => {
           :hide-delta="timeRange === 'total'"
           unit="%"
         >
-          <template #delta-label>{{ t('dashboard.stats.fromPrevious') }}</template>
+          <template #delta-label>
+            {{ t('dashboard.stats.fromPrevious') }}
+          </template>
         </StatsCard>
       </section>
 
@@ -174,11 +197,17 @@ const busiestDaysDescription = computed(() => {
             :description="busiestDaysDescription"
           />
 
-          <QuotaUsageCard :loading="showLoading" :quotas="quotas" />
+          <QuotaUsageCard
+            :loading="showLoading"
+            :quotas="quotas"
+          />
         </div>
       </div>
 
-      <RecentActivityList :loading="showLoading" :activities="activity?.activity ?? []" />
+      <RecentActivityList
+        :loading="showLoading"
+        :activities="activity?.activity ?? []"
+      />
     </template>
   </div>
 </template>

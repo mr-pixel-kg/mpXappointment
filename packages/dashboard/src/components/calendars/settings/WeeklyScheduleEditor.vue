@@ -156,8 +156,15 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <div v-if="isLoading" class="space-y-4">
-      <div v-for="i in 7" :key="i" class="rounded-lg border p-4">
+    <div
+      v-if="isLoading"
+      class="space-y-4"
+    >
+      <div
+        v-for="i in 7"
+        :key="i"
+        class="rounded-lg border p-4"
+      >
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <Skeleton class="h-5 w-9 rounded-full" />
@@ -165,7 +172,10 @@ onMounted(() => {
           </div>
           <Skeleton class="h-8 w-24 rounded-md" />
         </div>
-        <div v-if="i <= 5" class="mt-4 space-y-3">
+        <div
+          v-if="i <= 5"
+          class="mt-4 space-y-3"
+        >
           <div class="flex items-center gap-3">
             <Skeleton class="h-9 w-32" />
             <Skeleton class="h-4 w-6" />
@@ -216,8 +226,15 @@ onMounted(() => {
             </Button>
           </div>
 
-          <div v-if="schedule[day].slots.length > 0" class="mt-4 space-y-3">
-            <div v-for="slot in schedule[day].slots" :key="slot.id" class="flex items-center gap-3">
+          <div
+            v-if="schedule[day].slots.length > 0"
+            class="mt-4 space-y-3"
+          >
+            <div
+              v-for="slot in schedule[day].slots"
+              :key="slot.id"
+              class="flex items-center gap-3"
+            >
               <div class="flex flex-1 items-center gap-2">
                 <Input
                   type="time"
@@ -266,7 +283,10 @@ onMounted(() => {
       </div>
 
       <div class="flex items-center justify-between border-t pt-4">
-        <p v-if="hasChanges && !isFormDisabled" class="text-muted-foreground text-sm">
+        <p
+          v-if="hasChanges && !isFormDisabled"
+          class="text-muted-foreground text-sm"
+        >
           {{ t('calendars.settings.availability.unsavedChanges') }}
         </p>
         <div v-else />
@@ -285,8 +305,15 @@ onMounted(() => {
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
-        <Button v-else :disabled="!canSave" @click="handleSave">
-          <Loader2 v-if="isSaving" class="mr-2 h-4 w-4 animate-spin" />
+        <Button
+          v-else
+          :disabled="!canSave"
+          @click="handleSave"
+        >
+          <Loader2
+            v-if="isSaving"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
           {{ isSaving ? t('common.status.saving') : t('common.actions.saveChanges') }}
         </Button>
       </div>

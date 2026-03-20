@@ -75,10 +75,16 @@ defineExpose({ reset: resetForm });
 </script>
 
 <template>
-  <form class="flex flex-col" @submit="onSubmit">
+  <form
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-4">
       <div class="grid grid-cols-2 gap-4">
-        <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="firstName">
+        <VeeField
+          v-slot="{ value, handleChange, handleBlur, errors }"
+          name="firstName"
+        >
           <Field :data-invalid="!!errors.length">
             <FieldLabel for="firstName">
               {{ t('settings.profile.firstName') }}
@@ -93,11 +99,17 @@ defineExpose({ reset: resetForm });
               @update:model-value="(val) => handleChange(val || undefined)"
               @blur="handleBlur"
             />
-            <FieldError v-if="errors.length" :errors="errors" />
+            <FieldError
+              v-if="errors.length"
+              :errors="errors"
+            />
           </Field>
         </VeeField>
 
-        <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="lastName">
+        <VeeField
+          v-slot="{ value, handleChange, handleBlur, errors }"
+          name="lastName"
+        >
           <Field :data-invalid="!!errors.length">
             <FieldLabel for="lastName">
               {{ t('settings.profile.lastName') }}
@@ -112,12 +124,18 @@ defineExpose({ reset: resetForm });
               @update:model-value="(val) => handleChange(val || undefined)"
               @blur="handleBlur"
             />
-            <FieldError v-if="errors.length" :errors="errors" />
+            <FieldError
+              v-if="errors.length"
+              :errors="errors"
+            />
           </Field>
         </VeeField>
       </div>
 
-      <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="username">
+      <VeeField
+        v-slot="{ value, handleChange, handleBlur, errors }"
+        name="username"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="username">
             {{ t('settings.profile.username') }}
@@ -135,11 +153,17 @@ defineExpose({ reset: resetForm });
           <FieldDescription>
             {{ t('settings.profile.usernameDescription') }}
           </FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="email">
+      <VeeField
+        v-slot="{ value, handleChange, handleBlur, errors }"
+        name="email"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="email">
             {{ t('settings.profile.email') }}
@@ -154,12 +178,22 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <Button type="submit" class="w-fit" :disabled="!meta.dirty || props.isLoading">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        type="submit"
+        class="w-fit"
+        :disabled="!meta.dirty || props.isLoading"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>
     </FieldGroup>

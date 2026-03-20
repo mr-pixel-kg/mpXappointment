@@ -119,8 +119,16 @@ const y = (d: ChartData) => d.storage;
           class="aspect-auto h-full min-h-[250px] w-full flex-1"
           cursor
         >
-          <VisXYContainer :data="chartData" :margin="{ left: 8 }" :y-domain="[0, undefined]">
-            <VisLine :x="x" :y="y" :color="chartConfig.storage.color" />
+          <VisXYContainer
+            :data="chartData"
+            :margin="{ left: 8 }"
+            :y-domain="[0, undefined]"
+          >
+            <VisLine
+              :x="x"
+              :y="y"
+              :color="chartConfig.storage.color"
+            />
             <VisAxis
               type="x"
               :x="x"
@@ -138,7 +146,10 @@ const y = (d: ChartData) => d.storage;
               :tick-format="formatYAxisLabel"
             />
             <ChartTooltip />
-            <ChartCrosshair :template="crosshairTemplate" :color="chartConfig.storage.color" />
+            <ChartCrosshair
+              :template="crosshairTemplate"
+              :color="chartConfig.storage.color"
+            />
           </VisXYContainer>
         </ChartContainer>
       </template>

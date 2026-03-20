@@ -145,7 +145,10 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="close">
+  <Dialog
+    :open="props.open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('admin.calendars.forms.attachTitle') }}</DialogTitle>
@@ -155,7 +158,10 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
       </DialogHeader>
 
       <div class="space-y-4 py-4">
-        <div v-if="!selectedForm" class="space-y-2">
+        <div
+          v-if="!selectedForm"
+          class="space-y-2"
+        >
           <Label>{{ t('admin.calendars.forms.selectForm') }}</Label>
           <div class="relative">
             <Search
@@ -170,12 +176,18 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
             />
           </div>
 
-          <div v-if="searchLoading" class="space-y-2 pt-2">
+          <div
+            v-if="searchLoading"
+            class="space-y-2 pt-2"
+          >
             <Skeleton class="h-14 w-full" />
             <Skeleton class="h-14 w-full" />
           </div>
 
-          <ScrollArea v-else-if="availableForms.length > 0" class="h-48 rounded-md border">
+          <ScrollArea
+            v-else-if="availableForms.length > 0"
+            class="h-48 rounded-md border"
+          >
             <div class="p-2">
               <button
                 v-for="form in availableForms"
@@ -186,7 +198,9 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
               >
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2">
-                    <p class="truncate font-medium">{{ form.name }}</p>
+                    <p class="truncate font-medium">
+                      {{ form.name }}
+                    </p>
                     <Badge
                       v-if="form.isActive"
                       variant="secondary"
@@ -202,7 +216,10 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
                       {{ t('forms.status.inactive') }}
                     </Badge>
                   </div>
-                  <p v-if="form.description" class="text-muted-foreground truncate text-sm">
+                  <p
+                    v-if="form.description"
+                    class="text-muted-foreground truncate text-sm"
+                  >
                     {{ form.description }}
                   </p>
                 </div>
@@ -225,16 +242,28 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
           </p>
         </div>
 
-        <div v-else class="space-y-4">
+        <div
+          v-else
+          class="space-y-4"
+        >
           <Label>{{ t('calendars.settings.attachFormDialog.selectedForm') }}</Label>
           <div class="bg-muted/50 flex items-center gap-3 rounded-lg border p-3">
             <div class="min-w-0 flex-1">
-              <p class="truncate font-medium">{{ selectedForm.name }}</p>
-              <p v-if="selectedForm.description" class="text-muted-foreground truncate text-sm">
+              <p class="truncate font-medium">
+                {{ selectedForm.name }}
+              </p>
+              <p
+                v-if="selectedForm.description"
+                class="text-muted-foreground truncate text-sm"
+              >
                 {{ selectedForm.description }}
               </p>
             </div>
-            <Button variant="ghost" size="sm" @click="clearSelection">
+            <Button
+              variant="ghost"
+              size="sm"
+              @click="clearSelection"
+            >
               {{ t('common.actions.change') }}
             </Button>
           </div>
@@ -261,7 +290,10 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
                   {{ t('admin.calendars.forms.isActiveHint') }}
                 </p>
               </div>
-              <Switch v-model:model-value="isActive" :disabled="isAttaching" />
+              <Switch
+                v-model:model-value="isActive"
+                :disabled="isAttaching"
+              />
             </div>
 
             <div class="flex items-center justify-between rounded-lg border p-4">
@@ -271,19 +303,36 @@ const canSubmit = computed(() => !!selectedForm.value && !isAttaching.value);
                   {{ t('admin.calendars.forms.confirmationHint') }}
                 </p>
               </div>
-              <Switch v-model:model-value="confirmationRequired" :disabled="isAttaching" />
+              <Switch
+                v-model:model-value="confirmationRequired"
+                :disabled="isAttaching"
+              />
             </div>
           </div>
         </div>
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" :disabled="isAttaching" @click="close">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="isAttaching"
+          @click="close"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="!canSubmit" @click="handleSubmit">
-          <Loader2 v-if="isAttaching" class="mr-2 h-4 w-4 animate-spin" />
-          <FileText v-else class="mr-2 h-4 w-4" />
+        <Button
+          :disabled="!canSubmit"
+          @click="handleSubmit"
+        >
+          <Loader2
+            v-if="isAttaching"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
+          <FileText
+            v-else
+            class="mr-2 h-4 w-4"
+          />
           {{ isAttaching ? t('common.status.adding') : t('admin.calendars.forms.attachForm') }}
         </Button>
       </DialogFooter>

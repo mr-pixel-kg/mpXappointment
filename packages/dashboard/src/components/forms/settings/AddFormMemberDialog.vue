@@ -139,7 +139,10 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('forms.settings.addMemberDialog.title') }}</DialogTitle>
@@ -149,7 +152,10 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
       </DialogHeader>
 
       <div class="space-y-4 py-4">
-        <div v-if="!selectedUser" class="space-y-2">
+        <div
+          v-if="!selectedUser"
+          class="space-y-2"
+        >
           <Label>{{ t('forms.settings.addMemberDialog.searchLabel') }}</Label>
           <div class="relative">
             <Search
@@ -164,12 +170,18 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
             />
           </div>
 
-          <div v-if="searchLoading" class="space-y-2 pt-2">
+          <div
+            v-if="searchLoading"
+            class="space-y-2 pt-2"
+          >
             <Skeleton class="h-12 w-full" />
             <Skeleton class="h-12 w-full" />
           </div>
 
-          <ScrollArea v-else-if="searchResults.length > 0" class="h-48 rounded-md border">
+          <ScrollArea
+            v-else-if="searchResults.length > 0"
+            class="h-48 rounded-md border"
+          >
             <div class="p-2">
               <button
                 v-for="member in searchResults"
@@ -179,7 +191,10 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
                 @click="selectUser(member)"
               >
                 <Avatar class="h-8 w-8">
-                  <AvatarImage :src="member.user.avatar?.url ?? ''" alt="Avatar" />
+                  <AvatarImage
+                    :src="member.user.avatar?.url ?? ''"
+                    alt="Avatar"
+                  />
                   <AvatarFallback>{{ getUserInitials(member.user) }}</AvatarFallback>
                 </Avatar>
                 <div class="min-w-0 flex-1">
@@ -202,11 +217,17 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
           </p>
         </div>
 
-        <div v-else class="space-y-4">
+        <div
+          v-else
+          class="space-y-4"
+        >
           <Label>{{ t('forms.settings.addMemberDialog.selectedUser') }}</Label>
           <div class="bg-muted/50 flex items-center gap-3 rounded-lg border p-3">
             <Avatar class="h-10 w-10">
-              <AvatarImage :src="selectedUser.user.avatar?.url ?? ''" alt="Avatar" />
+              <AvatarImage
+                :src="selectedUser.user.avatar?.url ?? ''"
+                alt="Avatar"
+              />
               <AvatarFallback>{{ getUserInitials(selectedUser.user) }}</AvatarFallback>
             </Avatar>
             <div class="min-w-0 flex-1">
@@ -217,15 +238,25 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
                 {{ selectedUser.user.email }}
               </p>
             </div>
-            <Button variant="ghost" size="sm" @click="clearSelection">
+            <Button
+              variant="ghost"
+              size="sm"
+              @click="clearSelection"
+            >
               {{ t('common.actions.change') }}
             </Button>
           </div>
         </div>
 
-        <div v-if="selectedUser" class="space-y-2">
+        <div
+          v-if="selectedUser"
+          class="space-y-2"
+        >
           <Label for="member-role">{{ t('forms.settings.addMemberDialog.roleLabel') }}</Label>
-          <Select v-model="selectedRole" :disabled="props.isLoading">
+          <Select
+            v-model="selectedRole"
+            :disabled="props.isLoading"
+          >
             <SelectTrigger id="member-role">
               <SelectValue />
             </SelectTrigger>
@@ -233,7 +264,10 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
               <SelectItem value="viewer">
                 {{ t('roles.form.viewer') }}
               </SelectItem>
-              <SelectItem v-if="canAssignEditor" value="editor">
+              <SelectItem
+                v-if="canAssignEditor"
+                value="editor"
+              >
                 {{ t('roles.form.editor') }}
               </SelectItem>
             </SelectContent>
@@ -245,12 +279,26 @@ const canSubmit = computed(() => !!selectedUser.value && !props.isLoading);
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" :disabled="props.isLoading" @click="close">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="props.isLoading"
+          @click="close"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="!canSubmit" @click="handleSubmit">
-          <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
-          <UserPlus v-else class="mr-2 h-4 w-4" />
+        <Button
+          :disabled="!canSubmit"
+          @click="handleSubmit"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
+          <UserPlus
+            v-else
+            class="mr-2 h-4 w-4"
+          />
           {{
             props.isLoading ? t('common.status.adding') : t('forms.settings.addMemberDialog.add')
           }}

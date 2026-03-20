@@ -48,7 +48,11 @@ function handleSelect(theme: Theme) {
         v-if="props.isLoading && props.currentTheme === option.value"
         class="text-muted-foreground h-6 w-6 animate-spin"
       />
-      <component :is="option.icon" v-else class="h-6 w-6" />
+      <component
+        :is="option.icon"
+        v-else
+        class="h-6 w-6"
+      />
       <span class="text-sm font-medium">{{ t(option.labelKey) }}</span>
     </button>
   </div>

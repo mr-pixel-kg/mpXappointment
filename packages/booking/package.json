@@ -14,8 +14,8 @@
     "lint:fix": "eslint . --fix",
     "typecheck:module": "cd module && pnpm typecheck",
     "typecheck": "pnpm typecheck:module && nuxt typecheck",
-    "format": "prettier . --write",
-    "format:check": "prettier . --check",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "preview:screenshot": "booking-preview"
   },
   "dependencies": {
@@ -28,8 +28,6 @@
     "@intlify/eslint-plugin-vue-i18n": "^4.3.0",
     "@nuxt/eslint": "1.15.2",
     "eslint": "^10.0.3",
-    "prettier": "^3.8.1",
-    "prettier-plugin-tailwindcss": "^0.7.2",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.56.1",
     "vue-tsc": "^3.2.5"

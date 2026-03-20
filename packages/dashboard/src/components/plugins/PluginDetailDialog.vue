@@ -76,18 +76,33 @@ function close() {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-140">
       <DialogHeader class="border-b pb-5">
         <div class="flex items-start gap-3.5">
           <Avatar class="size-11 rounded-lg border">
-            <AvatarImage v-if="iconUrl" :src="iconUrl" :alt="plugin?.manifest.name ?? ''" />
-            <AvatarFallback class="rounded-lg text-sm font-semibold">{{ initials }}</AvatarFallback>
+            <AvatarImage
+              v-if="iconUrl"
+              :src="iconUrl"
+              :alt="plugin?.manifest.name ?? ''"
+            />
+            <AvatarFallback class="rounded-lg text-sm font-semibold">
+              {{ initials }}
+            </AvatarFallback>
           </Avatar>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <DialogTitle class="text-[17px]">{{ plugin?.manifest.name }}</DialogTitle>
-              <Badge v-if="isSuspended" variant="outline" class="shrink-0 text-xs text-amber-600">
+              <DialogTitle class="text-[17px]">
+                {{ plugin?.manifest.name }}
+              </DialogTitle>
+              <Badge
+                v-if="isSuspended"
+                variant="outline"
+                class="shrink-0 text-xs text-amber-600"
+              >
                 {{ t('organizations.settings.pluginsManager.status.suspended') }}
               </Badge>
             </div>
@@ -100,7 +115,10 @@ function close() {
         </div>
       </DialogHeader>
 
-      <div v-if="plugin" class="flex-1 space-y-5 overflow-y-auto">
+      <div
+        v-if="plugin"
+        class="flex-1 space-y-5 overflow-y-auto"
+      >
         <p class="text-muted-foreground text-[13.5px] leading-relaxed">
           {{ plugin.manifest.longDescription || plugin.manifest.description }}
         </p>
@@ -139,13 +157,21 @@ function close() {
         </div>
       </div>
 
-      <DialogFooter v-if="plugin" class="border-t pt-4">
+      <DialogFooter
+        v-if="plugin"
+        class="border-t pt-4"
+      >
         <template v-if="isInstalled">
           <div class="flex w-full items-center justify-between">
             <Tooltip v-if="isDisabled">
               <TooltipTrigger as-child>
                 <span>
-                  <Button variant="ghost" size="sm" disabled class="text-destructive">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled
+                    class="text-destructive"
+                  >
                     <Trash2 class="mr-2 h-4 w-4" />
                     {{ t('organizations.settings.pluginsManager.uninstall') }}
                   </Button>
@@ -172,7 +198,11 @@ function close() {
                 <Tooltip v-if="isDisabled">
                   <TooltipTrigger as-child>
                     <span>
-                      <Button variant="outline" size="sm" disabled>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled
+                      >
                         <Settings class="mr-2 h-4 w-4" />
                         {{ t('plugins.config.configure') }}
                       </Button>
@@ -196,7 +226,10 @@ function close() {
               <Tooltip v-if="isDisabled">
                 <TooltipTrigger as-child>
                   <span>
-                    <Switch :model-value="plugin!.isEnabled" disabled />
+                    <Switch
+                      :model-value="plugin!.isEnabled"
+                      disabled
+                    />
                   </span>
                 </TooltipTrigger>
                 <TooltipContent>{{ disabledTooltip }}</TooltipContent>
@@ -215,7 +248,10 @@ function close() {
             <Tooltip v-if="props.canManage === false">
               <TooltipTrigger as-child>
                 <span>
-                  <Button size="sm" disabled>
+                  <Button
+                    size="sm"
+                    disabled
+                  >
                     <Download class="mr-2 h-4 w-4" />
                     {{ t('organizations.settings.pluginsManager.install') }}
                   </Button>
@@ -239,7 +275,10 @@ function close() {
         </template>
 
         <template v-else>
-          <Button variant="outline" @click="close()">
+          <Button
+            variant="outline"
+            @click="close()"
+          >
             {{ t('common.actions.close') }}
           </Button>
         </template>

@@ -98,7 +98,10 @@ const submitCount = computed(() => uniqueValidEmails.value.length);
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ t('organizations.settings.inviteDialog.title') }}</DialogTitle>
@@ -139,7 +142,10 @@ const submitCount = computed(() => uniqueValidEmails.value.length);
             </p>
           </Field>
 
-          <Alert v-if="invalidEmails.length > 0" variant="destructive">
+          <Alert
+            v-if="invalidEmails.length > 0"
+            variant="destructive"
+          >
             <AlertTriangle class="h-4 w-4" />
             <AlertDescription>
               {{
@@ -194,11 +200,22 @@ const submitCount = computed(() => uniqueValidEmails.value.length);
         </FieldGroup>
 
         <DialogFooter>
-          <Button type="button" variant="outline" :disabled="props.isLoading" @click="close">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="props.isLoading"
+            @click="close"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button type="submit" :disabled="!canSubmit || props.isLoading">
-            <Loader2 v-if="props.isLoading" class="animate-spin" />
+          <Button
+            type="submit"
+            :disabled="!canSubmit || props.isLoading"
+          >
+            <Loader2
+              v-if="props.isLoading"
+              class="animate-spin"
+            />
             {{
               props.isLoading
                 ? t('common.status.sending')

@@ -101,14 +101,20 @@ function reorderOptions(newOptions: FieldOption[]) {
 </script>
 
 <template>
-  <div v-if="currentField && fieldDefinition" class="space-y-4">
+  <div
+    v-if="currentField && fieldDefinition"
+    class="space-y-4"
+  >
     <div class="bg-muted/50 flex items-center gap-2 rounded-md border p-3">
       <Lock class="text-muted-foreground h-4 w-4" />
       <span class="text-muted-foreground text-sm">
         {{ t('forms.builder.templateField.fieldId') }}:
       </span>
       <code class="bg-muted rounded px-1.5 py-0.5 font-mono text-sm">{{ fieldId }}</code>
-      <Badge variant="secondary" class="ml-auto text-xs">
+      <Badge
+        variant="secondary"
+        class="ml-auto text-xs"
+      >
         {{ t('forms.builder.templateField.locked') }}
       </Badge>
     </div>
@@ -133,7 +139,10 @@ function reorderOptions(newOptions: FieldOption[]) {
             @update:model-value="updateField({ label: $event as string })"
           />
         </Field>
-        <div v-else class="flex items-center gap-2 text-sm">
+        <div
+          v-else
+          class="flex items-center gap-2 text-sm"
+        >
           <Lock class="text-muted-foreground h-3 w-3" />
           <span class="text-muted-foreground">{{ t('forms.builder.fieldLabel') }}:</span>
           <span>{{ currentField.label }}</span>
@@ -171,15 +180,23 @@ function reorderOptions(newOptions: FieldOption[]) {
             @update:model-value="updateField({ required: $event })"
           />
         </Field>
-        <div v-else-if="currentField.required" class="flex items-center gap-2 text-sm">
+        <div
+          v-else-if="currentField.required"
+          class="flex items-center gap-2 text-sm"
+        >
           <Lock class="text-muted-foreground h-3 w-3" />
           <span class="text-muted-foreground">{{ t('forms.builder.fieldRequired') }}:</span>
-          <Badge variant="secondary">{{ t('forms.builder.templateField.alwaysRequired') }}</Badge>
+          <Badge variant="secondary">
+            {{ t('forms.builder.templateField.alwaysRequired') }}
+          </Badge>
         </div>
       </CollapsibleContent>
     </Collapsible>
 
-    <Collapsible v-if="permissions.options && currentField.options" default-open>
+    <Collapsible
+      v-if="permissions.options && currentField.options"
+      default-open
+    >
       <CollapsibleTrigger
         class="hover:bg-muted/50 flex w-full items-center justify-between rounded-md p-2"
       >
@@ -226,7 +243,13 @@ function reorderOptions(newOptions: FieldOption[]) {
               </div>
             </template>
           </draggable>
-          <Button type="button" variant="outline" size="sm" class="w-full" @click="addOption">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="w-full"
+            @click="addOption"
+          >
             <Plus class="mr-2 h-4 w-4" />
             {{ t('forms.builder.addOption') }}
           </Button>
@@ -246,7 +269,9 @@ function reorderOptions(newOptions: FieldOption[]) {
               <SelectValue :placeholder="t('forms.builder.selectDefaultValue')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">{{ t('forms.builder.noDefault') }}</SelectItem>
+              <SelectItem value="__none__">
+                {{ t('forms.builder.noDefault') }}
+              </SelectItem>
               <SelectItem
                 v-for="(option, index) in currentOptions"
                 :key="index"

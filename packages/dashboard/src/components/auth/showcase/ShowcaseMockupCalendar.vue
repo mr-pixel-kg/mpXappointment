@@ -118,7 +118,10 @@ const appointments: Record<number, AppointmentBlock[]> = {
       </span>
     </div>
 
-    <div class="grid border-b" style="grid-template-columns: 28px repeat(7, 1fr)">
+    <div
+      class="grid border-b"
+      style="grid-template-columns: 28px repeat(7, 1fr)"
+    >
       <div class="border-r" />
       <div
         v-for="(day, i) in days"
@@ -130,7 +133,10 @@ const appointments: Record<number, AppointmentBlock[]> = {
       </div>
     </div>
 
-    <div class="grid flex-1 overflow-hidden" style="grid-template-columns: 28px repeat(7, 1fr)">
+    <div
+      class="grid flex-1 overflow-hidden"
+      style="grid-template-columns: 28px repeat(7, 1fr)"
+    >
       <div class="border-r">
         <div
           v-for="hour in hours"
@@ -142,7 +148,12 @@ const appointments: Record<number, AppointmentBlock[]> = {
         </div>
       </div>
 
-      <div v-for="(day, i) in days" :key="day" class="relative" :class="i < 6 ? 'border-r' : ''">
+      <div
+        v-for="(day, i) in days"
+        :key="day"
+        class="relative"
+        :class="i < 6 ? 'border-r' : ''"
+      >
         <div
           v-for="n in hours.length"
           :key="n"
@@ -157,7 +168,10 @@ const appointments: Record<number, AppointmentBlock[]> = {
           :class="block.class"
           :style="{ top: block.top, height: block.height }"
         >
-          <div class="truncate text-[7px] leading-tight font-medium" :class="block.textClass">
+          <div
+            class="truncate text-[7px] leading-tight font-medium"
+            :class="block.textClass"
+          >
             {{ t(block.labelKey) }}
           </div>
         </div>

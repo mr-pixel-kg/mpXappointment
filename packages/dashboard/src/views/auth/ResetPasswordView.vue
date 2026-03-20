@@ -50,14 +50,26 @@ async function handleResetPassword(data: ResetPasswordDto) {
 </script>
 
 <template>
-  <Alert v-if="isInvalidToken" variant="destructive" class="mb-4">
+  <Alert
+    v-if="isInvalidToken"
+    variant="destructive"
+    class="mb-4"
+  >
     <AlertDescription>
       {{ t('auth.resetPassword.invalidToken') }}
-      <RouterLink to="/auth/forgot-password" class="font-medium underline">
+      <RouterLink
+        to="/auth/forgot-password"
+        class="font-medium underline"
+      >
         {{ t('auth.resetPassword.requestNewLink') }}
       </RouterLink>
     </AlertDescription>
   </Alert>
 
-  <ResetPasswordForm v-else :token="token" :is-loading="isLoading" @submit="handleResetPassword" />
+  <ResetPasswordForm
+    v-else
+    :token="token"
+    :is-loading="isLoading"
+    @submit="handleResetPassword"
+  />
 </template>

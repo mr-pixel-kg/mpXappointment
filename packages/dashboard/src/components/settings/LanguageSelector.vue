@@ -50,12 +50,22 @@ function handleLanguageChange(value: AcceptableValue) {
       :disabled="props.isLoading"
       @update:model-value="handleLanguageChange"
     >
-      <SelectTrigger id="language" class="w-full sm:w-[200px]">
-        <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
+      <SelectTrigger
+        id="language"
+        class="w-full sm:w-[200px]"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="mr-2 h-4 w-4 animate-spin"
+        />
         <SelectValue :placeholder="t('settings.language.label')" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem v-for="option in languageOptions" :key="option.value" :value="option.value">
+        <SelectItem
+          v-for="option in languageOptions"
+          :key="option.value"
+          :value="option.value"
+        >
           {{ option.label }} ({{ option.nativeName }})
         </SelectItem>
       </SelectContent>

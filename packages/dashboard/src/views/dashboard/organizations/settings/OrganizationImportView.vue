@@ -80,7 +80,9 @@ const {
         class="flex flex-col items-center justify-center py-12"
       >
         <Loader2 class="text-primary h-8 w-8 animate-spin" />
-        <p class="text-muted-foreground mt-4">{{ t('bulk.import.importing') }}</p>
+        <p class="text-muted-foreground mt-4">
+          {{ t('bulk.import.importing') }}
+        </p>
       </div>
 
       <ImportResultsStep

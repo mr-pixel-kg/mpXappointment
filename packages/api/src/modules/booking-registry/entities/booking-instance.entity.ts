@@ -23,10 +23,14 @@ export class BookingInstance {
   @Column({ type: 'uuid', unique: true })
   instanceId: string;
 
-  @ManyToOne(() => Organization, (org) => org.bookingInstances, {
-    nullable: true,
-    onDelete: 'SET NULL',
-  })
+  @ManyToOne(
+    () => Organization,
+    (org) => org.bookingInstances,
+    {
+      nullable: true,
+      onDelete: 'SET NULL',
+    },
+  )
   @JoinColumn({ name: 'organizationId' })
   organization: Organization | null;
 

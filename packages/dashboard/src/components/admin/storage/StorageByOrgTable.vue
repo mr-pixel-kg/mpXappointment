@@ -104,7 +104,10 @@ onMounted(fetchStorageOrgs);
         />
       </div>
 
-      <div v-if="storageOrgsLoading" class="space-y-3">
+      <div
+        v-if="storageOrgsLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -112,7 +115,10 @@ onMounted(fetchStorageOrgs);
         <Skeleton class="h-12 w-full" />
       </div>
 
-      <div v-else class="rounded-md border">
+      <div
+        v-else
+        class="rounded-md border"
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -179,8 +185,12 @@ onMounted(fetchStorageOrgs);
                       <AvatarFallback>{{ getInitials(org.organizationName) }}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <div class="font-medium">{{ org.organizationName }}</div>
-                      <div class="text-muted-foreground text-sm">{{ org.organizationSlug }}</div>
+                      <div class="font-medium">
+                        {{ org.organizationName }}
+                      </div>
+                      <div class="text-muted-foreground text-sm">
+                        {{ org.organizationSlug }}
+                      </div>
                     </div>
                   </div>
                 </TableCell>
@@ -206,7 +216,10 @@ onMounted(fetchStorageOrgs);
               </TableRow>
             </template>
             <TableRow v-else>
-              <TableCell colspan="4" class="text-muted-foreground h-24 text-center">
+              <TableCell
+                colspan="4"
+                class="text-muted-foreground h-24 text-center"
+              >
                 {{ t('common.labels.noResults') }}
               </TableCell>
             </TableRow>
@@ -217,15 +230,26 @@ onMounted(fetchStorageOrgs);
       <div class="flex items-center justify-between px-2">
         <div class="text-muted-foreground flex items-center gap-2 text-sm">
           <span>{{ t('common.labels.rowsPerPage') }}</span>
-          <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+          <Select
+            :model-value="String(pageSize)"
+            @update:model-value="handlePageSizeChange"
+          >
             <SelectTrigger class="h-8 w-17.5">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="5">5</SelectItem>
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="20">20</SelectItem>
-              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="5">
+                5
+              </SelectItem>
+              <SelectItem value="10">
+                10
+              </SelectItem>
+              <SelectItem value="20">
+                20
+              </SelectItem>
+              <SelectItem value="50">
+                50
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

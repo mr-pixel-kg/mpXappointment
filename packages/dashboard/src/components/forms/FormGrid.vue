@@ -191,7 +191,10 @@ const ungroupedItems = computed(() => {
         />
       </div>
 
-      <Select :model-value="statusFilter" @update:model-value="handleStatusChange">
+      <Select
+        :model-value="statusFilter"
+        @update:model-value="handleStatusChange"
+      >
         <SelectTrigger class="w-32">
           <SelectValue :placeholder="t('forms.filters.status')" />
         </SelectTrigger>
@@ -208,7 +211,10 @@ const ungroupedItems = computed(() => {
         </SelectContent>
       </Select>
 
-      <Select :model-value="visibilityFilter" @update:model-value="handleVisibilityChange">
+      <Select
+        :model-value="visibilityFilter"
+        @update:model-value="handleVisibilityChange"
+      >
         <SelectTrigger class="w-36">
           <SelectValue :placeholder="t('forms.filters.visibility')" />
         </SelectTrigger>
@@ -225,7 +231,10 @@ const ungroupedItems = computed(() => {
         </SelectContent>
       </Select>
 
-      <Select :model-value="roleFilter" @update:model-value="handleRoleChange">
+      <Select
+        :model-value="roleFilter"
+        @update:model-value="handleRoleChange"
+      >
         <SelectTrigger class="w-32">
           <SelectValue :placeholder="t('forms.filters.role')" />
         </SelectTrigger>
@@ -246,8 +255,15 @@ const ungroupedItems = computed(() => {
       </Select>
     </div>
 
-    <div v-if="props.isLoading" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <Skeleton v-for="i in 6" :key="i" class="h-48 rounded-lg" />
+    <div
+      v-if="props.isLoading"
+      class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+    >
+      <Skeleton
+        v-for="i in 6"
+        :key="i"
+        class="h-48 rounded-lg"
+      />
     </div>
 
     <div
@@ -263,7 +279,10 @@ const ungroupedItems = computed(() => {
       </p>
     </div>
 
-    <div v-else-if="hasGroups" class="space-y-4">
+    <div
+      v-else-if="hasGroups"
+      class="space-y-4"
+    >
       <div
         v-if="ungroupedItems.length"
         class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
@@ -313,7 +332,10 @@ const ungroupedItems = computed(() => {
       </Collapsible>
     </div>
 
-    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div
+      v-else
+      class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+    >
       <FormCard
         v-for="form in props.forms"
         :key="form.id"
@@ -322,18 +344,32 @@ const ungroupedItems = computed(() => {
       />
     </div>
 
-    <div v-if="props.forms.length > 0" class="flex items-center justify-between px-2">
+    <div
+      v-if="props.forms.length > 0"
+      class="flex items-center justify-between px-2"
+    >
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+        <Select
+          :model-value="String(pageSize)"
+          @update:model-value="handlePageSizeChange"
+        >
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="12"> 12 </SelectItem>
-            <SelectItem value="24"> 24 </SelectItem>
-            <SelectItem value="48"> 48 </SelectItem>
-            <SelectItem value="100"> 100 </SelectItem>
+            <SelectItem value="12">
+              12
+            </SelectItem>
+            <SelectItem value="24">
+              24
+            </SelectItem>
+            <SelectItem value="48">
+              48
+            </SelectItem>
+            <SelectItem value="100">
+              100
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>

@@ -51,7 +51,11 @@ onMounted(fetchLog);
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <Button variant="ghost" size="icon" @click="router.push({ name: 'admin-audit' })">
+      <Button
+        variant="ghost"
+        size="icon"
+        @click="router.push({ name: 'admin-audit' })"
+      >
         <ArrowLeft class="h-4 w-4" />
       </Button>
       <PageHeader
@@ -60,7 +64,10 @@ onMounted(fetchLog);
       />
     </div>
 
-    <div v-if="isLoading" class="space-y-6">
+    <div
+      v-if="isLoading"
+      class="space-y-6"
+    >
       <div class="grid gap-6 md:grid-cols-2">
         <Skeleton class="h-64 w-full" />
         <Skeleton class="h-64 w-full" />
@@ -77,7 +84,10 @@ onMounted(fetchLog);
 
       <AuditChangesCard :changes="log.changes" />
 
-      <AuditMetadataCard :metadata="log.metadata" :error-message="log.errorMessage" />
+      <AuditMetadataCard
+        :metadata="log.metadata"
+        :error-message="log.errorMessage"
+      />
 
       <AuditRelatedEventsCard :related-events="log.relatedEvents" />
     </template>

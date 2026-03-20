@@ -13,8 +13,14 @@ function toggleSection(text: string) {
 </script>
 
 <template>
-  <nav aria-label="Main Navigation" class="NavSwitcherScreen">
-    <template v-for="item in currentNav" :key="item.text">
+  <nav
+    aria-label="Main Navigation"
+    class="NavSwitcherScreen"
+  >
+    <template
+      v-for="item in currentNav"
+      :key="item.text"
+    >
       <a
         v-if="!isDropdown(item)"
         :href="withBase(item.link)"
@@ -24,7 +30,11 @@ function toggleSection(text: string) {
         {{ item.text }}
       </a>
 
-      <div v-else class="NavSwitcherScreenGroup" :class="{ open: openSections[item.text] }">
+      <div
+        v-else
+        class="NavSwitcherScreenGroup"
+        :class="{ open: openSections[item.text] }"
+      >
         <button
           class="NavSwitcherScreenGroup-button"
           :class="{ active: isActive(item) }"

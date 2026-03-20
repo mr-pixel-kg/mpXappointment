@@ -115,7 +115,10 @@ function close() {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>
@@ -170,7 +173,7 @@ function close() {
                   :value="color || '#3b82f6'"
                   :disabled="props.isLoading"
                   @input="(e) => (color = (e.target as HTMLInputElement).value)"
-                />
+                >
               </label>
               <Input
                 v-model="color"
@@ -227,17 +230,31 @@ function close() {
                   {{ t('organizations.settings.tagsManager.isGroupDescription') }}
                 </FieldDescription>
               </div>
-              <Switch v-model:model-value="isGroup" :disabled="props.isLoading" />
+              <Switch
+                v-model:model-value="isGroup"
+                :disabled="props.isLoading"
+              />
             </div>
           </Field>
         </FieldGroup>
 
         <DialogFooter>
-          <Button type="button" variant="outline" :disabled="props.isLoading" @click="close">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="props.isLoading"
+            @click="close"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button type="submit" :disabled="!canSubmit || props.isLoading">
-            <Loader2 v-if="props.isLoading" class="animate-spin" />
+          <Button
+            type="submit"
+            :disabled="!canSubmit || props.isLoading"
+          >
+            <Loader2
+              v-if="props.isLoading"
+              class="animate-spin"
+            />
             {{
               isEditing
                 ? t('organizations.settings.tagDialog.save')

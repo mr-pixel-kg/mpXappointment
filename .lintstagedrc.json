@@ -1,0 +1,21 @@
+{
+  "packages/api/**/*.{ts,tsx}": [
+    "biome format --write",
+    "oxlint -c .oxlintrc.json --disable-nested-config"
+  ],
+  "packages/dashboard/**/*.{ts,vue,js,mjs}": [
+    "biome format --write",
+    "oxlint -c .oxlintrc.json --disable-nested-config"
+  ],
+  "packages/booking/**/*.{ts,vue,js,mjs}": [
+    "biome format --write",
+    "oxlint -c .oxlintrc.json --disable-nested-config"
+  ],
+  "docs/**/*.{ts,vue,js,mjs}": [
+    "biome format --write",
+    "oxlint -c .oxlintrc.json --disable-nested-config"
+  ],
+  "docs/**/*.md": [
+    "biome format --write"
+  ]
+}

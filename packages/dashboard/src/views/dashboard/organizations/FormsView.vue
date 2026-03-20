@@ -51,7 +51,10 @@ function handleFormClick(form: FormResponseDto) {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="t('forms.title')" :description="t('forms.description')">
+    <PageHeader
+      :title="t('forms.title')"
+      :description="t('forms.description')"
+    >
       <template #actions>
         <Button @click="showCreateDialog = true">
           <Plus class="mr-2 h-4 w-4" />

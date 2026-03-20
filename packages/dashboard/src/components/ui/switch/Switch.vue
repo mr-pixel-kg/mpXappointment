@@ -34,7 +34,10 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
         )
       "
     >
-      <slot name="thumb" v-bind="slotProps" />
+      <slot
+        name="thumb"
+        v-bind="slotProps"
+      />
     </SwitchThumb>
   </SwitchRoot>
 </template>

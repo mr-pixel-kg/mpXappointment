@@ -46,7 +46,10 @@ onMounted(verify);
 
 <template>
   <div class="flex flex-col gap-6">
-    <div v-if="isLoading" class="text-center">
+    <div
+      v-if="isLoading"
+      class="text-center"
+    >
       <h2 class="mb-2 text-xl font-semibold">
         {{ t('auth.verify.verifying') }}
       </h2>
@@ -61,7 +64,10 @@ onMounted(verify);
         <AlertDescription>{{ t('auth.verify.verifiedDescription') }}</AlertDescription>
       </Alert>
 
-      <Button as-child class="w-full">
+      <Button
+        as-child
+        class="w-full"
+      >
         <RouterLink to="/auth/login">
           {{ t('auth.verify.signInLink') }}
         </RouterLink>
@@ -74,7 +80,11 @@ onMounted(verify);
         <AlertDescription>{{ error }}</AlertDescription>
       </Alert>
 
-      <Button as-child variant="outline" class="w-full">
+      <Button
+        as-child
+        variant="outline"
+        class="w-full"
+      >
         <RouterLink to="/auth/login">
           {{ t('auth.verify.backToLogin') }}
         </RouterLink>

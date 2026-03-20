@@ -39,7 +39,10 @@ const classes = computed(() => [config.value.class, sizeClasses[props.size]]);
 </script>
 
 <template>
-  <Badge variant="outline" :class="classes">
+  <Badge
+    variant="outline"
+    :class="classes"
+  >
     {{ t(config.labelKey) }}
   </Badge>
 </template>

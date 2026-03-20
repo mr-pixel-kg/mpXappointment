@@ -256,22 +256,34 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <Button v-else @click="emit('attachForm')">
+      <Button
+        v-else
+        @click="emit('attachForm')"
+      >
         <FileText class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.formsManager.attachForm') }}
       </Button>
     </div>
 
-    <div v-if="props.isLoading" class="space-y-3">
+    <div
+      v-if="props.isLoading"
+      class="space-y-3"
+    >
       <Skeleton class="h-12 w-full" />
       <Skeleton class="h-12 w-full" />
       <Skeleton class="h-12 w-full" />
     </div>
 
-    <div v-else class="rounded-md border">
+    <div
+      v-else
+      class="rounded-md border"
+    >
       <Table>
         <TableHeader>
-          <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+          <TableRow
+            v-for="headerGroup in table.getHeaderGroups()"
+            :key="headerGroup.id"
+          >
             <TableHead
               v-for="header in headerGroup.headers"
               :key="header.id"
@@ -287,7 +299,10 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
         </TableHeader>
         <TableBody>
           <template v-if="table.getRowModel().rows.length">
-            <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
+            <TableRow
+              v-for="row in table.getRowModel().rows"
+              :key="row.id"
+            >
               <TableCell>
                 <div class="flex items-center gap-3">
                   <Avatar class="h-8 w-8 shrink-0">
@@ -355,7 +370,10 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
                         </Button>
                       </template>
                     </div>
-                    <div v-if="row.original.form.description" class="text-muted-foreground text-sm">
+                    <div
+                      v-if="row.original.form.description"
+                      class="text-muted-foreground text-sm"
+                    >
                       {{ row.original.form.description }}
                     </div>
                   </div>
@@ -403,7 +421,11 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
               <TableCell class="text-right">
                 <DropdownMenu v-if="canManageForms">
                   <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon" class="h-8 w-8">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      class="h-8 w-8"
+                    >
                       <MoreHorizontal class="h-4 w-4" />
                       <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                     </Button>
@@ -443,10 +465,15 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
             </TableRow>
           </template>
           <TableRow v-else>
-            <TableCell :colspan="5" class="h-24 text-center">
+            <TableCell
+              :colspan="5"
+              class="h-24 text-center"
+            >
               <div class="text-muted-foreground space-y-1">
                 <p>{{ t('calendars.settings.formsManager.empty') }}</p>
-                <p class="text-sm">{{ t('calendars.settings.formsManager.emptyDescription') }}</p>
+                <p class="text-sm">
+                  {{ t('calendars.settings.formsManager.emptyDescription') }}
+                </p>
               </div>
             </TableCell>
           </TableRow>
@@ -454,17 +481,29 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
       </Table>
     </div>
 
-    <div v-if="props.forms.length > 0" class="flex items-center justify-between px-2">
+    <div
+      v-if="props.forms.length > 0"
+      class="flex items-center justify-between px-2"
+    >
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+        <Select
+          :model-value="String(pageSize)"
+          @update:model-value="handlePageSizeChange"
+        >
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5"> 5 </SelectItem>
-            <SelectItem value="10"> 10 </SelectItem>
-            <SelectItem value="20"> 20 </SelectItem>
+            <SelectItem value="5">
+              5
+            </SelectItem>
+            <SelectItem value="10">
+              10
+            </SelectItem>
+            <SelectItem value="20">
+              20
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>

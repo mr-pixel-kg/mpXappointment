@@ -16,11 +16,19 @@ export class FormTag {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Form, (form) => form.tags, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Form,
+    (form) => form.tags,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'formId' })
   form: Form;
 
-  @ManyToOne(() => Tag, (tag) => tag.formTags, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Tag,
+    (tag) => tag.formTags,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'tagId' })
   tag: Tag;
 

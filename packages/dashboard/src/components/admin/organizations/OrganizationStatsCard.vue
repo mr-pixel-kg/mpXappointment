@@ -28,12 +28,18 @@ const { t } = useI18n();
               t('admin.organizations.stats.members')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ stats?.memberCount ?? '-' }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ stats?.memberCount ?? '-' }}
+          </p>
           <p class="text-muted-foreground text-xs">
-            <template v-if="quota">{{
-              t('admin.organizations.quota.max', { count: quota.maxUsers })
-            }}</template>
-            <template v-else>{{ t('admin.organizations.quota.noLimit') }}</template>
+            <template v-if="quota">
+              {{
+                t('admin.organizations.quota.max', { count: quota.maxUsers })
+              }}
+            </template>
+            <template v-else>
+              {{ t('admin.organizations.quota.noLimit') }}
+            </template>
           </p>
         </div>
 
@@ -44,12 +50,18 @@ const { t } = useI18n();
               t('admin.organizations.stats.calendars')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ stats?.calendarCount ?? '-' }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ stats?.calendarCount ?? '-' }}
+          </p>
           <p class="text-muted-foreground text-xs">
-            <template v-if="quota">{{
-              t('admin.organizations.quota.max', { count: quota.maxCalendars })
-            }}</template>
-            <template v-else>{{ t('admin.organizations.quota.noLimit') }}</template>
+            <template v-if="quota">
+              {{
+                t('admin.organizations.quota.max', { count: quota.maxCalendars })
+              }}
+            </template>
+            <template v-else>
+              {{ t('admin.organizations.quota.noLimit') }}
+            </template>
           </p>
         </div>
 
@@ -60,7 +72,9 @@ const { t } = useI18n();
               t('admin.organizations.stats.forms')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ stats?.formCount ?? '-' }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ stats?.formCount ?? '-' }}
+          </p>
         </div>
 
         <div class="rounded-lg border p-4">
@@ -70,7 +84,9 @@ const { t } = useI18n();
               t('admin.organizations.stats.appointments')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ stats?.appointmentCount ?? '-' }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ stats?.appointmentCount ?? '-' }}
+          </p>
         </div>
       </div>
     </CardContent>

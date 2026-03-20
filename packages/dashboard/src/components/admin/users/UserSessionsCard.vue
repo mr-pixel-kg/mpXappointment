@@ -85,10 +85,16 @@ async function handleRevokeSession() {
       <CardDescription>{{ t('admin.users.sessions.description') }}</CardDescription>
     </CardHeader>
     <CardContent>
-      <div v-if="sessions.length === 0" class="text-muted-foreground py-8 text-center text-sm">
+      <div
+        v-if="sessions.length === 0"
+        class="text-muted-foreground py-8 text-center text-sm"
+      >
         {{ t('admin.users.sessions.noSessions') }}
       </div>
-      <div v-else class="rounded-md border">
+      <div
+        v-else
+        class="rounded-md border"
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -100,7 +106,10 @@ async function handleRevokeSession() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="session in sessions" :key="session.id">
+            <TableRow
+              v-for="session in sessions"
+              :key="session.id"
+            >
               <TableCell>
                 <div class="flex items-center gap-3">
                   <component
@@ -130,13 +139,19 @@ async function handleRevokeSession() {
                 <div @click.stop>
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                      <Button variant="ghost" size="icon-sm">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                      >
                         <MoreHorizontal class="h-4 w-4" />
                         <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem class="text-destructive" @click="openRevokeDialog(session)">
+                      <DropdownMenuItem
+                        class="text-destructive"
+                        @click="openRevokeDialog(session)"
+                      >
                         <LogOut class="mr-2 h-4 w-4" />
                         {{ t('admin.users.sessions.revokeSession') }}
                       </DropdownMenuItem>
@@ -159,7 +174,10 @@ async function handleRevokeSession() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isRevoking" @click="showRevokeDialog = false">
+          <AlertDialogCancel
+            :disabled="isRevoking"
+            @click="showRevokeDialog = false"
+          >
             {{ t('common.actions.cancel') }}
           </AlertDialogCancel>
           <AlertDialogAction

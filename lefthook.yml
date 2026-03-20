@@ -4,24 +4,21 @@ output:
   - failure
 
 pre-commit:
-  parallel: true
   commands:
-    api-check:
-      glob: "packages/api/**/*"
-      run: bab api:check
-      stage_fixed: true
-    dashboard-check:
-      glob: "packages/dashboard/**/*"
-      run: bab dashboard:check
-      stage_fixed: true
-    booking-check:
-      glob: "packages/booking/**/*"
-      run: bab booking:check
-      stage_fixed: true
-    docs-check:
-      glob: "docs/**/*"
-      run: bab docs:check
-      stage_fixed: true
+    lint-staged:
+      run: npx lint-staged
+    api-typecheck:
+      glob: "packages/api/**/*.{ts,tsx}"
+      run: cd packages/api && pnpm typecheck
+    dashboard-typecheck:
+      glob: "packages/dashboard/**/*.{ts,vue,js,mjs}"
+      run: cd packages/dashboard && pnpm typecheck
+    booking-typecheck:
+      glob: "packages/booking/**/*.{ts,vue,js,mjs}"
+      run: cd packages/booking && pnpm typecheck
+    docs-typecheck:
+      glob: "docs/**/*.{ts,vue}"
+      run: cd docs && pnpm typecheck
 
 commit-msg:
   commands:

@@ -208,18 +208,29 @@ onMounted(fetchMembers);
         </div>
       </div>
       <div class="flex gap-2">
-        <Button variant="outline" size="sm" @click="emit('openAddMember')">
+        <Button
+          variant="outline"
+          size="sm"
+          @click="emit('openAddMember')"
+        >
           <UserPlus class="mr-2 h-4 w-4" />
           {{ t('admin.organizations.members.addMember') }}
         </Button>
-        <Button variant="outline" size="sm" @click="emit('openInviteMember')">
+        <Button
+          variant="outline"
+          size="sm"
+          @click="emit('openInviteMember')"
+        >
           <UserPlus class="mr-2 h-4 w-4" />
           {{ t('admin.organizations.members.inviteMember') }}
         </Button>
       </div>
     </CardHeader>
     <CardContent>
-      <div v-if="isLoading" class="space-y-3">
+      <div
+        v-if="isLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -255,8 +266,13 @@ onMounted(fetchMembers);
                         <AvatarFallback>{{ getInitials(member) }}</AvatarFallback>
                       </Avatar>
                       <div>
-                        <div class="font-medium">{{ member.user.username }}</div>
-                        <div v-if="getFullName(member)" class="text-muted-foreground text-sm">
+                        <div class="font-medium">
+                          {{ member.user.username }}
+                        </div>
+                        <div
+                          v-if="getFullName(member)"
+                          class="text-muted-foreground text-sm"
+                        >
                           {{ getFullName(member) }}
                         </div>
                       </div>
@@ -274,10 +290,17 @@ onMounted(fetchMembers);
                   <TableCell class="text-muted-foreground">
                     {{ formatRelativeTime(member.createdAt) }}
                   </TableCell>
-                  <TableCell class="text-right" @click.stop>
+                  <TableCell
+                    class="text-right"
+                    @click.stop
+                  >
                     <DropdownMenu v-if="member.role !== OrganizationRole.OWNER">
                       <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon" class="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          class="h-8 w-8"
+                        >
                           <MoreHorizontal class="h-4 w-4" />
                           <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                         </Button>
@@ -305,7 +328,10 @@ onMounted(fetchMembers);
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell colspan="4" class="text-muted-foreground h-24 text-center">
+                <TableCell
+                  colspan="4"
+                  class="text-muted-foreground h-24 text-center"
+                >
                   {{ t('admin.organizations.members.noMembers') }}
                 </TableCell>
               </TableRow>
@@ -313,7 +339,10 @@ onMounted(fetchMembers);
           </Table>
         </div>
 
-        <div v-if="meta && meta.totalPages > 1" class="mt-4 flex items-center justify-end gap-2">
+        <div
+          v-if="meta && meta.totalPages > 1"
+          class="mt-4 flex items-center justify-end gap-2"
+        >
           <span class="text-muted-foreground text-sm">
             {{ t('common.labels.pageOf', { current: currentPage, total: totalPages }) }}
           </span>
@@ -355,12 +384,17 @@ onMounted(fetchMembers);
       @cancel="showRemoveDialog = false"
     />
 
-    <AlertDialog :open="showTransferDialog" @update:open="showTransferDialog = $event">
+    <AlertDialog
+      :open="showTransferDialog"
+      @update:open="showTransferDialog = $event"
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{
-            t('admin.organizations.members.transferDialog.title')
-          }}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {{
+              t('admin.organizations.members.transferDialog.title')
+            }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {{
               t('admin.organizations.members.transferDialog.description', {
@@ -370,10 +404,18 @@ onMounted(fetchMembers);
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button variant="outline" :disabled="isUpdating" @click="showTransferDialog = false">
+          <Button
+            variant="outline"
+            :disabled="isUpdating"
+            @click="showTransferDialog = false"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button variant="destructive" :disabled="isUpdating" @click="handleTransferOwnership">
+          <Button
+            variant="destructive"
+            :disabled="isUpdating"
+            @click="handleTransferOwnership"
+          >
             <Crown class="mr-2 h-4 w-4" />
             {{ t('admin.organizations.members.transferDialog.confirm') }}
           </Button>

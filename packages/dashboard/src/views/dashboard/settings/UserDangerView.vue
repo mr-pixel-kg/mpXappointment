@@ -17,7 +17,10 @@ const { deleteLoading, handleAccountDelete } = useSettings();
       <CardDescription>{{ t('settings.danger.description') }}</CardDescription>
     </CardHeader>
     <CardContent>
-      <DangerZone :is-loading="deleteLoading" @submit="handleAccountDelete" />
+      <DangerZone
+        :is-loading="deleteLoading"
+        @submit="handleAccountDelete"
+      />
     </CardContent>
   </Card>
 </template>

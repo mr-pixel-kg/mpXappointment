@@ -319,9 +319,19 @@ onUnmounted(() => {
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
     >
-      <div ref="contentRef" class="mermaid-zoom-content" :style="{ transform: displayTransform }" />
+      <div
+        ref="contentRef"
+        class="mermaid-zoom-content"
+        :style="{ transform: displayTransform }"
+      />
     </div>
-    <button class="mermaid-zoom-close" @click="close" @pointerdown.stop>Close</button>
+    <button
+      class="mermaid-zoom-close"
+      @click="close"
+      @pointerdown.stop
+    >
+      Close
+    </button>
   </div>
 </template>
 

@@ -105,7 +105,10 @@ const processedItems = computed(() =>
     <SidebarGroupLabel>{{ t('navigation.organization') }}</SidebarGroupLabel>
 
     <SidebarMenu>
-      <template v-for="item in processedItems" :key="item.title">
+      <template
+        v-for="item in processedItems"
+        :key="item.title"
+      >
         <Collapsible
           v-if="item.hasChildren"
           as-child
@@ -119,7 +122,10 @@ const processedItems = computed(() =>
                 :disabled="item.disabled"
                 :class="{ 'pointer-events-none opacity-50': item.disabled }"
               >
-                <component :is="item.icon" v-if="item.icon" />
+                <component
+                  :is="item.icon"
+                  v-if="item.icon"
+                />
                 <span>{{ item.title }}</span>
                 <ChevronRight
                   class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
@@ -128,7 +134,10 @@ const processedItems = computed(() =>
             </CollapsibleTrigger>
             <CollapsibleContent>
               <SidebarMenuSub>
-                <SidebarMenuSubItem v-for="subItem in item.items" :key="subItem.title">
+                <SidebarMenuSubItem
+                  v-for="subItem in item.items"
+                  :key="subItem.title"
+                >
                   <SidebarMenuSubButton
                     v-if="subItem.disabled || !subItem.to"
                     :is-active="false"
@@ -136,7 +145,11 @@ const processedItems = computed(() =>
                   >
                     <span>{{ subItem.title }}</span>
                   </SidebarMenuSubButton>
-                  <SidebarMenuSubButton v-else as-child :is-active="isSubItemActive(subItem)">
+                  <SidebarMenuSubButton
+                    v-else
+                    as-child
+                    :is-active="isSubItemActive(subItem)"
+                  >
                     <RouterLink :to="subItem.to">
                       <span>{{ subItem.title }}</span>
                     </RouterLink>
@@ -155,13 +168,24 @@ const processedItems = computed(() =>
             disabled
             class="pointer-events-none opacity-50"
           >
-            <component :is="item.icon" v-if="item.icon" />
+            <component
+              :is="item.icon"
+              v-if="item.icon"
+            />
             <span>{{ item.title }}</span>
           </SidebarMenuButton>
 
-          <SidebarMenuButton v-else :tooltip="item.title" :is-active="item.active" as-child>
+          <SidebarMenuButton
+            v-else
+            :tooltip="item.title"
+            :is-active="item.active"
+            as-child
+          >
             <RouterLink :to="item.target">
-              <component :is="item.icon" v-if="item.icon" />
+              <component
+                :is="item.icon"
+                v-if="item.icon"
+              />
               <span>{{ item.title }}</span>
             </RouterLink>
           </SidebarMenuButton>

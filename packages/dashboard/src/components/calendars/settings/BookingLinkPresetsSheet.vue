@@ -333,8 +333,14 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="(value) => emit('update:open', value)">
-    <SheetContent side="right" class="flex w-full flex-col overflow-y-auto sm:max-w-2xl">
+  <Sheet
+    :open="open"
+    @update:open="(value) => emit('update:open', value)"
+  >
+    <SheetContent
+      side="right"
+      class="flex w-full flex-col overflow-y-auto sm:max-w-2xl"
+    >
       <SheetHeader>
         <SheetTitle>{{ t('calendars.settings.presetsSheet.title') }}</SheetTitle>
         <SheetDescription>
@@ -354,22 +360,34 @@ async function confirmDelete() {
             class="max-w-sm"
             @update:model-value="(v) => (searchInput = String(v))"
           />
-          <Button size="sm" @click="createDialogOpen = true">
+          <Button
+            size="sm"
+            @click="createDialogOpen = true"
+          >
             <Plus class="mr-2 h-4 w-4" />
             {{ t('calendars.settings.presetsSheet.createPreset') }}
           </Button>
         </div>
 
-        <div v-if="isLoading" class="space-y-3">
+        <div
+          v-if="isLoading"
+          class="space-y-3"
+        >
           <Skeleton class="h-12 w-full" />
           <Skeleton class="h-12 w-full" />
           <Skeleton class="h-12 w-full" />
         </div>
 
-        <div v-else class="rounded-md border">
+        <div
+          v-else
+          class="rounded-md border"
+        >
           <Table>
             <TableHeader>
-              <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+              <TableRow
+                v-for="headerGroup in table.getHeaderGroups()"
+                :key="headerGroup.id"
+              >
                 <TableHead
                   v-for="header in headerGroup.headers"
                   :key="header.id"
@@ -385,11 +403,19 @@ async function confirmDelete() {
             </TableHeader>
             <TableBody>
               <template v-if="table.getRowModel().rows.length">
-                <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
+                <TableRow
+                  v-for="row in table.getRowModel().rows"
+                  :key="row.id"
+                >
                   <TableCell>
                     <div>
-                      <div class="font-medium">{{ row.original.label }}</div>
-                      <div v-if="row.original.description" class="text-muted-foreground text-sm">
+                      <div class="font-medium">
+                        {{ row.original.label }}
+                      </div>
+                      <div
+                        v-if="row.original.description"
+                        class="text-muted-foreground text-sm"
+                      >
                         {{ row.original.description }}
                       </div>
                     </div>
@@ -417,7 +443,11 @@ async function confirmDelete() {
                   <TableCell class="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon" class="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          class="h-8 w-8"
+                        >
                           <MoreHorizontal class="h-4 w-4" />
                           <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                         </Button>
@@ -456,7 +486,10 @@ async function confirmDelete() {
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell :colspan="5" class="h-24 text-center">
+                <TableCell
+                  :colspan="5"
+                  class="h-24 text-center"
+                >
                   <div class="text-muted-foreground space-y-1">
                     <Link class="mx-auto h-8 w-8 opacity-50" />
                     <p>{{ t('calendars.settings.presetsSheet.empty') }}</p>
@@ -470,17 +503,29 @@ async function confirmDelete() {
           </Table>
         </div>
 
-        <div v-if="presets.length > 0" class="flex items-center justify-between px-2">
+        <div
+          v-if="presets.length > 0"
+          class="flex items-center justify-between px-2"
+        >
           <div class="text-muted-foreground flex items-center gap-2 text-sm">
             <span>{{ t('common.labels.rowsPerPage') }}</span>
-            <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+            <Select
+              :model-value="String(pageSize)"
+              @update:model-value="handlePageSizeChange"
+            >
               <SelectTrigger class="h-8 w-17.5">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="5"> 5 </SelectItem>
-                <SelectItem value="10"> 10 </SelectItem>
-                <SelectItem value="20"> 20 </SelectItem>
+                <SelectItem value="5">
+                  5
+                </SelectItem>
+                <SelectItem value="10">
+                  10
+                </SelectItem>
+                <SelectItem value="20">
+                  20
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>

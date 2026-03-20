@@ -65,7 +65,10 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
           <Button @click="openJoinDialog">
             {{ t('organizations.empty.join') }}
           </Button>
-          <Button variant="outline" @click="openCreateDialog">
+          <Button
+            variant="outline"
+            @click="openCreateDialog"
+          >
             {{ t('organizations.empty.create') }}
           </Button>
         </div>

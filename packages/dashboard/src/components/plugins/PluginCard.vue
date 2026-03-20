@@ -72,27 +72,52 @@ const initials = computed(
     @click="emit('detail', plugin.manifest.id)"
   >
     <Avatar class="size-16 rounded-lg border">
-      <AvatarImage v-if="iconUrl" :src="iconUrl" :alt="plugin.manifest.name" />
-      <AvatarFallback class="rounded-lg text-sm font-semibold">{{ initials }}</AvatarFallback>
+      <AvatarImage
+        v-if="iconUrl"
+        :src="iconUrl"
+        :alt="plugin.manifest.name"
+      />
+      <AvatarFallback class="rounded-lg text-sm font-semibold">
+        {{ initials }}
+      </AvatarFallback>
     </Avatar>
 
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
         <span class="truncate text-sm font-medium">{{ plugin.manifest.name }}</span>
-        <Badge v-if="isSuspended" variant="outline" class="shrink-0 text-xs text-amber-600">
+        <Badge
+          v-if="isSuspended"
+          variant="outline"
+          class="shrink-0 text-xs text-amber-600"
+        >
           {{ t('organizations.settings.pluginsManager.status.suspended') }}
         </Badge>
-        <Badge v-else-if="isInstalled" variant="secondary" class="shrink-0 text-xs">
+        <Badge
+          v-else-if="isInstalled"
+          variant="secondary"
+          class="shrink-0 text-xs"
+        >
           {{ t('organizations.settings.pluginsManager.filters.installed') }}
         </Badge>
-        <Badge v-else-if="isAvailable" variant="outline" class="shrink-0 text-xs">
+        <Badge
+          v-else-if="isAvailable"
+          variant="outline"
+          class="shrink-0 text-xs"
+        >
           {{ t('organizations.settings.pluginsManager.status.available') }}
         </Badge>
-        <Badge v-else variant="outline" class="shrink-0 text-xs opacity-60">
+        <Badge
+          v-else
+          variant="outline"
+          class="shrink-0 text-xs opacity-60"
+        >
           {{ t('organizations.settings.pluginsManager.status.unavailable') }}
         </Badge>
       </div>
-      <p v-if="plugin.manifest.description" class="text-muted-foreground line-clamp-1 text-sm">
+      <p
+        v-if="plugin.manifest.description"
+        class="text-muted-foreground line-clamp-1 text-sm"
+      >
         {{ plugin.manifest.description }}
       </p>
       <div class="text-muted-foreground mt-0.5 flex items-center gap-2 text-xs">
@@ -108,13 +133,19 @@ const initials = computed(
       </div>
     </div>
 
-    <div class="shrink-0" @click.stop>
+    <div
+      class="shrink-0"
+      @click.stop
+    >
       <template v-if="isSuspended">
         <div class="flex items-center gap-2">
           <Tooltip>
             <TooltipTrigger as-child>
               <span>
-                <Switch :model-value="plugin.isEnabled" disabled />
+                <Switch
+                  :model-value="plugin.isEnabled"
+                  disabled
+                />
               </span>
             </TooltipTrigger>
             <TooltipContent>
@@ -125,7 +156,12 @@ const initials = computed(
           <Tooltip>
             <TooltipTrigger as-child>
               <span>
-                <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="h-8 w-8"
+                  disabled
+                >
                   <MoreHorizontal class="h-4 w-4" />
                 </Button>
               </span>
@@ -141,7 +177,12 @@ const initials = computed(
         <Tooltip>
           <TooltipTrigger as-child>
             <span>
-              <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="h-8 w-8"
+                disabled
+              >
                 <Lock class="h-4 w-4" />
               </Button>
             </span>
@@ -156,7 +197,11 @@ const initials = computed(
         <Tooltip v-if="props.canManage === false">
           <TooltipTrigger as-child>
             <span>
-              <Button variant="outline" size="sm" disabled>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled
+              >
                 <Download class="mr-2 h-4 w-4" />
                 {{ t('organizations.settings.pluginsManager.install') }}
               </Button>
@@ -181,7 +226,10 @@ const initials = computed(
           <Tooltip v-if="props.canManage === false">
             <TooltipTrigger as-child>
               <span>
-                <Switch :model-value="plugin.isEnabled" disabled />
+                <Switch
+                  :model-value="plugin.isEnabled"
+                  disabled
+                />
               </span>
             </TooltipTrigger>
             <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
@@ -196,7 +244,12 @@ const initials = computed(
           <Tooltip v-if="props.canManage === false">
             <TooltipTrigger as-child>
               <span>
-                <Button variant="ghost" size="icon" class="h-8 w-8" disabled>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="h-8 w-8"
+                  disabled
+                >
                   <MoreHorizontal class="h-4 w-4" />
                 </Button>
               </span>
@@ -205,12 +258,19 @@ const initials = computed(
           </Tooltip>
           <DropdownMenu v-else>
             <DropdownMenuTrigger as-child>
-              <Button variant="ghost" size="icon" class="h-8 w-8">
+              <Button
+                variant="ghost"
+                size="icon"
+                class="h-8 w-8"
+              >
                 <MoreHorizontal class="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem v-if="canConfigure" @click="emit('configure', plugin.manifest.id)">
+              <DropdownMenuItem
+                v-if="canConfigure"
+                @click="emit('configure', plugin.manifest.id)"
+              >
                 <Settings class="mr-2 h-4 w-4" />
                 {{ t('plugins.config.configure') }}
               </DropdownMenuItem>

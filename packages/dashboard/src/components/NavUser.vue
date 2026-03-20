@@ -65,7 +65,10 @@ const handleLogout = async () => {
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <Avatar class="h-8 w-8">
-              <AvatarImage :src="currentAvatar?.url ?? ''" alt="Avatar" />
+              <AvatarImage
+                :src="currentAvatar?.url ?? ''"
+                alt="Avatar"
+              />
               <AvatarFallback>{{ userInitials }}</AvatarFallback>
             </Avatar>
             <div class="grid flex-1 overflow-hidden text-left text-sm leading-tight">
@@ -86,13 +89,19 @@ const handleLogout = async () => {
           <DropdownMenuLabel class="p-0 font-normal">
             <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
               <Avatar class="h-8 w-8">
-                <AvatarImage :src="currentAvatar?.url ?? ''" alt="Avatar" />
+                <AvatarImage
+                  :src="currentAvatar?.url ?? ''"
+                  alt="Avatar"
+                />
                 <AvatarFallback>{{ userInitials }}</AvatarFallback>
               </Avatar>
               <div class="grid flex-1 text-left text-sm leading-tight">
                 <div class="flex items-center gap-1.5">
                   <span class="truncate font-semibold">{{ displayName }}</span>
-                  <RoleBadge v-if="user?.role" :role="user.role" />
+                  <RoleBadge
+                    v-if="user?.role"
+                    :role="user.role"
+                  />
                 </div>
                 <span class="text-muted-foreground truncate text-xs">{{ user?.username }}</span>
               </div>
@@ -101,20 +110,29 @@ const handleLogout = async () => {
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem as-child>
-              <RouterLink to="/settings" class="flex w-full items-center gap-2">
+              <RouterLink
+                to="/settings"
+                class="flex w-full items-center gap-2"
+              >
                 <Settings class="size-4" />
                 {{ t('navigation.settings') }}
               </RouterLink>
             </DropdownMenuItem>
             <DropdownMenuItem as-child>
-              <a :href="t('navigation.documentationUrl')" class="flex w-full items-center gap-2">
+              <a
+                :href="t('navigation.documentationUrl')"
+                class="flex w-full items-center gap-2"
+              >
                 <LifeBuoy class="size-4" />
                 {{ t('navigation.help') }}
               </a>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" @click="handleLogout">
+          <DropdownMenuItem
+            variant="destructive"
+            @click="handleLogout"
+          >
             <LogOut class="size-4" />
             {{ t('navigation.logout') }}
           </DropdownMenuItem>

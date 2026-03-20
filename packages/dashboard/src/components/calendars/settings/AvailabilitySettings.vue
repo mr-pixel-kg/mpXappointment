@@ -12,7 +12,10 @@ defineProps<{
 </script>
 
 <template>
-  <Tabs default-value="weekly" class="w-full">
+  <Tabs
+    default-value="weekly"
+    class="w-full"
+  >
     <TabsList class="grid w-full grid-cols-2">
       <TabsTrigger value="weekly">
         {{ t('calendars.settings.availability.tabs.weekly') }}
@@ -22,11 +25,17 @@ defineProps<{
       </TabsTrigger>
     </TabsList>
 
-    <TabsContent value="weekly" class="mt-6">
+    <TabsContent
+      value="weekly"
+      class="mt-6"
+    >
       <WeeklyScheduleEditor :disabled="disabled" />
     </TabsContent>
 
-    <TabsContent value="overrides" class="mt-6">
+    <TabsContent
+      value="overrides"
+      class="mt-6"
+    >
       <OverridesManager :disabled="disabled" />
     </TabsContent>
   </Tabs>

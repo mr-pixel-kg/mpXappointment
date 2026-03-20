@@ -536,8 +536,15 @@ watch(
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
       {{ config.label || fieldKey }}
-      <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+      <span
+        v-if="config.required"
+        class="text-destructive"
+      >*</span>
+      <Badge
+        v-if="showInheritedBadge"
+        variant="outline"
+        class="text-xs font-normal"
+      >
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
     </FieldLabel>
@@ -595,9 +602,17 @@ watch(
       </div>
     </Teleport>
 
-    <Collapsible v-if="variables.length > 0" v-model:open="variablesPanelOpen" class="mt-1.5">
+    <Collapsible
+      v-if="variables.length > 0"
+      v-model:open="variablesPanelOpen"
+      class="mt-1.5"
+    >
       <CollapsibleTrigger as-child>
-        <Button variant="ghost" size="sm" class="h-7 gap-1 px-2 text-xs">
+        <Button
+          variant="ghost"
+          size="sm"
+          class="h-7 gap-1 px-2 text-xs"
+        >
           <Braces class="size-3" />
           {{ t('plugins.config.fields.template.variables') }}
           <ChevronDown
@@ -608,7 +623,10 @@ watch(
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div class="bg-muted/50 mt-1.5 space-y-2.5 rounded-md border p-2.5">
-          <div v-for="(vars, groupName) in groupedVariables" :key="groupName">
+          <div
+            v-for="(vars, groupName) in groupedVariables"
+            :key="groupName"
+          >
             <p
               class="text-muted-foreground mb-1.5 text-[11px] font-medium tracking-wider uppercase"
             >
@@ -637,7 +655,10 @@ watch(
     <FieldDescription v-if="config.description">
       {{ config.description }}
     </FieldDescription>
-    <FieldError v-if="error" :errors="[error]" />
+    <FieldError
+      v-if="error"
+      :errors="[error]"
+    />
   </Field>
 </template>
 

@@ -387,12 +387,20 @@ onMounted(() => {
   <Card>
     <CardHeader v-if="props.title">
       <CardTitle>{{ props.title }}</CardTitle>
-      <CardDescription v-if="props.description">{{ props.description }}</CardDescription>
+      <CardDescription v-if="props.description">
+        {{ props.description }}
+      </CardDescription>
     </CardHeader>
-    <CardContent class="space-y-4" :class="{ 'pt-6': !props.title }">
+    <CardContent
+      class="space-y-4"
+      :class="{ 'pt-6': !props.title }"
+    >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-2">
-          <div v-if="props.showSearchInput" class="relative inline-flex items-center">
+          <div
+            v-if="props.showSearchInput"
+            class="relative inline-flex items-center"
+          >
             <Search class="text-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
             <Input
               v-model="searchInput"
@@ -409,22 +417,37 @@ onMounted(() => {
             </button>
           </div>
 
-          <UserSearchFilter v-if="props.showUserFilter" v-model="selectedUser" />
+          <UserSearchFilter
+            v-if="props.showUserFilter"
+            v-model="selectedUser"
+          />
           <OrganizationSearchFilter
             v-if="props.showOrganizationFilter"
             v-model="selectedOrganization"
           />
-          <CalendarSearchFilter v-if="props.showCalendarFilter" v-model="selectedCalendar" />
-          <FormSearchFilter v-if="props.showFormFilter" v-model="selectedForm" />
+          <CalendarSearchFilter
+            v-if="props.showCalendarFilter"
+            v-model="selectedCalendar"
+          />
+          <FormSearchFilter
+            v-if="props.showFormFilter"
+            v-model="selectedForm"
+          />
 
           <Popover v-if="props.showDateFilter">
             <PopoverTrigger as-child>
-              <Button variant="outline" :class="hasDateRange ? 'border-primary' : ''">
+              <Button
+                variant="outline"
+                :class="hasDateRange ? 'border-primary' : ''"
+              >
                 <CalendarIcon class="mr-2 h-4 w-4" />
                 {{ dateRangeLabel }}
               </Button>
             </PopoverTrigger>
-            <PopoverContent class="w-auto p-0" align="end">
+            <PopoverContent
+              class="w-auto p-0"
+              align="end"
+            >
               <div class="p-3">
                 <div class="mb-2 flex items-center justify-between">
                   <span class="text-sm font-medium">{{ t('admin.filters.dateRange') }}</span>
@@ -439,41 +462,73 @@ onMounted(() => {
                     {{ t('common.actions.clear') }}
                   </Button>
                 </div>
-                <RangeCalendar v-model="dateRange" :number-of-months="2" />
+                <RangeCalendar
+                  v-model="dateRange"
+                  :number-of-months="2"
+                />
               </div>
             </PopoverContent>
           </Popover>
 
-          <Select v-if="props.showStatusFilter" v-model="statusFilter">
+          <Select
+            v-if="props.showStatusFilter"
+            v-model="statusFilter"
+          >
             <SelectTrigger class="h-8 w-auto min-w-30">
               <SelectValue :placeholder="t('admin.filters.allStatus')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('admin.filters.allStatus') }}</SelectItem>
-              <SelectItem value="success">{{ t('admin.audit.statusSuccess') }}</SelectItem>
-              <SelectItem value="failure">{{ t('admin.audit.statusFailure') }}</SelectItem>
+              <SelectItem value="all">
+                {{ t('admin.filters.allStatus') }}
+              </SelectItem>
+              <SelectItem value="success">
+                {{ t('admin.audit.statusSuccess') }}
+              </SelectItem>
+              <SelectItem value="failure">
+                {{ t('admin.audit.statusFailure') }}
+              </SelectItem>
             </SelectContent>
           </Select>
 
-          <Select v-if="props.showActorTypeFilter" v-model="actorTypeFilter">
+          <Select
+            v-if="props.showActorTypeFilter"
+            v-model="actorTypeFilter"
+          >
             <SelectTrigger class="h-8 w-auto min-w-30">
               <SelectValue :placeholder="t('admin.filters.allActors')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('admin.filters.allActors') }}</SelectItem>
-              <SelectItem value="user">{{ t('admin.audit.actorUser') }}</SelectItem>
-              <SelectItem value="system">{{ t('admin.audit.actorSystem') }}</SelectItem>
-              <SelectItem value="service">{{ t('admin.audit.actorService') }}</SelectItem>
+              <SelectItem value="all">
+                {{ t('admin.filters.allActors') }}
+              </SelectItem>
+              <SelectItem value="user">
+                {{ t('admin.audit.actorUser') }}
+              </SelectItem>
+              <SelectItem value="system">
+                {{ t('admin.audit.actorSystem') }}
+              </SelectItem>
+              <SelectItem value="service">
+                {{ t('admin.audit.actorService') }}
+              </SelectItem>
             </SelectContent>
           </Select>
 
-          <Select v-if="props.showResourceTypeFilter" v-model="resourceTypeFilter">
+          <Select
+            v-if="props.showResourceTypeFilter"
+            v-model="resourceTypeFilter"
+          >
             <SelectTrigger class="h-8 w-auto min-w-30">
               <SelectValue :placeholder="t('admin.filters.allResourceTypes')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('admin.filters.allResourceTypes') }}</SelectItem>
-              <SelectItem v-for="rt in resourceTypeOptions" :key="rt" :value="rt">
+              <SelectItem value="all">
+                {{ t('admin.filters.allResourceTypes') }}
+              </SelectItem>
+              <SelectItem
+                v-for="rt in resourceTypeOptions"
+                :key="rt"
+                :value="rt"
+              >
                 {{ t(`admin.filters.resourceType.${rt}`) }}
               </SelectItem>
             </SelectContent>
@@ -485,7 +540,10 @@ onMounted(() => {
             :event-types="eventTypes"
           />
 
-          <div v-if="props.showIpAddressFilter" class="relative inline-flex items-center">
+          <div
+            v-if="props.showIpAddressFilter"
+            class="relative inline-flex items-center"
+          >
             <Globe class="text-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
             <Input
               v-model="ipAddressInput"
@@ -502,7 +560,10 @@ onMounted(() => {
             </button>
           </div>
 
-          <div v-if="props.showCorrelationIdFilter" class="relative inline-flex items-center">
+          <div
+            v-if="props.showCorrelationIdFilter"
+            class="relative inline-flex items-center"
+          >
             <Link class="text-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
             <Input
               v-model="correlationIdInput"
@@ -522,7 +583,11 @@ onMounted(() => {
 
         <DropdownMenu v-if="props.showExport">
           <DropdownMenuTrigger as-child>
-            <Button variant="outline" size="sm" :disabled="isExporting">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="isExporting"
+            >
               <Download class="mr-2 h-4 w-4" />
               {{ t('admin.audit.export') }}
             </Button>
@@ -538,7 +603,10 @@ onMounted(() => {
         </DropdownMenu>
       </div>
 
-      <div v-if="auditLogsLoading && !hasInvalidIpInput" class="space-y-3">
+      <div
+        v-if="auditLogsLoading && !hasInvalidIpInput"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -546,7 +614,10 @@ onMounted(() => {
         <Skeleton class="h-12 w-full" />
       </div>
 
-      <div v-else class="rounded-md border">
+      <div
+        v-else
+        class="rounded-md border"
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -591,7 +662,9 @@ onMounted(() => {
                 @click="handleRowClick(log)"
               >
                 <TableCell>
-                  <div class="font-medium">{{ log.eventType }}</div>
+                  <div class="font-medium">
+                    {{ log.eventType }}
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div class="flex flex-col">
@@ -614,8 +687,14 @@ onMounted(() => {
                         : ''
                     "
                   >
-                    <Check v-if="log.status === AuditStatus.SUCCESS" class="mr-1 h-3 w-3" />
-                    <X v-else class="mr-1 h-3 w-3" />
+                    <Check
+                      v-if="log.status === AuditStatus.SUCCESS"
+                      class="mr-1 h-3 w-3"
+                    />
+                    <X
+                      v-else
+                      class="mr-1 h-3 w-3"
+                    />
                     {{
                       log.status === AuditStatus.SUCCESS
                         ? t('admin.audit.statusSuccess')
@@ -626,10 +705,17 @@ onMounted(() => {
                 <TableCell class="text-muted-foreground">
                   {{ formatRelativeTime(log.createdAt) }}
                 </TableCell>
-                <TableCell class="text-right" @click.stop>
+                <TableCell
+                  class="text-right"
+                  @click.stop
+                >
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                      <Button variant="ghost" size="icon" class="h-8 w-8">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        class="h-8 w-8"
+                      >
                         <MoreHorizontal class="h-4 w-4" />
                         <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                       </Button>
@@ -645,7 +731,10 @@ onMounted(() => {
               </TableRow>
             </template>
             <TableRow v-else>
-              <TableCell colspan="6" class="text-muted-foreground h-24 text-center">
+              <TableCell
+                colspan="6"
+                class="text-muted-foreground h-24 text-center"
+              >
                 {{ t('common.labels.noResults') }}
               </TableCell>
             </TableRow>
@@ -656,18 +745,32 @@ onMounted(() => {
       <div class="flex items-center justify-between px-2">
         <div class="text-muted-foreground flex items-center gap-2 text-sm">
           <span>{{ t('common.labels.rowsPerPage') }}</span>
-          <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+          <Select
+            :model-value="String(pageSize)"
+            @update:model-value="handlePageSizeChange"
+          >
             <SelectTrigger class="h-8 w-17.5">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem v-if="props.defaultPageSize && props.defaultPageSize <= 10" value="5"
-                >5</SelectItem
+              <SelectItem
+                v-if="props.defaultPageSize && props.defaultPageSize <= 10"
+                value="5"
               >
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="20">20</SelectItem>
-              <SelectItem value="50">50</SelectItem>
-              <SelectItem value="100">100</SelectItem>
+                5
+              </SelectItem>
+              <SelectItem value="10">
+                10
+              </SelectItem>
+              <SelectItem value="20">
+                20
+              </SelectItem>
+              <SelectItem value="50">
+                50
+              </SelectItem>
+              <SelectItem value="100">
+                100
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

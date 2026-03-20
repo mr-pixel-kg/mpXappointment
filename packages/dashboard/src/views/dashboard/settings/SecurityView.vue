@@ -16,7 +16,10 @@ const { passwordLoading, handlePasswordChange } = useSettings();
         <CardDescription>{{ t('settings.password.description') }}</CardDescription>
       </CardHeader>
       <CardContent>
-        <PasswordForm :is-loading="passwordLoading" @submit="handlePasswordChange" />
+        <PasswordForm
+          :is-loading="passwordLoading"
+          @submit="handlePasswordChange"
+        />
       </CardContent>
     </Card>
 

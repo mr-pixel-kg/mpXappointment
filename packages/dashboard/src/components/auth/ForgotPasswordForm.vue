@@ -42,7 +42,11 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <form method="POST" class="flex flex-col" @submit="onSubmit">
+  <form
+    method="POST"
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-4">
       <AuthFormHeader
         :title="t('auth.forgotPassword.title')"
@@ -55,7 +59,10 @@ const onSubmit = handleSubmit((values) => {
         </AlertDescription>
       </Alert>
 
-      <VeeField v-slot="{ field, errors }" name="email">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="email"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="email">
             {{ t('auth.forgotPassword.email') }}
@@ -68,12 +75,22 @@ const onSubmit = handleSubmit((values) => {
             :disabled="props.isLoading || props.isSuccess"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <Button type="submit" class="w-full" :disabled="props.isLoading || props.isSuccess">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        type="submit"
+        class="w-full"
+        :disabled="props.isLoading || props.isSuccess"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{
           props.isLoading ? t('auth.forgotPassword.submitting') : t('auth.forgotPassword.submit')
         }}

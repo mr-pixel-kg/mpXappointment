@@ -85,7 +85,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-[500px]">
       <DialogHeader>
         <DialogTitle>{{ t('admin.organizations.edit.title') }}</DialogTitle>
@@ -121,10 +124,18 @@ function handleCancel() {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" :disabled="isUpdating" @click="handleCancel">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="isUpdating"
+            @click="handleCancel"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button type="submit" :disabled="isUpdating">
+          <Button
+            type="submit"
+            :disabled="isUpdating"
+          >
             {{ isUpdating ? t('common.status.saving') : t('common.actions.saveChanges') }}
           </Button>
         </DialogFooter>

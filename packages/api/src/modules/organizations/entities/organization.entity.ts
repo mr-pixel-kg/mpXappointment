@@ -35,19 +35,35 @@ export class Organization {
   @JoinColumn({ name: 'logo_id' })
   logo: Media | null;
 
-  @OneToMany(() => Membership, (membership) => membership.organization)
+  @OneToMany(
+    () => Membership,
+    (membership) => membership.organization,
+  )
   memberships: Membership[];
 
-  @OneToMany(() => OrganizationInvitation, (invitation) => invitation.organization)
+  @OneToMany(
+    () => OrganizationInvitation,
+    (invitation) => invitation.organization,
+  )
   invitations: OrganizationInvitation[];
 
-  @OneToMany(() => OrganizationPluginConfig, (config) => config.organization)
+  @OneToMany(
+    () => OrganizationPluginConfig,
+    (config) => config.organization,
+  )
   pluginConfigs: OrganizationPluginConfig[];
 
-  @OneToMany(() => BookingInstance, (instance) => instance.organization)
+  @OneToMany(
+    () => BookingInstance,
+    (instance) => instance.organization,
+  )
   bookingInstances: BookingInstance[];
 
-  @OneToOne(() => OrganizationQuota, (quota) => quota.organization, { eager: true })
+  @OneToOne(
+    () => OrganizationQuota,
+    (quota) => quota.organization,
+    { eager: true },
+  )
   quota?: OrganizationQuota | null;
 
   @Expose()

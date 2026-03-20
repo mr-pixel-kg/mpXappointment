@@ -65,22 +65,37 @@ function getPluginInitials(pluginId: string): string {
       </div>
       <div class="flex gap-2">
         <template v-if="quota">
-          <Button variant="outline" size="sm" @click="emit('openEditQuota')">
+          <Button
+            variant="outline"
+            size="sm"
+            @click="emit('openEditQuota')"
+          >
             {{ t('admin.organizations.quota.editQuota') }}
           </Button>
-          <Button variant="destructive" size="sm" @click="emit('openDeleteQuota')">
+          <Button
+            variant="destructive"
+            size="sm"
+            @click="emit('openDeleteQuota')"
+          >
             <Trash2 class="mr-1 h-4 w-4" />
             {{ t('admin.organizations.quota.deleteQuota') }}
           </Button>
         </template>
-        <Button v-else size="sm" @click="emit('openCreateQuota')">
+        <Button
+          v-else
+          size="sm"
+          @click="emit('openCreateQuota')"
+        >
           <Plus class="mr-1 h-4 w-4" />
           {{ t('admin.organizations.quota.createQuota') }}
         </Button>
       </div>
     </CardHeader>
     <CardContent>
-      <div v-if="!quota" class="text-muted-foreground py-8 text-center text-sm">
+      <div
+        v-if="!quota"
+        class="text-muted-foreground py-8 text-center text-sm"
+      >
         {{ t('admin.organizations.quota.noQuota') }}
       </div>
       <template v-else>
@@ -98,8 +113,14 @@ function getPluginInitials(pluginId: string): string {
                     : 'text-muted-foreground'
                 "
               >
-                <Check v-if="quota.isActive" class="mr-1 h-3 w-3" />
-                <X v-else class="mr-1 h-3 w-3" />
+                <Check
+                  v-if="quota.isActive"
+                  class="mr-1 h-3 w-3"
+                />
+                <X
+                  v-else
+                  class="mr-1 h-3 w-3"
+                />
                 {{ quota.isActive ? t('admin.common.active') : t('admin.common.inactive') }}
               </Badge>
             </div>
@@ -109,21 +130,27 @@ function getPluginInitials(pluginId: string): string {
             <span class="text-muted-foreground text-sm">{{
               t('admin.organizations.quota.maxUsers')
             }}</span>
-            <p class="mt-2 text-2xl font-bold">{{ quota.maxUsers }}</p>
+            <p class="mt-2 text-2xl font-bold">
+              {{ quota.maxUsers }}
+            </p>
           </div>
 
           <div class="rounded-lg border p-4">
             <span class="text-muted-foreground text-sm">{{
               t('admin.organizations.quota.maxCalendars')
             }}</span>
-            <p class="mt-2 text-2xl font-bold">{{ quota.maxCalendars }}</p>
+            <p class="mt-2 text-2xl font-bold">
+              {{ quota.maxCalendars }}
+            </p>
           </div>
 
           <div class="rounded-lg border p-4">
             <span class="text-muted-foreground text-sm">{{
               t('admin.organizations.quota.maxForms')
             }}</span>
-            <p class="mt-2 text-2xl font-bold">{{ quota.maxForms }}</p>
+            <p class="mt-2 text-2xl font-bold">
+              {{ quota.maxForms }}
+            </p>
           </div>
         </div>
 
@@ -131,8 +158,14 @@ function getPluginInitials(pluginId: string): string {
 
         <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <h4 class="text-sm font-medium">{{ t('admin.organizations.quota.pluginQuotas') }}</h4>
-            <Button variant="outline" size="sm" @click="emit('openAddPlugin')">
+            <h4 class="text-sm font-medium">
+              {{ t('admin.organizations.quota.pluginQuotas') }}
+            </h4>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="emit('openAddPlugin')"
+            >
               <Plus class="mr-1 h-4 w-4" />
               {{ t('admin.organizations.quota.addPlugin') }}
             </Button>
@@ -144,9 +177,14 @@ function getPluginInitials(pluginId: string): string {
           >
             <Package class="mx-auto mb-2 h-8 w-8 opacity-50" />
             <p>{{ t('admin.organizations.quota.noPlugins') }}</p>
-            <p class="mt-1 text-xs">{{ t('admin.organizations.quota.noPluginsHint') }}</p>
+            <p class="mt-1 text-xs">
+              {{ t('admin.organizations.quota.noPluginsHint') }}
+            </p>
           </div>
-          <div v-else class="rounded-md border">
+          <div
+            v-else
+            class="rounded-md border"
+          >
             <Table>
               <TableHeader>
                 <TableRow>
@@ -157,7 +195,10 @@ function getPluginInitials(pluginId: string): string {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow v-for="plugin in quota.plugins" :key="plugin.id">
+                <TableRow
+                  v-for="plugin in quota.plugins"
+                  :key="plugin.id"
+                >
                   <TableCell>
                     <div class="flex items-center gap-3">
                       <Avatar class="size-8 rounded-lg border">

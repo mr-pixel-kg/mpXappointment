@@ -109,7 +109,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-[500px]">
       <DialogHeader>
         <DialogTitle>{{ t('admin.users.edit.title') }}</DialogTitle>
@@ -167,7 +170,10 @@ function handleCancel() {
 
           <div class="grid gap-2">
             <Label for="role">{{ t('admin.users.edit.role') }}</Label>
-            <Select v-model="formData.role" :disabled="isUpdating">
+            <Select
+              v-model="formData.role"
+              :disabled="isUpdating"
+            >
               <SelectTrigger>
                 <SelectValue :placeholder="t('admin.users.edit.rolePlaceholder')" />
               </SelectTrigger>
@@ -187,10 +193,18 @@ function handleCancel() {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" :disabled="isUpdating" @click="handleCancel">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="isUpdating"
+            @click="handleCancel"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button type="submit" :disabled="isUpdating">
+          <Button
+            type="submit"
+            :disabled="isUpdating"
+          >
             {{ isUpdating ? t('common.status.saving') : t('common.actions.saveChanges') }}
           </Button>
         </DialogFooter>

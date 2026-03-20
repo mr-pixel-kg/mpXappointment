@@ -127,7 +127,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-125">
       <DialogHeader>
         <DialogTitle>{{ t('admin.organizations.addMember.title') }}</DialogTitle>
@@ -152,12 +155,18 @@ function handleCancel() {
           </div>
         </div>
 
-        <div v-if="isSearching" class="space-y-2">
+        <div
+          v-if="isSearching"
+          class="space-y-2"
+        >
           <Skeleton class="h-12 w-full" />
           <Skeleton class="h-12 w-full" />
         </div>
 
-        <ScrollArea v-else-if="users.length > 0" class="h-48">
+        <ScrollArea
+          v-else-if="users.length > 0"
+          class="h-48"
+        >
           <div class="space-y-1">
             <button
               v-for="user in users"
@@ -177,14 +186,19 @@ function handleCancel() {
                   <AvatarFallback>{{ getInitials(user) }}</AvatarFallback>
                 </Avatar>
                 <div class="text-left">
-                  <div class="font-medium">{{ user.username }}</div>
+                  <div class="font-medium">
+                    {{ user.username }}
+                  </div>
                   <div class="text-muted-foreground text-sm">
                     <span v-if="getFullName(user)">{{ getFullName(user) }}<Dot /> </span>
                     {{ user.email }}
                   </div>
                 </div>
               </div>
-              <Check v-if="selectedUser?.id === user.id" class="text-primary h-4 w-4" />
+              <Check
+                v-if="selectedUser?.id === user.id"
+                class="text-primary h-4 w-4"
+              />
             </button>
           </div>
         </ScrollArea>
@@ -196,9 +210,15 @@ function handleCancel() {
           {{ t('admin.organizations.addMember.noResults') }}
         </div>
 
-        <div v-if="selectedUser" class="grid gap-2 border-t pt-2">
+        <div
+          v-if="selectedUser"
+          class="grid gap-2 border-t pt-2"
+        >
           <Label>{{ t('admin.organizations.addMember.roleLabel') }}</Label>
-          <Select v-model="selectedRole" :disabled="isAdding">
+          <Select
+            v-model="selectedRole"
+            :disabled="isAdding"
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -218,10 +238,18 @@ function handleCancel() {
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" :disabled="isAdding" @click="handleCancel">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="isAdding"
+          @click="handleCancel"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="isAdding || !selectedUser" @click="handleAdd">
+        <Button
+          :disabled="isAdding || !selectedUser"
+          @click="handleAdd"
+        >
           {{ isAdding ? t('common.status.adding') : t('admin.organizations.addMember.add') }}
         </Button>
       </DialogFooter>

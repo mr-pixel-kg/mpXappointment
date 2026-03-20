@@ -186,16 +186,25 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
       </Button>
     </div>
 
-    <div v-if="props.isLoading" class="space-y-3">
+    <div
+      v-if="props.isLoading"
+      class="space-y-3"
+    >
       <Skeleton class="h-12 w-full" />
       <Skeleton class="h-12 w-full" />
       <Skeleton class="h-12 w-full" />
     </div>
 
-    <div v-else class="rounded-md border">
+    <div
+      v-else
+      class="rounded-md border"
+    >
       <Table>
         <TableHeader>
-          <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+          <TableRow
+            v-for="headerGroup in table.getHeaderGroups()"
+            :key="headerGroup.id"
+          >
             <TableHead
               v-for="header in headerGroup.headers"
               :key="header.id"
@@ -255,7 +264,11 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
               <TableCell class="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon" class="h-8 w-8">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      class="h-8 w-8"
+                    >
                       <MoreHorizontal class="h-4 w-4" />
                       <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                     </Button>
@@ -281,7 +294,10 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
             </TableRow>
           </template>
           <TableRow v-else>
-            <TableCell :colspan="4" class="text-muted-foreground h-24 text-center">
+            <TableCell
+              :colspan="4"
+              class="text-muted-foreground h-24 text-center"
+            >
               {{ t('settings.sessions.empty') }}
             </TableCell>
           </TableRow>
@@ -292,14 +308,23 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+        <Select
+          :model-value="String(pageSize)"
+          @update:model-value="handlePageSizeChange"
+        >
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5"> 5 </SelectItem>
-            <SelectItem value="10"> 10 </SelectItem>
-            <SelectItem value="20"> 20 </SelectItem>
+            <SelectItem value="5">
+              5
+            </SelectItem>
+            <SelectItem value="10">
+              10
+            </SelectItem>
+            <SelectItem value="20">
+              20
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -339,7 +364,10 @@ const otherSessionsCount = computed(() => props.sessions.filter((s) => !s.isCurr
           <DialogTitle>{{ t('settings.sessions.detailsTitle') }}</DialogTitle>
           <DialogDescription>{{ t('settings.sessions.detailsDescription') }}</DialogDescription>
         </DialogHeader>
-        <div v-if="selectedSession" class="space-y-4">
+        <div
+          v-if="selectedSession"
+          class="space-y-4"
+        >
           <div class="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span class="text-muted-foreground">{{ t('settings.sessions.deviceType') }}</span>

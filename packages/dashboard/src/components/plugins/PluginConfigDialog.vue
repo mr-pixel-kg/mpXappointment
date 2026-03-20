@@ -109,7 +109,10 @@ function groupLabel(group: string): string {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="handleOpenChange">
+  <Dialog
+    :open="open"
+    @update:open="handleOpenChange"
+  >
     <DialogContent
       :class="[
         'flex h-[85vh] flex-col gap-0 overflow-hidden p-0',
@@ -120,17 +123,27 @@ function groupLabel(group: string): string {
         <DialogHeader>
           <div class="flex items-start gap-3.5">
             <Avatar class="size-11 rounded-lg border">
-              <AvatarImage v-if="iconUrl" :src="iconUrl" :alt="plugin?.name ?? ''" />
-              <AvatarFallback class="rounded-lg text-sm font-semibold">{{
-                initials
-              }}</AvatarFallback>
+              <AvatarImage
+                v-if="iconUrl"
+                :src="iconUrl"
+                :alt="plugin?.name ?? ''"
+              />
+              <AvatarFallback class="rounded-lg text-sm font-semibold">
+                {{
+                  initials
+                }}
+              </AvatarFallback>
             </Avatar>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <DialogTitle class="text-[17px]">
                   {{ t('plugins.config.title', { name: plugin?.name ?? '' }) }}
                 </DialogTitle>
-                <Badge v-if="plugin?.version" variant="outline" class="font-mono text-xs">
+                <Badge
+                  v-if="plugin?.version"
+                  variant="outline"
+                  class="font-mono text-xs"
+                >
                   {{
                     t('organizations.settings.pluginsManager.versionShort', {
                       version: plugin.version,
@@ -169,13 +182,19 @@ function groupLabel(group: string): string {
 
         <ScrollArea class="flex-1">
           <div class="px-6 py-5">
-            <div v-if="isLoading" class="space-y-4">
+            <div
+              v-if="isLoading"
+              class="space-y-4"
+            >
               <Skeleton class="h-10 w-full" />
               <Skeleton class="h-10 w-full" />
               <Skeleton class="h-10 w-full" />
             </div>
 
-            <div v-else-if="!schema" class="text-muted-foreground py-8 text-center">
+            <div
+              v-else-if="!schema"
+              class="text-muted-foreground py-8 text-center"
+            >
               {{ t('plugins.config.noSchema') }}
             </div>
 
@@ -198,14 +217,26 @@ function groupLabel(group: string): string {
 
       <div class="flex items-center justify-between border-t px-6 py-4">
         <div class="flex gap-2">
-          <Button variant="outline" :disabled="isSaving" @click="emit('update:open', false)">
+          <Button
+            variant="outline"
+            :disabled="isSaving"
+            @click="emit('update:open', false)"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button variant="ghost" :disabled="isSaving" @click="handleReset">
+          <Button
+            variant="ghost"
+            :disabled="isSaving"
+            @click="handleReset"
+          >
             {{ t('plugins.config.resetToDefault') }}
           </Button>
         </div>
-        <Button type="submit" form="plugin-config-form" :disabled="isSaving">
+        <Button
+          type="submit"
+          form="plugin-config-form"
+          :disabled="isSaving"
+        >
           {{ isSaving ? t('common.status.saving') : t('common.actions.save') }}
         </Button>
       </div>

@@ -26,11 +26,21 @@ const currentTab = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="t('settings.title')" :description="t('settings.description')" />
+    <PageHeader
+      :title="t('settings.title')"
+      :description="t('settings.description')"
+    />
 
-    <Tabs :model-value="currentTab" class="w-full">
+    <Tabs
+      :model-value="currentTab"
+      class="w-full"
+    >
       <TabsList class="grid w-full grid-cols-6 lg:w-fit">
-        <RouterLink v-for="tab in tabs" :key="tab.value" :to="{ name: `settings-${tab.value}` }">
+        <RouterLink
+          v-for="tab in tabs"
+          :key="tab.value"
+          :to="{ name: `settings-${tab.value}` }"
+        >
           <TabsTrigger
             :value="tab.value"
             :class="[
@@ -39,7 +49,10 @@ const currentTab = computed(() => {
                 'text-destructive data-[state=active]:text-destructive data-[state=active]:bg-destructive/10 hover:text-destructive hover:bg-destructive/5',
             ]"
           >
-            <component :is="tab.icon" class="h-4 w-4" />
+            <component
+              :is="tab.icon"
+              class="h-4 w-4"
+            />
             <span class="hidden sm:inline">{{ t(tab.labelKey) }}</span>
           </TabsTrigger>
         </RouterLink>
