@@ -21,7 +21,7 @@
   "dependencies": {
     "@mr-pixel-kg/mpxappointment-booking": "file:./module",
     "nuxt": "^4.4.2",
-    "tailwindcss": "^4.2.1",
+    "tailwindcss": "^4.2.2",
     "@nuxtjs/i18n": "10.2.3"
   },
   "devDependencies": {
