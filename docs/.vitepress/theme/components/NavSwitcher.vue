@@ -9,8 +9,14 @@ const openFlyout = ref<string | null>(null);
 </script>
 
 <template>
-  <nav aria-label="Main Navigation" class="NavSwitcher">
-    <template v-for="item in currentNav" :key="item.text">
+  <nav
+    aria-label="Main Navigation"
+    class="NavSwitcher"
+  >
+    <template
+      v-for="item in currentNav"
+      :key="item.text"
+    >
       <a
         v-if="!isDropdown(item)"
         :href="withBase(item.link)"

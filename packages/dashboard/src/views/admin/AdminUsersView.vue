@@ -16,7 +16,10 @@ function handleRowClick(user: AdminUserResponseDto) {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="t('admin.users.title')" :description="t('admin.users.description')" />
+    <PageHeader
+      :title="t('admin.users.title')"
+      :description="t('admin.users.description')"
+    />
 
     <UsersTable @row-click="handleRowClick" />
   </div>

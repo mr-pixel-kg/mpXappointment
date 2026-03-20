@@ -62,7 +62,13 @@ function updateField(updates: Partial<FormField>) {
         </Badge>
         <span class="text-muted-foreground text-xs">{{ t('forms.builder.fieldConfig') }}</span>
       </div>
-      <Button type="button" variant="ghost" size="icon" class="h-6 w-6" @click="emit('close')">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        class="h-6 w-6"
+        @click="emit('close')"
+      >
         <X class="h-4 w-4" />
       </Button>
     </div>

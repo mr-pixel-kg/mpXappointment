@@ -21,10 +21,15 @@ const widgetButtonText = defineModel<string>('widgetButtonText', { required: tru
   />
   <Separator />
   <div class="space-y-3">
-    <h3 class="text-sm font-medium">{{ t('calendars.settings.embedDialog.options.title') }}</h3>
+    <h3 class="text-sm font-medium">
+      {{ t('calendars.settings.embedDialog.options.title') }}
+    </h3>
     <div class="space-y-1.5">
       <Label>{{ t('calendars.settings.embedDialog.widget.buttonText') }}</Label>
-      <Input v-model="widgetButtonText" placeholder="Book Now" />
+      <Input
+        v-model="widgetButtonText"
+        placeholder="Book Now"
+      />
     </div>
   </div>
 </template>

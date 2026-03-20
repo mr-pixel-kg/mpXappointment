@@ -46,21 +46,27 @@ const { t } = useI18n();
             <div class="text-foreground truncate text-[9px] font-medium">
               {{ t('auth.showcase.mockup.formBuilder.contactInfo') }}
             </div>
-            <div class="bg-muted text-muted-foreground ml-auto rounded px-1 text-[8px]">3</div>
+            <div class="bg-muted text-muted-foreground ml-auto rounded px-1 text-[8px]">
+              3
+            </div>
           </div>
           <div class="flex items-center gap-1.5 rounded border border-transparent px-2 py-1.5">
             <GripVertical class="text-muted-foreground size-2.5 shrink-0" />
             <div class="text-foreground truncate text-[9px]">
               {{ t('auth.showcase.mockup.formBuilder.service') }}
             </div>
-            <div class="bg-muted text-muted-foreground ml-auto rounded px-1 text-[8px]">2</div>
+            <div class="bg-muted text-muted-foreground ml-auto rounded px-1 text-[8px]">
+              2
+            </div>
           </div>
           <div class="flex items-center gap-1.5 rounded border border-transparent px-2 py-1.5">
             <GripVertical class="text-muted-foreground size-2.5 shrink-0" />
             <div class="text-foreground truncate text-[9px]">
               {{ t('auth.showcase.mockup.formBuilder.confirmation') }}
             </div>
-            <div class="bg-muted text-muted-foreground ml-auto rounded px-1 text-[8px]">1</div>
+            <div class="bg-muted text-muted-foreground ml-auto rounded px-1 text-[8px]">
+              1
+            </div>
           </div>
         </div>
         <div class="mt-auto border-t px-2 py-2">

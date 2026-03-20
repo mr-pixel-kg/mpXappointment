@@ -79,7 +79,10 @@ function handleLeaveConfirm() {
         </div>
       </div>
 
-      <Button variant="destructive" @click="deleteDialogOpen = true">
+      <Button
+        variant="destructive"
+        @click="deleteDialogOpen = true"
+      >
         <Trash2 class="mr-2 h-4 w-4" />
         {{ t('forms.settings.dangerZone.deleteForm') }}
       </Button>
@@ -108,7 +111,10 @@ function handleLeaveConfirm() {
                 :disabled="isLoading"
                 :class="{ 'border-destructive': hasAttemptedSubmit && error }"
               />
-              <p v-if="hasAttemptedSubmit && error" class="text-destructive text-sm">
+              <p
+                v-if="hasAttemptedSubmit && error"
+                class="text-destructive text-sm"
+              >
                 {{ error }}
               </p>
             </div>
@@ -117,8 +123,15 @@ function handleLeaveConfirm() {
               <AlertDialogCancel :disabled="isLoading">
                 {{ t('common.actions.cancel') }}
               </AlertDialogCancel>
-              <Button type="submit" variant="destructive" :disabled="!canSubmitDelete || isLoading">
-                <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+              <Button
+                type="submit"
+                variant="destructive"
+                :disabled="!canSubmitDelete || isLoading"
+              >
+                <Loader2
+                  v-if="isLoading"
+                  class="mr-2 h-4 w-4 animate-spin"
+                />
                 {{
                   isLoading
                     ? t('common.status.deleting')
@@ -146,7 +159,10 @@ function handleLeaveConfirm() {
         </div>
       </div>
 
-      <Button variant="destructive" @click="leaveDialogOpen = true">
+      <Button
+        variant="destructive"
+        @click="leaveDialogOpen = true"
+      >
         <LogOut class="mr-2 h-4 w-4" />
         {{ t('forms.settings.dangerZone.leaveForm') }}
       </Button>
@@ -165,8 +181,15 @@ function handleLeaveConfirm() {
             <AlertDialogCancel :disabled="isLoading">
               {{ t('common.actions.cancel') }}
             </AlertDialogCancel>
-            <Button variant="destructive" :disabled="isLoading" @click="handleLeaveConfirm">
-              <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+            <Button
+              variant="destructive"
+              :disabled="isLoading"
+              @click="handleLeaveConfirm"
+            >
+              <Loader2
+                v-if="isLoading"
+                class="mr-2 h-4 w-4 animate-spin"
+              />
               {{
                 isLoading ? t('common.status.leaving') : t('forms.settings.dangerZone.leaveButton')
               }}

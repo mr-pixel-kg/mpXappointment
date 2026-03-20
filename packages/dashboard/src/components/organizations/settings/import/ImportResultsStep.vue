@@ -54,25 +54,33 @@ const statusConfig: Record<
   <div class="space-y-6">
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
       <div class="rounded-lg border bg-green-50 p-4 text-center dark:bg-green-950/20">
-        <p class="text-3xl font-bold text-green-600">{{ aggregate.created }}</p>
+        <p class="text-3xl font-bold text-green-600">
+          {{ aggregate.created }}
+        </p>
         <p class="text-sm font-medium text-green-700 dark:text-green-400">
           {{ t('bulk.import.results.created') }}
         </p>
       </div>
       <div class="rounded-lg border bg-blue-50 p-4 text-center dark:bg-blue-950/20">
-        <p class="text-3xl font-bold text-blue-600">{{ aggregate.updated }}</p>
+        <p class="text-3xl font-bold text-blue-600">
+          {{ aggregate.updated }}
+        </p>
         <p class="text-sm font-medium text-blue-700 dark:text-blue-400">
           {{ t('bulk.import.results.updated') }}
         </p>
       </div>
       <div class="rounded-lg border p-4 text-center">
-        <p class="text-muted-foreground text-3xl font-bold">{{ aggregate.skipped }}</p>
+        <p class="text-muted-foreground text-3xl font-bold">
+          {{ aggregate.skipped }}
+        </p>
         <p class="text-muted-foreground text-sm font-medium">
           {{ t('bulk.import.results.skipped') }}
         </p>
       </div>
       <div class="rounded-lg border bg-red-50 p-4 text-center dark:bg-red-950/20">
-        <p class="text-destructive text-3xl font-bold">{{ aggregate.failed }}</p>
+        <p class="text-destructive text-3xl font-bold">
+          {{ aggregate.failed }}
+        </p>
         <p class="text-sm font-medium text-red-700 dark:text-red-400">
           {{ t('bulk.import.results.failed') }}
         </p>
@@ -81,7 +89,10 @@ const statusConfig: Record<
 
     <Separator />
 
-    <Tabs v-if="isMulti && results[0]" :default-value="results[0].resourceType">
+    <Tabs
+      v-if="isMulti && results[0]"
+      :default-value="results[0].resourceType"
+    >
       <TabsList>
         <TabsTrigger
           v-for="result in results"
@@ -100,22 +111,33 @@ const statusConfig: Record<
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead class="w-16">{{ t('bulk.import.preview.row') }}</TableHead>
+                <TableHead class="w-16">
+                  {{ t('bulk.import.preview.row') }}
+                </TableHead>
                 <TableHead>{{ t('bulk.import.preview.identifier') }}</TableHead>
-                <TableHead class="w-28">{{ t('bulk.import.preview.status') }}</TableHead>
+                <TableHead class="w-28">
+                  {{ t('bulk.import.preview.status') }}
+                </TableHead>
                 <TableHead>{{ t('bulk.import.preview.message') }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-for="row in result.results" :key="row.row">
-                <TableCell class="font-mono text-sm">{{ row.row }}</TableCell>
+              <TableRow
+                v-for="row in result.results"
+                :key="row.row"
+              >
+                <TableCell class="font-mono text-sm">
+                  {{ row.row }}
+                </TableCell>
                 <TableCell>{{ row.identifier || '-' }}</TableCell>
                 <TableCell>
                   <Badge :variant="statusConfig[row.status]?.variant ?? 'outline'">
                     {{ row.status }}
                   </Badge>
                 </TableCell>
-                <TableCell class="text-muted-foreground text-sm">{{ row.reason || '' }}</TableCell>
+                <TableCell class="text-muted-foreground text-sm">
+                  {{ row.reason || '' }}
+                </TableCell>
               </TableRow>
             </TableBody>
           </Table>
@@ -123,26 +145,40 @@ const statusConfig: Record<
       </TabsContent>
     </Tabs>
 
-    <div v-else class="rounded-md border">
+    <div
+      v-else
+      class="rounded-md border"
+    >
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead class="w-16">{{ t('bulk.import.preview.row') }}</TableHead>
+            <TableHead class="w-16">
+              {{ t('bulk.import.preview.row') }}
+            </TableHead>
             <TableHead>{{ t('bulk.import.preview.identifier') }}</TableHead>
-            <TableHead class="w-28">{{ t('bulk.import.preview.status') }}</TableHead>
+            <TableHead class="w-28">
+              {{ t('bulk.import.preview.status') }}
+            </TableHead>
             <TableHead>{{ t('bulk.import.preview.message') }}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="row in results[0]?.results" :key="row.row">
-            <TableCell class="font-mono text-sm">{{ row.row }}</TableCell>
+          <TableRow
+            v-for="row in results[0]?.results"
+            :key="row.row"
+          >
+            <TableCell class="font-mono text-sm">
+              {{ row.row }}
+            </TableCell>
             <TableCell>{{ row.identifier || '-' }}</TableCell>
             <TableCell>
               <Badge :variant="statusConfig[row.status]?.variant ?? 'outline'">
                 {{ row.status }}
               </Badge>
             </TableCell>
-            <TableCell class="text-muted-foreground text-sm">{{ row.reason || '' }}</TableCell>
+            <TableCell class="text-muted-foreground text-sm">
+              {{ row.reason || '' }}
+            </TableCell>
           </TableRow>
         </TableBody>
       </Table>
@@ -151,7 +187,10 @@ const statusConfig: Record<
     <Separator />
 
     <div class="flex justify-between">
-      <Button variant="outline" @click="emit('download-report')">
+      <Button
+        variant="outline"
+        @click="emit('download-report')"
+      >
         <Download class="mr-2 h-4 w-4" />
         {{ t('bulk.import.results.downloadReport') }}
       </Button>

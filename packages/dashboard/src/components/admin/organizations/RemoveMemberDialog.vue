@@ -39,18 +39,26 @@ function getMemberName(): string {
 </script>
 
 <template>
-  <AlertDialog :open="props.open" @update:open="emit('update:open', $event)">
+  <AlertDialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{
-          t('admin.organizations.members.removeDialog.title')
-        }}</AlertDialogTitle>
+        <AlertDialogTitle>
+          {{
+            t('admin.organizations.members.removeDialog.title')
+          }}
+        </AlertDialogTitle>
         <AlertDialogDescription>
           {{ t('admin.organizations.members.removeDialog.description', { name: getMemberName() }) }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel :disabled="isUpdating" @click="emit('cancel')">
+        <AlertDialogCancel
+          :disabled="isUpdating"
+          @click="emit('cancel')"
+        >
           {{ t('common.actions.cancel') }}
         </AlertDialogCancel>
         <AlertDialogAction

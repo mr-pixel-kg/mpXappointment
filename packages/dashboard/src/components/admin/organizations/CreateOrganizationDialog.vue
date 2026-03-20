@@ -97,7 +97,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-[500px]">
       <DialogHeader>
         <DialogTitle>{{ t('admin.organizations.create.title') }}</DialogTitle>
@@ -134,7 +137,12 @@ function handleCancel() {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" :disabled="isCreating" @click="handleCancel">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="isCreating"
+            @click="handleCancel"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
           <Button

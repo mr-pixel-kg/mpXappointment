@@ -1,6 +1,6 @@
 // @ts-check
 import eslint from '@eslint/js';
-import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
@@ -78,5 +78,4 @@ export default tseslint.config(
       'react/no-unescaped-entities': 'off',
     },
   },
-  eslintPluginPrettierRecommended,
 );

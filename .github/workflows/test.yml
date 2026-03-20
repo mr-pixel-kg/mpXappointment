@@ -25,6 +25,8 @@ jobs:
             packages/booking/module/package.json
             packages/dashboard/package.json
             docs/package.json
+            biome.json
+            .oxlintrc.json
             .github
 
       - name: Lint, test & build
@@ -53,6 +55,8 @@ jobs:
             packages/booking/package.json
             packages/booking/module/package.json
             docs/package.json
+            biome.json
+            .oxlintrc.json
             .github
 
       - name: Lint, test & build
@@ -79,6 +83,8 @@ jobs:
             packages/api/package.json
             packages/dashboard/package.json
             docs/package.json
+            biome.json
+            .oxlintrc.json
             .github
 
       - name: Lint, test & build
@@ -106,6 +112,8 @@ jobs:
             packages/booking/package.json
             packages/booking/module/package.json
             packages/dashboard/package.json
+            biome.json
+            .oxlintrc.json
             .github
 
       - name: Lint, test & build

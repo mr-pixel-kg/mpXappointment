@@ -20,8 +20,14 @@ const toasterTheme = computed(() => {
 </script>
 
 <template>
-  <div id="app" class="relative min-h-screen">
-    <div v-if="!isInitialized" class="flex min-h-screen items-center justify-center">
+  <div
+    id="app"
+    class="relative min-h-screen"
+  >
+    <div
+      v-if="!isInitialized"
+      class="flex min-h-screen items-center justify-center"
+    >
       <div class="text-muted-foreground">
         {{ t('common.status.loading') }}
       </div>
@@ -29,7 +35,10 @@ const toasterTheme = computed(() => {
 
     <RouterView v-else />
 
-    <Toaster rich-colors :theme="toasterTheme" />
+    <Toaster
+      rich-colors
+      :theme="toasterTheme"
+    />
 
     <VersionBadge class="absolute right-4 bottom-4 z-50" />
   </div>

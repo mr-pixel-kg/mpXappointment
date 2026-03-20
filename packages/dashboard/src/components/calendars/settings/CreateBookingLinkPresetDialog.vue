@@ -218,7 +218,10 @@ function handleSubmit() {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="(v) => emit('update:open', v)">
+  <Dialog
+    :open="open"
+    @update:open="(v) => emit('update:open', v)"
+  >
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ t('calendars.settings.createPresetDialog.title') }}</DialogTitle>
@@ -263,9 +266,16 @@ function handleSubmit() {
             {{ t('calendars.settings.createPresetDialog.fieldOverridesDescription') }}
           </p>
 
-          <div v-if="formFields.length > 0" class="max-h-60 overflow-y-scroll border p-3">
+          <div
+            v-if="formFields.length > 0"
+            class="max-h-60 overflow-y-scroll border p-3"
+          >
             <div class="space-y-3">
-              <div v-for="field in formFields" :key="field.id" class="flex items-start gap-3">
+              <div
+                v-for="field in formFields"
+                :key="field.id"
+                class="flex items-start gap-3"
+              >
                 <Checkbox
                   :id="`field-${field.id}`"
                   :model-value="fieldSelected[field.id] ?? false"
@@ -276,14 +286,23 @@ function handleSubmit() {
                   "
                 />
                 <div class="min-w-0 flex-1 space-y-2">
-                  <Label :for="`field-${field.id}`" class="flex items-center gap-2">
+                  <Label
+                    :for="`field-${field.id}`"
+                    class="flex items-center gap-2"
+                  >
                     <span class="text-sm font-medium">{{ field.label }}</span>
-                    <Badge variant="outline" class="text-xs">
+                    <Badge
+                      variant="outline"
+                      class="text-xs"
+                    >
                       {{ getFieldTypeLabel(field.type) }}
                     </Badge>
                   </Label>
 
-                  <div v-if="fieldSelected[field.id]" class="flex items-center gap-2">
+                  <div
+                    v-if="fieldSelected[field.id]"
+                    class="flex items-center gap-2"
+                  >
                     <Button
                       variant="ghost"
                       size="icon"
@@ -291,8 +310,14 @@ function handleSubmit() {
                       :title="t('calendars.settings.createPresetDialog.lockField')"
                       @click="fieldLocked[field.id] = !fieldLocked[field.id]"
                     >
-                      <Lock v-if="fieldLocked[field.id]" class="h-3.5 w-3.5" />
-                      <Unlock v-else class="text-muted-foreground h-3.5 w-3.5" />
+                      <Lock
+                        v-if="fieldLocked[field.id]"
+                        class="h-3.5 w-3.5"
+                      />
+                      <Unlock
+                        v-else
+                        class="text-muted-foreground h-3.5 w-3.5"
+                      />
                     </Button>
 
                     <Input
@@ -329,7 +354,7 @@ function handleSubmit() {
                         <SelectValue
                           :placeholder="
                             field.placeholder ||
-                            t('calendars.settings.createPresetDialog.valueField')
+                              t('calendars.settings.createPresetDialog.valueField')
                           "
                         />
                       </SelectTrigger>
@@ -344,7 +369,10 @@ function handleSubmit() {
                       </SelectContent>
                     </Select>
 
-                    <div v-else-if="isCheckboxType(field.type)" class="flex items-center gap-2">
+                    <div
+                      v-else-if="isCheckboxType(field.type)"
+                      class="flex items-center gap-2"
+                    >
                       <Switch
                         :model-value="fieldValues[field.id] === true"
                         :disabled="isLoading"
@@ -393,7 +421,10 @@ function handleSubmit() {
             {{ t('common.status.loading') }}
           </div>
 
-          <div v-else class="text-muted-foreground flex h-20 items-center justify-center text-sm">
+          <div
+            v-else
+            class="text-muted-foreground flex h-20 items-center justify-center text-sm"
+          >
             {{ t('calendars.settings.createPresetDialog.noFields') }}
           </div>
         </div>
@@ -405,7 +436,12 @@ function handleSubmit() {
             <Label for="preset-expires">
               {{ t('calendars.settings.createPresetDialog.expiresAt') }}
             </Label>
-            <Input id="preset-expires" v-model="expiresAt" type="date" :disabled="isLoading" />
+            <Input
+              id="preset-expires"
+              v-model="expiresAt"
+              type="date"
+              :disabled="isLoading"
+            />
             <p class="text-muted-foreground text-xs">
               {{ t('calendars.settings.createPresetDialog.expiresAtDescription') }}
             </p>
@@ -431,11 +467,21 @@ function handleSubmit() {
       </div>
 
       <div class="flex justify-end gap-3">
-        <Button variant="outline" :disabled="isLoading" @click="emit('update:open', false)">
+        <Button
+          variant="outline"
+          :disabled="isLoading"
+          @click="emit('update:open', false)"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="!canSubmit" @click="handleSubmit">
-          <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+        <Button
+          :disabled="!canSubmit"
+          @click="handleSubmit"
+        >
+          <Loader2
+            v-if="isLoading"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
           {{ t('calendars.settings.createPresetDialog.submit') }}
         </Button>
       </div>

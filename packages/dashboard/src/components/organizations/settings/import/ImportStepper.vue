@@ -57,7 +57,10 @@ const stepIndex = computed(() => {
 </script>
 
 <template>
-  <Stepper :model-value="stepIndex" class="mb-8 flex w-full items-start gap-2">
+  <Stepper
+    :model-value="stepIndex"
+    class="mb-8 flex w-full items-start gap-2"
+  >
     <StepperItem
       v-for="item in steps"
       :key="item.step"
@@ -68,8 +71,15 @@ const stepIndex = computed(() => {
         <StepperIndicator
           class="border-border group-data-[state=active]:border-primary group-data-[state=completed]:border-accent border"
         >
-          <Check v-if="stepIndex > item.step" class="h-4 w-4" />
-          <component :is="item.icon" v-else class="h-4 w-4" />
+          <Check
+            v-if="stepIndex > item.step"
+            class="h-4 w-4"
+          />
+          <component
+            :is="item.icon"
+            v-else
+            class="h-4 w-4"
+          />
         </StepperIndicator>
       </StepperTrigger>
       <StepperSeparator
@@ -78,7 +88,9 @@ const stepIndex = computed(() => {
       />
       <div class="flex flex-col items-center text-center">
         <StepperTitle>{{ t(item.titleKey) }}</StepperTitle>
-        <StepperDescription class="hidden sm:block">{{ t(item.descKey) }}</StepperDescription>
+        <StepperDescription class="hidden sm:block">
+          {{ t(item.descKey) }}
+        </StepperDescription>
       </div>
     </StepperItem>
   </Stepper>

@@ -110,7 +110,11 @@ onMounted(fetchUser);
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <Button variant="ghost" size="icon" @click="router.push({ name: 'admin-users' })">
+      <Button
+        variant="ghost"
+        size="icon"
+        @click="router.push({ name: 'admin-users' })"
+      >
         <ArrowLeft class="h-4 w-4" />
       </Button>
       <PageHeader
@@ -123,7 +127,10 @@ onMounted(fetchUser);
       />
     </div>
 
-    <div v-if="isLoading" class="space-y-6">
+    <div
+      v-if="isLoading"
+      class="space-y-6"
+    >
       <div class="grid gap-6 md:grid-cols-2">
         <Skeleton class="h-64 w-full" />
         <Skeleton class="h-64 w-full" />
@@ -134,9 +141,16 @@ onMounted(fetchUser);
 
     <template v-else-if="user">
       <div class="grid gap-6 md:grid-cols-2">
-        <UserInfoCard :user="user" @open-edit="showEditDialog = true" @updated="fetchUser" />
+        <UserInfoCard
+          :user="user"
+          @open-edit="showEditDialog = true"
+          @updated="fetchUser"
+        />
 
-        <UserStatsCard :stats="user.stats" :sessions-count="user.sessions.length" />
+        <UserStatsCard
+          :stats="user.stats"
+          :sessions-count="user.sessions.length"
+        />
       </div>
 
       <UserMembershipsCard
@@ -146,7 +160,10 @@ onMounted(fetchUser);
         @membership-changed="fetchUser"
       />
 
-      <UserSessionsCard :sessions="user.sessions" @session-revoked="fetchUser" />
+      <UserSessionsCard
+        :sessions="user.sessions"
+        @session-revoked="fetchUser"
+      />
 
       <AuditTable
         :user-id="userId"
@@ -192,6 +209,10 @@ onMounted(fetchUser);
       @cancel="showDeleteDialog = false"
     />
 
-    <UserEditDialog v-model:open="showEditDialog" :user="user" @updated="fetchUser" />
+    <UserEditDialog
+      v-model:open="showEditDialog"
+      :user="user"
+      @updated="fetchUser"
+    />
   </div>
 </template>

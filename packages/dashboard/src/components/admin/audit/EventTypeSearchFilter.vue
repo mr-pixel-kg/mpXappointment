@@ -77,7 +77,10 @@ function clearSelection(event: MouseEvent) {
           </Badge>
         </Button>
       </PopoverTrigger>
-      <PopoverContent class="w-80 p-0" align="start">
+      <PopoverContent
+        class="w-80 p-0"
+        align="start"
+      >
         <div class="border-b p-3">
           <div class="relative">
             <Search
@@ -99,7 +102,10 @@ function clearSelection(event: MouseEvent) {
             {{ t('common.labels.noResults') }}
           </div>
 
-          <div v-else class="p-1">
+          <div
+            v-else
+            class="p-1"
+          >
             <button
               v-for="eventType in filteredEventTypes"
               :key="eventType.value"
@@ -115,7 +121,10 @@ function clearSelection(event: MouseEvent) {
                     : 'border-muted-foreground/30'
                 "
               >
-                <Check v-if="isSelected(eventType.value)" class="h-3 w-3" />
+                <Check
+                  v-if="isSelected(eventType.value)"
+                  class="h-3 w-3"
+                />
               </div>
               <div class="min-w-0 flex-1">
                 <span class="text-sm">{{ eventType.value }}</span>

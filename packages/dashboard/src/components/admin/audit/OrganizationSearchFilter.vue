@@ -86,14 +86,20 @@ function clearSelection(event: MouseEvent) {
   <div class="relative inline-flex">
     <Popover v-model:open="isOpen">
       <PopoverTrigger as-child>
-        <Button variant="outline" :class="[props.modelValue ? 'border-primary pr-8!' : '']">
+        <Button
+          variant="outline"
+          :class="[props.modelValue ? 'border-primary pr-8!' : '']"
+        >
           <Building2 class="mr-2 h-4 w-4 shrink-0" />
           <span class="max-w-32 truncate">
             {{ props.modelValue?.name ?? t('admin.filters.allOrganizations') }}
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent class="w-80 p-0" align="start">
+      <PopoverContent
+        class="w-80 p-0"
+        align="start"
+      >
         <div class="border-b p-3">
           <div class="relative">
             <Search
@@ -108,8 +114,15 @@ function clearSelection(event: MouseEvent) {
         </div>
 
         <ScrollArea class="h-64">
-          <div v-if="isLoading" class="space-y-2 p-3">
-            <div v-for="i in 5" :key="i" class="flex items-center gap-3">
+          <div
+            v-if="isLoading"
+            class="space-y-2 p-3"
+          >
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="flex items-center gap-3"
+            >
               <Skeleton class="h-8 w-8 rounded-[20%]" />
               <div class="flex-1 space-y-1">
                 <Skeleton class="h-4 w-24" />
@@ -125,7 +138,10 @@ function clearSelection(event: MouseEvent) {
             {{ t('common.labels.noResults') }}
           </div>
 
-          <div v-else class="p-1">
+          <div
+            v-else
+            class="p-1"
+          >
             <button
               v-for="org in organizations"
               :key="org.id"
@@ -134,12 +150,22 @@ function clearSelection(event: MouseEvent) {
               @click="selectOrganization(org)"
             >
               <Avatar class="h-8 w-8 rounded-md">
-                <AvatarImage v-if="org.logo?.url" :src="org.logo.url" :alt="org.name" />
-                <AvatarFallback class="rounded-md text-xs">{{ getInitials(org) }}</AvatarFallback>
+                <AvatarImage
+                  v-if="org.logo?.url"
+                  :src="org.logo.url"
+                  :alt="org.name"
+                />
+                <AvatarFallback class="rounded-md text-xs">
+                  {{ getInitials(org) }}
+                </AvatarFallback>
               </Avatar>
               <div class="min-w-0 flex-1">
-                <div class="truncate text-sm font-medium">{{ org.name }}</div>
-                <div class="text-muted-foreground truncate text-xs">{{ org.slug }}</div>
+                <div class="truncate text-sm font-medium">
+                  {{ org.name }}
+                </div>
+                <div class="text-muted-foreground truncate text-xs">
+                  {{ org.slug }}
+                </div>
               </div>
             </button>
           </div>

@@ -225,7 +225,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-[500px]">
       <DialogHeader>
         <DialogTitle>{{ t('admin.calendars.edit.title') }}</DialogTitle>
@@ -296,14 +299,17 @@ function handleCancel() {
                 ]"
                 :style="isCustomColor ? { backgroundColor: formData.color } : {}"
               >
-                <Pipette v-if="!isCustomColor" class="text-muted-foreground h-4 w-4" />
+                <Pipette
+                  v-if="!isCustomColor"
+                  class="text-muted-foreground h-4 w-4"
+                />
                 <input
                   type="color"
                   class="absolute h-0 w-0 opacity-0"
                   :value="formData.color || DEFAULT_COLOR"
                   :disabled="isUpdating"
                   @input="handleCustomColorChange"
-                />
+                >
               </label>
             </div>
             <p class="text-muted-foreground text-sm">
@@ -331,7 +337,10 @@ function handleCancel() {
                   <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent class="w-full p-0 sm:w-80" align="start">
+              <PopoverContent
+                class="w-full p-0 sm:w-80"
+                align="start"
+              >
                 <Command
                   multiple
                   :model-value="selectedTagIds"
@@ -341,7 +350,11 @@ function handleCancel() {
                   <CommandList class="max-h-60">
                     <CommandEmpty>{{ t('calendars.settings.generalForm.tagsEmpty') }}</CommandEmpty>
                     <CommandGroup>
-                      <CommandItem v-for="tag in applicableTags" :key="tag.id" :value="tag.id">
+                      <CommandItem
+                        v-for="tag in applicableTags"
+                        :key="tag.id"
+                        :value="tag.id"
+                      >
                         <Check
                           class="mr-2 h-4 w-4"
                           :class="selectedTagIds.includes(tag.id) ? 'opacity-100' : 'opacity-0'"
@@ -356,7 +369,10 @@ function handleCancel() {
                         >
                           {{ tag.name }}
                         </Badge>
-                        <span v-if="tag.description" class="text-muted-foreground truncate text-xs">
+                        <span
+                          v-if="tag.description"
+                          class="text-muted-foreground truncate text-xs"
+                        >
                           {{ tag.description }}
                         </span>
                       </CommandItem>
@@ -365,7 +381,10 @@ function handleCancel() {
                 </Command>
               </PopoverContent>
             </Popover>
-            <div v-if="selectedTagIds.length > 0" class="mt-1 flex flex-wrap gap-1.5">
+            <div
+              v-if="selectedTagIds.length > 0"
+              class="mt-1 flex flex-wrap gap-1.5"
+            >
               <Badge
                 v-for="tagId in selectedTagIds"
                 :key="tagId"
@@ -388,7 +407,10 @@ function handleCancel() {
 
           <div class="grid gap-2">
             <Label for="visibility">{{ t('admin.calendars.edit.visibility') }}</Label>
-            <Select v-model="formData.visibility" :disabled="isUpdating">
+            <Select
+              v-model="formData.visibility"
+              :disabled="isUpdating"
+            >
               <SelectTrigger>
                 <SelectValue :placeholder="t('admin.calendars.edit.visibilityPlaceholder')" />
               </SelectTrigger>
@@ -429,7 +451,10 @@ function handleCancel() {
                       <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent class="w-full p-0 sm:w-80" align="start">
+                  <PopoverContent
+                    class="w-full p-0 sm:w-80"
+                    align="start"
+                  >
                     <Command>
                       <CommandInput :placeholder="t('timezone.searchPlaceholder')" />
                       <CommandList class="max-h-80">
@@ -480,15 +505,27 @@ function handleCancel() {
                 {{ t('admin.calendars.edit.isActiveDescription') }}
               </p>
             </div>
-            <Switch id="isActive" v-model:model-value="formData.isActive" :disabled="isUpdating" />
+            <Switch
+              id="isActive"
+              v-model:model-value="formData.isActive"
+              :disabled="isUpdating"
+            />
           </div>
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" :disabled="isUpdating" @click="handleCancel">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="isUpdating"
+            @click="handleCancel"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button type="submit" :disabled="isUpdating">
+          <Button
+            type="submit"
+            :disabled="isUpdating"
+          >
             {{ isUpdating ? t('common.status.saving') : t('common.actions.saveChanges') }}
           </Button>
         </DialogFooter>

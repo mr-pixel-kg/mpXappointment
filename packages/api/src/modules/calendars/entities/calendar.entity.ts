@@ -57,29 +57,50 @@ export class Calendar {
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
-  @OneToMany(() => CalendarMember, (member) => member.calendar)
+  @OneToMany(
+    () => CalendarMember,
+    (member) => member.calendar,
+  )
   members: CalendarMember[];
 
-  @OneToMany(() => AvailabilitySchedule, (schedule) => schedule.calendar)
+  @OneToMany(
+    () => AvailabilitySchedule,
+    (schedule) => schedule.calendar,
+  )
   availabilitySchedules: AvailabilitySchedule[];
 
-  @OneToMany(() => AvailabilityOverride, (override) => override.calendar)
+  @OneToMany(
+    () => AvailabilityOverride,
+    (override) => override.calendar,
+  )
   availabilityOverrides: AvailabilityOverride[];
 
   @OneToOne(() => Media, { nullable: true, eager: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'avatar_id' })
   avatar: Media | null;
 
-  @OneToMany(() => CalendarForm, (calendarForm) => calendarForm.calendar)
+  @OneToMany(
+    () => CalendarForm,
+    (calendarForm) => calendarForm.calendar,
+  )
   calendarForms: CalendarForm[];
 
-  @OneToMany(() => Appointment, (appointment) => appointment.calendar)
+  @OneToMany(
+    () => Appointment,
+    (appointment) => appointment.calendar,
+  )
   appointments: Appointment[];
 
-  @OneToMany(() => CalendarTag, (ct) => ct.calendar)
+  @OneToMany(
+    () => CalendarTag,
+    (ct) => ct.calendar,
+  )
   tags: CalendarTag[];
 
-  @OneToMany(() => CalendarPluginConfig, (config) => config.calendar)
+  @OneToMany(
+    () => CalendarPluginConfig,
+    (config) => config.calendar,
+  )
   pluginConfigs: CalendarPluginConfig[];
 
   @CreateDateColumn({ type: 'timestamptz' })

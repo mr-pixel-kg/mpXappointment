@@ -32,7 +32,10 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="t('admin.storage.title')" :description="t('admin.storage.description')">
+    <PageHeader
+      :title="t('admin.storage.title')"
+      :description="t('admin.storage.description')"
+    >
       <template #actions>
         <OrganizationSearchFilter v-model="selectedOrganization" />
       </template>

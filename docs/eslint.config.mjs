@@ -2,7 +2,6 @@ import eslint from '@eslint/js';
 import pluginVue from 'eslint-plugin-vue';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
-import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default tseslint.config(
   {
@@ -58,6 +57,4 @@ export default tseslint.config(
       'vue/multi-word-component-names': 'off',
     },
   },
-
-  eslintPluginPrettierRecommended,
 );

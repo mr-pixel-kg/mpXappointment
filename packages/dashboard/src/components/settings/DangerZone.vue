@@ -70,7 +70,10 @@ function handleSubmit(e: Event) {
       </div>
     </div>
 
-    <Button variant="destructive" @click="dialogOpen = true">
+    <Button
+      variant="destructive"
+      @click="dialogOpen = true"
+    >
       <Trash2 class="mr-2 h-4 w-4" />
       {{ t('settings.danger.deleteAccount') }}
     </Button>
@@ -97,7 +100,10 @@ function handleSubmit(e: Event) {
               :disabled="isLoading"
               :class="{ 'border-destructive': hasAttemptedSubmit && error }"
             />
-            <p v-if="hasAttemptedSubmit && error" class="text-destructive text-sm">
+            <p
+              v-if="hasAttemptedSubmit && error"
+              class="text-destructive text-sm"
+            >
               {{ error }}
             </p>
           </div>
@@ -106,8 +112,15 @@ function handleSubmit(e: Event) {
             <AlertDialogCancel :disabled="isLoading">
               {{ t('common.actions.cancel') }}
             </AlertDialogCancel>
-            <Button type="submit" variant="destructive" :disabled="!canSubmit || isLoading">
-              <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+            <Button
+              type="submit"
+              variant="destructive"
+              :disabled="!canSubmit || isLoading"
+            >
+              <Loader2
+                v-if="isLoading"
+                class="mr-2 h-4 w-4 animate-spin"
+              />
               {{ isLoading ? t('common.status.deleting') : t('settings.danger.deleteButton') }}
             </Button>
           </AlertDialogFooter>

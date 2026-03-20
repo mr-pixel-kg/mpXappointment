@@ -107,7 +107,11 @@ async function handleAvatarDelete() {
         <CardTitle>{{ t('admin.users.info.title') }}</CardTitle>
         <CardDescription>{{ t('admin.users.info.description') }}</CardDescription>
       </div>
-      <Button variant="outline" size="sm" @click="emit('openEdit')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('openEdit')"
+      >
         <Pencil class="mr-2 h-4 w-4" />
         {{ t('common.actions.edit') }}
       </Button>
@@ -116,8 +120,14 @@ async function handleAvatarDelete() {
       <div class="flex items-center gap-4">
         <div class="group relative">
           <Avatar class="h-16 w-16">
-            <AvatarImage v-if="user.avatar?.url" :src="user.avatar.url" :alt="user.username" />
-            <AvatarFallback class="text-lg">{{ getInitials(user) }}</AvatarFallback>
+            <AvatarImage
+              v-if="user.avatar?.url"
+              :src="user.avatar.url"
+              :alt="user.username"
+            />
+            <AvatarFallback class="text-lg">
+              {{ getInitials(user) }}
+            </AvatarFallback>
           </Avatar>
           <div class="absolute -right-1 -bottom-1 flex gap-0.5">
             <Button
@@ -148,11 +158,18 @@ async function handleAvatarDelete() {
             accept="image/png,image/jpeg,image/webp"
             class="hidden"
             @change="handleFileSelect"
-          />
+          >
         </div>
         <div>
-          <h3 class="text-lg font-semibold">{{ user.username }}</h3>
-          <p v-if="getFullName()" class="text-muted-foreground text-sm">{{ getFullName() }}</p>
+          <h3 class="text-lg font-semibold">
+            {{ user.username }}
+          </h3>
+          <p
+            v-if="getFullName()"
+            class="text-muted-foreground text-sm"
+          >
+            {{ getFullName() }}
+          </p>
         </div>
       </div>
 
@@ -190,6 +207,10 @@ async function handleAvatarDelete() {
       </div>
     </CardContent>
 
-    <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
+    <ImageCropDialog
+      v-model:open="showCropDialog"
+      :file="selectedFile"
+      @crop="handleCrop"
+    />
   </Card>
 </template>

@@ -21,7 +21,11 @@ export class FormMember {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Form, (form) => form.members, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Form,
+    (form) => form.members,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'formId' })
   form: Form;
 

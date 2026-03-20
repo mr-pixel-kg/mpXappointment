@@ -19,7 +19,11 @@ export class Session {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => User, (user) => user.sessions, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => User,
+    (user) => user.sessions,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'userId' })
   user: User;
 

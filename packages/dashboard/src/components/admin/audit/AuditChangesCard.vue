@@ -37,8 +37,13 @@ const { t } = useI18n();
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="(change, field) in changes" :key="String(field)">
-              <TableCell class="align-top font-medium">{{ field }}</TableCell>
+            <TableRow
+              v-for="(change, field) in changes"
+              :key="String(field)"
+            >
+              <TableCell class="align-top font-medium">
+                {{ field }}
+              </TableCell>
               <TableCell class="align-top">
                 <AuditValueDisplay :value="(change as { old?: unknown })?.old" />
               </TableCell>

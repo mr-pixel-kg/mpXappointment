@@ -48,9 +48,13 @@ export class FormSubmission {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => CalendarForm, (calendarForm) => calendarForm.submissions, {
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(
+    () => CalendarForm,
+    (calendarForm) => calendarForm.submissions,
+    {
+      onDelete: 'CASCADE',
+    },
+  )
   @JoinColumn({ name: 'calendarFormId' })
   calendarForm: CalendarForm;
 

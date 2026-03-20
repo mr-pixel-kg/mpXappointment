@@ -21,7 +21,11 @@ export class OrganizationPluginConfig {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Organization, (org) => org.pluginConfigs, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Organization,
+    (org) => org.pluginConfigs,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
@@ -38,7 +42,10 @@ export class OrganizationPluginConfig {
   @Column({ type: 'jsonb', default: {} })
   internalData: Record<string, unknown>;
 
-  @OneToMany(() => CalendarPluginConfig, (config) => config.organizationPluginConfig)
+  @OneToMany(
+    () => CalendarPluginConfig,
+    (config) => config.organizationPluginConfig,
+  )
   calendarPluginConfigs: CalendarPluginConfig[];
 
   @CreateDateColumn({ type: 'timestamptz' })

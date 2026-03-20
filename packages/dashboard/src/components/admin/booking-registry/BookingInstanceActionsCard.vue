@@ -20,23 +20,34 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <Card v-if="instance.status !== BookingInstanceStatus.DEREGISTERED" class="border-destructive/50">
+  <Card
+    v-if="instance.status !== BookingInstanceStatus.DEREGISTERED"
+    class="border-destructive/50"
+  >
     <CardHeader>
-      <CardTitle class="text-destructive">{{
-        t('admin.bookingRegistry.fields.dangerZone')
-      }}</CardTitle>
+      <CardTitle class="text-destructive">
+        {{
+          t('admin.bookingRegistry.fields.dangerZone')
+        }}
+      </CardTitle>
       <CardDescription>{{ t('admin.bookingRegistry.fields.dangerDescription') }}</CardDescription>
     </CardHeader>
     <CardContent>
       <div class="space-y-4">
         <div class="border-destructive/50 flex items-center justify-between rounded-lg border p-4">
           <div>
-            <h4 class="font-medium">{{ t('admin.bookingRegistry.actions.decommission') }}</h4>
+            <h4 class="font-medium">
+              {{ t('admin.bookingRegistry.actions.decommission') }}
+            </h4>
             <p class="text-muted-foreground text-sm">
               {{ t('admin.bookingRegistry.fields.dangerDescription') }}
             </p>
           </div>
-          <Button variant="destructive" :disabled="isUpdating" @click="emit('decommission')">
+          <Button
+            variant="destructive"
+            :disabled="isUpdating"
+            @click="emit('decommission')"
+          >
             <PowerOff class="mr-2 h-4 w-4" />
             {{ t('admin.bookingRegistry.actions.decommission') }}
           </Button>

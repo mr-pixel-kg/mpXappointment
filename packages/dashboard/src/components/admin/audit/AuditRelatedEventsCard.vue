@@ -53,9 +53,11 @@ function navigateToAuditDetail(eventId: string) {
               class="cursor-pointer"
               @click="navigateToAuditDetail(relatedEvent.id)"
             >
-              <TableCell class="font-mono text-sm font-medium">{{
-                relatedEvent.eventType
-              }}</TableCell>
+              <TableCell class="font-mono text-sm font-medium">
+                {{
+                  relatedEvent.eventType
+                }}
+              </TableCell>
               <TableCell>
                 <Badge
                   :variant="
@@ -67,8 +69,14 @@ function navigateToAuditDetail(eventId: string) {
                       : ''
                   "
                 >
-                  <Check v-if="relatedEvent.status === AuditStatus.SUCCESS" class="mr-1 h-3 w-3" />
-                  <X v-else class="mr-1 h-3 w-3" />
+                  <Check
+                    v-if="relatedEvent.status === AuditStatus.SUCCESS"
+                    class="mr-1 h-3 w-3"
+                  />
+                  <X
+                    v-else
+                    class="mr-1 h-3 w-3"
+                  />
                   {{ relatedEvent.status }}
                 </Badge>
               </TableCell>

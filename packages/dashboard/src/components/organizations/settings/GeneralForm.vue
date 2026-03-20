@@ -99,9 +99,15 @@ defineExpose({ reset: resetForm });
 </script>
 
 <template>
-  <form class="flex flex-col" @submit="onSubmit">
+  <form
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-4">
-      <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
+      <VeeField
+        v-slot="{ value, handleChange, handleBlur, errors }"
+        name="name"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="org-name">
             {{ t('organizations.settings.generalForm.name') }}
@@ -116,11 +122,17 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
+      <VeeField
+        v-slot="{ value, handleChange, handleBlur, errors }"
+        name="slug"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="org-slug">
             {{ t('organizations.settings.generalForm.slug') }}
@@ -138,22 +150,37 @@ defineExpose({ reset: resetForm });
           <FieldDescription>
             {{ t('organizations.settings.generalForm.slugDescription') }}
           </FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
       <Tooltip v-if="props.disabled">
         <TooltipTrigger as-child>
           <span class="w-fit">
-            <Button type="submit" class="w-fit" disabled>
+            <Button
+              type="submit"
+              class="w-fit"
+              disabled
+            >
               {{ t('common.actions.saveChanges') }}
             </Button>
           </span>
         </TooltipTrigger>
         <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
       </Tooltip>
-      <Button v-else type="submit" class="w-fit" :disabled="!meta.dirty || props.isLoading">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        v-else
+        type="submit"
+        class="w-fit"
+        :disabled="!meta.dirty || props.isLoading"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>
     </FieldGroup>

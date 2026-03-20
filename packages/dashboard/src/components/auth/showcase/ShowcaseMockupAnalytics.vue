@@ -51,11 +51,21 @@ const barHeights = [35, 52, 68, 45, 78, 62, 88, 42, 55, 95, 72, 58, 82, 48];
     </div>
 
     <div class="grid grid-cols-3 gap-2 border-b px-3 py-2.5">
-      <div v-for="stat in stats" :key="stat.labelKey" class="flex flex-col gap-0.5">
+      <div
+        v-for="stat in stats"
+        :key="stat.labelKey"
+        class="flex flex-col gap-0.5"
+      >
         <span class="text-muted-foreground text-[8px]">{{ t(stat.labelKey) }}</span>
         <span class="text-foreground text-sm font-bold tabular-nums">{{ stat.value }}</span>
-        <span class="flex items-center gap-0.5 text-[8px]" :class="stat.deltaClass">
-          <component :is="stat.icon" class="size-2.5" />
+        <span
+          class="flex items-center gap-0.5 text-[8px]"
+          :class="stat.deltaClass"
+        >
+          <component
+            :is="stat.icon"
+            class="size-2.5"
+          />
           {{ stat.delta }}
         </span>
       </div>

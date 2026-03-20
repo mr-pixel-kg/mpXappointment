@@ -68,8 +68,14 @@ function formatTimestamp(date: string): string {
                 : ''
             "
           >
-            <Check v-if="log.status === AuditStatus.SUCCESS" class="mr-1 h-3 w-3" />
-            <X v-else class="mr-1 h-3 w-3" />
+            <Check
+              v-if="log.status === AuditStatus.SUCCESS"
+              class="mr-1 h-3 w-3"
+            />
+            <X
+              v-else
+              class="mr-1 h-3 w-3"
+            />
             {{ log.status }}
           </Badge>
         </div>
@@ -110,12 +116,18 @@ function formatTimestamp(date: string): string {
             {{ log.resourceId }}
             <ExternalLink class="ml-1 h-3 w-3" />
           </Button>
-          <span v-else class="text-right font-mono text-sm font-medium break-all">{{
+          <span
+            v-else
+            class="text-right font-mono text-sm font-medium break-all"
+          >{{
             log.resourceId
           }}</span>
         </div>
 
-        <div v-if="log.resourceName" class="flex items-center justify-between">
+        <div
+          v-if="log.resourceName"
+          class="flex items-center justify-between"
+        >
           <span class="text-muted-foreground text-sm">{{
             t('admin.audit.event.resourceName')
           }}</span>
@@ -128,7 +140,10 @@ function formatTimestamp(date: string): string {
             {{ log.resourceName }}
             <ExternalLink class="ml-1 h-3 w-3" />
           </Button>
-          <span v-else class="text-sm font-medium">{{ log.resourceName }}</span>
+          <span
+            v-else
+            class="text-sm font-medium"
+          >{{ log.resourceName }}</span>
         </div>
       </div>
     </CardContent>

@@ -30,7 +30,9 @@ const redirectUrl = defineModel<string>('redirectUrl', { required: true });
 
 <template>
   <div class="space-y-3">
-    <h3 class="text-sm font-medium">{{ t('calendars.settings.embedDialog.options.title') }}</h3>
+    <h3 class="text-sm font-medium">
+      {{ t('calendars.settings.embedDialog.options.title') }}
+    </h3>
     <label class="flex cursor-pointer items-center justify-between rounded-lg border p-3">
       <span class="text-sm">{{ t('calendars.settings.embedDialog.options.hideHeader') }}</span>
       <Switch v-model:model-value="hideHeader" />
@@ -48,21 +50,30 @@ const redirectUrl = defineModel<string>('redirectUrl', { required: true });
         <Select v-model="locale">
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="auto">{{
-              t('calendars.settings.embedDialog.options.localeAuto')
-            }}</SelectItem>
-            <SelectItem value="en">{{
-              t('calendars.settings.embedDialog.options.localeEn')
-            }}</SelectItem>
-            <SelectItem value="de">{{
-              t('calendars.settings.embedDialog.options.localeDe')
-            }}</SelectItem>
+            <SelectItem value="auto">
+              {{
+                t('calendars.settings.embedDialog.options.localeAuto')
+              }}
+            </SelectItem>
+            <SelectItem value="en">
+              {{
+                t('calendars.settings.embedDialog.options.localeEn')
+              }}
+            </SelectItem>
+            <SelectItem value="de">
+              {{
+                t('calendars.settings.embedDialog.options.localeDe')
+              }}
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
       <div class="space-y-1.5">
         <Label>{{ t('calendars.settings.embedDialog.options.redirectUrl') }}</Label>
-        <Input v-model="redirectUrl" placeholder="https://..." />
+        <Input
+          v-model="redirectUrl"
+          placeholder="https://..."
+        />
       </div>
     </div>
   </div>

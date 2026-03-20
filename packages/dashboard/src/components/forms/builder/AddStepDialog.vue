@@ -98,7 +98,10 @@ function handleOpenChange(value: boolean) {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="handleOpenChange">
+  <Dialog
+    :open="open"
+    @update:open="handleOpenChange"
+  >
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ t('forms.builder.addStepDialog.title') }}</DialogTitle>
@@ -107,7 +110,10 @@ function handleOpenChange(value: boolean) {
         </DialogDescription>
       </DialogHeader>
 
-      <Tabs v-model="activeTab" class="mt-4">
+      <Tabs
+        v-model="activeTab"
+        class="mt-4"
+      >
         <TabsList class="grid w-full grid-cols-2">
           <TabsTrigger value="custom">
             {{ t('forms.builder.addStepDialog.customTab') }}
@@ -117,7 +123,10 @@ function handleOpenChange(value: boolean) {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="custom" class="space-y-4 pt-4">
+        <TabsContent
+          value="custom"
+          class="space-y-4 pt-4"
+        >
           <Field>
             <FieldLabel>{{ t('forms.builder.addStepDialog.stepTitle') }}</FieldLabel>
             <Input
@@ -140,7 +149,10 @@ function handleOpenChange(value: boolean) {
           </Button>
         </TabsContent>
 
-        <TabsContent value="template" class="space-y-4 pt-4">
+        <TabsContent
+          value="template"
+          class="space-y-4 pt-4"
+        >
           <div class="grid gap-3">
             <Card
               v-for="templateType in Object.values(TemplateStepType)"
@@ -157,14 +169,20 @@ function handleOpenChange(value: boolean) {
                 <div
                   class="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                 >
-                  <component :is="getTemplateIcon(templateType)" class="h-5 w-5" />
+                  <component
+                    :is="getTemplateIcon(templateType)"
+                    class="h-5 w-5"
+                  />
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2">
                     <span class="font-medium">
                       {{ t(TEMPLATE_STEP_CONFIG[templateType].labelKey) }}
                     </span>
-                    <Badge variant="secondary" class="text-xs">
+                    <Badge
+                      variant="secondary"
+                      class="text-xs"
+                    >
                       {{ t('forms.builder.templateBadge') }}
                     </Badge>
                   </div>

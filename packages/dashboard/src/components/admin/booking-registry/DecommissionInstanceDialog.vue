@@ -26,7 +26,10 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <AlertDialog :open="open" @update:open="emit('update:open', $event)">
+  <AlertDialog
+    :open="open"
+    @update:open="emit('update:open', $event)"
+  >
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ t('admin.bookingRegistry.actions.decommission') }}</AlertDialogTitle>
@@ -36,10 +39,18 @@ const { t } = useI18n();
       </AlertDialogHeader>
 
       <AlertDialogFooter>
-        <Button variant="outline" :disabled="isUpdating" @click="emit('update:open', false)">
+        <Button
+          variant="outline"
+          :disabled="isUpdating"
+          @click="emit('update:open', false)"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button variant="destructive" :disabled="isUpdating" @click="emit('confirm')">
+        <Button
+          variant="destructive"
+          :disabled="isUpdating"
+          @click="emit('confirm')"
+        >
           <PowerOff class="mr-2 h-4 w-4" />
           {{ t('admin.bookingRegistry.actions.decommission') }}
         </Button>

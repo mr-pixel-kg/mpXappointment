@@ -113,17 +113,24 @@ function onFileChange(e: Event) {
         @click="fileInput?.click()"
       >
         <Upload class="text-muted-foreground mx-auto h-8 w-8" />
-        <p class="mt-2">{{ t('bulk.import.dropzone') }}</p>
-        <p class="text-muted-foreground text-sm">{{ t('bulk.import.dropzoneFormats') }}</p>
+        <p class="mt-2">
+          {{ t('bulk.import.dropzone') }}
+        </p>
+        <p class="text-muted-foreground text-sm">
+          {{ t('bulk.import.dropzoneFormats') }}
+        </p>
         <input
           ref="fileInput"
           type="file"
           accept=".csv,.zip"
           class="hidden"
           @change="onFileChange"
-        />
+        >
       </div>
-      <p v-if="selectedFile" class="flex items-center gap-2 text-sm">
+      <p
+        v-if="selectedFile"
+        class="flex items-center gap-2 text-sm"
+      >
         <FileText class="h-4 w-4" />
         {{ selectedFile.name }}
         <span class="text-muted-foreground">{{
@@ -135,7 +142,10 @@ function onFileChange(e: Event) {
     <div class="space-y-3">
       <Label class="text-base font-medium">{{ t('bulk.import.selectResourceType') }}</Label>
 
-      <div v-if="isMultiMode" class="grid grid-cols-2 gap-3">
+      <div
+        v-if="isMultiMode"
+        class="grid grid-cols-2 gap-3"
+      >
         <Label
           v-for="type in resourceTypes"
           :key="type.value"
@@ -149,7 +159,10 @@ function onFileChange(e: Event) {
             class="mt-0.5"
             @update:model-value="toggleResourceType(type.value, $event as boolean)"
           />
-          <component :is="type.icon" class="text-muted-foreground h-4 w-4 shrink-0" />
+          <component
+            :is="type.icon"
+            class="text-muted-foreground h-4 w-4 shrink-0"
+          />
           <div>
             <p class="font-medium">{{ t(type.labelKey) }}</p>
             <p class="text-muted-foreground text-sm">{{ t(type.descriptionKey) }}</p>
@@ -170,8 +183,15 @@ function onFileChange(e: Event) {
           class="hover:bg-accent flex cursor-pointer items-start space-x-3 rounded-lg border p-4 transition-colors"
           :class="selectedResourceType === type.value ? 'border-primary bg-accent' : ''"
         >
-          <RadioGroupItem :id="type.value" :value="type.value" class="mt-0.5" />
-          <component :is="type.icon" class="text-muted-foreground h-4 w-4 shrink-0" />
+          <RadioGroupItem
+            :id="type.value"
+            :value="type.value"
+            class="mt-0.5"
+          />
+          <component
+            :is="type.icon"
+            class="text-muted-foreground h-4 w-4 shrink-0"
+          />
           <div>
             <p class="font-medium">{{ t(type.labelKey) }}</p>
             <p class="text-muted-foreground text-sm">{{ t(type.descriptionKey) }}</p>
@@ -185,9 +205,14 @@ function onFileChange(e: Event) {
     <div class="flex items-center justify-between">
       <div>
         <Label class="text-base font-medium">{{ t('bulk.import.upsertMode') }}</Label>
-        <p class="text-muted-foreground text-sm">{{ t('bulk.import.upsertModeDesc') }}</p>
+        <p class="text-muted-foreground text-sm">
+          {{ t('bulk.import.upsertModeDesc') }}
+        </p>
       </div>
-      <Switch :model-value="upsertMode" @update:model-value="emit('update:upsertMode', $event)" />
+      <Switch
+        :model-value="upsertMode"
+        @update:model-value="emit('update:upsertMode', $event)"
+      />
     </div>
 
     <Separator />

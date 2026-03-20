@@ -39,8 +39,15 @@ const showInheritedBadge = computed(
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
       {{ config.label || fieldKey }}
-      <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+      <span
+        v-if="config.required"
+        class="text-destructive"
+      >*</span>
+      <Badge
+        v-if="showInheritedBadge"
+        variant="outline"
+        class="text-xs font-normal"
+      >
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
     </FieldLabel>
@@ -62,13 +69,22 @@ const showInheritedBadge = computed(
         tabindex="-1"
         @click="showPassword = !showPassword"
       >
-        <Eye v-if="!showPassword" class="h-4 w-4" />
-        <EyeOff v-else class="h-4 w-4" />
+        <Eye
+          v-if="!showPassword"
+          class="h-4 w-4"
+        />
+        <EyeOff
+          v-else
+          class="h-4 w-4"
+        />
       </Button>
     </div>
     <FieldDescription v-if="config.description">
       {{ config.description }}
     </FieldDescription>
-    <FieldError v-if="error" :errors="[error]" />
+    <FieldError
+      v-if="error"
+      :errors="[error]"
+    />
   </Field>
 </template>

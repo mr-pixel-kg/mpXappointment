@@ -63,9 +63,15 @@ onMounted(fetchStats);
       :description="t('admin.bookingRegistry.description')"
     />
 
-    <BookingRegistryStatsCards :stats="stats" :loading="statsLoading" />
+    <BookingRegistryStatsCards
+      :stats="stats"
+      :loading="statsLoading"
+    />
 
-    <BookingRegistryTable @row-click="handleRowClick" @decommission="handleDecommissionRequest" />
+    <BookingRegistryTable
+      @row-click="handleRowClick"
+      @decommission="handleDecommissionRequest"
+    />
 
     <DecommissionInstanceDialog
       :open="decommissionDialogOpen"

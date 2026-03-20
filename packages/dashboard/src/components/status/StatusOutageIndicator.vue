@@ -47,7 +47,10 @@ const totalAffected = computed(() => downMonitors.value.length + maintenanceMoni
 
 <template>
   <div>
-    <HoverCard :open-delay="100" :close-delay="200">
+    <HoverCard
+      :open-delay="100"
+      :close-delay="200"
+    >
       <HoverCardTrigger as-child>
         <button
           class="focus-visible:ring-offset-background flex h-10 w-10 items-center justify-center rounded-full shadow-md ring-2 transition-shadow duration-200 hover:shadow-lg focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -57,10 +60,18 @@ const totalAffected = computed(() => downMonitors.value.length + maintenanceMoni
         </button>
       </HoverCardTrigger>
 
-      <HoverCardContent side="left" align="start" :side-offset="8" class="w-72">
+      <HoverCardContent
+        side="left"
+        align="start"
+        :side-offset="8"
+        class="w-72"
+      >
         <div class="space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <Badge :variant="badgeVariant" class="text-[10px] uppercase">
+            <Badge
+              :variant="badgeVariant"
+              class="text-[10px] uppercase"
+            >
               {{ severityLabel }}
             </Badge>
             <span class="text-muted-foreground text-xs">
@@ -68,11 +79,21 @@ const totalAffected = computed(() => downMonitors.value.length + maintenanceMoni
             </span>
           </div>
 
-          <div v-if="downMonitors.length > 0" class="space-y-2">
-            <div v-for="monitor in downMonitors" :key="monitor.id" class="rounded-md border p-2">
+          <div
+            v-if="downMonitors.length > 0"
+            class="space-y-2"
+          >
+            <div
+              v-for="monitor in downMonitors"
+              :key="monitor.id"
+              class="rounded-md border p-2"
+            >
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="h-1.5 w-1.5 rounded-full" :class="config.bg" />
+                  <span
+                    class="h-1.5 w-1.5 rounded-full"
+                    :class="config.bg"
+                  />
                   <span class="text-sm font-medium">{{ monitor.name }}</span>
                 </div>
                 <span
@@ -87,15 +108,16 @@ const totalAffected = computed(() => downMonitors.value.length + maintenanceMoni
                 class="text-muted-foreground mt-1 flex items-center gap-1 text-[11px]"
               >
                 <Clock class="h-2.5 w-2.5" />
-                <span
-                  >{{ t('status.outage.lastChecked') }}:
-                  {{ formatRelativeTime(monitor.lastCheck) }}</span
-                >
+                <span>{{ t('status.outage.lastChecked') }}:
+                  {{ formatRelativeTime(monitor.lastCheck) }}</span>
               </div>
             </div>
           </div>
 
-          <div v-if="maintenanceMonitors.length > 0" class="space-y-2">
+          <div
+            v-if="maintenanceMonitors.length > 0"
+            class="space-y-2"
+          >
             <div
               v-for="monitor in maintenanceMonitors"
               :key="monitor.id"
@@ -106,7 +128,10 @@ const totalAffected = computed(() => downMonitors.value.length + maintenanceMoni
                   <Wrench class="h-3 w-3 text-blue-500" />
                   <span class="text-sm font-medium">{{ monitor.name }}</span>
                 </div>
-                <Badge variant="info" class="text-[10px]">
+                <Badge
+                  variant="info"
+                  class="text-[10px]"
+                >
                   {{ t('status.maintenance.badge.in-progress') }}
                 </Badge>
               </div>
@@ -115,16 +140,24 @@ const totalAffected = computed(() => downMonitors.value.length + maintenanceMoni
                 class="text-muted-foreground mt-1 flex items-center gap-1 text-[11px]"
               >
                 <Clock class="h-2.5 w-2.5" />
-                <span
-                  >{{ t('status.outage.lastChecked') }}:
-                  {{ formatRelativeTime(monitor.lastCheck) }}</span
-                >
+                <span>{{ t('status.outage.lastChecked') }}:
+                  {{ formatRelativeTime(monitor.lastCheck) }}</span>
               </div>
             </div>
           </div>
 
-          <Button v-if="statusPageUrl" variant="outline" size="sm" class="w-full" as-child>
-            <a :href="statusPageUrl" target="_blank" rel="noopener noreferrer">
+          <Button
+            v-if="statusPageUrl"
+            variant="outline"
+            size="sm"
+            class="w-full"
+            as-child
+          >
+            <a
+              :href="statusPageUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {{ t('status.viewStatusPage') }}
               <ExternalLink class="ml-2 h-3 w-3" />
             </a>

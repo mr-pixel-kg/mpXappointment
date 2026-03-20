@@ -26,20 +26,29 @@ const loginLink = computed(() => ({
   <FieldDescription class="px-6 text-center">
     <template v-if="mode === 'login'">
       {{ t('auth.login.noAccount') }}
-      <RouterLink :to="registerLink" class="hover:text-primary underline underline-offset-4">
+      <RouterLink
+        :to="registerLink"
+        class="hover:text-primary underline underline-offset-4"
+      >
         {{ t('auth.login.signUp') }}
       </RouterLink>
     </template>
     <template v-else-if="mode === 'register'">
       {{ t('auth.register.hasAccount') }}
-      <RouterLink :to="loginLink" class="hover:text-primary underline underline-offset-4">
+      <RouterLink
+        :to="loginLink"
+        class="hover:text-primary underline underline-offset-4"
+      >
         {{ t('auth.register.signIn') }}
       </RouterLink>
     </template>
     <template v-else-if="mode === 'forgotPassword'">
       {{ t('auth.forgotPassword.rememberPassword') }}
-      <br />
-      <RouterLink :to="loginLink" class="hover:text-primary underline underline-offset-4">
+      <br>
+      <RouterLink
+        :to="loginLink"
+        class="hover:text-primary underline underline-offset-4"
+      >
         {{ t('auth.forgotPassword.backToLogin') }}
       </RouterLink>
     </template>

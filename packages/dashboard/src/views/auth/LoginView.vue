@@ -108,5 +108,9 @@ function handleBackToLogin() {
     @submit="handleVerify2fa"
     @back="handleBackToLogin"
   />
-  <LoginForm v-else :is-loading="isLoading" @submit="handleLogin" />
+  <LoginForm
+    v-else
+    :is-loading="isLoading"
+    @submit="handleLogin"
+  />
 </template>

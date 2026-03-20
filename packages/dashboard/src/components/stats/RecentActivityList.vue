@@ -32,7 +32,11 @@ const { t } = useI18n();
     <CardContent class="p-0">
       <div class="divide-y">
         <template v-if="props.loading">
-          <div v-for="i in 5" :key="i" class="flex items-center gap-4 px-6 py-4">
+          <div
+            v-for="i in 5"
+            :key="i"
+            class="flex items-center gap-4 px-6 py-4"
+          >
             <Skeleton class="h-9 w-9 flex-shrink-0 rounded-lg" />
             <div class="min-w-0 flex-1">
               <Skeleton class="mb-0.5 h-5 w-36" />

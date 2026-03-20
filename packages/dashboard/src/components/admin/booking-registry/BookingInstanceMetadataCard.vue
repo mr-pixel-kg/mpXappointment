@@ -17,9 +17,11 @@ const { t } = useI18n();
         <Braces class="text-muted-foreground h-5 w-5" />
         <div>
           <CardTitle>{{ t('admin.bookingRegistry.fields.metadata') }}</CardTitle>
-          <CardDescription>{{
-            t('admin.bookingRegistry.fields.metadataDescription')
-          }}</CardDescription>
+          <CardDescription>
+            {{
+              t('admin.bookingRegistry.fields.metadataDescription')
+            }}
+          </CardDescription>
         </div>
       </div>
     </CardHeader>

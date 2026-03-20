@@ -80,14 +80,18 @@ function handleDelete() {
         class="hidden"
         :disabled="isDisabled"
         @change="handleFileSelect"
-      />
+      >
 
       <div class="flex gap-2">
         <TooltipProvider v-if="props.disabled">
           <Tooltip>
             <TooltipTrigger as-child>
               <span>
-                <Button type="button" variant="outline" disabled>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled
+                >
                   <Upload class="h-4 w-4" />
                   {{ t('forms.settings.favicon.upload') }}
                 </Button>
@@ -105,8 +109,14 @@ function handleDelete() {
           :disabled="props.isLoading"
           @click="triggerFileInput"
         >
-          <Loader2 v-if="props.isLoading" class="animate-spin" />
-          <Upload v-else class="h-4 w-4" />
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          <Upload
+            v-else
+            class="h-4 w-4"
+          />
           {{ props.isLoading ? t('common.status.uploading') : t('forms.settings.favicon.upload') }}
         </Button>
 
@@ -115,7 +125,11 @@ function handleDelete() {
             <Tooltip>
               <TooltipTrigger as-child>
                 <span>
-                  <Button type="button" variant="outline" disabled>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled
+                  >
                     <Trash2 class="h-4 w-4" />
                     {{ t('forms.settings.favicon.remove') }}
                   </Button>
@@ -150,6 +164,10 @@ function handleDelete() {
       :title="props.browserTitle"
     />
 
-    <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
+    <ImageCropDialog
+      v-model:open="showCropDialog"
+      :file="selectedFile"
+      @crop="handleCrop"
+    />
   </div>
 </template>

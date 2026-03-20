@@ -109,43 +109,76 @@ function handleCancelConfirm() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="(value) => emit('update:open', value)">
-    <SheetContent side="right" class="flex flex-col overflow-y-auto sm:max-w-md">
+  <Sheet
+    :open="open"
+    @update:open="(value) => emit('update:open', value)"
+  >
+    <SheetContent
+      side="right"
+      class="flex flex-col overflow-y-auto sm:max-w-md"
+    >
       <SheetHeader>
         <SheetTitle>{{ t('calendars.settings.appointments.details.title') }}</SheetTitle>
-        <SheetDescription v-if="appointment" as="div">
+        <SheetDescription
+          v-if="appointment"
+          as="div"
+        >
           <AppointmentStatusBadge :status="appointment.status" />
         </SheetDescription>
       </SheetHeader>
 
-      <div v-if="appointment" class="flex-1 space-y-6 px-4">
+      <div
+        v-if="appointment"
+        class="flex-1 space-y-6 px-4"
+      >
         <div class="space-y-4">
           <h4 class="text-sm font-medium">
             {{ t('calendars.settings.appointments.details.attendee') }}
           </h4>
 
-          <div v-if="attendeeName || attendeeEmail || attendeePhone" class="space-y-3">
-            <div v-if="attendeeName" class="flex items-center gap-3">
+          <div
+            v-if="attendeeName || attendeeEmail || attendeePhone"
+            class="space-y-3"
+          >
+            <div
+              v-if="attendeeName"
+              class="flex items-center gap-3"
+            >
               <User class="text-muted-foreground h-4 w-4 shrink-0" />
               <span class="text-sm">{{ attendeeName }}</span>
             </div>
 
-            <div v-if="attendeeEmail" class="flex items-center gap-3">
+            <div
+              v-if="attendeeEmail"
+              class="flex items-center gap-3"
+            >
               <Mail class="text-muted-foreground h-4 w-4 shrink-0" />
-              <a :href="`mailto:${attendeeEmail}`" class="text-primary text-sm hover:underline">
+              <a
+                :href="`mailto:${attendeeEmail}`"
+                class="text-primary text-sm hover:underline"
+              >
                 {{ attendeeEmail }}
               </a>
             </div>
 
-            <div v-if="attendeePhone" class="flex items-center gap-3">
+            <div
+              v-if="attendeePhone"
+              class="flex items-center gap-3"
+            >
               <Phone class="text-muted-foreground h-4 w-4 shrink-0" />
-              <a :href="`tel:${attendeePhone}`" class="text-primary text-sm hover:underline">
+              <a
+                :href="`tel:${attendeePhone}`"
+                class="text-primary text-sm hover:underline"
+              >
                 {{ attendeePhone }}
               </a>
             </div>
           </div>
 
-          <p v-else class="text-muted-foreground text-sm">
+          <p
+            v-else
+            class="text-muted-foreground text-sm"
+          >
             {{ t('calendars.settings.appointments.details.noAttendee') }}
           </p>
         </div>
@@ -172,14 +205,20 @@ function handleCancelConfirm() {
             <span class="text-sm">{{ formattedCreatedAt }}</span>
           </div>
 
-          <div v-if="formattedConfirmedAt" class="flex items-center justify-between">
+          <div
+            v-if="formattedConfirmedAt"
+            class="flex items-center justify-between"
+          >
             <span class="text-muted-foreground text-sm">
               {{ t('calendars.settings.appointments.details.confirmedAt') }}
             </span>
             <span class="text-sm">{{ formattedConfirmedAt }}</span>
           </div>
 
-          <div v-if="formattedCancelledAt" class="flex items-center justify-between">
+          <div
+            v-if="formattedCancelledAt"
+            class="flex items-center justify-between"
+          >
             <span class="text-muted-foreground text-sm">
               {{ t('calendars.settings.appointments.details.cancelledAt') }}
             </span>
@@ -195,15 +234,25 @@ function handleCancelConfirm() {
             </h4>
             <div class="bg-muted/50 flex items-start gap-3 rounded-md p-3">
               <Ban class="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
-              <p class="text-muted-foreground text-sm">{{ appointment.cancellationReason }}</p>
+              <p class="text-muted-foreground text-sm">
+                {{ appointment.cancellationReason }}
+              </p>
             </div>
           </div>
         </template>
       </div>
 
       <SheetFooter class="flex-col gap-2 sm:flex-col">
-        <Button v-if="canConfirm" class="w-full" :disabled="isConfirming" @click="emit('confirm')">
-          <Loader2 v-if="isConfirming" class="mr-2 h-4 w-4 animate-spin" />
+        <Button
+          v-if="canConfirm"
+          class="w-full"
+          :disabled="isConfirming"
+          @click="emit('confirm')"
+        >
+          <Loader2
+            v-if="isConfirming"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
           {{
             isConfirming
               ? t('common.status.processing')

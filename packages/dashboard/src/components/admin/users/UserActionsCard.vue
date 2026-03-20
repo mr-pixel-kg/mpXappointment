@@ -30,7 +30,11 @@ const { t } = useI18n();
     </CardHeader>
     <CardContent class="space-y-4">
       <div class="flex flex-wrap gap-3">
-        <Button variant="outline" :disabled="isUpdating" @click="emit('openPasswordReset')">
+        <Button
+          variant="outline"
+          :disabled="isUpdating"
+          @click="emit('openPasswordReset')"
+        >
           <Mail class="mr-2 h-4 w-4" />
           {{ t('admin.users.actionsCard.sendPasswordReset') }}
         </Button>
@@ -51,7 +55,11 @@ const { t } = useI18n();
         <h4 class="text-destructive mb-2 text-sm font-medium">
           {{ t('admin.users.actionsCard.dangerZone') }}
         </h4>
-        <Button variant="destructive" :disabled="isUpdating" @click="emit('openDelete')">
+        <Button
+          variant="destructive"
+          :disabled="isUpdating"
+          @click="emit('openDelete')"
+        >
           <Trash2 class="mr-2 h-4 w-4" />
           {{ t('admin.users.actionsCard.deleteUser') }}
         </Button>

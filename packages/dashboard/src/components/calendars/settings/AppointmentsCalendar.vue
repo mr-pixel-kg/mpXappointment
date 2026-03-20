@@ -189,7 +189,11 @@ watch(
           <SelectValue :placeholder="t('calendars.settings.appointments.status.all')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+          <SelectItem
+            v-for="option in statusOptions"
+            :key="option.value"
+            :value="option.value"
+          >
             {{ t(option.labelKey) }}
           </SelectItem>
         </SelectContent>
@@ -197,7 +201,10 @@ watch(
     </div>
 
     <!-- Error State -->
-    <div v-if="hasError" class="flex flex-col items-center justify-center py-12 text-center">
+    <div
+      v-if="hasError"
+      class="flex flex-col items-center justify-center py-12 text-center"
+    >
       <AlertTriangle class="text-destructive mb-4 h-12 w-12" />
       <h3 class="text-lg font-semibold">
         {{ t('calendars.settings.appointments.error.title') }}
@@ -205,20 +212,30 @@ watch(
       <p class="text-muted-foreground mt-1 max-w-sm">
         {{ error }}
       </p>
-      <Button variant="outline" class="mt-4" @click="handleRetry">
+      <Button
+        variant="outline"
+        class="mt-4"
+        @click="handleRetry"
+      >
         {{ t('common.actions.retry') }}
       </Button>
     </div>
 
     <!-- Calendar -->
-    <div v-else class="appointments-calendar relative">
+    <div
+      v-else
+      class="appointments-calendar relative"
+    >
       <div
         v-if="isLoading"
         class="bg-background/50 absolute inset-0 z-10 flex items-center justify-center"
       >
         <Loader2 class="text-muted-foreground h-8 w-8 animate-spin" />
       </div>
-      <FullCalendar ref="calendarRef" :options="calendarOptions" />
+      <FullCalendar
+        ref="calendarRef"
+        :options="calendarOptions"
+      />
     </div>
 
     <AppointmentDetailsSheet

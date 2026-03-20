@@ -27,7 +27,7 @@ tasks:
       - cmd: pnpm lint:fix --max-warnings 0
 
   format:
-    desc: Format code with Prettier
+    desc: Format code with Biome
     run:
       - cmd: pnpm format
 
@@ -47,6 +47,11 @@ tasks:
     run:
       - cmd: pnpm typecheck
 
+  oxlint:
+    desc: Run oxlint fast linter
+    run:
+      - cmd: oxlint -c ../../.oxlintrc.json --disable-nested-config
+
   check:
     desc: Pre-commit check (fix then verify)
 
@@ -56,6 +61,8 @@ tasks:
       - task: lint:fix
         silent: true
       - parallel:
+          - task: oxlint
+            label: oxlint
           - task: typecheck:module
             label: typecheck:module
           - task: typecheck

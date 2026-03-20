@@ -256,14 +256,24 @@ onMounted(() => {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <Button v-else @click="openCreateDialog">
+      <Button
+        v-else
+        @click="openCreateDialog"
+      >
         <Plus class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.availability.overrides.addOverride') }}
       </Button>
     </div>
 
-    <div v-if="isLoading" class="space-y-4">
-      <div v-for="i in 3" :key="i" class="rounded-lg border p-4">
+    <div
+      v-if="isLoading"
+      class="space-y-4"
+    >
+      <div
+        v-for="i in 3"
+        :key="i"
+        class="rounded-lg border p-4"
+      >
         <div class="flex items-center justify-between">
           <div class="space-y-2">
             <Skeleton class="h-5 w-48" />
@@ -282,7 +292,9 @@ onMounted(() => {
       class="flex flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center"
     >
       <Calendar class="text-muted-foreground mb-4 h-12 w-12" />
-      <h4 class="font-medium">{{ t('calendars.settings.availability.overrides.noOverrides') }}</h4>
+      <h4 class="font-medium">
+        {{ t('calendars.settings.availability.overrides.noOverrides') }}
+      </h4>
       <p class="text-muted-foreground mt-1 text-sm">
         {{ t('calendars.settings.availability.overrides.noOverridesDescription') }}
       </p>
@@ -290,7 +302,10 @@ onMounted(() => {
         <Tooltip>
           <TooltipTrigger as-child>
             <span class="mt-4">
-              <Button variant="outline" disabled>
+              <Button
+                variant="outline"
+                disabled
+              >
                 <Plus class="mr-2 h-4 w-4" />
                 {{ t('calendars.settings.availability.overrides.addFirstOverride') }}
               </Button>
@@ -301,13 +316,21 @@ onMounted(() => {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <Button v-else class="mt-4" variant="outline" @click="openCreateDialog">
+      <Button
+        v-else
+        class="mt-4"
+        variant="outline"
+        @click="openCreateDialog"
+      >
         <Plus class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.availability.overrides.addFirstOverride') }}
       </Button>
     </div>
 
-    <div v-else class="space-y-3">
+    <div
+      v-else
+      class="space-y-3"
+    >
       <div
         v-for="override in sortedOverrides"
         :key="override.id"
@@ -321,9 +344,9 @@ onMounted(() => {
             <span class="font-medium">
               {{
                 override.title ||
-                (override.isAvailable
-                  ? t('calendars.settings.availability.overrides.extraAvailability')
-                  : t('calendars.settings.availability.overrides.blocked'))
+                  (override.isAvailable
+                    ? t('calendars.settings.availability.overrides.extraAvailability')
+                    : t('calendars.settings.availability.overrides.blocked'))
               }}
             </span>
             <Badge :variant="override.isAvailable ? 'default' : 'destructive'">
@@ -366,9 +389,11 @@ onMounted(() => {
     <Dialog v-model:open="showCreateDialog">
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{{
-            t('calendars.settings.availability.overrides.createTitle')
-          }}</DialogTitle>
+          <DialogTitle>
+            {{
+              t('calendars.settings.availability.overrides.createTitle')
+            }}
+          </DialogTitle>
           <DialogDescription>
             {{ t('calendars.settings.availability.overrides.createDescription') }}
           </DialogDescription>
@@ -391,13 +416,21 @@ onMounted(() => {
               <Label for="startDate">{{
                 t('calendars.settings.availability.overrides.startDate')
               }}</Label>
-              <Input id="startDate" v-model="formData.startDate" type="date" />
+              <Input
+                id="startDate"
+                v-model="formData.startDate"
+                type="date"
+              />
             </div>
             <div class="space-y-2">
               <Label for="startTime">{{
                 t('calendars.settings.availability.overrides.startTime')
               }}</Label>
-              <Input id="startTime" v-model="formData.startTime" type="time" />
+              <Input
+                id="startTime"
+                v-model="formData.startTime"
+                type="time"
+              />
             </div>
           </div>
 
@@ -406,19 +439,33 @@ onMounted(() => {
               <Label for="endDate">{{
                 t('calendars.settings.availability.overrides.endDate')
               }}</Label>
-              <Input id="endDate" v-model="formData.endDate" type="date" />
+              <Input
+                id="endDate"
+                v-model="formData.endDate"
+                type="date"
+              />
             </div>
             <div class="space-y-2">
               <Label for="endTime">{{
                 t('calendars.settings.availability.overrides.endTime')
               }}</Label>
-              <Input id="endTime" v-model="formData.endTime" type="time" />
+              <Input
+                id="endTime"
+                v-model="formData.endTime"
+                type="time"
+              />
             </div>
           </div>
 
           <div class="flex items-center gap-3">
-            <Switch id="isAvailable" v-model:model-value="formData.isAvailable" />
-            <Label for="isAvailable" class="cursor-pointer">
+            <Switch
+              id="isAvailable"
+              v-model:model-value="formData.isAvailable"
+            />
+            <Label
+              for="isAvailable"
+              class="cursor-pointer"
+            >
               {{
                 formData.isAvailable
                   ? t('calendars.settings.availability.overrides.markAsAvailable')
@@ -429,10 +476,16 @@ onMounted(() => {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" @click="showCreateDialog = false">
+          <Button
+            variant="outline"
+            @click="showCreateDialog = false"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button :disabled="isSubmitting" @click="handleCreate">
+          <Button
+            :disabled="isSubmitting"
+            @click="handleCreate"
+          >
             {{ t('common.actions.create') }}
           </Button>
         </DialogFooter>
@@ -465,13 +518,21 @@ onMounted(() => {
               <Label for="edit-startDate">{{
                 t('calendars.settings.availability.overrides.startDate')
               }}</Label>
-              <Input id="edit-startDate" v-model="formData.startDate" type="date" />
+              <Input
+                id="edit-startDate"
+                v-model="formData.startDate"
+                type="date"
+              />
             </div>
             <div class="space-y-2">
               <Label for="edit-startTime">{{
                 t('calendars.settings.availability.overrides.startTime')
               }}</Label>
-              <Input id="edit-startTime" v-model="formData.startTime" type="time" />
+              <Input
+                id="edit-startTime"
+                v-model="formData.startTime"
+                type="time"
+              />
             </div>
           </div>
 
@@ -480,19 +541,33 @@ onMounted(() => {
               <Label for="edit-endDate">{{
                 t('calendars.settings.availability.overrides.endDate')
               }}</Label>
-              <Input id="edit-endDate" v-model="formData.endDate" type="date" />
+              <Input
+                id="edit-endDate"
+                v-model="formData.endDate"
+                type="date"
+              />
             </div>
             <div class="space-y-2">
               <Label for="edit-endTime">{{
                 t('calendars.settings.availability.overrides.endTime')
               }}</Label>
-              <Input id="edit-endTime" v-model="formData.endTime" type="time" />
+              <Input
+                id="edit-endTime"
+                v-model="formData.endTime"
+                type="time"
+              />
             </div>
           </div>
 
           <div class="flex items-center gap-3">
-            <Switch id="edit-isAvailable" v-model:model-value="formData.isAvailable" />
-            <Label for="edit-isAvailable" class="cursor-pointer">
+            <Switch
+              id="edit-isAvailable"
+              v-model:model-value="formData.isAvailable"
+            />
+            <Label
+              for="edit-isAvailable"
+              class="cursor-pointer"
+            >
               {{
                 formData.isAvailable
                   ? t('calendars.settings.availability.overrides.markAsAvailable')
@@ -503,10 +578,16 @@ onMounted(() => {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" @click="showEditDialog = false">
+          <Button
+            variant="outline"
+            @click="showEditDialog = false"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button :disabled="isSubmitting" @click="handleUpdate">
+          <Button
+            :disabled="isSubmitting"
+            @click="handleUpdate"
+          >
             {{ t('common.actions.save') }}
           </Button>
         </DialogFooter>
@@ -516,9 +597,11 @@ onMounted(() => {
     <AlertDialog v-model:open="showDeleteDialog">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{{
-            t('calendars.settings.availability.overrides.deleteTitle')
-          }}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {{
+              t('calendars.settings.availability.overrides.deleteTitle')
+            }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {{ t('calendars.settings.availability.overrides.deleteDescription') }}
           </AlertDialogDescription>

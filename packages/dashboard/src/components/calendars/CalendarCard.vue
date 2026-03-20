@@ -69,7 +69,11 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
 
     <div class="mb-3 flex items-start gap-3">
       <Avatar class="h-10 w-10 rounded-md">
-        <AvatarImage v-if="calendar.avatar?.url" :src="calendar.avatar.url" class="object-cover" />
+        <AvatarImage
+          v-if="calendar.avatar?.url"
+          :src="calendar.avatar.url"
+          class="object-cover"
+        />
         <AvatarFallback
           class="text-xs text-white"
           :style="{ backgroundColor: calendar.color || '#6b7280' }"
@@ -116,8 +120,13 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
           v-if="displayedMembers.length > 0"
           class="*:data-[slot=avatar]:border-card flex flex-row-reverse -space-x-2 space-x-reverse"
         >
-          <Avatar v-if="remainingMembersCount > 0" class="h-7 w-7 rounded-full">
-            <AvatarFallback class="bg-muted text-xs"> +{{ remainingMembersCount }} </AvatarFallback>
+          <Avatar
+            v-if="remainingMembersCount > 0"
+            class="h-7 w-7 rounded-full"
+          >
+            <AvatarFallback class="bg-muted text-xs">
+              +{{ remainingMembersCount }}
+            </AvatarFallback>
           </Avatar>
           <Avatar
             v-for="member in [...displayedMembers].reverse()"
@@ -132,9 +141,18 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
         </div>
         <div v-else />
 
-        <Badge :variant="isPublic ? 'default' : 'secondary'" class="text-xs">
-          <Globe v-if="isPublic" class="mr-1 h-3 w-3" />
-          <Lock v-else class="mr-1 h-3 w-3" />
+        <Badge
+          :variant="isPublic ? 'default' : 'secondary'"
+          class="text-xs"
+        >
+          <Globe
+            v-if="isPublic"
+            class="mr-1 h-3 w-3"
+          />
+          <Lock
+            v-else
+            class="mr-1 h-3 w-3"
+          />
           {{
             isPublic ? t('calendars.visibility.organization') : t('calendars.visibility.private')
           }}

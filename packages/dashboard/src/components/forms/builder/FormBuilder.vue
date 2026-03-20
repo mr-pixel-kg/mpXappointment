@@ -189,7 +189,11 @@ function handleSave() {
       <span class="text-muted-foreground text-sm">
         {{ t('forms.builder.stepCount', { count: steps.length }) }}
       </span>
-      <Button type="button" :disabled="!hasChanges || isLoading" @click="handleSave">
+      <Button
+        type="button"
+        :disabled="!hasChanges || isLoading"
+        @click="handleSave"
+      >
         <Save class="mr-2 h-4 w-4" />
         {{ isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>
@@ -235,13 +239,19 @@ function handleSave() {
             @delete-field="handleDeleteField"
             @reorder-fields="handleReorderFields"
           />
-          <div v-else class="text-muted-foreground flex h-full items-center justify-center">
+          <div
+            v-else
+            class="text-muted-foreground flex h-full items-center justify-center"
+          >
             {{ t('forms.builder.noStepSelected') }}
           </div>
         </div>
       </div>
     </div>
 
-    <AddStepDialog v-model:open="addStepDialogOpen" @add="handleAddStep" />
+    <AddStepDialog
+      v-model:open="addStepDialogOpen"
+      @add="handleAddStep"
+    />
   </div>
 </template>

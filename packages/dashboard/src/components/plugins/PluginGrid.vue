@@ -191,7 +191,10 @@ function handleDetailClick(pluginId: string) {
       </div>
 
       <div class="flex gap-3">
-        <Select :model-value="statusFilter" @update:model-value="handleStatusChange">
+        <Select
+          :model-value="statusFilter"
+          @update:model-value="handleStatusChange"
+        >
           <SelectTrigger class="w-full sm:w-36">
             <SelectValue :placeholder="t('organizations.settings.pluginsManager.filters.status')" />
           </SelectTrigger>
@@ -208,7 +211,10 @@ function handleDetailClick(pluginId: string) {
           </SelectContent>
         </Select>
 
-        <Select :model-value="installFilter" @update:model-value="handleInstallChange">
+        <Select
+          :model-value="installFilter"
+          @update:model-value="handleInstallChange"
+        >
           <SelectTrigger class="w-full sm:w-40">
             <SelectValue
               :placeholder="t('organizations.settings.pluginsManager.filters.installation')"
@@ -229,8 +235,15 @@ function handleDetailClick(pluginId: string) {
       </div>
     </div>
 
-    <div v-if="props.isLoading" class="space-y-2">
-      <div v-for="i in 4" :key="i" class="flex items-center gap-4 rounded-lg border p-4">
+    <div
+      v-if="props.isLoading"
+      class="space-y-2"
+    >
+      <div
+        v-for="i in 4"
+        :key="i"
+        class="flex items-center gap-4 rounded-lg border p-4"
+      >
         <Skeleton class="h-10 w-10 shrink-0 rounded-lg" />
         <div class="min-w-0 flex-1 space-y-2">
           <div class="flex items-center gap-2">
@@ -244,7 +257,10 @@ function handleDetailClick(pluginId: string) {
       </div>
     </div>
 
-    <Empty v-else-if="filteredPlugins.length === 0" class="py-16">
+    <Empty
+      v-else-if="filteredPlugins.length === 0"
+      class="py-16"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Puzzle class="h-5 w-5" />
@@ -262,7 +278,10 @@ function handleDetailClick(pluginId: string) {
       </EmptyHeader>
     </Empty>
 
-    <div v-else class="space-y-2">
+    <div
+      v-else
+      class="space-y-2"
+    >
       <PluginCard
         v-for="plugin in filteredPlugins"
         :key="plugin.manifest.id"

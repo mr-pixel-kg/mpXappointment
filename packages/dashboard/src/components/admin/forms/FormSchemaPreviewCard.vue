@@ -55,17 +55,31 @@ onMounted(fetchSchema);
           <CardDescription>{{ t('admin.forms.schema.description') }}</CardDescription>
         </div>
       </div>
-      <Button v-if="schema" variant="outline" size="sm" @click="toggleExpand">
-        <component :is="isExpanded ? ChevronUp : ChevronDown" class="mr-2 h-4 w-4" />
+      <Button
+        v-if="schema"
+        variant="outline"
+        size="sm"
+        @click="toggleExpand"
+      >
+        <component
+          :is="isExpanded ? ChevronUp : ChevronDown"
+          class="mr-2 h-4 w-4"
+        />
         {{ isExpanded ? t('admin.forms.schema.collapse') : t('admin.forms.schema.expand') }}
       </Button>
     </CardHeader>
     <CardContent>
-      <div v-if="isLoading" class="space-y-3">
+      <div
+        v-if="isLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-24 w-full" />
       </div>
 
-      <div v-else-if="!schema" class="text-muted-foreground py-8 text-center">
+      <div
+        v-else-if="!schema"
+        class="text-muted-foreground py-8 text-center"
+      >
         {{ t('admin.forms.schema.noSchema') }}
       </div>
 

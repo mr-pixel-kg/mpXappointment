@@ -37,8 +37,14 @@ function handleCreated() {
       </Button>
     </div>
 
-    <OrganizationsTable ref="tableRef" @row-click="handleRowClick" />
+    <OrganizationsTable
+      ref="tableRef"
+      @row-click="handleRowClick"
+    />
 
-    <CreateOrganizationDialog v-model:open="showCreateDialog" @created="handleCreated" />
+    <CreateOrganizationDialog
+      v-model:open="showCreateDialog"
+      @created="handleCreated"
+    />
   </div>
 </template>

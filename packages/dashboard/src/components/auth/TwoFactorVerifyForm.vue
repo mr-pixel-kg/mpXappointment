@@ -56,7 +56,10 @@ function toggleBackup() {
 </script>
 
 <template>
-  <form class="flex flex-col" @submit.prevent="submitCode">
+  <form
+    class="flex flex-col"
+    @submit.prevent="submitCode"
+  >
     <FieldGroup class="gap-4">
       <AuthFormHeader
         :title="t('auth.twoFactor.title')"
@@ -74,7 +77,11 @@ function toggleBackup() {
               @complete="handleOtpComplete"
             >
               <InputOTPGroup>
-                <InputOTPSlot v-for="i in 6" :key="i" :index="i - 1" />
+                <InputOTPSlot
+                  v-for="i in 6"
+                  :key="i"
+                  :index="i - 1"
+                />
               </InputOTPGroup>
             </InputOTP>
           </div>
@@ -109,8 +116,15 @@ function toggleBackup() {
         </label>
       </div>
 
-      <Button type="submit" class="w-full" :disabled="!canSubmit || props.isLoading">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        type="submit"
+        class="w-full"
+        :disabled="!canSubmit || props.isLoading"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{ props.isLoading ? t('auth.twoFactor.submitting') : t('auth.twoFactor.submit') }}
       </Button>
 

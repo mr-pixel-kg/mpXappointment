@@ -41,22 +41,39 @@ const showInheritedBadge = computed(
 </script>
 
 <template>
-  <Field orientation="horizontal" class="rounded-lg border p-4">
+  <Field
+    orientation="horizontal"
+    class="rounded-lg border p-4"
+  >
     <FieldLabel :for="fieldKey">
       <FieldContent>
         <span class="flex items-center gap-2">
           {{ config.label || fieldKey }}
-          <span v-if="config.required" class="text-destructive">*</span>
-          <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+          <span
+            v-if="config.required"
+            class="text-destructive"
+          >*</span>
+          <Badge
+            v-if="showInheritedBadge"
+            variant="outline"
+            class="text-xs font-normal"
+          >
             {{ t('plugins.config.inheritedFromOrg') }}
           </Badge>
         </span>
         <FieldDescription v-if="config.description">
           {{ config.description }}
         </FieldDescription>
-        <FieldError v-if="error" :errors="[error]" />
+        <FieldError
+          v-if="error"
+          :errors="[error]"
+        />
       </FieldContent>
     </FieldLabel>
-    <Switch :id="fieldKey" v-model:model-value="value" :disabled="disabled" />
+    <Switch
+      :id="fieldKey"
+      v-model:model-value="value"
+      :disabled="disabled"
+    />
   </Field>
 </template>

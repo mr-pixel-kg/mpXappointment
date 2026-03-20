@@ -131,7 +131,10 @@ function getFieldCount(step: FormStep): number {
             </div>
           </div>
 
-          <Badge variant="secondary" class="shrink-0 text-xs">
+          <Badge
+            variant="secondary"
+            class="shrink-0 text-xs"
+          >
             {{ index + 1 }}
           </Badge>
 
@@ -148,7 +151,13 @@ function getFieldCount(step: FormStep): number {
       </template>
     </draggable>
 
-    <Button type="button" variant="outline" class="w-full" size="sm" @click="emit('add')">
+    <Button
+      type="button"
+      variant="outline"
+      class="w-full"
+      size="sm"
+      @click="emit('add')"
+    >
       <Plus class="mr-2 h-4 w-4" />
       {{ t('forms.builder.addStep') }}
     </Button>

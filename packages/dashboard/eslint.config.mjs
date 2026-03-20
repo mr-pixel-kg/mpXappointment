@@ -3,7 +3,7 @@ import pluginVue from 'eslint-plugin-vue';
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
-import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+
 import vueI18n from '@intlify/eslint-plugin-vue-i18n';
 
 export default tseslint.config(
@@ -110,6 +110,4 @@ export default tseslint.config(
       },
     },
   },
-
-  eslintPluginPrettierRecommended,
 );

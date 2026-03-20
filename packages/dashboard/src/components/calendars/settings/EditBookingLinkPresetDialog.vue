@@ -101,7 +101,10 @@ function handleSubmit() {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="(v) => emit('update:open', v)">
+  <Dialog
+    :open="open"
+    @update:open="(v) => emit('update:open', v)"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('calendars.settings.editPresetDialog.title') }}</DialogTitle>
@@ -110,12 +113,20 @@ function handleSubmit() {
         </DialogDescription>
       </DialogHeader>
 
-      <div v-if="preset" class="space-y-4 py-4">
+      <div
+        v-if="preset"
+        class="space-y-4 py-4"
+      >
         <div class="space-y-2">
           <Label for="edit-preset-label">
             {{ t('calendars.settings.createPresetDialog.labelField') }}
           </Label>
-          <Input id="edit-preset-label" v-model="label" :disabled="isLoading" maxlength="200" />
+          <Input
+            id="edit-preset-label"
+            v-model="label"
+            :disabled="isLoading"
+            maxlength="200"
+          />
         </div>
 
         <div class="space-y-2">
@@ -139,7 +150,12 @@ function handleSubmit() {
             <Label for="edit-preset-expires">
               {{ t('calendars.settings.createPresetDialog.expiresAt') }}
             </Label>
-            <Input id="edit-preset-expires" v-model="expiresAt" type="date" :disabled="isLoading" />
+            <Input
+              id="edit-preset-expires"
+              v-model="expiresAt"
+              type="date"
+              :disabled="isLoading"
+            />
           </div>
 
           <div class="space-y-2">
@@ -166,14 +182,23 @@ function handleSubmit() {
               ({{ preset.payload.length }})
             </span>
           </Label>
-          <div v-if="preset.payload.length > 0" class="space-y-2">
+          <div
+            v-if="preset.payload.length > 0"
+            class="space-y-2"
+          >
             <div
               v-for="override in preset.payload"
               :key="override.fieldId"
               class="bg-muted/50 flex items-center gap-3 rounded-md px-3 py-2"
             >
-              <Lock v-if="override.isLocked" class="h-3.5 w-3.5 shrink-0 text-amber-500" />
-              <Unlock v-else class="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+              <Lock
+                v-if="override.isLocked"
+                class="h-3.5 w-3.5 shrink-0 text-amber-500"
+              />
+              <Unlock
+                v-else
+                class="text-muted-foreground h-3.5 w-3.5 shrink-0"
+              />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-medium">
@@ -187,10 +212,16 @@ function handleSubmit() {
                     {{ t('calendars.settings.editPresetDialog.locked') }}
                   </Badge>
                 </div>
-                <p v-if="'value' in override" class="text-muted-foreground truncate text-xs">
+                <p
+                  v-if="'value' in override"
+                  class="text-muted-foreground truncate text-xs"
+                >
                   {{ override.value ?? '—' }}
                 </p>
-                <p v-else class="text-muted-foreground text-xs italic">
+                <p
+                  v-else
+                  class="text-muted-foreground text-xs italic"
+                >
                   {{ t('calendars.settings.editPresetDialog.noValue') }}
                 </p>
               </div>
@@ -200,11 +231,21 @@ function handleSubmit() {
       </div>
 
       <div class="flex justify-end gap-3">
-        <Button variant="outline" :disabled="isLoading" @click="emit('update:open', false)">
+        <Button
+          variant="outline"
+          :disabled="isLoading"
+          @click="emit('update:open', false)"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="!canSubmit" @click="handleSubmit">
-          <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+        <Button
+          :disabled="!canSubmit"
+          @click="handleSubmit"
+        >
+          <Loader2
+            v-if="isLoading"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
           {{ t('calendars.settings.editPresetDialog.submit') }}
         </Button>
       </div>

@@ -63,15 +63,24 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
             {{ getActorDisplay(log) }}
             <ExternalLink class="ml-1 h-3 w-3" />
           </Button>
-          <span v-else class="text-sm font-medium">{{ getActorDisplay(log) }}</span>
+          <span
+            v-else
+            class="text-sm font-medium"
+          >{{ getActorDisplay(log) }}</span>
         </div>
 
-        <div v-if="log.actor?.email" class="flex items-center justify-between gap-4">
+        <div
+          v-if="log.actor?.email"
+          class="flex items-center justify-between gap-4"
+        >
           <span class="text-muted-foreground shrink-0 text-sm">{{ t('admin.labels.email') }}</span>
           <span class="text-right text-sm font-medium break-all">{{ log.actor.email }}</span>
         </div>
 
-        <div v-if="log.actorId" class="flex items-start justify-between gap-4">
+        <div
+          v-if="log.actorId"
+          class="flex items-start justify-between gap-4"
+        >
           <span class="text-muted-foreground shrink-0 text-sm">{{
             t('admin.audit.actorInfo.actorId')
           }}</span>
@@ -82,9 +91,14 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
       <Separator />
 
       <div class="space-y-3">
-        <h4 class="text-sm font-medium">{{ t('admin.audit.requestDetails.title') }}</h4>
+        <h4 class="text-sm font-medium">
+          {{ t('admin.audit.requestDetails.title') }}
+        </h4>
 
-        <div v-if="log.ipAddress" class="flex items-center gap-2 text-sm">
+        <div
+          v-if="log.ipAddress"
+          class="flex items-center gap-2 text-sm"
+        >
           <Globe class="text-muted-foreground h-4 w-4 shrink-0" />
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.ipAddress')
@@ -92,7 +106,10 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="font-mono font-medium">{{ log.ipAddress }}</span>
         </div>
 
-        <div v-if="log.userAgent" class="flex items-start gap-2 text-sm">
+        <div
+          v-if="log.userAgent"
+          class="flex items-start gap-2 text-sm"
+        >
           <Monitor class="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.userAgent')
@@ -100,7 +117,10 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="font-mono font-medium break-words">{{ log.userAgent }}</span>
         </div>
 
-        <div v-if="log.requestId" class="flex items-start gap-2 text-sm">
+        <div
+          v-if="log.requestId"
+          class="flex items-start gap-2 text-sm"
+        >
           <FileText class="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.requestId')
@@ -108,7 +128,10 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="font-mono font-medium break-all">{{ log.requestId }}</span>
         </div>
 
-        <div v-if="log.correlationId" class="flex items-start gap-2 text-sm">
+        <div
+          v-if="log.correlationId"
+          class="flex items-start gap-2 text-sm"
+        >
           <Link class="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.correlationId')
@@ -116,23 +139,24 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
           <span class="font-mono font-medium break-all">{{ log.correlationId }}</span>
         </div>
 
-        <div v-if="log.durationMs != null" class="flex items-center gap-2 text-sm">
+        <div
+          v-if="log.durationMs != null"
+          class="flex items-center gap-2 text-sm"
+        >
           <Clock class="text-muted-foreground h-4 w-4 shrink-0" />
           <span class="text-muted-foreground shrink-0">{{
             t('admin.audit.requestDetails.duration')
           }}</span>
-          <span class="font-mono font-medium"
-            >{{ log.durationMs }}{{ t('admin.audit.requestDetails.ms') }}</span
-          >
+          <span class="font-mono font-medium">{{ log.durationMs }}{{ t('admin.audit.requestDetails.ms') }}</span>
         </div>
 
         <div
           v-if="
             !log.ipAddress &&
-            !log.userAgent &&
-            !log.requestId &&
-            !log.correlationId &&
-            log.durationMs == null
+              !log.userAgent &&
+              !log.requestId &&
+              !log.correlationId &&
+              log.durationMs == null
           "
           class="text-muted-foreground text-sm"
         >

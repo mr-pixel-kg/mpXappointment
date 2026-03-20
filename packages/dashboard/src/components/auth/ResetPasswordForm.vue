@@ -55,14 +55,21 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <form method="POST" class="flex flex-col" @submit="onSubmit">
+  <form
+    method="POST"
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-4">
       <AuthFormHeader
         :title="t('auth.resetPassword.title')"
         :description="t('auth.resetPassword.description')"
       />
 
-      <VeeField v-slot="{ field, errors }" name="newPassword">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="newPassword"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="newPassword">
             {{ t('auth.resetPassword.newPassword') }}
@@ -78,11 +85,17 @@ const onSubmit = handleSubmit((values) => {
           <FieldDescription>
             {{ t('auth.resetPassword.passwordDescription') }}
           </FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ field, errors }" name="confirmPassword">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="confirmPassword"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="confirmPassword">
             {{ t('auth.resetPassword.confirmPassword') }}
@@ -95,12 +108,22 @@ const onSubmit = handleSubmit((values) => {
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <Button type="submit" class="w-full" :disabled="props.isLoading">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        type="submit"
+        class="w-full"
+        :disabled="props.isLoading"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{ props.isLoading ? t('auth.resetPassword.submitting') : t('auth.resetPassword.submit') }}
       </Button>
     </FieldGroup>

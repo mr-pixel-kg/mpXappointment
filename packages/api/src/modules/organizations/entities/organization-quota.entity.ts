@@ -34,9 +34,13 @@ export class OrganizationQuota {
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
-  @OneToMany(() => OrganizationQuotaPlugin, (plugin) => plugin.organizationQuota, {
-    cascade: true,
-  })
+  @OneToMany(
+    () => OrganizationQuotaPlugin,
+    (plugin) => plugin.organizationQuota,
+    {
+      cascade: true,
+    },
+  )
   plugins: OrganizationQuotaPlugin[];
 
   @CreateDateColumn({ type: 'timestamptz' })

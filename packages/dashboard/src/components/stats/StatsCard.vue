@@ -42,7 +42,10 @@ const deltaColorClasses = {
         <CardTitle class="text-sm font-medium">
           {{ props.title }}
         </CardTitle>
-        <component :is="props.icon" class="text-muted-foreground h-4 w-4" />
+        <component
+          :is="props.icon"
+          class="text-muted-foreground h-4 w-4"
+        />
       </template>
     </CardHeader>
     <CardContent class="space-y-1">
@@ -55,7 +58,10 @@ const deltaColorClasses = {
           {{ typeof props.value === 'number' ? props.value.toLocaleString() : props.value
           }}{{ props.unit }}
         </div>
-        <p class="text-muted-foreground text-xs" :class="{ invisible: props.hideDelta }">
+        <p
+          class="text-muted-foreground text-xs"
+          :class="{ invisible: props.hideDelta }"
+        >
           <span :class="deltaColorClasses[props.deltaColor]">
             {{ props.delta >= 0 ? '+' : '' }}{{ Number(props.deltaPercent.toFixed(1)) }}%
           </span>

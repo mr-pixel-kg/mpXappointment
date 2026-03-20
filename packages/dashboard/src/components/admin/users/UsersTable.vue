@@ -189,12 +189,18 @@ onMounted(fetchUsers);
         <div class="flex flex-wrap gap-2">
           <Popover>
             <PopoverTrigger as-child>
-              <Button variant="outline" :class="hasDateRange ? 'border-primary' : ''">
+              <Button
+                variant="outline"
+                :class="hasDateRange ? 'border-primary' : ''"
+              >
                 <CalendarIcon class="mr-2 h-4 w-4" />
                 {{ dateRangeLabel }}
               </Button>
             </PopoverTrigger>
-            <PopoverContent class="w-auto p-0" align="end">
+            <PopoverContent
+              class="w-auto p-0"
+              align="end"
+            >
               <div class="p-3">
                 <div class="mb-2 flex items-center justify-between">
                   <span class="text-sm font-medium">{{ t('admin.filters.createdDate') }}</span>
@@ -209,7 +215,10 @@ onMounted(fetchUsers);
                     {{ t('common.actions.clear') }}
                   </Button>
                 </div>
-                <RangeCalendar v-model="dateRange" :number-of-months="2" />
+                <RangeCalendar
+                  v-model="dateRange"
+                  :number-of-months="2"
+                />
               </div>
             </PopoverContent>
           </Popover>
@@ -219,9 +228,15 @@ onMounted(fetchUsers);
               <SelectValue :placeholder="t('admin.filters.allRoles')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('admin.filters.allRoles') }}</SelectItem>
-              <SelectItem :value="RoleConst.ADMIN">{{ t('roles.admin') }}</SelectItem>
-              <SelectItem :value="RoleConst.USER">{{ t('roles.user') }}</SelectItem>
+              <SelectItem value="all">
+                {{ t('admin.filters.allRoles') }}
+              </SelectItem>
+              <SelectItem :value="RoleConst.ADMIN">
+                {{ t('roles.admin') }}
+              </SelectItem>
+              <SelectItem :value="RoleConst.USER">
+                {{ t('roles.user') }}
+              </SelectItem>
             </SelectContent>
           </Select>
 
@@ -230,15 +245,24 @@ onMounted(fetchUsers);
               <SelectValue :placeholder="t('admin.filters.allVerification')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('admin.filters.allVerification') }}</SelectItem>
-              <SelectItem value="verified">{{ t('admin.filters.verified') }}</SelectItem>
-              <SelectItem value="unverified">{{ t('admin.filters.unverified') }}</SelectItem>
+              <SelectItem value="all">
+                {{ t('admin.filters.allVerification') }}
+              </SelectItem>
+              <SelectItem value="verified">
+                {{ t('admin.filters.verified') }}
+              </SelectItem>
+              <SelectItem value="unverified">
+                {{ t('admin.filters.unverified') }}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      <div v-if="usersLoading" class="space-y-3">
+      <div
+        v-if="usersLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -246,7 +270,10 @@ onMounted(fetchUsers);
         <Skeleton class="h-12 w-full" />
       </div>
 
-      <div v-else class="rounded-md border">
+      <div
+        v-else
+        class="rounded-md border"
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -314,7 +341,9 @@ onMounted(fetchUsers);
                       <AvatarFallback>{{ getInitials(user) }}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <div class="font-medium">{{ user.username }}</div>
+                      <div class="font-medium">
+                        {{ user.username }}
+                      </div>
                       <div
                         v-if="user.firstName || user.lastName"
                         class="text-muted-foreground text-sm"
@@ -329,7 +358,10 @@ onMounted(fetchUsers);
                 </TableCell>
                 <TableCell>
                   <Badge :variant="user.role === RoleConst.ADMIN ? 'default' : 'secondary'">
-                    <ShieldCheck v-if="user.role === RoleConst.ADMIN" class="mr-1 h-3 w-3" />
+                    <ShieldCheck
+                      v-if="user.role === RoleConst.ADMIN"
+                      class="mr-1 h-3 w-3"
+                    />
                     {{ t(`roles.${user.role}`) }}
                   </Badge>
                 </TableCell>
@@ -345,7 +377,10 @@ onMounted(fetchUsers);
                         : 'text-muted-foreground'
                     "
                   >
-                    <Check v-if="user.emailVerifiedAt" class="mr-1 h-3 w-3" />
+                    <Check
+                      v-if="user.emailVerifiedAt"
+                      class="mr-1 h-3 w-3"
+                    />
                     {{
                       user.emailVerifiedAt
                         ? t('admin.filters.verified')
@@ -356,10 +391,17 @@ onMounted(fetchUsers);
                 <TableCell class="text-muted-foreground">
                   {{ formatRelativeTime(user.createdAt) }}
                 </TableCell>
-                <TableCell class="text-right" @click.stop>
+                <TableCell
+                  class="text-right"
+                  @click.stop
+                >
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                      <Button variant="ghost" size="icon" class="h-8 w-8">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        class="h-8 w-8"
+                      >
                         <MoreHorizontal class="h-4 w-4" />
                         <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                       </Button>
@@ -375,7 +417,10 @@ onMounted(fetchUsers);
               </TableRow>
             </template>
             <TableRow v-else>
-              <TableCell colspan="7" class="text-muted-foreground h-24 text-center">
+              <TableCell
+                colspan="7"
+                class="text-muted-foreground h-24 text-center"
+              >
                 {{ t('common.labels.noResults') }}
               </TableCell>
             </TableRow>
@@ -386,15 +431,26 @@ onMounted(fetchUsers);
       <div class="flex items-center justify-between px-2">
         <div class="text-muted-foreground flex items-center gap-2 text-sm">
           <span>{{ t('common.labels.rowsPerPage') }}</span>
-          <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+          <Select
+            :model-value="String(pageSize)"
+            @update:model-value="handlePageSizeChange"
+          >
             <SelectTrigger class="h-8 w-17.5">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="5">5</SelectItem>
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="20">20</SelectItem>
-              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="5">
+                5
+              </SelectItem>
+              <SelectItem value="10">
+                10
+              </SelectItem>
+              <SelectItem value="20">
+                20
+              </SelectItem>
+              <SelectItem value="50">
+                50
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -17,7 +17,11 @@ export class OrganizationQuotaPlugin {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => OrganizationQuota, (quota) => quota.plugins, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => OrganizationQuota,
+    (quota) => quota.plugins,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'organization_quota_id' })
   organizationQuota: OrganizationQuota;
 

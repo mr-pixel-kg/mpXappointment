@@ -9,7 +9,11 @@ const forwarded = useForwardProps(props);
 </script>
 
 <template>
-  <div data-slot="input-otp-separator" role="separator" v-bind="forwarded">
+  <div
+    data-slot="input-otp-separator"
+    role="separator"
+    v-bind="forwarded"
+  >
     <slot>
       <MinusIcon />
     </slot>

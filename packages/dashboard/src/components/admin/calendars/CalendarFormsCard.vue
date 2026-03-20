@@ -157,13 +157,20 @@ defineExpose({ fetchCalendarForms });
           <CardDescription>{{ t('admin.calendars.forms.description') }}</CardDescription>
         </div>
       </div>
-      <Button variant="outline" size="sm" @click="emit('open-attach-form')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('open-attach-form')"
+      >
         <Plus class="mr-2 h-4 w-4" />
         {{ t('admin.calendars.forms.attachForm') }}
       </Button>
     </CardHeader>
     <CardContent>
-      <div v-if="isLoading" class="space-y-3">
+      <div
+        v-if="isLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
       </div>
@@ -200,7 +207,10 @@ defineExpose({ fetchCalendarForms });
                         <span class="font-medium">{{ cf.form.name }}</span>
                         <template v-if="cf.isActive && healthyInstances.length > 0">
                           <DropdownMenu v-if="healthyInstances.length > 1">
-                            <DropdownMenuTrigger as-child @click.stop>
+                            <DropdownMenuTrigger
+                              as-child
+                              @click.stop
+                            >
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -287,10 +297,17 @@ defineExpose({ fetchCalendarForms });
                       }}
                     </Badge>
                   </TableCell>
-                  <TableCell class="text-right" @click.stop>
+                  <TableCell
+                    class="text-right"
+                    @click.stop
+                  >
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon" class="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          class="h-8 w-8"
+                        >
                           <MoreHorizontal class="h-4 w-4" />
                           <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                         </Button>
@@ -313,7 +330,10 @@ defineExpose({ fetchCalendarForms });
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell colspan="5" class="text-muted-foreground h-24 text-center">
+                <TableCell
+                  colspan="5"
+                  class="text-muted-foreground h-24 text-center"
+                >
                   {{ t('admin.calendars.forms.noForms') }}
                 </TableCell>
               </TableRow>
@@ -321,7 +341,10 @@ defineExpose({ fetchCalendarForms });
           </Table>
         </div>
 
-        <div v-if="meta && meta.totalPages > 1" class="mt-4 flex items-center justify-end gap-2">
+        <div
+          v-if="meta && meta.totalPages > 1"
+          class="mt-4 flex items-center justify-end gap-2"
+        >
           <span class="text-muted-foreground text-sm">
             {{ t('common.labels.pageOf', { current: currentPage, total: totalPages }) }}
           </span>

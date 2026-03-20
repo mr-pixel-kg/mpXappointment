@@ -21,7 +21,11 @@ export class CalendarMember {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Calendar, (calendar) => calendar.members, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Calendar,
+    (calendar) => calendar.members,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'calendarId' })
   calendar: Calendar;
 

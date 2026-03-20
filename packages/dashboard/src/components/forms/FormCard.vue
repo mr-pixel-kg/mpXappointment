@@ -54,7 +54,10 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
     />
     <div class="flex items-center gap-2">
       <Avatar class="h-6 w-6 shrink-0">
-        <AvatarImage v-if="form.faviconUrl" :src="form.faviconUrl" />
+        <AvatarImage
+          v-if="form.faviconUrl"
+          :src="form.faviconUrl"
+        />
         <AvatarFallback
           class="text-[10px]"
           :style="form.color ? { backgroundColor: form.color, color: 'white' } : {}"
@@ -65,7 +68,10 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
       <CardTitle class="truncate text-base leading-tight">
         {{ form.name }}
       </CardTitle>
-      <Badge :variant="form.isActive ? 'default' : 'secondary'" class="shrink-0 text-xs">
+      <Badge
+        :variant="form.isActive ? 'default' : 'secondary'"
+        class="shrink-0 text-xs"
+      >
         {{ form.isActive ? t('forms.status.active') : t('forms.status.inactive') }}
       </Badge>
     </div>
@@ -108,7 +114,10 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
           v-if="displayedMembers.length > 0"
           class="*:data-[slot=avatar]:border-card flex flex-row-reverse -space-x-1.5 space-x-reverse"
         >
-          <Avatar v-if="remainingMembersCount > 0" class="h-5 w-5 rounded-full">
+          <Avatar
+            v-if="remainingMembersCount > 0"
+            class="h-5 w-5 rounded-full"
+          >
             <AvatarFallback class="bg-muted text-[8px]">
               +{{ remainingMembersCount }}
             </AvatarFallback>
@@ -124,14 +133,26 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
             </AvatarFallback>
           </Avatar>
         </div>
-        <span v-else class="flex items-center gap-1">
+        <span
+          v-else
+          class="flex items-center gap-1"
+        >
           <Users class="h-3 w-3" />
           {{ memberCount }}
         </span>
 
-        <Badge :variant="isPublic ? 'default' : 'secondary'" class="text-xs">
-          <Globe v-if="isPublic" class="mr-1 h-3 w-3" />
-          <Lock v-else class="mr-1 h-3 w-3" />
+        <Badge
+          :variant="isPublic ? 'default' : 'secondary'"
+          class="text-xs"
+        >
+          <Globe
+            v-if="isPublic"
+            class="mr-1 h-3 w-3"
+          />
+          <Lock
+            v-else
+            class="mr-1 h-3 w-3"
+          />
           {{ isPublic ? t('forms.visibility.organization') : t('forms.visibility.private') }}
         </Badge>
       </div>

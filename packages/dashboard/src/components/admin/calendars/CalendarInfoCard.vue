@@ -115,7 +115,11 @@ async function handleAvatarDelete() {
           <CardDescription>{{ t('admin.calendars.info.description') }}</CardDescription>
         </div>
       </div>
-      <Button variant="outline" size="sm" @click="emit('openEdit')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('openEdit')"
+      >
         <Pencil class="mr-2 h-4 w-4" />
         {{ t('common.actions.edit') }}
       </Button>
@@ -163,11 +167,16 @@ async function handleAvatarDelete() {
             accept="image/png,image/jpeg,image/webp"
             class="hidden"
             @change="handleFileSelect"
-          />
+          >
         </div>
         <div>
-          <h3 class="text-lg font-semibold">{{ calendar.name }}</h3>
-          <p v-if="calendar.description" class="text-muted-foreground text-sm">
+          <h3 class="text-lg font-semibold">
+            {{ calendar.name }}
+          </h3>
+          <p
+            v-if="calendar.description"
+            class="text-muted-foreground text-sm"
+          >
             {{ calendar.description }}
           </p>
         </div>
@@ -180,7 +189,11 @@ async function handleAvatarDelete() {
           <span class="text-muted-foreground text-sm">{{
             t('admin.calendars.info.organization')
           }}</span>
-          <Button variant="link" class="h-auto p-0" @click="navigateToOrganization">
+          <Button
+            variant="link"
+            class="h-auto p-0"
+            @click="navigateToOrganization"
+          >
             {{ organizationName }}
             <ExternalLink class="ml-1 h-3 w-3" />
           </Button>
@@ -216,7 +229,10 @@ async function handleAvatarDelete() {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.calendars.info.tags') }}</span>
-          <div v-if="calendar.tags?.length" class="flex flex-wrap justify-end gap-1">
+          <div
+            v-if="calendar.tags?.length"
+            class="flex flex-wrap justify-end gap-1"
+          >
             <Badge
               v-for="tag in calendar.tags"
               :key="tag.id"
@@ -230,7 +246,10 @@ async function handleAvatarDelete() {
               {{ tag.name }}
             </Badge>
           </div>
-          <span v-else class="text-muted-foreground text-sm">
+          <span
+            v-else
+            class="text-muted-foreground text-sm"
+          >
             {{ t('admin.calendars.info.noTags') }}
           </span>
         </div>
@@ -249,6 +268,10 @@ async function handleAvatarDelete() {
       </div>
     </CardContent>
 
-    <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
+    <ImageCropDialog
+      v-model:open="showCropDialog"
+      :file="selectedFile"
+      @crop="handleCrop"
+    />
   </Card>
 </template>

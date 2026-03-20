@@ -51,7 +51,10 @@ watch(formSlug, () => {
       :description="t('forms.settings.description')"
     />
 
-    <Tabs :model-value="currentTab" class="w-full">
+    <Tabs
+      :model-value="currentTab"
+      class="w-full"
+    >
       <TabsList class="grid w-full grid-cols-3 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
@@ -61,8 +64,14 @@ watch(formSlug, () => {
             params: { orgSlug: orgSlug, formSlug: formSlug },
           }"
         >
-          <TabsTrigger :value="tab.value" class="w-full gap-2">
-            <component :is="tab.icon" class="h-4 w-4" />
+          <TabsTrigger
+            :value="tab.value"
+            class="w-full gap-2"
+          >
+            <component
+              :is="tab.icon"
+              class="h-4 w-4"
+            />
             <span class="hidden sm:inline">{{ t(tab.labelKey) }}</span>
           </TabsTrigger>
         </RouterLink>
@@ -70,7 +79,10 @@ watch(formSlug, () => {
     </Tabs>
 
     <RouterView v-if="!isLoading && currentForm" />
-    <div v-else-if="isLoading && currentTab === 'general'" class="space-y-6">
+    <div
+      v-else-if="isLoading && currentTab === 'general'"
+      class="space-y-6"
+    >
       <Card>
         <CardHeader>
           <Skeleton class="h-6 w-40" />
@@ -119,8 +131,14 @@ watch(formSlug, () => {
         </CardContent>
       </Card>
     </div>
-    <div v-else-if="isLoading && currentTab === 'builder'" class="space-y-6">
-      <Card class="flex flex-col" style="min-height: calc(100vh - 280px)">
+    <div
+      v-else-if="isLoading && currentTab === 'builder'"
+      class="space-y-6"
+    >
+      <Card
+        class="flex flex-col"
+        style="min-height: calc(100vh - 280px)"
+      >
         <CardHeader>
           <Skeleton class="h-6 w-36" />
           <Skeleton class="h-4 w-72" />
@@ -131,7 +149,10 @@ watch(formSlug, () => {
             <Skeleton class="h-10 w-32" />
           </div>
           <div class="bg-border h-px w-full" />
-          <div class="flex gap-4" style="min-height: 300px">
+          <div
+            class="flex gap-4"
+            style="min-height: 300px"
+          >
             <div class="w-1/3 space-y-3">
               <Skeleton class="h-12 w-full" />
               <Skeleton class="h-12 w-full" />
@@ -152,7 +173,10 @@ watch(formSlug, () => {
         </CardContent>
       </Card>
     </div>
-    <div v-else-if="isLoading && currentTab === 'members'" class="space-y-6">
+    <div
+      v-else-if="isLoading && currentTab === 'members'"
+      class="space-y-6"
+    >
       <Card>
         <CardHeader>
           <Skeleton class="h-6 w-28" />
@@ -187,7 +211,10 @@ watch(formSlug, () => {
         </CardContent>
       </Card>
     </div>
-    <div v-else-if="isLoading" class="space-y-6">
+    <div
+      v-else-if="isLoading"
+      class="space-y-6"
+    >
       <Card>
         <CardHeader>
           <Skeleton class="h-6 w-40" />

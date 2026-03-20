@@ -73,8 +73,14 @@ function handleDelete() {
 
 <template>
   <div class="flex items-center gap-6">
-    <Avatar :key="props.currentAvatar?.url ?? 'fallback'" class="h-24 w-24">
-      <AvatarImage :src="props.currentAvatar?.url ?? ''" alt="Calendar Avatar" />
+    <Avatar
+      :key="props.currentAvatar?.url ?? 'fallback'"
+      class="h-24 w-24"
+    >
+      <AvatarImage
+        :src="props.currentAvatar?.url ?? ''"
+        alt="Calendar Avatar"
+      />
       <AvatarFallback class="text-2xl">
         {{ props.calendarInitials }}
       </AvatarFallback>
@@ -88,14 +94,18 @@ function handleDelete() {
         class="hidden"
         :disabled="isDisabled"
         @change="handleFileSelect"
-      />
+      >
 
       <div class="flex gap-2">
         <TooltipProvider v-if="props.disabled">
           <Tooltip>
             <TooltipTrigger as-child>
               <span>
-                <Button type="button" variant="outline" disabled>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled
+                >
                   <Upload class="h-4 w-4" />
                   {{ t('calendars.settings.avatar.upload') }}
                 </Button>
@@ -113,8 +123,14 @@ function handleDelete() {
           :disabled="props.isLoading"
           @click="triggerFileInput"
         >
-          <Loader2 v-if="props.isLoading" class="animate-spin" />
-          <Upload v-else class="h-4 w-4" />
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          <Upload
+            v-else
+            class="h-4 w-4"
+          />
           {{
             props.isLoading ? t('common.status.uploading') : t('calendars.settings.avatar.upload')
           }}
@@ -125,7 +141,11 @@ function handleDelete() {
             <Tooltip>
               <TooltipTrigger as-child>
                 <span>
-                  <Button type="button" variant="outline" disabled>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled
+                  >
                     <Trash2 class="h-4 w-4" />
                     {{ t('calendars.settings.avatar.remove') }}
                   </Button>
@@ -154,6 +174,10 @@ function handleDelete() {
       </p>
     </div>
 
-    <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
+    <ImageCropDialog
+      v-model:open="showCropDialog"
+      :file="selectedFile"
+      @crop="handleCrop"
+    />
   </div>
 </template>

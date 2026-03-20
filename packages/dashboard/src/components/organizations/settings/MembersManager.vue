@@ -221,16 +221,25 @@ function confirmTransfer() {
       @update:model-value="(value) => emit('update:searchValue', String(value))"
     />
 
-    <div v-if="props.isLoading" class="space-y-3">
+    <div
+      v-if="props.isLoading"
+      class="space-y-3"
+    >
       <Skeleton class="h-12 w-full" />
       <Skeleton class="h-12 w-full" />
       <Skeleton class="h-12 w-full" />
     </div>
 
-    <div v-else class="rounded-md border">
+    <div
+      v-else
+      class="rounded-md border"
+    >
       <Table>
         <TableHeader>
-          <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+          <TableRow
+            v-for="headerGroup in table.getHeaderGroups()"
+            :key="headerGroup.id"
+          >
             <TableHead
               v-for="header in headerGroup.headers"
               :key="header.id"
@@ -254,7 +263,10 @@ function confirmTransfer() {
               <TableCell>
                 <div class="flex items-center gap-3">
                   <Avatar class="h-8 w-8">
-                    <AvatarImage :src="row.original.user.avatar?.url ?? ''" alt="Avatar" />
+                    <AvatarImage
+                      :src="row.original.user.avatar?.url ?? ''"
+                      alt="Avatar"
+                    />
                     <AvatarFallback>{{ getUserInitials(row.original.user) }}</AvatarFallback>
                   </Avatar>
                   <div>
@@ -281,7 +293,10 @@ function confirmTransfer() {
               </TableCell>
 
               <TableCell>
-                <Badge variant="secondary" :class="roleBadgeVariants[row.original.role]">
+                <Badge
+                  variant="secondary"
+                  :class="roleBadgeVariants[row.original.role]"
+                >
                   {{ roleLabels[row.original.role] }}
                 </Badge>
               </TableCell>
@@ -290,12 +305,16 @@ function confirmTransfer() {
                 <DropdownMenu
                   v-if="
                     canManageRole(row.original) ||
-                    canTransferOwnership(row.original) ||
-                    canRemoveMember(row.original)
+                      canTransferOwnership(row.original) ||
+                      canRemoveMember(row.original)
                   "
                 >
                   <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon" class="h-8 w-8">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      class="h-8 w-8"
+                    >
                       <MoreHorizontal class="h-4 w-4" />
                       <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                     </Button>
@@ -331,7 +350,7 @@ function confirmTransfer() {
                     <DropdownMenuSeparator
                       v-if="
                         (canManageRole(row.original) || canTransferOwnership(row.original)) &&
-                        canRemoveMember(row.original)
+                          canRemoveMember(row.original)
                       "
                     />
                     <DropdownMenuItem
@@ -348,7 +367,10 @@ function confirmTransfer() {
             </TableRow>
           </template>
           <TableRow v-else>
-            <TableCell :colspan="5" class="text-muted-foreground h-24 text-center">
+            <TableCell
+              :colspan="5"
+              class="text-muted-foreground h-24 text-center"
+            >
               {{ t('organizations.settings.membersManager.empty') }}
             </TableCell>
           </TableRow>
@@ -359,14 +381,23 @@ function confirmTransfer() {
     <div class="flex items-center justify-between px-2">
       <div class="text-muted-foreground flex items-center gap-2 text-sm">
         <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select :model-value="String(pageSize)" @update:model-value="handlePageSizeChange">
+        <Select
+          :model-value="String(pageSize)"
+          @update:model-value="handlePageSizeChange"
+        >
           <SelectTrigger class="h-8 w-17.5">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="5"> 5 </SelectItem>
-            <SelectItem value="10"> 10 </SelectItem>
-            <SelectItem value="20"> 20 </SelectItem>
+            <SelectItem value="5">
+              5
+            </SelectItem>
+            <SelectItem value="10">
+              10
+            </SelectItem>
+            <SelectItem value="20">
+              20
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>

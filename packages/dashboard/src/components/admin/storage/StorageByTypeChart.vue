@@ -99,7 +99,10 @@ const chartConfig = computed<ChartConfig>(() => {
             '--vis-donut-central-sub-label-text-color': 'var(--muted-foreground)',
           }"
         >
-          <VisSingleContainer :data="chartData" :margin="{ top: 30, bottom: 30 }">
+          <VisSingleContainer
+            :data="chartData"
+            :margin="{ top: 30, bottom: 30 }"
+          >
             <VisDonut
               :value="(d: ChartData) => d[d._key] as number"
               :color="(d: ChartData) => d.fill"

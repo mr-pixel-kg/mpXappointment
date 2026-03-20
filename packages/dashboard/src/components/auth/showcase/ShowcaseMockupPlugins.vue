@@ -74,7 +74,11 @@ const plugins = [
         :key="plugin.nameKey"
         class="hover:bg-muted/50 flex items-center gap-2.5 rounded-lg border p-2 transition-colors"
       >
-        <img :src="plugin.icon" :alt="t(plugin.nameKey)" class="size-8 shrink-0 object-contain" />
+        <img
+          :src="plugin.icon"
+          :alt="t(plugin.nameKey)"
+          class="size-8 shrink-0 object-contain"
+        >
 
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <div class="flex items-center gap-1.5">

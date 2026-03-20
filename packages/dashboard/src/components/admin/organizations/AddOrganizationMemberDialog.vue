@@ -76,7 +76,10 @@ function handleCancel() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-[500px]">
       <DialogHeader>
         <DialogTitle>{{ t('admin.organizations.inviteMember.title') }}</DialogTitle>
@@ -100,7 +103,10 @@ function handleCancel() {
 
           <div class="grid gap-2">
             <Label>{{ t('admin.organizations.inviteMember.roleLabel') }}</Label>
-            <Select v-model="role" :disabled="isSubmitting">
+            <Select
+              v-model="role"
+              :disabled="isSubmitting"
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -120,10 +126,18 @@ function handleCancel() {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" :disabled="isSubmitting" @click="handleCancel">
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="isSubmitting"
+            @click="handleCancel"
+          >
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button type="submit" :disabled="isSubmitting || !email.trim()">
+          <Button
+            type="submit"
+            :disabled="isSubmitting || !email.trim()"
+          >
             {{
               isSubmitting ? t('common.status.sending') : t('admin.organizations.inviteMember.send')
             }}

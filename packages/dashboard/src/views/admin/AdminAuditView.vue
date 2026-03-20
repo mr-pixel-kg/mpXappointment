@@ -16,7 +16,10 @@ function handleRowClick(log: AuditLogResponseDto) {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="t('admin.audit.title')" :description="t('admin.audit.description')" />
+    <PageHeader
+      :title="t('admin.audit.title')"
+      :description="t('admin.audit.description')"
+    />
 
     <AuditTable @row-click="handleRowClick" />
   </div>

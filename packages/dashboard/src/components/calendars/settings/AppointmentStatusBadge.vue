@@ -37,7 +37,10 @@ const statusConfig = computed(() => {
 </script>
 
 <template>
-  <Badge variant="outline" :class="statusConfig.class">
+  <Badge
+    variant="outline"
+    :class="statusConfig.class"
+  >
     {{ statusConfig.label }}
   </Badge>
 </template>

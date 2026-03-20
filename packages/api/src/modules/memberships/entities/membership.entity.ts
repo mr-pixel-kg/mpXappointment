@@ -26,7 +26,11 @@ export class Membership {
   @JoinColumn({ name: 'userId' })
   user: User;
 
-  @ManyToOne(() => Organization, (org) => org.memberships, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Organization,
+    (org) => org.memberships,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
