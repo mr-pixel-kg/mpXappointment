@@ -1111,7 +1111,9 @@
         "detachConfirmTitle": "Detach Form?",
         "detachConfirmDescription": "Are you sure you want to detach \"{name}\" from this calendar? Existing bookings will not be affected.",
         "managePresets": "Manage Presets",
-        "getEmbedCode": "Get Embed Code"
+        "getEmbedCode": "Get Embed Code",
+        "globalInstance": "Global",
+        "customInstance": "Custom"
       },
       "embedDialog": {
         "title": "Embed Booking Form",

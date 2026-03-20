@@ -20,7 +20,13 @@ export function useBookingInstances(organizationId: Ref<string | undefined>) {
   }
 
   const healthyInstances = computed(() =>
-    instances.value.filter((i) => i.status === BookingInstanceStatus.HEALTHY),
+    instances.value
+      .filter((i) => i.status === BookingInstanceStatus.HEALTHY)
+      .sort((a, b) => {
+        if (a.organizationSlug === null && b.organizationSlug !== null) return -1;
+        if (a.organizationSlug !== null && b.organizationSlug === null) return 1;
+        return 0;
+      }),
   );
 
   return { instances, healthyInstances, loading, fetchInstances };

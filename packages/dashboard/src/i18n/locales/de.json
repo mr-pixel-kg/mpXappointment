@@ -1111,7 +1111,9 @@
         "detachConfirmTitle": "Formular entfernen?",
         "detachConfirmDescription": "Möchten Sie \"{name}\" wirklich von diesem Kalender entfernen? Bestehende Buchungen sind davon nicht betroffen.",
         "managePresets": "Vorlagen verwalten",
-        "getEmbedCode": "Einbettungscode"
+        "getEmbedCode": "Einbettungscode",
+        "globalInstance": "Global",
+        "customInstance": "Benutzerdefiniert"
       },
       "embedDialog": {
         "title": "Buchungsformular einbetten",

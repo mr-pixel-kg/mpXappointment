@@ -14,6 +14,8 @@ import {
   ClipboardList,
   Link,
   Code,
+  Globe,
+  Server,
 } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type {
@@ -39,6 +41,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -91,6 +94,13 @@ const emit = defineEmits<{
 const organizationIdRef = computed(() => props.organizationId);
 const { healthyInstances, fetchInstances: fetchBookingInstances } =
   useBookingInstances(organizationIdRef);
+
+const globalInstances = computed(() =>
+  healthyInstances.value.filter((i) => i.organizationSlug === null),
+);
+const customInstances = computed(() =>
+  healthyInstances.value.filter((i) => i.organizationSlug !== null),
+);
 
 onMounted(fetchBookingInstances);
 
@@ -302,14 +312,35 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="start">
-                            <DropdownMenuItem
-                              v-for="inst in healthyInstances"
-                              :key="inst.id"
-                              @click="openBookingLink(row.original.slug, inst)"
-                            >
-                              <ExternalLink class="mr-2 h-3.5 w-3.5" />
-                              {{ formatBaseUrlLabel(inst.baseUrl) }}
-                            </DropdownMenuItem>
+                            <template v-if="globalInstances.length > 0">
+                              <DropdownMenuLabel class="text-muted-foreground text-xs">
+                                {{ t('calendars.settings.formsManager.globalInstance') }}
+                              </DropdownMenuLabel>
+                              <DropdownMenuItem
+                                v-for="inst in globalInstances"
+                                :key="inst.id"
+                                @click="openBookingLink(row.original.slug, inst)"
+                              >
+                                <Globe class="mr-2 h-3.5 w-3.5" />
+                                {{ formatBaseUrlLabel(inst.baseUrl) }}
+                              </DropdownMenuItem>
+                            </template>
+                            <DropdownMenuSeparator
+                              v-if="globalInstances.length > 0 && customInstances.length > 0"
+                            />
+                            <template v-if="customInstances.length > 0">
+                              <DropdownMenuLabel class="text-muted-foreground text-xs">
+                                {{ t('calendars.settings.formsManager.customInstance') }}
+                              </DropdownMenuLabel>
+                              <DropdownMenuItem
+                                v-for="inst in customInstances"
+                                :key="inst.id"
+                                @click="openBookingLink(row.original.slug, inst)"
+                              >
+                                <Server class="mr-2 h-3.5 w-3.5" />
+                                {{ formatBaseUrlLabel(inst.baseUrl) }}
+                              </DropdownMenuItem>
+                            </template>
                           </DropdownMenuContent>
                         </DropdownMenu>
                         <Button
