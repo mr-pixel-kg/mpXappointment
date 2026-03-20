@@ -115,7 +115,10 @@ function getInitials(name: string): string {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>{{ t('admin.organizations.addPluginDialog.title') }}</DialogTitle>
@@ -125,7 +128,10 @@ function getInitials(name: string): string {
       </DialogHeader>
 
       <div class="space-y-4 py-4">
-        <div v-if="isFetchingPlugins" class="space-y-3">
+        <div
+          v-if="isFetchingPlugins"
+          class="space-y-3"
+        >
           <Skeleton class="h-10 w-full" />
           <div class="space-y-2">
             <Skeleton class="h-[72px] w-full" />
@@ -134,7 +140,10 @@ function getInitials(name: string): string {
           </div>
         </div>
 
-        <div v-else-if="!selectedPlugin" class="space-y-2">
+        <div
+          v-else-if="!selectedPlugin"
+          class="space-y-2"
+        >
           <Label>{{ t('admin.organizations.addPluginDialog.searchLabel') }}</Label>
           <div class="relative">
             <Search
@@ -149,7 +158,10 @@ function getInitials(name: string): string {
             />
           </div>
 
-          <ScrollArea v-if="filteredPlugins.length > 0" class="h-64 rounded-md border">
+          <ScrollArea
+            v-if="filteredPlugins.length > 0"
+            class="h-64 rounded-md border"
+          >
             <div class="divide-y">
               <button
                 v-for="plugin in filteredPlugins"
@@ -169,7 +181,9 @@ function getInitials(name: string): string {
                   </AvatarFallback>
                 </Avatar>
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium">{{ plugin.manifest.name }}</p>
+                  <p class="truncate text-sm font-medium">
+                    {{ plugin.manifest.name }}
+                  </p>
                   <p
                     v-if="plugin.manifest.description"
                     class="text-muted-foreground mt-0.5 line-clamp-1 text-sm break-words"
@@ -213,7 +227,10 @@ function getInitials(name: string): string {
           </p>
         </div>
 
-        <div v-else class="space-y-4">
+        <div
+          v-else
+          class="space-y-4"
+        >
           <Label>{{ t('admin.organizations.addPluginDialog.selectedPlugin') }}</Label>
           <div class="bg-muted/50 flex items-start gap-3 rounded-lg border p-3">
             <Avatar class="size-10 shrink-0 rounded-lg border">
@@ -231,7 +248,10 @@ function getInitials(name: string): string {
                 <p class="text-sm font-medium break-words">
                   {{ selectedPlugin.manifest.name }}
                 </p>
-                <Badge variant="outline" class="text-muted-foreground shrink-0 text-xs">
+                <Badge
+                  variant="outline"
+                  class="text-muted-foreground shrink-0 text-xs"
+                >
                   {{ selectedPlugin.manifest.version }}
                 </Badge>
               </div>
@@ -251,7 +271,12 @@ function getInitials(name: string): string {
                 </span>
               </div>
             </div>
-            <Button variant="ghost" size="sm" class="shrink-0" @click="clearSelection">
+            <Button
+              variant="ghost"
+              size="sm"
+              class="shrink-0"
+              @click="clearSelection"
+            >
               {{ t('common.actions.change') }}
             </Button>
           </div>
@@ -264,19 +289,36 @@ function getInitials(name: string): string {
                   {{ t('admin.organizations.addPluginDialog.enableDescription') }}
                 </p>
               </div>
-              <Switch v-model:model-value="isProvisioned" :disabled="props.isLoading" />
+              <Switch
+                v-model:model-value="isProvisioned"
+                :disabled="props.isLoading"
+              />
             </div>
           </div>
         </div>
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" :disabled="props.isLoading" @click="close">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="props.isLoading"
+          @click="close"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="!canSubmit" @click="handleSubmit">
-          <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
-          <Package v-else class="mr-2 h-4 w-4" />
+        <Button
+          :disabled="!canSubmit"
+          @click="handleSubmit"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
+          <Package
+            v-else
+            class="mr-2 h-4 w-4"
+          />
           {{
             props.isLoading
               ? t('admin.organizations.addPluginDialog.adding')

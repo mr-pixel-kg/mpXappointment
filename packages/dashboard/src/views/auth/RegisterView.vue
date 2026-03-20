@@ -42,5 +42,8 @@ async function handleRegister(data: RegisterData) {
 </script>
 
 <template>
-  <RegisterForm :is-loading="isLoading" @submit="handleRegister" />
+  <RegisterForm
+    :is-loading="isLoading"
+    @submit="handleRegister"
+  />
 </template>

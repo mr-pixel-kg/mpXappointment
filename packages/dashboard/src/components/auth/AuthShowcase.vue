@@ -44,8 +44,15 @@ const activeSlide = computed(() => slides[currentSlide.value]);
       @mouseenter="pauseCarousel"
       @mouseleave="resumeCarousel"
     >
-      <Transition name="showcase-mockup" mode="out-in">
-        <component :is="activeSlide.mockup" :key="activeSlide.key" class="absolute inset-0" />
+      <Transition
+        name="showcase-mockup"
+        mode="out-in"
+      >
+        <component
+          :is="activeSlide.mockup"
+          :key="activeSlide.key"
+          class="absolute inset-0"
+        />
       </Transition>
     </div>
 
@@ -54,10 +61,16 @@ const activeSlide = computed(() => slides[currentSlide.value]);
       @mouseenter="pauseCarousel"
       @mouseleave="resumeCarousel"
     >
-      <Transition name="showcase-text" mode="out-in">
+      <Transition
+        name="showcase-text"
+        mode="out-in"
+      >
         <div :key="activeSlide.key">
           <div class="text-muted-foreground mb-2 flex items-center justify-center gap-1.5 text-xs">
-            <component :is="activeSlide.icon" class="size-3.5" />
+            <component
+              :is="activeSlide.icon"
+              class="size-3.5"
+            />
             <span>{{ t(`auth.showcase.${activeSlide.key}.label`) }}</span>
           </div>
           <h3 class="text-foreground mb-1.5 text-lg font-semibold">

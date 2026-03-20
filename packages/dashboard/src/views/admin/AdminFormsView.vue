@@ -22,7 +22,10 @@ function handleRowClick(form: AdminFormResponseDto, organizationId: string) {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="t('admin.forms.title')" :description="t('admin.forms.description')" />
+    <PageHeader
+      :title="t('admin.forms.title')"
+      :description="t('admin.forms.description')"
+    />
 
     <AdminFormsTable @row-click="handleRowClick" />
   </div>

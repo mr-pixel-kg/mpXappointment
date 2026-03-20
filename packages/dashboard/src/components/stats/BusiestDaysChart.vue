@@ -31,14 +31,22 @@ const props = withDefaults(defineProps<Props>(), {
     <CardContent>
       <div class="space-y-3">
         <template v-if="props.loading">
-          <div v-for="i in 7" :key="i" class="flex items-center gap-3">
+          <div
+            v-for="i in 7"
+            :key="i"
+            class="flex items-center gap-3"
+          >
             <Skeleton class="h-4 w-8 flex-shrink-0" />
             <Skeleton class="h-2 flex-1 rounded-full" />
             <Skeleton class="h-4 w-6 flex-shrink-0" />
           </div>
         </template>
         <template v-else>
-          <div v-for="day in props.data" :key="day.dayOfWeek" class="flex items-center gap-3">
+          <div
+            v-for="day in props.data"
+            :key="day.dayOfWeek"
+            class="flex items-center gap-3"
+          >
             <span class="text-muted-foreground w-8 flex-shrink-0 text-xs">
               {{ day.dayName.slice(0, 3) }}
             </span>

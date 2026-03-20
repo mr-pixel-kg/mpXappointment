@@ -108,7 +108,10 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
                 :alt="currentOrganization?.name ?? ''"
               />
               <AvatarFallback class="rounded-lg">
-                <Building2 v-if="!currentOrganization" class="size-4" />
+                <Building2
+                  v-if="!currentOrganization"
+                  class="size-4"
+                />
                 <span v-else>{{ activeOrgInitials }}</span>
               </AvatarFallback>
             </Avatar>
@@ -116,14 +119,20 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
               <span class="truncate font-medium">
                 {{ displayName }}
               </span>
-              <span v-if="hasOrganizations" class="text-muted-foreground truncate text-xs">
+              <span
+                v-if="hasOrganizations"
+                class="text-muted-foreground truncate text-xs"
+              >
                 {{
                   currentOrganization?.paid
                     ? t('organizations.plan.paid')
                     : t('organizations.plan.free')
                 }}
               </span>
-              <span v-else class="text-muted-foreground truncate text-xs">
+              <span
+                v-else
+                class="text-muted-foreground truncate text-xs"
+              >
                 {{ t('organizations.createFirst') }}
               </span>
             </div>
@@ -146,8 +155,14 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
             :class="{ 'bg-accent': currentOrganization?.id === org.id }"
             @click="selectOrganization(org.id)"
           >
-            <Avatar :key="org.logo?.url ?? 'fallback'" class="size-6 rounded-sm border">
-              <AvatarImage :src="org.logo?.url ?? ''" :alt="org.name" />
+            <Avatar
+              :key="org.logo?.url ?? 'fallback'"
+              class="size-6 rounded-sm border"
+            >
+              <AvatarImage
+                :src="org.logo?.url ?? ''"
+                :alt="org.name"
+              />
               <AvatarFallback class="rounded-sm text-xs">
                 {{ getOrgInitials(org.name) }}
               </AvatarFallback>
@@ -155,7 +170,10 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
             {{ org.name }}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem class="gap-2 p-2" @click="openCreateDialog">
+          <DropdownMenuItem
+            class="gap-2 p-2"
+            @click="openCreateDialog"
+          >
             <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
               <Plus class="size-4" />
             </div>

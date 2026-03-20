@@ -50,7 +50,10 @@ const currentTab = computed(() => {
       :description="t('organizations.settings.description')"
     />
 
-    <Tabs :model-value="currentTab" class="w-full">
+    <Tabs
+      :model-value="currentTab"
+      class="w-full"
+    >
       <TabsList class="grid w-full grid-cols-9 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
@@ -65,7 +68,10 @@ const currentTab = computed(() => {
                 'text-destructive data-[state=active]:text-destructive data-[state=active]:bg-destructive/10 hover:text-destructive hover:bg-destructive/5',
             ]"
           >
-            <component :is="tab.icon" class="h-4 w-4" />
+            <component
+              :is="tab.icon"
+              class="h-4 w-4"
+            />
             <span class="hidden sm:inline">{{ t(tab.labelKey) }}</span>
           </TabsTrigger>
         </RouterLink>

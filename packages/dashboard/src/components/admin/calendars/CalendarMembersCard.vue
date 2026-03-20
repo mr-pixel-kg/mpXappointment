@@ -200,13 +200,20 @@ defineExpose({ fetchMembers });
           <CardDescription>{{ t('admin.calendars.members.description') }}</CardDescription>
         </div>
       </div>
-      <Button variant="outline" size="sm" @click="emit('openAddMember')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('openAddMember')"
+      >
         <UserPlus class="mr-2 h-4 w-4" />
         {{ t('admin.calendars.members.addMember') }}
       </Button>
     </CardHeader>
     <CardContent>
-      <div v-if="isLoading" class="space-y-3">
+      <div
+        v-if="isLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -242,8 +249,13 @@ defineExpose({ fetchMembers });
                         <AvatarFallback>{{ getInitials(member) }}</AvatarFallback>
                       </Avatar>
                       <div>
-                        <div class="font-medium">{{ member.user.username }}</div>
-                        <div v-if="getFullName(member)" class="text-muted-foreground text-sm">
+                        <div class="font-medium">
+                          {{ member.user.username }}
+                        </div>
+                        <div
+                          v-if="getFullName(member)"
+                          class="text-muted-foreground text-sm"
+                        >
                           {{ getFullName(member) }}
                         </div>
                       </div>
@@ -268,7 +280,10 @@ defineExpose({ fetchMembers });
                         </SelectItem>
                       </SelectContent>
                     </Select>
-                    <Badge v-else :variant="getRoleVariant(member.role)">
+                    <Badge
+                      v-else
+                      :variant="getRoleVariant(member.role)"
+                    >
                       <ShieldCheck class="mr-1 h-3 w-3" />
                       {{ t(`roles.calendar.${member.role}`) }}
                     </Badge>
@@ -276,10 +291,17 @@ defineExpose({ fetchMembers });
                   <TableCell class="text-muted-foreground">
                     {{ formatRelativeTime(member.createdAt) }}
                   </TableCell>
-                  <TableCell class="text-right" @click.stop>
+                  <TableCell
+                    class="text-right"
+                    @click.stop
+                  >
                     <DropdownMenu v-if="member.role !== CalendarRole.OWNER">
                       <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon" class="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          class="h-8 w-8"
+                        >
                           <MoreHorizontal class="h-4 w-4" />
                           <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                         </Button>
@@ -298,7 +320,10 @@ defineExpose({ fetchMembers });
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell colspan="4" class="text-muted-foreground h-24 text-center">
+                <TableCell
+                  colspan="4"
+                  class="text-muted-foreground h-24 text-center"
+                >
                   {{ t('admin.calendars.members.noMembers') }}
                 </TableCell>
               </TableRow>
@@ -306,7 +331,10 @@ defineExpose({ fetchMembers });
           </Table>
         </div>
 
-        <div v-if="meta && meta.totalPages > 1" class="mt-4 flex items-center justify-end gap-2">
+        <div
+          v-if="meta && meta.totalPages > 1"
+          class="mt-4 flex items-center justify-end gap-2"
+        >
           <span class="text-muted-foreground text-sm">
             {{ t('common.labels.pageOf', { current: currentPage, total: totalPages }) }}
           </span>
@@ -341,7 +369,10 @@ defineExpose({ fetchMembers });
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isUpdating" @click="showRemoveDialog = false">
+          <AlertDialogCancel
+            :disabled="isUpdating"
+            @click="showRemoveDialog = false"
+          >
             {{ t('common.actions.cancel') }}
           </AlertDialogCancel>
           <AlertDialogAction

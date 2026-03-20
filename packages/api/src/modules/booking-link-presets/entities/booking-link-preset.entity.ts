@@ -23,7 +23,11 @@ export class BookingLinkPreset {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => CalendarForm, (cf) => cf.bookingLinkPresets, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => CalendarForm,
+    (cf) => cf.bookingLinkPresets,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'calendarFormId' })
   calendarForm: CalendarForm;
 

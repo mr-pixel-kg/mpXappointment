@@ -138,7 +138,11 @@ function getFieldDescription(field: FormField): string {
                 <span class="truncate text-sm font-medium">
                   {{ getFieldLabel(field) }}
                 </span>
-                <Badge v-if="field.required" variant="secondary" class="shrink-0 text-xs">
+                <Badge
+                  v-if="field.required"
+                  variant="secondary"
+                  class="shrink-0 text-xs"
+                >
                   {{ t('forms.builder.required') }}
                 </Badge>
               </div>
@@ -161,7 +165,10 @@ function getFieldDescription(field: FormField): string {
       </draggable>
     </template>
 
-    <Empty v-else class="py-8">
+    <Empty
+      v-else
+      class="py-8"
+    >
       <template #icon>
         <FileText class="text-muted-foreground h-10 w-10" />
       </template>

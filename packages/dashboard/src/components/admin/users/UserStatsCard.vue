@@ -28,7 +28,9 @@ const { t } = useI18n();
               t('admin.users.stats.organizations')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ stats.totalOrganizations }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ stats.totalOrganizations }}
+          </p>
           <p class="text-muted-foreground text-xs">
             {{ t('admin.users.stats.owned', { count: stats.ownedOrganizations }) }}
           </p>
@@ -41,7 +43,9 @@ const { t } = useI18n();
               t('admin.users.stats.calendars')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ stats.totalCalendars }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ stats.totalCalendars }}
+          </p>
         </div>
 
         <div class="rounded-lg border p-4">
@@ -51,7 +55,9 @@ const { t } = useI18n();
               t('admin.users.stats.appointments')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ stats.totalAppointments }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ stats.totalAppointments }}
+          </p>
         </div>
 
         <div class="rounded-lg border p-4">
@@ -61,7 +67,9 @@ const { t } = useI18n();
               t('admin.users.stats.activeSessions')
             }}</span>
           </div>
-          <p class="mt-2 text-2xl font-bold">{{ sessionsCount }}</p>
+          <p class="mt-2 text-2xl font-bold">
+            {{ sessionsCount }}
+          </p>
         </div>
       </div>
     </CardContent>

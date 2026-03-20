@@ -100,7 +100,13 @@ function reorderOptions(newOptions: FieldOption[]) {
           </div>
         </template>
       </draggable>
-      <Button type="button" variant="outline" size="sm" class="w-full" @click="addOption">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        class="w-full"
+        @click="addOption"
+      >
         <Plus class="mr-2 h-4 w-4" />
         {{ t('forms.builder.addOption') }}
       </Button>
@@ -116,16 +122,27 @@ function reorderOptions(newOptions: FieldOption[]) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="1">{{ t('forms.builder.columns.one') }}</SelectItem>
-          <SelectItem value="2">{{ t('forms.builder.columns.two') }}</SelectItem>
-          <SelectItem value="3">{{ t('forms.builder.columns.three') }}</SelectItem>
-          <SelectItem value="4">{{ t('forms.builder.columns.four') }}</SelectItem>
+          <SelectItem value="1">
+            {{ t('forms.builder.columns.one') }}
+          </SelectItem>
+          <SelectItem value="2">
+            {{ t('forms.builder.columns.two') }}
+          </SelectItem>
+          <SelectItem value="3">
+            {{ t('forms.builder.columns.three') }}
+          </SelectItem>
+          <SelectItem value="4">
+            {{ t('forms.builder.columns.four') }}
+          </SelectItem>
         </SelectContent>
       </Select>
       <FieldDescription>{{ t('forms.builder.optionColumnsDescription') }}</FieldDescription>
     </Field>
 
-    <Field orientation="horizontal" class="items-center justify-between">
+    <Field
+      orientation="horizontal"
+      class="items-center justify-between"
+    >
       <div>
         <FieldLabel>{{ t('forms.builder.allowOther') }}</FieldLabel>
         <FieldDescription>{{ t('forms.builder.allowOtherDescription') }}</FieldDescription>

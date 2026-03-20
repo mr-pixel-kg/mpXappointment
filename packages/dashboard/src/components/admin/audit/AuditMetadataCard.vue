@@ -22,14 +22,18 @@ function formatJson(obj: unknown): string {
 <template>
   <Card v-if="errorMessage">
     <CardHeader>
-      <CardTitle class="text-red-600">{{ t('admin.audit.metadata.errorDetails') }}</CardTitle>
+      <CardTitle class="text-red-600">
+        {{ t('admin.audit.metadata.errorDetails') }}
+      </CardTitle>
       <CardDescription>{{ t('admin.audit.metadata.errorDescription') }}</CardDescription>
     </CardHeader>
     <CardContent>
       <div
         class="rounded-md border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950"
       >
-        <p class="text-sm text-red-800 dark:text-red-200">{{ errorMessage }}</p>
+        <p class="text-sm text-red-800 dark:text-red-200">
+          {{ errorMessage }}
+        </p>
       </div>
     </CardContent>
   </Card>

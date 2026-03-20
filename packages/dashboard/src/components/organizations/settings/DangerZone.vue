@@ -60,7 +60,10 @@ function handleSubmit(e: Event) {
 <template>
   <PermissionEmpty v-if="canDelete === false" />
 
-  <div v-else class="space-y-4">
+  <div
+    v-else
+    class="space-y-4"
+  >
     <div
       class="border-destructive/50 bg-destructive/5 flex items-start gap-4 rounded-lg border p-4"
     >
@@ -75,7 +78,10 @@ function handleSubmit(e: Event) {
       </div>
     </div>
 
-    <Button variant="destructive" @click="dialogOpen = true">
+    <Button
+      variant="destructive"
+      @click="dialogOpen = true"
+    >
       <Trash2 class="mr-2 h-4 w-4" />
       {{ t('organizations.settings.dangerZone.delete') }}
     </Button>
@@ -108,7 +114,10 @@ function handleSubmit(e: Event) {
               :disabled="isLoading"
               :class="{ 'border-destructive': hasAttemptedSubmit && error }"
             />
-            <p v-if="hasAttemptedSubmit && error" class="text-destructive text-sm">
+            <p
+              v-if="hasAttemptedSubmit && error"
+              class="text-destructive text-sm"
+            >
               {{ error }}
             </p>
           </div>
@@ -117,8 +126,15 @@ function handleSubmit(e: Event) {
             <AlertDialogCancel :disabled="isLoading">
               {{ t('common.actions.cancel') }}
             </AlertDialogCancel>
-            <Button type="submit" variant="destructive" :disabled="!canSubmit || isLoading">
-              <Loader2 v-if="isLoading" class="mr-2 h-4 w-4 animate-spin" />
+            <Button
+              type="submit"
+              variant="destructive"
+              :disabled="!canSubmit || isLoading"
+            >
+              <Loader2
+                v-if="isLoading"
+                class="mr-2 h-4 w-4 animate-spin"
+              />
               {{
                 isLoading
                   ? t('common.status.deleting')

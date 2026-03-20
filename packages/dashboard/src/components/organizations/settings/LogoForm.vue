@@ -71,8 +71,14 @@ function handleDelete() {
 
 <template>
   <div class="flex items-center gap-6">
-    <Avatar :key="props.currentLogo?.url ?? 'fallback'" class="h-24 w-24">
-      <AvatarImage :src="props.currentLogo?.url ?? ''" alt="Logo" />
+    <Avatar
+      :key="props.currentLogo?.url ?? 'fallback'"
+      class="h-24 w-24"
+    >
+      <AvatarImage
+        :src="props.currentLogo?.url ?? ''"
+        alt="Logo"
+      />
       <AvatarFallback class="text-2xl">
         {{ props.organizationInitials }}
       </AvatarFallback>
@@ -86,13 +92,17 @@ function handleDelete() {
         class="hidden"
         :disabled="props.disabled"
         @change="handleFileSelect"
-      />
+      >
 
       <div class="flex gap-2">
         <Tooltip v-if="props.disabled">
           <TooltipTrigger as-child>
             <span>
-              <Button type="button" variant="outline" disabled>
+              <Button
+                type="button"
+                variant="outline"
+                disabled
+              >
                 <Upload class="h-4 w-4" />
                 {{ t('organizations.settings.logoForm.upload') }}
               </Button>
@@ -107,8 +117,14 @@ function handleDelete() {
           :disabled="props.isLoading"
           @click="triggerFileInput"
         >
-          <Loader2 v-if="props.isLoading" class="animate-spin" />
-          <Upload v-else class="h-4 w-4" />
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          <Upload
+            v-else
+            class="h-4 w-4"
+          />
           {{
             props.isLoading
               ? t('common.status.uploading')
@@ -120,7 +136,11 @@ function handleDelete() {
           <Tooltip v-if="props.disabled">
             <TooltipTrigger as-child>
               <span>
-                <Button type="button" variant="outline" disabled>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled
+                >
                   <Trash2 class="h-4 w-4" />
                   {{ t('organizations.settings.logoForm.remove') }}
                 </Button>
@@ -146,6 +166,10 @@ function handleDelete() {
       </p>
     </div>
 
-    <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
+    <ImageCropDialog
+      v-model:open="showCropDialog"
+      :file="selectedFile"
+      @crop="handleCrop"
+    />
   </div>
 </template>

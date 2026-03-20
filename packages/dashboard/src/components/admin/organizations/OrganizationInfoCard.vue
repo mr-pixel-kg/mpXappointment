@@ -103,7 +103,11 @@ async function handleLogoDelete() {
           <CardDescription>{{ t('admin.organizations.info.description') }}</CardDescription>
         </div>
       </div>
-      <Button variant="outline" size="sm" @click="emit('openEdit')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('openEdit')"
+      >
         <Pencil class="mr-2 h-4 w-4" />
         {{ t('common.actions.edit') }}
       </Button>
@@ -117,7 +121,9 @@ async function handleLogoDelete() {
               :src="organization.logo.url"
               :alt="organization.name"
             />
-            <AvatarFallback class="text-lg">{{ getInitials(organization) }}</AvatarFallback>
+            <AvatarFallback class="text-lg">
+              {{ getInitials(organization) }}
+            </AvatarFallback>
           </Avatar>
           <div class="absolute -right-1 -bottom-1 flex gap-0.5">
             <Button
@@ -148,11 +154,15 @@ async function handleLogoDelete() {
             accept="image/png,image/jpeg,image/webp"
             class="hidden"
             @change="handleFileSelect"
-          />
+          >
         </div>
         <div>
-          <h3 class="text-lg font-semibold">{{ organization.name }}</h3>
-          <p class="text-muted-foreground text-sm">{{ organization.slug }}</p>
+          <h3 class="text-lg font-semibold">
+            {{ organization.name }}
+          </h3>
+          <p class="text-muted-foreground text-sm">
+            {{ organization.slug }}
+          </p>
         </div>
       </div>
 
@@ -178,6 +188,10 @@ async function handleLogoDelete() {
       </div>
     </CardContent>
 
-    <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
+    <ImageCropDialog
+      v-model:open="showCropDialog"
+      :file="selectedFile"
+      @crop="handleCrop"
+    />
   </Card>
 </template>

@@ -70,11 +70,20 @@ const breadcrumbs = computed(() => {
       >
         <div class="flex flex-1 items-center gap-2 px-4">
           <SidebarTrigger class="-ml-1" />
-          <Separator orientation="vertical" class="mr-2 data-[orientation=vertical]:h-4" />
+          <Separator
+            orientation="vertical"
+            class="mr-2 data-[orientation=vertical]:h-4"
+          />
           <Breadcrumb class="flex-1">
             <BreadcrumbList>
-              <BreadcrumbItem v-for="(crumb, index) in breadcrumbs" :key="crumb.path">
-                <BreadcrumbLink v-if="index < breadcrumbs.length - 1" as-child>
+              <BreadcrumbItem
+                v-for="(crumb, index) in breadcrumbs"
+                :key="crumb.path"
+              >
+                <BreadcrumbLink
+                  v-if="index < breadcrumbs.length - 1"
+                  as-child
+                >
                   <RouterLink :to="crumb.path">
                     {{ crumb.label }}
                   </RouterLink>

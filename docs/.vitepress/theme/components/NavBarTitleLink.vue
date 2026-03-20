@@ -24,7 +24,10 @@ watchEffect(() => {
 </script>
 
 <template>
-  <span ref="el" class="build-hash" />
+  <span
+    ref="el"
+    class="build-hash"
+  />
 </template>
 
 <style scoped>

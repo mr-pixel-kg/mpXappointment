@@ -46,7 +46,7 @@ const tabBg = computed(() => (isDark.value ? '#35363a' : '#ffffff'));
                 :src="faviconUrl || '/favicon/favicon.ico'"
                 alt=""
                 class="size-5 object-contain"
-              />
+              >
             </div>
 
             <span
@@ -57,7 +57,10 @@ const tabBg = computed(() => (isDark.value ? '#35363a' : '#ffffff'));
             </span>
 
             <div class="flex size-4.5 shrink-0 items-center justify-center rounded-full">
-              <X class="size-3 text-[#5f6368] dark:text-[#9aa0a6]" :stroke-width="1.5" />
+              <X
+                class="size-3 text-[#5f6368] dark:text-[#9aa0a6]"
+                :stroke-width="1.5"
+              />
             </div>
           </div>
         </div>

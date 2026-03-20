@@ -575,9 +575,16 @@ watch(
     </div>
   </Teleport>
 
-  <Collapsible v-model:open="variablesPanelOpen" class="mt-1.5">
+  <Collapsible
+    v-model:open="variablesPanelOpen"
+    class="mt-1.5"
+  >
     <CollapsibleTrigger as-child>
-      <Button variant="ghost" size="sm" class="h-7 gap-1 px-2 text-xs">
+      <Button
+        variant="ghost"
+        size="sm"
+        class="h-7 gap-1 px-2 text-xs"
+      >
         <Braces class="size-3" />
         {{ t('forms.settings.generalForm.browserTitleVariables') }}
         <ChevronDown
@@ -588,7 +595,10 @@ watch(
     </CollapsibleTrigger>
     <CollapsibleContent>
       <div class="bg-muted/50 mt-1.5 space-y-2.5 rounded-md border p-2.5">
-        <div v-for="(vars, groupName) in groupedVariables" :key="groupName">
+        <div
+          v-for="(vars, groupName) in groupedVariables"
+          :key="groupName"
+        >
           <p class="text-muted-foreground mb-1.5 text-[11px] font-medium tracking-wider uppercase">
             {{ groupName }}
           </p>

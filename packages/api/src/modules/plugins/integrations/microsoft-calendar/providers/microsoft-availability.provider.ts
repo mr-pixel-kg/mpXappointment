@@ -15,7 +15,9 @@ import type { MicrosoftCalendarPluginConfig } from '../types/microsoft-calendar.
   pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
   dataType: DataProviderType.CALENDAR_AVAILABILITY,
 })
-export class MicrosoftCalendarAvailabilityProvider implements ICalendarAvailabilityProvider<MicrosoftCalendarPluginConfig> {
+export class MicrosoftCalendarAvailabilityProvider
+  implements ICalendarAvailabilityProvider<MicrosoftCalendarPluginConfig>
+{
   constructor(private readonly graphService: MicrosoftGraphService) {}
 
   async getBusySlots(

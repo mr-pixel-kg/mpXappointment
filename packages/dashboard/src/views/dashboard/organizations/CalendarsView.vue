@@ -51,7 +51,10 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
 
 <template>
   <div class="space-y-6">
-    <PageHeader :title="t('calendars.title')" :description="t('calendars.description')">
+    <PageHeader
+      :title="t('calendars.title')"
+      :description="t('calendars.description')"
+    >
       <template #actions>
         <Button @click="showCreateDialog = true">
           <Plus class="mr-2 h-4 w-4" />

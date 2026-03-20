@@ -60,7 +60,10 @@ const duration = computed(() => {
 
 <template>
   <div>
-    <HoverCard :open-delay="100" :close-delay="200">
+    <HoverCard
+      :open-delay="100"
+      :close-delay="200"
+    >
       <HoverCardTrigger as-child>
         <button
           class="focus-visible:ring-offset-background flex h-10 w-10 items-center justify-center rounded-full bg-blue-500 shadow-md ring-2 ring-blue-500/30 transition-shadow duration-200 hover:shadow-lg focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -69,14 +72,24 @@ const duration = computed(() => {
         </button>
       </HoverCardTrigger>
 
-      <HoverCardContent side="left" align="start" :side-offset="8" class="w-72">
+      <HoverCardContent
+        side="left"
+        align="start"
+        :side-offset="8"
+        class="w-72"
+      >
         <div class="space-y-3">
-          <Badge variant="info" class="text-[10px] uppercase">
+          <Badge
+            variant="info"
+            class="text-[10px] uppercase"
+          >
             {{ t('status.maintenance.badge.in-progress') }}
           </Badge>
 
           <div>
-            <h4 class="text-sm leading-tight font-semibold">{{ maintenance.title }}</h4>
+            <h4 class="text-sm leading-tight font-semibold">
+              {{ maintenance.title }}
+            </h4>
             <p
               v-if="maintenance.description"
               class="text-muted-foreground mt-1.5 text-xs leading-relaxed"
@@ -85,23 +98,45 @@ const duration = computed(() => {
             </p>
           </div>
 
-          <div v-if="hasTimeInfo" class="text-muted-foreground space-y-1.5 border-t pt-3 text-xs">
-            <div v-if="startDate" class="flex items-center gap-2">
+          <div
+            v-if="hasTimeInfo"
+            class="text-muted-foreground space-y-1.5 border-t pt-3 text-xs"
+          >
+            <div
+              v-if="startDate"
+              class="flex items-center gap-2"
+            >
               <Calendar class="h-3 w-3" />
               <span>{{ t('status.maintenance.starts') }}: {{ formatDateTime(startDate) }}</span>
             </div>
-            <div v-if="endDate" class="flex items-center gap-2">
+            <div
+              v-if="endDate"
+              class="flex items-center gap-2"
+            >
               <Clock class="h-3 w-3" />
               <span>{{ t('status.maintenance.ends') }}: {{ formatDateTime(endDate) }}</span>
             </div>
-            <div v-if="duration" class="flex items-center gap-2">
+            <div
+              v-if="duration"
+              class="flex items-center gap-2"
+            >
               <Timer class="h-3 w-3" />
               <span>{{ t('status.maintenance.duration') }}: {{ duration }}</span>
             </div>
           </div>
 
-          <Button v-if="statusPageUrl" variant="outline" size="sm" class="w-full" as-child>
-            <a :href="statusPageUrl" target="_blank" rel="noopener noreferrer">
+          <Button
+            v-if="statusPageUrl"
+            variant="outline"
+            size="sm"
+            class="w-full"
+            as-child
+          >
+            <a
+              :href="statusPageUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {{ t('status.viewStatusPage') }}
               <ExternalLink class="ml-2 h-3 w-3" />
             </a>

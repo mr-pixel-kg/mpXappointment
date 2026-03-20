@@ -132,8 +132,15 @@ const formatTickLabel = (d: number) => {
           </VisXYContainer>
         </ChartContainer>
 
-        <ChartContainer v-else :config="chartConfig" class="h-40 w-full">
-          <VisXYContainer :data="props.data" :margin="{ left: 0, right: 0 }">
+        <ChartContainer
+          v-else
+          :config="chartConfig"
+          class="h-40 w-full"
+        >
+          <VisXYContainer
+            :data="props.data"
+            :margin="{ left: 0, right: 0 }"
+          >
             <VisGroupedBar
               :x="(d: ChartData) => d.date"
               :y="(d: ChartData) => d.value"

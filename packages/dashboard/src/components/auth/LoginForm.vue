@@ -42,11 +42,21 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <form method="POST" class="flex flex-col" @submit="onSubmit">
+  <form
+    method="POST"
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-4">
-      <AuthFormHeader :title="t('auth.login.title')" :description="t('auth.login.description')" />
+      <AuthFormHeader
+        :title="t('auth.login.title')"
+        :description="t('auth.login.description')"
+      />
 
-      <VeeField v-slot="{ field, errors }" name="email">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="email"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="email">
             {{ t('auth.login.email') }}
@@ -59,11 +69,17 @@ const onSubmit = handleSubmit((values) => {
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ field, errors }" name="password">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="password"
+      >
         <Field :data-invalid="!!errors.length">
           <div class="flex items-center justify-between">
             <FieldLabel for="password">
@@ -83,12 +99,22 @@ const onSubmit = handleSubmit((values) => {
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <Button type="submit" class="w-full" :disabled="props.isLoading">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        type="submit"
+        class="w-full"
+        :disabled="props.isLoading"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{ props.isLoading ? t('auth.login.submitting') : t('auth.login.submit') }}
       </Button>
 

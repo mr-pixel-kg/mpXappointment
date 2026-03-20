@@ -65,7 +65,10 @@ const anySelected = computed(
               :model-value="exportOptions[type.key]"
               @update:model-value="exportOptions[type.key] = $event as boolean"
             />
-            <component :is="type.icon" class="text-muted-foreground h-4 w-4 shrink-0" />
+            <component
+              :is="type.icon"
+              class="text-muted-foreground h-4 w-4 shrink-0"
+            />
             <span>{{ t(type.labelKey) }}</span>
           </Label>
         </div>
@@ -76,7 +79,9 @@ const anySelected = computed(
       <div class="flex items-center justify-between">
         <div>
           <Label class="text-base font-medium">{{ t('bulk.export.includeMedia') }}</Label>
-          <p class="text-muted-foreground text-sm">{{ t('bulk.export.includeMediaDesc') }}</p>
+          <p class="text-muted-foreground text-sm">
+            {{ t('bulk.export.includeMediaDesc') }}
+          </p>
         </div>
         <Switch
           :model-value="exportOptions.includeMedia"
@@ -87,9 +92,18 @@ const anySelected = computed(
       <Separator />
 
       <div class="flex justify-end">
-        <Button :disabled="!anySelected || exportLoading" @click="handleExport">
-          <Loader2 v-if="exportLoading" class="mr-2 h-4 w-4 animate-spin" />
-          <Download v-else class="mr-2 h-4 w-4" />
+        <Button
+          :disabled="!anySelected || exportLoading"
+          @click="handleExport"
+        >
+          <Loader2
+            v-if="exportLoading"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
+          <Download
+            v-else
+            class="mr-2 h-4 w-4"
+          />
           {{ t('bulk.export.download') }}
         </Button>
       </div>

@@ -150,14 +150,25 @@ onMounted(fetchRecentActivity);
         <CardTitle>{{ t('admin.overview.recentActivity') }}</CardTitle>
         <CardDescription>{{ t('admin.overview.recentActivityDescription') }}</CardDescription>
       </div>
-      <Button variant="outline" size="sm" @click="emit('viewAll')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('viewAll')"
+      >
         {{ t('admin.overview.viewAll') }}
         <ArrowRight class="ml-2 h-4 w-4" />
       </Button>
     </CardHeader>
     <CardContent>
-      <div v-if="loading" class="space-y-4">
-        <div v-for="i in 5" :key="i" class="flex items-start gap-4">
+      <div
+        v-if="loading"
+        class="space-y-4"
+      >
+        <div
+          v-for="i in 5"
+          :key="i"
+          class="flex items-start gap-4"
+        >
           <Skeleton class="h-10 w-10 rounded-full" />
           <div class="flex-1 space-y-2">
             <Skeleton class="h-4 w-3/4" />
@@ -172,12 +183,22 @@ onMounted(fetchRecentActivity);
         class="text-muted-foreground flex flex-col items-center justify-center py-12 text-center"
       >
         <Clock class="text-muted-foreground/50 mb-3 h-12 w-12" />
-        <p class="text-sm font-medium">{{ t('admin.overview.noActivity') }}</p>
-        <p class="text-xs">{{ t('admin.overview.noActivityHint') }}</p>
+        <p class="text-sm font-medium">
+          {{ t('admin.overview.noActivity') }}
+        </p>
+        <p class="text-xs">
+          {{ t('admin.overview.noActivityHint') }}
+        </p>
       </div>
 
-      <div v-else class="space-y-6">
-        <div v-for="group in groupedActivity" :key="group.label">
+      <div
+        v-else
+        class="space-y-6"
+      >
+        <div
+          v-for="group in groupedActivity"
+          :key="group.label"
+        >
           <div class="mb-3 flex items-center gap-2">
             <span class="text-muted-foreground text-xs font-medium tracking-wider uppercase">
               {{ group.label }}
@@ -202,7 +223,10 @@ onMounted(fetchRecentActivity);
                         : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
                   ]"
                 >
-                  <component :is="getActorIcon(event)" class="h-4 w-4" />
+                  <component
+                    :is="getActorIcon(event)"
+                    class="h-4 w-4"
+                  />
                 </AvatarFallback>
               </Avatar>
 
@@ -225,8 +249,14 @@ onMounted(fetchRecentActivity);
                         : '',
                     ]"
                   >
-                    <Check v-if="event.status === AuditStatus.SUCCESS" class="h-3 w-3" />
-                    <X v-else class="h-3 w-3" />
+                    <Check
+                      v-if="event.status === AuditStatus.SUCCESS"
+                      class="h-3 w-3"
+                    />
+                    <X
+                      v-else
+                      class="h-3 w-3"
+                    />
                   </Badge>
                 </div>
 

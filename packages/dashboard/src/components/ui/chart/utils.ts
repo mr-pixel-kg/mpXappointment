@@ -15,7 +15,9 @@ interface Constructor<P = unknown> {
   __isFragment?: never;
   __isTeleport?: never;
   __isSuspense?: never;
-  new (...args: unknown[]): {
+  new (
+    ...args: unknown[]
+  ): {
     $props: P;
   };
 }

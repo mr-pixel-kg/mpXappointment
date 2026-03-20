@@ -60,7 +60,11 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
 </script>
 
 <template>
-  <form method="POST" class="flex flex-col" @submit="onSubmit">
+  <form
+    method="POST"
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-4">
       <AuthFormHeader
         :title="t('auth.register.title')"
@@ -68,7 +72,10 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
       />
 
       <div class="grid grid-cols-2 gap-4">
-        <VeeField v-slot="{ field, errors }" name="firstName">
+        <VeeField
+          v-slot="{ field, errors }"
+          name="firstName"
+        >
           <Field :data-invalid="!!errors.length">
             <FieldLabel for="firstName">
               {{ t('auth.register.firstName') }}
@@ -81,11 +88,17 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
               :disabled="props.isLoading"
               :aria-invalid="!!errors.length"
             />
-            <FieldError v-if="errors.length" :errors="errors" />
+            <FieldError
+              v-if="errors.length"
+              :errors="errors"
+            />
           </Field>
         </VeeField>
 
-        <VeeField v-slot="{ field, errors }" name="lastName">
+        <VeeField
+          v-slot="{ field, errors }"
+          name="lastName"
+        >
           <Field :data-invalid="!!errors.length">
             <FieldLabel for="lastName">
               {{ t('auth.register.lastName') }}
@@ -98,12 +111,18 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
               :disabled="props.isLoading"
               :aria-invalid="!!errors.length"
             />
-            <FieldError v-if="errors.length" :errors="errors" />
+            <FieldError
+              v-if="errors.length"
+              :errors="errors"
+            />
           </Field>
         </VeeField>
       </div>
 
-      <VeeField v-slot="{ field, errors }" name="username">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="username"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="username">
             {{ t('auth.register.username') }}
@@ -117,11 +136,17 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
             :aria-invalid="!!errors.length"
           />
           <FieldDescription>{{ t('auth.register.usernameDescription') }}</FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ field, errors }" name="email">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="email"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="email">
             {{ t('auth.register.email') }}
@@ -135,11 +160,17 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
             :aria-invalid="!!errors.length"
           />
           <FieldDescription>{{ t('auth.register.emailDescription') }}</FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ field, errors }" name="password">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="password"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="password">
             {{ t('auth.register.password') }}
@@ -152,11 +183,17 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
             :aria-invalid="!!errors.length"
           />
           <FieldDescription>{{ t('auth.register.passwordDescription') }}</FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ field, errors }" name="confirmPassword">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="confirmPassword"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="confirmPassword">
             {{ t('auth.register.confirmPassword') }}
@@ -168,12 +205,22 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <Button type="submit" class="w-full" :disabled="props.isLoading">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        type="submit"
+        class="w-full"
+        :disabled="props.isLoading"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{ props.isLoading ? t('auth.register.submitting') : t('auth.register.submit') }}
       </Button>
 

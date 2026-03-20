@@ -100,13 +100,20 @@ onMounted(fetchCalendars);
           <CardDescription>{{ t('admin.organizations.calendars.description') }}</CardDescription>
         </div>
       </div>
-      <Button variant="outline" size="sm" @click="emit('open-create-calendar')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('open-create-calendar')"
+      >
         <Plus class="mr-2 h-4 w-4" />
         {{ t('common.actions.create') }}
       </Button>
     </CardHeader>
     <CardContent>
-      <div v-if="isLoading" class="space-y-3">
+      <div
+        v-if="isLoading"
+        class="space-y-3"
+      >
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
         <Skeleton class="h-12 w-full" />
@@ -147,7 +154,9 @@ onMounted(fetchCalendars);
                           {{ getInitials(calendar) }}
                         </AvatarFallback>
                       </Avatar>
-                      <div class="font-medium">{{ calendar.name }}</div>
+                      <div class="font-medium">
+                        {{ calendar.name }}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell class="text-muted-foreground font-mono text-sm">
@@ -170,7 +179,10 @@ onMounted(fetchCalendars);
                   <TableCell class="text-muted-foreground">
                     {{ formatRelativeTime(calendar.createdAt) }}
                   </TableCell>
-                  <TableCell class="text-right" @click.stop>
+                  <TableCell
+                    class="text-right"
+                    @click.stop
+                  >
                     <Button
                       variant="ghost"
                       size="icon"
@@ -184,7 +196,10 @@ onMounted(fetchCalendars);
                 </TableRow>
               </template>
               <TableRow v-else>
-                <TableCell colspan="5" class="text-muted-foreground h-24 text-center">
+                <TableCell
+                  colspan="5"
+                  class="text-muted-foreground h-24 text-center"
+                >
                   {{ t('admin.organizations.calendars.noCalendars') }}
                 </TableCell>
               </TableRow>
@@ -192,7 +207,10 @@ onMounted(fetchCalendars);
           </Table>
         </div>
 
-        <div v-if="meta && meta.totalPages > 1" class="mt-4 flex items-center justify-end gap-2">
+        <div
+          v-if="meta && meta.totalPages > 1"
+          class="mt-4 flex items-center justify-end gap-2"
+        >
           <span class="text-muted-foreground text-sm">
             {{ t('common.labels.pageOf', { current: currentPage, total: totalPages }) }}
           </span>

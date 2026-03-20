@@ -25,7 +25,11 @@ export class OrganizationInvitation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Organization, (org) => org.invitations, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Organization,
+    (org) => org.invitations,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 

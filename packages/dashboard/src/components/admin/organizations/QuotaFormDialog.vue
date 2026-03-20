@@ -61,14 +61,19 @@ function handleSubmit() {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>{{
-          mode === 'create'
-            ? t('admin.organizations.quotaForm.createTitle')
-            : t('admin.organizations.quotaForm.editTitle')
-        }}</DialogTitle>
+        <DialogTitle>
+          {{
+            mode === 'create'
+              ? t('admin.organizations.quotaForm.createTitle')
+              : t('admin.organizations.quotaForm.editTitle')
+          }}
+        </DialogTitle>
         <DialogDescription>
           {{
             mode === 'create'
@@ -80,26 +85,50 @@ function handleSubmit() {
       <div class="grid gap-4 py-4">
         <div class="grid gap-2">
           <Label for="maxUsers">{{ t('admin.organizations.quota.maxUsers') }}</Label>
-          <Input id="maxUsers" v-model.number="formData.maxUsers" type="number" min="1" />
+          <Input
+            id="maxUsers"
+            v-model.number="formData.maxUsers"
+            type="number"
+            min="1"
+          />
         </div>
         <div class="grid gap-2">
           <Label for="maxCalendars">{{ t('admin.organizations.quota.maxCalendars') }}</Label>
-          <Input id="maxCalendars" v-model.number="formData.maxCalendars" type="number" min="1" />
+          <Input
+            id="maxCalendars"
+            v-model.number="formData.maxCalendars"
+            type="number"
+            min="1"
+          />
         </div>
         <div class="grid gap-2">
           <Label for="maxForms">{{ t('admin.organizations.quota.maxForms') }}</Label>
-          <Input id="maxForms" v-model.number="formData.maxForms" type="number" min="1" />
+          <Input
+            id="maxForms"
+            v-model.number="formData.maxForms"
+            type="number"
+            min="1"
+          />
         </div>
         <div class="flex items-center gap-2">
-          <Switch id="isActive" v-model:model-value="formData.isActive" />
+          <Switch
+            id="isActive"
+            v-model:model-value="formData.isActive"
+          />
           <Label for="isActive">{{ t('admin.common.active') }}</Label>
         </div>
       </div>
       <DialogFooter>
-        <Button variant="outline" @click="emit('cancel')">
+        <Button
+          variant="outline"
+          @click="emit('cancel')"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="isUpdating" @click="handleSubmit">
+        <Button
+          :disabled="isUpdating"
+          @click="handleSubmit"
+        >
           {{ mode === 'create' ? t('common.actions.create') : t('common.actions.save') }}
         </Button>
       </DialogFooter>

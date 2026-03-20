@@ -40,8 +40,15 @@ const availableOptions = computed(() => props.config.options ?? []);
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
       {{ config.label || fieldKey }}
-      <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+      <span
+        v-if="config.required"
+        class="text-destructive"
+      >*</span>
+      <Badge
+        v-if="showInheritedBadge"
+        variant="outline"
+        class="text-xs font-normal"
+      >
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
     </FieldLabel>
@@ -57,10 +64,16 @@ const availableOptions = computed(() => props.config.options ?? []);
         class="hover:bg-muted/50 flex cursor-pointer items-start gap-3 px-3 py-3 transition-colors"
         :class="{ 'opacity-50': disabled }"
       >
-        <RadioGroupItem :value="option.value" class="mt-0.5" />
+        <RadioGroupItem
+          :value="option.value"
+          class="mt-0.5"
+        />
         <div class="min-w-0 flex-1">
           <div class="text-sm font-medium">{{ option.label }}</div>
-          <div v-if="option.description" class="text-muted-foreground mt-0.5 text-xs leading-snug">
+          <div
+            v-if="option.description"
+            class="text-muted-foreground mt-0.5 text-xs leading-snug"
+          >
             {{ option.description }}
           </div>
         </div>
@@ -70,6 +83,9 @@ const availableOptions = computed(() => props.config.options ?? []);
     <FieldDescription v-if="config.description">
       {{ config.description }}
     </FieldDescription>
-    <FieldError v-if="error" :errors="[error]" />
+    <FieldError
+      v-if="error"
+      :errors="[error]"
+    />
   </Field>
 </template>

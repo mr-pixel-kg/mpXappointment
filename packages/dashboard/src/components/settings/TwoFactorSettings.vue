@@ -176,34 +176,65 @@ function openRegenerateDialog() {
 
 <template>
   <div class="space-y-4">
-    <div v-if="step === 'loading'" class="space-y-3">
+    <div
+      v-if="step === 'loading'"
+      class="space-y-3"
+    >
       <Skeleton class="h-5 w-48" />
       <Skeleton class="h-10 w-full" />
     </div>
 
-    <div v-else-if="step === 'disabled'" class="space-y-4">
+    <div
+      v-else-if="step === 'disabled'"
+      class="space-y-4"
+    >
       <div class="flex items-center gap-2">
         <Shield class="text-muted-foreground h-5 w-5" />
-        <Badge variant="secondary">{{ t('settings.twoFactor.disabled') }}</Badge>
+        <Badge variant="secondary">
+          {{ t('settings.twoFactor.disabled') }}
+        </Badge>
       </div>
       <p class="text-muted-foreground text-sm">
         {{ t('settings.twoFactor.chooseMethod') }}
       </p>
       <div class="flex flex-col gap-2 sm:flex-row">
-        <Button variant="outline" :disabled="isSubmitting" @click="startTotpSetup">
-          <Loader2 v-if="isSubmitting" class="animate-spin" />
-          <Smartphone v-else class="h-4 w-4" />
+        <Button
+          variant="outline"
+          :disabled="isSubmitting"
+          @click="startTotpSetup"
+        >
+          <Loader2
+            v-if="isSubmitting"
+            class="animate-spin"
+          />
+          <Smartphone
+            v-else
+            class="h-4 w-4"
+          />
           {{ t('settings.twoFactor.methodTotp') }}
         </Button>
-        <Button variant="outline" :disabled="isSubmitting" @click="startEmailSetup">
-          <Loader2 v-if="isSubmitting" class="animate-spin" />
-          <Mail v-else class="h-4 w-4" />
+        <Button
+          variant="outline"
+          :disabled="isSubmitting"
+          @click="startEmailSetup"
+        >
+          <Loader2
+            v-if="isSubmitting"
+            class="animate-spin"
+          />
+          <Mail
+            v-else
+            class="h-4 w-4"
+          />
           {{ t('settings.twoFactor.methodEmail') }}
         </Button>
       </div>
     </div>
 
-    <div v-else-if="step === 'setup-totp' || step === 'setup-email'" class="space-y-4">
+    <div
+      v-else-if="step === 'setup-totp' || step === 'setup-email'"
+      class="space-y-4"
+    >
       <p class="text-muted-foreground text-sm">
         {{
           step === 'setup-totp'
@@ -211,9 +242,15 @@ function openRegenerateDialog() {
             : t('settings.twoFactor.setupEmail.description')
         }}
       </p>
-      <div v-if="step === 'setup-totp'" class="flex flex-col items-center gap-4">
+      <div
+        v-if="step === 'setup-totp'"
+        class="flex flex-col items-center gap-4"
+      >
         <div class="rounded-lg border bg-white p-2">
-          <img :src="qrCodeDataUrl" :alt="t('settings.twoFactor.setupTotp.scanQrCode')" />
+          <img
+            :src="qrCodeDataUrl"
+            :alt="t('settings.twoFactor.setupTotp.scanQrCode')"
+          >
         </div>
         <div class="text-center">
           <p class="text-muted-foreground mb-1 text-xs">
@@ -240,35 +277,58 @@ function openRegenerateDialog() {
             @complete="handleOtpComplete"
           >
             <InputOTPGroup>
-              <InputOTPSlot v-for="i in 6" :key="i" :index="i - 1" />
+              <InputOTPSlot
+                v-for="i in 6"
+                :key="i"
+                :index="i - 1"
+              />
             </InputOTPGroup>
           </InputOTP>
         </div>
       </Field>
       <div class="flex gap-2">
-        <Button variant="outline" @click="loadStatus">
+        <Button
+          variant="outline"
+          @click="loadStatus"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="otpCode.length !== 6 || isSubmitting" @click="verifySetupCode">
-          <Loader2 v-if="isSubmitting" class="animate-spin" />
+        <Button
+          :disabled="otpCode.length !== 6 || isSubmitting"
+          @click="verifySetupCode"
+        >
+          <Loader2
+            v-if="isSubmitting"
+            class="animate-spin"
+          />
           {{ t('common.actions.confirm') }}
         </Button>
       </div>
     </div>
 
-    <div v-else-if="step === 'backup-codes'" class="space-y-4">
+    <div
+      v-else-if="step === 'backup-codes'"
+      class="space-y-4"
+    >
       <p class="text-muted-foreground text-sm">
         {{ t('settings.twoFactor.backupCodes.description') }}
       </p>
       <div class="bg-muted rounded-lg p-4">
         <div class="grid grid-cols-2 gap-2">
-          <code v-for="code in backupCodes" :key="code" class="font-mono text-sm">
+          <code
+            v-for="code in backupCodes"
+            :key="code"
+            class="font-mono text-sm"
+          >
             {{ code }}
           </code>
         </div>
       </div>
       <div class="flex gap-2">
-        <Button variant="outline" @click="copyBackupCodes">
+        <Button
+          variant="outline"
+          @click="copyBackupCodes"
+        >
           <Copy class="h-4 w-4" />
           {{ t('settings.twoFactor.backupCodes.copy') }}
         </Button>
@@ -278,7 +338,10 @@ function openRegenerateDialog() {
       </div>
     </div>
 
-    <div v-else-if="step === 'enabled'" class="space-y-4">
+    <div
+      v-else-if="step === 'enabled'"
+      class="space-y-4"
+    >
       <div class="flex items-center gap-2">
         <ShieldCheck class="h-5 w-5 text-green-600 dark:text-green-400" />
         <Badge
@@ -313,11 +376,17 @@ function openRegenerateDialog() {
         </p>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row">
-        <Button variant="outline" @click="openRegenerateDialog">
+        <Button
+          variant="outline"
+          @click="openRegenerateDialog"
+        >
           <RefreshCw class="h-4 w-4" />
           {{ t('settings.twoFactor.backupCodes.title') }}
         </Button>
-        <Button variant="destructive" @click="openDisableDialog">
+        <Button
+          variant="destructive"
+          @click="openDisableDialog"
+        >
           <KeyRound class="h-4 w-4" />
           {{ t('common.actions.delete') }}
         </Button>
@@ -347,7 +416,10 @@ function openRegenerateDialog() {
             :disabled="!dialogPassword || isSubmitting"
             @click.prevent="handleDisable"
           >
-            <Loader2 v-if="isSubmitting" class="animate-spin" />
+            <Loader2
+              v-if="isSubmitting"
+              class="animate-spin"
+            />
             {{ t('common.actions.confirm') }}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -376,7 +448,10 @@ function openRegenerateDialog() {
             :disabled="!dialogPassword || isSubmitting"
             @click.prevent="handleRegenerateBackupCodes"
           >
-            <Loader2 v-if="isSubmitting" class="animate-spin" />
+            <Loader2
+              v-if="isSubmitting"
+              class="animate-spin"
+            />
             {{ t('common.actions.confirm') }}
           </AlertDialogAction>
         </AlertDialogFooter>

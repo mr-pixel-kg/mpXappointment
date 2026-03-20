@@ -54,7 +54,10 @@ watch(calendarSlug, () => {
       :description="t('calendars.settings.description')"
     />
 
-    <Tabs :model-value="currentTab" class="w-full">
+    <Tabs
+      :model-value="currentTab"
+      class="w-full"
+    >
       <TabsList class="grid w-full grid-cols-6 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
@@ -64,8 +67,14 @@ watch(calendarSlug, () => {
             params: { orgSlug: orgSlug, calendarSlug: calendarSlug },
           }"
         >
-          <TabsTrigger :value="tab.value" class="w-full gap-2">
-            <component :is="tab.icon" class="h-4 w-4" />
+          <TabsTrigger
+            :value="tab.value"
+            class="w-full gap-2"
+          >
+            <component
+              :is="tab.icon"
+              class="h-4 w-4"
+            />
             <span class="hidden sm:inline">{{ t(tab.labelKey) }}</span>
           </TabsTrigger>
         </RouterLink>
@@ -73,7 +82,10 @@ watch(calendarSlug, () => {
     </Tabs>
 
     <RouterView v-if="!isLoading && currentCalendar" />
-    <div v-else-if="isLoading" class="space-y-6">
+    <div
+      v-else-if="isLoading"
+      class="space-y-6"
+    >
       <Card>
         <CardHeader>
           <Skeleton class="h-6 w-32" />
@@ -118,7 +130,11 @@ watch(calendarSlug, () => {
             <div class="space-y-2">
               <Skeleton class="h-4 w-12" />
               <div class="flex flex-wrap gap-2">
-                <Skeleton v-for="i in 10" :key="i" class="h-8 w-8 rounded-full" />
+                <Skeleton
+                  v-for="i in 10"
+                  :key="i"
+                  class="h-8 w-8 rounded-full"
+                />
               </div>
               <Skeleton class="h-4 w-40" />
             </div>

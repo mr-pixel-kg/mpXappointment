@@ -172,19 +172,28 @@ function handleDialogSave(data: UpdateTagItemDto) {
         </TooltipTrigger>
         <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
       </Tooltip>
-      <Button v-else @click="handleAdd">
+      <Button
+        v-else
+        @click="handleAdd"
+      >
         <Plus class="h-4 w-4" />
         {{ t('organizations.settings.tagsManager.add') }}
       </Button>
     </div>
 
-    <div v-if="props.isLoading" class="space-y-3">
+    <div
+      v-if="props.isLoading"
+      class="space-y-3"
+    >
       <Skeleton class="h-14 w-full" />
       <Skeleton class="h-14 w-full" />
       <Skeleton class="h-14 w-full" />
     </div>
 
-    <div v-else class="rounded-md border">
+    <div
+      v-else
+      class="rounded-md border"
+    >
       <div class="bg-muted/50 flex items-center justify-between border-b px-4 py-3">
         <span class="text-sm font-medium">
           {{ t('organizations.settings.tagsManager.count', { count: filteredTags.length }) }}
@@ -226,13 +235,20 @@ function handleDialogSave(data: UpdateTagItemDto) {
             </div>
 
             <div class="mx-2 shrink-0">
-              <Badge variant="secondary" :class="getScopeBadgeClass(tag.scope)" class="text-xs">
+              <Badge
+                variant="secondary"
+                :class="getScopeBadgeClass(tag.scope)"
+                class="text-xs"
+              >
                 {{ getScopeLabel(tag.scope) }}
               </Badge>
             </div>
 
             <div class="mx-2 w-5 shrink-0">
-              <Group v-if="tag.isGroup" class="text-muted-foreground h-4 w-4" />
+              <Group
+                v-if="tag.isGroup"
+                class="text-muted-foreground h-4 w-4"
+              />
             </div>
 
             <div class="text-muted-foreground mx-2 flex shrink-0 items-center gap-3 text-sm">
@@ -249,7 +265,11 @@ function handleDialogSave(data: UpdateTagItemDto) {
             <div class="ml-2 shrink-0">
               <DropdownMenu v-if="props.canManage">
                 <DropdownMenuTrigger as-child>
-                  <Button variant="ghost" size="icon" class="h-8 w-8">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    class="h-8 w-8"
+                  >
                     <MoreHorizontal class="h-4 w-4" />
                     <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
                   </Button>
@@ -279,7 +299,10 @@ function handleDialogSave(data: UpdateTagItemDto) {
       >
         {{ t('organizations.settings.tagsManager.noResults') }}
       </div>
-      <div v-else class="text-muted-foreground flex h-24 items-center justify-center text-sm">
+      <div
+        v-else
+        class="text-muted-foreground flex h-24 items-center justify-center text-sm"
+      >
         {{ t('organizations.settings.tagsManager.empty') }}
       </div>
     </div>

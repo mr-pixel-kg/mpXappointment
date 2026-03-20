@@ -76,7 +76,10 @@ function isActive(routeName: string): boolean {
     <SidebarGroupLabel>{{ t('admin.navigation.title') }}</SidebarGroupLabel>
 
     <SidebarMenu>
-      <SidebarMenuItem v-for="item in navItems" :key="item.title">
+      <SidebarMenuItem
+        v-for="item in navItems"
+        :key="item.title"
+      >
         <SidebarMenuButton
           :tooltip="item.title"
           :is-active="isActive(String(item.to.name))"

@@ -64,7 +64,10 @@ function getMemberName(): string {
 </script>
 
 <template>
-  <Dialog :open="props.open" @update:open="emit('update:open', $event)">
+  <Dialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <DialogContent class="sm:max-w-[425px]">
       <DialogHeader>
         <DialogTitle>{{ t('admin.organizations.members.updateRoleDialog.title') }}</DialogTitle>
@@ -78,7 +81,10 @@ function getMemberName(): string {
       <div class="grid gap-4 py-4">
         <div class="grid gap-2">
           <Label>{{ t('admin.organizations.members.role') }}</Label>
-          <Select v-model="selectedRole" :disabled="isUpdating">
+          <Select
+            v-model="selectedRole"
+            :disabled="isUpdating"
+          >
             <SelectTrigger>
               <SelectValue :placeholder="t('admin.organizations.members.selectRole')" />
             </SelectTrigger>
@@ -98,10 +104,17 @@ function getMemberName(): string {
       </div>
 
       <DialogFooter>
-        <Button variant="outline" :disabled="isUpdating" @click="emit('cancel')">
+        <Button
+          variant="outline"
+          :disabled="isUpdating"
+          @click="emit('cancel')"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="isUpdating || !selectedRole" @click="handleConfirm">
+        <Button
+          :disabled="isUpdating || !selectedRole"
+          @click="handleConfirm"
+        >
           {{ isUpdating ? t('common.status.updating') : t('common.actions.update') }}
         </Button>
       </DialogFooter>

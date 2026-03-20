@@ -43,7 +43,11 @@ function navigateToOrganization() {
           <CardDescription>{{ t('admin.forms.info.description') }}</CardDescription>
         </div>
       </div>
-      <Button variant="outline" size="sm" @click="emit('openEdit')">
+      <Button
+        variant="outline"
+        size="sm"
+        @click="emit('openEdit')"
+      >
         <Pencil class="mr-2 h-4 w-4" />
         {{ t('common.actions.edit') }}
       </Button>
@@ -60,8 +64,13 @@ function navigateToOrganization() {
           </AvatarFallback>
         </Avatar>
         <div>
-          <h3 class="text-lg font-semibold">{{ form.name }}</h3>
-          <p v-if="form.description" class="text-muted-foreground text-sm">
+          <h3 class="text-lg font-semibold">
+            {{ form.name }}
+          </h3>
+          <p
+            v-if="form.description"
+            class="text-muted-foreground text-sm"
+          >
             {{ form.description }}
           </p>
         </div>
@@ -74,7 +83,11 @@ function navigateToOrganization() {
           <span class="text-muted-foreground text-sm">{{
             t('admin.forms.info.organization')
           }}</span>
-          <Button variant="link" class="h-auto p-0" @click="navigateToOrganization">
+          <Button
+            variant="link"
+            class="h-auto p-0"
+            @click="navigateToOrganization"
+          >
             {{ organizationName }}
             <ExternalLink class="ml-1 h-3 w-3" />
           </Button>
@@ -108,7 +121,10 @@ function navigateToOrganization() {
 
         <div class="flex items-center justify-between">
           <span class="text-muted-foreground text-sm">{{ t('admin.forms.info.tags') }}</span>
-          <div v-if="form.tags?.length" class="flex flex-wrap justify-end gap-1">
+          <div
+            v-if="form.tags?.length"
+            class="flex flex-wrap justify-end gap-1"
+          >
             <Badge
               v-for="tag in form.tags"
               :key="tag.id"
@@ -122,7 +138,10 @@ function navigateToOrganization() {
               {{ tag.name }}
             </Badge>
           </div>
-          <span v-else class="text-muted-foreground text-sm">
+          <span
+            v-else
+            class="text-muted-foreground text-sm"
+          >
             {{ t('admin.forms.info.noTags') }}
           </span>
         </div>

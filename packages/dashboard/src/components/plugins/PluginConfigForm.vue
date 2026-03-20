@@ -210,7 +210,11 @@ defineExpose({
 </script>
 
 <template>
-  <form id="plugin-config-form" class="space-y-5" @submit.prevent="handleSubmit">
+  <form
+    id="plugin-config-form"
+    class="space-y-5"
+    @submit.prevent="handleSubmit"
+  >
     <template v-if="!hasGroups">
       <ConfigFieldRenderer
         v-for="[key, fieldConfig] in sortedFields"

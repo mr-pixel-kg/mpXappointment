@@ -111,37 +111,49 @@ const routes: RouteRecordRaw[] = [
                     path: 'general',
                     name: 'calendar-settings-general',
                     component: () =>
-                      import('@/views/dashboard/organizations/calendars/settings/CalendarGeneralView.vue'),
+                      import(
+                        '@/views/dashboard/organizations/calendars/settings/CalendarGeneralView.vue'
+                      ),
                   },
                   {
                     path: 'availability',
                     name: 'calendar-settings-availability',
                     component: () =>
-                      import('@/views/dashboard/organizations/calendars/settings/CalendarAvailabilityView.vue'),
+                      import(
+                        '@/views/dashboard/organizations/calendars/settings/CalendarAvailabilityView.vue'
+                      ),
                   },
                   {
                     path: 'members',
                     name: 'calendar-settings-members',
                     component: () =>
-                      import('@/views/dashboard/organizations/calendars/settings/CalendarMembersView.vue'),
+                      import(
+                        '@/views/dashboard/organizations/calendars/settings/CalendarMembersView.vue'
+                      ),
                   },
                   {
                     path: 'forms',
                     name: 'calendar-settings-forms',
                     component: () =>
-                      import('@/views/dashboard/organizations/calendars/settings/CalendarFormsView.vue'),
+                      import(
+                        '@/views/dashboard/organizations/calendars/settings/CalendarFormsView.vue'
+                      ),
                   },
                   {
                     path: 'appointments',
                     name: 'calendar-settings-appointments',
                     component: () =>
-                      import('@/views/dashboard/organizations/calendars/settings/CalendarAppointmentsView.vue'),
+                      import(
+                        '@/views/dashboard/organizations/calendars/settings/CalendarAppointmentsView.vue'
+                      ),
                   },
                   {
                     path: 'plugins',
                     name: 'calendar-settings-plugins',
                     component: () =>
-                      import('@/views/dashboard/organizations/calendars/settings/CalendarPluginsView.vue'),
+                      import(
+                        '@/views/dashboard/organizations/calendars/settings/CalendarPluginsView.vue'
+                      ),
                   },
                 ],
               },
@@ -229,7 +241,9 @@ const routes: RouteRecordRaw[] = [
                 path: 'invitations',
                 name: 'organization-settings-invitations',
                 component: () =>
-                  import('@/views/dashboard/organizations/settings/OrganizationInvitationsView.vue'),
+                  import(
+                    '@/views/dashboard/organizations/settings/OrganizationInvitationsView.vue'
+                  ),
                 meta: { breadcrumb: { labelKey: 'organizations.settings.invitations' } },
               },
               {

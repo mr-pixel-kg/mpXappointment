@@ -82,7 +82,10 @@ const canSubmit = computed(() => {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('calendars.settings.editFormDialog.title') }}</DialogTitle>
@@ -91,9 +94,14 @@ const canSubmit = computed(() => {
         </DialogDescription>
       </DialogHeader>
 
-      <div v-if="props.calendarForm" class="space-y-4 py-4">
+      <div
+        v-if="props.calendarForm"
+        class="space-y-4 py-4"
+      >
         <div class="bg-muted/50 rounded-lg border p-3">
-          <p class="truncate font-medium">{{ props.calendarForm.form.name }}</p>
+          <p class="truncate font-medium">
+            {{ props.calendarForm.form.name }}
+          </p>
           <p
             v-if="props.calendarForm.form.description"
             class="text-muted-foreground truncate text-sm"
@@ -126,7 +134,10 @@ const canSubmit = computed(() => {
                 {{ t('calendars.settings.attachFormDialog.isActiveDescription') }}
               </p>
             </div>
-            <Switch v-model:model-value="isActive" :disabled="props.isLoading" />
+            <Switch
+              v-model:model-value="isActive"
+              :disabled="props.isLoading"
+            />
           </div>
 
           <div class="flex items-center justify-between rounded-lg border p-4">
@@ -136,17 +147,31 @@ const canSubmit = computed(() => {
                 {{ t('calendars.settings.attachFormDialog.confirmationDescription') }}
               </p>
             </div>
-            <Switch v-model:model-value="confirmationRequired" :disabled="props.isLoading" />
+            <Switch
+              v-model:model-value="confirmationRequired"
+              :disabled="props.isLoading"
+            />
           </div>
         </div>
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" :disabled="props.isLoading" @click="close">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="props.isLoading"
+          @click="close"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="!canSubmit" @click="handleSubmit">
-          <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
+        <Button
+          :disabled="!canSubmit"
+          @click="handleSubmit"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
           {{
             props.isLoading
               ? t('common.status.saving')

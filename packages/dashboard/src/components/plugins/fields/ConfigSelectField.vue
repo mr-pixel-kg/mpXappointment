@@ -71,8 +71,15 @@ function cancelCustomInput() {
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
       {{ config.label || fieldKey }}
-      <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+      <span
+        v-if="config.required"
+        class="text-destructive"
+      >*</span>
+      <Badge
+        v-if="showInheritedBadge"
+        variant="outline"
+        class="text-xs font-normal"
+      >
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
     </FieldLabel>
@@ -92,9 +99,19 @@ function cancelCustomInput() {
       {{ t('plugins.config.fields.select.noOptions') }}
     </div>
 
-    <div v-else-if="!showCustomInput" class="flex gap-2">
-      <Select v-model="value" :disabled="disabled">
-        <SelectTrigger :id="fieldKey" class="flex-1" :aria-invalid="!!error || undefined">
+    <div
+      v-else-if="!showCustomInput"
+      class="flex gap-2"
+    >
+      <Select
+        v-model="value"
+        :disabled="disabled"
+      >
+        <SelectTrigger
+          :id="fieldKey"
+          class="flex-1"
+          :aria-invalid="!!error || undefined"
+        >
           <SelectValue
             :placeholder="
               showInheritedBadge
@@ -106,10 +123,17 @@ function cancelCustomInput() {
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem v-for="option in availableOptions" :key="option.value" :value="option.value">
+          <SelectItem
+            v-for="option in availableOptions"
+            :key="option.value"
+            :value="option.value"
+          >
             <div>
               <span>{{ option.label }}</span>
-              <span v-if="option.description" class="text-muted-foreground ml-2 text-xs">
+              <span
+                v-if="option.description"
+                class="text-muted-foreground ml-2 text-xs"
+              >
                 {{ option.description }}
               </span>
             </div>
@@ -129,7 +153,10 @@ function cancelCustomInput() {
       </Button>
     </div>
 
-    <div v-else class="flex gap-2">
+    <div
+      v-else
+      class="flex gap-2"
+    >
       <Input
         v-model="customValue"
         :placeholder="t('plugins.config.fields.select.customPlaceholder')"
@@ -145,7 +172,12 @@ function cancelCustomInput() {
       >
         {{ t('common.actions.apply') }}
       </Button>
-      <Button type="button" variant="ghost" :disabled="disabled" @click="cancelCustomInput">
+      <Button
+        type="button"
+        variant="ghost"
+        :disabled="disabled"
+        @click="cancelCustomInput"
+      >
         {{ t('common.actions.cancel') }}
       </Button>
     </div>
@@ -153,6 +185,9 @@ function cancelCustomInput() {
     <FieldDescription v-if="config.description">
       {{ config.description }}
     </FieldDescription>
-    <FieldError v-if="error" :errors="[error]" />
+    <FieldError
+      v-if="error"
+      :errors="[error]"
+    />
   </Field>
 </template>

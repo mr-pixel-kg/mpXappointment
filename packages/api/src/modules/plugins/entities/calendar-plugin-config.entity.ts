@@ -20,14 +20,22 @@ export class CalendarPluginConfig {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Calendar, (calendar) => calendar.pluginConfigs, { onDelete: 'CASCADE' })
+  @ManyToOne(
+    () => Calendar,
+    (calendar) => calendar.pluginConfigs,
+    { onDelete: 'CASCADE' },
+  )
   @JoinColumn({ name: 'calendarId' })
   calendar: Calendar;
 
-  @ManyToOne(() => OrganizationPluginConfig, (config) => config.calendarPluginConfigs, {
-    nullable: true,
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(
+    () => OrganizationPluginConfig,
+    (config) => config.calendarPluginConfigs,
+    {
+      nullable: true,
+      onDelete: 'CASCADE',
+    },
+  )
   @JoinColumn({ name: 'organizationPluginConfigId' })
   organizationPluginConfig: OrganizationPluginConfig | null;
 

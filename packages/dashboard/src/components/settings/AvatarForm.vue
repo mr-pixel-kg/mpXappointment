@@ -70,7 +70,10 @@ function handleDelete() {
 <template>
   <div class="flex items-center gap-6">
     <Avatar class="h-24 w-24">
-      <AvatarImage :src="currentAvatar?.url ?? ''" alt="Avatar" />
+      <AvatarImage
+        :src="currentAvatar?.url ?? ''"
+        alt="Avatar"
+      />
       <AvatarFallback class="text-2xl">
         {{ userInitials }}
       </AvatarFallback>
@@ -83,12 +86,23 @@ function handleDelete() {
         accept="image/png,image/jpeg,image/webp"
         class="hidden"
         @change="handleFileSelect"
-      />
+      >
 
       <div class="flex gap-2">
-        <Button type="button" variant="outline" :disabled="isLoading" @click="triggerFileInput">
-          <Loader2 v-if="isLoading" class="animate-spin" />
-          <Upload v-else class="h-4 w-4" />
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="isLoading"
+          @click="triggerFileInput"
+        >
+          <Loader2
+            v-if="isLoading"
+            class="animate-spin"
+          />
+          <Upload
+            v-else
+            class="h-4 w-4"
+          />
           {{ isLoading ? t('common.status.uploading') : t('settings.avatar.upload') }}
         </Button>
 
@@ -109,6 +123,10 @@ function handleDelete() {
       </p>
     </div>
 
-    <ImageCropDialog v-model:open="showCropDialog" :file="selectedFile" @crop="handleCrop" />
+    <ImageCropDialog
+      v-model:open="showCropDialog"
+      :file="selectedFile"
+      @crop="handleCrop"
+    />
   </div>
 </template>

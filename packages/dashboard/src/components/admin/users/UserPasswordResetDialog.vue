@@ -29,7 +29,10 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <AlertDialog :open="props.open" @update:open="emit('update:open', $event)">
+  <AlertDialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ t('admin.users.passwordResetDialog.title') }}</AlertDialogTitle>
@@ -39,10 +42,16 @@ const { t } = useI18n();
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel :disabled="isUpdating" @click="emit('cancel')">
+        <AlertDialogCancel
+          :disabled="isUpdating"
+          @click="emit('cancel')"
+        >
           {{ t('common.actions.cancel') }}
         </AlertDialogCancel>
-        <AlertDialogAction :disabled="isUpdating" @click="emit('confirm')">
+        <AlertDialogAction
+          :disabled="isUpdating"
+          @click="emit('confirm')"
+        >
           <KeyRound class="mr-2 h-4 w-4" />
           {{ t('admin.users.passwordResetDialog.confirm') }}
         </AlertDialogAction>

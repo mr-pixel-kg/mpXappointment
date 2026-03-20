@@ -23,10 +23,9 @@ import { buildDiscordPayload } from '../utils/embed-builder';
     PluginEventType.APPOINTMENT_UPDATED,
   ],
 })
-export class DiscordAppointmentHandler implements IPluginEventHandler<
-  AppointmentEventData,
-  DiscordPluginConfig
-> {
+export class DiscordAppointmentHandler
+  implements IPluginEventHandler<AppointmentEventData, DiscordPluginConfig>
+{
   constructor(private readonly webhookService: DiscordWebhookService) {}
 
   async handle(

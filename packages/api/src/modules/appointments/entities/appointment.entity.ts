@@ -36,9 +36,13 @@ export class Appointment {
   @Column({ type: 'timestamptz' })
   end: Date;
 
-  @ManyToOne(() => Calendar, (calendar) => calendar.appointments, {
-    onDelete: 'CASCADE',
-  })
+  @ManyToOne(
+    () => Calendar,
+    (calendar) => calendar.appointments,
+    {
+      onDelete: 'CASCADE',
+    },
+  )
   @JoinColumn({ name: 'calendarId' })
   calendar: Calendar;
 

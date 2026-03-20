@@ -89,7 +89,10 @@ function close() {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="close">
+  <Dialog
+    :open="open"
+    @update:open="close"
+  >
     <DialogContent class="max-w-md">
       <DialogHeader>
         <DialogTitle>{{ t('settings.avatar.cropTitle') }}</DialogTitle>
@@ -119,22 +122,45 @@ function close() {
           />
         </div>
 
-        <div v-if="!isMobile" class="flex justify-center gap-2">
-          <Button type="button" variant="outline" size="icon" @click="cropperRef?.zoom(0.8)">
+        <div
+          v-if="!isMobile"
+          class="flex justify-center gap-2"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            @click="cropperRef?.zoom(0.8)"
+          >
             <ZoomOut class="h-4 w-4" />
           </Button>
-          <Button type="button" variant="outline" size="icon" @click="cropperRef?.zoom(1.25)">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            @click="cropperRef?.zoom(1.25)"
+          >
             <ZoomIn class="h-4 w-4" />
           </Button>
         </div>
       </div>
 
       <DialogFooter>
-        <Button variant="outline" :disabled="isProcessing" @click="close">
+        <Button
+          variant="outline"
+          :disabled="isProcessing"
+          @click="close"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button :disabled="isProcessing" @click="applyCrop">
-          <Loader2 v-if="isProcessing" class="animate-spin" />
+        <Button
+          :disabled="isProcessing"
+          @click="applyCrop"
+        >
+          <Loader2
+            v-if="isProcessing"
+            class="animate-spin"
+          />
           {{ isProcessing ? t('common.status.processing') : t('common.actions.apply') }}
         </Button>
       </DialogFooter>

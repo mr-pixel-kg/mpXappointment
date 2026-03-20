@@ -79,8 +79,12 @@ const members = [
           {{ member.initials }}
         </div>
         <div class="min-w-0 flex-1">
-          <div class="text-foreground truncate text-[10px] font-medium">{{ member.name }}</div>
-          <div class="text-muted-foreground truncate text-[8px]">{{ member.email }}</div>
+          <div class="text-foreground truncate text-[10px] font-medium">
+            {{ member.name }}
+          </div>
+          <div class="text-muted-foreground truncate text-[8px]">
+            {{ member.email }}
+          </div>
         </div>
         <div
           class="shrink-0 rounded border px-1.5 py-0.5 text-[8px] font-medium"

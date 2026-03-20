@@ -452,7 +452,10 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
       <div class="grid min-h-0 flex-1 grid-cols-[380px_1fr] gap-6">
         <div class="overflow-y-scroll">
           <div class="space-y-5 pr-2">
-            <div v-if="bookingInstances.length > 1" class="space-y-2">
+            <div
+              v-if="bookingInstances.length > 1"
+              class="space-y-2"
+            >
               <Label>{{ t('calendars.settings.embedDialog.bookingInstance') }}</Label>
               <Select v-model="selectedInstanceIndex">
                 <SelectTrigger>
@@ -470,7 +473,10 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
               </Select>
             </div>
 
-            <Tabs v-model="embedType" class="w-full">
+            <Tabs
+              v-model="embedType"
+              class="w-full"
+            >
               <TabsList class="inline-flex w-auto overflow-x-auto">
                 <TabsTrigger value="widget">
                   {{ t('calendars.settings.embedDialog.types.widget') }}
@@ -486,7 +492,10 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="widget" class="space-y-5 pt-4">
+              <TabsContent
+                value="widget"
+                class="space-y-5 pt-4"
+              >
                 <EmbedWidgetSettings
                   v-model:primary-color="primaryColor"
                   v-model:dark-mode="darkMode"
@@ -494,7 +503,10 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
                 />
               </TabsContent>
 
-              <TabsContent value="inline" class="space-y-5 pt-4">
+              <TabsContent
+                value="inline"
+                class="space-y-5 pt-4"
+              >
                 <EmbedInlineSettings
                   v-model:primary-color="primaryColor"
                   v-model:border-radius="borderRadius"
@@ -507,7 +519,10 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
                 />
               </TabsContent>
 
-              <TabsContent value="popup" class="space-y-5 pt-4">
+              <TabsContent
+                value="popup"
+                class="space-y-5 pt-4"
+              >
                 <EmbedPopupSettings
                   v-model:primary-color="primaryColor"
                   v-model:border-radius="borderRadius"
@@ -519,7 +534,10 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
                 />
               </TabsContent>
 
-              <TabsContent value="floating" class="space-y-5 pt-4">
+              <TabsContent
+                value="floating"
+                class="space-y-5 pt-4"
+              >
                 <EmbedFloatingSettings
                   v-model:primary-color="primaryColor"
                   v-model:border-radius="borderRadius"
@@ -578,9 +596,20 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
               <h3 class="text-sm font-medium">
                 {{ t('calendars.settings.embedDialog.code.title') }}
               </h3>
-              <Button variant="outline" size="sm" class="gap-2" @click="copyToClipboard">
-                <Check v-if="copied" class="h-3.5 w-3.5" />
-                <Copy v-else class="h-3.5 w-3.5" />
+              <Button
+                variant="outline"
+                size="sm"
+                class="gap-2"
+                @click="copyToClipboard"
+              >
+                <Check
+                  v-if="copied"
+                  class="h-3.5 w-3.5"
+                />
+                <Copy
+                  v-else
+                  class="h-3.5 w-3.5"
+                />
                 {{
                   copied
                     ? t('calendars.settings.embedDialog.code.copied')

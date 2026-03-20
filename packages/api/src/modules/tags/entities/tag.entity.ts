@@ -44,10 +44,16 @@ export class Tag {
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
-  @OneToMany(() => CalendarTag, (ct) => ct.tag)
+  @OneToMany(
+    () => CalendarTag,
+    (ct) => ct.tag,
+  )
   calendarTags: CalendarTag[];
 
-  @OneToMany(() => FormTag, (ft) => ft.tag)
+  @OneToMany(
+    () => FormTag,
+    (ft) => ft.tag,
+  )
   formTags: FormTag[];
 
   @CreateDateColumn({ type: 'timestamptz' })

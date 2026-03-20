@@ -45,7 +45,10 @@ const isConfirmValid = () => confirmName.value === props.organization?.name;
 </script>
 
 <template>
-  <AlertDialog :open="props.open" @update:open="emit('update:open', $event)">
+  <AlertDialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ t('admin.organizations.delete.title') }}</AlertDialogTitle>
@@ -75,7 +78,11 @@ const isConfirmValid = () => confirmName.value === props.organization?.name;
       </div>
 
       <AlertDialogFooter>
-        <Button variant="outline" :disabled="isDeleting" @click="emit('cancel')">
+        <Button
+          variant="outline"
+          :disabled="isDeleting"
+          @click="emit('cancel')"
+        >
           {{ t('common.actions.cancel') }}
         </Button>
         <Button

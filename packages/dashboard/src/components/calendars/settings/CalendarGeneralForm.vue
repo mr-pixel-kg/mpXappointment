@@ -259,9 +259,15 @@ defineExpose({ reset: resetForm });
 </script>
 
 <template>
-  <form class="flex flex-col" @submit="onSubmit">
+  <form
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-6">
-      <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="name">
+      <VeeField
+        v-slot="{ value, handleChange, handleBlur, errors }"
+        name="name"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="calendar-name">
             {{ t('calendars.settings.generalForm.name') }}
@@ -278,11 +284,17 @@ defineExpose({ reset: resetForm });
           <FieldDescription>
             {{ t('calendars.settings.generalForm.nameDescription') }}
           </FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="slug">
+      <VeeField
+        v-slot="{ value, handleChange, handleBlur, errors }"
+        name="slug"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="calendar-slug">
             {{ t('calendars.settings.generalForm.slug') }}
@@ -299,11 +311,17 @@ defineExpose({ reset: resetForm });
           <FieldDescription>
             {{ t('calendars.settings.generalForm.slugDescription') }}
           </FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ value, handleChange, handleBlur, errors }" name="description">
+      <VeeField
+        v-slot="{ value, handleChange, handleBlur, errors }"
+        name="description"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="calendar-description">
             {{ t('calendars.settings.generalForm.description') }}
@@ -321,7 +339,10 @@ defineExpose({ reset: resetForm });
           <FieldDescription>
             {{ t('calendars.settings.generalForm.descriptionDescription') }}
           </FieldDescription>
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
@@ -353,14 +374,17 @@ defineExpose({ reset: resetForm });
             ]"
             :style="isCustomColor ? { backgroundColor: selectedColor } : {}"
           >
-            <Pipette v-if="!isCustomColor" class="text-muted-foreground h-4 w-4" />
+            <Pipette
+              v-if="!isCustomColor"
+              class="text-muted-foreground h-4 w-4"
+            />
             <input
               type="color"
               class="absolute h-0 w-0 opacity-0"
               :value="selectedColor"
               :disabled="isFormDisabled"
               @input="handleCustomColorChange"
-            />
+            >
           </label>
         </div>
         <FieldDescription>
@@ -388,7 +412,10 @@ defineExpose({ reset: resetForm });
               <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent class="w-full p-0 sm:w-80" align="start">
+          <PopoverContent
+            class="w-full p-0 sm:w-80"
+            align="start"
+          >
             <Command
               multiple
               :model-value="selectedTagIds"
@@ -398,7 +425,11 @@ defineExpose({ reset: resetForm });
               <CommandList class="max-h-60">
                 <CommandEmpty>{{ t('calendars.settings.generalForm.tagsEmpty') }}</CommandEmpty>
                 <CommandGroup>
-                  <CommandItem v-for="tag in applicableTags" :key="tag.id" :value="tag.id">
+                  <CommandItem
+                    v-for="tag in applicableTags"
+                    :key="tag.id"
+                    :value="tag.id"
+                  >
                     <Check
                       class="mr-2 h-4 w-4"
                       :class="selectedTagIds.includes(tag.id) ? 'opacity-100' : 'opacity-0'"
@@ -413,7 +444,10 @@ defineExpose({ reset: resetForm });
                     >
                       {{ tag.name }}
                     </Badge>
-                    <span v-if="tag.description" class="text-muted-foreground truncate text-xs">
+                    <span
+                      v-if="tag.description"
+                      class="text-muted-foreground truncate text-xs"
+                    >
                       {{ tag.description }}
                     </span>
                   </CommandItem>
@@ -422,7 +456,10 @@ defineExpose({ reset: resetForm });
             </Command>
           </PopoverContent>
         </Popover>
-        <div v-if="selectedTagIds.length > 0" class="mt-2 flex flex-wrap gap-1.5">
+        <div
+          v-if="selectedTagIds.length > 0"
+          class="mt-2 flex flex-wrap gap-1.5"
+        >
           <Badge
             v-for="tagId in selectedTagIds"
             :key="tagId"
@@ -447,8 +484,14 @@ defineExpose({ reset: resetForm });
         <FieldLabel for="calendar-visibility">
           {{ t('calendars.settings.generalForm.visibility') }}
         </FieldLabel>
-        <Select v-model="selectedVisibility" :disabled="isFormDisabled">
-          <SelectTrigger id="calendar-visibility" class="w-full sm:w-60">
+        <Select
+          v-model="selectedVisibility"
+          :disabled="isFormDisabled"
+        >
+          <SelectTrigger
+            id="calendar-visibility"
+            class="w-full sm:w-60"
+          >
             <SelectValue :placeholder="t('calendars.settings.generalForm.visibilityPlaceholder')" />
           </SelectTrigger>
           <SelectContent>
@@ -489,7 +532,10 @@ defineExpose({ reset: resetForm });
                 <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent class="w-full p-0 sm:w-80" align="start">
+            <PopoverContent
+              class="w-full p-0 sm:w-80"
+              align="start"
+            >
               <Command>
                 <CommandInput :placeholder="t('timezone.searchPlaceholder')" />
                 <CommandList class="max-h-80">
@@ -533,21 +579,32 @@ defineExpose({ reset: resetForm });
 
       <div class="flex items-center justify-between rounded-lg border p-4">
         <div class="space-y-0.5">
-          <Label for="calendar-active" class="text-base">{{
+          <Label
+            for="calendar-active"
+            class="text-base"
+          >{{
             t('calendars.settings.generalForm.isActive')
           }}</Label>
           <p class="text-muted-foreground text-sm">
             {{ t('calendars.settings.generalForm.isActiveDescription') }}
           </p>
         </div>
-        <Switch id="calendar-active" v-model:model-value="isActive" :disabled="isFormDisabled" />
+        <Switch
+          id="calendar-active"
+          v-model:model-value="isActive"
+          :disabled="isFormDisabled"
+        />
       </div>
 
       <TooltipProvider v-if="props.disabled">
         <Tooltip>
           <TooltipTrigger as-child>
             <span class="w-fit">
-              <Button type="submit" class="w-fit" disabled>
+              <Button
+                type="submit"
+                class="w-fit"
+                disabled
+              >
                 {{ t('common.actions.saveChanges') }}
               </Button>
             </span>
@@ -557,8 +614,16 @@ defineExpose({ reset: resetForm });
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <Button v-else type="submit" class="w-fit" :disabled="!hasChanges || props.isLoading">
-        <Loader2 v-if="props.isLoading" class="mr-2 h-4 w-4 animate-spin" />
+      <Button
+        v-else
+        type="submit"
+        class="w-fit"
+        :disabled="!hasChanges || props.isLoading"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="mr-2 h-4 w-4 animate-spin"
+        />
         {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
       </Button>
     </FieldGroup>

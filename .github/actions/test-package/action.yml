@@ -29,8 +29,12 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: pnpm install --frozen-lockfile --prefer-offline --filter ${{ inputs.package-name }}...
+      run: pnpm install --frozen-lockfile --prefer-offline --filter ${{ inputs.package-name }}... --filter mpxappointment
+
+    - name: Format check
+      shell: bash
       working-directory: ./${{ inputs.package-dir }}
+      run: pnpm format:check
 
     - name: Lint
       shell: bash

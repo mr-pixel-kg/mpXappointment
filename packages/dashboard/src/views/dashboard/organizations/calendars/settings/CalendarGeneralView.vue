@@ -79,7 +79,10 @@ const calendarInitials = computed(() => {
       </CardContent>
     </Card>
 
-    <Card v-if="isOwner || isMember" class="border-destructive/50">
+    <Card
+      v-if="isOwner || isMember"
+      class="border-destructive/50"
+    >
       <CardHeader>
         <CardTitle class="text-destructive flex items-center gap-2">
           <AlertTriangle class="h-5 w-5" />

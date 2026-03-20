@@ -66,16 +66,22 @@ function truncate(val: string): string {
 </script>
 
 <template>
-  <span v-if="isEmpty(value)" class="text-muted-foreground">-</span>
+  <span
+    v-if="isEmpty(value)"
+    class="text-muted-foreground"
+  >-</span>
 
   <img
     v-else-if="isImageUrl(value)"
     :src="value as string"
     class="h-12 w-12 rounded object-cover"
     alt="Value"
-  />
+  >
 
-  <div v-else-if="isObject(value)" class="space-y-1 text-sm">
+  <div
+    v-else-if="isObject(value)"
+    class="space-y-1 text-sm"
+  >
     <template v-if="currentDepth < maxDepth">
       <div
         v-for="(v, k) in value"
@@ -84,15 +90,24 @@ function truncate(val: string): string {
         :class="{ 'border-muted ml-2 border-l pl-2': currentDepth > 0 }"
       >
         <span class="text-muted-foreground shrink-0 font-medium">{{ k }}:</span>
-        <AuditValueDisplay :value="v" :depth="currentDepth + 1" />
+        <AuditValueDisplay
+          :value="v"
+          :depth="currentDepth + 1"
+        />
       </div>
     </template>
-    <pre v-else class="text-muted-foreground font-mono text-xs">{{
+    <pre
+      v-else
+      class="text-muted-foreground font-mono text-xs"
+    >{{
       JSON.stringify(value, null, 2)
     }}</pre>
   </div>
 
-  <div v-else-if="isArray(value)" class="space-y-1 text-sm">
+  <div
+    v-else-if="isArray(value)"
+    class="space-y-1 text-sm"
+  >
     <template v-if="currentDepth < maxDepth">
       <div
         v-for="(v, i) in value"
@@ -101,24 +116,39 @@ function truncate(val: string): string {
         :class="{ 'border-muted ml-2 border-l pl-2': currentDepth > 0 }"
       >
         <span class="text-muted-foreground shrink-0">[{{ i }}]:</span>
-        <AuditValueDisplay :value="v" :depth="currentDepth + 1" />
+        <AuditValueDisplay
+          :value="v"
+          :depth="currentDepth + 1"
+        />
       </div>
     </template>
-    <pre v-else class="text-muted-foreground font-mono text-xs">{{
+    <pre
+      v-else
+      class="text-muted-foreground font-mono text-xs"
+    >{{
       JSON.stringify(value, null, 2)
     }}</pre>
   </div>
 
-  <span v-else-if="isDateString(value)" class="font-mono text-sm">
+  <span
+    v-else-if="isDateString(value)"
+    class="font-mono text-sm"
+  >
     {{ formatDate(value as string) }}
   </span>
 
-  <Badge v-else-if="typeof value === 'boolean'" :variant="value ? 'default' : 'secondary'">
+  <Badge
+    v-else-if="typeof value === 'boolean'"
+    :variant="value ? 'default' : 'secondary'"
+  >
     {{ value }}
   </Badge>
 
   <template v-else-if="shouldTruncate(value)">
-    <span v-if="!isExpanded" class="inline-flex items-baseline gap-1">
+    <span
+      v-if="!isExpanded"
+      class="inline-flex items-baseline gap-1"
+    >
       <span class="font-mono text-sm">{{ truncate(value as string) }}</span>
       <button
         class="text-muted-foreground hover:text-foreground text-xs underline"
@@ -127,7 +157,10 @@ function truncate(val: string): string {
         {{ t('admin.audit.changes.more') }}
       </button>
     </span>
-    <span v-else class="inline-flex items-baseline gap-1">
+    <span
+      v-else
+      class="inline-flex items-baseline gap-1"
+    >
       <span class="font-mono text-sm break-all">{{ value }}</span>
       <button
         class="text-muted-foreground hover:text-foreground text-xs underline"
@@ -138,5 +171,8 @@ function truncate(val: string): string {
     </span>
   </template>
 
-  <span v-else class="font-mono text-sm break-all">{{ formatPrimitive(value) }}</span>
+  <span
+    v-else
+    class="font-mono text-sm break-all"
+  >{{ formatPrimitive(value) }}</span>
 </template>

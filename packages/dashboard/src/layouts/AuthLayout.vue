@@ -10,8 +10,15 @@ const { t } = useI18n();
   <div class="bg-background text-foreground grid min-h-svh lg:grid-cols-2">
     <div class="flex flex-col gap-4 p-6 md:p-10">
       <div class="flex justify-center md:justify-start">
-        <RouterLink to="/" class="flex items-center gap-2 text-lg font-semibold md:text-2xl">
-          <img src="/favicon/favicon.svg" alt="" class="size-7 md:size-8" />
+        <RouterLink
+          to="/"
+          class="flex items-center gap-2 text-lg font-semibold md:text-2xl"
+        >
+          <img
+            src="/favicon/favicon.svg"
+            alt=""
+            class="size-7 md:size-8"
+          >
           {{ t('app.name') }}
         </RouterLink>
       </div>

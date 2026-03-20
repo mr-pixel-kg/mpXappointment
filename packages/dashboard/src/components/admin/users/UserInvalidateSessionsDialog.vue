@@ -28,7 +28,10 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <AlertDialog :open="props.open" @update:open="emit('update:open', $event)">
+  <AlertDialog
+    :open="props.open"
+    @update:open="emit('update:open', $event)"
+  >
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ t('admin.users.invalidateSessionsDialog.title') }}</AlertDialogTitle>
@@ -37,7 +40,10 @@ const { t } = useI18n();
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel :disabled="isUpdating" @click="emit('cancel')">
+        <AlertDialogCancel
+          :disabled="isUpdating"
+          @click="emit('cancel')"
+        >
           {{ t('common.actions.cancel') }}
         </AlertDialogCancel>
         <AlertDialogAction

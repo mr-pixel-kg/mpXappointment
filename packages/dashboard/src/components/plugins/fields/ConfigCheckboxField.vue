@@ -61,8 +61,15 @@ function toggleOption(optionValue: string) {
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
       {{ config.label || fieldKey }}
-      <span v-if="config.required" class="text-destructive">*</span>
-      <Badge v-if="showInheritedBadge" variant="outline" class="text-xs font-normal">
+      <span
+        v-if="config.required"
+        class="text-destructive"
+      >*</span>
+      <Badge
+        v-if="showInheritedBadge"
+        variant="outline"
+        class="text-xs font-normal"
+      >
         {{ t('plugins.config.inheritedFromOrg') }}
       </Badge>
     </FieldLabel>
@@ -82,7 +89,10 @@ function toggleOption(optionValue: string) {
       {{ t('plugins.config.fields.select.noOptions') }}
     </div>
 
-    <div v-else class="divide-border divide-y rounded-md border">
+    <div
+      v-else
+      class="divide-border divide-y rounded-md border"
+    >
       <label
         v-for="option in availableOptions"
         :key="option.value"
@@ -97,7 +107,10 @@ function toggleOption(optionValue: string) {
         />
         <div class="min-w-0 flex-1">
           <div class="text-sm font-medium">{{ option.label }}</div>
-          <div v-if="option.description" class="text-muted-foreground mt-0.5 text-xs leading-snug">
+          <div
+            v-if="option.description"
+            class="text-muted-foreground mt-0.5 text-xs leading-snug"
+          >
             {{ option.description }}
           </div>
         </div>
@@ -107,6 +120,9 @@ function toggleOption(optionValue: string) {
     <FieldDescription v-if="config.description">
       {{ config.description }}
     </FieldDescription>
-    <FieldError v-if="error" :errors="[error]" />
+    <FieldError
+      v-if="error"
+      :errors="[error]"
+    />
   </Field>
 </template>

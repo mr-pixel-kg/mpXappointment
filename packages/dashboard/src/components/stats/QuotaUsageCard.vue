@@ -33,7 +33,11 @@ const { t } = useI18n();
     <CardContent>
       <div class="space-y-4">
         <template v-if="props.loading">
-          <div v-for="i in 3" :key="i" class="space-y-2">
+          <div
+            v-for="i in 3"
+            :key="i"
+            class="space-y-2"
+          >
             <div class="flex items-center justify-between text-sm">
               <div class="flex items-center gap-2">
                 <Skeleton class="h-4 w-4" />
@@ -59,7 +63,10 @@ const { t } = useI18n();
                 >
                   / {{ props.quotas?.calendars.limit }}
                 </span>
-                <span v-else class="font-normal text-red-500">
+                <span
+                  v-else
+                  class="font-normal text-red-500"
+                >
                   {{ t('dashboard.usage.noPlan') }}
                 </span>
               </span>
@@ -98,7 +105,10 @@ const { t } = useI18n();
                 >
                   / {{ props.quotas?.forms.limit }}
                 </span>
-                <span v-else class="font-normal text-red-500">
+                <span
+                  v-else
+                  class="font-normal text-red-500"
+                >
                   {{ t('dashboard.usage.noPlan') }}
                 </span>
               </span>
@@ -137,7 +147,10 @@ const { t } = useI18n();
                 >
                   / {{ props.quotas?.members.limit }}
                 </span>
-                <span v-else class="font-normal text-red-500">
+                <span
+                  v-else
+                  class="font-normal text-red-500"
+                >
                   {{ t('dashboard.usage.noPlan') }}
                 </span>
               </span>

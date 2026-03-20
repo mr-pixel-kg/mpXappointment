@@ -21,7 +21,9 @@ const { t } = useI18n();
 <template>
   <Card class="border-destructive/50">
     <CardHeader>
-      <CardTitle class="text-destructive">{{ t('admin.organizations.actions.title') }}</CardTitle>
+      <CardTitle class="text-destructive">
+        {{ t('admin.organizations.actions.title') }}
+      </CardTitle>
       <CardDescription>{{ t('admin.organizations.actions.description') }}</CardDescription>
     </CardHeader>
     <CardContent>
@@ -35,7 +37,11 @@ const { t } = useI18n();
               {{ t('admin.organizations.actions.deleteWarning') }}
             </p>
           </div>
-          <Button variant="destructive" :disabled="isUpdating" @click="emit('openDelete')">
+          <Button
+            variant="destructive"
+            :disabled="isUpdating"
+            @click="emit('openDelete')"
+          >
             <Trash2 class="mr-2 h-4 w-4" />
             {{ t('common.actions.delete') }}
           </Button>

@@ -68,9 +68,15 @@ defineExpose({ reset: resetForm });
 </script>
 
 <template>
-  <form class="flex flex-col" @submit="onSubmit">
+  <form
+    class="flex flex-col"
+    @submit="onSubmit"
+  >
     <FieldGroup class="gap-4">
-      <VeeField v-slot="{ field, errors }" name="currentPassword">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="currentPassword"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="currentPassword">
             {{ t('settings.password.current') }}
@@ -82,11 +88,17 @@ defineExpose({ reset: resetForm });
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ field, errors }" name="newPassword">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="newPassword"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="newPassword">
             {{ t('settings.password.new') }}
@@ -98,11 +110,17 @@ defineExpose({ reset: resetForm });
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <VeeField v-slot="{ field, errors }" name="confirmPassword">
+      <VeeField
+        v-slot="{ field, errors }"
+        name="confirmPassword"
+      >
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="confirmPassword">
             {{ t('settings.password.confirm') }}
@@ -114,12 +132,22 @@ defineExpose({ reset: resetForm });
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
-          <FieldError v-if="errors.length" :errors="errors" />
+          <FieldError
+            v-if="errors.length"
+            :errors="errors"
+          />
         </Field>
       </VeeField>
 
-      <Button type="submit" class="w-fit" :disabled="!canSubmit">
-        <Loader2 v-if="props.isLoading" class="animate-spin" />
+      <Button
+        type="submit"
+        class="w-fit"
+        :disabled="!canSubmit"
+      >
+        <Loader2
+          v-if="props.isLoading"
+          class="animate-spin"
+        />
         {{ props.isLoading ? t('common.status.updating') : t('settings.password.updateButton') }}
       </Button>
     </FieldGroup>
