@@ -12,7 +12,8 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "nuxt typecheck",
+    "typecheck:module": "cd module && pnpm typecheck",
+    "typecheck": "pnpm typecheck:module && nuxt typecheck",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "preview:screenshot": "booking-preview"
