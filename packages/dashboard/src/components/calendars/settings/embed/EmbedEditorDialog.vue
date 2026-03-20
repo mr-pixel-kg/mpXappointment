@@ -572,7 +572,7 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
             </div>
           </div>
 
-          <div class="flex min-h-0 flex-col gap-2">
+          <div class="flex min-h-0 min-w-0 flex-col gap-2">
             <div class="flex flex-shrink-0 items-center justify-between">
               <h3 class="text-sm font-medium">
                 {{ t('calendars.settings.embedDialog.code.title') }}
@@ -587,7 +587,7 @@ function formatInstanceLabel(instance: OrgBookingInstanceResponseDto): string {
                 }}
               </Button>
             </div>
-            <div class="bg-muted min-h-0 flex-1 overflow-auto rounded-lg border p-3">
+            <div class="bg-muted min-h-0 max-w-full flex-1 overflow-auto rounded-lg border p-3">
               <pre class="font-mono text-xs leading-relaxed whitespace-pre">{{
                 generatedCode
               }}</pre>
