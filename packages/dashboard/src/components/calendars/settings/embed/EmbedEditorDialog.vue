@@ -245,13 +245,14 @@ const previewSrcdoc = computed(() => {
   if (embedType.value === 'inline') {
     const config = buildEmbedConfig();
     config.target = '#mpxappointment-booking';
+    config.minHeight = '100%';
 
     return (
       `<!DOCTYPE html>
 <html><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>*{margin:0;padding:0;box-sizing:border-box}div.mpxappointment-skeleton{min-height:100vh!important}</style>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body,#mpxappointment-booking{height:100%;min-height:100%}div.mpxappointment-skeleton{min-height:100vh!important}</style>
 </head><body>
 <div id="mpxappointment-booking"></div>
 <script src="${embedScriptUrl.value}"><` +

@@ -10,9 +10,11 @@ function encodeBase64(obj: unknown): string {
 export class IframeManager {
   readonly iframe: HTMLIFrameElement;
   readonly id: string;
+  private readonly minHeight: string | undefined;
 
   constructor(config: EmbedConfig | InlineConfig) {
     this.id = `mpxappointment-embed-${++counter}`;
+    this.minHeight = 'minHeight' in config ? config.minHeight : undefined;
     this.iframe = document.createElement('iframe');
     this.iframe.id = this.id;
     this.iframe.src = this.buildUrl(config);
@@ -30,6 +32,9 @@ export class IframeManager {
     this.iframe.style.position = 'static';
     this.iframe.style.pointerEvents = 'auto';
     this.iframe.style.overflow = '';
+    if (this.minHeight) {
+      this.iframe.style.minHeight = this.minHeight;
+    }
   }
 
   private buildUrl(config: EmbedConfig | InlineConfig): string {

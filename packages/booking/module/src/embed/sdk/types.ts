@@ -38,6 +38,7 @@ export interface UtmConfig {
 export interface InlineConfig extends EmbedConfig {
   target: string | HTMLElement;
   transparent?: boolean;
+  minHeight?: string;
 }
 
 export interface PopupConfig extends EmbedConfig {
