@@ -58,7 +58,7 @@
     "@nuxtjs/robots": "^5.7.1",
     "@nuxtjs/seo": "4.0.2",
     "@pinia/nuxt": "^0.11.3",
-    "@tailwindcss/vite": "^4.2.1",
+    "@tailwindcss/vite": "^4.2.2",
     "@tanstack/vue-table": "^8.21.3",
     "@unovis/ts": "^1.6.4",
     "@unovis/vue": "^1.6.4",
@@ -86,7 +86,7 @@
   "devDependencies": {
     "@nuxt/module-builder": "^1.0.2",
     "nuxt": "^4.4.2",
-    "tailwindcss": "^4.2.1",
+    "tailwindcss": "^4.2.2",
     "terser": "^5.39.0",
     "typescript": "~5.9.3",
     "vite": "^8.0.1",
