@@ -22,7 +22,8 @@ withDefaults(
         </h1>
         <div
           v-if="formName"
-          class="ml-5 rounded-lg border border-[#e5e5e5] bg-[#f5f5f5] px-3.5 py-1.5 text-[20px] font-medium text-[#737373]"
+          class="ml-5 rounded-lg bg-[#f5f5f5] px-3.5 py-1.5 text-[20px] font-normal text-[#737373]"
+          style="border: 1px solid #e5e5e5"
         >
           {{ formName }}
         </div>

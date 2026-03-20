@@ -124,13 +124,10 @@ export function useBookingSeo(options: {
         ],
       });
 
-      defineOgImage({
-        component: 'Booking',
-        props: {
-          title: data.calendar.name,
-          description: data.calendar.description,
-          formName: data.form.name,
-        },
+      defineOgImage('Booking', {
+        title: data.calendar.name,
+        description: data.calendar.description ?? undefined,
+        formName: data.form.name,
       });
     },
     { immediate: true },
