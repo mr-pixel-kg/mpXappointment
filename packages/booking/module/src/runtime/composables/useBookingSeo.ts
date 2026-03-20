@@ -7,7 +7,7 @@ import {
   useSchemaOrg,
   defineOrganization,
   defineWebPage,
-  defineOgImageComponent,
+  defineOgImage,
   type PublicBookingFormResponseDto,
 } from '#imports';
 
@@ -124,9 +124,9 @@ export function useBookingSeo(options: {
         ],
       });
 
-      defineOgImageComponent('Booking', {
+      defineOgImage('Booking', {
         title: data.calendar.name,
-        description: data.calendar.description,
+        description: data.calendar.description ?? undefined,
         formName: data.form.name,
       });
     },
