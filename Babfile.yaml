@@ -23,7 +23,7 @@ tasks:
             label: booking
           - task: dashboard:dev
             label: dashboard
-        mode: grouped
+        mode: tabs
 
   check:
     desc: Run pre-commit checks across all packages
