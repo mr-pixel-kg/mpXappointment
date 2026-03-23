@@ -10,6 +10,7 @@ type TemplateKey = TemplateStepType | (string & {});
 function createRegistry<K extends string>() {
   const defaults = new Map<K, Component>();
   const overrides = new Map<K, Component>();
+  let dirty = false;
 
   return {
     register(type: K, component: Component) {
@@ -19,8 +20,13 @@ function createRegistry<K extends string>() {
       } else {
         defaults.set(type, component);
       }
+      dirty = true;
     },
     clearOverrides: () => overrides.clear(),
+    isDirty: () => dirty,
+    resetDirty() {
+      dirty = false;
+    },
     resolve: (type: K) => overrides.get(type) ?? defaults.get(type),
     has: (type: K) => overrides.has(type) || defaults.has(type),
     getAll: () => {
@@ -52,6 +58,14 @@ export const clearTemplateOverrides = templateRegistry.clearOverrides;
 
 export function logRegistrySummary(phase: 'defaults' | 'overrides') {
   if (!import.meta.dev) return;
+
+  const fieldsDirty = fieldRegistry.isDirty();
+  const templatesDirty = templateRegistry.isDirty();
+
+  if (!fieldsDirty && !templatesDirty) return;
+
+  fieldRegistry.resetDirty();
+  templateRegistry.resetDirty();
 
   if (phase === 'defaults') {
     const fieldCount = fieldRegistry.getDefaults().size;
