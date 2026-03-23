@@ -95,6 +95,7 @@ const organizationIdRef = computed(() => props.organizationId);
 const { healthyInstances, fetchInstances: fetchBookingInstances } =
   useBookingInstances(organizationIdRef);
 
+// TODO currently only global instances are shown in the future it should differ from instances that support embeds and not
 const globalInstances = computed(() =>
   healthyInstances.value.filter((i) => i.organizationSlug === null),
 );
@@ -551,7 +552,7 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
       :org-slug="props.orgSlug"
       :calendar-slug="props.calendarSlug"
       :calendar-form-slug="selectedFormForEmbed?.slug ?? ''"
-      :booking-instances="healthyInstances"
+      :booking-instances="globalInstances"
     />
 
     <AlertDialog v-model:open="showDetachDialog">
