@@ -1,7 +1,7 @@
 {
   "name": "mpxappointment-dashboard",
   "private": true,
-  "version": "0.4.10",
+  "version": "0.4.11",
   "type": "module",
   "scripts": {
     "postinstall": "vite-envs update-types",
