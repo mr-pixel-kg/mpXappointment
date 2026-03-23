@@ -163,6 +163,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "vue-router"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
     assignees:
