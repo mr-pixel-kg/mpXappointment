@@ -4,12 +4,15 @@ updates:
     directory: "/"
     versioning-strategy: increase
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     commit-message:
       prefix: "chore"
       include: "scope"
     groups:
+      all-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
       commitlint:
         patterns:
           - "@commitlint/*"
@@ -169,8 +172,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -183,8 +185,7 @@ updates:
   - package-ecosystem: "docker"
     directory: "/packages/api"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -197,8 +198,7 @@ updates:
   - package-ecosystem: "docker"
     directory: "/packages/dashboard"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -211,8 +211,7 @@ updates:
   - package-ecosystem: "docker"
     directory: "/packages/booking"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     commit-message:
       prefix: "chore"
       include: "scope"

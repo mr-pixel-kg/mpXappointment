@@ -21,7 +21,8 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 FROM deps AS build
 COPY packages/booking/ ./packages/booking/
 WORKDIR /app
-RUN pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking... \
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking... \
     && cd packages/booking/module && pnpm dev:prepare \
     && cd /app && pnpm install --frozen-lockfile --ignore-scripts --filter mpxappointment-booking...
 WORKDIR /app/packages/booking/module

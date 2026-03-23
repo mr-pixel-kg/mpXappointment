@@ -11,7 +11,85 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      dashboard: ${{ steps.filter.outputs.dashboard }}
+      booking: ${{ steps.filter.outputs.booking }}
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Detect changed paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            api:
+              - packages/api/**
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - biome.json
+              - .oxlintrc.json
+              - .github/**
+            dashboard:
+              - packages/dashboard/**
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - biome.json
+              - .oxlintrc.json
+              - .github/**
+            booking:
+              - packages/booking/**
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - biome.json
+              - .oxlintrc.json
+              - .github/**
+            docs:
+              - docs/**
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - biome.json
+              - .oxlintrc.json
+              - .github/**
+
   test:
+    needs: detect-changes
     permissions:
       contents: read
     uses: ./.github/workflows/test.yml
+    with:
+      test-api: ${{ needs.detect-changes.outputs.api == 'true' }}
+      test-dashboard: ${{ needs.detect-changes.outputs.dashboard == 'true' }}
+      test-booking: ${{ needs.detect-changes.outputs.booking == 'true' }}
+      test-docs: ${{ needs.detect-changes.outputs.docs == 'true' }}
+
+  ci-pass:
+    name: CI
+    if: always()
+    needs: [detect-changes, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Check results
+        run: |
+          if [ "${{ needs.detect-changes.result }}" != "success" ]; then
+            echo "::error::Change detection failed"
+            exit 1
+          fi
+          if [ "${{ needs.test.result }}" = "failure" ] || [ "${{ needs.test.result }}" = "cancelled" ]; then
+            echo "::error::Tests failed"
+            exit 1
+          fi
+          echo "All checks passed"

@@ -12,36 +12,40 @@ concurrency:
 
 jobs:
   validate-version:
-    name: Validate (${{ matrix.package }})
+    name: Validate Versions
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - package: api
-            path: packages/api/package.json
-          - package: dashboard
-            path: packages/dashboard/package.json
-          - package: booking
-            path: packages/booking/package.json
-          - package: booking-module
-            path: packages/booking/module/package.json
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           sparse-checkout: |
-            ${{ matrix.path }}
-            .github
+            packages/api/package.json
+            packages/dashboard/package.json
+            packages/booking/package.json
+            packages/booking/module/package.json
 
-      - name: Validate version
-        uses: ./.github/actions/validate-version
-        with:
-          package: ${{ matrix.package }}
-          path: ${{ matrix.path }}
+      - name: Validate all versions
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          FAILED=false
+          for SPEC in \
+            "api:packages/api/package.json" \
+            "dashboard:packages/dashboard/package.json" \
+            "booking:packages/booking/package.json" \
+            "booking-module:packages/booking/module/package.json"; do
+            PKG="${SPEC%%:*}"
+            PATH_JSON="${SPEC##*:}"
+            VER=$(jq -r '.version' "$PATH_JSON")
+            echo "$PKG: $VER (expected: $TAG_VERSION)"
+            if [ "$TAG_VERSION" != "$VER" ]; then
+              echo "::error::Version mismatch in $PKG! Expected $TAG_VERSION, got $VER"
+              FAILED=true
+            fi
+          done
+          if [ "$FAILED" = "true" ]; then exit 1; fi
 
   changelog:
     name: Changelog
@@ -63,15 +67,9 @@ jobs:
           release-body: ${{ github.event.release.body }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-  test:
-    needs: validate-version
-    permissions:
-      contents: read
-    uses: ./.github/workflows/test.yml
-
   publish-modules:
     name: Publish Modules
-    needs: test
+    needs: validate-version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -100,7 +98,7 @@ jobs:
 
   build:
     name: Build (${{ matrix.package }})
-    needs: test
+    needs: validate-version
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -158,10 +156,14 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-scope: ${{ matrix.package }}
           registry-password: ${{ secrets.GITHUB_TOKEN }}
+          provenance: "false"
+          sbom: "false"
+          cache-to-gha: "false"
+          cache-to-registry: "false"
 
   booking-preview:
     name: Booking Preview
-    needs: test
+    needs: validate-version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
