@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, basename, dirname, resolve } from 'node:path';
+import { execSync } from 'node:child_process';
 
 const CHANGELOGS_DIR = resolve(dirname(import.meta.filename), '..');
 
@@ -274,6 +275,50 @@ function fixFile(content: string, lang: string): string {
   return result.join('\n');
 }
 
+const VERSION_TAG = /^v(\d+\.\d+\.\d+)$/;
+
+function getGitTags(): string[] {
+  try {
+    const output = execSync('git tag -l', { encoding: 'utf-8' });
+    return output
+      .split('\n')
+      .map((t) => t.trim())
+      .filter((t) => VERSION_TAG.test(t));
+  } catch {
+    return [];
+  }
+}
+
+function validateGitTagCoverage(
+  deFiles: Map<string, string>,
+  enFiles: Map<string, string>,
+): LintError[] {
+  const errors: LintError[] = [];
+  const tags = getGitTags();
+
+  if (tags.length === 0) return errors;
+
+  for (const tag of tags) {
+    const version = tag.replace(/^v/, '');
+    const fileName = `v${version}.md`;
+
+    if (!deFiles.has(fileName)) {
+      errors.push({
+        file: `changelogs/de/${fileName}`,
+        message: `Missing changelog file for git tag ${tag}`,
+      });
+    }
+    if (!enFiles.has(fileName)) {
+      errors.push({
+        file: `changelogs/en/${fileName}`,
+        message: `Missing changelog file for git tag ${tag}`,
+      });
+    }
+  }
+
+  return errors;
+}
+
 function getChangelogFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -320,6 +365,9 @@ function main() {
 
   const syncErrors = validateCrossLanguageSync(deFileContents, enFileContents);
   allErrors.push(...syncErrors);
+
+  const tagErrors = validateGitTagCoverage(deFileContents, enFileContents);
+  allErrors.push(...tagErrors);
 
   if (requiredVersion) {
     for (const lang of ['de', 'en']) {
