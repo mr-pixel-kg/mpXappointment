@@ -150,8 +150,8 @@ tasks:
             sed "s/\[Unreleased\]/[$VERSION] - $DATE/" changelogs/de/unreleased.md > "changelogs/de/v${VERSION}.md"
             sed "s/\[Unreleased\]/[$VERSION] - $DATE/" changelogs/en/unreleased.md > "changelogs/en/v${VERSION}.md"
 
-            printf '%s\n' '## [Unreleased]' '' '### Neu' '' '### Geändert' '' '### Behoben' '' '### Entfernt' '' > changelogs/de/unreleased.md
-            printf '%s\n' '## [Unreleased]' '' '### Added' '' '### Changed' '' '### Fixed' '' '### Removed' '' > changelogs/en/unreleased.md
+            printf '%s\n' '## [Unreleased]' '' '### Neu' '' '### Geändert' '' '### Behoben' '' '### Entfernt' > changelogs/de/unreleased.md
+            printf '%s\n' '## [Unreleased]' '' '### Added' '' '### Changed' '' '### Fixed' '' '### Removed' > changelogs/en/unreleased.md
 
             echo "Changelog promoted to v${VERSION} (de + en)"
           else
