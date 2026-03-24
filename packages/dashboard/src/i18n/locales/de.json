@@ -325,6 +325,18 @@
   "dashboard": {
     "title": "Dashboard",
     "description": "Übersicht über Ihre Termine und Aktivitäten",
+    "tabs": {
+      "statistics": "Statistiken",
+      "changelog": "Changelog"
+    },
+    "changelog": {
+      "added": "Neu",
+      "changed": "Geändert",
+      "fixed": "Behoben",
+      "removed": "Entfernt",
+      "unreleased": "Unveröffentlicht",
+      "noEntries": "Keine Änderungen vorhanden."
+    },
     "timeRange": {
       "today": "Heute",
       "week": "Woche",

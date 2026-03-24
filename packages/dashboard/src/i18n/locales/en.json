@@ -325,6 +325,18 @@
   "dashboard": {
     "title": "Dashboard",
     "description": "Overview of your appointments and activity",
+    "tabs": {
+      "statistics": "Statistics",
+      "changelog": "Changelog"
+    },
+    "changelog": {
+      "added": "Added",
+      "changed": "Changed",
+      "fixed": "Fixed",
+      "removed": "Removed",
+      "unreleased": "Unreleased",
+      "noEntries": "No changes available."
+    },
     "timeRange": {
       "today": "Today",
       "week": "Week",
