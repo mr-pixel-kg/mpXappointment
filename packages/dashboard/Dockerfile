@@ -19,6 +19,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 FROM deps AS build
 COPY packages/dashboard/ ./packages/dashboard/
+COPY changelogs/ ./changelogs/
 WORKDIR /app/packages/dashboard
 RUN pnpm build
 
