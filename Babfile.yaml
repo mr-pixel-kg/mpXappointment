@@ -137,6 +137,18 @@ tasks:
           "
         silent: true
 
+      - cmd: |
+          VERSION=$(node -p "require('./packages/api/package.json').version")
+          DATE=$(date +%Y-%m-%d)
+          if grep -q '^- ' changelogs/unreleased.md 2>/dev/null; then
+            sed "s/\[Unreleased\]/[$VERSION] - $DATE/" changelogs/unreleased.md > "changelogs/v${VERSION}.md"
+            printf '%s\n' '## [Unreleased]' '' '### Neu' '' '### Geändert' '' '### Behoben' '' '### Entfernt' '' > changelogs/unreleased.md
+            echo "Changelog promoted to v${VERSION}"
+          else
+            echo "No user-facing changelog entries — skipping promotion"
+          fi
+        silent: true
+
       - prompt: commit
         type: confirm
         message: "Commit version bump?"
@@ -144,7 +156,7 @@ tasks:
 
       - cmd: |
           FINAL=$(node -p "require('./packages/api/package.json').version")
-          git add packages/api/package.json packages/dashboard/package.json packages/booking/package.json packages/booking/module/package.json && git commit --no-verify -m "chore: bump version $FINAL"
+          git add packages/api/package.json packages/dashboard/package.json packages/booking/package.json packages/booking/module/package.json changelogs/ && git commit --no-verify -m "chore: bump version $FINAL"
         silent: true
         when: ${{ commit }}
 

@@ -26,6 +26,7 @@ jobs:
             packages/dashboard/package.json
             packages/booking/package.json
             packages/booking/module/package.json
+            changelogs
 
       - name: Validate all versions
         run: |
@@ -47,6 +48,11 @@ jobs:
           done
           if [ "$FAILED" = "true" ]; then exit 1; fi
 
+      - name: Validate user changelog
+        uses: ./.github/actions/validate-changelog
+        with:
+          tag-name: ${{ github.event.release.tag_name }}
+
   changelog:
     name: Changelog
     needs: validate-version
@@ -65,6 +71,27 @@ jobs:
         with:
           tag-name: ${{ github.event.release.tag_name }}
           release-body: ${{ github.event.release.body }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  user-changelog:
+    name: User Changelog
+    needs: validate-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            changelogs
+            .github
+
+      - name: Upload user changelog
+        uses: ./.github/actions/user-changelog
+        with:
+          tag-name: ${{ github.event.release.tag_name }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   publish-modules:
