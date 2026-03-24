@@ -1,0 +1,212 @@
+name: Notify Changelog
+description: Send changelog for a release tag to messaging platforms (Discord, Teams)
+
+inputs:
+  tag-name:
+    description: Release tag name (e.g. v0.4.12)
+    required: true
+  language:
+    description: Changelog language (en or de)
+    required: false
+    default: en
+  discord-webhook-url:
+    description: Discord webhook URL (skipped if empty)
+    required: false
+    default: ""
+  teams-webhook-url:
+    description: Microsoft Teams webhook URL (skipped if empty)
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Parse changelog
+      id: changelog
+      shell: bash
+      run: |
+        VERSION="${{ inputs.tag-name }}"
+        VERSION="${VERSION#v}"
+        LANGUAGE="${{ inputs.language }}"
+        FILE="changelogs/${LANGUAGE}/v${VERSION}.md"
+
+        if [ ! -f "$FILE" ]; then
+          echo "::warning::Changelog not found: ${FILE}"
+          echo "has-content=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        HEADER=$(head -1 "$FILE")
+        DATE=$(echo "$HEADER" | sed -n 's/.*- \(.*\)/\1/p')
+
+        SECTIONS_JSON="[]"
+        current_section=""
+        section_items=""
+
+        flush_section() {
+          if [ -n "$current_section" ] && [ -n "$section_items" ]; then
+            SECTIONS_JSON=$(echo "$SECTIONS_JSON" | jq \
+              --arg name "$current_section" \
+              --arg items "$section_items" \
+              '. + [{ name: $name, items: $items }]')
+          fi
+        }
+
+        while IFS= read -r line; do
+          if [[ "$line" =~ ^###\  ]]; then
+            flush_section
+            current_section="${line#\#\#\# }"
+            section_items=""
+          elif [[ "$line" =~ ^-\  ]]; then
+            [ -n "$section_items" ] && section_items+=$'\n'
+            section_items+="$line"
+          fi
+        done < <(tail -n +2 "$FILE")
+        flush_section
+
+        SECTION_COUNT=$(echo "$SECTIONS_JSON" | jq 'length')
+        if [ "$SECTION_COUNT" -eq 0 ]; then
+          echo "::notice::Changelog for v${VERSION} has no entries — skipping notifications"
+          echo "has-content=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        BODY=""
+        for i in $(seq 0 $((SECTION_COUNT - 1))); do
+          NAME=$(echo "$SECTIONS_JSON" | jq -r ".[$i].name")
+          ITEMS=$(echo "$SECTIONS_JSON" | jq -r ".[$i].items")
+          BODY+="### ${NAME}"$'\n\n'"${ITEMS}"$'\n\n'
+        done
+        BODY=$(echo "$BODY" | head -c 3900)
+
+        echo "has-content=true" >> "$GITHUB_OUTPUT"
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+        echo "date=${DATE}" >> "$GITHUB_OUTPUT"
+        {
+          echo "body<<CHANGELOG_EOF"
+          echo "$BODY"
+          echo "CHANGELOG_EOF"
+        } >> "$GITHUB_OUTPUT"
+        {
+          echo "sections<<SECTIONS_EOF"
+          echo "$SECTIONS_JSON"
+          echo "SECTIONS_EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Send to Discord
+      if: inputs.discord-webhook-url != '' && steps.changelog.outputs.has-content == 'true'
+      shell: bash
+      env:
+        WEBHOOK_URL: ${{ inputs.discord-webhook-url }}
+        VERSION: ${{ steps.changelog.outputs.version }}
+        DATE: ${{ steps.changelog.outputs.date }}
+        BODY: ${{ steps.changelog.outputs.body }}
+      run: |
+        PAYLOAD=$(jq -n \
+          --arg title "v${VERSION} — ${DATE}" \
+          --arg desc "$BODY" \
+          '{
+            embeds: [{
+              title: $title,
+              description: $desc,
+              color: 5814783
+            }]
+          }')
+
+        RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "$WEBHOOK_URL" \
+          -H "Content-Type: application/json" \
+          -d "$PAYLOAD")
+        HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+        RESP_BODY=$(echo "$RESPONSE" | sed '$d')
+
+        if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+          echo "::warning::Discord notification failed (HTTP ${HTTP_CODE}): ${RESP_BODY}"
+        else
+          echo "Discord notification sent (HTTP ${HTTP_CODE})"
+        fi
+
+    - name: Send to Teams
+      if: inputs.teams-webhook-url != '' && steps.changelog.outputs.has-content == 'true'
+      shell: bash
+      env:
+        WEBHOOK_URL: ${{ inputs.teams-webhook-url }}
+        VERSION: ${{ steps.changelog.outputs.version }}
+        DATE: ${{ steps.changelog.outputs.date }}
+        LANGUAGE: ${{ inputs.language }}
+        SECTIONS: ${{ steps.changelog.outputs.sections }}
+        TAG_NAME: ${{ inputs.tag-name }}
+      run: |
+        COLOR_MAP_EN='{"Added":"Good","Changed":"Warning","Fixed":"Attention","Removed":"Default"}'
+        COLOR_MAP_DE='{"Neu":"Good","Geändert":"Warning","Behoben":"Attention","Entfernt":"Default"}'
+
+        if [ "$LANGUAGE" = "de" ]; then
+          COLOR_MAP="$COLOR_MAP_DE"
+          ACTION_LABEL="Release anzeigen"
+        else
+          COLOR_MAP="$COLOR_MAP_EN"
+          ACTION_LABEL="View Release"
+        fi
+
+        CARD_BODY=$(jq -n \
+          --arg title "v${VERSION}" \
+          --arg date "$DATE" \
+          '[
+            { type: "TextBlock", text: $title, size: "Large", weight: "Bolder", wrap: true },
+            { type: "TextBlock", text: $date, isSubtle: true, spacing: "None", wrap: true }
+          ]')
+
+        SECTION_BLOCKS=$(echo "$SECTIONS" | jq --argjson colors "$COLOR_MAP" '
+          [.[] | {
+            type: "Container",
+            spacing: "Medium",
+            items: [
+              {
+                type: "TextBlock",
+                text: .name,
+                size: "Medium",
+                weight: "Bolder",
+                color: ($colors[.name] // "Default"),
+                wrap: true
+              },
+              {
+                type: "TextBlock",
+                text: .items,
+                wrap: true,
+                spacing: "Small"
+              }
+            ]
+          }]')
+
+        FULL_BODY=$(jq -n --argjson header "$CARD_BODY" --argjson sections "$SECTION_BLOCKS" '$header + $sections')
+
+        PAYLOAD=$(jq -n \
+          --argjson body "$FULL_BODY" \
+          --arg label "$ACTION_LABEL" \
+          --arg url "https://github.com/mr-pixel-kg/mpXappointment/releases/tag/${TAG_NAME}" \
+          '{
+            type: "message",
+            Attachments: [{
+              contentType: "application/vnd.microsoft.card.adaptive",
+              content: {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                type: "AdaptiveCard",
+                version: "1.4",
+                body: $body,
+                actions: [
+                  { type: "Action.OpenUrl", title: $label, url: $url }
+                ]
+              }
+            }]
+          }')
+
+        RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "$WEBHOOK_URL" \
+          -H "Content-Type: application/json" \
+          -d "$PAYLOAD")
+        HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+        RESP_BODY=$(echo "$RESPONSE" | sed '$d')
+
+        if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+          echo "::warning::Teams notification failed (HTTP ${HTTP_CODE}): ${RESP_BODY}"
+        else
+          echo "Teams notification sent (HTTP ${HTTP_CODE})"
+        fi

@@ -1,0 +1,75 @@
+name: Notify
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag-name:
+        description: "Release tag (e.g. v0.4.12)"
+        required: true
+        type: string
+      language:
+        description: "Changelog language"
+        required: false
+        type: choice
+        options:
+          - en
+          - de
+        default: en
+      discord:
+        description: "Send to Discord"
+        required: false
+        type: boolean
+        default: true
+      teams:
+        description: "Send to Teams"
+        required: false
+        type: boolean
+        default: true
+
+  workflow_call:
+    inputs:
+      tag-name:
+        required: true
+        type: string
+      language:
+        required: false
+        type: string
+        default: en
+      discord:
+        required: false
+        type: boolean
+        default: true
+      teams:
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      NOTIFY_DISCORD_WEBHOOK_URL:
+        required: false
+      NOTIFY_TEAMS_WEBHOOK_URL:
+        required: false
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Send Notifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            changelogs
+            .github
+
+      - name: Send changelog notifications
+        uses: ./.github/actions/notify-changelog
+        with:
+          tag-name: ${{ inputs.tag-name }}
+          language: ${{ inputs.language }}
+          discord-webhook-url: ${{ inputs.discord && secrets.NOTIFY_DISCORD_WEBHOOK_URL || '' }}
+          teams-webhook-url: ${{ inputs.teams && secrets.NOTIFY_TEAMS_WEBHOOK_URL || '' }}

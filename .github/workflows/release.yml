@@ -239,3 +239,16 @@ jobs:
           environment: production
           api-url: ${{ vars.PRODUCTION_API_URL }}
           expected-version: ${{ steps.version.outputs.expected }}
+
+  notify:
+    name: Notify
+    needs: [deploy, user-changelog]
+    if: always() && needs.deploy.result == 'success'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/notify.yml
+    with:
+      tag-name: ${{ github.event.release.tag_name }}
+    secrets:
+      NOTIFY_DISCORD_WEBHOOK_URL: ${{ secrets.NOTIFY_DISCORD_WEBHOOK_URL }}
+      NOTIFY_TEAMS_WEBHOOK_URL: ${{ secrets.NOTIFY_TEAMS_WEBHOOK_URL }}
