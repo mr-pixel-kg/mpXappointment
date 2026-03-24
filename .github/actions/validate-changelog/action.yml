@@ -1,5 +1,5 @@
 name: Validate Changelog
-description: Validate user-facing changelog format and content for a release
+description: Validate user-facing changelog format, content, and language sync for a release
 
 inputs:
   tag-name:
@@ -14,45 +14,81 @@ runs:
       run: |
         TAG_VERSION="${{ inputs.tag-name }}"
         TAG_VERSION="${TAG_VERSION#v}"
-        FILE="changelogs/v${TAG_VERSION}.md"
 
-        if [ ! -f "$FILE" ]; then
-          echo "::error::User changelog not found: $FILE"
-          exit 1
-        fi
+        declare -A SECTIONS_MAP
+        SECTIONS_MAP[de]="### Neu|### Geändert|### Behoben|### Entfernt|"
+        SECTIONS_MAP[en]="### Added|### Changed|### Fixed|### Removed|"
 
-        HEADER=$(grep -m1 '^## ' "$FILE")
-        EXPECTED_PATTERN="^## \[${TAG_VERSION}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$"
-        if ! echo "$HEADER" | grep -qE "$EXPECTED_PATTERN"; then
-          echo "::error::Invalid header in $FILE. Expected: ## [${TAG_VERSION}] - YYYY-MM-DD, got: $HEADER"
-          exit 1
-        fi
+        declare -A SECTION_REGEX
+        SECTION_REGEX[de]="Neu|Geändert|Behoben|Entfernt"
+        SECTION_REGEX[en]="Added|Changed|Fixed|Removed"
 
-        SECTIONS=$(grep '^### ' "$FILE" | tr '\n' '|')
-        EXPECTED="### Neu|### Geändert|### Behoben|### Entfernt|"
-        if [ "$SECTIONS" != "$EXPECTED" ]; then
-          echo "::error::Section headers in $FILE must be exactly: ### Neu, ### Geändert, ### Behoben, ### Entfernt (in order). Got: $SECTIONS"
-          exit 1
-        fi
+        for LANG in de en; do
+          FILE="changelogs/${LANG}/v${TAG_VERSION}.md"
 
-        if ! grep -q '^- ' "$FILE"; then
-          echo "::error::$FILE has no entries. At least one section must have a '- ' entry."
-          exit 1
-        fi
+          if [ ! -f "$FILE" ]; then
+            echo "::error::Changelog not found: $FILE"
+            exit 1
+          fi
 
-        INVALID=$(grep -vnE '^(## \[|### (Neu|Geändert|Behoben|Entfernt)$|- .*|[[:space:]]*$)' "$FILE" || true)
-        if [ -n "$INVALID" ]; then
-          echo "::error::$FILE contains invalid lines:"
-          echo "$INVALID"
-          exit 1
-        fi
+          HEADER=$(grep -m1 '^## ' "$FILE")
+          EXPECTED_PATTERN="^## \[${TAG_VERSION}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          if ! echo "$HEADER" | grep -qE "$EXPECTED_PATTERN"; then
+            echo "::error::Invalid header in $FILE. Expected: ## [${TAG_VERSION}] - YYYY-MM-DD, got: $HEADER"
+            exit 1
+          fi
 
-        echo "User changelog validated: $FILE"
+          SECTIONS=$(grep '^### ' "$FILE" | tr '\n' '|')
+          if [ "$SECTIONS" != "${SECTIONS_MAP[$LANG]}" ]; then
+            echo "::error::Section headers in $FILE must be exactly: ${SECTIONS_MAP[$LANG]}. Got: $SECTIONS"
+            exit 1
+          fi
+
+          if ! grep -q '^- ' "$FILE"; then
+            echo "::error::$FILE has no entries. At least one section must have a '- ' entry."
+            exit 1
+          fi
+
+          REGEX="${SECTION_REGEX[$LANG]}"
+          INVALID=$(grep -vnE "^(## \[|### (${REGEX})$|- .*|[[:space:]]*$)" "$FILE" || true)
+          if [ -n "$INVALID" ]; then
+            echo "::error::$FILE contains invalid lines:"
+            echo "$INVALID"
+            exit 1
+          fi
+
+          echo "Validated: $FILE"
+        done
+
+    - name: Validate language sync
+      shell: bash
+      run: |
+        TAG_VERSION="${{ inputs.tag-name }}"
+        TAG_VERSION="${TAG_VERSION#v}"
+
+        DE_FILE="changelogs/de/v${TAG_VERSION}.md"
+        EN_FILE="changelogs/en/v${TAG_VERSION}.md"
+
+        DE_SECTIONS=("Neu" "Geändert" "Behoben" "Entfernt")
+        EN_SECTIONS=("Added" "Changed" "Fixed" "Removed")
+
+        for i in 0 1 2 3; do
+          DE_COUNT=$(awk "/^### ${DE_SECTIONS[$i]}$/,/^### |^$/" "$DE_FILE" | grep -c '^- ' || true)
+          EN_COUNT=$(awk "/^### ${EN_SECTIONS[$i]}$/,/^### |^$/" "$EN_FILE" | grep -c '^- ' || true)
+          if [ "$DE_COUNT" != "$EN_COUNT" ]; then
+            echo "::error::Entry count mismatch in section '${DE_SECTIONS[$i]}' (de) / '${EN_SECTIONS[$i]}' (en): de=${DE_COUNT}, en=${EN_COUNT}"
+            exit 1
+          fi
+        done
+
+        echo "Language sync validated"
 
     - name: Validate unreleased is clean
       shell: bash
       run: |
-        if grep -q '^- ' changelogs/unreleased.md 2>/dev/null; then
-          echo "::error::changelogs/unreleased.md still has entries. Did you forget to run 'bab bump'?"
-          exit 1
-        fi
+        for LANG in de en; do
+          if grep -q '^- ' "changelogs/${LANG}/unreleased.md" 2>/dev/null; then
+            echo "::error::changelogs/${LANG}/unreleased.md still has entries. Did you forget to run 'bab bump'?"
+            exit 1
+          fi
+        done

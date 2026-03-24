@@ -1,5 +1,5 @@
 name: User Changelog
-description: Upload user facing CHANGELOG.md as a release asset
+description: Upload user facing changelogs as release assets (one per language)
 
 inputs:
   tag-name:
@@ -12,17 +12,20 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Prepare changelog asset
+    - name: Prepare changelog assets
       shell: bash
       run: |
         VERSION="${{ inputs.tag-name }}"
         VERSION="${VERSION#v}"
-        cp "changelogs/v${VERSION}.md" CHANGELOG.md
+        cp "changelogs/de/v${VERSION}.md" CHANGELOG.de.md
+        cp "changelogs/en/v${VERSION}.md" CHANGELOG.en.md
 
     - name: Upload to release
       uses: softprops/action-gh-release@v2.6.1
       with:
         tag_name: ${{ inputs.tag-name }}
-        files: CHANGELOG.md
+        files: |
+          CHANGELOG.de.md
+          CHANGELOG.en.md
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
