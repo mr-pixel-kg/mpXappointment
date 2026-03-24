@@ -159,6 +159,7 @@ jobs:
             packages/booking/module/package.json
             packages/dashboard/package.json
             docs/package.json
+            changelogs
             .github
 
       - name: Generate Docker metadata
