@@ -4,7 +4,9 @@
   "private": true,
   "packageManager": "pnpm@10.32.1",
   "scripts": {
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "lint:changelogs": "tsx changelogs/scripts/lint.ts",
+    "lint:changelogs:fix": "tsx changelogs/scripts/lint.ts --fix"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.8",
@@ -12,6 +14,7 @@
     "@commitlint/config-conventional": "^20.5.0",
     "lefthook": "^2.1.4",
     "lint-staged": "^16.4.0",
-    "oxlint": "^1.56.0"
+    "oxlint": "^1.56.0",
+    "tsx": "^4.21.0"
   }
 }

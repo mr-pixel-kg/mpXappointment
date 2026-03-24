@@ -35,7 +35,6 @@ jobs:
         with:
           sparse-checkout: |
             ${{ matrix.path }}
-            changelogs
             .github
 
       - name: Validate version
@@ -44,11 +43,6 @@ jobs:
           package: ${{ matrix.package }}
           path: ${{ matrix.path }}
 
-      - name: Validate user changelog
-        if: matrix.package == 'api'
-        uses: ./.github/actions/validate-changelog
-        with:
-          tag-name: ${{ github.event.release.tag_name }}
 
   changelog:
     name: Changelog
@@ -72,7 +66,7 @@ jobs:
 
   user-changelog:
     name: User Changelog
-    needs: validate-version
+    needs: [test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

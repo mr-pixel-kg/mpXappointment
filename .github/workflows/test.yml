@@ -6,6 +6,43 @@ on:
 permissions: {}
 
 jobs:
+  changelogs:
+    name: Changelogs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            changelogs
+            packages/api/package.json
+            packages/booking/package.json
+            packages/booking/module/package.json
+            packages/dashboard/package.json
+            docs/package.json
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline --filter mpxappointment
+
+      - name: Lint changelogs
+        run: pnpm lint:changelogs
+
   api:
     name: API
     runs-on: ubuntu-latest

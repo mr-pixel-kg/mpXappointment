@@ -38,6 +38,8 @@ tasks:
             label: booking
           - task: docs:check
             label: docs
+          - cmd: pnpm lint:changelogs:fix
+            label: changelogs
         mode: grouped
 
   lefthook:install:
