@@ -9,7 +9,7 @@ pre-commit:
       run: npx lint-staged
     changelog-lint:
       glob: "changelogs/**/*.md"
-      run: tsx changelogs/scripts/lint.ts
+      run: npx tsx changelogs/scripts/lint.ts
     api-typecheck:
       glob: "packages/api/**/*.{ts,tsx}"
       run: cd packages/api && pnpm typecheck
