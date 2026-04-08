@@ -55,7 +55,7 @@
   "dependencies": {
     "@internationalized/date": "^3.12.0",
     "@nuxt/kit": "^4.4.2",
-    "@nuxtjs/robots": "^5.7.1",
+    "@nuxtjs/robots": "^6.0.6",
     "@nuxtjs/seo": "4.0.2",
     "@pinia/nuxt": "^0.11.3",
     "@tailwindcss/vite": "^4.2.2",
