@@ -131,7 +131,8 @@ export class UptimeKumaProvider implements StatusProvider {
       const response = await this.fetchApi<UKStatusPageResponse>(`/api/status-page/${this.slug}`);
       return response.config?.published === true;
     } catch (error) {
-      this.logger.warn(`Uptime Kuma verification failed: ${error}`);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.warn(`Uptime Kuma verification failed: ${errorMessage}`);
       return false;
     }
   }

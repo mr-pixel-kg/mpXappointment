@@ -44,7 +44,8 @@ export class StatusService {
     try {
       return await this.provider.verify();
     } catch (error) {
-      this.logger.warn(`Status provider verification failed: ${error}`);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.warn(`Status provider verification failed: ${errorMessage}`);
       return false;
     }
   }
@@ -121,7 +122,8 @@ export class StatusService {
         return cached;
       }
     } catch (error) {
-      this.logger.warn(`Cache read failed for ${key}: ${error}`);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.warn(`Cache read failed for ${key}: ${errorMessage}`);
     }
 
     const data = await fetcher();
@@ -130,7 +132,8 @@ export class StatusService {
       await this.redisService.setJSON(key, data, this.cacheTtl);
       this.logger.debug(`Cache set: ${key} (TTL: ${this.cacheTtl}s)`);
     } catch (error) {
-      this.logger.warn(`Cache write failed for ${key}: ${error}`);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.warn(`Cache write failed for ${key}: ${errorMessage}`);
     }
 
     return data;
