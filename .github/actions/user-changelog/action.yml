@@ -21,7 +21,7 @@ runs:
         cp "changelogs/en/v${VERSION}.md" CHANGELOG.en.md
 
     - name: Upload to release
-      uses: softprops/action-gh-release@v2.6.1
+      uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ inputs.tag-name }}
         files: |
