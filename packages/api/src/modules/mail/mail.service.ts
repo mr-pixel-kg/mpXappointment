@@ -194,8 +194,14 @@ export class MailService {
   }
 
   private async renderTemplate(component: ReactElement): Promise<{ html: string; text: string }> {
-    const html = await render(component);
+    let html = await render(component);
     const text = await render(component, { plainText: true });
+
+    html = html.replace(
+      /\xa0|\u200c|\u200b|\u200d|\u200e|\u200f|\ufeff/g,
+      (char) => `&#${char.charCodeAt(0)};`,
+    );
+
     return { html, text };
   }
 
