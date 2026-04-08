@@ -198,7 +198,7 @@ describe('PluginInvokerService', () => {
     };
 
     beforeEach(async () => {
-      mockEventEmitter.on.mockImplementation((event: string, listener: any) => {
+      mockEventEmitter.on.mockImplementation((event: any, listener: any) => {
         if (event === (PluginEventType.APPOINTMENT_CREATED as string)) {
           capturedListener = listener as (payload: PluginEventPayload) => void;
         }

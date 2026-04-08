@@ -21,11 +21,11 @@ import type { AuditContext } from './interfaces/audit.interface';
         generateId: true,
         idGenerator: (req: Request) =>
           (req.headers['x-correlation-id'] as string | undefined) ?? crypto.randomUUID(),
-        setup: (cls: ClsService<AuditContext>, req: Request) => {
-          cls.set('correlationId', cls.getId());
-          cls.set('requestId', crypto.randomUUID());
-          cls.set('ipAddress', req.ip);
-          cls.set('userAgent', req.headers['user-agent']);
+        setup: (cls, req: Request) => {
+          (cls as ClsService<AuditContext>).set('correlationId', cls.getId());
+          (cls as ClsService<AuditContext>).set('requestId', crypto.randomUUID());
+          (cls as ClsService<AuditContext>).set('ipAddress', req.ip);
+          (cls as ClsService<AuditContext>).set('userAgent', req.headers['user-agent']);
         },
       },
     }),
