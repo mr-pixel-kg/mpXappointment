@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import type { SeparatorProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
 import { Separator } from 'reka-ui';
 import { cn } from '../../../utils/cn';
 
-const props = withDefaults(defineProps<SeparatorProps & { class?: HTMLAttributes['class'] }>(), {
+interface SeparatorOwnProps {
+  orientation?: 'vertical' | 'horizontal';
+  decorative?: boolean;
+  class?: HTMLAttributes['class'];
+}
+
+const props = withDefaults(defineProps<SeparatorOwnProps>(), {
   orientation: 'horizontal',
   decorative: true,
 });
