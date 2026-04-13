@@ -25,6 +25,7 @@ interface AppointmentCreatedEmailProps {
   calendarName: string;
   confirmationUrl?: string;
   cancellationUrl: string;
+  onlineMeetingUrl?: string;
 }
 
 export const AppointmentCreatedEmail = ({
@@ -35,6 +36,7 @@ export const AppointmentCreatedEmail = ({
   calendarName,
   confirmationUrl,
   cancellationUrl,
+  onlineMeetingUrl,
 }: AppointmentCreatedEmailProps) => {
   const preview = isPending ? translations.previewPending : translations.preview;
   const heading = isPending ? translations.headingPending : translations.heading;
@@ -67,6 +69,14 @@ export const AppointmentCreatedEmail = ({
               <Text className="m-0 mt-2 text-14 text-[#4b5563]">
                 <strong>{translations.details.timeLabel}:</strong> {appointmentTime}
               </Text>
+              {onlineMeetingUrl && (
+                <Text className="m-0 mt-2 text-14 text-[#4b5563]">
+                  <strong>{translations.details.meetingLinkLabel}:</strong>{' '}
+                  <a href={onlineMeetingUrl} style={{ color: '#5b5fc7' }}>
+                    {translations.details.joinMeetingButton}
+                  </a>
+                </Text>
+              )}
             </Section>
 
             {isPending && confirmationUrl && (

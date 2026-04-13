@@ -586,6 +586,11 @@ export class MailService {
         dateLabel: this.translate('mail.appointmentCreated.details.dateLabel', lang),
         timeLabel: this.translate('mail.appointmentCreated.details.timeLabel', lang),
         calendarLabel: this.translate('mail.appointmentCreated.details.calendarLabel', lang),
+        meetingLinkLabel: this.translate('mail.appointmentCreated.details.meetingLinkLabel', lang),
+        joinMeetingButton: this.translate(
+          'mail.appointmentCreated.details.joinMeetingButton',
+          lang,
+        ),
       },
       confirmButton: this.translate('mail.appointmentCreated.confirmButton', lang),
       cancelButton: this.translate('mail.appointmentCreated.cancelButton', lang),
@@ -614,6 +619,7 @@ export class MailService {
         calendarName: appointment.calendarName,
         confirmationUrl,
         cancellationUrl: cancellationUrl || '',
+        onlineMeetingUrl: appointment.onlineMeetingUrl,
       }),
     );
 
@@ -662,6 +668,14 @@ export class MailService {
         dateLabel: this.translate('mail.appointmentConfirmed.details.dateLabel', lang),
         timeLabel: this.translate('mail.appointmentConfirmed.details.timeLabel', lang),
         calendarLabel: this.translate('mail.appointmentConfirmed.details.calendarLabel', lang),
+        meetingLinkLabel: this.translate(
+          'mail.appointmentConfirmed.details.meetingLinkLabel',
+          lang,
+        ),
+        joinMeetingButton: this.translate(
+          'mail.appointmentConfirmed.details.joinMeetingButton',
+          lang,
+        ),
       },
       cancelButton: this.translate('mail.appointmentConfirmed.cancelButton', lang),
       cancelNote: this.translate('mail.appointmentConfirmed.cancelNote', lang),
@@ -682,6 +696,7 @@ export class MailService {
         appointmentTime,
         calendarName: appointment.calendarName,
         cancellationUrl,
+        onlineMeetingUrl: appointment.onlineMeetingUrl,
       }),
     );
 
@@ -836,6 +851,14 @@ export class MailService {
           'mail.appointmentOwnerNotification.appointmentDetails.calendarLabel',
           lang,
         ),
+        meetingLinkLabel: this.translate(
+          'mail.appointmentOwnerNotification.appointmentDetails.meetingLinkLabel',
+          lang,
+        ),
+        joinMeetingButton: this.translate(
+          'mail.appointmentOwnerNotification.appointmentDetails.joinMeetingButton',
+          lang,
+        ),
       },
       viewButton: this.translate('mail.appointmentOwnerNotification.viewButton', lang),
       footer: {
@@ -859,6 +882,7 @@ export class MailService {
         dashboardUrl,
         cancelledBy,
         reason,
+        onlineMeetingUrl: appointment.onlineMeetingUrl,
       }),
     );
 

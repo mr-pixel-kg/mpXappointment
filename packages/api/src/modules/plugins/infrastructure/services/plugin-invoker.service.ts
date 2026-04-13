@@ -121,6 +121,23 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
     this.eventEmitter.emit(eventType, payload);
   }
 
+  async handleEventAndWait<T>(eventType: PluginEventType, data: EventData<T>): Promise<void> {
+    const payload: PluginEventPayload<T> = {
+      eventType,
+      timestamp: new Date(),
+      organizationId: data.organizationId,
+      calendarId: data.calendarId,
+      data: data.data,
+      actor: data.actor,
+    };
+
+    this.logger.debug(
+      `Handling event (awaited) ${eventType} for org=${data.organizationId}, calendar=${data.calendarId || 'none'}`,
+    );
+
+    await this.handleEvent(eventType, payload as PluginEventPayload);
+  }
+
   async getExternalBusySlots(
     organizationId: string,
     calendarId: string,

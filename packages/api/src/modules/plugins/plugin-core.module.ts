@@ -15,6 +15,7 @@ import { PluginI18nService } from './infrastructure/services/plugin-i18n.service
 import { PluginDataService } from './infrastructure/services/plugin-data.service';
 import { PluginInternalDataService } from './infrastructure/services/plugin-internal-data.service';
 import { PluginContextFactory } from './infrastructure/services/plugin-context.factory';
+import { MeetingLinkService } from './infrastructure/services/meeting-link.service';
 import { CalendarPluginsService } from './services/calendar-plugins.service';
 import { OrganizationPluginsService } from './services/organization-plugins.service';
 
@@ -26,6 +27,7 @@ const SERVICES = [
   PluginDataService,
   PluginInternalDataService,
   PluginContextFactory,
+  MeetingLinkService,
   CalendarPluginsService,
   OrganizationPluginsService,
 ];

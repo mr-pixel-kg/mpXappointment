@@ -77,7 +77,9 @@
     "details": {
       "dateLabel": "Datum",
       "timeLabel": "Uhrzeit",
-      "calendarLabel": "Kalender"
+      "calendarLabel": "Kalender",
+      "meetingLinkLabel": "Online-Besprechung",
+      "joinMeetingButton": "An Besprechung teilnehmen"
     },
     "confirmButton": "Termin bestätigen",
     "cancelButton": "Termin absagen",
@@ -93,7 +95,9 @@
     "details": {
       "dateLabel": "Datum",
       "timeLabel": "Uhrzeit",
-      "calendarLabel": "Kalender"
+      "calendarLabel": "Kalender",
+      "meetingLinkLabel": "Online-Besprechung",
+      "joinMeetingButton": "An Besprechung teilnehmen"
     },
     "cancelButton": "Termin absagen",
     "cancelNote": "Möchtest du absagen? Klicke auf den Button oben."
@@ -107,7 +111,9 @@
     "details": {
       "dateLabel": "Datum",
       "timeLabel": "Uhrzeit",
-      "calendarLabel": "Kalender"
+      "calendarLabel": "Kalender",
+      "meetingLinkLabel": "Online-Besprechung",
+      "joinMeetingButton": "An Besprechung teilnehmen"
     },
     "reasonLabel": "Grund",
     "rebookText": "Möchtest du erneut buchen? Besuche unsere Buchungsseite."
@@ -144,7 +150,9 @@
     "appointmentDetails": {
       "dateLabel": "Datum",
       "timeLabel": "Uhrzeit",
-      "calendarLabel": "Kalender"
+      "calendarLabel": "Kalender",
+      "meetingLinkLabel": "Online-Besprechung",
+      "joinMeetingButton": "An Besprechung teilnehmen"
     },
     "viewButton": "Im Dashboard anzeigen"
   },

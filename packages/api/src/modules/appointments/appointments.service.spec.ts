@@ -41,6 +41,7 @@ import { SubmissionStatus } from '../forms/enums/submission-status.enum';
 import { AuditService } from '../audit/audit.service';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { CalendarMembersService } from '../calendars/calendar-members.service';
+import { MeetingLinkService } from '../plugins/infrastructure/services/meeting-link.service';
 import { PluginInvokerService } from '../plugins/infrastructure/services/plugin-invoker.service';
 import { MailService } from '../mail/mail.service';
 import { BookingInstance } from '../booking-registry/entities/booking-instance.entity';
@@ -61,6 +62,7 @@ describe('AppointmentsService', () => {
   let mockDataSource: jest.Mocked<DataSource>;
   let mockAuditService: jest.Mocked<AuditService>;
   let mockPluginInvoker: jest.Mocked<PluginInvokerService>;
+  let mockMeetingLinkService: jest.Mocked<MeetingLinkService>;
   let mockAvailabilityService: jest.Mocked<CalendarAvailabilityService>;
   let mockMailService: jest.Mocked<MailService>;
   let mockCalendarMembersService: jest.Mocked<CalendarMembersService>;
@@ -100,7 +102,12 @@ describe('AppointmentsService', () => {
 
     mockPluginInvoker = {
       emit: jest.fn(),
+      handleEventAndWait: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<PluginInvokerService>;
+
+    mockMeetingLinkService = {
+      getOnlineMeetingUrl: jest.fn().mockResolvedValue(null),
+    } as unknown as jest.Mocked<MeetingLinkService>;
 
     mockAvailabilityService = {
       isSlotAvailable: jest.fn().mockResolvedValue({ available: true }),
@@ -138,6 +145,7 @@ describe('AppointmentsService', () => {
         { provide: DataSource, useValue: mockDataSource },
         { provide: AuditService, useValue: mockAuditService },
         { provide: PluginInvokerService, useValue: mockPluginInvoker },
+        { provide: MeetingLinkService, useValue: mockMeetingLinkService },
         { provide: CalendarAvailabilityService, useValue: mockAvailabilityService },
         { provide: MailService, useValue: mockMailService },
         { provide: CalendarMembersService, useValue: mockCalendarMembersService },

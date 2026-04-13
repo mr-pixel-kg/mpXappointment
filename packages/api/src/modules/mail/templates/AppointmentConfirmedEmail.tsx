@@ -23,6 +23,7 @@ interface AppointmentConfirmedEmailProps {
   appointmentTime: string;
   calendarName: string;
   cancellationUrl: string;
+  onlineMeetingUrl?: string;
 }
 
 export const AppointmentConfirmedEmail = ({
@@ -31,6 +32,7 @@ export const AppointmentConfirmedEmail = ({
   appointmentTime,
   calendarName,
   cancellationUrl,
+  onlineMeetingUrl,
 }: AppointmentConfirmedEmailProps) => {
   return (
     <Html>
@@ -61,6 +63,14 @@ export const AppointmentConfirmedEmail = ({
               <Text className="m-0 mt-2 text-14 text-[#4b5563]">
                 <strong>{translations.details.timeLabel}:</strong> {appointmentTime}
               </Text>
+              {onlineMeetingUrl && (
+                <Text className="m-0 mt-2 text-14 text-[#4b5563]">
+                  <strong>{translations.details.meetingLinkLabel}:</strong>{' '}
+                  <a href={onlineMeetingUrl} style={{ color: '#5b5fc7' }}>
+                    {translations.details.joinMeetingButton}
+                  </a>
+                </Text>
+              )}
             </Section>
 
             <Section className="mt-6">

@@ -77,7 +77,9 @@
     "details": {
       "dateLabel": "Date",
       "timeLabel": "Time",
-      "calendarLabel": "Calendar"
+      "calendarLabel": "Calendar",
+      "meetingLinkLabel": "Online Meeting",
+      "joinMeetingButton": "Join Meeting"
     },
     "confirmButton": "Confirm Appointment",
     "cancelButton": "Cancel Appointment",
@@ -93,7 +95,9 @@
     "details": {
       "dateLabel": "Date",
       "timeLabel": "Time",
-      "calendarLabel": "Calendar"
+      "calendarLabel": "Calendar",
+      "meetingLinkLabel": "Online Meeting",
+      "joinMeetingButton": "Join Meeting"
     },
     "cancelButton": "Cancel Appointment",
     "cancelNote": "Need to cancel? Click the button above."
@@ -107,7 +111,9 @@
     "details": {
       "dateLabel": "Date",
       "timeLabel": "Time",
-      "calendarLabel": "Calendar"
+      "calendarLabel": "Calendar",
+      "meetingLinkLabel": "Online Meeting",
+      "joinMeetingButton": "Join Meeting"
     },
     "reasonLabel": "Reason",
     "rebookText": "Want to book again? Visit our booking page."
@@ -144,7 +150,9 @@
     "appointmentDetails": {
       "dateLabel": "Date",
       "timeLabel": "Time",
-      "calendarLabel": "Calendar"
+      "calendarLabel": "Calendar",
+      "meetingLinkLabel": "Online Meeting",
+      "joinMeetingButton": "Join Meeting"
     },
     "viewButton": "View in Dashboard"
   },

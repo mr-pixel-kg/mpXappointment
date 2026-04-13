@@ -26,6 +26,7 @@ import { generateIcsAttachment } from '../mail/utils/ics.util';
 import type { IcsEventStatus } from '../mail/utils/ics.util';
 import { PluginEventType } from '../plugins/constants/plugin.constants';
 import type { AppointmentEventData } from '../plugins/infrastructure/interfaces/event-handler.interface';
+import { MeetingLinkService } from '../plugins/infrastructure/services/meeting-link.service';
 import { PluginInvokerService } from '../plugins/infrastructure/services/plugin-invoker.service';
 import { Appointment, AttendeeInfo } from './entities/appointment.entity';
 import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
@@ -68,6 +69,7 @@ export class AppointmentsService {
     private readonly dataSource: DataSource,
     private readonly auditService: AuditService,
     private readonly pluginInvoker: PluginInvokerService,
+    private readonly meetingLinkService: MeetingLinkService,
     private readonly availabilityService: CalendarAvailabilityService,
     private readonly mailService: MailService,
     private readonly calendarMembersService: CalendarMembersService,
@@ -271,49 +273,86 @@ export class AppointmentsService {
     savedAppointment.bookingInstance = bookingInstance;
     const bookingBaseUrl = this.getBookingBaseUrl(savedAppointment);
 
-    this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CREATED, {
+    const pluginEventData: AppointmentEventData = {
+      appointment: savedAppointment,
+      calendar,
+      formSubmission: {
+        id: submission.id,
+        data: submission.data,
+        extractedFields: submission.extractedFields,
+        metadata: submission.metadata,
+      },
+      calendarForm: {
+        id: calendarForm.id,
+        name: calendarForm.form?.name || calendarForm.slug,
+        slotDuration: Math.round((end.getTime() - start.getTime()) / (60 * 1000)),
+      },
+      organization: {
+        id: calendar.organization.id,
+        name: calendar.organization.name,
+      },
+      urls: {
+        confirmationUrl: confirmationToken
+          ? `${bookingBaseUrl}/confirm/${confirmationToken}`
+          : undefined,
+        cancellationUrl: `${bookingBaseUrl}/cancel/${cancellationToken}`,
+        dashboardUrl: this.getDashboardCalendarUrl(calendar),
+      },
+    };
+
+    const pluginEventMeta = {
       organizationId: calendar.organization.id,
       calendarId: calendar.id,
-      data: {
-        appointment: savedAppointment,
-        calendar,
-        formSubmission: {
-          id: submission.id,
-          data: submission.data,
-          extractedFields: submission.extractedFields,
-          metadata: submission.metadata,
-        },
-        calendarForm: {
-          id: calendarForm.id,
-          name: calendarForm.form?.name || calendarForm.slug,
-          slotDuration: Math.round((end.getTime() - start.getTime()) / (60 * 1000)),
-        },
-        organization: {
-          id: calendar.organization.id,
-          name: calendar.organization.name,
-        },
-        urls: {
-          confirmationUrl: confirmationToken
-            ? `${bookingBaseUrl}/confirm/${confirmationToken}`
-            : undefined,
-          cancellationUrl: `${bookingBaseUrl}/cancel/${cancellationToken}`,
-          dashboardUrl: this.getDashboardCalendarUrl(calendar),
-        },
-      },
-      actor: { type: 'system' },
-    });
+      data: pluginEventData,
+      actor: { type: 'system' as const },
+    };
 
-    this.sendAppointmentCreatedEmails(
-      savedAppointment,
-      calendar,
-      attendeeInfo,
-      status,
-      confirmationToken,
-      cancellationToken,
-    ).catch((err: unknown) => {
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      this.logger.error(`Failed to send appointment created emails: ${message}`);
-    });
+    if (status === AppointmentStatus.CONFIRMED) {
+      void (async () => {
+        try {
+          await this.pluginInvoker.handleEventAndWait<AppointmentEventData>(
+            PluginEventType.APPOINTMENT_CREATED,
+            pluginEventMeta,
+          );
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : 'Unknown error';
+          this.logger.error(`Plugin handling failed for appointment created: ${msg}`);
+        }
+
+        try {
+          const meetingUrl = await this.meetingLinkService.getOnlineMeetingUrl(savedAppointment.id);
+          await this.sendAppointmentCreatedEmails(
+            savedAppointment,
+            calendar,
+            attendeeInfo,
+            status,
+            confirmationToken,
+            cancellationToken,
+            meetingUrl ?? undefined,
+          );
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : 'Unknown error';
+          this.logger.error(`Failed to send appointment created emails: ${msg}`);
+        }
+      })();
+    } else {
+      this.pluginInvoker.emit<AppointmentEventData>(
+        PluginEventType.APPOINTMENT_CREATED,
+        pluginEventMeta,
+      );
+
+      this.sendAppointmentCreatedEmails(
+        savedAppointment,
+        calendar,
+        attendeeInfo,
+        status,
+        confirmationToken,
+        cancellationToken,
+      ).catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.error(`Failed to send appointment created emails: ${message}`);
+      });
+    }
 
     const message =
       status === AppointmentStatus.PENDING
@@ -341,6 +380,7 @@ export class AppointmentsService {
     status: AppointmentStatus,
     confirmationToken?: string,
     cancellationToken?: string,
+    onlineMeetingUrl?: string,
   ): Promise<void> {
     const bookingBaseUrl = this.getBookingBaseUrl(appointment);
     const confirmationUrl = confirmationToken
@@ -364,6 +404,7 @@ export class AppointmentsService {
       end: appointment.end,
       timezone: calendar.timezone,
       status: status === AppointmentStatus.PENDING ? 'pending' : 'confirmed',
+      onlineMeetingUrl,
     };
 
     const icsStatus: IcsEventStatus =
@@ -384,6 +425,8 @@ export class AppointmentsService {
           }
         : undefined,
       sequence: 0,
+      url: onlineMeetingUrl,
+      location: onlineMeetingUrl ? 'Online Meeting' : undefined,
     });
 
     if (attendeeEmailData.email) {
@@ -880,6 +923,9 @@ export class AppointmentsService {
     });
     const cancellationUrl = cancelToken ? `${bookingBaseUrl}/cancel/${cancelToken.token}` : '';
 
+    const onlineMeetingUrl =
+      (await this.meetingLinkService.getOnlineMeetingUrl(appointment.id)) ?? undefined;
+
     const attendeeEmailData: AttendeeEmailData = {
       firstName: appointment.attendeeInfo?.firstName,
       lastName: appointment.attendeeInfo?.lastName,
@@ -894,6 +940,7 @@ export class AppointmentsService {
       end: appointment.end,
       timezone: appointment.calendar?.timezone || 'UTC',
       status: 'confirmed',
+      onlineMeetingUrl,
     };
 
     const icsAttachment = generateIcsAttachment({
@@ -913,6 +960,8 @@ export class AppointmentsService {
           }
         : undefined,
       sequence: 1,
+      url: onlineMeetingUrl,
+      location: onlineMeetingUrl ? 'Online Meeting' : undefined,
     });
 
     if (attendeeEmailData.email) {

@@ -110,6 +110,7 @@ export interface AppointmentEmailData {
   end: Date;
   timezone: string;
   status: 'pending' | 'confirmed' | 'cancelled';
+  onlineMeetingUrl?: string;
 }
 
 export interface AttendeeEmailData {
@@ -124,6 +125,8 @@ export interface AppointmentDetailsLabels {
   dateLabel: string;
   timeLabel: string;
   calendarLabel: string;
+  meetingLinkLabel?: string;
+  joinMeetingButton?: string;
 }
 
 export interface AppointmentCreatedEmailTranslations {

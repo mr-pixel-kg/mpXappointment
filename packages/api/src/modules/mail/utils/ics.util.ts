@@ -11,6 +11,8 @@ export interface IcsEventData {
   organizer?: { name: string; email: string };
   attendee?: { name: string; email: string };
   sequence?: number;
+  url?: string;
+  location?: string;
 }
 
 export interface IcsAttachment {
@@ -100,6 +102,14 @@ export function generateIcsContent(data: IcsEventData): string {
 
   if (data.description) {
     lines.push(`DESCRIPTION:${escapeIcsText(data.description)}`);
+  }
+
+  if (data.location) {
+    lines.push(`LOCATION:${escapeIcsText(data.location)}`);
+  }
+
+  if (data.url) {
+    lines.push(`URL;VALUE=URI:${data.url}`);
   }
 
   if (data.organizer) {

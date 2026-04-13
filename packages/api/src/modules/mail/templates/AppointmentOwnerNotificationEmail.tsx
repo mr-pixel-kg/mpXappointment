@@ -31,6 +31,7 @@ interface AppointmentOwnerNotificationEmailProps {
   dashboardUrl: string;
   cancelledBy?: 'attendee' | 'admin';
   reason?: string;
+  onlineMeetingUrl?: string;
 }
 
 export const AppointmentOwnerNotificationEmail = ({
@@ -45,6 +46,7 @@ export const AppointmentOwnerNotificationEmail = ({
   dashboardUrl,
   cancelledBy,
   reason,
+  onlineMeetingUrl,
 }: AppointmentOwnerNotificationEmailProps) => {
   return (
     <Html>
@@ -90,6 +92,14 @@ export const AppointmentOwnerNotificationEmail = ({
               <Text className="m-0 mt-2 text-14 text-[#4b5563]">
                 <strong>{translations.appointmentDetails.timeLabel}:</strong> {appointmentTime}
               </Text>
+              {onlineMeetingUrl && (
+                <Text className="m-0 mt-2 text-14 text-[#4b5563]">
+                  <strong>{translations.appointmentDetails.meetingLinkLabel}:</strong>{' '}
+                  <a href={onlineMeetingUrl} style={{ color: '#5b5fc7' }}>
+                    {translations.appointmentDetails.joinMeetingButton}
+                  </a>
+                </Text>
+              )}
             </Section>
 
             {eventType === 'cancelled' && cancelledBy && (

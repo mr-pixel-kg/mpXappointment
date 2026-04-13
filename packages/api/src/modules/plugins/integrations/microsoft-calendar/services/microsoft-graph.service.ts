@@ -26,6 +26,7 @@ interface MicrosoftCalendarListResponse {
 interface MicrosoftEventRaw {
   id: string;
   webLink?: string;
+  onlineMeeting?: { joinUrl?: string };
 }
 
 interface MicrosoftScheduleItem {
@@ -189,6 +190,7 @@ export class MicrosoftGraphService {
       return {
         id: response.id,
         webLink: response.webLink,
+        onlineMeetingUrl: response.onlineMeeting?.joinUrl,
       };
     } catch (error) {
       this.logger.error('Failed to create event in Microsoft Calendar', error);
@@ -268,6 +270,7 @@ export class MicrosoftGraphService {
       return {
         id: response.id,
         webLink: response.webLink,
+        onlineMeetingUrl: response.onlineMeeting?.joinUrl,
       };
     } catch (error) {
       this.logger.error(`Failed to update event ${eventId} in Microsoft Calendar`, error);

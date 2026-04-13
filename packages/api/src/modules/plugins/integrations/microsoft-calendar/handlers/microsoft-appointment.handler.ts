@@ -114,6 +114,10 @@ export class MicrosoftAppointmentHandler
 
     logger.debug(`Created MS Calendar event: ${msEvent.id}`);
 
+    if (msEvent.onlineMeetingUrl) {
+      await ctx.data.set(appointment.id, 'onlineMeetingUrl', msEvent.onlineMeetingUrl);
+    }
+
     return {
       success: true,
       externalId: msEvent.id,
@@ -166,6 +170,10 @@ export class MicrosoftAppointmentHandler
     });
 
     logger.debug(`Created MS Calendar event (on confirmation): ${msEvent.id}`);
+
+    if (msEvent.onlineMeetingUrl) {
+      await ctx.data.set(data.appointment.id, 'onlineMeetingUrl', msEvent.onlineMeetingUrl);
+    }
 
     return {
       success: true,

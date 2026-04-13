@@ -29,6 +29,7 @@ export interface MicrosoftEventData {
 export interface MicrosoftEventResponse {
   id: string;
   webLink?: string;
+  onlineMeetingUrl?: string;
 }
 
 export interface MicrosoftCalendarInfo {
