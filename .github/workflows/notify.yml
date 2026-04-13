@@ -14,7 +14,7 @@ on:
         options:
           - en
           - de
-        default: en
+        default: de
       discord:
         description: "Send to Discord"
         required: false
