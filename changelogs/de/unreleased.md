@@ -2,13 +2,14 @@
 
 ### Neu
 
-- Impressum-Block in allen Transaktions-E-Mails: Firmenname, Anschrift, Geschäftsinhaber, Handelsregister, USt-IdNr., Telefon, E-Mail (mailto-Link) und Datenschutz-Link werden jetzt im Footer ausgegeben (TMG/DDG-konform). Werte über neue `API_MAIL_LEGAL_*`-Umgebungsvariablen konfigurierbar; nicht gesetzte Felder werden ausgeblendet.
-- Geteilte `EmailFooter`-Komponente und Footer-Übersetzungen (`impressumHeading`, `privacyLinkLabel`, `ownerLabel`, `phoneLabel`, `emailLabel`) für DE und EN.
+- Alle Benachrichtigungs-E-Mails enthalten jetzt ein Impressum im Footer, inklusive Firmenname, Anschrift, Geschäftsinhaber, Handelsregister-Nummer, USt-IdNr., Telefon, E-Mail und Link zur Datenschutzerklärung. Jedes Feld lässt sich in den Einstellungen pflegen, nicht ausgefüllte Felder werden automatisch ausgeblendet.
 
 ### Geändert
 
-- Footer-Markup wurde aus allen 10 E-Mail-Templates entfernt und in eine zentrale `EmailFooter`-Komponente überführt.
+- Die Fußzeile aller Benachrichtigungs-E-Mails sieht jetzt einheitlich aus und enthält die gleichen Informationen.
 
 ### Behoben
+
+- Termine, die über die Microsoft-Kalender-Anbindung in Outlook angelegt werden, erscheinen jetzt zur korrekten Ortszeit. Bisher konnte ein um 8:00 gebuchter Termin in Outlook je nach Zeitzone z. B. als 6:00 angezeigt werden.
 
 ### Entfernt

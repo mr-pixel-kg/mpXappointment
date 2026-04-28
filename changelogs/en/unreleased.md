@@ -2,13 +2,14 @@
 
 ### Added
 
-- Legal/Impressum block in all transactional emails: company name, address, owner, commercial register, VAT ID, phone, email (mailto link) and privacy policy link are now rendered in the footer (TMG/DDG compliant). Values are configurable via new `API_MAIL_LEGAL_*` environment variables; any field that is not set is hidden.
-- Shared `EmailFooter` component and footer translations (`impressumHeading`, `privacyLinkLabel`, `ownerLabel`, `phoneLabel`, `emailLabel`) for DE and EN.
+- All notification emails now include a legal notice (Impressum) in the footer, with company name, address, owner, registration number, VAT ID, phone, email and a link to the privacy policy. Each field can be filled in via settings, fields you leave empty are simply hidden.
 
 ### Changed
 
-- Footer markup was removed from all 10 email templates and consolidated into a single `EmailFooter` component.
+- Email footers across all notification emails now share a consistent look and content.
 
 ### Fixed
+
+- Outlook events created by the Microsoft Calendar integration now appear at the correct local time. Previously, an appointment booked at 8:00 could show up as 6:00 in Outlook depending on your timezone.
 
 ### Removed
