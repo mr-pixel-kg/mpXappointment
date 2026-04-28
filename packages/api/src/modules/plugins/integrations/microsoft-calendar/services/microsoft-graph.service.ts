@@ -181,6 +181,7 @@ export class MicrosoftGraphService {
       onlineMeetingProvider: eventData.onlineMeetingProvider,
       isReminderOn: eventData.isReminderOn,
       reminderMinutesBeforeStart: eventData.reminderMinutesBeforeStart,
+      attendees: eventData.attendees,
     };
 
     try {
@@ -257,6 +258,10 @@ export class MicrosoftGraphService {
 
     if (eventData.reminderMinutesBeforeStart !== undefined) {
       update.reminderMinutesBeforeStart = eventData.reminderMinutesBeforeStart;
+    }
+
+    if (eventData.attendees !== undefined) {
+      update.attendees = eventData.attendees;
     }
 
     try {

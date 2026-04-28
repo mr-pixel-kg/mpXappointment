@@ -10,7 +10,10 @@ import type {
 } from '../../../infrastructure/interfaces/event-handler.interface';
 import type { PluginContext } from '../../../infrastructure/interfaces/plugin-context.interface';
 import { MicrosoftGraphService } from '../services/microsoft-graph.service';
-import type { MicrosoftCalendarPluginConfig } from '../types/microsoft-calendar.types';
+import type {
+  MicrosoftCalendarPluginConfig,
+  MicrosoftEventAttendee,
+} from '../types/microsoft-calendar.types';
 import {
   generateAppointmentHtmlBody,
   generateAppointmentSubject,
@@ -110,6 +113,7 @@ export class MicrosoftAppointmentHandler
       onlineMeetingProvider: config.createTeamsMeeting ? 'teamsForBusiness' : undefined,
       isReminderOn: config.reminderEnabled ?? true,
       reminderMinutesBeforeStart: this.resolveReminderMinutes(config),
+      attendees: this.buildAttendees(data, config),
     });
 
     logger.debug(`Created MS Calendar event: ${msEvent.id}`);
@@ -167,6 +171,7 @@ export class MicrosoftAppointmentHandler
       onlineMeetingProvider: config.createTeamsMeeting ? 'teamsForBusiness' : undefined,
       isReminderOn: config.reminderEnabled ?? true,
       reminderMinutesBeforeStart: this.resolveReminderMinutes(config),
+      attendees: this.buildAttendees(data, config),
     });
 
     logger.debug(`Created MS Calendar event (on confirmation): ${msEvent.id}`);
@@ -220,5 +225,25 @@ export class MicrosoftAppointmentHandler
 
   private resolveReminderMinutes(config: MicrosoftCalendarPluginConfig): number {
     return config.reminderMinutes ?? 15;
+  }
+
+  private buildAttendees(
+    data: AppointmentEventData,
+    config: MicrosoftCalendarPluginConfig,
+  ): MicrosoftEventAttendee[] | undefined {
+    if (!config.inviteAttendees) return undefined;
+
+    const attendee = data.appointment.attendeeInfo;
+    const email = attendee?.email?.trim();
+    if (!email) return undefined;
+
+    const name = [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ').trim();
+
+    return [
+      {
+        emailAddress: { address: email, ...(name ? { name } : {}) },
+        type: 'required',
+      },
+    ];
   }
 }

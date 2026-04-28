@@ -58,6 +58,10 @@
       "label": "Create Teams Meeting",
       "description": "Automatically create a Microsoft Teams meeting for each appointment"
     },
+    "inviteAttendees": {
+      "label": "Invite Attendees",
+      "description": "Add the appointment's attendee as a required participant on the Outlook event. Outlook will send them a calendar invitation by email."
+    },
     "reminderEnabled": {
       "label": "Reminder",
       "description": "Enable reminders on calendar events"

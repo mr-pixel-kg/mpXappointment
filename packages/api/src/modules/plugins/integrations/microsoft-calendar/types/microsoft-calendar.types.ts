@@ -11,6 +11,11 @@ export interface OAuthStatusData {
   connectedAt?: string;
 }
 
+export interface MicrosoftEventAttendee {
+  emailAddress: { address: string; name?: string };
+  type: 'required' | 'optional' | 'resource';
+}
+
 export interface MicrosoftEventData {
   subject: string;
   start: Date;
@@ -24,6 +29,7 @@ export interface MicrosoftEventData {
   onlineMeetingProvider?: string;
   isReminderOn?: boolean;
   reminderMinutesBeforeStart?: number;
+  attendees?: MicrosoftEventAttendee[];
 }
 
 export interface MicrosoftEventResponse {
@@ -46,6 +52,7 @@ export interface MicrosoftCalendarPluginConfig {
   cancellationPrefix?: string;
   subjectTemplate?: string;
   createTeamsMeeting?: boolean;
+  inviteAttendees?: boolean;
   reminderEnabled?: boolean;
   reminderMinutes?: number;
 }

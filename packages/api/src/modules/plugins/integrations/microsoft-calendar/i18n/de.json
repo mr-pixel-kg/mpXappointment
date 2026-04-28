@@ -58,6 +58,10 @@
       "label": "Teams-Meeting erstellen",
       "description": "Automatisch ein Microsoft Teams-Meeting für jeden Termin erstellen"
     },
+    "inviteAttendees": {
+      "label": "Teilnehmer einladen",
+      "description": "Den Teilnehmer des Termins als erforderlichen Teilnehmer im Outlook-Termin eintragen. Outlook versendet automatisch eine Kalender-Einladung per E-Mail."
+    },
     "reminderEnabled": {
       "label": "Erinnerung",
       "description": "Erinnerungen für Kalenderereignisse aktivieren"

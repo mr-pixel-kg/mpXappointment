@@ -142,6 +142,14 @@ export function createMicrosoftCalendarManifest(t: TranslateFunction): Omit<Plug
           description: t('config.createTeamsMeeting.description'),
           group: t('config.groups.eventSettings'),
         },
+        inviteAttendees: {
+          type: 'boolean',
+          required: false,
+          default: false,
+          label: t('config.inviteAttendees.label'),
+          description: t('config.inviteAttendees.description'),
+          group: t('config.groups.eventSettings'),
+        },
         cancellationBehavior: {
           type: 'enum',
           required: false,
