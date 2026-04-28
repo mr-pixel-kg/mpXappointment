@@ -34,7 +34,7 @@ on:
       language:
         required: false
         type: string
-        default: en
+        default: de
       discord:
         required: false
         type: boolean
