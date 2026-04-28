@@ -108,4 +108,40 @@ export class MailConfig {
   @Max(10)
   @Transform(({ value }) => toInt(value, 1))
   API_MAIL_QUEUE_CONCURRENCY = 1;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_COMPANY_NAME?: string;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_STREET?: string;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_CITY?: string;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_REGISTRATION?: string;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_VAT_ID?: string;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_OWNER?: string;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_PHONE?: string;
+
+  @IsEmail()
+  @IsOptional()
+  API_MAIL_LEGAL_CONTACT_EMAIL?: string;
+
+  @IsString()
+  @IsOptional()
+  API_MAIL_LEGAL_PRIVACY_URL?: string;
 }

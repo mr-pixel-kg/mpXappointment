@@ -4,7 +4,6 @@ import {
   Container,
   Head,
   Heading,
-  Hr,
   Html,
   Link,
   pixelBasedPreset,
@@ -14,15 +13,19 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailFooter } from '../components/EmailFooter';
+import { PREVIEW_LEGAL } from '../components/preview-legal';
+import type { LegalInfo } from '../interfaces/legal.interface';
 import type { PasswordResetEmailTranslations } from '../interfaces/mail.interface';
 import en from '../../../i18n/en/mail.json';
 
 interface PasswordResetEmailProps {
   translations: PasswordResetEmailTranslations;
+  legal: LegalInfo;
   resetUrl: string;
 }
 
-export const PasswordResetEmail = ({ translations, resetUrl }: PasswordResetEmailProps) => {
+export const PasswordResetEmail = ({ translations, legal, resetUrl }: PasswordResetEmailProps) => {
   return (
     <Html>
       <Head />
@@ -60,15 +63,7 @@ export const PasswordResetEmail = ({ translations, resetUrl }: PasswordResetEmai
 
             <Text className="mt-4 text-14 leading-6 text-[#666666]">{translations.ignore}</Text>
 
-            <Hr className="mx-0 my-8 w-full border border-[#e5e5e5] border-solid" />
-
-            <Text className="text-center text-12 leading-6 text-[#666666]">
-              {translations.footer.automated}
-            </Text>
-
-            <Text className="text-center text-12 leading-6 text-[#666666]">
-              {translations.footer.copyright}
-            </Text>
+            <EmailFooter translations={translations.footer} legal={legal} />
           </Container>
         </Body>
       </Tailwind>
@@ -81,6 +76,7 @@ PasswordResetEmail.PreviewProps = {
     ...en.passwordReset,
     footer: en.footer,
   },
+  legal: PREVIEW_LEGAL,
   resetUrl: 'https://example.com/reset?token=xxx',
 } as PasswordResetEmailProps;
 

@@ -15,6 +15,7 @@ import { MailConfig } from '../../config/mail.config';
 import { InjectRegisteredQueue } from '../../queue/decorators/inject-registered-queue.decorator';
 import { DEFAULT_JOB_OPTIONS, JobPriority } from '../../queue/queue.constants';
 import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';
+import type { LegalInfo } from './interfaces/legal.interface';
 import type { EmailJobData } from './interfaces/mail-job.interface';
 import type {
   AppointmentCancelledEmailTranslations,
@@ -25,6 +26,7 @@ import type {
   AttendeeEmailData,
   EmailAttachment,
   EmailUser,
+  FooterTranslations,
   LoginMetadata,
   LoginNotificationEmailTranslations,
   OrganizationInvitationEmailTranslations,
@@ -90,6 +92,34 @@ export class MailService {
 
   private translate(key: string, lang: string, args?: Record<string, unknown>): string {
     return this.i18n.t(key, { lang, args });
+  }
+
+  private getFooterTranslations(lang: string): FooterTranslations {
+    const appName = this.mailConfig.API_MAIL_FROM_NAME;
+    const year = new Date().getFullYear();
+    return {
+      automated: this.translate('mail.footer.automated', lang),
+      copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
+      impressumHeading: this.translate('mail.footer.impressumHeading', lang),
+      privacyLinkLabel: this.translate('mail.footer.privacyLinkLabel', lang),
+      ownerLabel: this.translate('mail.footer.ownerLabel', lang),
+      phoneLabel: this.translate('mail.footer.phoneLabel', lang),
+      emailLabel: this.translate('mail.footer.emailLabel', lang),
+    };
+  }
+
+  private getLegalInfo(): LegalInfo {
+    return {
+      companyName: this.mailConfig.API_MAIL_LEGAL_COMPANY_NAME,
+      street: this.mailConfig.API_MAIL_LEGAL_STREET,
+      city: this.mailConfig.API_MAIL_LEGAL_CITY,
+      registration: this.mailConfig.API_MAIL_LEGAL_REGISTRATION,
+      vatId: this.mailConfig.API_MAIL_LEGAL_VAT_ID,
+      owner: this.mailConfig.API_MAIL_LEGAL_OWNER,
+      phone: this.mailConfig.API_MAIL_LEGAL_PHONE,
+      email: this.mailConfig.API_MAIL_LEGAL_CONTACT_EMAIL,
+      privacyUrl: this.mailConfig.API_MAIL_LEGAL_PRIVACY_URL,
+    };
   }
 
   private async sendEmail(
@@ -203,7 +233,6 @@ export class MailService {
     const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
 
     const translations: WelcomeEmailTranslations = {
       preview: this.translate('mail.welcome.preview', lang, { appName }),
@@ -213,15 +242,14 @@ export class MailService {
       body2: this.translate('mail.welcome.body2', lang),
       signature: this.translate('mail.welcome.signature', lang),
       team: this.translate('mail.welcome.team', lang, { appName }),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.welcome.subject', lang, { appName });
 
-    const { html, text } = await this.renderTemplate(createElement(WelcomeEmail, { translations }));
+    const { html, text } = await this.renderTemplate(
+      createElement(WelcomeEmail, { translations, legal: this.getLegalInfo() }),
+    );
 
     await this.sendEmail(
       {
@@ -239,7 +267,6 @@ export class MailService {
     const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
     const verificationUrl = `${baseUrl}/auth/verify?token=${verificationToken}`;
     const expiresIn = lang === 'de' ? '24 Stunden' : '24 hours';
@@ -253,16 +280,17 @@ export class MailService {
       expires: this.translate('mail.verification.expires', lang, { expiresIn }),
       alternativeText: this.translate('mail.verification.alternativeText', lang),
       ignore: this.translate('mail.verification.ignore', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.verification.subject', lang, { appName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(VerificationEmail, { translations, verificationUrl }),
+      createElement(VerificationEmail, {
+        translations,
+        legal: this.getLegalInfo(),
+        verificationUrl,
+      }),
     );
 
     await this.sendEmail(
@@ -281,7 +309,6 @@ export class MailService {
     const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
     const resetUrl = `${baseUrl}/auth/reset-password?token=${resetToken}`;
     const expiresIn = lang === 'de' ? '1 Stunde' : '1 hour';
@@ -295,16 +322,13 @@ export class MailService {
       expires: this.translate('mail.passwordReset.expires', lang, { expiresIn }),
       alternativeText: this.translate('mail.passwordReset.alternativeText', lang),
       ignore: this.translate('mail.passwordReset.ignore', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.passwordReset.subject', lang, { appName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(PasswordResetEmail, { translations, resetUrl }),
+      createElement(PasswordResetEmail, { translations, legal: this.getLegalInfo(), resetUrl }),
     );
 
     await this.sendEmail(
@@ -323,7 +347,6 @@ export class MailService {
     const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
 
     const formattedTime = metadata.timestamp.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', {
       dateStyle: 'long',
@@ -343,10 +366,7 @@ export class MailService {
         ip: this.translate('mail.loginNotification.labels.ip', lang),
       },
       notYou: this.translate('mail.loginNotification.notYou', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.loginNotification.subject', lang, { appName });
@@ -360,7 +380,11 @@ export class MailService {
     };
 
     const { html, text } = await this.renderTemplate(
-      createElement(LoginNotificationEmail, { translations, loginDetails }),
+      createElement(LoginNotificationEmail, {
+        translations,
+        legal: this.getLegalInfo(),
+        loginDetails,
+      }),
     );
 
     await this.sendEmail(
@@ -379,7 +403,6 @@ export class MailService {
     const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
     const otpExpiresMs = ms(
       this.configService.getOrThrow<AuthConfig>('auth')
         .API_2FA_EMAIL_OTP_EXPIRES_IN as ms.StringValue,
@@ -395,16 +418,13 @@ export class MailService {
       codeLabel: this.translate('mail.twoFactorOtp.codeLabel', lang),
       expires: this.translate('mail.twoFactorOtp.expires', lang, { expiresIn }),
       ignore: this.translate('mail.twoFactorOtp.ignore', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.twoFactorOtp.subject', lang, { appName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(TwoFactorOtpEmail, { translations, otpCode }),
+      createElement(TwoFactorOtpEmail, { translations, legal: this.getLegalInfo(), otpCode }),
     );
 
     await this.sendEmail(
@@ -423,7 +443,6 @@ export class MailService {
     const lang = this.getLanguage(user);
     const userName = this.getUserName(user);
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
     const otpExpiresMs = ms(
       this.configService.getOrThrow<AuthConfig>('auth')
         .API_2FA_EMAIL_OTP_EXPIRES_IN as ms.StringValue,
@@ -439,16 +458,13 @@ export class MailService {
       codeLabel: this.translate('mail.twoFactorSetup.codeLabel', lang),
       expires: this.translate('mail.twoFactorSetup.expires', lang, { expiresIn }),
       ignore: this.translate('mail.twoFactorSetup.ignore', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.twoFactorSetup.subject', lang, { appName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(TwoFactorOtpEmail, { translations, otpCode }),
+      createElement(TwoFactorOtpEmail, { translations, legal: this.getLegalInfo(), otpCode }),
     );
 
     await this.sendEmail(
@@ -471,7 +487,6 @@ export class MailService {
   ): Promise<void> {
     const lang = user.language || 'de';
     const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
     const baseUrl = this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
     const invitationUrl = `${baseUrl}/invitations/accept?token=${token}`;
     const expiresIn = lang === 'de' ? '7 Tage' : '7 days';
@@ -491,16 +506,18 @@ export class MailService {
       ignore: this.translate('mail.invitation.ignore', lang),
       codeLabel: this.translate('mail.invitation.codeLabel', lang),
       codeInstruction: this.translate('mail.invitation.codeInstruction', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.invitation.subject', lang, { organizationName });
 
     const { html, text } = await this.renderTemplate(
-      createElement(OrganizationInvitationEmail, { translations, invitationUrl, inviteCode }),
+      createElement(OrganizationInvitationEmail, {
+        translations,
+        legal: this.getLegalInfo(),
+        invitationUrl,
+        inviteCode,
+      }),
     );
 
     await this.sendEmail(
@@ -558,8 +575,6 @@ export class MailService {
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
-    const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
     const isPending = appointment.status === 'pending';
 
     const appointmentDate = this.formatAppointmentDate(
@@ -596,10 +611,7 @@ export class MailService {
       cancelButton: this.translate('mail.appointmentCreated.cancelButton', lang),
       confirmNote: this.translate('mail.appointmentCreated.confirmNote', lang),
       cancelNote: this.translate('mail.appointmentCreated.cancelNote', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = isPending
@@ -613,6 +625,7 @@ export class MailService {
     const { html, text } = await this.renderTemplate(
       createElement(AppointmentCreatedEmail, {
         translations,
+        legal: this.getLegalInfo(),
         isPending,
         appointmentDate,
         appointmentTime,
@@ -644,8 +657,6 @@ export class MailService {
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
-    const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
 
     const appointmentDate = this.formatAppointmentDate(
       appointment.start,
@@ -679,10 +690,7 @@ export class MailService {
       },
       cancelButton: this.translate('mail.appointmentConfirmed.cancelButton', lang),
       cancelNote: this.translate('mail.appointmentConfirmed.cancelNote', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.appointmentConfirmed.subject', lang, {
@@ -692,6 +700,7 @@ export class MailService {
     const { html, text } = await this.renderTemplate(
       createElement(AppointmentConfirmedEmail, {
         translations,
+        legal: this.getLegalInfo(),
         appointmentDate,
         appointmentTime,
         calendarName: appointment.calendarName,
@@ -721,8 +730,6 @@ export class MailService {
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
-    const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
 
     const appointmentDate = this.formatAppointmentDate(
       appointment.start,
@@ -748,10 +755,7 @@ export class MailService {
       },
       reasonLabel: this.translate('mail.appointmentCancelled.reasonLabel', lang),
       rebookText: this.translate('mail.appointmentCancelled.rebookText', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate('mail.appointmentCancelled.subject', lang, {
@@ -761,6 +765,7 @@ export class MailService {
     const { html, text } = await this.renderTemplate(
       createElement(AppointmentCancelledEmail, {
         translations,
+        legal: this.getLegalInfo(),
         appointmentDate,
         appointmentTime,
         calendarName: appointment.calendarName,
@@ -794,8 +799,6 @@ export class MailService {
     const lang = this.getLanguage(owner);
     const ownerName = this.getUserName(owner);
     const attendeeName = this.getAttendeeName(attendee);
-    const appName = this.mailConfig.API_MAIL_FROM_NAME;
-    const year = new Date().getFullYear();
 
     const appointmentDate = this.formatAppointmentDate(
       appointment.start,
@@ -861,10 +864,7 @@ export class MailService {
         ),
       },
       viewButton: this.translate('mail.appointmentOwnerNotification.viewButton', lang),
-      footer: {
-        automated: this.translate('mail.footer.automated', lang),
-        copyright: this.translate('mail.footer.copyright', lang, { year, appName }),
-      },
+      footer: this.getFooterTranslations(lang),
     };
 
     const subject = this.translate(`${eventTypeKey}.subject`, lang, { attendeeName });
@@ -872,6 +872,7 @@ export class MailService {
     const { html, text } = await this.renderTemplate(
       createElement(AppointmentOwnerNotificationEmail, {
         translations,
+        legal: this.getLegalInfo(),
         eventType,
         attendeeName,
         attendeeEmail: attendee.email,

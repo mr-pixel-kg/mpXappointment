@@ -62,7 +62,12 @@
   },
   "footer": {
     "automated": "This is an automated message. Please do not reply to this email.",
-    "copyright": "{year} {appName}. All rights reserved."
+    "copyright": "{year} {appName}. All rights reserved.",
+    "impressumHeading": "Legal Notice",
+    "privacyLinkLabel": "Privacy Policy",
+    "ownerLabel": "Owner",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email"
   },
   "appointmentCreated": {
     "subject": "Your appointment with {calendarName}",

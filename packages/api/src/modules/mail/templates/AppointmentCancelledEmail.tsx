@@ -3,7 +3,6 @@ import {
   Container,
   Head,
   Heading,
-  Hr,
   Html,
   pixelBasedPreset,
   Preview,
@@ -13,11 +12,15 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailFooter } from '../components/EmailFooter';
+import { PREVIEW_LEGAL } from '../components/preview-legal';
+import type { LegalInfo } from '../interfaces/legal.interface';
 import type { AppointmentCancelledEmailTranslations } from '../interfaces/mail.interface';
 import en from '../../../i18n/en/mail.json';
 
 interface AppointmentCancelledEmailProps {
   translations: AppointmentCancelledEmailTranslations;
+  legal: LegalInfo;
   appointmentDate: string;
   appointmentTime: string;
   calendarName: string;
@@ -26,6 +29,7 @@ interface AppointmentCancelledEmailProps {
 
 export const AppointmentCancelledEmail = ({
   translations,
+  legal,
   appointmentDate,
   appointmentTime,
   calendarName,
@@ -72,15 +76,7 @@ export const AppointmentCancelledEmail = ({
 
             <Text className="mt-6 text-14 leading-6 text-[#666666]">{translations.rebookText}</Text>
 
-            <Hr className="mx-0 my-8 w-full border border-[#e5e5e5] border-solid" />
-
-            <Text className="text-center text-12 leading-6 text-[#666666]">
-              {translations.footer.automated}
-            </Text>
-
-            <Text className="text-center text-12 leading-6 text-[#666666]">
-              {translations.footer.copyright}
-            </Text>
+            <EmailFooter translations={translations.footer} legal={legal} />
           </Container>
         </Body>
       </Tailwind>
@@ -93,6 +89,7 @@ AppointmentCancelledEmail.PreviewProps = {
     ...en.appointmentCancelled,
     footer: en.footer,
   },
+  legal: PREVIEW_LEGAL,
   appointmentDate: 'January 25, 2024',
   appointmentTime: '2:00 PM - 3:00 PM',
   calendarName: 'Main Calendar',

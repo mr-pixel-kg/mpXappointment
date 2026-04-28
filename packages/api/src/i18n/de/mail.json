@@ -62,7 +62,12 @@
   },
   "footer": {
     "automated": "Dies ist eine automatische Nachricht. Bitte antworte nicht auf diese E-Mail.",
-    "copyright": "{year} {appName}. Alle Rechte vorbehalten."
+    "copyright": "{year} {appName}. Alle Rechte vorbehalten.",
+    "impressumHeading": "Impressum",
+    "privacyLinkLabel": "Datenschutz",
+    "ownerLabel": "Geschäftsinhaber",
+    "phoneLabel": "Telefon",
+    "emailLabel": "E-Mail"
   },
   "appointmentCreated": {
     "subject": "Dein Termin bei {calendarName}",

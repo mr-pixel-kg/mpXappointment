@@ -36,6 +36,11 @@ export interface LoginMetadata {
 export interface FooterTranslations {
   automated: string;
   copyright: string;
+  impressumHeading: string;
+  privacyLinkLabel: string;
+  ownerLabel: string;
+  phoneLabel: string;
+  emailLabel: string;
 }
 
 export interface WelcomeEmailTranslations {
