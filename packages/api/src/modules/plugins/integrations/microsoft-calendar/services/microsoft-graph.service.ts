@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from '@microsoft/microsoft-graph-client';
+import { formatInTimeZone } from 'date-fns-tz';
 
 import type { BusySlot } from '../../../infrastructure/interfaces/data-provider.interface';
 import { PluginIdEnum } from '../../../constants/plugin.constants';
@@ -141,6 +142,16 @@ export class MicrosoftGraphService {
     }
   }
 
+  private formatGraphDateTime(
+    date: Date,
+    timeZone: string,
+  ): { dateTime: string; timeZone: string } {
+    return {
+      dateTime: formatInTimeZone(date, timeZone, "yyyy-MM-dd'T'HH:mm:ss"),
+      timeZone,
+    };
+  }
+
   async createEvent(
     calendarId: string,
     msCalendarId: string | undefined,
@@ -158,14 +169,8 @@ export class MicrosoftGraphService {
             content: eventData.body,
           }
         : undefined,
-      start: {
-        dateTime: eventData.start.toISOString(),
-        timeZone,
-      },
-      end: {
-        dateTime: eventData.end.toISOString(),
-        timeZone,
-      },
+      start: this.formatGraphDateTime(eventData.start, timeZone),
+      end: this.formatGraphDateTime(eventData.end, timeZone),
       location: eventData.location
         ? {
             displayName: eventData.location,
@@ -221,17 +226,11 @@ export class MicrosoftGraphService {
     }
 
     if (eventData.start !== undefined) {
-      update.start = {
-        dateTime: eventData.start.toISOString(),
-        timeZone,
-      };
+      update.start = this.formatGraphDateTime(eventData.start, timeZone);
     }
 
     if (eventData.end !== undefined) {
-      update.end = {
-        dateTime: eventData.end.toISOString(),
-        timeZone,
-      };
+      update.end = this.formatGraphDateTime(eventData.end, timeZone);
     }
 
     if (eventData.location !== undefined) {
