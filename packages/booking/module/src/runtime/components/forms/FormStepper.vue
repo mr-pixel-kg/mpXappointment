@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useI18n, type FormStep } from '#imports';
+import { onMounted, ref, useI18n, type FormStep } from '#imports';
 import { Check } from 'lucide-vue-next';
 
 const { t } = useI18n();
@@ -14,6 +14,11 @@ const emit = defineEmits<{
   'update:currentStep': [step: number];
 }>();
 
+const hydrated = ref(false);
+onMounted(() => {
+  hydrated.value = true;
+});
+
 function handleStepClick(stepIndex: number) {
   if (props.allowNavigation) {
     emit('update:currentStep', stepIndex);
@@ -21,6 +26,7 @@ function handleStepClick(stepIndex: number) {
 }
 
 function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
+  if (!hydrated.value) return index === 0 ? 'current' : 'upcoming';
   if (index < props.currentStep) return 'completed';
   if (index === props.currentStep) return 'current';
   return 'upcoming';
@@ -72,8 +78,8 @@ function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
         v-if="index < steps.length - 1"
         class="-mt-6 h-0.5 flex-1"
         :class="{
-          'bg-primary': index < currentStep,
-          'bg-muted-foreground/30': index >= currentStep,
+          'bg-primary': hydrated && index < currentStep,
+          'bg-muted-foreground/30': !hydrated || index >= currentStep,
         }"
       />
     </template>

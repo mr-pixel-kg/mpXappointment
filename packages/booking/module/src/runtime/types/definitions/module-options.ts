@@ -18,4 +18,6 @@ export interface BookingModuleOptions {
   registrySecret?: string;
   registryEnabled?: boolean;
   embedEnabled?: boolean;
+  resumeEnabled?: boolean;
+  resumeTtlMs?: number;
 }

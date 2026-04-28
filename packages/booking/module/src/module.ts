@@ -46,6 +46,8 @@ export default defineNuxtModule<ModuleOptions>({
     siteName: 'mpXappointment',
     siteDescription: 'Online appointment booking',
     fallbackLocale: 'de',
+    resumeEnabled: true,
+    resumeTtlMs: 1000 * 60 * 60 * 24 * 7,
   },
   moduleDependencies: {
     '@nuxtjs/i18n': {
@@ -66,6 +68,7 @@ export default defineNuxtModule<ModuleOptions>({
     },
     '@nuxtjs/seo': {},
     '@pinia/nuxt': {},
+    'pinia-plugin-persistedstate/nuxt': {},
     '@nuxtjs/robots': {
       defaults: {
         disallow: ['/confirm/', '/cancel/'],
@@ -92,6 +95,17 @@ export default defineNuxtModule<ModuleOptions>({
         nuxt.options.vite.resolve.dedupe.push(dep);
       }
     }
+
+    nuxt.options.vite.optimizeDeps ??= {};
+    nuxt.options.vite.optimizeDeps.entries ??= [];
+    const optimizeEntries = Array.isArray(nuxt.options.vite.optimizeDeps.entries)
+      ? nuxt.options.vite.optimizeDeps.entries
+      : [nuxt.options.vite.optimizeDeps.entries];
+    const moduleEntryGlob = resolve('./runtime/**/*.{vue,ts}');
+    if (!optimizeEntries.includes(moduleEntryGlob)) {
+      optimizeEntries.push(moduleEntryGlob);
+    }
+    nuxt.options.vite.optimizeDeps.entries = optimizeEntries;
 
     nuxt.options.nitro.publicAssets ??= [];
     nuxt.options.nitro.publicAssets.push({
@@ -161,6 +175,9 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.runtimeConfig.public.organizationSlug = options.organizationSlug || '';
     nuxt.options.runtimeConfig.public.bookingRoutes = options.routes ?? {};
+    nuxt.options.runtimeConfig.public.bookingResumeEnabled = options.resumeEnabled ?? true;
+    nuxt.options.runtimeConfig.public.bookingResumeTtlMs =
+      options.resumeTtlMs ?? 1000 * 60 * 60 * 24 * 7;
     const enablePreviewPage =
       options.enablePreviewPage ?? process.env.BOOKING_ENABLE_PREVIEW_PAGE === 'true';
     const enableEmbed = options.embedEnabled ?? false;
@@ -388,6 +405,8 @@ declare module '@nuxt/schema' {
     organizationSlug: string;
     bookingRoutes: import('./runtime/types/definitions/module-options').BookingRouteConfig;
     enablePreviewPage: boolean;
+    bookingResumeEnabled: boolean;
+    bookingResumeTtlMs: number;
   }
   interface RuntimeConfig {
     apiBaseUrl: string;

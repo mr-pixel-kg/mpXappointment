@@ -52,6 +52,14 @@
       "generic": "An unexpected error occurred. Please try again.",
       "retry": "Try Again",
       "presetInvalid": "This booking link is no longer valid. You can still fill in the form manually."
+    },
+    "resume": {
+      "title": "Resume your booking?",
+      "description": "We saved your progress on this form. Would you like to pick up where you left off?",
+      "savedAgo": "Saved {time}",
+      "stepInfo": "You were on step {step} of {total}.",
+      "restore": "Resume",
+      "discard": "Start Fresh"
     }
   },
   "error": {

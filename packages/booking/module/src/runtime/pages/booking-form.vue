@@ -51,6 +51,8 @@ useBookingSeo({ formData: booking.formData, orgSlug, calendarSlug, formSlug });
     <template v-else-if="booking.formData.value">
       <BookingHeader :calendar="booking.formData.value.calendar" />
 
+      <BookingResumePrompt />
+
       <BookingError v-if="booking.presetError.value" :message="booking.presetError.value" />
 
       <BookingError

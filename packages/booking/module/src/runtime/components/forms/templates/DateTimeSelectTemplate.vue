@@ -312,9 +312,34 @@ function tryAutoSelectPresetSlot(slots: readonly AvailabilitySlotDto[]) {
 
 watch(availableSlots, (slots) => tryAutoSelectPresetSlot(slots));
 
-onMounted(() => {
-  if (currentDuration.value === null && defaultDuration.value !== undefined) {
+function applyDefaultDuration() {
+  if (defaultDuration.value === undefined) return;
+  if (booking) {
+    booking.forceSetValue(TemplateFieldId.DURATION, defaultDuration.value);
+  } else {
     emit('update:value', TemplateFieldId.DURATION, defaultDuration.value);
+  }
+}
+
+watch(
+  () => [
+    props.values[TemplateFieldId.DATE],
+    props.values[TemplateFieldId.START_TIME],
+    props.values[TemplateFieldId.TIME],
+    props.values[TemplateFieldId.DURATION],
+  ],
+  ([date, startTime, time, duration]) => {
+    if (!date && !startTime && !time && (duration === null || duration === undefined)) {
+      selectedCalendarDate.value = '';
+      presetSlotApplied.value = false;
+      applyDefaultDuration();
+    }
+  },
+);
+
+onMounted(() => {
+  if (currentDuration.value === null) {
+    applyDefaultDuration();
   }
 
   const presetStartTime = props.values[TemplateFieldId.START_TIME] as string | undefined;

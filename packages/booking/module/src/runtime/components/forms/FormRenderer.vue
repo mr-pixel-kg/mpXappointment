@@ -106,8 +106,10 @@ function clearAllErrors() {
 
 watch(
   () => props.schema,
-  () => {
-    currentStepIndex.value = 0;
+  (next, prev) => {
+    if (prev) {
+      currentStepIndex.value = 0;
+    }
     clearAllErrors();
   },
 );
@@ -232,46 +234,57 @@ function handleValueUpdate(fieldId: string, value: unknown) {
         @update:current-step="currentStepIndex = $event"
       />
 
-      <Card v-if="currentStep">
-        <CardContent class="pt-6" data-step-content>
-          <StepRenderer
-            :step="currentStep"
-            :schema="schema!"
-            :values="values"
-            :errors="errors"
-            :disabled="disabled"
-            :preview-mode="previewMode"
-            :calendar-form-id="calendarFormId"
-            @update:value="handleValueUpdate"
-          />
-        </CardContent>
-      </Card>
+      <ClientOnly>
+        <div class="space-y-6">
+          <Card v-if="currentStep">
+            <CardContent class="pt-6" data-step-content>
+              <StepRenderer
+                :step="currentStep"
+                :schema="schema!"
+                :values="values"
+                :errors="errors"
+                :disabled="disabled"
+                :preview-mode="previewMode"
+                :calendar-form-id="calendarFormId"
+                @update:value="handleValueUpdate"
+              />
+            </CardContent>
+          </Card>
 
-      <div class="flex justify-between">
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isFirstStep || disabled"
-          @click="goToPreviousStep"
-        >
-          <ChevronLeft class="mr-2 h-4 w-4" />
-          {{ t('forms.render.navigation.previous') }}
-        </Button>
+          <div class="flex justify-between">
+            <Button
+              type="button"
+              variant="outline"
+              :disabled="isFirstStep || disabled"
+              @click="goToPreviousStep"
+            >
+              <ChevronLeft class="mr-2 h-4 w-4" />
+              {{ t('forms.render.navigation.previous') }}
+            </Button>
 
-        <Button v-if="!isLastStep" type="button" :disabled="disabled" @click="goToNextStep">
-          {{ t('forms.render.navigation.next') }}
-          <ChevronRight class="ml-2 h-4 w-4" />
-        </Button>
+            <Button v-if="!isLastStep" type="button" :disabled="disabled" @click="goToNextStep">
+              {{ t('forms.render.navigation.next') }}
+              <ChevronRight class="ml-2 h-4 w-4" />
+            </Button>
 
-        <Button v-else type="button" :disabled="disabled || previewMode" @click="handleSubmit">
-          <Send class="mr-2 h-4 w-4" />
-          {{
-            previewMode
-              ? t('forms.render.navigation.submitPreview')
-              : t('forms.render.navigation.submit')
-          }}
-        </Button>
-      </div>
+            <Button v-else type="button" :disabled="disabled || previewMode" @click="handleSubmit">
+              <Send class="mr-2 h-4 w-4" />
+              {{
+                previewMode
+                  ? t('forms.render.navigation.submitPreview')
+                  : t('forms.render.navigation.submit')
+              }}
+            </Button>
+          </div>
+        </div>
+
+        <template #fallback>
+          <div class="space-y-6">
+            <Skeleton class="h-96 w-full" />
+            <Skeleton class="h-10 w-full" />
+          </div>
+        </template>
+      </ClientOnly>
     </template>
   </div>
 </template>
