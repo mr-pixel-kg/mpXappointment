@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, watch as fsWatch } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, watch as fsWatch, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   addComponentsDir,
@@ -19,6 +19,37 @@ import tailwindcss from '@tailwindcss/vite';
 import type { BookingModuleOptions } from './runtime/types/definitions/module-options';
 
 const { resolve } = createResolver(import.meta.url);
+
+type ModuleLogger = ReturnType<typeof useLogger>;
+
+function readCachedOgSecret(cacheFile: string): string | null {
+  if (!existsSync(cacheFile)) return null;
+  const cached = readFileSync(cacheFile, 'utf8').trim();
+  return cached.length === 64 ? cached : null;
+}
+
+function persistOgSecret(cacheDir: string, cacheFile: string, secret: string): void {
+  mkdirSync(cacheDir, { recursive: true });
+  writeFileSync(cacheFile, secret, { mode: 0o600 });
+}
+
+function resolveOgImageSecret(rootDir: string, log: ModuleLogger): string {
+  const cacheDir = join(rootDir, 'node_modules', '.cache', 'mpxappointment-booking');
+  const cacheFile = join(cacheDir, 'og-secret');
+
+  const cached = readCachedOgSecret(cacheFile);
+  if (cached) return cached;
+
+  const fresh = randomBytes(32).toString('hex');
+  try {
+    persistOgSecret(cacheDir, cacheFile, fresh);
+  } catch (err) {
+    log.warn(
+      `Could not persist og-image secret to ${cacheFile} (${(err as Error).message}). Using in-memory secret; signed URLs will rotate on restart.`,
+    );
+  }
+  return fresh;
+}
 
 function deriveInstanceId(packageName: string): string {
   const hash = createHash('sha256').update(packageName).digest('hex');
@@ -196,12 +227,13 @@ export default defineNuxtModule<ModuleOptions>({
     }
     const opts = nuxt.options as unknown as Record<string, Record<string, unknown>>;
     const ogConfig = opts.ogImage || (opts.ogImage = {});
-    if (ogConfig) {
-      ogConfig.defaults ??= {};
-      (ogConfig.defaults as Record<string, unknown>).component ??= 'Booking';
-      (ogConfig.defaults as Record<string, unknown>).width ??= 1200;
-      (ogConfig.defaults as Record<string, unknown>).height ??= 630;
-    }
+    const ogSecurity = (ogConfig.security ??= {}) as Record<string, unknown>;
+    ogSecurity.secret ??=
+      process.env.NUXT_OG_IMAGE_SECRET || resolveOgImageSecret(nuxt.options.rootDir, logger);
+    ogConfig.defaults ??= {};
+    (ogConfig.defaults as Record<string, unknown>).component ??= 'Booking';
+    (ogConfig.defaults as Record<string, unknown>).width ??= 1200;
+    (ogConfig.defaults as Record<string, unknown>).height ??= 630;
 
     nuxt.options.css.push(resolve('./runtime/assets/css/tailwind.css'));
 
