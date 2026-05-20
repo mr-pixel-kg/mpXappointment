@@ -28,6 +28,7 @@ import {
 } from './services/availability-computation.service';
 import { AvailabilityOverrideService } from './services/availability-override.service';
 import { AvailabilityScheduleService } from './services/availability-schedule.service';
+import { naiveTimestampString } from './utils/naive-timestamp';
 
 export interface GetAvailableSlotsOptions {
   calendarId: string;
@@ -203,8 +204,14 @@ export class CalendarAvailabilityService {
         reason: 'blocked_by_override',
         conflictingSlot: overrideResult.blockingOverride
           ? {
-              start: this.naiveLocalToDate(overrideResult.blockingOverride.startAt, timezone),
-              end: this.naiveLocalToDate(overrideResult.blockingOverride.endAt, timezone),
+              start: this.naiveLocalToDate(
+                naiveTimestampString(overrideResult.blockingOverride.startAt),
+                timezone,
+              ),
+              end: this.naiveLocalToDate(
+                naiveTimestampString(overrideResult.blockingOverride.endAt),
+                timezone,
+              ),
               source: 'override',
             }
           : undefined,
@@ -448,7 +455,10 @@ export class CalendarAvailabilityService {
     let blockingOverride: AvailabilityOverride | undefined;
 
     for (const override of overrides) {
-      if (override.startAt <= localStart && override.endAt >= localEnd) {
+      const overrideStart = naiveTimestampString(override.startAt);
+      const overrideEnd = naiveTimestampString(override.endAt);
+
+      if (overrideStart <= localStart && overrideEnd >= localEnd) {
         if (!override.isAvailable) {
           hasBlockingOverride = true;
           blockingOverride = override;
@@ -456,11 +466,7 @@ export class CalendarAvailabilityService {
         } else {
           hasAvailableOverride = true;
         }
-      } else if (
-        !override.isAvailable &&
-        override.startAt < localEnd &&
-        override.endAt > localStart
-      ) {
+      } else if (!override.isAvailable && overrideStart < localEnd && overrideEnd > localStart) {
         hasBlockingOverride = true;
         blockingOverride = override;
         break;

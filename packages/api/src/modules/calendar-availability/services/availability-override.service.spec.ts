@@ -173,6 +173,29 @@ describe('AvailabilityOverrideService', () => {
       expect(mockAuditService.log).not.toHaveBeenCalled();
     });
 
+    it('should normalize Date values from the entity to naive-local strings in the response', async () => {
+      const dto = {
+        startAt: '2025-07-01T09:00:00',
+        endAt: '2025-07-01T17:00:00',
+        isAvailable: false,
+      };
+
+      const savedOverride = createMockOverride({
+        id: 'override-new',
+        startAt: new Date(2025, 6, 1, 9, 0, 0) as unknown as string,
+        endAt: new Date(2025, 6, 1, 17, 0, 0) as unknown as string,
+        isAvailable: false,
+      });
+
+      overrideRepository.create!.mockReturnValue(savedOverride);
+      overrideRepository.save!.mockResolvedValue(savedOverride);
+
+      const result = await service.createOverride(calendarId, userId, dto);
+
+      expect(result.startAt).toBe('2025-07-01T09:00:00');
+      expect(result.endAt).toBe('2025-07-01T17:00:00');
+    });
+
     it('should handle optional title as null', async () => {
       const dto = {
         startAt: '2025-07-01T09:00:00',
@@ -286,6 +309,59 @@ describe('AvailabilityOverrideService', () => {
       });
 
       expect(overrideRepository.save).toHaveBeenCalled();
+      expect(mockAuditService.log).not.toHaveBeenCalled();
+    });
+
+    it('should normalize Date values when computing the audit diff (pg runtime shape)', async () => {
+      const existingOverride = createMockOverride({
+        id: 'override-1',
+        startAt: new Date(2025, 6, 1, 9, 0, 0) as unknown as string,
+        endAt: new Date(2025, 6, 1, 17, 0, 0) as unknown as string,
+        isAvailable: false,
+        title: 'Day off',
+      });
+
+      const updatedOverride = createMockOverride({
+        id: 'override-1',
+        startAt: '2025-07-01T10:00:00',
+        endAt: '2025-07-01T17:00:00',
+        isAvailable: false,
+        title: 'Day off',
+      });
+
+      overrideRepository.findOne!.mockResolvedValue(existingOverride);
+      overrideRepository.save!.mockResolvedValue(updatedOverride);
+
+      await service.updateOverride(calendarId, 'override-1', userId, {
+        startAt: '2025-07-01T10:00:00',
+      });
+
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          changes: {
+            startAt: { old: '2025-07-01T09:00:00', new: '2025-07-01T10:00:00' },
+          },
+        }),
+      );
+    });
+
+    it('should not log audit when dto matches Date-shape entity values (no spurious diff)', async () => {
+      const existingOverride = createMockOverride({
+        id: 'override-1',
+        startAt: new Date(2025, 6, 1, 9, 0, 0) as unknown as string,
+        endAt: new Date(2025, 6, 1, 17, 0, 0) as unknown as string,
+        isAvailable: false,
+        title: 'Day off',
+      });
+
+      overrideRepository.findOne!.mockResolvedValue(existingOverride);
+      overrideRepository.save!.mockResolvedValue(existingOverride);
+
+      await service.updateOverride(calendarId, 'override-1', userId, {
+        startAt: '2025-07-01T09:00:00',
+        endAt: '2025-07-01T17:00:00',
+      });
+
       expect(mockAuditService.log).not.toHaveBeenCalled();
     });
 

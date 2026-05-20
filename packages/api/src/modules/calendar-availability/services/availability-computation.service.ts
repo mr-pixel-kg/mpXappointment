@@ -6,6 +6,7 @@ import { PluginInvokerService } from '../../plugins/infrastructure/services/plug
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
 import { DAY_INDEX_TO_ENUM, DayOfWeek } from '../enums/day-of-week.enum';
+import { naiveTimestampString } from '../utils/naive-timestamp';
 
 export interface TimeWindow {
   start: Date;
@@ -61,7 +62,9 @@ export class AvailabilityComputationService {
     const rangeEndLocal = this.dateToNaiveLocal(rangeEnd, timezone);
 
     const relevantOverrides = overrides.filter(
-      (o) => o.startAt < rangeEndLocal && o.endAt > rangeStartLocal,
+      (o) =>
+        naiveTimestampString(o.startAt) < rangeEndLocal &&
+        naiveTimestampString(o.endAt) > rangeStartLocal,
     );
 
     const slots: AvailableSlot[] = [];
@@ -77,18 +80,19 @@ export class AvailabilityComputationService {
       );
 
       const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date, timezone));
+      const dayBlockingOverrides: BusySlot[] = [];
 
       for (const override of dayOverrides) {
-        const overrideStart = this.naiveLocalToDate(override.startAt, timezone);
-        const overrideEnd = this.naiveLocalToDate(override.endAt, timezone);
+        const overrideStart = this.naiveLocalToDate(
+          naiveTimestampString(override.startAt),
+          timezone,
+        );
+        const overrideEnd = this.naiveLocalToDate(naiveTimestampString(override.endAt), timezone);
 
         if (override.isAvailable) {
           availableWindows.push({ start: overrideStart, end: overrideEnd });
         } else {
-          availableWindows = this.subtractWindow(availableWindows, {
-            start: overrideStart,
-            end: overrideEnd,
-          });
+          dayBlockingOverrides.push({ start: overrideStart, end: overrideEnd });
         }
       }
 
@@ -98,7 +102,11 @@ export class AvailabilityComputationService {
         const windowSlots = this.generateSlots(window, slotDurationMin);
 
         for (const slot of windowSlots) {
-          if (slot.start > now && !this.isBusy(slot, busySlots)) {
+          if (
+            slot.start > now &&
+            !this.isBusy(slot, busySlots) &&
+            !this.isBusy(slot, dayBlockingOverrides)
+          ) {
             slots.push({
               date: this.formatDate(slot.start),
               start: slot.start,
@@ -242,7 +250,10 @@ export class AvailabilityComputationService {
     const dayStartLocal = `${dateStr}T00:00:00`;
     const dayEndLocal = `${dateStr}T23:59:59`;
 
-    return override.startAt < dayEndLocal && override.endAt > dayStartLocal;
+    return (
+      naiveTimestampString(override.startAt) < dayEndLocal &&
+      naiveTimestampString(override.endAt) > dayStartLocal
+    );
   }
 
   private dateToNaiveLocal(date: Date, timezone: string): string {
@@ -261,38 +272,6 @@ export class AvailabilityComputationService {
 
   private naiveLocalToDate(naiveLocal: string, timezone: string): Date {
     return this.parseTimeInTimezone(naiveLocal, timezone);
-  }
-
-  private subtractWindow(windows: TimeWindow[], block: TimeWindow): TimeWindow[] {
-    const result: TimeWindow[] = [];
-
-    for (const window of windows) {
-      if (block.end <= window.start || block.start >= window.end) {
-        result.push(window);
-        continue;
-      }
-
-      if (block.start <= window.start && block.end >= window.end) {
-        continue;
-      }
-
-      if (block.start <= window.start && block.end < window.end) {
-        result.push({ start: block.end, end: window.end });
-        continue;
-      }
-
-      if (block.start > window.start && block.end >= window.end) {
-        result.push({ start: window.start, end: block.start });
-        continue;
-      }
-
-      if (block.start > window.start && block.end < window.end) {
-        result.push({ start: window.start, end: block.start });
-        result.push({ start: block.end, end: window.end });
-      }
-    }
-
-    return result;
   }
 
   private mergeWindows(windows: TimeWindow[]): TimeWindow[] {

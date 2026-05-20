@@ -323,6 +323,22 @@ describe('CalendarAvailabilityService', () => {
       expect(result.reason).toBe('blocked_by_override');
     });
 
+    it('should detect blocking override when entity returns Date objects (pg runtime shape)', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+
+      const blockingOverride = createMockOverride({
+        startAt: new Date(2030, 0, 7, 9, 0, 0) as unknown as string,
+        endAt: new Date(2030, 0, 7, 10, 0, 0) as unknown as string,
+        isAvailable: false,
+      });
+      mockOverrideService.getOverridesInRange.mockResolvedValue([blockingOverride]);
+
+      const result = await service.isSlotAvailable(defaultOptions);
+
+      expect(result.available).toBe(false);
+      expect(result.reason).toBe('blocked_by_override');
+    });
+
     it('should return available false with reason outside_schedule when no schedules exist', async () => {
       appointmentQueryBuilder.getOne!.mockResolvedValue(null);
 

@@ -251,6 +251,77 @@ describe('AvailabilityComputationService', () => {
       expect(slots[0].start.getUTCMinutes()).toBe(0);
     });
 
+    it('should drop whole slots overlapping a misaligned blocking override (no partial slots)', async () => {
+      const monday = new Date('2030-01-07T00:00:00.000Z');
+      const mondayEnd = new Date('2030-01-07T23:59:59.999Z');
+
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2029-12-01T00:00:00.000Z'));
+
+      const schedule = createMockSchedule({
+        dayOfWeek: DayOfWeek.MONDAY,
+        startTime: '09:00:00',
+        endTime: '12:00:00',
+      });
+
+      const override = createMockOverride({
+        startAt: '2030-01-07T10:15:00',
+        endAt: '2030-01-07T11:45:00',
+        isAvailable: false,
+      });
+
+      scheduleRepo.find!.mockResolvedValueOnce([schedule]).mockResolvedValueOnce([]);
+      overrideRepo.find!.mockResolvedValue([override]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        mondayEnd,
+        30,
+        [],
+      );
+
+      const startTimes = slots.map((s) => `${s.start.getUTCHours()}:${s.start.getUTCMinutes()}`);
+      expect(startTimes).toEqual(['9:0', '9:30']);
+    });
+
+    it('should handle unavailable override when entity returns Date objects (pg runtime shape)', async () => {
+      const monday = new Date('2030-01-07T00:00:00.000Z');
+      const mondayEnd = new Date('2030-01-07T23:59:59.999Z');
+
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2029-12-01T00:00:00.000Z'));
+
+      const schedule = createMockSchedule({
+        dayOfWeek: DayOfWeek.MONDAY,
+        startTime: '09:00:00',
+        endTime: '11:00:00',
+      });
+
+      const override = createMockOverride({
+        startAt: new Date(2030, 0, 7, 9, 0, 0) as unknown as string,
+        endAt: new Date(2030, 0, 7, 10, 0, 0) as unknown as string,
+        isAvailable: false,
+      });
+
+      scheduleRepo.find!.mockResolvedValueOnce([schedule]).mockResolvedValueOnce([]);
+      overrideRepo.find!.mockResolvedValue([override]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        mondayEnd,
+        30,
+        [],
+      );
+
+      expect(slots.length).toBe(2);
+      expect(slots[0].start.getUTCHours()).toBe(10);
+      expect(slots[0].start.getUTCMinutes()).toBe(0);
+    });
+
     it('should handle available override (adds time outside schedule)', async () => {
       const monday = new Date('2030-01-07T00:00:00.000Z');
       const mondayEnd = new Date('2030-01-07T23:59:59.999Z');
@@ -401,7 +472,7 @@ describe('AvailabilityComputationService', () => {
     });
   });
 
-  describe('subtractWindow (tested indirectly)', () => {
+  describe('blocking override slot filtering', () => {
     it('should handle no overlap (block entirely before window)', async () => {
       const monday = new Date('2030-01-07T00:00:00.000Z');
       const mondayEnd = new Date('2030-01-07T23:59:59.999Z');

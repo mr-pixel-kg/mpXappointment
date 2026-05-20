@@ -11,6 +11,7 @@ import {
   UpdateOverrideDto,
 } from '../dto/availability-override.dto';
 import { AvailabilityOverride } from '../entities/availability-override.entity';
+import { naiveTimestampString } from '../utils/naive-timestamp';
 
 @Injectable()
 export class AvailabilityOverrideService {
@@ -94,19 +95,21 @@ export class AvailabilityOverrideService {
       throw new NotFoundException('Override not found');
     }
 
-    const startAt = dto.startAt ?? override.startAt;
-    const endAt = dto.endAt ?? override.endAt;
+    const currentStartAt = naiveTimestampString(override.startAt);
+    const currentEndAt = naiveTimestampString(override.endAt);
+    const startAt = dto.startAt ?? currentStartAt;
+    const endAt = dto.endAt ?? currentEndAt;
 
     this.validateTimeRange(startAt, endAt);
 
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
-    if (dto.startAt && dto.startAt !== override.startAt) {
-      changes.startAt = { old: override.startAt, new: dto.startAt };
+    if (dto.startAt && dto.startAt !== currentStartAt) {
+      changes.startAt = { old: currentStartAt, new: dto.startAt };
       override.startAt = dto.startAt;
     }
-    if (dto.endAt && dto.endAt !== override.endAt) {
-      changes.endAt = { old: override.endAt, new: dto.endAt };
+    if (dto.endAt && dto.endAt !== currentEndAt) {
+      changes.endAt = { old: currentEndAt, new: dto.endAt };
       override.endAt = dto.endAt;
     }
     if (dto.isAvailable !== undefined && dto.isAvailable !== override.isAvailable) {
@@ -182,8 +185,8 @@ export class AvailabilityOverrideService {
 
   private toOverrideResponse = (override: AvailabilityOverride): OverrideResponseDto => ({
     id: override.id,
-    startAt: override.startAt,
-    endAt: override.endAt,
+    startAt: naiveTimestampString(override.startAt),
+    endAt: naiveTimestampString(override.endAt),
     isAvailable: override.isAvailable,
     title: override.title,
     createdAt: override.createdAt,
