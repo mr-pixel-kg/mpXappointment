@@ -41,7 +41,9 @@
       "success": "Ihr Termin wurde storniert.",
       "alreadyCancelled": "Dieser Termin wurde bereits storniert.",
       "expired": "Dieser Stornierungslink ist abgelaufen oder ungültig.",
-      "error": "Termin konnte nicht storniert werden. Bitte versuchen Sie es erneut."
+      "error": "Termin konnte nicht storniert werden. Bitte versuchen Sie es erneut.",
+      "notAllowed": "Selbst-Stornierung ist für diese Buchung nicht erlaubt. Bitte kontaktieren Sie den Veranstalter.",
+      "cutoffPassed": "Die Stornierungsfrist ist abgelaufen. Bitte kontaktieren Sie den Veranstalter."
     },
     "errors": {
       "notFound": "Die angeforderte Ressource wurde nicht gefunden.",

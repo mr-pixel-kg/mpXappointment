@@ -45,6 +45,15 @@ export interface PublicBookingSubmissionResponseDto {
   cancellationToken?: string;
 }
 
+export interface SchedulingPolicyDto {
+  bufferBeforeMin: number;
+  bufferAfterMin: number;
+  minBookingNoticeMin: number;
+  maxAdvanceBookingDays: number | null;
+  allowCancellation: boolean;
+  cancellationCutoffMin: number | null;
+}
+
 export interface PublicAppointmentResponseDto {
   id: string;
   calendarName: string;
@@ -54,6 +63,7 @@ export interface PublicAppointmentResponseDto {
   attendeeInfo: AttendeeInfo | null;
   confirmedAt: Date | null;
   cancelledAt: Date | null;
+  policy?: SchedulingPolicyDto;
 }
 
 export interface PublicAvailabilityQueryDto {
@@ -81,6 +91,7 @@ export interface PublicAvailabilityResponseDto {
   slotDuration: number;
   weeklySchedule: WeeklyScheduleDto[];
   availableSlots: AvailabilitySlotDto[];
+  policy: SchedulingPolicyDto;
 }
 
 export interface ResolvedFieldOverrideDto {

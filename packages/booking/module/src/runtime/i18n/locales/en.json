@@ -41,7 +41,9 @@
       "success": "Your appointment has been cancelled.",
       "alreadyCancelled": "This appointment has already been cancelled.",
       "expired": "This cancellation link has expired or is invalid.",
-      "error": "Failed to cancel appointment. Please try again."
+      "error": "Failed to cancel appointment. Please try again.",
+      "notAllowed": "Self-cancellation is not allowed for this booking. Please contact the host.",
+      "cutoffPassed": "The cancellation window has closed. Please contact the host."
     },
     "errors": {
       "notFound": "The requested resource was not found.",

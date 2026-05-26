@@ -4,6 +4,8 @@ import {
   computed,
   getErrorMessageKey,
   isRetryableError,
+  onMounted,
+  onUnmounted,
   ref,
   useAsyncData,
   useBookingApi,
@@ -28,6 +30,34 @@ const cancelError = ref<UserFacingError | null>(null);
 const reason = ref('');
 
 const alreadyCancelled = computed(() => appointment.value?.status === AppointmentStatus.CANCELLED);
+
+const policy = computed(() => appointment.value?.policy ?? null);
+
+const cancellationDisallowed = computed(() => policy.value?.allowCancellation === false);
+
+const now = ref(Date.now());
+onMounted(() => {
+  const timer = setInterval(() => {
+    now.value = Date.now();
+  }, 10_000);
+  onUnmounted(() => clearInterval(timer));
+});
+
+const cutoffPassed = computed(() => {
+  const p = policy.value;
+  const appt = appointment.value;
+  if (!p || !appt || p.cancellationCutoffMin === null) return false;
+  const cutoffMs = p.cancellationCutoffMin * 60_000;
+  return new Date(appt.start).getTime() - now.value < cutoffMs;
+});
+
+const cancellationBlocked = computed(() => cancellationDisallowed.value || cutoffPassed.value);
+
+const cancellationBlockedMessage = computed(() => {
+  if (cancellationDisallowed.value) return t('publicBooking.cancel.notAllowed');
+  if (cutoffPassed.value) return t('publicBooking.cancel.cutoffPassed');
+  return '';
+});
 
 const fetchErrorMessage = useFetchErrorMessage(fetchError, 'publicBooking.cancel.expired');
 
@@ -94,7 +124,7 @@ async function cancelAppointment() {
           :end="appointment.end"
         />
 
-        <div v-if="!isCancelled && !alreadyCancelled" class="space-y-2">
+        <div v-if="!isCancelled && !alreadyCancelled && !cancellationBlocked" class="space-y-2">
           <Label for="reason">{{ t('publicBooking.cancel.reasonLabel') }}</Label>
           <Textarea
             id="reason"
@@ -105,6 +135,11 @@ async function cancelAppointment() {
         </div>
 
         <BookingError
+          v-if="!isCancelled && !alreadyCancelled && cancellationBlocked"
+          :message="cancellationBlockedMessage"
+        />
+
+        <BookingError
           v-if="cancelError"
           :message="cancelError.message"
           :retryable="cancelError.retryable"
@@ -112,7 +147,7 @@ async function cancelAppointment() {
         />
 
         <Button
-          v-if="!isCancelled && !alreadyCancelled"
+          v-if="!isCancelled && !alreadyCancelled && !cancellationBlocked"
           class="w-full"
           size="lg"
           variant="destructive"
