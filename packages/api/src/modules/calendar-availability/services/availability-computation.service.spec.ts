@@ -15,7 +15,17 @@ import { PluginInvokerService } from '../../plugins/infrastructure/services/plug
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
 import { DayOfWeek } from '../enums/day-of-week.enum';
+import type { ResolvedSchedulingPolicy } from '../../calendars/utils/resolve-scheduling-policy';
 import { AvailabilityComputationService, type BusySlot } from './availability-computation.service';
+
+const DEFAULT_POLICY: ResolvedSchedulingPolicy = {
+  bufferBeforeMin: 0,
+  bufferAfterMin: 0,
+  minBookingNoticeMin: 0,
+  maxAdvanceBookingDays: null,
+  allowCancellation: true,
+  cancellationCutoffMin: null,
+};
 
 describe('AvailabilityComputationService', () => {
   let service: AvailabilityComputationService;
@@ -94,6 +104,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(2);
@@ -114,6 +125,7 @@ describe('AvailabilityComputationService', () => {
         rangeEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots).toEqual([]);
@@ -142,6 +154,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(3);
@@ -181,6 +194,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         busySlots,
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(1);
@@ -210,6 +224,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(0);
@@ -244,6 +259,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(2);
@@ -280,6 +296,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       const startTimes = slots.map((s) => `${s.start.getUTCHours()}:${s.start.getUTCMinutes()}`);
@@ -315,6 +332,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(2);
@@ -351,6 +369,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(4);
@@ -390,6 +409,7 @@ describe('AvailabilityComputationService', () => {
         rangeEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(4);
@@ -502,6 +522,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(2);
@@ -536,6 +557,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(0);
@@ -570,6 +592,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(2);
@@ -606,6 +629,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(4);
@@ -645,6 +669,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(4);
@@ -681,6 +706,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(4);
@@ -711,6 +737,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(2);
@@ -743,6 +770,7 @@ describe('AvailabilityComputationService', () => {
         mondayEnd,
         30,
         [],
+        DEFAULT_POLICY,
       );
 
       expect(slots.length).toBe(1);

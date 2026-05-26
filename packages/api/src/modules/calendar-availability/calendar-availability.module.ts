@@ -2,6 +2,7 @@ import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { Appointment } from '../appointments/entities/appointment.entity';
+import { Calendar } from '../calendars/entities/calendar.entity';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { PluginsModule } from '../plugins/plugins.module';
 import { CalendarAvailabilityController } from './calendar-availability.controller';
@@ -18,6 +19,7 @@ import { AvailabilityScheduleService } from './services/availability-schedule.se
       AvailabilitySchedule,
       AvailabilityOverride,
       Appointment,
+      Calendar,
       CalendarForm,
     ]),
     forwardRef(() => PluginsModule),

@@ -223,7 +223,13 @@ describe('AppointmentsService', () => {
       expect(result).toEqual(mockAppointment);
       expect(appointmentRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockAppointment.id },
-        relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
+        relations: [
+          'calendar',
+          'calendar.organization',
+          'formSubmission',
+          'formSubmission.calendarForm',
+          'bookingInstance',
+        ],
       });
     });
 
@@ -678,7 +684,13 @@ describe('AppointmentsService', () => {
       });
       expect(appointmentRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockAppointment.id },
-        relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
+        relations: [
+          'calendar',
+          'calendar.organization',
+          'formSubmission',
+          'formSubmission.calendarForm',
+          'bookingInstance',
+        ],
       });
     });
 
@@ -721,7 +733,13 @@ describe('AppointmentsService', () => {
       });
       expect(appointmentRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockAppointment.id },
-        relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
+        relations: [
+          'calendar',
+          'calendar.organization',
+          'formSubmission',
+          'formSubmission.calendarForm',
+          'bookingInstance',
+        ],
       });
     });
   });

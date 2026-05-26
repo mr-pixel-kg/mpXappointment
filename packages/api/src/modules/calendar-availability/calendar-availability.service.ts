@@ -4,9 +4,14 @@ import { Repository } from 'typeorm';
 
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { AppointmentStatus } from '../appointments/enums/appointment-status.enum';
+import { Calendar } from '../calendars/entities/calendar.entity';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { PublicAvailabilityQueryDto } from '../calendars/dto/public-availability-query.dto';
 import { PublicAvailabilityResponseDto } from '../calendars/dto/public-availability-response.dto';
+import {
+  ResolvedSchedulingPolicy,
+  resolveSchedulingPolicy,
+} from '../calendars/utils/resolve-scheduling-policy';
 import {
   CreateOverrideDto,
   GetOverridesQueryDto,
@@ -38,6 +43,7 @@ export interface GetAvailableSlotsOptions {
   endDate: Date | string;
   slotDuration?: number;
   excludeAppointmentId?: string;
+  policy: ResolvedSchedulingPolicy;
 }
 
 export interface IsSlotAvailableOptions {
@@ -47,13 +53,15 @@ export interface IsSlotAvailableOptions {
   start: Date;
   end: Date;
   excludeAppointmentId?: string;
+  policy: ResolvedSchedulingPolicy;
 }
 
 export type UnavailabilityReason =
   | 'outside_schedule'
   | 'blocked_by_override'
   | 'existing_appointment'
-  | 'external_conflict';
+  | 'external_conflict'
+  | 'outside_booking_window';
 
 export interface AvailabilityCheckResult {
   available: boolean;
@@ -73,6 +81,8 @@ export class CalendarAvailabilityService {
   constructor(
     @InjectRepository(Appointment)
     private readonly appointmentRepository: Repository<Appointment>,
+    @InjectRepository(Calendar)
+    private readonly calendarRepository: Repository<Calendar>,
     @InjectRepository(CalendarForm)
     private readonly calendarFormRepository: Repository<CalendarForm>,
     @InjectRepository(AvailabilitySchedule)
@@ -83,6 +93,21 @@ export class CalendarAvailabilityService {
     private readonly overrideService: AvailabilityOverrideService,
     private readonly computationService: AvailabilityComputationService,
   ) {}
+
+  async resolvePolicyForCalendar(calendarId: string): Promise<ResolvedSchedulingPolicy> {
+    const calendar = await this.calendarRepository.findOne({ where: { id: calendarId } });
+    if (!calendar) throw new NotFoundException('Calendar not found');
+    return resolveSchedulingPolicy(calendar, null);
+  }
+
+  async resolvePolicyForCalendarForm(calendarFormId: string): Promise<ResolvedSchedulingPolicy> {
+    const calendarForm = await this.calendarFormRepository.findOne({
+      where: { id: calendarFormId },
+      relations: ['calendar'],
+    });
+    if (!calendarForm) throw new NotFoundException('Calendar form not found');
+    return resolveSchedulingPolicy(calendarForm.calendar, calendarForm);
+  }
 
   async getSchedules(calendarId: string): Promise<ScheduleResponseDto[]> {
     return this.scheduleService.getSchedules(calendarId);
@@ -145,6 +170,7 @@ export class CalendarAvailabilityService {
       endDate,
       slotDuration = 30,
       excludeAppointmentId,
+      policy,
     } = options;
 
     const rangeStart = new Date(startDate);
@@ -164,7 +190,7 @@ export class CalendarAvailabilityService {
       rangeEnd,
     );
 
-    const allBusyTimes = this.combineBookedAndExternal(appointments, externalBusySlots);
+    const allBusyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
 
     return this.computationService.computeAvailableSlots(
       calendarId,
@@ -173,16 +199,39 @@ export class CalendarAvailabilityService {
       rangeEnd,
       slotDuration,
       allBusyTimes,
+      policy,
     );
   }
 
   async isSlotAvailable(options: IsSlotAvailableOptions): Promise<AvailabilityCheckResult> {
-    const { calendarId, organizationId, timezone, start, end, excludeAppointmentId } = options;
+    const { calendarId, organizationId, timezone, start, end, excludeAppointmentId, policy } =
+      options;
+
+    const now = Date.now();
+    const earliest = now + policy.minBookingNoticeMin * 60_000;
+    if (start.getTime() < earliest) {
+      return { available: false, reason: 'outside_booking_window' };
+    }
+    if (policy.maxAdvanceBookingDays !== null) {
+      const horizonEnd = this.computationService.computeHorizonEnd(
+        new Date(now),
+        policy.maxAdvanceBookingDays,
+        timezone,
+      );
+      if (horizonEnd && start > horizonEnd) {
+        return { available: false, reason: 'outside_booking_window' };
+      }
+    }
+
+    const bufferBeforeMs = policy.bufferBeforeMin * 60_000;
+    const bufferAfterMs = policy.bufferAfterMin * 60_000;
+    const bufferedStart = new Date(start.getTime() - bufferBeforeMs);
+    const bufferedEnd = new Date(end.getTime() + bufferAfterMs);
 
     const appointmentConflict = await this.checkAppointmentConflict(
       calendarId,
-      start,
-      end,
+      bufferedStart,
+      bufferedEnd,
       excludeAppointmentId,
     );
     if (appointmentConflict) {
@@ -291,6 +340,8 @@ export class CalendarAvailabilityService {
 
     this.validateDateRange(startDate, endDate);
 
+    const policy = resolveSchedulingPolicy(calendar, calendarForm);
+
     const availableSlots = await this.getAvailableSlots({
       calendarId: calendar.id,
       organizationId: calendar.organization.id,
@@ -298,6 +349,7 @@ export class CalendarAvailabilityService {
       startDate,
       endDate,
       slotDuration,
+      policy,
     });
 
     const schedules = await this.computationService.getSchedules(calendar.id);
@@ -321,6 +373,7 @@ export class CalendarAvailabilityService {
         start: slot.start.toISOString(),
         end: slot.end.toISOString(),
       })),
+      policy,
     };
   }
 
@@ -395,18 +448,11 @@ export class CalendarAvailabilityService {
   private combineBookedAndExternal(
     appointments: Appointment[],
     externalBusySlots: BusySlot[],
+    policy: ResolvedSchedulingPolicy,
   ): BusySlot[] {
-    const result: BusySlot[] = [];
-
-    for (const apt of appointments) {
-      result.push({ start: apt.start, end: apt.end });
-    }
-
-    for (const slot of externalBusySlots) {
-      result.push({ start: slot.start, end: slot.end });
-    }
-
-    return result;
+    const internal: BusySlot[] = appointments.map((apt) => ({ start: apt.start, end: apt.end }));
+    const buffered = this.computationService.expandBusyByBuffers(internal, policy);
+    return [...buffered, ...externalBusySlots.map((s) => ({ start: s.start, end: s.end }))];
   }
 
   private async checkAppointmentConflict(

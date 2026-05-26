@@ -53,6 +53,24 @@ export class Calendar {
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
+  @Column({ type: 'int', default: 0 })
+  bufferBeforeMin: number;
+
+  @Column({ type: 'int', default: 0 })
+  bufferAfterMin: number;
+
+  @Column({ type: 'int', default: 0 })
+  minBookingNoticeMin: number;
+
+  @Column({ type: 'int', nullable: true })
+  maxAdvanceBookingDays: number | null;
+
+  @Column({ type: 'boolean', default: true })
+  allowCancellation: boolean;
+
+  @Column({ type: 'int', nullable: true })
+  cancellationCutoffMin: number | null;
+
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;

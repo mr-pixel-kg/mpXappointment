@@ -23,6 +23,7 @@ import { BookingLinkPresetsService } from '../booking-link-presets/booking-link-
 import { ResolvedBookingLinkPresetDto } from '../booking-link-presets/dto/resolved-booking-link-preset.dto';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { FormSubmissionsService } from '../forms/form-submissions.service';
+import { resolveSchedulingPolicy } from './utils/resolve-scheduling-policy';
 import { PublicAvailabilityQueryDto } from './dto/public-availability-query.dto';
 import { PublicAvailabilityResponseDto } from './dto/public-availability-response.dto';
 import {
@@ -103,7 +104,12 @@ export class PublicBookingController {
     @Param('token') token: string,
   ): Promise<PublicAppointmentResponseDto> {
     const appointment = await this.appointmentsService.getByCancellationToken(token);
-    return this.toPublicAppointmentResponse(appointment);
+    const response = this.toPublicAppointmentResponse(appointment);
+    response.policy = resolveSchedulingPolicy(
+      appointment.calendar,
+      appointment.formSubmission?.calendarForm ?? null,
+    );
+    return response;
   }
 
   @Post('appointment/cancel/:token')

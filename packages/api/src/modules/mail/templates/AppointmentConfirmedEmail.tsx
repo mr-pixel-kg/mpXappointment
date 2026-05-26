@@ -25,7 +25,7 @@ interface AppointmentConfirmedEmailProps {
   appointmentDate: string;
   appointmentTime: string;
   calendarName: string;
-  cancellationUrl: string;
+  cancellationUrl?: string;
   onlineMeetingUrl?: string;
 }
 
@@ -77,18 +77,20 @@ export const AppointmentConfirmedEmail = ({
               )}
             </Section>
 
-            <Section className="mt-6">
-              <Button
-                className="rounded bg-[#dc2626] px-5 py-3 text-center text-15 font-medium text-white no-underline"
-                href={cancellationUrl}
-              >
-                {translations.cancelButton}
-              </Button>
+            {cancellationUrl && (
+              <Section className="mt-6">
+                <Button
+                  className="rounded bg-[#dc2626] px-5 py-3 text-center text-15 font-medium text-white no-underline"
+                  href={cancellationUrl}
+                >
+                  {translations.cancelButton}
+                </Button>
 
-              <Text className="mt-4 text-14 leading-6 text-[#666666]">
-                {translations.cancelNote}
-              </Text>
-            </Section>
+                <Text className="mt-4 text-14 leading-6 text-[#666666]">
+                  {translations.cancelNote}
+                </Text>
+              </Section>
+            )}
 
             <EmailFooter translations={translations.footer} legal={legal} />
           </Container>

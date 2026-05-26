@@ -33,7 +33,9 @@ import {
 } from '../../test/factories/organization.factory';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { AppointmentStatus } from '../appointments/enums/appointment-status.enum';
+import { Calendar } from '../calendars/entities/calendar.entity';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
+import type { ResolvedSchedulingPolicy } from '../calendars/utils/resolve-scheduling-policy';
 import { AvailabilityOverride } from './entities/availability-override.entity';
 import { AvailabilitySchedule } from './entities/availability-schedule.entity';
 import { DayOfWeek } from './enums/day-of-week.enum';
@@ -42,9 +44,19 @@ import { AvailabilityOverrideService } from './services/availability-override.se
 import { AvailabilityScheduleService } from './services/availability-schedule.service';
 import { CalendarAvailabilityService } from './calendar-availability.service';
 
+const DEFAULT_POLICY: ResolvedSchedulingPolicy = {
+  bufferBeforeMin: 0,
+  bufferAfterMin: 0,
+  minBookingNoticeMin: 0,
+  maxAdvanceBookingDays: null,
+  allowCancellation: true,
+  cancellationCutoffMin: null,
+};
+
 describe('CalendarAvailabilityService', () => {
   let service: CalendarAvailabilityService;
   let appointmentRepo: MockRepository<Appointment>;
+  let calendarRepo: MockRepository<Calendar>;
   let calendarFormRepo: MockRepository<CalendarForm>;
   let scheduleRepo: MockRepository<AvailabilitySchedule>;
   let overrideRepo: MockRepository<AvailabilityOverride>;
@@ -67,7 +79,11 @@ describe('CalendarAvailabilityService', () => {
   let mockComputationService: jest.Mocked<
     Pick<
       AvailabilityComputationService,
-      'computeAvailableSlots' | 'getSchedules' | 'getExternalBusySlots'
+      | 'computeAvailableSlots'
+      | 'getSchedules'
+      | 'getExternalBusySlots'
+      | 'computeHorizonEnd'
+      | 'expandBusyByBuffers'
     >
   >;
   let appointmentQueryBuilder: MockQueryBuilder<Appointment>;
@@ -85,6 +101,7 @@ describe('CalendarAvailabilityService', () => {
     resetOrganizationFactory();
 
     appointmentRepo = createMockRepository<Appointment>();
+    calendarRepo = createMockRepository<Calendar>();
     calendarFormRepo = createMockRepository<CalendarForm>();
     scheduleRepo = createMockRepository<AvailabilitySchedule>();
     overrideRepo = createMockRepository<AvailabilityOverride>();
@@ -111,6 +128,8 @@ describe('CalendarAvailabilityService', () => {
       computeAvailableSlots: jest.fn().mockResolvedValue([]),
       getSchedules: jest.fn().mockResolvedValue([]),
       getExternalBusySlots: jest.fn().mockResolvedValue([]),
+      computeHorizonEnd: jest.fn().mockReturnValue(null),
+      expandBusyByBuffers: jest.fn().mockImplementation((slots: unknown) => slots),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -119,6 +138,10 @@ describe('CalendarAvailabilityService', () => {
         {
           provide: getRepositoryToken(Appointment),
           useValue: appointmentRepo,
+        },
+        {
+          provide: getRepositoryToken(Calendar),
+          useValue: calendarRepo,
         },
         {
           provide: getRepositoryToken(CalendarForm),
@@ -190,6 +213,7 @@ describe('CalendarAvailabilityService', () => {
         timezone: TIMEZONE,
         startDate: start,
         endDate: end,
+        policy: DEFAULT_POLICY,
       });
 
       expect(mockComputationService.computeAvailableSlots).toHaveBeenCalledWith(
@@ -208,6 +232,7 @@ describe('CalendarAvailabilityService', () => {
             end: externalBusy[0].end,
           }),
         ]),
+        DEFAULT_POLICY,
       );
       expect(result).toEqual(expectedSlots);
     });
@@ -226,6 +251,7 @@ describe('CalendarAvailabilityService', () => {
         timezone: TIMEZONE,
         startDate: start,
         endDate: end,
+        policy: DEFAULT_POLICY,
       });
 
       expect(appointmentQueryBuilder.andWhere).toHaveBeenCalledWith(
@@ -250,6 +276,7 @@ describe('CalendarAvailabilityService', () => {
         startDate: start,
         endDate: end,
         excludeAppointmentId: excludeId,
+        policy: DEFAULT_POLICY,
       });
 
       expect(appointmentQueryBuilder.andWhere).toHaveBeenCalledWith(
@@ -269,6 +296,7 @@ describe('CalendarAvailabilityService', () => {
       timezone: TIMEZONE,
       start: slotStart,
       end: slotEnd,
+      policy: DEFAULT_POLICY,
     };
 
     it('should return available true when no conflicts', async () => {
@@ -288,6 +316,36 @@ describe('CalendarAvailabilityService', () => {
       const result = await service.isSlotAvailable(defaultOptions);
 
       expect(result).toEqual({ available: true });
+    });
+
+    it('should widen the conflict window by buffer-before on start and buffer-after on end', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+      mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+
+      const schedule = createMockSchedule({
+        dayOfWeek: DayOfWeek.MONDAY,
+        startTime: '00:00:00',
+        endTime: '23:59:00',
+      });
+      scheduleRepo.find!.mockResolvedValue([schedule]);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+
+      await service.isSlotAvailable({
+        ...defaultOptions,
+        policy: { ...DEFAULT_POLICY, bufferBeforeMin: 30, bufferAfterMin: 15 },
+      });
+
+      const startCall = appointmentQueryBuilder.andWhere!.mock.calls.find(
+        (call) => call[0] === 'appointment.end > :start',
+      );
+      const endCall = appointmentQueryBuilder.andWhere!.mock.calls.find(
+        (call) => call[0] === 'appointment.start < :end',
+      );
+
+      expect((startCall![1] as { start: Date }).start).toEqual(
+        new Date(slotStart.getTime() - 30 * 60_000),
+      );
+      expect((endCall![1] as { end: Date }).end).toEqual(new Date(slotEnd.getTime() + 15 * 60_000));
     });
 
     it('should return available false with reason existing_appointment', async () => {

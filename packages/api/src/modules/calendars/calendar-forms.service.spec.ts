@@ -530,6 +530,12 @@ describe('CalendarFormsService', () => {
         slug: 'my-slug',
         isActive: true,
         confirmationRequired: false,
+        bufferBeforeMin: null,
+        bufferAfterMin: null,
+        minBookingNoticeMin: null,
+        maxAdvanceBookingDays: null,
+        allowCancellation: null,
+        cancellationCutoffMin: null,
         createdAt: calendarForm.createdAt,
         updatedAt: calendarForm.updatedAt,
       });

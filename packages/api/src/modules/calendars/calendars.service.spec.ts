@@ -192,6 +192,12 @@ describe('CalendarsService', () => {
           createdAt: mockMedia.createdAt,
           updatedAt: mockMedia.updatedAt,
         },
+        bufferBeforeMin: mockCalendar.bufferBeforeMin,
+        bufferAfterMin: mockCalendar.bufferAfterMin,
+        minBookingNoticeMin: mockCalendar.minBookingNoticeMin,
+        maxAdvanceBookingDays: mockCalendar.maxAdvanceBookingDays,
+        allowCancellation: mockCalendar.allowCancellation,
+        cancellationCutoffMin: mockCalendar.cancellationCutoffMin,
         createdAt: mockCalendar.createdAt,
         updatedAt: mockCalendar.updatedAt,
       });

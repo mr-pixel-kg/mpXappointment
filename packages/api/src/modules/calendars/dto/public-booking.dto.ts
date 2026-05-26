@@ -3,6 +3,7 @@ import { IsObject, IsOptional } from 'class-validator';
 
 import { AppointmentStatus } from '../../appointments/enums/appointment-status.enum';
 import { AttendeeInfo } from '../../appointments/entities/appointment.entity';
+import { SchedulingPolicyDto } from './public-availability-response.dto';
 
 export class PublicBookingSubmitDto {
   @ApiProperty({ description: 'Form submission data' })
@@ -105,4 +106,7 @@ export class PublicAppointmentResponseDto {
 
   @ApiPropertyOptional({ example: null })
   cancelledAt: Date | null;
+
+  @ApiPropertyOptional({ type: () => SchedulingPolicyDto })
+  policy?: SchedulingPolicyDto;
 }

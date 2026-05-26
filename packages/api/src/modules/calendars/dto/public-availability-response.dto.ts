@@ -2,6 +2,26 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { DayOfWeek } from '../../calendar-availability/enums/day-of-week.enum';
 
+export class SchedulingPolicyDto {
+  @ApiProperty({ example: 0 })
+  bufferBeforeMin: number;
+
+  @ApiProperty({ example: 0 })
+  bufferAfterMin: number;
+
+  @ApiProperty({ example: 0 })
+  minBookingNoticeMin: number;
+
+  @ApiProperty({ example: null, nullable: true, type: Number })
+  maxAdvanceBookingDays: number | null;
+
+  @ApiProperty({ example: true })
+  allowCancellation: boolean;
+
+  @ApiProperty({ example: null, nullable: true, type: Number })
+  cancellationCutoffMin: number | null;
+}
+
 export class AvailabilitySlotDto {
   @ApiProperty({
     description: 'Date (YYYY-MM-DD)',
@@ -110,4 +130,10 @@ export class PublicAvailabilityResponseDto {
     type: [AvailabilitySlotDto],
   })
   availableSlots: AvailabilitySlotDto[];
+
+  @ApiProperty({
+    description: 'Resolved scheduling policy (calendar defaults merged with form overrides)',
+    type: () => SchedulingPolicyDto,
+  })
+  policy: SchedulingPolicyDto;
 }

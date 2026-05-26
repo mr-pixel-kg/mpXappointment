@@ -45,6 +45,24 @@ export class CalendarForm {
   @Column({ type: 'boolean', default: false })
   confirmationRequired: boolean;
 
+  @Column({ type: 'int', nullable: true })
+  bufferBeforeMin: number | null;
+
+  @Column({ type: 'int', nullable: true })
+  bufferAfterMin: number | null;
+
+  @Column({ type: 'int', nullable: true })
+  minBookingNoticeMin: number | null;
+
+  @Column({ type: 'int', nullable: true })
+  maxAdvanceBookingDays: number | null;
+
+  @Column({ type: 'boolean', nullable: true })
+  allowCancellation: boolean | null;
+
+  @Column({ type: 'int', nullable: true })
+  cancellationCutoffMin: number | null;
+
   @OneToMany(
     () => FormSubmission,
     (submission) => submission.calendarForm,

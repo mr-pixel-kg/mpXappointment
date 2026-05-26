@@ -40,6 +40,12 @@ export class CalendarFormsService {
       slug: calendarForm.slug,
       isActive: calendarForm.isActive,
       confirmationRequired: calendarForm.confirmationRequired,
+      bufferBeforeMin: calendarForm.bufferBeforeMin,
+      bufferAfterMin: calendarForm.bufferAfterMin,
+      minBookingNoticeMin: calendarForm.minBookingNoticeMin,
+      maxAdvanceBookingDays: calendarForm.maxAdvanceBookingDays,
+      allowCancellation: calendarForm.allowCancellation,
+      cancellationCutoffMin: calendarForm.cancellationCutoffMin,
       createdAt: calendarForm.createdAt,
       updatedAt: calendarForm.updatedAt,
     };
@@ -76,6 +82,12 @@ export class CalendarFormsService {
       slug,
       isActive: dto.isActive ?? true,
       confirmationRequired: dto.confirmationRequired ?? false,
+      bufferBeforeMin: dto.bufferBeforeMin ?? null,
+      bufferAfterMin: dto.bufferAfterMin ?? null,
+      minBookingNoticeMin: dto.minBookingNoticeMin ?? null,
+      maxAdvanceBookingDays: dto.maxAdvanceBookingDays ?? null,
+      allowCancellation: dto.allowCancellation ?? null,
+      cancellationCutoffMin: dto.cancellationCutoffMin ?? null,
     });
 
     const saved = await this.calendarFormRepository.save(calendarForm);
@@ -188,6 +200,21 @@ export class CalendarFormsService {
     if (dto.isActive !== undefined) calendarForm.isActive = dto.isActive;
     if (dto.confirmationRequired !== undefined)
       calendarForm.confirmationRequired = dto.confirmationRequired;
+
+    const policyFields = [
+      'bufferBeforeMin',
+      'bufferAfterMin',
+      'minBookingNoticeMin',
+      'maxAdvanceBookingDays',
+      'allowCancellation',
+      'cancellationCutoffMin',
+    ] as const;
+    for (const field of policyFields) {
+      if (dto[field] !== undefined && dto[field] !== calendarForm[field]) {
+        changes[field] = { old: calendarForm[field], new: dto[field] };
+        (calendarForm as unknown as Record<string, unknown>)[field] = dto[field];
+      }
+    }
 
     if (Object.keys(changes).length > 0) {
       await this.calendarFormRepository.save(calendarForm);

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { ResolvedSchedulingPolicy } from '../../calendars/utils/resolve-scheduling-policy';
 import { PluginInvokerService } from '../../plugins/infrastructure/services/plugin-invoker.service';
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
@@ -41,6 +42,7 @@ export class AvailabilityComputationService {
     rangeEnd: Date,
     slotDurationMin: number,
     busySlots: BusySlot[],
+    policy: ResolvedSchedulingPolicy,
   ): Promise<AvailableSlot[]> {
     const schedules = await this.scheduleRepository.find({
       where: { calendar: { id: calendarId } },
@@ -69,6 +71,8 @@ export class AvailabilityComputationService {
 
     const slots: AvailableSlot[] = [];
     const now = new Date();
+    const earliestBookable = new Date(now.getTime() + policy.minBookingNoticeMin * 60_000);
+    const horizonEnd = this.computeHorizonEnd(now, policy.maxAdvanceBookingDays, timezone);
 
     for (const date of this.iterateDays(rangeStart, rangeEnd)) {
       const dayOfWeek = this.getDayOfWeekForTimezone(date, timezone);
@@ -102,22 +106,46 @@ export class AvailabilityComputationService {
         const windowSlots = this.generateSlots(window, slotDurationMin);
 
         for (const slot of windowSlots) {
-          if (
-            slot.start > now &&
-            !this.isBusy(slot, busySlots) &&
-            !this.isBusy(slot, dayBlockingOverrides)
-          ) {
-            slots.push({
-              date: this.formatDate(slot.start),
-              start: slot.start,
-              end: slot.end,
-            });
-          }
+          if (slot.start <= now) continue;
+          if (slot.start < earliestBookable) continue;
+          if (horizonEnd !== null && slot.start > horizonEnd) continue;
+          if (this.isBusy(slot, busySlots)) continue;
+          if (this.isBusy(slot, dayBlockingOverrides)) continue;
+          slots.push({
+            date: this.formatDate(slot.start),
+            start: slot.start,
+            end: slot.end,
+          });
         }
       }
     }
 
     return this.deduplicateSlots(slots);
+  }
+
+  expandBusyByBuffers(busySlots: BusySlot[], policy: ResolvedSchedulingPolicy): BusySlot[] {
+    const beforeMs = policy.bufferBeforeMin * 60_000;
+    const afterMs = policy.bufferAfterMin * 60_000;
+    if (beforeMs === 0 && afterMs === 0) return busySlots;
+    return busySlots.map((slot) => ({
+      start: new Date(slot.start.getTime() - beforeMs),
+      end: new Date(slot.end.getTime() + afterMs),
+    }));
+  }
+
+  computeHorizonEnd(
+    now: Date,
+    maxAdvanceBookingDays: number | null,
+    timezone: string,
+  ): Date | null {
+    if (maxAdvanceBookingDays === null) return null;
+
+    const todayLocal = this.dateToNaiveLocal(now, timezone).split('T')[0];
+    const [year, month, day] = todayLocal.split('-').map(Number);
+
+    const horizonDate = new Date(Date.UTC(year, month - 1, day + maxAdvanceBookingDays, 0, 0, 0));
+    const horizonLocal = `${horizonDate.toISOString().split('T')[0]}T23:59:59`;
+    return this.parseTimeInTimezone(horizonLocal, timezone);
   }
 
   async getSchedules(calendarId: string): Promise<AvailabilitySchedule[]> {

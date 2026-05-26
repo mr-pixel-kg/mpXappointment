@@ -631,7 +631,7 @@ export class MailService {
         appointmentTime,
         calendarName: appointment.calendarName,
         confirmationUrl,
-        cancellationUrl: cancellationUrl || '',
+        cancellationUrl: cancellationUrl || undefined,
         onlineMeetingUrl: appointment.onlineMeetingUrl,
       }),
     );
@@ -652,7 +652,7 @@ export class MailService {
   async sendAppointmentConfirmedEmail(
     attendee: AttendeeEmailData,
     appointment: AppointmentEmailData,
-    cancellationUrl: string,
+    cancellationUrl?: string,
     icsAttachment?: EmailAttachment,
   ): Promise<void> {
     const lang = attendee.language || 'de';
@@ -704,7 +704,7 @@ export class MailService {
         appointmentDate,
         appointmentTime,
         calendarName: appointment.calendarName,
-        cancellationUrl,
+        cancellationUrl: cancellationUrl || undefined,
         onlineMeetingUrl: appointment.onlineMeetingUrl,
       }),
     );

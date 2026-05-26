@@ -29,6 +29,14 @@ export const createMockCalendar = (overrides: Partial<Calendar> = {}): Calendar 
     calendarForms: overrides.calendarForms ?? [],
     appointments: overrides.appointments ?? [],
     pluginConfigs: overrides.pluginConfigs ?? [],
+    bufferBeforeMin: overrides.bufferBeforeMin ?? 0,
+    bufferAfterMin: overrides.bufferAfterMin ?? 0,
+    minBookingNoticeMin: overrides.minBookingNoticeMin ?? 0,
+    maxAdvanceBookingDays:
+      'maxAdvanceBookingDays' in overrides ? overrides.maxAdvanceBookingDays : null,
+    allowCancellation: overrides.allowCancellation ?? true,
+    cancellationCutoffMin:
+      'cancellationCutoffMin' in overrides ? overrides.cancellationCutoffMin : null,
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
   } as Calendar;

@@ -39,6 +39,42 @@ export class CalendarFormResponseDto {
   @ApiProperty({ description: 'Whether appointments booked via this form require confirmation' })
   confirmationRequired: boolean;
 
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Override for buffer before (minutes). null = inherit calendar.',
+  })
+  bufferBeforeMin: number | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Override for buffer after (minutes). null = inherit calendar.',
+  })
+  bufferAfterMin: number | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Override for minimum booking notice (minutes). null = inherit calendar.',
+  })
+  minBookingNoticeMin: number | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Override for booking horizon (days). null = inherit calendar.',
+  })
+  maxAdvanceBookingDays: number | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Override for self-cancellation. null = inherit calendar.',
+  })
+  allowCancellation: boolean | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Override for cancellation cutoff (minutes). null = inherit calendar.',
+  })
+  cancellationCutoffMin: number | null;
+
   @ApiProperty()
   createdAt: Date;
 

@@ -52,6 +52,32 @@ export class CalendarResponseDto {
   @ApiPropertyOptional({ type: () => MediaResponseDto, nullable: true })
   avatar?: MediaResponseDto | null;
 
+  @ApiProperty({ example: 0, description: 'Buffer minutes before each appointment' })
+  bufferBeforeMin: number;
+
+  @ApiProperty({ example: 0, description: 'Buffer minutes after each appointment' })
+  bufferAfterMin: number;
+
+  @ApiProperty({ example: 0, description: 'Minimum booking notice in minutes' })
+  minBookingNoticeMin: number;
+
+  @ApiPropertyOptional({
+    example: 60,
+    nullable: true,
+    description: 'Booking horizon in days. null = no limit.',
+  })
+  maxAdvanceBookingDays: number | null;
+
+  @ApiProperty({ example: true })
+  allowCancellation: boolean;
+
+  @ApiPropertyOptional({
+    example: 60,
+    nullable: true,
+    description: 'Self-cancel cutoff in minutes before start. null = anytime before start.',
+  })
+  cancellationCutoffMin: number | null;
+
   @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
   createdAt: Date;
 

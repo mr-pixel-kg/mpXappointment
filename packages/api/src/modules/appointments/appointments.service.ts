@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -18,6 +19,7 @@ import { BookingInstance } from '../booking-registry/entities/booking-instance.e
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
 import { CalendarMembersService } from '../calendars/calendar-members.service';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
+import { resolveSchedulingPolicy } from '../calendars/utils/resolve-scheduling-policy';
 import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { SubmissionStatus } from '../forms/enums/submission-status.enum';
 import type { AppointmentEmailData, AttendeeEmailData } from '../mail/interfaces/mail.interface';
@@ -143,12 +145,15 @@ export class AppointmentsService {
     const start = new Date(extractedFields.startTime);
     const end = new Date(extractedFields.endTime);
 
+    const policy = resolveSchedulingPolicy(calendar, calendarForm);
+
     const availabilityResult = await this.availabilityService.isSlotAvailable({
       calendarId: calendar.id,
       organizationId: calendar.organization.id,
       timezone: calendar.timezone,
       start,
       end,
+      policy,
     });
 
     if (!availabilityResult.available) {
@@ -164,6 +169,10 @@ export class AppointmentsService {
           throw new ConflictException('Time slot is already booked');
         case 'external_conflict':
           throw new ConflictException('Time slot is blocked by an external calendar event');
+        case 'outside_booking_window':
+          throw new BadRequestException(
+            'Selected time is outside the allowed booking window (lead time or horizon)',
+          );
         default:
           throw new BadRequestException('Selected time is not available');
       }
@@ -273,6 +282,10 @@ export class AppointmentsService {
     savedAppointment.bookingInstance = bookingInstance;
     const bookingBaseUrl = this.getBookingBaseUrl(savedAppointment);
 
+    const cancellationUrl = policy.allowCancellation
+      ? `${bookingBaseUrl}/cancel/${cancellationToken}`
+      : undefined;
+
     const pluginEventData: AppointmentEventData = {
       appointment: savedAppointment,
       calendar,
@@ -295,7 +308,7 @@ export class AppointmentsService {
         confirmationUrl: confirmationToken
           ? `${bookingBaseUrl}/confirm/${confirmationToken}`
           : undefined,
-        cancellationUrl: `${bookingBaseUrl}/cancel/${cancellationToken}`,
+        cancellationUrl,
         dashboardUrl: this.getDashboardCalendarUrl(calendar),
       },
     };
@@ -327,7 +340,7 @@ export class AppointmentsService {
             attendeeInfo,
             status,
             confirmationToken,
-            cancellationToken,
+            policy.allowCancellation ? cancellationToken : undefined,
             meetingUrl ?? undefined,
           );
         } catch (err: unknown) {
@@ -347,7 +360,7 @@ export class AppointmentsService {
         attendeeInfo,
         status,
         confirmationToken,
-        cancellationToken,
+        policy.allowCancellation ? cancellationToken : undefined,
       ).catch((err: unknown) => {
         const message = err instanceof Error ? err.message : 'Unknown error';
         this.logger.error(`Failed to send appointment created emails: ${message}`);
@@ -478,7 +491,13 @@ export class AppointmentsService {
   async findById(appointmentId: string): Promise<Appointment> {
     const appointment = await this.appointmentRepository.findOne({
       where: { id: appointmentId },
-      relations: ['calendar', 'calendar.organization', 'formSubmission', 'bookingInstance'],
+      relations: [
+        'calendar',
+        'calendar.organization',
+        'formSubmission',
+        'formSubmission.calendarForm',
+        'bookingInstance',
+      ],
     });
 
     if (!appointment) {
@@ -561,10 +580,16 @@ export class AppointmentsService {
 
     const bookingBaseUrl = this.getBookingBaseUrl(appointment);
     const formSubmission = appointment.formSubmission;
+    const policy = resolveSchedulingPolicy(
+      appointment.calendar,
+      formSubmission?.calendarForm ?? null,
+    );
 
-    const cancelToken = await this.cancellationTokenRepository.findOne({
-      where: { appointment: { id: appointment.id }, isUsed: false },
-    });
+    const cancelToken = policy.allowCancellation
+      ? await this.cancellationTokenRepository.findOne({
+          where: { appointment: { id: appointment.id }, isUsed: false },
+        })
+      : null;
 
     this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
       organizationId: appointment.calendar.organization.id,
@@ -732,9 +757,12 @@ export class AppointmentsService {
         (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
       );
 
-      const cancelToken = await manager.findOne(AppointmentCancellationToken, {
-        where: { appointment: { id: appointment.id }, isUsed: false },
-      });
+      const policy = resolveSchedulingPolicy(appointment.calendar, calendarForm ?? null);
+      const cancelToken = policy.allowCancellation
+        ? await manager.findOne(AppointmentCancellationToken, {
+            where: { appointment: { id: appointment.id }, isUsed: false },
+          })
+        : null;
 
       this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
         organizationId: appointment.calendar.organization.id,
@@ -822,6 +850,22 @@ export class AppointmentsService {
 
       if (appointment.status === AppointmentStatus.CANCELLED) {
         throw new BadRequestException('Appointment is already cancelled');
+      }
+
+      const policy = resolveSchedulingPolicy(
+        appointment.calendar,
+        appointment.formSubmission?.calendarForm ?? null,
+      );
+
+      if (!policy.allowCancellation) {
+        throw new ForbiddenException('Self-cancellation is not allowed for this booking');
+      }
+
+      if (
+        policy.cancellationCutoffMin !== null &&
+        appointment.start.getTime() - Date.now() < policy.cancellationCutoffMin * 60_000
+      ) {
+        throw new BadRequestException('Cancellation window has closed');
       }
 
       appointment.status = AppointmentStatus.CANCELLED;
@@ -918,10 +962,19 @@ export class AppointmentsService {
   private async sendAppointmentConfirmedEmails(appointment: Appointment): Promise<void> {
     const bookingBaseUrl = this.getBookingBaseUrl(appointment);
 
-    const cancelToken = await this.cancellationTokenRepository.findOne({
-      where: { appointment: { id: appointment.id }, isUsed: false },
-    });
-    const cancellationUrl = cancelToken ? `${bookingBaseUrl}/cancel/${cancelToken.token}` : '';
+    const policy = resolveSchedulingPolicy(
+      appointment.calendar,
+      appointment.formSubmission?.calendarForm ?? null,
+    );
+
+    const cancelToken = policy.allowCancellation
+      ? await this.cancellationTokenRepository.findOne({
+          where: { appointment: { id: appointment.id }, isUsed: false },
+        })
+      : null;
+    const cancellationUrl = cancelToken
+      ? `${bookingBaseUrl}/cancel/${cancelToken.token}`
+      : undefined;
 
     const onlineMeetingUrl =
       (await this.meetingLinkService.getOnlineMeetingUrl(appointment.id)) ?? undefined;
