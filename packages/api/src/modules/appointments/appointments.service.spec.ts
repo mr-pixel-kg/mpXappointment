@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -655,6 +661,104 @@ describe('AppointmentsService', () => {
         'Token has already been used',
       );
     });
+
+    const buildCancelToken = (appointment: Appointment) => ({
+      id: 'cancel-token-1',
+      token: 'valid-cancel-token',
+      isUsed: false,
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      usedAt: null,
+      reason: null,
+      appointment,
+      createdAt: new Date(),
+    });
+
+    const mockCancelTransaction = (appointment: Appointment) => {
+      const save = jest.fn().mockResolvedValue(appointment);
+      const token = buildCancelToken(appointment);
+      mockDataSource.transaction.mockImplementation((cb: any) => {
+        const mockManager = {
+          findOne: jest
+            .fn()
+            .mockResolvedValueOnce(token)
+            .mockResolvedValueOnce(token)
+            .mockResolvedValueOnce(appointment),
+          save,
+        };
+        return cb(mockManager);
+      });
+      return { save };
+    };
+
+    it('throws ForbiddenException when the policy disallows cancellation', async () => {
+      const mockCalendar = createMockCalendar({ allowCancellation: false });
+      const mockAppointment = createPendingAppointment({
+        calendar: mockCalendar,
+        formSubmission: null,
+      });
+      const { save } = mockCancelTransaction(mockAppointment);
+
+      await expect(service.cancelByToken('valid-cancel-token')).rejects.toThrow(ForbiddenException);
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('lets a per-form override disallow cancellation even when the calendar allows it', async () => {
+      const mockCalendar = createMockCalendar({ allowCancellation: true });
+      const mockCalendarForm = createMockCalendarForm({
+        calendar: mockCalendar,
+        allowCancellation: false,
+      });
+      const mockSubmission = createMockFormSubmission({ calendarForm: mockCalendarForm });
+      const mockAppointment = createPendingAppointment({
+        calendar: mockCalendar,
+        formSubmission: mockSubmission,
+      });
+      const { save } = mockCancelTransaction(mockAppointment);
+
+      await expect(service.cancelByToken('valid-cancel-token')).rejects.toThrow(ForbiddenException);
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('throws BadRequestException when within the cancellation cutoff window', async () => {
+      const mockCalendar = createMockCalendar({
+        allowCancellation: true,
+        cancellationCutoffMin: 120,
+      });
+      const mockAppointment = createPendingAppointment({
+        calendar: mockCalendar,
+        formSubmission: null,
+        start: new Date(Date.now() + 60 * 60 * 1000),
+      });
+      const { save } = mockCancelTransaction(mockAppointment);
+
+      await expect(service.cancelByToken('valid-cancel-token')).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(service.cancelByToken('valid-cancel-token')).rejects.toThrow(
+        'Cancellation window has closed',
+      );
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('cancels successfully when the start is beyond the cancellation cutoff', async () => {
+      const mockCalendar = createMockCalendar({
+        allowCancellation: true,
+        cancellationCutoffMin: 120,
+      });
+      const mockAppointment = createPendingAppointment({
+        calendar: mockCalendar,
+        formSubmission: null,
+        start: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      });
+      const { save } = mockCancelTransaction(mockAppointment);
+
+      await service.cancelByToken('valid-cancel-token', 'Changed plans');
+
+      expect(save).toHaveBeenCalledWith(
+        Appointment,
+        expect.objectContaining({ status: AppointmentStatus.CANCELLED }),
+      );
+    });
   });
 
   describe('getByConfirmationToken', () => {
@@ -748,9 +852,14 @@ describe('AppointmentsService', () => {
     const setupCreateFromSubmission = (overrides?: {
       confirmationRequired?: boolean;
       extractedFields?: Record<string, any>;
+      calendarAllowCancellation?: boolean;
     }) => {
       const mockOrg = createMockOrganization();
-      const mockCalendar = createMockCalendar({ organization: mockOrg, timezone: 'Europe/Berlin' });
+      const mockCalendar = createMockCalendar({
+        organization: mockOrg,
+        timezone: 'Europe/Berlin',
+        allowCancellation: overrides?.calendarAllowCancellation ?? true,
+      });
       const mockCalendarForm = createMockCalendarForm({
         calendar: mockCalendar,
         confirmationRequired: overrides?.confirmationRequired ?? true,
@@ -1084,6 +1193,38 @@ describe('AppointmentsService', () => {
       expect(submissionRepository.save).toHaveBeenCalledWith(
         expect.objectContaining({ status: SubmissionStatus.FAILED }),
       );
+    });
+
+    it('includes a cancellationUrl in the created event when cancellation is allowed', async () => {
+      const { mockCalendarForm, mockSubmission } = setupCreateFromSubmission({
+        confirmationRequired: true,
+        calendarAllowCancellation: true,
+      });
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+
+      const emitCall = mockPluginInvoker.emit.mock.calls.find(
+        (call) => String(call[0]) === 'appointment.created',
+      );
+      expect(emitCall).toBeDefined();
+      const urls = (emitCall![1] as { data: { urls: { cancellationUrl?: string } } }).data.urls;
+      expect(urls.cancellationUrl).toContain('/cancel/generated-cancellation-token');
+    });
+
+    it('omits the cancellationUrl from the created event when cancellation is not allowed', async () => {
+      const { mockCalendarForm, mockSubmission } = setupCreateFromSubmission({
+        confirmationRequired: true,
+        calendarAllowCancellation: false,
+      });
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+
+      const emitCall = mockPluginInvoker.emit.mock.calls.find(
+        (call) => String(call[0]) === 'appointment.created',
+      );
+      expect(emitCall).toBeDefined();
+      const urls = (emitCall![1] as { data: { urls: { cancellationUrl?: string } } }).data.urls;
+      expect(urls.cancellationUrl).toBeUndefined();
     });
   });
 

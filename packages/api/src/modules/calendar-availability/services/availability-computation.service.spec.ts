@@ -417,6 +417,145 @@ describe('AvailabilityComputationService', () => {
       const dates = [...new Set(slots.map((s) => s.date))];
       expect(dates.length).toBe(2);
     });
+
+    it('drops slots earlier than minBookingNoticeMin and keeps later ones', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2030-01-07T08:00:00.000Z'));
+
+      const monday = new Date('2030-01-07T00:00:00.000Z');
+      const mondayEnd = new Date('2030-01-07T23:59:59.999Z');
+
+      const schedule = createMockSchedule({
+        dayOfWeek: DayOfWeek.MONDAY,
+        startTime: '09:00:00',
+        endTime: '11:00:00',
+      });
+
+      scheduleRepo.find!.mockResolvedValueOnce([schedule]).mockResolvedValueOnce([]);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        mondayEnd,
+        30,
+        [],
+        { ...DEFAULT_POLICY, minBookingNoticeMin: 120 },
+      );
+
+      const starts = slots.map((s) => s.start.toISOString());
+      expect(starts).not.toContain('2030-01-07T09:00:00.000Z');
+      expect(starts).not.toContain('2030-01-07T09:30:00.000Z');
+      expect(starts).toContain('2030-01-07T10:00:00.000Z');
+      expect(starts).toContain('2030-01-07T10:30:00.000Z');
+    });
+
+    it('drops slots beyond maxAdvanceBookingDays and keeps slots within the horizon', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2030-01-07T00:00:00.000Z'));
+
+      const rangeStart = new Date('2030-01-07T00:00:00.000Z');
+      const rangeEnd = new Date('2030-01-14T23:59:59.999Z');
+
+      const schedule = createMockSchedule({
+        dayOfWeek: DayOfWeek.MONDAY,
+        startTime: '09:00:00',
+        endTime: '09:30:00',
+      });
+
+      scheduleRepo.find!.mockResolvedValueOnce([schedule]).mockResolvedValueOnce([]);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        rangeStart,
+        rangeEnd,
+        30,
+        [],
+        { ...DEFAULT_POLICY, maxAdvanceBookingDays: 3 },
+      );
+
+      const dates = slots.map((s) => s.date);
+      expect(dates).toContain('2030-01-07');
+      expect(dates).not.toContain('2030-01-14');
+    });
+
+    it('excludes slots adjacent to a busy window once buffers expand it', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2029-12-01T00:00:00.000Z'));
+
+      const monday = new Date('2030-01-07T00:00:00.000Z');
+      const mondayEnd = new Date('2030-01-07T23:59:59.999Z');
+
+      const schedule = createMockSchedule({
+        dayOfWeek: DayOfWeek.MONDAY,
+        startTime: '09:00:00',
+        endTime: '11:00:00',
+      });
+
+      scheduleRepo.find!.mockResolvedValue([schedule]);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const rawBusy: BusySlot[] = [
+        {
+          start: new Date('2030-01-07T10:00:00.000Z'),
+          end: new Date('2030-01-07T10:30:00.000Z'),
+        },
+      ];
+
+      const noBufferPolicy = { ...DEFAULT_POLICY };
+      const bufferedPolicy = { ...DEFAULT_POLICY, bufferBeforeMin: 30, bufferAfterMin: 15 };
+
+      const withoutBuffers = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        mondayEnd,
+        30,
+        service.expandBusyByBuffers(rawBusy, noBufferPolicy),
+        noBufferPolicy,
+      );
+
+      const withBuffers = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        mondayEnd,
+        30,
+        service.expandBusyByBuffers(rawBusy, bufferedPolicy),
+        bufferedPolicy,
+      );
+
+      const startsWithout = withoutBuffers.map((s) => s.start.toISOString());
+      const startsWith = withBuffers.map((s) => s.start.toISOString());
+
+      expect(startsWithout).toContain('2030-01-07T09:30:00.000Z');
+      expect(startsWithout).toContain('2030-01-07T10:30:00.000Z');
+
+      expect(startsWith).not.toContain('2030-01-07T09:30:00.000Z');
+      expect(startsWith).not.toContain('2030-01-07T10:30:00.000Z');
+      expect(startsWith).toContain('2030-01-07T09:00:00.000Z');
+    });
+  });
+
+  describe('computeHorizonEnd', () => {
+    it('returns null when maxAdvanceBookingDays is null (no horizon)', () => {
+      const now = new Date('2030-01-07T12:00:00.000Z');
+      expect(service.computeHorizonEnd(now, null, TIMEZONE)).toBeNull();
+    });
+
+    it('returns the end of the day N days ahead in the given timezone', () => {
+      const now = new Date('2030-01-07T12:00:00.000Z');
+      const horizon = service.computeHorizonEnd(now, 3, TIMEZONE);
+      expect(horizon).not.toBeNull();
+
+      const lastBookableMoment = new Date('2030-01-10T23:59:59.000Z');
+      const firstMomentAfterHorizon = new Date('2030-01-11T00:01:00.000Z');
+      expect(horizon!.getTime()).toBeGreaterThanOrEqual(lastBookableMoment.getTime());
+      expect(horizon!.getTime()).toBeLessThan(firstMomentAfterHorizon.getTime());
+    });
   });
 
   describe('getSchedules', () => {

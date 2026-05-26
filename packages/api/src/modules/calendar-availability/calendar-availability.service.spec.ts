@@ -348,6 +348,45 @@ describe('CalendarAvailabilityService', () => {
       expect((endCall![1] as { end: Date }).end).toEqual(new Date(slotEnd.getTime() + 15 * 60_000));
     });
 
+    it('should return outside_booking_window when the slot is before minBookingNoticeMin', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2030-01-07T08:30:00.000Z'));
+
+      try {
+        const result = await service.isSlotAvailable({
+          ...defaultOptions,
+          policy: { ...DEFAULT_POLICY, minBookingNoticeMin: 120 },
+        });
+
+        expect(result.available).toBe(false);
+        expect(result.reason).toBe('outside_booking_window');
+        expect(appointmentQueryBuilder.getOne).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('should return outside_booking_window when the slot is beyond maxAdvanceBookingDays', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2030-01-01T00:00:00.000Z'));
+      mockComputationService.computeHorizonEnd.mockReturnValue(
+        new Date('2030-01-03T23:59:59.000Z'),
+      );
+
+      try {
+        const result = await service.isSlotAvailable({
+          ...defaultOptions,
+          policy: { ...DEFAULT_POLICY, maxAdvanceBookingDays: 2 },
+        });
+
+        expect(result.available).toBe(false);
+        expect(result.reason).toBe('outside_booking_window');
+        expect(appointmentQueryBuilder.getOne).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('should return available false with reason existing_appointment', async () => {
       const conflicting = createMockAppointment({
         start: new Date('2030-01-07T09:00:00.000Z'),
