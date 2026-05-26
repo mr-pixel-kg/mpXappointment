@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Loader2 } from 'lucide-vue-next';
+import { Loader2, ChevronsUpDown } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
@@ -10,10 +10,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import CalendarFormPolicyOverrides from './CalendarFormPolicyOverrides.vue';
+import type {
+  PolicyOverrideValues,
+  CalendarPolicyDefaults,
+} from './CalendarFormPolicyOverrides.vue';
 import type { CalendarFormResponseDto, UpdateCalendarFormDto } from '@/types';
 
 const { t } = useI18n();
@@ -21,6 +27,7 @@ const { t } = useI18n();
 const props = defineProps<{
   open: boolean;
   calendarForm: CalendarFormResponseDto | null;
+  calendarDefaults: CalendarPolicyDefaults;
   isLoading?: boolean;
 }>();
 
@@ -29,9 +36,30 @@ const emit = defineEmits<{
   submit: [calendarFormId: string, data: UpdateCalendarFormDto];
 }>();
 
+const POLICY_FIELDS = [
+  'bufferBeforeMin',
+  'bufferAfterMin',
+  'minBookingNoticeMin',
+  'maxAdvanceBookingDays',
+  'allowCancellation',
+  'cancellationCutoffMin',
+] as const;
+
 const slug = ref('');
 const isActive = ref(true);
 const confirmationRequired = ref(false);
+const overrides = ref<PolicyOverrideValues>(emptyOverrides());
+
+function emptyOverrides(): PolicyOverrideValues {
+  return {
+    bufferBeforeMin: null,
+    bufferAfterMin: null,
+    minBookingNoticeMin: null,
+    maxAdvanceBookingDays: null,
+    allowCancellation: null,
+    cancellationCutoffMin: null,
+  };
+}
 
 watch(
   () => props.calendarForm,
@@ -40,17 +68,32 @@ watch(
       slug.value = calendarForm.slug;
       isActive.value = calendarForm.isActive;
       confirmationRequired.value = calendarForm.confirmationRequired;
+      overrides.value = {
+        bufferBeforeMin: calendarForm.bufferBeforeMin,
+        bufferAfterMin: calendarForm.bufferAfterMin,
+        minBookingNoticeMin: calendarForm.minBookingNoticeMin,
+        maxAdvanceBookingDays: calendarForm.maxAdvanceBookingDays,
+        allowCancellation: calendarForm.allowCancellation,
+        cancellationCutoffMin: calendarForm.cancellationCutoffMin,
+      };
     }
   },
   { immediate: true },
 );
+
+const overridesChanged = computed(() => {
+  const form = props.calendarForm;
+  if (!form) return false;
+  return POLICY_FIELDS.some((field) => overrides.value[field] !== form[field]);
+});
 
 const hasChanges = computed(() => {
   if (!props.calendarForm) return false;
   return (
     slug.value !== props.calendarForm.slug ||
     isActive.value !== props.calendarForm.isActive ||
-    confirmationRequired.value !== props.calendarForm.confirmationRequired
+    confirmationRequired.value !== props.calendarForm.confirmationRequired ||
+    overridesChanged.value
   );
 });
 
@@ -72,8 +115,19 @@ function handleSubmit() {
   if (confirmationRequired.value !== props.calendarForm.confirmationRequired) {
     data.confirmationRequired = confirmationRequired.value;
   }
+  const form = props.calendarForm;
+  const o = overrides.value;
+  if (o.bufferBeforeMin !== form.bufferBeforeMin) data.bufferBeforeMin = o.bufferBeforeMin;
+  if (o.bufferAfterMin !== form.bufferAfterMin) data.bufferAfterMin = o.bufferAfterMin;
+  if (o.minBookingNoticeMin !== form.minBookingNoticeMin)
+    data.minBookingNoticeMin = o.minBookingNoticeMin;
+  if (o.maxAdvanceBookingDays !== form.maxAdvanceBookingDays)
+    data.maxAdvanceBookingDays = o.maxAdvanceBookingDays;
+  if (o.allowCancellation !== form.allowCancellation) data.allowCancellation = o.allowCancellation;
+  if (o.cancellationCutoffMin !== form.cancellationCutoffMin)
+    data.cancellationCutoffMin = o.cancellationCutoffMin;
 
-  emit('submit', props.calendarForm.id, data);
+  emit('submit', form.id, data);
 }
 
 const canSubmit = computed(() => {
@@ -96,7 +150,7 @@ const canSubmit = computed(() => {
 
       <div
         v-if="props.calendarForm"
-        class="space-y-4 py-4"
+        class="max-h-[60vh] space-y-4 overflow-y-auto py-4"
       >
         <div class="bg-muted/50 rounded-lg border p-3">
           <p class="truncate font-medium">
@@ -152,6 +206,34 @@ const canSubmit = computed(() => {
               :disabled="props.isLoading"
             />
           </div>
+
+          <Collapsible
+            :default-open="false"
+            class="flex flex-col gap-2 border-t pt-4"
+          >
+            <div class="flex items-center justify-between gap-4">
+              <Label>{{ t('calendars.settings.schedulingPolicy.overridesTitle') }}</Label>
+              <CollapsibleTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="size-8"
+                >
+                  <ChevronsUpDown class="h-4 w-4" />
+                  <span class="sr-only">{{
+                    t('calendars.settings.schedulingPolicy.overridesTitle')
+                  }}</span>
+                </Button>
+              </CollapsibleTrigger>
+            </div>
+            <CollapsibleContent class="flex flex-col gap-2">
+              <CalendarFormPolicyOverrides
+                v-model="overrides"
+                :calendar-defaults="props.calendarDefaults"
+                :disabled="props.isLoading"
+              />
+            </CollapsibleContent>
+          </Collapsible>
         </div>
       </div>
 

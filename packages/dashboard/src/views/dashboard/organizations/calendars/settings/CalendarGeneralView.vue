@@ -6,6 +6,7 @@ import { AlertTriangle } from 'lucide-vue-next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   CalendarGeneralForm,
+  CalendarPolicyForm,
   CalendarDangerZone,
   CalendarAvatarForm,
 } from '@/components/calendars/settings';
@@ -19,6 +20,7 @@ const { currentCalendar } = storeToRefs(calendarStore);
 const { isOwner, isMember, canEditCalendar } = useCalendarPermissions();
 const {
   generalCurrentValues,
+  policyCurrentValues,
   updateLoading,
   deleteLoading,
   avatarLoading,
@@ -72,6 +74,23 @@ const calendarInitials = computed(() => {
         <CalendarGeneralForm
           :current-values="generalCurrentValues"
           :is-owner="isOwner"
+          :is-loading="updateLoading"
+          :disabled="!canEditCalendar"
+          @submit="handleGeneralUpdate"
+        />
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>{{ t('calendars.settings.schedulingPolicy.title') }}</CardTitle>
+        <CardDescription>
+          {{ t('calendars.settings.schedulingPolicy.description') }}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <CalendarPolicyForm
+          :current-values="policyCurrentValues"
           :is-loading="updateLoading"
           :disabled="!canEditCalendar"
           @submit="handleGeneralUpdate"

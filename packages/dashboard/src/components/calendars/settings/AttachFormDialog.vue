@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
-import { Loader2, Search, FileText } from 'lucide-vue-next';
+import { Loader2, Search, FileText, ChevronsUpDown } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,6 +22,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { formsApi } from '@/api/forms.api';
 import { useOrganizationStore } from '@/stores/organization.store';
+import CalendarFormPolicyOverrides from './CalendarFormPolicyOverrides.vue';
+import type {
+  PolicyOverrideValues,
+  CalendarPolicyDefaults,
+} from './CalendarFormPolicyOverrides.vue';
 import type {
   FormResponseDto,
   CalendarRole,
@@ -35,6 +41,7 @@ const props = defineProps<{
   isLoading?: boolean;
   currentUserRole: CalendarRole | null;
   attachedForms: CalendarFormResponseDto[];
+  calendarDefaults: CalendarPolicyDefaults;
 }>();
 
 const emit = defineEmits<{
@@ -53,6 +60,18 @@ const selectedForm = ref<FormResponseDto | null>(null);
 const slug = ref('');
 const isActive = ref(true);
 const confirmationRequired = ref(false);
+const overrides = ref<PolicyOverrideValues>(emptyOverrides());
+
+function emptyOverrides(): PolicyOverrideValues {
+  return {
+    bufferBeforeMin: null,
+    bufferAfterMin: null,
+    minBookingNoticeMin: null,
+    maxAdvanceBookingDays: null,
+    allowCancellation: null,
+    cancellationCutoffMin: null,
+  };
+}
 
 const debouncedSearch = useDebounceFn(async (query: string) => {
   if (!currentOrganizationId.value) {
@@ -96,6 +115,7 @@ function resetForm() {
   slug.value = '';
   isActive.value = true;
   confirmationRequired.value = false;
+  overrides.value = emptyOverrides();
 }
 
 function generateUniqueSlug(baseSlug: string): string {
@@ -129,6 +149,12 @@ function handleSubmit() {
     slug: slug.value || undefined,
     isActive: isActive.value,
     confirmationRequired: confirmationRequired.value,
+    bufferBeforeMin: overrides.value.bufferBeforeMin,
+    bufferAfterMin: overrides.value.bufferAfterMin,
+    minBookingNoticeMin: overrides.value.minBookingNoticeMin,
+    maxAdvanceBookingDays: overrides.value.maxAdvanceBookingDays,
+    allowCancellation: overrides.value.allowCancellation,
+    cancellationCutoffMin: overrides.value.cancellationCutoffMin,
   };
 
   emit('submit', data);
@@ -150,7 +176,7 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
         </DialogDescription>
       </DialogHeader>
 
-      <div class="space-y-4 py-4">
+      <div class="max-h-[60vh] space-y-4 overflow-y-auto py-4">
         <div
           v-if="!selectedForm"
           class="space-y-2"
@@ -296,6 +322,34 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
                 :disabled="props.isLoading"
               />
             </div>
+
+            <Collapsible
+              :default-open="false"
+              class="flex flex-col gap-2 border-t pt-4"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <Label>{{ t('calendars.settings.schedulingPolicy.overridesTitle') }}</Label>
+                <CollapsibleTrigger as-child>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    class="size-8"
+                  >
+                    <ChevronsUpDown class="h-4 w-4" />
+                    <span class="sr-only">{{
+                      t('calendars.settings.schedulingPolicy.overridesTitle')
+                    }}</span>
+                  </Button>
+                </CollapsibleTrigger>
+              </div>
+              <CollapsibleContent class="flex flex-col gap-2">
+                <CalendarFormPolicyOverrides
+                  v-model="overrides"
+                  :calendar-defaults="props.calendarDefaults"
+                  :disabled="props.isLoading"
+                />
+              </CollapsibleContent>
+            </Collapsible>
           </div>
         </div>
       </div>

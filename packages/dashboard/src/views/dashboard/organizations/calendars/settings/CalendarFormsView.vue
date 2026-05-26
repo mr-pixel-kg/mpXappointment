@@ -27,6 +27,7 @@ const {
   updateCalendarFormLoading,
   currentOrganizationSlug,
   currentCalendar,
+  policyCurrentValues,
   fetchCalendarForms,
   setCalendarFormsPage,
   setCalendarFormsPageSize,
@@ -112,12 +113,14 @@ async function onDetachForm(calendarFormId: string) {
     :is-loading="attachFormLoading"
     :current-user-role="currentUserRole"
     :attached-forms="calendarForms"
+    :calendar-defaults="policyCurrentValues"
     @submit="onAttachForm"
   />
 
   <EditCalendarFormDialog
     v-model:open="editFormDialogOpen"
     :calendar-form="selectedCalendarForm"
+    :calendar-defaults="policyCurrentValues"
     :is-loading="updateCalendarFormLoading"
     @submit="onEditForm"
   />

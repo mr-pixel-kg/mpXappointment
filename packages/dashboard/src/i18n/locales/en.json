@@ -993,6 +993,42 @@
         "timezone": "Timezone",
         "timezoneDescription": "All availability schedules use this timezone."
       },
+      "schedulingPolicy": {
+        "title": "Scheduling Policy",
+        "description": "Buffers, lead time, booking horizon, and cancellation rules.",
+        "overridesTitle": "Scheduling overrides",
+        "overridesDescription": "Override the calendar's scheduling policy for this booking form. Disabled fields inherit the calendar default.",
+        "bufferBefore": {
+          "label": "Buffer before (minutes)",
+          "description": "Time blocked before each existing appointment."
+        },
+        "bufferAfter": {
+          "label": "Buffer after (minutes)",
+          "description": "Time blocked after each existing appointment."
+        },
+        "minNotice": {
+          "label": "Minimum notice (minutes)",
+          "description": "Earliest a booking can be made, in minutes from now."
+        },
+        "maxAdvance": {
+          "label": "Booking horizon (days)",
+          "description": "How far in advance bookings are allowed. Leave empty for no limit.",
+          "placeholder": "No limit"
+        },
+        "allowCancel": {
+          "label": "Allow cancellation",
+          "description": "Whether attendees can self-cancel their bookings."
+        },
+        "cancelCutoff": {
+          "label": "Cancellation cutoff (minutes)",
+          "description": "How close to the start time self-cancel is allowed. Leave empty for anytime.",
+          "placeholder": "Anytime"
+        },
+        "inherit": {
+          "label": "Inherit from calendar",
+          "placeholder": "Inherits {value}"
+        }
+      },
       "availability": {
         "title": "Availability",
         "description": "Configure when this calendar is available for bookings.",

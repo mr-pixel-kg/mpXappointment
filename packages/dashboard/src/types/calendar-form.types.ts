@@ -15,6 +15,12 @@ export interface CalendarFormResponseDto {
   isActive: boolean;
   confirmationRequired: boolean;
   settings: Record<string, unknown> | null;
+  bufferBeforeMin: number | null;
+  bufferAfterMin: number | null;
+  minBookingNoticeMin: number | null;
+  maxAdvanceBookingDays: number | null;
+  allowCancellation: boolean | null;
+  cancellationCutoffMin: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +31,12 @@ export interface AttachFormDto {
   isActive?: boolean;
   confirmationRequired?: boolean;
   settings?: Record<string, unknown>;
+  bufferBeforeMin?: number | null;
+  bufferAfterMin?: number | null;
+  minBookingNoticeMin?: number | null;
+  maxAdvanceBookingDays?: number | null;
+  allowCancellation?: boolean | null;
+  cancellationCutoffMin?: number | null;
 }
 
 export interface UpdateCalendarFormDto {
@@ -32,6 +44,12 @@ export interface UpdateCalendarFormDto {
   isActive?: boolean;
   confirmationRequired?: boolean;
   settings?: Record<string, unknown>;
+  bufferBeforeMin?: number | null;
+  bufferAfterMin?: number | null;
+  minBookingNoticeMin?: number | null;
+  maxAdvanceBookingDays?: number | null;
+  allowCancellation?: boolean | null;
+  cancellationCutoffMin?: number | null;
 }
 
 export interface CalendarFormQueryDto {

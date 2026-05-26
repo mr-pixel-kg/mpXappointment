@@ -44,6 +44,12 @@ export interface CalendarResponseDto {
   tags?: TagResponseDto[];
   members?: CalendarMemberPreview[];
   avatar?: MediaResponse | null;
+  bufferBeforeMin: number;
+  bufferAfterMin: number;
+  minBookingNoticeMin: number;
+  maxAdvanceBookingDays: number | null;
+  allowCancellation: boolean;
+  cancellationCutoffMin: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -57,6 +63,12 @@ export interface CreateCalendarDto {
   isActive?: boolean;
   timezone?: IANATimezone;
   tagIds?: string[];
+  bufferBeforeMin?: number;
+  bufferAfterMin?: number;
+  minBookingNoticeMin?: number;
+  maxAdvanceBookingDays?: number | null;
+  allowCancellation?: boolean;
+  cancellationCutoffMin?: number | null;
 }
 
 export interface UpdateCalendarDto {
@@ -68,6 +80,12 @@ export interface UpdateCalendarDto {
   isActive?: boolean;
   timezone?: IANATimezone;
   tagIds?: string[];
+  bufferBeforeMin?: number;
+  bufferAfterMin?: number;
+  minBookingNoticeMin?: number;
+  maxAdvanceBookingDays?: number | null;
+  allowCancellation?: boolean;
+  cancellationCutoffMin?: number | null;
 }
 
 export const CalendarSortField = {

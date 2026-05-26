@@ -78,6 +78,15 @@ export function useCalendarSettings() {
     tagIds: currentCalendar.value?.tags?.map((t) => t.id) ?? [],
   }));
 
+  const policyCurrentValues = computed(() => ({
+    bufferBeforeMin: currentCalendar.value?.bufferBeforeMin ?? 0,
+    bufferAfterMin: currentCalendar.value?.bufferAfterMin ?? 0,
+    minBookingNoticeMin: currentCalendar.value?.minBookingNoticeMin ?? 0,
+    maxAdvanceBookingDays: currentCalendar.value?.maxAdvanceBookingDays ?? null,
+    allowCancellation: currentCalendar.value?.allowCancellation ?? true,
+    cancellationCutoffMin: currentCalendar.value?.cancellationCutoffMin ?? null,
+  }));
+
   const debouncedMembersSearch = useDebounceFn((value: string) => {
     membersQuery.value = {
       ...membersQuery.value,
@@ -408,6 +417,7 @@ export function useCalendarSettings() {
     updateCalendarFormLoading,
 
     generalCurrentValues,
+    policyCurrentValues,
 
     handleGeneralUpdate,
     fetchMembers,

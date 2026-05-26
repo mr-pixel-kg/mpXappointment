@@ -993,6 +993,42 @@
         "timezone": "Zeitzone",
         "timezoneDescription": "Alle Verfügbarkeitspläne verwenden diese Zeitzone."
       },
+      "schedulingPolicy": {
+        "title": "Buchungsregeln",
+        "description": "Puffer, Vorlaufzeit, Buchungshorizont und Stornierungsregeln.",
+        "overridesTitle": "Abweichende Buchungsregeln",
+        "overridesDescription": "Überschreibe die Buchungsregeln des Kalenders für dieses Buchungsformular. Deaktivierte Felder übernehmen den Kalenderstandard.",
+        "bufferBefore": {
+          "label": "Puffer davor (Minuten)",
+          "description": "Blockierte Zeit vor jedem bestehenden Termin."
+        },
+        "bufferAfter": {
+          "label": "Puffer danach (Minuten)",
+          "description": "Blockierte Zeit nach jedem bestehenden Termin."
+        },
+        "minNotice": {
+          "label": "Mindestvorlaufzeit (Minuten)",
+          "description": "Frühester Buchungszeitpunkt in Minuten ab jetzt."
+        },
+        "maxAdvance": {
+          "label": "Buchungshorizont (Tage)",
+          "description": "Wie weit im Voraus Buchungen erlaubt sind. Leer = keine Begrenzung.",
+          "placeholder": "Keine Begrenzung"
+        },
+        "allowCancel": {
+          "label": "Stornierung erlauben",
+          "description": "Ob Teilnehmer ihre Buchungen selbst stornieren dürfen."
+        },
+        "cancelCutoff": {
+          "label": "Stornierungsfrist (Minuten)",
+          "description": "Wie nah am Starttermin Selbst-Stornierung erlaubt ist. Leer = jederzeit.",
+          "placeholder": "Jederzeit"
+        },
+        "inherit": {
+          "label": "Vom Kalender erben",
+          "placeholder": "Erbt {value}"
+        }
+      },
       "availability": {
         "title": "Verfügbarkeit",
         "description": "Konfigurieren Sie, wann dieser Kalender für Buchungen verfügbar ist.",
