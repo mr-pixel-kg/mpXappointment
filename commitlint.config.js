@@ -16,7 +16,6 @@ export default {
         'ci',
         'chore',
         'revert',
-        'changelog',
       ],
     ],
     'subject-case': [2, 'always', 'lower-case'],

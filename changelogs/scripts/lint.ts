@@ -403,7 +403,7 @@ function main() {
         if (hasEntries) {
           allErrors.push({
             file: unreleased,
-            message: "unreleased.md still has entries. Did you forget to run 'bab bump'?",
+            message: 'unreleased.md still has entries; promotion runs automatically on release',
           });
         }
       }
