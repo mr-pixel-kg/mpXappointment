@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import ImportSummary from './ImportSummary.vue';
 import type { BulkImportResult } from '@/types';
 
 const props = defineProps<{
@@ -28,13 +29,6 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const isMulti = computed(() => props.results.length > 1);
-
-const aggregate = computed(() => ({
-  created: props.results.reduce((sum, r) => sum + r.created, 0),
-  updated: props.results.reduce((sum, r) => sum + r.updated, 0),
-  skipped: props.results.reduce((sum, r) => sum + r.skipped, 0),
-  failed: props.results.reduce((sum, r) => sum + r.failed, 0),
-}));
 
 const resourceTypeLabel = (type: string) =>
   t(`bulk.import.resourceTypes.${type === 'calendar-forms' ? 'calendarForms' : type}`);
@@ -52,40 +46,10 @@ const statusConfig: Record<
 
 <template>
   <div class="space-y-6">
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
-      <div class="rounded-lg border bg-green-50 p-4 text-center dark:bg-green-950/20">
-        <p class="text-3xl font-bold text-green-600">
-          {{ aggregate.created }}
-        </p>
-        <p class="text-sm font-medium text-green-700 dark:text-green-400">
-          {{ t('bulk.import.results.created') }}
-        </p>
-      </div>
-      <div class="rounded-lg border bg-blue-50 p-4 text-center dark:bg-blue-950/20">
-        <p class="text-3xl font-bold text-blue-600">
-          {{ aggregate.updated }}
-        </p>
-        <p class="text-sm font-medium text-blue-700 dark:text-blue-400">
-          {{ t('bulk.import.results.updated') }}
-        </p>
-      </div>
-      <div class="rounded-lg border p-4 text-center">
-        <p class="text-muted-foreground text-3xl font-bold">
-          {{ aggregate.skipped }}
-        </p>
-        <p class="text-muted-foreground text-sm font-medium">
-          {{ t('bulk.import.results.skipped') }}
-        </p>
-      </div>
-      <div class="rounded-lg border bg-red-50 p-4 text-center dark:bg-red-950/20">
-        <p class="text-destructive text-3xl font-bold">
-          {{ aggregate.failed }}
-        </p>
-        <p class="text-sm font-medium text-red-700 dark:text-red-400">
-          {{ t('bulk.import.results.failed') }}
-        </p>
-      </div>
-    </div>
+    <ImportSummary
+      :results="results"
+      variant="results"
+    />
 
     <Separator />
 

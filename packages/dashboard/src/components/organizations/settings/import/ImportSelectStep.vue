@@ -14,7 +14,15 @@ import {
 import type { Component } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
@@ -103,22 +111,21 @@ function onFileChange(e: Event) {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="space-y-3">
-      <Label class="text-base font-medium">{{ t('bulk.import.uploadFile') }}</Label>
-      <div
-        class="hover:border-primary cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors"
+  <div class="space-y-8">
+    <FieldSet>
+      <FieldLegend variant="label">
+        {{ t('bulk.import.uploadFile') }}
+      </FieldLegend>
+      <button
+        type="button"
+        class="border-input hover:border-primary hover:bg-accent/50 flex w-full flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center transition-colors"
         @dragover.prevent
         @drop.prevent="onDrop"
         @click="fileInput?.click()"
       >
-        <Upload class="text-muted-foreground mx-auto h-8 w-8" />
-        <p class="mt-2">
-          {{ t('bulk.import.dropzone') }}
-        </p>
-        <p class="text-muted-foreground text-sm">
-          {{ t('bulk.import.dropzoneFormats') }}
-        </p>
+        <Upload class="text-muted-foreground h-6 w-6" />
+        <span class="text-sm font-medium">{{ t('bulk.import.dropzone') }}</span>
+        <span class="text-muted-foreground text-xs">{{ t('bulk.import.dropzoneFormats') }}</span>
         <input
           ref="fileInput"
           type="file"
@@ -126,99 +133,98 @@ function onFileChange(e: Event) {
           class="hidden"
           @change="onFileChange"
         >
-      </div>
-      <p
+      </button>
+      <div
         v-if="selectedFile"
-        class="flex items-center gap-2 text-sm"
+        class="bg-muted/40 flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
       >
-        <FileText class="h-4 w-4" />
-        {{ selectedFile.name }}
-        <span class="text-muted-foreground">{{
+        <FileText class="text-muted-foreground h-4 w-4 shrink-0" />
+        <span class="truncate font-medium">{{ selectedFile.name }}</span>
+        <span class="text-muted-foreground ml-auto shrink-0">{{
           t('bulk.import.fileSize', { size: (selectedFile.size / 1024).toFixed(1) })
         }}</span>
-      </p>
-    </div>
+      </div>
+    </FieldSet>
 
-    <div class="space-y-3">
-      <Label class="text-base font-medium">{{ t('bulk.import.selectResourceType') }}</Label>
+    <FieldSet>
+      <FieldLegend variant="label">
+        {{ t('bulk.import.selectResourceType') }}
+      </FieldLegend>
 
       <div
         v-if="isMultiMode"
-        class="grid grid-cols-2 gap-3"
+        class="grid gap-3 sm:grid-cols-2"
       >
-        <Label
+        <FieldLabel
           v-for="type in resourceTypes"
           :key="type.value"
           :for="`check-${type.value}`"
-          class="hover:bg-accent flex cursor-pointer items-start space-x-3 rounded-lg border p-4 transition-colors"
-          :class="selectedResourceTypes.includes(type.value) ? 'border-primary bg-accent' : ''"
         >
-          <Checkbox
-            :id="`check-${type.value}`"
-            :model-value="selectedResourceTypes.includes(type.value)"
-            class="mt-0.5"
-            @update:model-value="toggleResourceType(type.value, $event as boolean)"
-          />
-          <component
-            :is="type.icon"
-            class="text-muted-foreground h-4 w-4 shrink-0"
-          />
-          <div>
-            <p class="font-medium">{{ t(type.labelKey) }}</p>
-            <p class="text-muted-foreground text-sm">{{ t(type.descriptionKey) }}</p>
-          </div>
-        </Label>
+          <Field orientation="horizontal">
+            <Checkbox
+              :id="`check-${type.value}`"
+              :model-value="selectedResourceTypes.includes(type.value)"
+              @update:model-value="toggleResourceType(type.value, $event as boolean)"
+            />
+            <component
+              :is="type.icon"
+              class="text-muted-foreground size-4 shrink-0"
+            />
+            <FieldContent>
+              <FieldTitle>{{ t(type.labelKey) }}</FieldTitle>
+              <FieldDescription>{{ t(type.descriptionKey) }}</FieldDescription>
+            </FieldContent>
+          </Field>
+        </FieldLabel>
       </div>
 
       <RadioGroup
         v-else
         :model-value="selectedResourceType"
-        class="grid grid-cols-2 gap-3"
+        class="grid gap-3 sm:grid-cols-2"
         @update:model-value="emit('update:selectedResourceType', $event as BulkResourceType)"
       >
-        <Label
+        <FieldLabel
           v-for="type in resourceTypes"
           :key="type.value"
           :for="type.value"
-          class="hover:bg-accent flex cursor-pointer items-start space-x-3 rounded-lg border p-4 transition-colors"
-          :class="selectedResourceType === type.value ? 'border-primary bg-accent' : ''"
         >
-          <RadioGroupItem
-            :id="type.value"
-            :value="type.value"
-            class="mt-0.5"
-          />
-          <component
-            :is="type.icon"
-            class="text-muted-foreground h-4 w-4 shrink-0"
-          />
-          <div>
-            <p class="font-medium">{{ t(type.labelKey) }}</p>
-            <p class="text-muted-foreground text-sm">{{ t(type.descriptionKey) }}</p>
-          </div>
-        </Label>
+          <Field orientation="horizontal">
+            <RadioGroupItem
+              :id="type.value"
+              :value="type.value"
+            />
+            <component
+              :is="type.icon"
+              class="text-muted-foreground size-4 shrink-0"
+            />
+            <FieldContent>
+              <FieldTitle>{{ t(type.labelKey) }}</FieldTitle>
+              <FieldDescription>{{ t(type.descriptionKey) }}</FieldDescription>
+            </FieldContent>
+          </Field>
+        </FieldLabel>
       </RadioGroup>
-    </div>
+    </FieldSet>
 
     <Separator />
 
-    <div class="flex items-center justify-between">
-      <div>
-        <Label class="text-base font-medium">{{ t('bulk.import.upsertMode') }}</Label>
-        <p class="text-muted-foreground text-sm">
-          {{ t('bulk.import.upsertModeDesc') }}
-        </p>
-      </div>
+    <Field orientation="horizontal">
+      <FieldContent>
+        <FieldLabel for="upsert-mode">
+          {{ t('bulk.import.upsertMode') }}
+        </FieldLabel>
+        <FieldDescription>{{ t('bulk.import.upsertModeDesc') }}</FieldDescription>
+      </FieldContent>
       <Switch
+        id="upsert-mode"
         :model-value="upsertMode"
         @update:model-value="emit('update:upsertMode', $event)"
       />
-    </div>
-
-    <Separator />
+    </Field>
 
     <div class="space-y-3">
-      <Label class="text-muted-foreground text-sm">{{ t('bulk.import.downloadTemplates') }}</Label>
+      <FieldDescription>{{ t('bulk.import.downloadTemplates') }}</FieldDescription>
       <div class="flex flex-wrap gap-2">
         <Button
           v-for="type in resourceTypes"
@@ -233,9 +239,7 @@ function onFileChange(e: Event) {
       </div>
     </div>
 
-    <Separator />
-
-    <div class="flex justify-end">
+    <div class="flex justify-end border-t pt-6">
       <Button
         :disabled="!selectedFile || loading || (isMultiMode && selectedResourceTypes.length === 0)"
         @click="emit('validate')"

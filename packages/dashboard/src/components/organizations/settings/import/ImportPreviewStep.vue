@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AlertTriangle, ArrowLeft, CheckCircle, Info, MinusCircle, XCircle } from 'lucide-vue-next';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -14,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import ImportSummary from './ImportSummary.vue';
 import type { BulkImportResult, BulkExportManifest } from '@/types';
 
 const props = defineProps<{
@@ -32,15 +34,7 @@ const { t } = useI18n();
 
 const isMulti = computed(() => props.results.length > 1);
 
-const aggregate = computed(() => ({
-  total: props.results.reduce((sum, r) => sum + r.total, 0),
-  created: props.results.reduce((sum, r) => sum + r.created, 0),
-  updated: props.results.reduce((sum, r) => sum + r.updated, 0),
-  skipped: props.results.reduce((sum, r) => sum + r.skipped, 0),
-  failed: props.results.reduce((sum, r) => sum + r.failed, 0),
-}));
-
-const hasFailures = computed(() => aggregate.value.failed > 0);
+const hasFailures = computed(() => props.results.some((r) => r.failed > 0));
 
 const resourceTypeLabel = (type: string) =>
   t(`bulk.import.resourceTypes.${type === 'calendar-forms' ? 'calendarForms' : type}`);
@@ -58,16 +52,11 @@ const statusConfig: Record<
 
 <template>
   <div class="space-y-6">
-    <div
-      v-if="manifest"
-      class="bg-muted/30 flex items-start gap-3 rounded-lg border p-4"
-    >
-      <Info class="text-muted-foreground mt-0.5 h-5 w-5 shrink-0" />
-      <div class="grid gap-1 text-sm">
-        <p class="font-medium">
-          {{ t('bulk.import.manifest.title') }}
-        </p>
-        <div class="text-muted-foreground grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
+    <Alert v-if="manifest">
+      <Info />
+      <AlertTitle>{{ t('bulk.import.manifest.title') }}</AlertTitle>
+      <AlertDescription>
+        <div class="grid w-full grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <span>{{ t('bulk.import.manifest.organization') }}:</span>
           <span class="text-foreground font-medium">{{ manifest.organization.name }}</span>
           <span>{{ t('bulk.import.manifest.exportedAt') }}:</span>
@@ -90,63 +79,33 @@ const statusConfig: Record<
             <span>{{ manifest.mediaCount }}</span>
           </template>
         </div>
-      </div>
-    </div>
+      </AlertDescription>
+    </Alert>
 
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
-      <div class="rounded-lg border bg-green-50 p-4 text-center dark:bg-green-950/20">
-        <p class="text-2xl font-bold text-green-600">
-          {{ aggregate.created }}
-        </p>
-        <p class="text-sm font-medium text-green-700 dark:text-green-400">
-          {{ t('bulk.import.preview.toCreate') }}
-        </p>
-      </div>
-      <div class="rounded-lg border bg-blue-50 p-4 text-center dark:bg-blue-950/20">
-        <p class="text-2xl font-bold text-blue-600">
-          {{ aggregate.updated }}
-        </p>
-        <p class="text-sm font-medium text-blue-700 dark:text-blue-400">
-          {{ t('bulk.import.preview.toUpdate') }}
-        </p>
-      </div>
-      <div class="rounded-lg border p-4 text-center">
-        <p class="text-muted-foreground text-2xl font-bold">
-          {{ aggregate.skipped }}
-        </p>
-        <p class="text-muted-foreground text-sm font-medium">
-          {{ t('bulk.import.preview.toSkip') }}
-        </p>
-      </div>
-      <div class="rounded-lg border bg-red-50 p-4 text-center dark:bg-red-950/20">
-        <p class="text-destructive text-2xl font-bold">
-          {{ aggregate.failed }}
-        </p>
-        <p class="text-sm font-medium text-red-700 dark:text-red-400">
-          {{ t('bulk.import.preview.errors') }}
-        </p>
-      </div>
-    </div>
+    <ImportSummary
+      :results="results"
+      variant="preview"
+    />
 
-    <div
+    <Alert
       v-if="hasFailures"
-      class="border-destructive/50 bg-destructive/5 flex items-center gap-3 rounded-lg border p-4"
+      variant="destructive"
     >
-      <AlertTriangle class="text-destructive h-5 w-5 shrink-0" />
-      <p class="text-destructive text-sm">
+      <AlertTriangle />
+      <AlertDescription>
         {{ t('bulk.import.preview.errorWarning') }}
-      </p>
-    </div>
+      </AlertDescription>
+    </Alert>
 
-    <div
+    <Alert
       v-if="error"
-      class="border-destructive/50 bg-destructive/5 flex items-center gap-3 rounded-lg border p-4"
+      variant="destructive"
     >
-      <XCircle class="text-destructive h-5 w-5 shrink-0" />
-      <p class="text-destructive text-sm">
+      <XCircle />
+      <AlertDescription>
         {{ error }}
-      </p>
-    </div>
+      </AlertDescription>
+    </Alert>
 
     <Separator />
 

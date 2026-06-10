@@ -68,9 +68,7 @@ const stepIndex = computed(() => {
       class="relative flex w-full flex-col items-center justify-center"
     >
       <StepperTrigger>
-        <StepperIndicator
-          class="border-border group-data-[state=active]:border-primary group-data-[state=completed]:border-accent border"
-        >
+        <StepperIndicator>
           <Check
             v-if="stepIndex > item.step"
             class="h-4 w-4"

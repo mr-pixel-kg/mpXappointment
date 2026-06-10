@@ -7,7 +7,15 @@ import type { Component } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from '@/components/ui/field';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useOrganizationStore } from '@/stores/organization.store';
@@ -51,47 +59,48 @@ const anySelected = computed(
       <CardTitle>{{ t('bulk.export.title') }}</CardTitle>
       <CardDescription>{{ t('bulk.export.description') }}</CardDescription>
     </CardHeader>
-    <CardContent class="space-y-6">
-      <div class="space-y-4">
-        <Label class="text-base font-medium">{{ t('bulk.export.selectResources') }}</Label>
-        <div class="grid grid-cols-2 gap-3">
-          <Label
+    <CardContent class="space-y-8">
+      <FieldSet>
+        <FieldLegend variant="legend">
+          {{ t('bulk.export.selectResources') }}
+        </FieldLegend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <FieldLabel
             v-for="type in resourceTypes"
             :key="type.key"
-            class="hover:bg-accent flex cursor-pointer items-center gap-3 rounded-lg border p-4 transition-colors"
-            :class="exportOptions[type.key] ? 'border-primary bg-accent' : ''"
           >
-            <Checkbox
-              :model-value="exportOptions[type.key]"
-              @update:model-value="exportOptions[type.key] = $event as boolean"
-            />
-            <component
-              :is="type.icon"
-              class="text-muted-foreground h-4 w-4 shrink-0"
-            />
-            <span>{{ t(type.labelKey) }}</span>
-          </Label>
+            <Field orientation="horizontal">
+              <Checkbox
+                :model-value="exportOptions[type.key]"
+                @update:model-value="exportOptions[type.key] = $event as boolean"
+              />
+              <component
+                :is="type.icon"
+                class="text-muted-foreground size-4 shrink-0"
+              />
+              <FieldTitle>{{ t(type.labelKey) }}</FieldTitle>
+            </Field>
+          </FieldLabel>
         </div>
-      </div>
+      </FieldSet>
 
       <Separator />
 
-      <div class="flex items-center justify-between">
-        <div>
-          <Label class="text-base font-medium">{{ t('bulk.export.includeMedia') }}</Label>
-          <p class="text-muted-foreground text-sm">
-            {{ t('bulk.export.includeMediaDesc') }}
-          </p>
-        </div>
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel for="include-media">
+            {{ t('bulk.export.includeMedia') }}
+          </FieldLabel>
+          <FieldDescription>{{ t('bulk.export.includeMediaDesc') }}</FieldDescription>
+        </FieldContent>
         <Switch
+          id="include-media"
           :model-value="exportOptions.includeMedia"
           @update:model-value="exportOptions.includeMedia = $event"
         />
-      </div>
+      </Field>
 
-      <Separator />
-
-      <div class="flex justify-end">
+      <div class="flex justify-end border-t pt-6">
         <Button
           :disabled="!anySelected || exportLoading"
           @click="handleExport"
