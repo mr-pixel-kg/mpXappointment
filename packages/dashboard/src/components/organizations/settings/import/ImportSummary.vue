@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { cn } from '@/lib/utils';
 import type { BulkImportResult } from '@/types';
 
 const props = defineProps<{
@@ -34,39 +35,37 @@ const items = computed(() => {
         };
 
   return [
+    { key: 'created', count: aggregate.value.created, label: labels.created, danger: false },
+    { key: 'updated', count: aggregate.value.updated, label: labels.updated, danger: false },
+    { key: 'skipped', count: aggregate.value.skipped, label: labels.skipped, danger: false },
     {
-      key: 'created',
-      dot: 'bg-emerald-500',
-      count: aggregate.value.created,
-      label: labels.created,
+      key: 'failed',
+      count: aggregate.value.failed,
+      label: labels.failed,
+      danger: aggregate.value.failed > 0,
     },
-    { key: 'updated', dot: 'bg-blue-500', count: aggregate.value.updated, label: labels.updated },
-    {
-      key: 'skipped',
-      dot: 'bg-muted-foreground',
-      count: aggregate.value.skipped,
-      label: labels.skipped,
-    },
-    { key: 'failed', dot: 'bg-destructive', count: aggregate.value.failed, label: labels.failed },
   ];
 });
 </script>
 
 <template>
-  <dl class="flex flex-wrap items-center gap-x-6 gap-y-3">
+  <dl class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
     <div
       v-for="item in items"
       :key="item.key"
-      class="flex items-center gap-2"
+      :class="cn('flex items-baseline gap-1.5', item.count === 0 && !item.danger && 'opacity-50')"
     >
-      <span
-        :class="item.dot"
-        class="size-2 shrink-0 rounded-full"
-      />
-      <dd class="text-foreground text-lg font-semibold tabular-nums">
+      <dd
+        :class="
+          cn(
+            'font-semibold tabular-nums',
+            item.danger ? 'text-destructive' : 'text-foreground',
+          )
+        "
+      >
         {{ item.count }}
       </dd>
-      <dt class="text-muted-foreground text-sm">
+      <dt :class="cn(item.danger ? 'text-destructive' : 'text-muted-foreground')">
         {{ t(item.label) }}
       </dt>
     </div>

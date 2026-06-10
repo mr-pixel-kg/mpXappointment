@@ -46,17 +46,15 @@ const statusConfig: Record<
 
 <template>
   <div class="space-y-6">
-    <ImportSummary
-      :results="results"
-      variant="results"
-    />
-
-    <Separator />
-
     <Tabs
       v-if="isMulti && results[0]"
       :default-value="results[0].resourceType"
     >
+      <ImportSummary
+        :results="results"
+        variant="results"
+        class="mb-4"
+      />
       <TabsList>
         <TabsTrigger
           v-for="result in results"
@@ -111,8 +109,13 @@ const statusConfig: Record<
 
     <div
       v-else
-      class="rounded-md border"
+      class="overflow-hidden rounded-md border"
     >
+      <ImportSummary
+        :results="results"
+        variant="results"
+        class="bg-muted/30 border-b px-4 py-3"
+      />
       <Table>
         <TableHeader>
           <TableRow>

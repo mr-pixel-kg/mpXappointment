@@ -82,11 +82,6 @@ const statusConfig: Record<
       </AlertDescription>
     </Alert>
 
-    <ImportSummary
-      :results="results"
-      variant="preview"
-    />
-
     <Alert
       v-if="hasFailures"
       variant="destructive"
@@ -107,12 +102,15 @@ const statusConfig: Record<
       </AlertDescription>
     </Alert>
 
-    <Separator />
-
     <Tabs
       v-if="isMulti && results[0]"
       :default-value="results[0].resourceType"
     >
+      <ImportSummary
+        :results="results"
+        variant="preview"
+        class="mb-4"
+      />
       <TabsList>
         <TabsTrigger
           v-for="result in results"
@@ -174,8 +172,13 @@ const statusConfig: Record<
 
     <div
       v-else
-      class="rounded-md border"
+      class="overflow-hidden rounded-md border"
     >
+      <ImportSummary
+        :results="results"
+        variant="preview"
+        class="bg-muted/30 border-b px-4 py-3"
+      />
       <Table>
         <TableHeader>
           <TableRow>
