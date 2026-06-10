@@ -86,6 +86,41 @@ describe('InvitationsImportProcessor', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
+    it('should reject role "owner" when allowOwner is false', async () => {
+      const rows = [{ email: 'a@test.com', role: 'owner' }];
+
+      try {
+        await processor.process(rows, organization, inviterId, false, false, queryRunner as never);
+        fail('Expected BadRequestException');
+      } catch (e) {
+        const response = (e as BadRequestException).getResponse() as { message: string[] };
+        const messages = Array.isArray(response) ? response : response.message;
+        expect(messages[0]).toContain('invalid role "owner"');
+      }
+    });
+
+    it('should accept role "owner" when allowOwner is true', async () => {
+      const rows = [{ email: 'owner@test.com', role: 'owner' }];
+
+      mockMembershipsService.findByOrganizationAndEmail.mockResolvedValue({
+        id: 'mem-1',
+        role: OrganizationRole.OWNER,
+      } as never);
+
+      const results = await processor.process(
+        rows,
+        organization,
+        inviterId,
+        false,
+        false,
+        queryRunner as never,
+        true,
+      );
+
+      expect(results[0].status).toBe(BulkRowStatus.SKIPPED);
+      expect(results[0].reason).toContain('owner');
+    });
+
     it('should collect all validation errors before throwing', async () => {
       const rows = [
         { email: '', role: 'member' },

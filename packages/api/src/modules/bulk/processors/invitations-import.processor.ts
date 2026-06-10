@@ -31,10 +31,13 @@ export class InvitationsImportProcessor {
     upsert: boolean,
     dryRun: boolean,
     queryRunner: QueryRunner,
+    allowOwner = false,
   ): Promise<BulkRowResult[]> {
     const results: BulkRowResult[] = [];
     const errors: string[] = [];
     const seenEmails = new Set<string>();
+    const validRoles = allowOwner ? ['member', 'admin', 'owner'] : ['member', 'admin'];
+    const validRolesLabel = allowOwner ? '"member", "admin" or "owner"' : '"member" or "admin"';
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
@@ -58,8 +61,8 @@ export class InvitationsImportProcessor {
       seenEmails.add(email);
 
       const role = row.role?.trim().toLowerCase() || 'member';
-      if (!['member', 'admin'].includes(role)) {
-        errors.push(`Row ${rowNum}: invalid role "${role}" (must be "member" or "admin")`);
+      if (!validRoles.includes(role)) {
+        errors.push(`Row ${rowNum}: invalid role "${role}" (must be ${validRolesLabel})`);
         continue;
       }
     }
@@ -88,6 +91,16 @@ export class InvitationsImportProcessor {
           reason: isOwner
             ? 'Organization owner — skipped'
             : 'Already a member of this organization',
+        });
+        continue;
+      }
+
+      if (role === 'owner') {
+        results.push({
+          row: rowNum,
+          status: BulkRowStatus.SKIPPED,
+          identifier: email,
+          reason: 'Owner role cannot be invited — skipped',
         });
         continue;
       }

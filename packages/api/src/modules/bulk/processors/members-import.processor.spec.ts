@@ -117,6 +117,7 @@ describe('MembersImportProcessor', () => {
         false,
         false,
         queryRunner,
+        true,
       );
     });
 
@@ -133,6 +134,7 @@ describe('MembersImportProcessor', () => {
         true,
         true,
         queryRunner,
+        true,
       );
     });
   });

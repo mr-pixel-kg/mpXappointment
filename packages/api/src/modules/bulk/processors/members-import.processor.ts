@@ -63,6 +63,7 @@ export class MembersImportProcessor {
       upsert,
       dryRun,
       queryRunner,
+      true,
     );
   }
 }
