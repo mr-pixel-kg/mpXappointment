@@ -1,0 +1,147 @@
+{
+  "manifest": {
+    "name": "Google Calendar",
+    "description": "Sync appointments with Google Calendar and use its availability",
+    "longDescription": "Seamlessly integrates with Google Calendar to automatically sync appointments to your Google calendar. Supports two-way availability checks, configurable event templates, Google Meet creation, and customizable cancellation behavior. Connect your Google account via OAuth and select which calendar to sync with."
+  },
+  "config": {
+    "groups": {
+      "connection": "Connection",
+      "eventSettings": "Event Settings",
+      "cancellation": "Cancellation",
+      "reminders": "Reminders"
+    },
+    "oauthStatus": {
+      "label": "Google Account",
+      "description": "Connect your Google account to sync calendars"
+    },
+    "calendarId": {
+      "label": "Calendar",
+      "description": "Select which Google calendar to sync with"
+    },
+    "syncEnabled": {
+      "label": "Sync Enabled",
+      "description": "Enable appointment sync to Google Calendar"
+    },
+    "language": {
+      "label": "Event Language",
+      "description": "Language used for calendar event content (labels, dates, status texts)",
+      "options": {
+        "en": "English",
+        "de": "German"
+      }
+    },
+    "cancellationBehavior": {
+      "label": "Cancellation Behavior",
+      "description": "How to handle cancelled appointments in Google Calendar",
+      "options": {
+        "delete": {
+          "label": "Delete event",
+          "description": "Permanently remove the event"
+        },
+        "cancel": {
+          "label": "Cancel event (recommended)",
+          "description": "Mark as cancelled and keep visible in the calendar"
+        }
+      }
+    },
+    "cancellationPrefix": {
+      "label": "Cancellation Prefix",
+      "description": "Prefix added to the event title when cancelled"
+    },
+    "subjectTemplate": {
+      "label": "Event Title Template",
+      "description": "Build the calendar event title using variables below.",
+      "placeholder": "e.g. {appointmentType} - {attendeeName}"
+    },
+    "createGoogleMeet": {
+      "label": "Create Google Meet",
+      "description": "Automatically create a Google Meet conference for each appointment"
+    },
+    "inviteAttendees": {
+      "label": "Invite Attendees",
+      "description": "Add the appointment's attendee as a participant on the Google Calendar event. Google Calendar will send them a calendar invitation by email."
+    },
+    "reminderEnabled": {
+      "label": "Reminder",
+      "description": "Enable reminders on calendar events"
+    },
+    "reminderMinutes": {
+      "label": "Reminder Time (Minutes)",
+      "description": "Minutes before appointment to trigger reminder",
+      "placeholder": "15"
+    },
+    "variables": {
+      "attendeeFirstName": "First Name",
+      "attendeeName": "Full Name",
+      "attendeeEmail": "Email",
+      "appointmentType": "Appointment Type",
+      "date": "Date",
+      "time": "Time",
+      "duration": "Duration",
+      "formName": "Form Name",
+      "calendarName": "Calendar Name",
+      "organizationName": "Organization",
+      "location": "Location",
+      "company": "Company",
+      "notes": "Notes"
+    },
+    "variableGroups": {
+      "attendee": "Attendee",
+      "appointment": "Appointment",
+      "context": "Context",
+      "additional": "Additional"
+    }
+  },
+  "eventBody": {
+    "appointmentDetails": "Appointment Details",
+    "attendee": "Attendee",
+    "name": "Name:",
+    "email": "Email:",
+    "phone": "Phone:",
+    "schedule": "Schedule",
+    "date": "Date:",
+    "time": "Time:",
+    "duration": "Duration:",
+    "calendar": "Calendar:",
+    "timezone": "Timezone:",
+    "additionalInfo": "Additional Info",
+    "type": "Type:",
+    "company": "Company:",
+    "title": "Title:",
+    "location": "Location:",
+    "notes": "Notes",
+    "organization": "Organization",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "actions": "Actions",
+    "confirmAppointment": "Confirm Appointment",
+    "cancelAppointment": "Cancel Appointment",
+    "viewInDashboard": "View in Dashboard",
+    "appointmentId": "Appointment ID:",
+    "created": "Created:",
+    "durationUnit": "min",
+    "defaultCalendar": "Default calendar",
+    "unknown": "Unknown",
+    "appointment": "Appointment"
+  },
+  "health": {
+    "clientIdNotConfigured": "Client ID not configured",
+    "clientSecretNotConfigured": "Client secret not configured",
+    "redirectUriNotConfigured": "Redirect URI not configured",
+    "invalidOAuthConfiguration": "Invalid OAuth configuration",
+    "calendarApiUnavailable": "Calendar API unavailable",
+    "cannotReachCalendarApi": "Cannot reach Google Calendar API",
+    "configuredAndOperational": "Configured and operational"
+  },
+  "oauth": {
+    "authorizationFailed": "Authorization failed",
+    "invalidOrExpiredState": "Invalid or expired state parameter",
+    "noAuthorizationCode": "No authorization code received"
+  },
+  "errors": {
+    "noAccountConnected": "No Google account connected for this calendar",
+    "connectionRevoked": "Google account connection expired or was revoked. Please reconnect.",
+    "appointmentCancelled": "Appointment cancelled"
+  }
+}

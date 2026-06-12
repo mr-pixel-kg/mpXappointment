@@ -10,11 +10,11 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.10",
-    "@commitlint/cli": "^20.5.0",
-    "@commitlint/config-conventional": "^20.5.0",
-    "lefthook": "^2.1.5",
+    "@commitlint/cli": "^20.5.3",
+    "@commitlint/config-conventional": "^20.5.3",
+    "lefthook": "^2.1.9",
     "lint-staged": "^16.4.0",
-    "oxlint": "^1.59.0",
-    "tsx": "^4.21.0"
+    "oxlint": "^1.69.0",
+    "tsx": "^4.22.4"
   }
 }

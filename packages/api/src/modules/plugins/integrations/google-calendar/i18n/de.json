@@ -1,0 +1,147 @@
+{
+  "manifest": {
+    "name": "Google Kalender",
+    "description": "Termine mit Google Kalender synchronisieren und Verfügbarkeit nutzen",
+    "longDescription": "Nahtlose Integration mit Google Kalender zur automatischen Synchronisation von Terminen in Ihren Google-Kalender. Unterstützt bidirektionale Verfügbarkeitsprüfungen, konfigurierbare Ereignisvorlagen, Google-Meet-Erstellung und anpassbares Stornierungsverhalten. Verbinden Sie Ihr Google-Konto über OAuth und wählen Sie den gewünschten Kalender."
+  },
+  "config": {
+    "groups": {
+      "connection": "Verbindung",
+      "eventSettings": "Ereignis-Einstellungen",
+      "cancellation": "Stornierung",
+      "reminders": "Erinnerungen"
+    },
+    "oauthStatus": {
+      "label": "Google-Konto",
+      "description": "Verbinden Sie Ihr Google-Konto zur Kalendersynchronisierung"
+    },
+    "calendarId": {
+      "label": "Kalender",
+      "description": "Wählen Sie den Google-Kalender zur Synchronisierung"
+    },
+    "syncEnabled": {
+      "label": "Synchronisierung aktiviert",
+      "description": "Terminsynchronisierung mit Google Kalender aktivieren"
+    },
+    "language": {
+      "label": "Ereignissprache",
+      "description": "Sprache für den Inhalt der Kalenderereignisse (Beschriftungen, Datumsangaben, Statustexte)",
+      "options": {
+        "en": "Englisch",
+        "de": "Deutsch"
+      }
+    },
+    "cancellationBehavior": {
+      "label": "Stornierungsverhalten",
+      "description": "Wie stornierte Termine im Google Kalender behandelt werden",
+      "options": {
+        "delete": {
+          "label": "Ereignis löschen",
+          "description": "Das Ereignis dauerhaft entfernen"
+        },
+        "cancel": {
+          "label": "Ereignis absagen (empfohlen)",
+          "description": "Als abgesagt markieren und im Kalender sichtbar lassen"
+        }
+      }
+    },
+    "cancellationPrefix": {
+      "label": "Stornierungspräfix",
+      "description": "Präfix, das dem Ereignistitel bei Stornierung vorangestellt wird"
+    },
+    "subjectTemplate": {
+      "label": "Ereignistitel-Vorlage",
+      "description": "Erstellen Sie den Kalenderereignistitel mit den untenstehenden Variablen.",
+      "placeholder": "z.B. {appointmentType} - {attendeeName}"
+    },
+    "createGoogleMeet": {
+      "label": "Google Meet erstellen",
+      "description": "Automatisch eine Google-Meet-Konferenz für jeden Termin erstellen"
+    },
+    "inviteAttendees": {
+      "label": "Teilnehmer einladen",
+      "description": "Den Teilnehmer des Termins als Teilnehmer im Google-Kalender-Ereignis eintragen. Google Kalender versendet automatisch eine Kalender-Einladung per E-Mail."
+    },
+    "reminderEnabled": {
+      "label": "Erinnerung",
+      "description": "Erinnerungen für Kalenderereignisse aktivieren"
+    },
+    "reminderMinutes": {
+      "label": "Erinnerungszeit (Minuten)",
+      "description": "Minuten vor dem Termin für die Erinnerung",
+      "placeholder": "15"
+    },
+    "variables": {
+      "attendeeFirstName": "Vorname",
+      "attendeeName": "Vollständiger Name",
+      "attendeeEmail": "E-Mail",
+      "appointmentType": "Terminart",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "duration": "Dauer",
+      "formName": "Formularname",
+      "calendarName": "Kalendername",
+      "organizationName": "Organisation",
+      "location": "Ort",
+      "company": "Firma",
+      "notes": "Notizen"
+    },
+    "variableGroups": {
+      "attendee": "Teilnehmer",
+      "appointment": "Termin",
+      "context": "Kontext",
+      "additional": "Zusätzlich"
+    }
+  },
+  "eventBody": {
+    "appointmentDetails": "Termindetails",
+    "attendee": "Teilnehmer",
+    "name": "Name:",
+    "email": "E-Mail:",
+    "phone": "Telefon:",
+    "schedule": "Zeitplan",
+    "date": "Datum:",
+    "time": "Uhrzeit:",
+    "duration": "Dauer:",
+    "calendar": "Kalender:",
+    "timezone": "Zeitzone:",
+    "additionalInfo": "Zusätzliche Informationen",
+    "type": "Art:",
+    "company": "Firma:",
+    "title": "Titel:",
+    "location": "Ort:",
+    "notes": "Notizen",
+    "organization": "Organisation",
+    "confirmed": "Bestätigt",
+    "cancelled": "Storniert",
+    "actions": "Aktionen",
+    "confirmAppointment": "Termin bestätigen",
+    "cancelAppointment": "Termin absagen",
+    "viewInDashboard": "Im Dashboard anzeigen",
+    "appointmentId": "Termin-ID:",
+    "created": "Erstellt:",
+    "durationUnit": "Min.",
+    "defaultCalendar": "Standardkalender",
+    "unknown": "Unbekannt",
+    "appointment": "Termin"
+  },
+  "health": {
+    "clientIdNotConfigured": "Client-ID nicht konfiguriert",
+    "clientSecretNotConfigured": "Client-Secret nicht konfiguriert",
+    "redirectUriNotConfigured": "Redirect-URI nicht konfiguriert",
+    "invalidOAuthConfiguration": "Ungültige OAuth-Konfiguration",
+    "calendarApiUnavailable": "Kalender-API nicht verfügbar",
+    "cannotReachCalendarApi": "Google-Kalender-API nicht erreichbar",
+    "configuredAndOperational": "Konfiguriert und betriebsbereit"
+  },
+  "oauth": {
+    "authorizationFailed": "Autorisierung fehlgeschlagen",
+    "invalidOrExpiredState": "Ungültiger oder abgelaufener State-Parameter",
+    "noAuthorizationCode": "Kein Autorisierungscode erhalten"
+  },
+  "errors": {
+    "noAccountConnected": "Kein Google-Konto mit diesem Kalender verbunden",
+    "connectionRevoked": "Die Google-Kontoverbindung ist abgelaufen oder wurde widerrufen. Bitte erneut verbinden.",
+    "appointmentCancelled": "Termin abgesagt"
+  }
+}
