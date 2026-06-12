@@ -1,6 +1,7 @@
 export enum PluginIdEnum {
   MICROSOFT_CALENDAR = 'microsoft-calendar',
   DISCORD = 'discord',
+  GOOGLE_CALENDAR = 'google-calendar',
 }
 
 export enum PluginEventType {
