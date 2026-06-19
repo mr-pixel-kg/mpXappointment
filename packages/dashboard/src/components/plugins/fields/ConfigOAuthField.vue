@@ -29,6 +29,7 @@ const props = defineProps<{
   disabled?: boolean;
   organizationId?: string;
   calendarId?: string;
+  pluginName?: string;
 }>();
 
 const emit = defineEmits<{
@@ -51,7 +52,8 @@ const localConnectedAt = ref<string | undefined>(undefined);
 
 const organizationId = computed(() => props.organizationId || injectedOrgId);
 const calendarId = computed(() => props.calendarId || injectedCalId);
-const provider = computed(() => props.config.oauthProvider || 'microsoft-calendar');
+const provider = computed(() => props.config.oauthProvider);
+const providerName = computed(() => props.pluginName?.trim() || t('plugins.oauth.fallbackName'));
 
 const oauthStatus = computed(() => props.config.oauthStatus);
 
@@ -91,11 +93,13 @@ let activeChannel: BroadcastChannel | null = null;
 let activePollTimeout: ReturnType<typeof setTimeout> | null = null;
 
 async function checkOAuthStatus(): Promise<boolean> {
+  const providerId = provider.value;
+  if (!providerId) return false;
   try {
     const result = await calendarPluginsApi.getOne(
       organizationId.value,
       calendarId.value,
-      provider.value,
+      providerId,
       { resolveSchema: true },
     );
     const schema = result.manifest?.configSchema?.calendar;
@@ -128,14 +132,15 @@ function cleanupPopup() {
 }
 
 async function startConnect() {
-  if (!organizationId.value || !calendarId.value) return;
+  const providerId = provider.value;
+  if (!organizationId.value || !calendarId.value || !providerId) return;
 
   isConnecting.value = true;
   try {
     const { authorizationUrl } = await oauthApi.getAuthorizationUrl(
       organizationId.value,
       calendarId.value,
-      provider.value,
+      providerId,
     );
 
     activePopup = window.open(
@@ -192,26 +197,27 @@ async function startConnect() {
     activePollTimeout = setTimeout(poll, 2000);
   } catch (error) {
     console.error('Failed to start OAuth:', error);
-    toast.error(t('plugins.oauth.connectError'));
+    toast.error(t('plugins.oauth.connectError', { name: providerName.value }));
     isConnecting.value = false;
   }
 }
 
 async function disconnect() {
-  if (!organizationId.value || !calendarId.value) return;
+  const providerId = provider.value;
+  if (!organizationId.value || !calendarId.value || !providerId) return;
 
   isDisconnecting.value = true;
   try {
-    await oauthApi.disconnect(organizationId.value, calendarId.value, provider.value);
+    await oauthApi.disconnect(organizationId.value, calendarId.value, providerId);
     localConnected.value = false;
     localEmail.value = undefined;
     localConnectedAt.value = undefined;
     emit('oauth-disconnected');
     emit('update:modelValue', undefined);
-    toast.success(t('plugins.oauth.disconnected'));
+    toast.success(t('plugins.oauth.disconnected', { name: providerName.value }));
   } catch (error) {
     console.error('Failed to disconnect:', error);
-    toast.error(t('plugins.oauth.disconnectError'));
+    toast.error(t('plugins.oauth.disconnectError', { name: providerName.value }));
   } finally {
     isDisconnecting.value = false;
   }
@@ -234,7 +240,7 @@ onUnmounted(() => {
 <template>
   <Field :data-invalid="!!error || undefined">
     <FieldLabel :for="fieldKey">
-      {{ config.label || t('plugins.oauth.microsoftAccount') }}
+      {{ config.label || t('plugins.oauth.account', { name: providerName }) }}
       <span
         v-if="config.required"
         class="text-destructive"
@@ -245,7 +251,7 @@ onUnmounted(() => {
       v-if="connected"
       class="flex items-center justify-between rounded-lg border p-4"
     >
-      <div class="flex items-center gap-3">
+      <div class="flex min-w-0 items-center gap-3">
         <div
           class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30"
         >
@@ -253,17 +259,17 @@ onUnmounted(() => {
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium">{{ accountEmail }}</span>
+            <span class="truncate text-sm font-medium">{{ accountEmail }}</span>
             <Badge
               variant="outline"
-              class="text-xs text-green-700 dark:text-green-400"
+              class="shrink-0 text-xs text-green-700 dark:text-green-400"
             >
               {{ t('plugins.oauth.connected') }}
             </Badge>
           </div>
           <p
             v-if="connectedAt"
-            class="text-muted-foreground text-xs"
+            class="text-muted-foreground truncate text-xs"
           >
             {{ t('plugins.oauth.connectedSince', { date: formatDate(connectedAt) }) }}
           </p>
@@ -275,6 +281,7 @@ onUnmounted(() => {
           <Button
             variant="outline"
             size="sm"
+            class="ml-4 shrink-0"
             :disabled="disabled || isDisconnecting"
           >
             <Loader2
@@ -290,9 +297,11 @@ onUnmounted(() => {
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{{ t('plugins.oauth.disconnectTitle') }}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {{ t('plugins.oauth.disconnectTitle', { name: providerName }) }}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {{ t('plugins.oauth.disconnectConfirm') }}
+              {{ t('plugins.oauth.disconnectConfirm', { name: providerName }) }}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -336,7 +345,7 @@ onUnmounted(() => {
           v-else
           class="h-4 w-4"
         />
-        {{ t('plugins.oauth.connectMicrosoft') }}
+        {{ t('plugins.oauth.connectAccount', { name: providerName }) }}
       </Button>
     </div>
 

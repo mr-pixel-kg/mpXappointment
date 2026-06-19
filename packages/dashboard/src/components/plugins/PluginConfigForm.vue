@@ -21,6 +21,7 @@ const props = defineProps<{
   organizationId?: string;
   calendarId?: string;
   activeGroup?: string;
+  pluginName?: string;
 }>();
 
 const emit = defineEmits<{
@@ -229,6 +230,7 @@ defineExpose({
         :schema="schema"
         :organization-id="organizationId"
         :calendar-id="calendarId"
+        :plugin-name="pluginName"
         @update:model-value="updateFieldValue(key, $event)"
         @oauth-connected="emit('oauth-changed')"
         @oauth-disconnected="emit('oauth-changed')"
@@ -249,6 +251,7 @@ defineExpose({
         :schema="schema"
         :organization-id="organizationId"
         :calendar-id="calendarId"
+        :plugin-name="pluginName"
         @update:model-value="updateFieldValue(key, $event)"
         @oauth-connected="emit('oauth-changed')"
         @oauth-disconnected="emit('oauth-changed')"

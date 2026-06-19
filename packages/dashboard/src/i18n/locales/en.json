@@ -1840,14 +1840,15 @@
       "general": "General"
     },
     "oauth": {
-      "microsoftAccount": "Microsoft Account",
-      "connectMicrosoft": "Connect Microsoft Account",
+      "fallbackName": "Account",
+      "account": "{name} Account",
+      "connectAccount": "Connect {name} Account",
       "disconnect": "Disconnect",
       "connected": "Connected",
       "connectedSince": "Connected since {date}",
-      "disconnectTitle": "Disconnect Microsoft Account?",
-      "disconnectConfirm": "Are you sure you want to disconnect this Microsoft account? Calendar sync will stop working until you reconnect.",
-      "disconnected": "Microsoft account disconnected",
+      "disconnectTitle": "Disconnect {name} Account?",
+      "disconnectConfirm": "Are you sure you want to disconnect this {name} account? Calendar sync will stop working until you reconnect.",
+      "disconnected": "{name} account disconnected",
       "processing": "Processing...",
       "successTitle": "Successfully Connected",
       "errorTitle": "Connection Failed",
@@ -1856,8 +1857,8 @@
       "closeNow": "Close now",
       "invalidCallback": "Invalid OAuth callback",
       "popupBlocked": "Popup blocked. Please allow popups for this site.",
-      "connectError": "Failed to connect Microsoft account",
-      "disconnectError": "Failed to disconnect Microsoft account"
+      "connectError": "Failed to connect {name} account",
+      "disconnectError": "Failed to disconnect {name} account"
     }
   },
   "admin": {

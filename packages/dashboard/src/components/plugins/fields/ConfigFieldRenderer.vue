@@ -31,6 +31,7 @@ const props = defineProps<{
   schema?: ConfigSchema;
   organizationId?: string;
   calendarId?: string;
+  pluginName?: string;
 }>();
 
 const emit = defineEmits<{
@@ -142,6 +143,7 @@ function handleUpdate(value: unknown) {
     :form-data="formData"
     :organization-id="organizationId"
     :calendar-id="calendarId"
+    :plugin-name="pluginName"
     @update:model-value="handleUpdate"
     @oauth-connected="emit('oauth-connected')"
     @oauth-disconnected="emit('oauth-disconnected')"

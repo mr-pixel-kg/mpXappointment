@@ -207,6 +207,7 @@ function groupLabel(group: string): string {
               :is-saving="isSaving"
               :organization-id="organizationId"
               :calendar-id="calendarId"
+              :plugin-name="plugin?.name"
               :active-group="activeGroup"
               @submit="handleSubmit"
               @oauth-changed="emit('oauth-changed')"

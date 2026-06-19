@@ -1836,14 +1836,15 @@
       "general": "Allgemein"
     },
     "oauth": {
-      "microsoftAccount": "Microsoft-Konto",
-      "connectMicrosoft": "Microsoft-Konto verbinden",
+      "fallbackName": "Konto",
+      "account": "{name}-Konto",
+      "connectAccount": "{name}-Konto verbinden",
       "disconnect": "Trennen",
       "connected": "Verbunden",
       "connectedSince": "Verbunden seit {date}",
-      "disconnectTitle": "Microsoft-Konto trennen?",
-      "disconnectConfirm": "Möchten Sie dieses Microsoft-Konto wirklich trennen? Die Kalendersynchronisierung funktioniert erst wieder, wenn Sie sich erneut verbinden.",
-      "disconnected": "Microsoft-Konto getrennt",
+      "disconnectTitle": "{name}-Konto trennen?",
+      "disconnectConfirm": "Möchten Sie dieses {name}-Konto wirklich trennen? Die Kalendersynchronisierung funktioniert erst wieder, wenn Sie sich erneut verbinden.",
+      "disconnected": "{name}-Konto getrennt",
       "processing": "Verarbeitung...",
       "successTitle": "Erfolgreich verbunden",
       "errorTitle": "Verbindung fehlgeschlagen",
@@ -1852,8 +1853,8 @@
       "closeNow": "Jetzt schließen",
       "invalidCallback": "Ungültiger OAuth-Callback",
       "popupBlocked": "Popup blockiert. Bitte erlauben Sie Popups für diese Seite.",
-      "connectError": "Microsoft-Konto konnte nicht verbunden werden",
-      "disconnectError": "Microsoft-Konto konnte nicht getrennt werden"
+      "connectError": "{name}-Konto konnte nicht verbunden werden",
+      "disconnectError": "{name}-Konto konnte nicht getrennt werden"
     }
   },
   "admin": {
