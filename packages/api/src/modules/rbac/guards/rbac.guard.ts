@@ -62,12 +62,16 @@ export class RbacGuard implements CanActivate {
       ctx.getClass(),
     ]);
 
-    if (!permissions?.length) {
-      return true;
-    }
-
     const request = ctx.switchToHttp().getRequest<AuthenticatedRequest>();
     const activeUser = request.user;
+    const isApiKeyRequest = !!activeUser?.apiKeyScopes;
+
+    if (!permissions?.length) {
+      if (isApiKeyRequest) {
+        throw new ForbiddenException('API keys are not permitted to access this resource');
+      }
+      return true;
+    }
 
     if (!activeUser?.userId) {
       throw new ForbiddenException('Authentication required');
@@ -214,6 +218,26 @@ export class RbacGuard implements CanActivate {
       throw new ForbiddenException(
         `Insufficient permissions. Required: ${permissions.join(' or ')}`,
       );
+    }
+
+    const apiKeyScopes = activeUser.apiKeyScopes;
+    if (apiKeyScopes) {
+      if (permissions.some((permission) => (permission as string).startsWith('global:'))) {
+        throw new ForbiddenException('API keys are not permitted to perform global actions');
+      }
+
+      const orgIdParam = request.params.organizationId;
+      const routeOrgId = Array.isArray(orgIdParam) ? orgIdParam[0] : orgIdParam;
+
+      if (activeUser.apiKeyOrganizationId && routeOrgId !== activeUser.apiKeyOrganizationId) {
+        throw new ForbiddenException('API key is not authorized for this organization');
+      }
+
+      const scopeSet = new Set<string>(apiKeyScopes as string[]);
+      const inScope = permissions.some((permission) => scopeSet.has(permission as string));
+      if (!inScope) {
+        throw new ForbiddenException('API key scope does not permit this action');
+      }
     }
 
     return true;

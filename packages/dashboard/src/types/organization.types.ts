@@ -15,6 +15,7 @@ export interface Organization {
   slug: string;
   logo?: MediaResponse | null;
   paid: boolean;
+  apiKeysEnabled: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -30,6 +31,7 @@ export interface MemberOrganizationResponseDto {
   logo?: MediaResponse | null;
   role: OrganizationRole;
   paid: boolean;
+  apiKeysEnabled: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,6 +76,7 @@ export interface QuotaResponseDto {
   maxCalendars: number;
   maxForms: number;
   isActive: boolean;
+  apiKeysEnabled: boolean;
   plugins: PluginQuotaResponseDto[];
   createdAt: string;
   updatedAt: string;
@@ -84,6 +87,7 @@ export interface CreateQuotaDto {
   maxCalendars?: number;
   maxForms?: number;
   isActive?: boolean;
+  apiKeysEnabled?: boolean;
 }
 
 export interface UpdateQuotaDto {
@@ -91,6 +95,7 @@ export interface UpdateQuotaDto {
   maxCalendars?: number;
   maxForms?: number;
   isActive?: boolean;
+  apiKeysEnabled?: boolean;
 }
 
 export interface AddPluginQuotaDto {

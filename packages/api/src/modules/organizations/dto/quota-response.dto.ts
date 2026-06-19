@@ -44,6 +44,9 @@ export class QuotaResponseDto {
   @ApiProperty({ description: 'Whether the quota is active' })
   isActive: boolean;
 
+  @ApiProperty({ description: 'Whether API keys are enabled for the organization' })
+  apiKeysEnabled: boolean;
+
   @ApiProperty({ description: 'Plugin quotas', type: [PluginQuotaResponseDto] })
   plugins: PluginQuotaResponseDto[];
 

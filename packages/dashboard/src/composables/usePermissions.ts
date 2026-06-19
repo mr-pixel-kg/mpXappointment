@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth.store';
 export function usePermissions() {
   const organizationStore = useOrganizationStore();
   const authStore = useAuthStore();
-  const { currentUserRole, isOwner, isAdmin } = storeToRefs(organizationStore);
+  const { currentUserRole, isOwner, isAdmin, currentOrganization } = storeToRefs(organizationStore);
 
   const isGlobalAdmin = computed(() => authStore.user?.role === 'admin');
 
@@ -30,6 +30,12 @@ export function usePermissions() {
 
   const canBulkExport = computed(() => isOwner.value || isAdmin.value || isGlobalAdmin.value);
 
+  const apiKeysEnabled = computed(() => currentOrganization.value?.apiKeysEnabled ?? false);
+
+  const canManageApiKeys = computed(
+    () => (isOwner.value || isAdmin.value || isGlobalAdmin.value) && apiKeysEnabled.value,
+  );
+
   return {
     currentUserRole,
     isOwner,
@@ -43,5 +49,7 @@ export function usePermissions() {
     canManagePlugins,
     canBulkImport,
     canBulkExport,
+    apiKeysEnabled,
+    canManageApiKeys,
   };
 }

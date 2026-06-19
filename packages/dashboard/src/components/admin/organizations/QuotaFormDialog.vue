@@ -36,6 +36,7 @@ const formData = ref<CreateQuotaDto>({
   maxCalendars: 5,
   maxForms: 5,
   isActive: true,
+  apiKeysEnabled: false,
 });
 
 watch(
@@ -49,6 +50,7 @@ watch(
         maxCalendars: 5,
         maxForms: 5,
         isActive: true,
+        apiKeysEnabled: false,
       };
     }
   },
@@ -116,6 +118,13 @@ function handleSubmit() {
             v-model:model-value="formData.isActive"
           />
           <Label for="isActive">{{ t('admin.common.active') }}</Label>
+        </div>
+        <div class="flex items-center gap-2">
+          <Switch
+            id="apiKeysEnabled"
+            v-model:model-value="formData.apiKeysEnabled"
+          />
+          <Label for="apiKeysEnabled">{{ t('admin.organizations.quota.apiKeysEnabled') }}</Label>
         </div>
       </div>
       <DialogFooter>

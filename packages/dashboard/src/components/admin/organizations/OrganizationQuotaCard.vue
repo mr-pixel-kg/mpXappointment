@@ -99,7 +99,7 @@ function getPluginInitials(pluginId: string): string {
         {{ t('admin.organizations.quota.noQuota') }}
       </div>
       <template v-else>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div class="rounded-lg border p-4">
             <span class="text-muted-foreground text-sm">{{
               t('admin.organizations.quota.status')
@@ -151,6 +151,32 @@ function getPluginInitials(pluginId: string): string {
             <p class="mt-2 text-2xl font-bold">
               {{ quota.maxForms }}
             </p>
+          </div>
+
+          <div class="rounded-lg border p-4">
+            <span class="text-muted-foreground text-sm">{{
+              t('admin.organizations.quota.apiKeysEnabled')
+            }}</span>
+            <div class="mt-2">
+              <Badge
+                :variant="quota.apiKeysEnabled ? 'secondary' : 'outline'"
+                :class="
+                  quota.apiKeysEnabled
+                    ? 'border-green-500/50 bg-green-500/10 text-green-600'
+                    : 'text-muted-foreground'
+                "
+              >
+                <Check
+                  v-if="quota.apiKeysEnabled"
+                  class="mr-1 h-3 w-3"
+                />
+                <X
+                  v-else
+                  class="mr-1 h-3 w-3"
+                />
+                {{ quota.apiKeysEnabled ? t('admin.common.enabled') : t('admin.common.disabled') }}
+              </Badge>
+            </div>
           </div>
         </div>
 

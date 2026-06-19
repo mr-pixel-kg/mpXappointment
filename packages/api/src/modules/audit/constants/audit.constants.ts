@@ -141,6 +141,11 @@ export const EventTypes = {
     DELETED: 'booking_link_preset.deleted',
     RESOLVED: 'booking_link_preset.resolved',
   },
+  API_KEY: {
+    CREATED: 'api_key.created',
+    REVOKED: 'api_key.revoked',
+    DELETED: 'api_key.deleted',
+  },
   TWO_FACTOR: {
     SETUP_INITIATED: 'two_factor.setup_initiated',
     SETUP_COMPLETED: 'two_factor.setup_completed',

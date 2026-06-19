@@ -39,4 +39,12 @@ export class CreateQuotaDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Whether API keys are enabled for the organization',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  apiKeysEnabled?: boolean;
 }

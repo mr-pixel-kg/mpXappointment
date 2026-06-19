@@ -20,3 +20,4 @@ export * from './bulk.types';
 export * from './booking-link-preset.types';
 export * from './booking-registry.types';
 export * from './storage-stats.types';
+export * from './api-key.types';

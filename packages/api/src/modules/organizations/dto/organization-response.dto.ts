@@ -33,4 +33,8 @@ export class OrganizationResponseDto {
   @ApiProperty({ example: false, description: 'Whether the organization has a paid quota' })
   @Expose()
   paid: boolean;
+
+  @ApiProperty({ example: false, description: 'Whether API keys are enabled for the organization' })
+  @Expose()
+  apiKeysEnabled: boolean;
 }

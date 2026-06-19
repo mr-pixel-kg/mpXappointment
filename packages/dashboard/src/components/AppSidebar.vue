@@ -15,7 +15,8 @@ import { useAuthStore } from '@/stores/auth.store';
 const { t } = useI18n();
 const organizationStore = useOrganizationStore();
 const authStore = useAuthStore();
-const { currentOrganizationSlug, organizations } = storeToRefs(organizationStore);
+const { currentOrganization, currentOrganizationSlug, organizations } =
+  storeToRefs(organizationStore);
 
 const isGlobalAdmin = computed(() => authStore.user?.role === 'admin');
 
@@ -29,7 +30,7 @@ const hasCurrentOrg = computed(() => !!currentOrganizationSlug.value);
 const settingsSubItems = computed<NavSubItem[]>(() => {
   if (!hasCurrentOrg.value) return [];
   const orgSlug = currentOrganizationSlug.value;
-  return [
+  const items: NavSubItem[] = [
     {
       title: t('organizations.settings.general'),
       to: { name: 'organization-settings-general', params: { orgSlug } },
@@ -50,6 +51,16 @@ const settingsSubItems = computed<NavSubItem[]>(() => {
       title: t('organizations.settings.plugins'),
       to: { name: 'organization-settings-plugins', params: { orgSlug } },
     },
+  ];
+
+  if (currentOrganization.value?.apiKeysEnabled) {
+    items.push({
+      title: t('organizations.settings.apiKeys'),
+      to: { name: 'organization-settings-api-keys', params: { orgSlug } },
+    });
+  }
+
+  items.push(
     {
       title: t('organizations.settings.tags'),
       to: { name: 'organization-settings-tags', params: { orgSlug } },
@@ -62,7 +73,9 @@ const settingsSubItems = computed<NavSubItem[]>(() => {
       title: t('organizations.settings.export'),
       to: { name: 'organization-settings-export', params: { orgSlug } },
     },
-  ];
+  );
+
+  return items;
 });
 
 const navMain = computed<NavItem[]>(() => [

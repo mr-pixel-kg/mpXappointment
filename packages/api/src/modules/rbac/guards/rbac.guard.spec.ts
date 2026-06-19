@@ -535,4 +535,110 @@ describe('RbacGuard', () => {
       await expect(guard.canActivate(context)).rejects.toThrow(/Insufficient permissions/);
     });
   });
+
+  describe('API key context', () => {
+    const createApiKeyContext = (
+      apiKeyScopes: string[],
+      apiKeyOrganizationId: string,
+      params: Record<string, string | string[]>,
+    ) => {
+      const mockRequest = {
+        user: { userId: 'user-1', sessionId: null, apiKeyScopes, apiKeyOrganizationId },
+        params,
+        roles: undefined as string[] | undefined,
+      };
+      return {
+        context: {
+          getHandler: jest.fn(),
+          getClass: jest.fn(),
+          switchToHttp: jest.fn().mockReturnValue({
+            getRequest: jest.fn().mockReturnValue(mockRequest),
+          }),
+        } as unknown as ExecutionContext,
+        request: mockRequest,
+      };
+    };
+
+    const setupOrgMembership = () => {
+      const mockUser = createMockUser({ role: Role.USER });
+      mockUsersService.findById.mockResolvedValue(mockUser);
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+      organizationsRepository.findOne!.mockResolvedValue({ id: 'org-1', name: 'Test Org' });
+      membershipsRepository.findOne!.mockResolvedValue({ id: 'membership-1', role: 'admin' });
+    };
+
+    it('allows a request whose required permission is within the key scopes', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['organization:org.read']);
+      setupOrgMembership();
+
+      const { context } = createApiKeyContext(['organization:org.read'], 'org-1', {
+        organizationId: 'org-1',
+      });
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+    });
+
+    it('rejects a request whose required permission is outside the key scopes', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['organization:org.update']);
+      setupOrgMembership();
+
+      const { context } = createApiKeyContext(['organization:org.read'], 'org-1', {
+        organizationId: 'org-1',
+      });
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        'API key scope does not permit this action',
+      );
+    });
+
+    it('rejects a key used against a different organization', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['organization:org.read']);
+      setupOrgMembership();
+
+      const { context } = createApiKeyContext(['organization:org.read'], 'org-other', {
+        organizationId: 'org-1',
+      });
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        'API key is not authorized for this organization',
+      );
+    });
+
+    it('rejects an API key on a route with no required permissions (default-deny)', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(undefined);
+
+      const { context } = createApiKeyContext(['organization:org.read'], 'org-1', {});
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        'API keys are not permitted to access this resource',
+      );
+      expect(mockUsersService.findById).not.toHaveBeenCalled();
+    });
+
+    it('rejects an API key on a global-scoped permission', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['global:users.read']);
+      setupOrgMembership();
+
+      const { context } = createApiKeyContext(['global:users.read'], 'org-1', {});
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        'API keys are not permitted to perform global actions',
+      );
+    });
+
+    it('does not affect a JWT request on a route with no required permissions', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(undefined);
+
+      const mockRequest = { user: { userId: 'user-1', sessionId: 'session-1' } };
+      const context = {
+        getHandler: jest.fn(),
+        getClass: jest.fn(),
+        switchToHttp: jest.fn().mockReturnValue({
+          getRequest: jest.fn().mockReturnValue(mockRequest),
+        }),
+      } as unknown as ExecutionContext;
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+    });
+  });
 });

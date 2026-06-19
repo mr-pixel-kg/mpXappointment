@@ -1,4 +1,12 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { Verify2faDto } from '../two-factor/dto/verify-2fa.dto';
@@ -79,6 +87,9 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Token refreshed successfully', type: AuthResponseDto })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
   async refresh(@ActiveUser() activeUser: ActiveUserData): Promise<AuthResponseDto> {
+    if (!activeUser.sessionId) {
+      throw new UnauthorizedException('Session required');
+    }
     return this.authService.refresh(activeUser.userId, activeUser.sessionId);
   }
 
@@ -88,6 +99,9 @@ export class AuthController {
   @ApiOperation({ summary: 'Logout' })
   @ApiResponse({ status: 204, description: 'Logged out successfully' })
   async logout(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
+    if (!activeUser.sessionId) {
+      throw new UnauthorizedException('Session required');
+    }
     await this.authService.logout(activeUser.sessionId);
   }
 
@@ -97,6 +111,9 @@ export class AuthController {
   @ApiOperation({ summary: 'Logout All' })
   @ApiResponse({ status: 204, description: 'All other sessions logged out' })
   async logoutAll(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
+    if (!activeUser.sessionId) {
+      throw new UnauthorizedException('Session required');
+    }
     await this.authService.logoutAll(activeUser.userId, activeUser.sessionId);
   }
 

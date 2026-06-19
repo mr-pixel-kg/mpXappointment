@@ -24,6 +24,7 @@ export const rbacConfig = {
         tags: ['read', 'manage'],
         plugins: ['read', 'manage'],
         bulk: ['import', 'export'],
+        apiKeys: ['read', 'manage'],
       },
       roles: {
         owner: ['*'],
@@ -37,6 +38,7 @@ export const rbacConfig = {
           'tags.*',
           'plugins.*',
           'bulk.export',
+          'apiKeys.*',
         ],
         member: [
           'org.read',

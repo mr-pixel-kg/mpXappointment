@@ -34,6 +34,9 @@ export class OrganizationQuota {
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
+  @Column({ type: 'boolean', default: false })
+  apiKeysEnabled: boolean;
+
   @OneToMany(
     () => OrganizationQuotaPlugin,
     (plugin) => plugin.organizationQuota,

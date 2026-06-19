@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Query,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
@@ -38,6 +39,9 @@ export class SessionsController {
     @ActiveUser() activeUser: ActiveUserData,
     @Query() query: SessionQueryDto,
   ): Promise<PaginatedSessionResponseDto> {
+    if (!activeUser.sessionId) {
+      throw new UnauthorizedException('Session required');
+    }
     return await this.sessionsService.findUserSessionsPaginated(
       activeUser.userId,
       activeUser.sessionId,
@@ -50,6 +54,9 @@ export class SessionsController {
   @ApiOperation({ summary: 'Revoke other sessions' })
   @ApiResponse({ status: 204, description: 'All other sessions revoked successfully' })
   async revokeOtherSessions(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
+    if (!activeUser.sessionId) {
+      throw new UnauthorizedException('Session required');
+    }
     await this.sessionsService.invalidateAllExcept(
       activeUser.userId,
       activeUser.sessionId,

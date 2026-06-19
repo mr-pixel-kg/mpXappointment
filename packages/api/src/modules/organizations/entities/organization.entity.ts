@@ -71,6 +71,11 @@ export class Organization {
     return !!this.quota;
   }
 
+  @Expose()
+  get apiKeysEnabled(): boolean {
+    return !!this.quota?.isActive && !!this.quota?.apiKeysEnabled;
+  }
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 

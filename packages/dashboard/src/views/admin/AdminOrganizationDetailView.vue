@@ -75,6 +75,7 @@ const quotaFormInitialData = ref<CreateQuotaDto>({
   maxCalendars: 5,
   maxForms: 5,
   isActive: true,
+  apiKeysEnabled: false,
 });
 
 async function fetchOrganization() {
@@ -120,6 +121,7 @@ async function handleUpdateQuota(data: CreateQuotaDto) {
       maxCalendars: data.maxCalendars,
       maxForms: data.maxForms,
       isActive: data.isActive,
+      apiKeysEnabled: data.apiKeysEnabled,
     };
     quota.value = await organizationsApi.updateQuota(organizationId, updateDto);
     toast.success(t('admin.organizations.quotaMessages.updateSuccess'));
@@ -204,6 +206,7 @@ function openCreateQuotaDialog() {
     maxCalendars: 5,
     maxForms: 5,
     isActive: true,
+    apiKeysEnabled: false,
   };
   showCreateQuotaDialog.value = true;
 }
@@ -216,6 +219,7 @@ function openEditQuotaDialog() {
       maxCalendars: quota.value.maxCalendars,
       maxForms: quota.value.maxForms,
       isActive: quota.value.isActive,
+      apiKeysEnabled: quota.value.apiKeysEnabled,
     };
     showEditQuotaDialog.value = true;
   }

@@ -254,6 +254,13 @@ const routes: RouteRecordRaw[] = [
                 meta: { breadcrumb: { labelKey: 'organizations.settings.plugins' } },
               },
               {
+                path: 'api-keys',
+                name: 'organization-settings-api-keys',
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationApiKeysView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.apiKeys' } },
+              },
+              {
                 path: 'tags',
                 name: 'organization-settings-tags',
                 component: () =>

@@ -13,6 +13,7 @@ import {
   Tag,
   Upload,
   Download,
+  KeyRound,
 } from 'lucide-vue-next';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
@@ -31,14 +32,28 @@ const tabs = [
   { value: 'members', labelKey: 'organizations.settings.members', icon: Users },
   { value: 'invitations', labelKey: 'organizations.settings.invitations', icon: Mail },
   { value: 'plugins', labelKey: 'organizations.settings.plugins', icon: Plug },
+  {
+    value: 'api-keys',
+    labelKey: 'organizations.settings.apiKeys',
+    icon: KeyRound,
+    requiresApiKeys: true,
+  },
   { value: 'tags', labelKey: 'organizations.settings.tags', icon: Tag },
   { value: 'import', labelKey: 'organizations.settings.import', icon: Upload },
   { value: 'export', labelKey: 'organizations.settings.export', icon: Download },
   { value: 'danger', labelKey: 'navigation.dangerZone', icon: AlertTriangle },
 ];
 
+const visibleTabs = computed(() =>
+  tabs.filter((tab) => !tab.requiresApiKeys || currentOrganization.value?.apiKeysEnabled),
+);
+
+const gridColsClass = computed(() =>
+  visibleTabs.value.length === tabs.length ? 'grid-cols-10' : 'grid-cols-9',
+);
+
 const currentTab = computed(() => {
-  const tab = tabs.find((t) => route.path.endsWith(`/${t.value}`));
+  const tab = visibleTabs.value.find((t) => route.path.endsWith(`/${t.value}`));
   return tab?.value ?? 'general';
 });
 </script>
@@ -54,9 +69,12 @@ const currentTab = computed(() => {
       :model-value="currentTab"
       class="w-full"
     >
-      <TabsList class="grid w-full grid-cols-9 lg:w-fit">
+      <TabsList
+        class="grid w-full lg:w-fit"
+        :class="gridColsClass"
+      >
         <RouterLink
-          v-for="tab in tabs"
+          v-for="tab in visibleTabs"
           :key="tab.value"
           :to="{ name: `organization-settings-${tab.value}`, params: { orgSlug: orgSlug } }"
         >

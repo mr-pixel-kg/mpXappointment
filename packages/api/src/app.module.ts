@@ -6,6 +6,7 @@ import * as path from 'path';
 import { AppController } from './app.controller';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
+import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { BookingLinkPresetsModule } from './modules/booking-link-presets/booking-link-presets.module';
@@ -64,6 +65,7 @@ import { UsersModule } from './modules/users/users.module';
     UsersModule,
     SessionsModule,
     AuthModule,
+    ApiKeysModule,
     RbacModule,
     OrganizationsModule,
     MembershipsModule,

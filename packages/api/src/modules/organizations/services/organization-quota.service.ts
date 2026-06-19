@@ -62,6 +62,7 @@ export class OrganizationQuotaService {
       maxCalendars: dto.maxCalendars ?? 5,
       maxForms: dto.maxForms ?? 5,
       isActive: dto.isActive ?? true,
+      apiKeysEnabled: dto.apiKeysEnabled ?? false,
     });
 
     const saved = await this.quotaRepo.save(quota);
@@ -122,6 +123,11 @@ export class OrganizationQuotaService {
     if (dto.isActive !== undefined && dto.isActive !== quota.isActive) {
       changes.isActive = { old: quota.isActive, new: dto.isActive };
       quota.isActive = dto.isActive;
+    }
+
+    if (dto.apiKeysEnabled !== undefined && dto.apiKeysEnabled !== quota.apiKeysEnabled) {
+      changes.apiKeysEnabled = { old: quota.apiKeysEnabled, new: dto.apiKeysEnabled };
+      quota.apiKeysEnabled = dto.apiKeysEnabled;
     }
 
     const saved = await this.quotaRepo.save(quota);
@@ -448,6 +454,14 @@ export class OrganizationQuotaService {
     });
 
     return formCount < quota.maxForms;
+  }
+
+  async canManageApiKeys(organizationId: string): Promise<boolean> {
+    const quota = await this.quotaRepo.findOne({
+      where: { organization: { id: organizationId } },
+    });
+
+    return !!quota && quota.isActive && quota.apiKeysEnabled;
   }
 
   private async findPluginQuota(
