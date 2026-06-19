@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.5.1...v0.6.0) (2026-06-19)
+
+
+### Features
+
+* add api keys ([22275ec](https://github.com/mr-pixel-kg/mpXappointment/commit/22275eca2b6e942f664e91bf2501d581cc077239))
+* **plugins:** add google calendar ([#702](https://github.com/mr-pixel-kg/mpXappointment/issues/702)) ([a6893f9](https://github.com/mr-pixel-kg/mpXappointment/commit/a6893f96165e457e1424f6b0eec6e93455513718))
+
+
+### Bug Fixes
+
+* **plugins:** dynamic plugin config model oauth ([9d48c8a](https://github.com/mr-pixel-kg/mpXappointment/commit/9d48c8acde99e0b8589d62ad0cdd5741b3717270))
+
+
+### Documentation
+
+* update changelog ([f125720](https://github.com/mr-pixel-kg/mpXappointment/commit/f1257208b9dce907611b8f7468815f5121980ccd))
+
 ## [0.5.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.5.0...v0.5.1) (2026-06-10)
 
 
