@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { Check, X, ExternalLink } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
 import { AuditStatus } from '@/types';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,7 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const currentRoute = useRoute();
 const router = useRouter();
 
 const resourceRouteMap: Record<string, { name: string; paramKey: string }> = {
@@ -33,10 +35,11 @@ function canNavigateToResource(resourceType: string): boolean {
 function navigateToResource(resourceType: string, resourceId: string) {
   const route = resourceRouteMap[resourceType];
   if (!route) return;
+  const state = buildReturnState(currentRoute);
   if (route.paramKey) {
-    router.push({ name: route.name, params: { [route.paramKey]: resourceId } });
+    router.push({ name: route.name, params: { [route.paramKey]: resourceId }, state });
   } else {
-    router.push({ name: route.name });
+    router.push({ name: route.name, state });
   }
 }
 

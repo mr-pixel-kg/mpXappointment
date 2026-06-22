@@ -3,13 +3,13 @@ import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
-import { ArrowLeft } from 'lucide-vue-next';
 import type { AdminUserDetailResponseDto } from '@/types';
 import { usersApi } from '@/api/users.api';
 import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
+import { buildReturnState, useBackTarget } from '@/composables/useReturnNavigation';
 
 import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
+import { BackButton } from '@/components/ui/back-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   UserInfoCard,
@@ -29,6 +29,7 @@ const route = useRoute();
 const router = useRouter();
 
 const adminBreadcrumbStore = useAdminBreadcrumbStore();
+const { backTarget } = useBackTarget(() => ({ name: 'admin-users' }));
 const userId = route.params.userId as string;
 const user = ref<AdminUserDetailResponseDto | null>(null);
 const isLoading = ref(true);
@@ -96,7 +97,11 @@ async function handleDeleteUser() {
 }
 
 function handleViewOrganization(organizationId: string) {
-  router.push({ name: 'admin-organization-detail', params: { organizationId } });
+  router.push({
+    name: 'admin-organization-detail',
+    params: { organizationId },
+    state: buildReturnState(route),
+  });
 }
 
 const fullName = computed(() => {
@@ -110,13 +115,7 @@ onMounted(fetchUser);
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <Button
-        variant="ghost"
-        size="icon"
-        @click="router.push({ name: 'admin-users' })"
-      >
-        <ArrowLeft class="h-4 w-4" />
-      </Button>
+      <BackButton :to="backTarget" />
       <PageHeader
         :title="
           isLoading
@@ -173,7 +172,12 @@ onMounted(fetchUser);
         :show-export="false"
         :show-user-filter="false"
         @row-click="
-          (log) => router.push({ name: 'admin-audit-detail', params: { auditLogId: log.id } })
+          (log) =>
+            router.push({
+              name: 'admin-audit-detail',
+              params: { auditLogId: log.id },
+              state: buildReturnState(route),
+            })
         "
       />
 

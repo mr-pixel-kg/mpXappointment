@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
+import { BackButton } from '@/components/ui/back-button';
+import { readReturnState, resolveBackTarget } from '@/composables/useReturnNavigation';
 import { useCalendarStore } from '@/stores/calendar.store';
 
 const { t } = useI18n();
@@ -17,6 +19,17 @@ const { currentCalendar, isLoading } = storeToRefs(calendarStore);
 
 const orgSlug = computed(() => route.params.orgSlug as string);
 const calendarSlug = computed(() => route.params.calendarSlug as string);
+
+const origin = readReturnState();
+const originState = origin
+  ? { returnTo: origin.returnTo, returnParams: origin.returnParams }
+  : undefined;
+const backTarget = computed(() =>
+  resolveBackTarget(origin, {
+    name: 'organization-calendars',
+    params: { orgSlug: orgSlug.value },
+  }),
+);
 
 const tabs = [
   { value: 'general', labelKey: 'calendars.settings.tabs.general', icon: Settings },
@@ -49,10 +62,13 @@ watch(calendarSlug, () => {
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      :title="currentCalendar?.name ?? t('calendars.settings.title')"
-      :description="t('calendars.settings.description')"
-    />
+    <div class="flex items-center gap-4">
+      <BackButton :to="backTarget" />
+      <PageHeader
+        :title="currentCalendar?.name ?? t('calendars.settings.title')"
+        :description="t('calendars.settings.description')"
+      />
+    </div>
 
     <Tabs
       :model-value="currentTab"
@@ -65,6 +81,7 @@ watch(calendarSlug, () => {
           :to="{
             name: `calendar-settings-${tab.value}`,
             params: { orgSlug: orgSlug, calendarSlug: calendarSlug },
+            state: originState,
           }"
         >
           <TabsTrigger

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { MoreHorizontal, Eye, ChevronUp, ChevronDown } from 'lucide-vue-next';
 import type { AdminCalendarResponseDto, AdminCalendarQueryDto } from '@/types';
 import { AdminCalendarSortField, CalendarVisibility } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { useAdminCalendars } from '@/composables/useAdminCalendars';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 import type { SelectedOrganization } from '@/components/admin';
 import { OrganizationSearchFilter } from '@/components/admin/audit';
 
@@ -43,6 +44,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 const {
@@ -106,7 +108,11 @@ function getInitials(calendar: AdminCalendarResponseDto): string {
 }
 
 function navigateToOrganization(organizationId: string) {
-  router.push({ name: 'admin-organization-detail', params: { organizationId } });
+  router.push({
+    name: 'admin-organization-detail',
+    params: { organizationId },
+    state: buildReturnState(route),
+  });
 }
 
 watch(selectedOrganization, (org) => {

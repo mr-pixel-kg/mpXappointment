@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import {
@@ -23,6 +23,7 @@ import type {
 import { calendarFormsApi } from '@/api/calendar-forms.api';
 import { getApiErrorMessage } from '@/utils/error';
 import { useBookingInstances } from '@/composables/useBookingInstances';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -59,6 +60,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 const organizationIdRef = computed(() => props.organizationId);
@@ -118,6 +120,7 @@ function navigateToForm(cf: CalendarFormResponseDto) {
   router.push({
     name: 'admin-form-detail',
     params: { organizationId: props.organizationId, formId: cf.form.id },
+    state: buildReturnState(route),
   });
 }
 

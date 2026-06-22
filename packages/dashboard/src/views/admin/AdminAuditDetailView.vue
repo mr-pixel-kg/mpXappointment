@@ -3,13 +3,13 @@ import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
-import { ArrowLeft } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
 import { auditApi } from '@/api/audit.api';
 import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
 
+import { useBackTarget } from '@/composables/useReturnNavigation';
 import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
+import { BackButton } from '@/components/ui/back-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   AuditEventCard,
@@ -22,6 +22,7 @@ import {
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const { backTarget } = useBackTarget(() => ({ name: 'admin-audit' }));
 
 const adminBreadcrumbStore = useAdminBreadcrumbStore();
 const auditLogId = computed(() => route.params.auditLogId as string);
@@ -51,13 +52,7 @@ onMounted(fetchLog);
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <Button
-        variant="ghost"
-        size="icon"
-        @click="router.push({ name: 'admin-audit' })"
-      >
-        <ArrowLeft class="h-4 w-4" />
-      </Button>
+      <BackButton :to="backTarget" />
       <PageHeader
         :title="isLoading ? 'Loading...' : log?.eventType || 'Audit Log'"
         description="Audit log details"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
   Check,
@@ -18,6 +18,7 @@ import type { AuditLogResponseDto } from '@/types';
 import { AuditStatus, ActorType, AuditLogSortField } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { auditApi } from '@/api/audit.api';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -31,10 +32,15 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 function navigateToAuditDetail(eventId: string) {
-  router.push({ name: 'admin-audit-detail', params: { auditLogId: eventId } });
+  router.push({
+    name: 'admin-audit-detail',
+    params: { auditLogId: eventId },
+    state: buildReturnState(route),
+  });
 }
 
 const recentActivity = ref<AuditLogResponseDto[]>([]);

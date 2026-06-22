@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { Plus } from 'lucide-vue-next';
@@ -9,9 +9,11 @@ import { PageHeader } from '@/components/ui/page-header';
 import { FormGrid, CreateFormDialog } from '@/components/forms';
 import { useForms } from '@/composables/useForms';
 import { useOrganizationStore } from '@/stores/organization.store';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 import type { CreateFormDto, FormResponseDto } from '@/types';
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 const organizationStore = useOrganizationStore();
 const { currentOrganizationSlug } = storeToRefs(organizationStore);
@@ -45,6 +47,7 @@ function handleFormClick(form: FormResponseDto) {
       orgSlug: currentOrganizationSlug.value,
       formSlug: form.slug,
     },
+    state: buildReturnState(route),
   });
 }
 </script>

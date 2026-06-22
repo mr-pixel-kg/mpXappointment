@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ChevronUp, ChevronDown } from 'lucide-vue-next';
 import type { StorageByOrgQueryDto } from '@/types';
 import { StorageByOrgSortField } from '@/types';
 import { useAdminStorageOrgs } from '@/composables/useAdminStorageOrgs';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -33,6 +34,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 const {
@@ -82,7 +84,11 @@ function handlePageSizeChange(
 }
 
 function handleRowClick(organizationId: string) {
-  router.push({ name: 'admin-organization-detail', params: { organizationId } });
+  router.push({
+    name: 'admin-organization-detail',
+    params: { organizationId },
+    state: buildReturnState(route),
+  });
 }
 
 function getSortIcon(field: StorageByOrgQueryDto['sortBy']) {

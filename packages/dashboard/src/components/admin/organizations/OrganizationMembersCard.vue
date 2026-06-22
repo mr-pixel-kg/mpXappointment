@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { MoreHorizontal, UserMinus, ShieldCheck, Users, UserPlus, Crown } from 'lucide-vue-next';
@@ -9,6 +9,7 @@ import { OrganizationRole } from '@/types';
 import { membershipApi } from '@/api/memberships.api';
 import { getApiErrorMessage } from '@/utils/error';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -53,6 +54,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 const members = ref<MemberResponseDto[]>([]);
@@ -124,7 +126,11 @@ function getRoleVariant(role: string): 'default' | 'secondary' | 'outline' {
 }
 
 function navigateToUser(member: MemberResponseDto) {
-  router.push({ name: 'admin-user-detail', params: { userId: member.user.id } });
+  router.push({
+    name: 'admin-user-detail',
+    params: { userId: member.user.id },
+    state: buildReturnState(route),
+  });
 }
 
 function openUpdateRoleDialog(member: MemberResponseDto) {

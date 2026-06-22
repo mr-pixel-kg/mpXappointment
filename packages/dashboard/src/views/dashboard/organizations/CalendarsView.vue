@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { Plus } from 'lucide-vue-next';
@@ -9,9 +9,11 @@ import { PageHeader } from '@/components/ui/page-header';
 import { CalendarGrid, CreateCalendarDialog } from '@/components/calendars';
 import { useCalendars } from '@/composables/useCalendars';
 import { useOrganizationStore } from '@/stores/organization.store';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 import type { CreateCalendarDto, CalendarResponseDto } from '@/types';
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 const organizationStore = useOrganizationStore();
 const { currentOrganizationSlug } = storeToRefs(organizationStore);
@@ -45,6 +47,7 @@ function handleCalendarClick(calendar: CalendarResponseDto) {
       orgSlug: currentOrganizationSlug.value,
       calendarSlug: calendar.slug,
     },
+    state: buildReturnState(route),
   });
 }
 </script>

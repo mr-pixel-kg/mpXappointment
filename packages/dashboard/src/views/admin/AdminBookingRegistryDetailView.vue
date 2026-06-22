@@ -3,14 +3,14 @@ import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
-import { ArrowLeft } from 'lucide-vue-next';
 import type { BookingInstanceResponseDto } from '@/types';
 import { bookingRegistryApi } from '@/api/booking-registry.api';
 import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
 import { getApiErrorMessage } from '@/utils/error';
 
+import { useBackTarget } from '@/composables/useReturnNavigation';
 import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
+import { BackButton } from '@/components/ui/back-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   BookingInstanceInfoCard,
@@ -22,6 +22,7 @@ import {
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const { backTarget } = useBackTarget(() => ({ name: 'admin-booking-registry' }));
 
 const adminBreadcrumbStore = useAdminBreadcrumbStore();
 const instanceId = computed(() => route.params.instanceId as string);
@@ -68,13 +69,7 @@ onMounted(fetchInstance);
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <Button
-        variant="ghost"
-        size="icon"
-        @click="router.push({ name: 'admin-booking-registry' })"
-      >
-        <ArrowLeft class="h-4 w-4" />
-      </Button>
+      <BackButton :to="backTarget" />
       <PageHeader
         :title="
           isLoading

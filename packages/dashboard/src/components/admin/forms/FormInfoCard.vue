@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { Pencil, ExternalLink, FileText } from 'lucide-vue-next';
 import type { FormResponseDto } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { getContrastColor } from '@/utils/color';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -23,12 +24,14 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 function navigateToOrganization() {
   router.push({
     name: 'admin-organization-detail',
     params: { organizationId: props.organizationId },
+    state: buildReturnState(route),
   });
 }
 </script>

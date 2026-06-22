@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { ExternalLink, Server } from 'lucide-vue-next';
 import type { BookingInstanceResponseDto } from '@/types';
 import { BookingInstanceStatus } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,7 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 function getStatusVariant(status: BookingInstanceStatus) {
@@ -45,7 +47,11 @@ function getStatusClass(status: BookingInstanceStatus) {
 }
 
 function navigateToOrganization(organizationId: string) {
-  router.push({ name: 'admin-organization-detail', params: { organizationId } });
+  router.push({
+    name: 'admin-organization-detail',
+    params: { organizationId },
+    state: buildReturnState(route),
+  });
 }
 </script>
 

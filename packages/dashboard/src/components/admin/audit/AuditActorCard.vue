@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { Globe, Monitor, FileText, Clock, Link, ExternalLink } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
 import { ActorType } from '@/types';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -15,10 +16,15 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 function navigateToUser(actorId: string) {
-  router.push({ name: 'admin-user-detail', params: { userId: actorId } });
+  router.push({
+    name: 'admin-user-detail',
+    params: { userId: actorId },
+    state: buildReturnState(route),
+  });
 }
 
 function getActorDisplay(l: AuditLogDetailResponseDto): string {

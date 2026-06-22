@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import { Pencil, ExternalLink, Calendar, Upload, Trash2 } from 'lucide-vue-next';
 import type { CalendarResponseDto } from '@/types';
@@ -9,6 +9,7 @@ import { calendarsApi } from '@/api/calendars.api';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { getApiErrorMessage } from '@/utils/error';
 import { getContrastColor } from '@/utils/color';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +30,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -47,6 +49,7 @@ function navigateToOrganization() {
   router.push({
     name: 'admin-organization-detail',
     params: { organizationId: props.organizationId },
+    state: buildReturnState(route),
   });
 }
 

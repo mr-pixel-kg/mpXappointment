@@ -3,14 +3,14 @@ import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
-import { ArrowLeft } from 'lucide-vue-next';
 import type { FormResponseDto, OrganizationResponseDto } from '@/types';
 import { formsApi } from '@/api/forms.api';
 import { organizationsApi } from '@/api/organizations.api';
 import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
+import { buildReturnState, useBackTarget } from '@/composables/useReturnNavigation';
 
 import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
+import { BackButton } from '@/components/ui/back-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   FormInfoCard,
@@ -28,6 +28,7 @@ const route = useRoute();
 const router = useRouter();
 
 const adminBreadcrumbStore = useAdminBreadcrumbStore();
+const { backTarget } = useBackTarget(() => ({ name: 'admin-forms' }));
 const organizationId = route.params.organizationId as string;
 const formId = route.params.formId as string;
 
@@ -90,13 +91,7 @@ onMounted(fetchData);
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <Button
-        variant="ghost"
-        size="icon"
-        @click="router.push({ name: 'admin-forms' })"
-      >
-        <ArrowLeft class="h-4 w-4" />
-      </Button>
+      <BackButton :to="backTarget" />
       <PageHeader
         :title="isLoading ? t('common.status.loading') : form?.name || t('admin.forms.title')"
         :description="t('admin.forms.detail.description')"
@@ -145,7 +140,12 @@ onMounted(fetchData);
         :show-calendar-filter="false"
         :show-resource-type-filter="false"
         @row-click="
-          (log) => router.push({ name: 'admin-audit-detail', params: { auditLogId: log.id } })
+          (log) =>
+            router.push({
+              name: 'admin-audit-detail',
+              params: { auditLogId: log.id },
+              state: buildReturnState(route),
+            })
         "
       />
 

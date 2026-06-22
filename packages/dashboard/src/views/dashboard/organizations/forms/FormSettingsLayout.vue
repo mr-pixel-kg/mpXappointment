@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
+import { BackButton } from '@/components/ui/back-button';
+import { readReturnState, resolveBackTarget } from '@/composables/useReturnNavigation';
 import { useFormStore } from '@/stores/form.store';
 
 const { t } = useI18n();
@@ -17,6 +19,14 @@ const { currentForm, isLoading } = storeToRefs(formStore);
 
 const orgSlug = computed(() => route.params.orgSlug as string);
 const formSlug = computed(() => route.params.formSlug as string);
+
+const origin = readReturnState();
+const originState = origin
+  ? { returnTo: origin.returnTo, returnParams: origin.returnParams }
+  : undefined;
+const backTarget = computed(() =>
+  resolveBackTarget(origin, { name: 'organization-forms', params: { orgSlug: orgSlug.value } }),
+);
 
 const tabs = [
   { value: 'general', labelKey: 'forms.settings.tabs.general', icon: Settings },
@@ -46,10 +56,13 @@ watch(formSlug, () => {
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      :title="currentForm?.name ?? t('forms.settings.title')"
-      :description="t('forms.settings.description')"
-    />
+    <div class="flex items-center gap-4">
+      <BackButton :to="backTarget" />
+      <PageHeader
+        :title="currentForm?.name ?? t('forms.settings.title')"
+        :description="t('forms.settings.description')"
+      />
+    </div>
 
     <Tabs
       :model-value="currentTab"
@@ -62,6 +75,7 @@ watch(formSlug, () => {
           :to="{
             name: `form-settings-${tab.value}`,
             params: { orgSlug: orgSlug, formSlug: formSlug },
+            state: originState,
           }"
         >
           <TabsTrigger

@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import {
   MoreHorizontal,
   FileText,
@@ -64,8 +64,10 @@ import {
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { BookingLinkPresetsSheet, EmbedEditorDialog } from '@/components/calendars/settings';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 const props = defineProps<{
@@ -224,7 +226,11 @@ function formatBaseUrlLabel(baseUrl: string): string {
 }
 
 function goToFormSettings(formSlug: string) {
-  router.push(`/organizations/${props.orgSlug}/forms/${formSlug}`);
+  router.push({
+    name: 'form-settings',
+    params: { orgSlug: props.orgSlug, formSlug },
+    state: buildReturnState(route),
+  });
 }
 
 function openEmbedDialog(calendarForm: CalendarFormResponseDto) {

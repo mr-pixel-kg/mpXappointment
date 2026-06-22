@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Check, X } from 'lucide-vue-next';
 import type { AuditLogDetailResponseDto } from '@/types';
 import { AuditStatus } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
+import { buildReturnState } from '@/composables/useReturnNavigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,10 +23,15 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 function navigateToAuditDetail(eventId: string) {
-  router.push({ name: 'admin-audit-detail', params: { auditLogId: eventId } });
+  router.push({
+    name: 'admin-audit-detail',
+    params: { auditLogId: eventId },
+    state: buildReturnState(route),
+  });
 }
 </script>
 

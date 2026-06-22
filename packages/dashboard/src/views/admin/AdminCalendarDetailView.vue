@@ -3,7 +3,6 @@ import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
-import { ArrowLeft } from 'lucide-vue-next';
 import type {
   CalendarResponseDto,
   CalendarFormResponseDto,
@@ -13,8 +12,9 @@ import { calendarsApi } from '@/api/calendars.api';
 import { organizationsApi } from '@/api/organizations.api';
 import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
 
+import { buildReturnState, useBackTarget } from '@/composables/useReturnNavigation';
 import { PageHeader } from '@/components/ui/page-header';
-import { Button } from '@/components/ui/button';
+import { BackButton } from '@/components/ui/back-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   CalendarInfoCard,
@@ -33,6 +33,7 @@ import { AuditTable } from '@/components/admin/audit';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const { backTarget } = useBackTarget(() => ({ name: 'admin-calendars' }));
 
 const adminBreadcrumbStore = useAdminBreadcrumbStore();
 const organizationId = route.params.organizationId as string;
@@ -116,13 +117,7 @@ onMounted(fetchData);
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-4">
-      <Button
-        variant="ghost"
-        size="icon"
-        @click="router.push({ name: 'admin-calendars' })"
-      >
-        <ArrowLeft class="h-4 w-4" />
-      </Button>
+      <BackButton :to="backTarget" />
       <PageHeader
         :title="
           isLoading ? t('common.status.loading') : calendar?.name || t('admin.calendars.title')
@@ -180,7 +175,12 @@ onMounted(fetchData);
         :show-form-filter="false"
         :show-resource-type-filter="false"
         @row-click="
-          (log) => router.push({ name: 'admin-audit-detail', params: { auditLogId: log.id } })
+          (log) =>
+            router.push({
+              name: 'admin-audit-detail',
+              params: { auditLogId: log.id },
+              state: buildReturnState(route),
+            })
         "
       />
 
