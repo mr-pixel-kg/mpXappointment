@@ -37,9 +37,16 @@ onMounted(async () => {
     await organizationStore.initialize();
   }
 
-  const firstOrg = organizations.value[0];
-  if (firstOrg && !currentOrganization.value) {
-    await organizationStore.setCurrentById(firstOrg.id);
+  if (currentOrganization.value) return;
+
+  const persistedId = organizationStore.lastSelectedOrgId;
+  const persistedOrg = persistedId
+    ? organizations.value.find((o) => o.id === persistedId)
+    : undefined;
+  const fallbackOrg = persistedOrg ?? organizations.value[0];
+
+  if (fallbackOrg) {
+    await organizationStore.setCurrentById(fallbackOrg.id);
   }
 });
 

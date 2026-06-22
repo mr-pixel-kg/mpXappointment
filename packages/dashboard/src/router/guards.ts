@@ -30,10 +30,13 @@ export function setupGuards(router: Router): void {
       }
 
       const hasOrganizations = organizationStore.organizations.length > 0;
-      const firstOrgSlug = hasOrganizations ? organizationStore.organizations[0]?.slug : null;
+      const persistedOrgSlug = organizationStore.lastSelectedOrgId
+        ? organizationStore.getSlugFromId(organizationStore.lastSelectedOrgId)
+        : null;
+      const fallbackOrgSlug = persistedOrgSlug ?? organizationStore.organizations[0]?.slug ?? null;
 
       if ((to.name === 'home' || to.name === 'dashboard-empty') && hasOrganizations) {
-        return { name: 'organization-dashboard', params: { orgSlug: firstOrgSlug } };
+        return { name: 'organization-dashboard', params: { orgSlug: fallbackOrgSlug } };
       }
 
       if (!hasOrganizations && to.params.orgSlug) {
