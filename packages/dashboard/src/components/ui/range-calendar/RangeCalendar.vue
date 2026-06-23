@@ -34,13 +34,12 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
     :class="cn('p-3', props.class)"
     v-bind="forwarded"
   >
-    <RangeCalendarHeader>
-      <RangeCalendarHeading />
-
-      <div class="flex items-center gap-1">
+    <RangeCalendarHeader class="pt-0">
+      <nav class="absolute inset-x-0 top-0 flex items-center justify-between gap-1">
         <RangeCalendarPrevButton />
         <RangeCalendarNextButton />
-      </div>
+      </nav>
+      <RangeCalendarHeading />
     </RangeCalendarHeader>
 
     <div class="mt-4 flex flex-col gap-y-4 sm:flex-row sm:gap-x-4 sm:gap-y-0">
