@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.6.0...v0.7.0) (2026-06-23)
+
+
+### Features
+
+* persist and restore last selected organization ([8412606](https://github.com/mr-pixel-kg/mpXappointment/commit/8412606bb243f28a6fd30ec2ac0f987eddfd9f4d))
+* **router:** preserve return state and add back button ([78d9a63](https://github.com/mr-pixel-kg/mpXappointment/commit/78d9a6321f1c00e39139880a5d56c35d471fd767))
+
+
+### Code Refactoring
+
+* revamp calendar availability editor ([a6aecc9](https://github.com/mr-pixel-kg/mpXappointment/commit/a6aecc92ace408b934d7f88932e7bfe8582a1032))
+
 ## [0.6.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.5.1...v0.6.0) (2026-06-19)
 
 
