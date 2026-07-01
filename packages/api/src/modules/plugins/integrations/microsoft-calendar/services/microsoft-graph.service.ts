@@ -44,6 +44,8 @@ interface MicrosoftScheduleResponse {
   value?: MicrosoftScheduleInfo[];
 }
 
+const NON_BUSY_SCHEDULE_STATUSES = new Set(['free', 'unknown']);
+
 @Injectable()
 export class MicrosoftGraphService {
   private readonly logger = new Logger(MicrosoftGraphService.name);
@@ -323,7 +325,7 @@ export class MicrosoftGraphService {
 
         if (scheduleInfo?.scheduleItems) {
           for (const item of scheduleInfo.scheduleItems) {
-            if (item.status === 'busy' || item.status === 'tentative') {
+            if (!NON_BUSY_SCHEDULE_STATUSES.has(item.status)) {
               const startDateTime = item.start.dateTime.endsWith('Z')
                 ? item.start.dateTime
                 : item.start.dateTime + 'Z';
