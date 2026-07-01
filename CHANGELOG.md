@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.7.0...v0.7.1) (2026-07-01)
+
+
+### Documentation
+
+* update changelog ([ca02207](https://github.com/mr-pixel-kg/mpXappointment/commit/ca02207753f5d6a245554c82ae8d625374e220d6))
+
+
+### Code Refactoring
+
+* **plugin:** busy schedule status check for microsoft plugin ([1b1438b](https://github.com/mr-pixel-kg/mpXappointment/commit/1b1438b66fcab4837657274a370b9df8e25f6b4a))
+
 ## [0.7.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.6.0...v0.7.0) (2026-06-23)
 
 
