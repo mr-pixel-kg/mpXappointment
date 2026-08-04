@@ -136,6 +136,20 @@ export const AppointmentCreatedEmail = ({
   );
 };
 
+const previewArgs = {
+  userName: 'Alex Müller',
+  calendarName: 'Main Calendar',
+};
+
+const previewData = {
+  isPending: false,
+  appointmentDate: 'January 25, 2024',
+  appointmentTime: '2:00 PM - 3:00 PM',
+  calendarName: 'Main Calendar',
+  confirmationUrl: 'https://example.com/confirm?token=xxx',
+  cancellationUrl: 'https://example.com/cancel?token=xxx',
+};
+
 AppointmentCreatedEmail.PreviewProps = {
   translations: {
     ...en.appointmentCreated,
@@ -143,14 +157,7 @@ AppointmentCreatedEmail.PreviewProps = {
     footer: en.footer,
   },
   legal: PREVIEW_LEGAL,
-  data: {
-    isPending: false,
-    appointmentDate: 'January 25, 2024',
-    appointmentTime: '2:00 PM - 3:00 PM',
-    calendarName: 'Main Calendar',
-    confirmationUrl: 'https://example.com/confirm?token=xxx',
-    cancellationUrl: 'https://example.com/cancel?token=xxx',
-  },
+  data: previewData,
 } as AppointmentCreatedEmailProps;
 
 export const defaultBody = `<h1 style="margin: 0 0 16px; font-size: 24px; font-weight: 600; color: #000000">
@@ -266,6 +273,8 @@ export const templateConfig: TemplateConfig = {
   defaultBody,
   variables: templateVariables,
   previewProps: AppointmentCreatedEmail.PreviewProps as unknown as Record<string, unknown>,
+  previewArgs,
+  previewData,
   buildVariables(translations, dataProps): TemplateVariables {
     const t = { ...translations };
     delete t.footer;

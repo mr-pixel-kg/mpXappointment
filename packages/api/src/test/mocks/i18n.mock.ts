@@ -10,7 +10,7 @@ const translations: Record<string, TranslationRecord> = {
   de: { mail: deMail },
 };
 
-function getNestedValue(obj: TranslationRecord, path: string): string | undefined {
+function getNestedValue(obj: TranslationRecord, path: string): unknown {
   const parts = path.split('.');
   let current: unknown = obj;
 
@@ -21,7 +21,9 @@ function getNestedValue(obj: TranslationRecord, path: string): string | undefine
     current = (current as TranslationRecord)[part];
   }
 
-  return typeof current === 'string' ? current : undefined;
+  return typeof current === 'string' || (typeof current === 'object' && current !== null)
+    ? current
+    : undefined;
 }
 
 function valueToString(value: unknown): string {
@@ -39,6 +41,20 @@ function interpolate(str: string, args?: Record<string, unknown>): string {
   });
 }
 
+function interpolateDeep(value: unknown, args?: Record<string, unknown>): unknown {
+  if (typeof value === 'string') return interpolate(value, args);
+  if (Array.isArray(value)) return value.map((item) => interpolateDeep(item, args));
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value as TranslationRecord).map(([key, child]) => [
+        key,
+        interpolateDeep(child, args),
+      ]),
+    );
+  }
+  return value;
+}
+
 export function createMockI18nService(defaultLang = 'en'): jest.Mocked<I18nService> {
   return {
     t: jest
@@ -48,7 +64,8 @@ export function createMockI18nService(defaultLang = 'en'): jest.Mocked<I18nServi
           const lang = options?.lang || defaultLang;
           const langTranslations = translations[lang] || translations.en;
           const value = getNestedValue(langTranslations, key);
-          return interpolate(value ?? key, options?.args);
+          if (value === undefined) return interpolate(key, options?.args);
+          return interpolateDeep(value, options?.args);
         },
       ),
   } as unknown as jest.Mocked<I18nService>;

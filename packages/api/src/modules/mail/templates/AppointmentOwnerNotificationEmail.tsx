@@ -152,23 +152,31 @@ export const AppointmentOwnerNotificationEmail = ({
   );
 };
 
+const previewArgs = {
+  userName: 'Alex Müller',
+  calendarName: 'Main Calendar',
+  attendeeName: 'John Doe',
+};
+
+const previewData = {
+  eventType: 'created',
+  attendeeName: 'John Doe',
+  attendeeEmail: 'john@example.com',
+  attendeePhone: '+1 234 567 890',
+  appointmentDate: 'January 25, 2024',
+  appointmentTime: '2:00 PM - 3:00 PM',
+  calendarName: 'Main Calendar',
+  dashboardUrl: 'https://example.com/dashboard',
+};
+
 AppointmentOwnerNotificationEmail.PreviewProps = {
   translations: {
-    ...en.appointmentOwnerNotification.created,
     ...en.appointmentOwnerNotification,
+    ...en.appointmentOwnerNotification.created,
     footer: en.footer,
   },
   legal: PREVIEW_LEGAL,
-  data: {
-    eventType: 'created',
-    attendeeName: 'John Doe',
-    attendeeEmail: 'john@example.com',
-    attendeePhone: '+1 234 567 890',
-    appointmentDate: 'January 25, 2024',
-    appointmentTime: '2:00 PM - 3:00 PM',
-    calendarName: 'Main Calendar',
-    dashboardUrl: 'https://example.com/dashboard',
-  },
+  data: previewData,
 } as AppointmentOwnerNotificationEmailProps;
 
 export const defaultBody = `<h1 style="margin: 0 0 16px; font-size: 24px; font-weight: 600; color: #000000">
@@ -329,6 +337,24 @@ export const templateConfig: TemplateConfig = {
     string,
     unknown
   >,
+  previewArgs,
+  previewData,
+  buildPreviewTranslations(resolve, footer) {
+    const base = resolve('mail.appointmentOwnerNotification') as Record<string, unknown>;
+    const event = resolve(`mail.appointmentOwnerNotification.${previewData.eventType}`) as Record<
+      string,
+      unknown
+    >;
+    const {
+      created: _created,
+      confirmed: _confirmed,
+      cancelled: _cancelled,
+      subject: _subject,
+      ...rest
+    } = base;
+    const { subject: _eventSubject, ...eventRest } = event;
+    return { ...rest, ...eventRest, footer };
+  },
   buildVariables: defaultBuildVariables,
 };
 

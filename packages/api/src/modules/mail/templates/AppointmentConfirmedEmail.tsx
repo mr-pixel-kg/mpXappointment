@@ -115,18 +115,25 @@ export const AppointmentConfirmedEmail = ({
   );
 };
 
+const previewArgs = {
+  userName: 'Alex Müller',
+  calendarName: 'Main Calendar',
+};
+
+const previewData = {
+  appointmentDate: 'January 25, 2024',
+  appointmentTime: '2:00 PM - 3:00 PM',
+  calendarName: 'Main Calendar',
+  cancellationUrl: 'https://example.com/cancel?token=xxx',
+};
+
 AppointmentConfirmedEmail.PreviewProps = {
   translations: {
     ...en.appointmentConfirmed,
     footer: en.footer,
   },
   legal: PREVIEW_LEGAL,
-  data: {
-    appointmentDate: 'January 25, 2024',
-    appointmentTime: '2:00 PM - 3:00 PM',
-    calendarName: 'Main Calendar',
-    cancellationUrl: 'https://example.com/cancel?token=xxx',
-  },
+  data: previewData,
 } as AppointmentConfirmedEmailProps;
 
 export const defaultBody = `<h1 style="margin: 0 0 16px; font-size: 24px; font-weight: 600; color: #000000">
@@ -220,6 +227,8 @@ export const templateConfig: TemplateConfig = {
   defaultBody,
   variables: templateVariables,
   previewProps: AppointmentConfirmedEmail.PreviewProps as unknown as Record<string, unknown>,
+  previewArgs,
+  previewData,
   buildVariables: defaultBuildVariables,
 };
 
