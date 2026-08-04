@@ -632,13 +632,12 @@
       "export": "Export",
       "tagsManager": {
         "title": "Tags der Organisation",
-        "description": "Erstellen und verwalten Sie Tags zur Organisation Ihrer Kalender und Formulare.",
+        "description": "Beschreibung",
         "add": "Tag hinzufügen",
         "searchPlaceholder": "Tags suchen...",
         "count": "{count} Tags",
         "empty": "Noch keine Tags. Erstellen Sie Ihren ersten Tag.",
         "name": "Name",
-        "description": "Beschreibung",
         "color": "Farbe",
         "scope": "Bereich",
         "group": "Gruppe",
@@ -1667,7 +1666,8 @@
       "tabs": {
         "general": "Allgemein",
         "builder": "Builder",
-        "members": "Mitglieder"
+        "members": "Mitglieder",
+        "emails": "E-Mails"
       },
       "generalForm": {
         "title": "Allgemeine Einstellungen",
@@ -2899,6 +2899,57 @@
       "success": "Export erfolgreich heruntergeladen.",
       "errors": {
         "exportFailed": "Daten konnten nicht exportiert werden."
+      }
+    }
+  },
+  "mailTemplates": {
+    "title": "E-Mail-Vorlagen",
+    "description": "Passen Sie die E-Mail-Vorlagen für Termine in diesem Formular an.",
+    "selectTemplate": "Vorlage auswählen",
+    "customized": "Angepasst",
+    "valid": "Gültig",
+    "invalid": "Fehler vorhanden",
+    "save": "Speichern",
+    "saving": "Speichern...",
+    "saved": "Vorlage erfolgreich gespeichert",
+    "resetToDefault": "Auf Standard zurücksetzen",
+    "resetSuccess": "Vorlage auf Standard zurückgesetzt",
+    "showPreview": "Vorschau anzeigen",
+    "hidePreview": "Vorschau ausblenden",
+    "types": {
+      "appointmentCreated": "Termin erstellt",
+      "appointmentConfirmed": "Termin bestätigt",
+      "appointmentCancelled": "Termin abgesagt",
+      "ownerNotification": "Inhaber-Benachrichtigung"
+    },
+    "errors": {
+      "loadFailed": "Vorlage konnte nicht geladen werden",
+      "saveFailed": "Vorlage konnte nicht gespeichert werden",
+      "resetFailed": "Vorlage konnte nicht zurückgesetzt werden",
+      "validateFailed": "Vorlage konnte nicht geprüft werden",
+      "previewFailed": "Vorschau konnte nicht erstellt werden"
+    },
+    "unsavedChanges": "Sie haben ungespeicherte Änderungen. Möchten Sie diese verwerfen?",
+    "readOnlyHint": "Sie haben keine Berechtigung, die E-Mail-Vorlagen dieses Formulars zu bearbeiten.",
+    "selectLanguage": "Sprache auswählen",
+    "subjectLabel": "Betreff",
+    "subjectPlaceholder": "Leer lassen, um den Standardbetreff zu verwenden",
+    "resizeEditor": "Breite des Editors anpassen",
+    "preview": {
+      "title": "E-Mail-Vorschau",
+      "subject": "Betreff",
+      "empty": "Noch keine Vorschau verfügbar"
+    },
+    "editor": {
+      "ariaLabel": "Editor für E-Mail-Vorlagen",
+      "variableHint": "Fügt den Wert von {path} ein",
+      "snippets": {
+        "if": "Bedingter Block",
+        "ifElse": "Bedingter Block mit Alternative",
+        "unless": "Block, wenn Bedingung nicht zutrifft",
+        "for": "Schleife über eine Liste",
+        "default": "Ersatzwert, wenn leer",
+        "date": "Datum formatieren"
       }
     }
   }

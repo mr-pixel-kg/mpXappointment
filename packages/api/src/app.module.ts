@@ -10,6 +10,7 @@ import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { BookingLinkPresetsModule } from './modules/booking-link-presets/booking-link-presets.module';
+import { MailTemplatesModule } from './modules/mail-templates/mail-templates.module';
 import { BookingRegistryModule } from './modules/booking-registry/booking-registry.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CalendarAvailabilityModule } from './modules/calendar-availability/calendar-availability.module';
@@ -80,6 +81,7 @@ import { UsersModule } from './modules/users/users.module';
     BulkModule,
     StatusModule,
     BookingRegistryModule,
+    MailTemplatesModule,
   ],
   controllers: [AppController],
   providers: [

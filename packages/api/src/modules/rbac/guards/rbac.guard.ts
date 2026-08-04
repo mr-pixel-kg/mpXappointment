@@ -101,6 +101,12 @@ export class RbacGuard implements CanActivate {
         throw new NotFoundException('Calendar not found');
       }
 
+      this.assertBelongsToRequestedOrganization(
+        request,
+        calendar.organization?.id,
+        'Calendar not found',
+      );
+
       const calendarMember = await this.calendarMemberRepository
         .createQueryBuilder('member')
         .where('member.calendarId = :calendarId', { calendarId })
@@ -143,6 +149,8 @@ export class RbacGuard implements CanActivate {
       if (!form) {
         throw new NotFoundException('Form not found');
       }
+
+      this.assertBelongsToRequestedOrganization(request, form.organization?.id, 'Form not found');
 
       const formMember = await this.formMemberRepository
         .createQueryBuilder('member')
@@ -241,5 +249,22 @@ export class RbacGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  private assertBelongsToRequestedOrganization(
+    request: AuthenticatedRequest,
+    ownerOrganizationId: string | undefined,
+    notFoundMessage: string,
+  ): void {
+    const param = request.params.organizationId;
+    const requestedOrganizationId = Array.isArray(param) ? param[0] : param;
+
+    if (!requestedOrganizationId) {
+      return;
+    }
+
+    if (ownerOrganizationId !== requestedOrganizationId) {
+      throw new NotFoundException(notFoundMessage);
+    }
   }
 }

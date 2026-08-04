@@ -141,6 +141,11 @@ export const EventTypes = {
     DELETED: 'booking_link_preset.deleted',
     RESOLVED: 'booking_link_preset.resolved',
   },
+  MAIL_TEMPLATE: {
+    CREATED: 'mail_template.created',
+    UPDATED: 'mail_template.updated',
+    DELETED: 'mail_template.deleted',
+  },
   API_KEY: {
     CREATED: 'api_key.created',
     REVOKED: 'api_key.revoked',

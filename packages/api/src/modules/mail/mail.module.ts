@@ -1,7 +1,9 @@
 import { BullModule, InjectQueue } from '@nestjs/bullmq';
-import { Global, Logger, Module, OnModuleInit } from '@nestjs/common';
+import { forwardRef, Global, Logger, Module, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
+
+import { MailTemplatesModule } from '../mail-templates/mail-templates.module';
 
 import { MailConfig } from '../../config/mail.config';
 import { QueueConfig } from '../../config/queue.config';
@@ -19,6 +21,7 @@ import { MailService } from './mail.service';
 import type { MailProvider } from './providers/mail-provider.interface';
 import { ResendMailProvider } from './providers/resend.provider';
 import { SmtpMailProvider } from './providers/smtp.provider';
+import { TemplateEngineModule } from './template-engine/template-engine.module';
 
 export function createMailProvider(configService: ConfigService): MailProvider {
   const logger = new Logger('MailProviderFactory');
@@ -71,6 +74,8 @@ export function createMailProvider(configService: ConfigService): MailProvider {
 @Global()
 @Module({
   imports: [
+    forwardRef(() => MailTemplatesModule),
+    TemplateEngineModule,
     BullModule.registerQueueAsync({
       name: REGISTERED_QUEUES.MAIL.name,
       useFactory: (configService: ConfigService) => {
