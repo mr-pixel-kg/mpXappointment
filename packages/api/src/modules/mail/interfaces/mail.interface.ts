@@ -108,6 +108,11 @@ export interface OrganizationInvitationEmailTranslations {
   footer: FooterTranslations;
 }
 
+export interface MailTemplateContext {
+  organizationId: string;
+  formId?: string;
+}
+
 export interface AppointmentEmailData {
   appointmentId: string;
   calendarName: string;
@@ -140,6 +145,7 @@ export interface AppointmentCreatedEmailTranslations {
   heading: string;
   headingPending: string;
   greeting: string;
+  body: string;
   bodyConfirmed: string;
   bodyPending: string;
   details: AppointmentDetailsLabels;

@@ -56,6 +56,7 @@
     "google-auth-library": "10.5.0",
     "ioredis": "^5.10.1",
     "js-yaml": "^4.1.1",
+    "liquidjs": "^10.28.0",
     "lodash": "^4.18.1",
     "mime-types": "^3.0.2",
     "minio": "^8.0.7",
@@ -74,6 +75,7 @@
     "reflect-metadata": "^0.2.2",
     "resend": "^6.10.0",
     "rxjs": "^7.8.2",
+    "sanitize-html": "^2.17.6",
     "sharp": "^0.34.5",
     "typeorm": "^0.3.28"
   },
@@ -101,6 +103,7 @@
     "@types/passport-jwt": "^4.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/sanitize-html": "^2.16.1",
     "@types/supertest": "^7.2.0",
     "eslint": "^10.2.0",
     "eslint-plugin-react": "^7.37.5",
@@ -127,8 +130,22 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)sx?$": "ts-jest"
+      "^.+\\.tsx?$": "ts-jest",
+      "^.+\\.jsx?$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "allowJs": true,
+            "module": "CommonJS",
+            "moduleResolution": "Node",
+            "target": "ES2023"
+          }
+        }
+      ]
     },
+    "transformIgnorePatterns": [
+      "/node_modules/\\.pnpm/(?!(htmlparser2|domhandler|domutils|dom-serializer|domelementtype|entities)@)"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],

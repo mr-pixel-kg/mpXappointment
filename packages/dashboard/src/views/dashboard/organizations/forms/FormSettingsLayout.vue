@@ -3,7 +3,7 @@ import { computed, onMounted, watch } from 'vue';
 import { useRoute, RouterLink, RouterView } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Settings, Users, Hammer } from 'lucide-vue-next';
+import { Settings, Users, Hammer, Mail } from 'lucide-vue-next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -32,6 +32,7 @@ const tabs = [
   { value: 'general', labelKey: 'forms.settings.tabs.general', icon: Settings },
   { value: 'builder', labelKey: 'forms.settings.tabs.builder', icon: Hammer },
   { value: 'members', labelKey: 'forms.settings.tabs.members', icon: Users },
+  { value: 'emails', labelKey: 'forms.settings.tabs.emails', icon: Mail },
 ];
 
 const currentTab = computed(() => {
@@ -68,7 +69,7 @@ watch(formSlug, () => {
       :model-value="currentTab"
       class="w-full"
     >
-      <TabsList class="grid w-full grid-cols-3 lg:w-fit">
+      <TabsList class="grid w-full grid-cols-4 lg:w-fit">
         <RouterLink
           v-for="tab in tabs"
           :key="tab.value"

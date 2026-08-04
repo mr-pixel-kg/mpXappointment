@@ -96,6 +96,15 @@ export class AppointmentsService {
     return this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
   }
 
+  private getTemplateContext(
+    appointment: Appointment,
+  ): { organizationId: string; formId?: string } | undefined {
+    const orgId = appointment.calendar?.organization?.id;
+    if (!orgId) return undefined;
+    const formId = appointment.formSubmission?.calendarForm?.form?.id;
+    return { organizationId: orgId, formId };
+  }
+
   private getDashboardCalendarUrl(calendar: {
     slug: string;
     organization: { slug: string };
@@ -320,6 +329,11 @@ export class AppointmentsService {
       actor: { type: 'system' as const },
     };
 
+    const templateContext = {
+      organizationId: calendar.organization.id,
+      formId: calendarForm.form?.id,
+    };
+
     if (status === AppointmentStatus.CONFIRMED) {
       void (async () => {
         try {
@@ -342,6 +356,7 @@ export class AppointmentsService {
             confirmationToken,
             policy.allowCancellation ? cancellationToken : undefined,
             meetingUrl ?? undefined,
+            templateContext,
           );
         } catch (err: unknown) {
           const msg = err instanceof Error ? err.message : 'Unknown error';
@@ -361,6 +376,8 @@ export class AppointmentsService {
         status,
         confirmationToken,
         policy.allowCancellation ? cancellationToken : undefined,
+        undefined,
+        templateContext,
       ).catch((err: unknown) => {
         const message = err instanceof Error ? err.message : 'Unknown error';
         this.logger.error(`Failed to send appointment created emails: ${message}`);
@@ -394,6 +411,7 @@ export class AppointmentsService {
     confirmationToken?: string,
     cancellationToken?: string,
     onlineMeetingUrl?: string,
+    templateContext?: { organizationId: string; formId?: string },
   ): Promise<void> {
     const bookingBaseUrl = this.getBookingBaseUrl(appointment);
     const confirmationUrl = confirmationToken
@@ -450,6 +468,7 @@ export class AppointmentsService {
           confirmationUrl,
           cancellationUrl,
           icsAttachment,
+          templateContext,
         );
         this.logger.debug(`Appointment created email sent to attendee: ${attendeeInfo.email}`);
       } catch (err: unknown) {
@@ -473,6 +492,7 @@ export class AppointmentsService {
             undefined,
             undefined,
             icsAttachment,
+            templateContext,
           );
           this.logger.debug(`Appointment notification sent to owner: ${owner.email}`);
         } catch (err: unknown) {
@@ -496,6 +516,7 @@ export class AppointmentsService {
         'calendar.organization',
         'formSubmission',
         'formSubmission.calendarForm',
+        'formSubmission.calendarForm.form',
         'bookingInstance',
       ],
     });
@@ -1024,6 +1045,7 @@ export class AppointmentsService {
           appointmentEmailData,
           cancellationUrl,
           icsAttachment,
+          this.getTemplateContext(appointment),
         );
         this.logger.debug(
           `Appointment confirmed email sent to attendee: ${attendeeEmailData.email}`,
@@ -1050,6 +1072,7 @@ export class AppointmentsService {
               undefined,
               undefined,
               icsAttachment,
+              this.getTemplateContext(appointment),
             );
             this.logger.debug(`Appointment confirmed notification sent to owner: ${owner.email}`);
           } catch (err: unknown) {
@@ -1113,6 +1136,7 @@ export class AppointmentsService {
           appointmentEmailData,
           reason,
           icsAttachment,
+          this.getTemplateContext(appointment),
         );
         this.logger.debug(
           `Appointment cancelled email sent to attendee: ${attendeeEmailData.email}`,
@@ -1139,6 +1163,7 @@ export class AppointmentsService {
               cancelledBy,
               reason,
               icsAttachment,
+              this.getTemplateContext(appointment),
             );
             this.logger.debug(`Appointment cancelled notification sent to owner: ${owner.email}`);
           } catch (err: unknown) {

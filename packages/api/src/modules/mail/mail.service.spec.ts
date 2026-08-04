@@ -335,7 +335,7 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          isPending: true,
+          data: expect.objectContaining({ isPending: true }),
         }),
       );
     });
@@ -358,7 +358,7 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          isPending: false,
+          data: expect.objectContaining({ isPending: false }),
         }),
       );
     });
@@ -377,11 +377,13 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          confirmationUrl: 'https://example.com/confirm/123',
-          cancellationUrl: 'https://example.com/cancel/123',
-          appointmentDate: expect.any(String),
-          appointmentTime: expect.any(String),
-          calendarName: 'Test Calendar',
+          data: expect.objectContaining({
+            confirmationUrl: 'https://example.com/confirm/123',
+            cancellationUrl: 'https://example.com/cancel/123',
+            appointmentDate: expect.any(String),
+            appointmentTime: expect.any(String),
+            calendarName: 'Test Calendar',
+          }),
         }),
       );
     });
@@ -432,8 +434,10 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          cancellationUrl: 'https://example.com/cancel/456',
-          calendarName: 'Confirmed Calendar',
+          data: expect.objectContaining({
+            cancellationUrl: 'https://example.com/cancel/456',
+            calendarName: 'Confirmed Calendar',
+          }),
         }),
       );
     });
@@ -455,12 +459,14 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          appointmentDate: expect.any(String),
-          appointmentTime: expect.any(String),
+          data: expect.objectContaining({
+            appointmentDate: expect.any(String),
+            appointmentTime: expect.any(String),
+          }),
         }),
       );
 
-      const callArgs = (createElement as jest.Mock).mock.calls[0][1];
+      const callArgs = (createElement as jest.Mock).mock.calls[0][1].data;
       expect(typeof callArgs.appointmentDate).toBe('string');
       expect(callArgs.appointmentDate.length).toBeGreaterThan(0);
       expect(typeof callArgs.appointmentTime).toBe('string');
@@ -509,8 +515,10 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          reason: 'Schedule conflict',
-          calendarName: 'Cancelled Calendar',
+          data: expect.objectContaining({
+            reason: 'Schedule conflict',
+            calendarName: 'Cancelled Calendar',
+          }),
         }),
       );
     });
@@ -530,7 +538,7 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          reason: undefined,
+          data: expect.objectContaining({ reason: undefined }),
         }),
       );
     });
@@ -588,12 +596,14 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          eventType: 'created',
-          attendeeName: 'Jane Doe',
-          attendeeEmail: 'jane@example.com',
-          attendeePhone: '+1234567890',
-          dashboardUrl: 'https://dashboard.example.com/appointments/appt-4',
-          calendarName: 'Owner Calendar',
+          data: expect.objectContaining({
+            eventType: 'created',
+            attendeeName: 'Jane Doe',
+            attendeeEmail: 'jane@example.com',
+            attendeePhone: '+1234567890',
+            dashboardUrl: 'https://dashboard.example.com/appointments/appt-4',
+            calendarName: 'Owner Calendar',
+          }),
         }),
       );
     });
@@ -623,9 +633,11 @@ describe('MailService', () => {
       expect(createElement).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          eventType: 'cancelled',
-          cancelledBy: 'attendee',
-          reason: 'No longer available',
+          data: expect.objectContaining({
+            eventType: 'cancelled',
+            cancelledBy: 'attendee',
+            reason: 'No longer available',
+          }),
         }),
       );
     });

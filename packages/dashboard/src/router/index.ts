@@ -201,6 +201,12 @@ const routes: RouteRecordRaw[] = [
                     component: () =>
                       import('@/views/dashboard/organizations/forms/settings/FormMembersView.vue'),
                   },
+                  {
+                    path: 'emails',
+                    name: 'form-settings-emails',
+                    component: () =>
+                      import('@/views/dashboard/organizations/forms/settings/FormEmailsView.vue'),
+                  },
                 ],
               },
             ],

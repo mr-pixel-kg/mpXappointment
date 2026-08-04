@@ -632,13 +632,12 @@
       "export": "Export",
       "tagsManager": {
         "title": "Organization Tags",
-        "description": "Create and manage tags for organizing your calendars and forms.",
+        "description": "Description",
         "add": "Add Tag",
         "searchPlaceholder": "Search tags...",
         "count": "{count} tags",
         "empty": "No tags yet. Create your first tag to start organizing.",
         "name": "Name",
-        "description": "Description",
         "color": "Color",
         "scope": "Scope",
         "group": "Group",
@@ -1671,7 +1670,8 @@
       "tabs": {
         "general": "General",
         "builder": "Builder",
-        "members": "Members"
+        "members": "Members",
+        "emails": "Emails"
       },
       "generalForm": {
         "title": "General Settings",
@@ -2903,6 +2903,57 @@
       "success": "Export downloaded successfully.",
       "errors": {
         "exportFailed": "Failed to export data."
+      }
+    }
+  },
+  "mailTemplates": {
+    "title": "Email Templates",
+    "description": "Customize the email templates sent for appointments on this form.",
+    "selectTemplate": "Select template",
+    "customized": "Customized",
+    "valid": "Valid",
+    "invalid": "Has errors",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Template saved successfully",
+    "resetToDefault": "Reset to Default",
+    "resetSuccess": "Template reset to default",
+    "showPreview": "Show Preview",
+    "hidePreview": "Hide Preview",
+    "types": {
+      "appointmentCreated": "Appointment Created",
+      "appointmentConfirmed": "Appointment Confirmed",
+      "appointmentCancelled": "Appointment Cancelled",
+      "ownerNotification": "Owner Notification"
+    },
+    "errors": {
+      "loadFailed": "Failed to load template",
+      "saveFailed": "Failed to save template",
+      "resetFailed": "Failed to reset template",
+      "validateFailed": "Failed to validate template",
+      "previewFailed": "Failed to generate preview"
+    },
+    "unsavedChanges": "You have unsaved changes. Do you want to discard them?",
+    "readOnlyHint": "You do not have permission to edit the email templates of this form.",
+    "selectLanguage": "Select language",
+    "subjectLabel": "Subject",
+    "subjectPlaceholder": "Leave empty to use the default subject",
+    "resizeEditor": "Resize editor width",
+    "preview": {
+      "title": "Email preview",
+      "subject": "Subject",
+      "empty": "No preview available yet"
+    },
+    "editor": {
+      "ariaLabel": "Email template editor",
+      "variableHint": "Inserts the value of {path}",
+      "snippets": {
+        "if": "Conditional block",
+        "ifElse": "Conditional block with fallback",
+        "unless": "Block when condition is not met",
+        "for": "Loop over a list",
+        "default": "Fallback value when empty",
+        "date": "Format a date"
       }
     }
   }

@@ -17,6 +17,9 @@ import { DEFAULT_JOB_OPTIONS, JobPriority } from '../../queue/queue.constants';
 import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';
 import type { LegalInfo } from './interfaces/legal.interface';
 import type { EmailJobData } from './interfaces/mail-job.interface';
+import { MailTemplatesService } from '../mail-templates/mail-templates.service';
+import { MailTemplateType } from '../mail-templates/enums/mail-template-type.enum';
+import { TemplateEngineService } from './template-engine/template-engine.service';
 import type {
   AppointmentCancelledEmailTranslations,
   AppointmentConfirmedEmailTranslations,
@@ -29,6 +32,7 @@ import type {
   FooterTranslations,
   LoginMetadata,
   LoginNotificationEmailTranslations,
+  MailTemplateContext,
   OrganizationInvitationEmailTranslations,
   PasswordResetEmailTranslations,
   SendEmailOptions,
@@ -51,6 +55,12 @@ import { PasswordResetEmail } from './templates/PasswordResetEmail';
 import { VerificationEmail } from './templates/VerificationEmail';
 import { WelcomeEmail } from './templates/WelcomeEmail';
 
+interface CustomTemplateResult {
+  html: string;
+  text: string;
+  subject?: string;
+}
+
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
@@ -63,6 +73,8 @@ export class MailService {
     private readonly configService: ConfigService,
     private readonly auditService: AuditService,
     private readonly i18n: I18nService,
+    @Optional() private readonly mailTemplatesService?: MailTemplatesService,
+    @Optional() private readonly templateEngineService?: TemplateEngineService,
     @Optional() @InjectRegisteredQueue('MAIL') private readonly mailQueue?: Queue<EmailJobData>,
   ) {
     this.mailConfig = this.configService.getOrThrow<MailConfig>('mail');
@@ -73,6 +85,52 @@ export class MailService {
       this.logger.debug('Mail service initialized with queue enabled');
     } else {
       this.logger.debug('Mail service initialized with direct sending');
+    }
+  }
+
+  private async tryRenderCustomTemplate(
+    templateType: MailTemplateType,
+    language: string,
+    templateContext: MailTemplateContext | undefined,
+    translations: unknown,
+    dataProps: Record<string, unknown>,
+    templateComponent: React.FunctionComponent<Record<string, unknown>>,
+  ): Promise<CustomTemplateResult | null> {
+    if (!templateContext || !this.mailTemplatesService || !this.templateEngineService) {
+      return null;
+    }
+
+    try {
+      const template = await this.mailTemplatesService.findActiveTemplate(
+        templateType,
+        language,
+        templateContext.organizationId,
+        templateContext.formId,
+      );
+      if (!template) return null;
+
+      const config = this.mailTemplatesService.getConfig(templateType);
+      const variables = config.buildVariables(translations as Record<string, unknown>, dataProps);
+      const customBody = await this.templateEngineService.render(template.body, variables);
+
+      const fullElement = createElement(templateComponent, {
+        translations,
+        legal: this.getLegalInfo(),
+        data: dataProps,
+        customBody,
+      } as Record<string, unknown>);
+
+      const { html, text } = await this.renderTemplate(fullElement as ReactElement);
+      const subject = template.subjectTemplate
+        ? await this.templateEngineService.renderSubject(template.subjectTemplate, variables)
+        : undefined;
+
+      return { html, text, subject: subject || undefined };
+    } catch (error) {
+      this.logger.error(
+        `Failed to render custom template (type=${templateType}, org=${templateContext.organizationId}): ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+      return null;
     }
   }
 
@@ -572,6 +630,7 @@ export class MailService {
     confirmationUrl?: string,
     cancellationUrl?: string,
     icsAttachment?: EmailAttachment,
+    templateContext?: MailTemplateContext,
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
@@ -590,13 +649,20 @@ export class MailService {
     );
 
     const translations: AppointmentCreatedEmailTranslations = {
-      preview: this.translate('mail.appointmentCreated.preview', lang),
+      preview: isPending
+        ? this.translate('mail.appointmentCreated.previewPending', lang)
+        : this.translate('mail.appointmentCreated.preview', lang),
       previewPending: this.translate('mail.appointmentCreated.previewPending', lang),
-      heading: this.translate('mail.appointmentCreated.heading', lang),
+      heading: isPending
+        ? this.translate('mail.appointmentCreated.headingPending', lang)
+        : this.translate('mail.appointmentCreated.heading', lang),
       headingPending: this.translate('mail.appointmentCreated.headingPending', lang),
       greeting: this.translate('mail.appointmentCreated.greeting', lang, { userName }),
       bodyConfirmed: this.translate('mail.appointmentCreated.bodyConfirmed', lang),
       bodyPending: this.translate('mail.appointmentCreated.bodyPending', lang),
+      body: isPending
+        ? this.translate('mail.appointmentCreated.bodyPending', lang)
+        : this.translate('mail.appointmentCreated.bodyConfirmed', lang),
       details: {
         dateLabel: this.translate('mail.appointmentCreated.details.dateLabel', lang),
         timeLabel: this.translate('mail.appointmentCreated.details.timeLabel', lang),
@@ -614,7 +680,7 @@ export class MailService {
       footer: this.getFooterTranslations(lang),
     };
 
-    const subject = isPending
+    const defaultSubject = isPending
       ? this.translate('mail.appointmentCreated.subjectPending', lang, {
           calendarName: appointment.calendarName,
         })
@@ -622,19 +688,35 @@ export class MailService {
           calendarName: appointment.calendarName,
         });
 
-    const { html, text } = await this.renderTemplate(
-      createElement(AppointmentCreatedEmail, {
-        translations,
-        legal: this.getLegalInfo(),
-        isPending,
-        appointmentDate,
-        appointmentTime,
-        calendarName: appointment.calendarName,
-        confirmationUrl,
-        cancellationUrl: cancellationUrl || undefined,
-        onlineMeetingUrl: appointment.onlineMeetingUrl,
-      }),
+    const dataProps = {
+      isPending,
+      appointmentDate,
+      appointmentTime,
+      calendarName: appointment.calendarName,
+      confirmationUrl,
+      cancellationUrl: cancellationUrl || undefined,
+      onlineMeetingUrl: appointment.onlineMeetingUrl,
+    };
+
+    const customResult = await this.tryRenderCustomTemplate(
+      MailTemplateType.APPOINTMENT_CREATED,
+      lang,
+      templateContext,
+      translations,
+      dataProps,
+      AppointmentCreatedEmail as unknown as React.FunctionComponent<Record<string, unknown>>,
     );
+
+    const { html, text } =
+      customResult ??
+      (await this.renderTemplate(
+        createElement(AppointmentCreatedEmail, {
+          translations,
+          legal: this.getLegalInfo(),
+          data: dataProps,
+        }),
+      ));
+    const subject = customResult?.subject ?? defaultSubject;
 
     await this.sendEmail(
       {
@@ -654,6 +736,7 @@ export class MailService {
     appointment: AppointmentEmailData,
     cancellationUrl?: string,
     icsAttachment?: EmailAttachment,
+    templateContext?: MailTemplateContext,
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
@@ -693,21 +776,37 @@ export class MailService {
       footer: this.getFooterTranslations(lang),
     };
 
-    const subject = this.translate('mail.appointmentConfirmed.subject', lang, {
+    const defaultSubject = this.translate('mail.appointmentConfirmed.subject', lang, {
       calendarName: appointment.calendarName,
     });
 
-    const { html, text } = await this.renderTemplate(
-      createElement(AppointmentConfirmedEmail, {
-        translations,
-        legal: this.getLegalInfo(),
-        appointmentDate,
-        appointmentTime,
-        calendarName: appointment.calendarName,
-        cancellationUrl: cancellationUrl || undefined,
-        onlineMeetingUrl: appointment.onlineMeetingUrl,
-      }),
+    const dataProps = {
+      appointmentDate,
+      appointmentTime,
+      calendarName: appointment.calendarName,
+      cancellationUrl: cancellationUrl || undefined,
+      onlineMeetingUrl: appointment.onlineMeetingUrl,
+    };
+
+    const customResult = await this.tryRenderCustomTemplate(
+      MailTemplateType.APPOINTMENT_CONFIRMED,
+      lang,
+      templateContext,
+      translations,
+      dataProps,
+      AppointmentConfirmedEmail as unknown as React.FunctionComponent<Record<string, unknown>>,
     );
+
+    const { html, text } =
+      customResult ??
+      (await this.renderTemplate(
+        createElement(AppointmentConfirmedEmail, {
+          translations,
+          legal: this.getLegalInfo(),
+          data: dataProps,
+        }),
+      ));
+    const subject = customResult?.subject ?? defaultSubject;
 
     await this.sendEmail(
       {
@@ -727,6 +826,7 @@ export class MailService {
     appointment: AppointmentEmailData,
     reason?: string,
     icsAttachment?: EmailAttachment,
+    templateContext?: MailTemplateContext,
   ): Promise<void> {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
@@ -758,20 +858,36 @@ export class MailService {
       footer: this.getFooterTranslations(lang),
     };
 
-    const subject = this.translate('mail.appointmentCancelled.subject', lang, {
+    const defaultSubject = this.translate('mail.appointmentCancelled.subject', lang, {
       calendarName: appointment.calendarName,
     });
 
-    const { html, text } = await this.renderTemplate(
-      createElement(AppointmentCancelledEmail, {
-        translations,
-        legal: this.getLegalInfo(),
-        appointmentDate,
-        appointmentTime,
-        calendarName: appointment.calendarName,
-        reason,
-      }),
+    const dataProps = {
+      appointmentDate,
+      appointmentTime,
+      calendarName: appointment.calendarName,
+      reason,
+    };
+
+    const customResult = await this.tryRenderCustomTemplate(
+      MailTemplateType.APPOINTMENT_CANCELLED,
+      lang,
+      templateContext,
+      translations,
+      dataProps,
+      AppointmentCancelledEmail as unknown as React.FunctionComponent<Record<string, unknown>>,
     );
+
+    const { html, text } =
+      customResult ??
+      (await this.renderTemplate(
+        createElement(AppointmentCancelledEmail, {
+          translations,
+          legal: this.getLegalInfo(),
+          data: dataProps,
+        }),
+      ));
+    const subject = customResult?.subject ?? defaultSubject;
 
     await this.sendEmail(
       {
@@ -795,6 +911,7 @@ export class MailService {
     cancelledBy?: 'attendee' | 'admin',
     reason?: string,
     icsAttachment?: EmailAttachment,
+    templateContext?: MailTemplateContext,
   ): Promise<void> {
     const lang = this.getLanguage(owner);
     const ownerName = this.getUserName(owner);
@@ -867,25 +984,43 @@ export class MailService {
       footer: this.getFooterTranslations(lang),
     };
 
-    const subject = this.translate(`${eventTypeKey}.subject`, lang, { attendeeName });
+    const defaultSubject = this.translate(`${eventTypeKey}.subject`, lang, { attendeeName });
 
-    const { html, text } = await this.renderTemplate(
-      createElement(AppointmentOwnerNotificationEmail, {
-        translations,
-        legal: this.getLegalInfo(),
-        eventType,
-        attendeeName,
-        attendeeEmail: attendee.email,
-        attendeePhone: attendee.phone,
-        appointmentDate,
-        appointmentTime,
-        calendarName: appointment.calendarName,
-        dashboardUrl,
-        cancelledBy,
-        reason,
-        onlineMeetingUrl: appointment.onlineMeetingUrl,
-      }),
+    const dataProps = {
+      eventType,
+      attendeeName,
+      attendeeEmail: attendee.email,
+      attendeePhone: attendee.phone,
+      appointmentDate,
+      appointmentTime,
+      calendarName: appointment.calendarName,
+      dashboardUrl,
+      cancelledBy,
+      reason,
+      onlineMeetingUrl: appointment.onlineMeetingUrl,
+    };
+
+    const customResult = await this.tryRenderCustomTemplate(
+      MailTemplateType.APPOINTMENT_OWNER_NOTIFICATION,
+      lang,
+      templateContext,
+      translations,
+      dataProps,
+      AppointmentOwnerNotificationEmail as unknown as React.FunctionComponent<
+        Record<string, unknown>
+      >,
     );
+
+    const { html, text } =
+      customResult ??
+      (await this.renderTemplate(
+        createElement(AppointmentOwnerNotificationEmail, {
+          translations,
+          legal: this.getLegalInfo(),
+          data: dataProps,
+        }),
+      ));
+    const subject = customResult?.subject ?? defaultSubject;
 
     await this.sendEmail(
       {
