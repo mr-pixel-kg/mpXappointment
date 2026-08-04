@@ -15,7 +15,7 @@ import { MailConfig } from '../../config/mail.config';
 import { InjectRegisteredQueue } from '../../queue/decorators/inject-registered-queue.decorator';
 import { DEFAULT_JOB_OPTIONS, JobPriority } from '../../queue/queue.constants';
 import { MAIL_PROVIDER_TOKEN } from './constants/mail.constants';
-import type { LegalInfo } from './interfaces/legal.interface';
+import { type LegalInfo, buildLegalInfo } from './interfaces/legal.interface';
 import type { EmailJobData } from './interfaces/mail-job.interface';
 import { MailTemplatesService } from '../mail-templates/mail-templates.service';
 import { MailTemplateType } from '../mail-templates/enums/mail-template-type.enum';
@@ -167,17 +167,7 @@ export class MailService {
   }
 
   private getLegalInfo(): LegalInfo {
-    return {
-      companyName: this.mailConfig.API_MAIL_LEGAL_COMPANY_NAME,
-      street: this.mailConfig.API_MAIL_LEGAL_STREET,
-      city: this.mailConfig.API_MAIL_LEGAL_CITY,
-      registration: this.mailConfig.API_MAIL_LEGAL_REGISTRATION,
-      vatId: this.mailConfig.API_MAIL_LEGAL_VAT_ID,
-      owner: this.mailConfig.API_MAIL_LEGAL_OWNER,
-      phone: this.mailConfig.API_MAIL_LEGAL_PHONE,
-      email: this.mailConfig.API_MAIL_LEGAL_CONTACT_EMAIL,
-      privacyUrl: this.mailConfig.API_MAIL_LEGAL_PRIVACY_URL,
-    };
+    return buildLegalInfo(this.mailConfig);
   }
 
   private async sendEmail(

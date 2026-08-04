@@ -1,10 +1,12 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { render } from '@react-email/render';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { IsNull, Repository } from 'typeorm';
 
+import type { MailConfig } from '../../config/mail.config';
 import { ActorType, EventTypes } from '../audit/constants/audit.constants';
 import { AuditService } from '../audit/audit.service';
 import type {
@@ -13,6 +15,7 @@ import type {
   VariableSchemaNode,
   VariableSchemaObject,
 } from '../mail/interfaces/template-config.interface';
+import { buildLegalInfo } from '../mail/interfaces/legal.interface';
 import { TemplateEngineService } from '../mail/template-engine/template-engine.service';
 import { templateConfig as cancelledConfig } from '../mail/templates/AppointmentCancelledEmail';
 import { templateConfig as confirmedConfig } from '../mail/templates/AppointmentConfirmedEmail';
@@ -47,13 +50,17 @@ interface CacheEntry {
 export class MailTemplatesService {
   private readonly logger = new Logger(MailTemplatesService.name);
   private readonly activeTemplateCache = new Map<string, CacheEntry>();
+  private readonly mailConfig: MailConfig;
 
   constructor(
     @InjectRepository(MailTemplate)
     private readonly repository: Repository<MailTemplate>,
     private readonly templateEngine: TemplateEngineService,
     private readonly auditService: AuditService,
-  ) {}
+    private readonly configService: ConfigService,
+  ) {
+    this.mailConfig = this.configService.getOrThrow<MailConfig>('mail');
+  }
 
   getConfig(templateType: MailTemplateType): TemplateConfig {
     const config = TEMPLATES[templateType];
@@ -245,6 +252,7 @@ export class MailTemplatesService {
       translations,
       data: dataProps,
       customBody,
+      legal: buildLegalInfo(this.mailConfig),
     });
 
     const html = await render(element as ReactElement);
