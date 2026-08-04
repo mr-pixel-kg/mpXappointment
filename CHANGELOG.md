@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.7.1...v0.8.0) (2026-08-04)
+
+
+### Features
+
+* add customizable appointment email templates ([#711](https://github.com/mr-pixel-kg/mpXappointment/issues/711)) ([6f25645](https://github.com/mr-pixel-kg/mpXappointment/commit/6f25645bca3c5d420d294a8c211a934e2bd82479))
+
+
+### Bug Fixes
+
+* missing legal info object ([23db61a](https://github.com/mr-pixel-kg/mpXappointment/commit/23db61a3db6d01ac784bfa3479b5c60c60867ed8))
+
 ## [0.7.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.7.0...v0.7.1) (2026-07-01)
 
 
