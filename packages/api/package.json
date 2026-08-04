@@ -130,8 +130,22 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)sx?$": "ts-jest"
+      "^.+\\.tsx?$": "ts-jest",
+      "^.+\\.jsx?$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "allowJs": true,
+            "module": "CommonJS",
+            "moduleResolution": "Node",
+            "target": "ES2023"
+          }
+        }
+      ]
     },
+    "transformIgnorePatterns": [
+      "/node_modules/\\.pnpm/(?!(htmlparser2|domhandler|domutils|dom-serializer|domelementtype|entities)@)"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],

@@ -234,6 +234,7 @@ describe('AppointmentsService', () => {
           'calendar.organization',
           'formSubmission',
           'formSubmission.calendarForm',
+          'formSubmission.calendarForm.form',
           'bookingInstance',
         ],
       });
@@ -793,6 +794,7 @@ describe('AppointmentsService', () => {
           'calendar.organization',
           'formSubmission',
           'formSubmission.calendarForm',
+          'formSubmission.calendarForm.form',
           'bookingInstance',
         ],
       });
@@ -842,6 +844,7 @@ describe('AppointmentsService', () => {
           'calendar.organization',
           'formSubmission',
           'formSubmission.calendarForm',
+          'formSubmission.calendarForm.form',
           'bookingInstance',
         ],
       });
@@ -1096,6 +1099,10 @@ describe('AppointmentsService', () => {
         expect.any(String),
         expect.any(String),
         expect.any(Object),
+        expect.objectContaining({
+          organizationId: expect.any(String),
+          formId: expect.any(String),
+        }),
       );
 
       expect(mockMailService.sendAppointmentOwnerNotification).toHaveBeenCalledWith(
@@ -1107,6 +1114,10 @@ describe('AppointmentsService', () => {
         undefined,
         undefined,
         expect.any(Object),
+        expect.objectContaining({
+          organizationId: expect.any(String),
+          formId: expect.any(String),
+        }),
       );
     });
 
