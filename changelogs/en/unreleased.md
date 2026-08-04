@@ -8,4 +8,6 @@
 
 ### Fixed
 
+- Mail template preview now uses the selected language instead of always English
+
 ### Removed

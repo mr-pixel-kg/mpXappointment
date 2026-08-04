@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { render } from '@react-email/render';
+import { I18nService } from 'nestjs-i18n';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { IsNull, Repository } from 'typeorm';
@@ -16,6 +17,7 @@ import type {
   VariableSchemaObject,
 } from '../mail/interfaces/template-config.interface';
 import { buildLegalInfo } from '../mail/interfaces/legal.interface';
+import { DEFAULT_TEMPLATE_LANGUAGE } from '../mail/template-engine/template-engine.constants';
 import { TemplateEngineService } from '../mail/template-engine/template-engine.service';
 import { templateConfig as cancelledConfig } from '../mail/templates/AppointmentCancelledEmail';
 import { templateConfig as confirmedConfig } from '../mail/templates/AppointmentConfirmedEmail';
@@ -58,6 +60,7 @@ export class MailTemplatesService {
     private readonly templateEngine: TemplateEngineService,
     private readonly auditService: AuditService,
     private readonly configService: ConfigService,
+    private readonly i18n: I18nService,
   ) {
     this.mailConfig = this.configService.getOrThrow<MailConfig>('mail');
   }
@@ -242,7 +245,7 @@ export class MailTemplatesService {
     subjectTemplate?: string,
   ): Promise<TemplatePreviewResponseDto> {
     const config = this.getConfig(templateType);
-    const translations = this.getPreviewTranslations(config);
+    const translations = this.getPreviewTranslations(config, language);
     const dataProps = this.getPreviewData(config);
     const variables = config.buildVariables(translations, dataProps);
 
@@ -295,17 +298,47 @@ export class MailTemplatesService {
     }
   }
 
-  private buildPreviewVariables(templateType: MailTemplateType): TemplateVariables {
+  private buildPreviewVariables(
+    templateType: MailTemplateType,
+    language: string = DEFAULT_TEMPLATE_LANGUAGE,
+  ): TemplateVariables {
     const config = this.getConfig(templateType);
-    return config.buildVariables(this.getPreviewTranslations(config), this.getPreviewData(config));
+    return config.buildVariables(
+      this.getPreviewTranslations(config, language),
+      this.getPreviewData(config),
+    );
   }
 
-  private getPreviewTranslations(config: TemplateConfig): Record<string, unknown> {
-    return (config.previewProps.translations as Record<string, unknown>) ?? {};
+  private getPreviewTranslations(
+    config: TemplateConfig,
+    language: string,
+  ): Record<string, unknown> {
+    const args = {
+      ...config.previewArgs,
+      appName: this.mailConfig.API_MAIL_FROM_NAME,
+      year: new Date().getFullYear(),
+    };
+
+    const resolve = (key: string, extra?: Record<string, unknown>): unknown =>
+      this.i18n.t(key, { lang: language, args: { ...args, ...extra } });
+
+    const footer = resolve('mail.footer') as Record<string, unknown>;
+
+    if (config.buildPreviewTranslations) {
+      return config.buildPreviewTranslations(resolve, footer);
+    }
+
+    const {
+      subject: _subject,
+      subjectPending: _subjectPending,
+      ...rest
+    } = resolve(config.i18nKey) as Record<string, unknown>;
+
+    return { ...rest, footer };
   }
 
   private getPreviewData(config: TemplateConfig): Record<string, unknown> {
-    return (config.previewProps.data as Record<string, unknown>) ?? {};
+    return config.previewData;
   }
 
   private toVariableNodes(schema: VariableSchemaObject, prefix: string): TemplateVariableNodeDto[] {
@@ -325,6 +358,9 @@ export class MailTemplatesService {
 
     if (Array.isArray(node)) {
       const [item] = node;
+      if (item === undefined) {
+        return { name, path, type: 'array' };
+      }
       const itemNode = this.toVariableNode(name, item, path);
       return { name, path, type: 'array', children: itemNode.children };
     }

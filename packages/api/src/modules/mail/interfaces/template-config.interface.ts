@@ -20,6 +20,8 @@ export interface TemplateVariableSchema {
   data: VariableSchemaObject;
 }
 
+export type TranslationResolver = (key: string, args?: Record<string, unknown>) => unknown;
+
 export interface TemplateConfig {
   type: MailTemplateType;
   component: FunctionComponent<Record<string, unknown>>;
@@ -27,6 +29,12 @@ export interface TemplateConfig {
   defaultBody: string;
   variables: TemplateVariableSchema;
   previewProps: Record<string, unknown>;
+  previewArgs: Record<string, unknown>;
+  previewData: Record<string, unknown>;
+  buildPreviewTranslations?(
+    resolve: TranslationResolver,
+    footer: Record<string, unknown>,
+  ): Record<string, unknown>;
   buildVariables(
     translations: Record<string, unknown>,
     dataProps: Record<string, unknown>,

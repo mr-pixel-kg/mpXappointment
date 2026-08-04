@@ -115,7 +115,24 @@ export class TemplateEngineService {
       return { message: 'Unknown template error' };
     }
 
-    const candidate = error as Error & { line?: number; col?: number; column?: number };
+    const { line, column } = this.toPosition(error);
+
+    return { message: this.cleanMessage(error.message), line, column };
+  }
+
+  private toPosition(error: Error): { line?: number; column?: number } {
+    const candidate = error as Error & {
+      line?: number;
+      col?: number;
+      column?: number;
+      token?: { getPosition?: () => [number, number] };
+    };
+
+    if (typeof candidate.token?.getPosition === 'function') {
+      const [line, column] = candidate.token.getPosition();
+      if (typeof line === 'number' && typeof column === 'number') return { line, column };
+    }
+
     const line = typeof candidate.line === 'number' ? candidate.line : undefined;
     const column =
       typeof candidate.col === 'number'
@@ -124,7 +141,7 @@ export class TemplateEngineService {
           ? candidate.column
           : undefined;
 
-    return { message: this.cleanMessage(error.message), line, column };
+    return { line, column };
   }
 
   private cleanMessage(message: string): string {
