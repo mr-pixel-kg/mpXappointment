@@ -41,6 +41,27 @@ export interface TemplateConfig {
   ): TemplateVariables;
 }
 
+export function buildPreviewTranslations(
+  config: TemplateConfig,
+  translate: (key: string, args: Record<string, unknown>) => unknown,
+  args: Record<string, unknown>,
+): Record<string, unknown> {
+  const resolve: TranslationResolver = (key, extra) => translate(key, { ...args, ...extra });
+  const footer = resolve('mail.footer') as Record<string, unknown>;
+
+  if (config.buildPreviewTranslations) {
+    return config.buildPreviewTranslations(resolve, footer);
+  }
+
+  const {
+    subject: _subject,
+    subjectPending: _subjectPending,
+    ...rest
+  } = resolve(config.i18nKey) as Record<string, unknown>;
+
+  return { ...rest, footer };
+}
+
 export function defaultBuildVariables(
   translations: Record<string, unknown>,
   dataProps: Record<string, unknown>,

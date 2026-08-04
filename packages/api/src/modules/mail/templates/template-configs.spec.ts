@@ -6,6 +6,7 @@ import { templateConfig as cancelledConfig } from './AppointmentCancelledEmail';
 import { templateConfig as confirmedConfig } from './AppointmentConfirmedEmail';
 import { templateConfig as createdConfig } from './AppointmentCreatedEmail';
 import { templateConfig as ownerConfig } from './AppointmentOwnerNotificationEmail';
+import { buildPreviewTranslations } from '../interfaces/template-config.interface';
 import type { TemplateConfig } from '../interfaces/template-config.interface';
 
 const CONFIGS: TemplateConfig[] = [createdConfig, confirmedConfig, cancelledConfig, ownerConfig];
@@ -22,26 +23,12 @@ const i18n = createMockI18nService();
 const resolvePreviewTranslations = (
   config: TemplateConfig,
   language: string,
-): Record<string, unknown> => {
-  const args = { ...config.previewArgs, appName: 'Test App', year: 2026 };
-
-  const resolve = (key: string, extra?: Record<string, unknown>): unknown =>
-    i18n.t(key, { lang: language, args: { ...args, ...extra } });
-
-  const footer = resolve('mail.footer') as Record<string, unknown>;
-
-  if (config.buildPreviewTranslations) {
-    return config.buildPreviewTranslations(resolve, footer);
-  }
-
-  const {
-    subject: _subject,
-    subjectPending: _subjectPending,
-    ...rest
-  } = resolve(config.i18nKey) as Record<string, unknown>;
-
-  return { ...rest, footer };
-};
+): Record<string, unknown> =>
+  buildPreviewTranslations(config, (key, args) => i18n.t(key, { lang: language, args }), {
+    ...config.previewArgs,
+    appName: 'Test App',
+    year: 2026,
+  });
 
 describe('template configs', () => {
   afterEach(() => {

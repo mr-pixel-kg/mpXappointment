@@ -10,6 +10,7 @@ import { IsNull, Repository } from 'typeorm';
 import type { MailConfig } from '../../config/mail.config';
 import { ActorType, EventTypes } from '../audit/constants/audit.constants';
 import { AuditService } from '../audit/audit.service';
+import { buildPreviewTranslations } from '../mail/interfaces/template-config.interface';
 import type {
   TemplateConfig,
   TemplateVariables,
@@ -319,22 +320,11 @@ export class MailTemplatesService {
       year: new Date().getFullYear(),
     };
 
-    const resolve = (key: string, extra?: Record<string, unknown>): unknown =>
-      this.i18n.t(key, { lang: language, args: { ...args, ...extra } });
-
-    const footer = resolve('mail.footer') as Record<string, unknown>;
-
-    if (config.buildPreviewTranslations) {
-      return config.buildPreviewTranslations(resolve, footer);
-    }
-
-    const {
-      subject: _subject,
-      subjectPending: _subjectPending,
-      ...rest
-    } = resolve(config.i18nKey) as Record<string, unknown>;
-
-    return { ...rest, footer };
+    return buildPreviewTranslations(
+      config,
+      (key, translateArgs) => this.i18n.t(key, { lang: language, args: translateArgs }),
+      args,
+    );
   }
 
   private getPreviewData(config: TemplateConfig): Record<string, unknown> {
