@@ -699,4 +699,135 @@ describe('MailService', () => {
       );
     });
   });
+
+  describe('appointment date formatting', () => {
+    const attendee = (language: 'en' | 'de'): AttendeeEmailData => ({
+      firstName: 'Jane',
+      lastName: 'Doe',
+      email: 'jane@example.com',
+      language,
+    });
+
+    const appointment = (
+      start: string,
+      end: string,
+      timezone = 'Europe/Berlin',
+    ): AppointmentEmailData => ({
+      appointmentId: 'appt-range',
+      calendarName: 'Range Calendar',
+      start: new Date(start),
+      end: new Date(end),
+      timezone,
+      status: 'confirmed',
+    });
+
+    function renderedDate(): string {
+      const calls = (createElement as jest.Mock).mock.calls;
+      return calls[calls.length - 1][1].data.appointmentDate;
+    }
+
+    it('renders a single weekday-style date for same-day appointments (en)', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        appointment('2030-06-17T08:00:00Z', '2030-06-17T15:00:00Z'),
+        'https://cancel',
+      );
+
+      expect(renderedDate()).toBe('Monday, June 17, 2030');
+    });
+
+    it('renders a single weekday-style date for same-day appointments (de)', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('de'),
+        appointment('2030-06-17T08:00:00Z', '2030-06-17T15:00:00Z'),
+        'https://cancel',
+      );
+
+      expect(renderedDate()).toBe('Montag, 17. Juni 2030');
+    });
+
+    it('renders a date range for multi-day appointments (en)', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        appointment('2030-06-17T07:00:00Z', '2030-06-21T15:00:00Z'),
+        'https://cancel',
+      );
+
+      const value = renderedDate();
+      expect(value).toContain('17');
+      expect(value).toContain('21');
+      expect(value).toContain('2030');
+      expect(value).not.toBe('Monday, June 17, 2030');
+    });
+
+    it('renders a date range for multi-day appointments (de)', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('de'),
+        appointment('2030-06-17T07:00:00Z', '2030-06-21T15:00:00Z'),
+        'https://cancel',
+      );
+
+      const value = renderedDate();
+      expect(value).toContain('17');
+      expect(value).toContain('21');
+      expect(value).toContain('Juni');
+    });
+
+    it('decides single-day vs range using the appointment timezone', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        appointment('2030-06-17T22:30:00Z', '2030-06-17T23:30:00Z', 'Europe/Berlin'),
+        'https://cancel',
+      );
+
+      expect(renderedDate()).toBe('Tuesday, June 18, 2030');
+
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        appointment('2030-06-17T22:30:00Z', '2030-06-17T23:30:00Z', 'UTC'),
+        'https://cancel',
+      );
+
+      expect(renderedDate()).toBe('Monday, June 17, 2030');
+
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        appointment('2030-06-17T23:30:00Z', '2030-06-18T00:30:00Z', 'UTC'),
+        'https://cancel',
+      );
+
+      const utcSpanValue = renderedDate();
+      expect(utcSpanValue).toContain('17');
+      expect(utcSpanValue).toContain('18');
+    });
+
+    it('renders a range in the created, cancelled and owner notification emails', async () => {
+      const span = appointment('2030-06-17T07:00:00Z', '2030-06-21T15:00:00Z');
+
+      await service.sendAppointmentCreatedEmail(
+        attendee('en'),
+        span,
+        'https://confirm',
+        'https://cancel',
+      );
+      const createdValue = renderedDate();
+
+      await service.sendAppointmentCancelledEmail(attendee('en'), span);
+      const cancelledValue = renderedDate();
+
+      await service.sendAppointmentOwnerNotification(
+        createMockUser({ firstName: 'Owner', lastName: 'Smith', email: 'owner@example.com' }),
+        attendee('en'),
+        span,
+        'created',
+        'https://dashboard',
+      );
+      const ownerValue = renderedDate();
+
+      for (const value of [createdValue, cancelledValue, ownerValue]) {
+        expect(value).toContain('17');
+        expect(value).toContain('21');
+      }
+    });
+  });
 });

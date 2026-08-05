@@ -725,6 +725,117 @@ describe('CalendarAvailabilityService', () => {
       expect(result.available).toBe(true);
       expect(scheduleRepo.find).not.toHaveBeenCalled();
     });
+
+    it('should return external_conflict when an external event overlaps an interior day', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+      mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([
+        {
+          start: new Date('2030-01-09T10:00:00.000Z'),
+          end: new Date('2030-01-09T11:00:00.000Z'),
+        },
+      ]);
+
+      const result = await service.isSpanAvailable(defaultOptions);
+
+      expect(result.available).toBe(false);
+      expect(result.reason).toBe('external_conflict');
+      expect(result.conflictingSlot?.source).toBe('external_calendar');
+    });
+
+    it('should widen the span conflict window by the configured buffers', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+      mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+
+      await service.isSpanAvailable({
+        ...defaultOptions,
+        policy: { ...DEFAULT_POLICY, bufferBeforeMin: 30, bufferAfterMin: 45 },
+      });
+
+      expect(appointmentQueryBuilder.andWhere).toHaveBeenCalledWith('appointment.start < :end', {
+        end: new Date('2030-01-11T17:45:00.000Z'),
+      });
+      expect(appointmentQueryBuilder.andWhere).toHaveBeenCalledWith('appointment.end > :start', {
+        start: new Date('2030-01-07T08:30:00.000Z'),
+      });
+    });
+
+    it('should exclude the appointment being rescheduled from span conflicts', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+      mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+
+      const result = await service.isSpanAvailable({
+        ...defaultOptions,
+        excludeAppointmentId: 'appointment-1',
+      });
+
+      expect(result.available).toBe(true);
+      expect(appointmentQueryBuilder.andWhere).toHaveBeenCalledWith(
+        'appointment.id != :excludeId',
+        { excludeId: 'appointment-1' },
+      );
+    });
+
+    it('should resolve span schedule windows in the calendar timezone', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+      mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+
+      const berlinResult = await service.isSpanAvailable({
+        ...defaultOptions,
+        timezone: 'Europe/Berlin',
+        start: new Date('2030-01-07T08:00:00.000Z'),
+        end: new Date('2030-01-11T16:00:00.000Z'),
+      });
+
+      expect(berlinResult.available).toBe(true);
+
+      const utcInterpretedResult = await service.isSpanAvailable({
+        ...defaultOptions,
+        timezone: 'Europe/Berlin',
+        start: new Date('2030-01-07T07:00:00.000Z'),
+        end: new Date('2030-01-11T16:00:00.000Z'),
+      });
+
+      expect(utcInterpretedResult.available).toBe(false);
+      expect(utcInterpretedResult.reason).toBe('outside_schedule');
+    });
+
+    it('should reject a span whose start day has no schedule coverage', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+      mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+
+      const result = await service.isSpanAvailable({
+        ...defaultOptions,
+        start: new Date('2030-01-06T09:00:00.000Z'),
+      });
+
+      expect(result.available).toBe(false);
+      expect(result.reason).toBe('outside_schedule');
+    });
+
+    it('should accept a span that starts and ends exactly on the window bounds', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+      mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+
+      const result = await service.isSpanAvailable({
+        ...defaultOptions,
+        start: new Date('2030-01-07T09:00:00.000Z'),
+        end: new Date('2030-01-11T17:00:00.000Z'),
+      });
+
+      expect(result.available).toBe(true);
+    });
   });
 
   describe('isMultiDaySpan', () => {
@@ -845,6 +956,106 @@ describe('CalendarAvailabilityService', () => {
         service.getPublicDayAvailability('cf-1', {
           startDate: '2030-01-01',
           endDate: '2032-06-01',
+        }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should accept a range at the 731 day limit', async () => {
+      const org = createMockOrganization({ id: ORG_ID });
+      const calendar = createMockCalendar({
+        id: CALENDAR_ID,
+        timezone: TIMEZONE,
+        organization: org,
+      });
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', calendar, isActive: true });
+
+      calendarFormRepo.findOne!.mockResolvedValue(calendarForm);
+      appointmentQueryBuilder.getMany!.mockResolvedValue([]);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+      mockComputationService.computeDayAvailability.mockResolvedValue([]);
+
+      await expect(
+        service.getPublicDayAvailability('cf-1', {
+          startDate: '2030-01-01',
+          endDate: '2032-01-01',
+        }),
+      ).resolves.toBeDefined();
+    });
+
+    it('should keep the 31 day limit for the slot availability endpoint', async () => {
+      const org = createMockOrganization({ id: ORG_ID });
+      const calendar = createMockCalendar({
+        id: CALENDAR_ID,
+        timezone: TIMEZONE,
+        organization: org,
+      });
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', calendar, isActive: true });
+
+      calendarFormRepo.findOne!.mockResolvedValue(calendarForm);
+
+      await expect(
+        service.getPublicAvailability('cf-1', {
+          startDate: '2030-01-01',
+          endDate: '2030-03-01',
+        }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should expand busy times by buffers before computing day availability', async () => {
+      const org = createMockOrganization({ id: ORG_ID });
+      const calendar = createMockCalendar({
+        id: CALENDAR_ID,
+        timezone: TIMEZONE,
+        organization: org,
+      });
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', calendar, isActive: true });
+
+      calendarFormRepo.findOne!.mockResolvedValue(calendarForm);
+      appointmentQueryBuilder.getMany!.mockResolvedValue([]);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+      mockComputationService.computeDayAvailability.mockResolvedValue([]);
+
+      await service.getPublicDayAvailability('cf-1', {
+        startDate: '2030-01-07',
+        endDate: '2030-01-14',
+      });
+
+      expect(mockComputationService.computeDayAvailability).toHaveBeenCalledWith(
+        CALENDAR_ID,
+        TIMEZONE,
+        expect.any(Date),
+        expect.any(Date),
+        expect.any(Array),
+        expect.objectContaining({ bufferBeforeMin: expect.any(Number) }),
+      );
+    });
+
+    it('should throw NotFoundException for a missing calendar form', async () => {
+      calendarFormRepo.findOne!.mockResolvedValue(null);
+
+      await expect(
+        service.getPublicDayAvailability('missing', {
+          startDate: '2030-01-07',
+          endDate: '2030-01-14',
+        }),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should reject an inverted date range', async () => {
+      const org = createMockOrganization({ id: ORG_ID });
+      const calendar = createMockCalendar({
+        id: CALENDAR_ID,
+        timezone: TIMEZONE,
+        organization: org,
+      });
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', calendar, isActive: true });
+
+      calendarFormRepo.findOne!.mockResolvedValue(calendarForm);
+
+      await expect(
+        service.getPublicDayAvailability('cf-1', {
+          startDate: '2030-01-14',
+          endDate: '2030-01-07',
         }),
       ).rejects.toThrow(BadRequestException);
     });

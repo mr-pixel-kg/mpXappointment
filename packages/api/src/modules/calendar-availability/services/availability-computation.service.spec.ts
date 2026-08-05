@@ -1257,4 +1257,190 @@ describe('AvailabilityComputationService', () => {
       expect(days[0].windowEnd!.toISOString()).toBe('2030-01-07T16:00:00.000Z');
     });
   });
+
+  describe('daylight saving transitions', () => {
+    const BERLIN = 'Europe/Berlin';
+    const NEW_YORK = 'America/New_York';
+
+    const allDaySchedules = Object.values(DayOfWeek).map((dayOfWeek) =>
+      createMockSchedule({ dayOfWeek, startTime: '09:00:00', endTime: '17:00:00' }),
+    );
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2030-01-01T00:00:00.000Z'));
+      overrideRepo.find!.mockResolvedValue([]);
+    });
+
+    it('keeps local 09:00-17:00 across the Berlin spring-forward day', async () => {
+      scheduleRepo.find!.mockResolvedValue(allDaySchedules);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        BERLIN,
+        new Date('2030-03-30T00:00:00.000Z'),
+        new Date('2030-03-31T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      const beforeDst = days.find((d) => d.date === '2030-03-30')!;
+      const onDst = days.find((d) => d.date === '2030-03-31')!;
+
+      expect(beforeDst.windowStart!.toISOString()).toBe('2030-03-30T08:00:00.000Z');
+      expect(onDst.windowStart!.toISOString()).toBe('2030-03-31T07:00:00.000Z');
+      expect(onDst.windowEnd!.toISOString()).toBe('2030-03-31T15:00:00.000Z');
+    });
+
+    it('keeps local 09:00-17:00 across the Berlin fall-back day', async () => {
+      scheduleRepo.find!.mockResolvedValue(allDaySchedules);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        BERLIN,
+        new Date('2030-10-26T00:00:00.000Z'),
+        new Date('2030-10-27T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      const beforeDst = days.find((d) => d.date === '2030-10-26')!;
+      const onDst = days.find((d) => d.date === '2030-10-27')!;
+
+      expect(beforeDst.windowStart!.toISOString()).toBe('2030-10-26T07:00:00.000Z');
+      expect(onDst.windowStart!.toISOString()).toBe('2030-10-27T08:00:00.000Z');
+      expect(onDst.windowEnd!.toISOString()).toBe('2030-10-27T16:00:00.000Z');
+    });
+
+    it('labels every day exactly once across a DST boundary in a western timezone', async () => {
+      scheduleRepo.find!.mockResolvedValue(allDaySchedules);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        NEW_YORK,
+        new Date('2030-03-09T00:00:00.000Z'),
+        new Date('2030-03-12T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      const dates = days.map((d) => d.date);
+      expect(new Set(dates).size).toBe(dates.length);
+      expect(dates).toContain('2030-03-10');
+      expect(days.every((d) => d.hasSchedule)).toBe(true);
+    });
+
+    it('clips a multi-day available override to local midnight across a DST change', async () => {
+      scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-03-30T00:00:00',
+          endAt: '2030-03-31T23:59:00',
+          isAvailable: true,
+        }),
+      ]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        BERLIN,
+        new Date('2030-03-30T00:00:00.000Z'),
+        new Date('2030-03-31T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      const springForward = days.find((d) => d.date === '2030-03-31')!;
+
+      expect(springForward.hasSchedule).toBe(true);
+      expect(springForward.windowStart!.toISOString()).toBe('2030-03-30T23:00:00.000Z');
+      expect(
+        springForward.windowEnd!.getTime() - springForward.windowStart!.getTime(),
+      ).toBeLessThanOrEqual(24 * 60 * 60 * 1000);
+    });
+
+    it('ignores a midnight-boundary override that covers no time on the day', async () => {
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.TUESDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+      ]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-06-11T00:00:00',
+          endAt: '2030-06-11T00:00:00',
+          isAvailable: false,
+        }),
+      ]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        'UTC',
+        new Date('2030-06-11T00:00:00.000Z'),
+        new Date('2030-06-11T23:59:59.999Z'),
+        60,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(slots).toHaveLength(8);
+      expect(slots[0].start.toISOString()).toBe('2030-06-11T09:00:00.000Z');
+    });
+
+    it('ignores a midnight-boundary override when computing day availability', async () => {
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.TUESDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+      ]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-06-11T00:00:00',
+          endAt: '2030-06-11T00:00:00',
+          isAvailable: false,
+        }),
+      ]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        'UTC',
+        new Date('2030-06-11T00:00:00.000Z'),
+        new Date('2030-06-11T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(days[0].hasSchedule).toBe(true);
+      expect(days[0].available).toBe(true);
+      expect(days[0].windowStart!.toISOString()).toBe('2030-06-11T09:00:00.000Z');
+    });
+
+    it('does not leak slots into the neighbouring day in a negative-offset timezone', async () => {
+      scheduleRepo.find!.mockResolvedValue(allDaySchedules);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        NEW_YORK,
+        new Date('2030-06-10T00:00:00.000Z'),
+        new Date('2030-06-10T23:59:59.999Z'),
+        60,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(slots.length).toBeGreaterThan(0);
+      for (const slot of slots) {
+        const localDay = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: NEW_YORK,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(slot.start);
+        expect(localDay).toBe('2030-06-10');
+      }
+    });
+  });
 });
