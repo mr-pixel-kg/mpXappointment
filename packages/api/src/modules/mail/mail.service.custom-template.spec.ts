@@ -134,6 +134,27 @@ describe('MailService custom templates', () => {
       );
     });
 
+    it('should forward an unsupported attendee language to the lookup unchanged', async () => {
+      await service.sendAppointmentCreatedEmail(
+        { ...attendee, language: 'fr' } as AttendeeEmailData,
+        appointment,
+        undefined,
+        undefined,
+        undefined,
+        { organizationId: ORG_ID, formId: FORM_ID },
+      );
+
+      expect(mailTemplatesService.findActiveTemplate).toHaveBeenCalledWith(
+        MailTemplateType.APPOINTMENT_CREATED,
+        'fr',
+        ORG_ID,
+        FORM_ID,
+      );
+      expect(mailProvider.sendEmail).toHaveBeenCalledWith(
+        expect.objectContaining({ subject: 'Custom Main Calendar' }),
+      );
+    });
+
     it('should pass the rendered custom body into the template component', async () => {
       await service.sendAppointmentCreatedEmail(
         attendee,

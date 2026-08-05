@@ -88,10 +88,24 @@ describe('MailTemplatesService', () => {
 
       expect(repository.find).toHaveBeenCalledWith({
         where: { organization: { id: ORG_ID }, form: { id: FORM_ID } },
-        order: { templateType: 'ASC', language: 'ASC' },
+        order: { templateType: 'ASC' },
       });
       expect(result).toHaveLength(1);
       expect(result[0].isDefault).toBe(false);
+    });
+
+    it('should sort the shared template ahead of language-specific ones', async () => {
+      repository.find!.mockResolvedValue([
+        createTemplate({ id: 'en-tpl', language: 'en' }),
+        createTemplate({ id: 'shared-tpl', language: null }),
+        createTemplate({ id: 'de-tpl', language: 'de' }),
+      ]);
+
+      const result = await service.findAllByForm(ORG_ID, FORM_ID);
+
+      expect(result.map((template) => template.id)).toEqual(['shared-tpl', 'de-tpl', 'en-tpl']);
+      expect(result[0].resolvedFrom).toBe('shared');
+      expect(result[1].resolvedFrom).toBe('language');
     });
   });
 
@@ -115,6 +129,7 @@ describe('MailTemplatesService', () => {
         id: '',
         templateType: TYPE,
         language: 'de',
+        resolvedFrom: 'default',
         subjectTemplate: null,
         body: service.getDefaultBody(TYPE),
         isActive: true,
@@ -129,6 +144,46 @@ describe('MailTemplatesService', () => {
         service.findOne(ORG_ID, FORM_ID, 'nope' as MailTemplateType, 'de'),
       ).rejects.toThrow(NotFoundException);
       expect(repository.findOne).not.toHaveBeenCalled();
+    });
+
+    it('should look up the shared row with IsNull', async () => {
+      repository.findOne!.mockResolvedValue(createTemplate({ id: 'shared-1', language: null }));
+
+      const result = await service.findOne(ORG_ID, FORM_ID, TYPE, null);
+
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: {
+          organization: { id: ORG_ID },
+          form: { id: FORM_ID },
+          templateType: TYPE,
+          language: IsNull(),
+        },
+      });
+      expect(result.resolvedFrom).toBe('shared');
+      expect(result.language).toBeNull();
+    });
+
+    it('should fall back to the shared row when the language has none', async () => {
+      repository
+        .findOne!.mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(
+          createTemplate({ id: 'shared-1', language: null, body: '<p>shared</p>' }),
+        );
+
+      const result = await service.findOne(ORG_ID, FORM_ID, TYPE, 'en');
+
+      expect(result.resolvedFrom).toBe('shared');
+      expect(result.body).toBe('<p>shared</p>');
+    });
+
+    it('should not attempt a shared fallback when already asking for the shared row', async () => {
+      repository.findOne!.mockResolvedValue(null);
+
+      const result = await service.findOne(ORG_ID, FORM_ID, TYPE, null);
+
+      expect(repository.findOne).toHaveBeenCalledTimes(1);
+      expect(result.resolvedFrom).toBe('default');
+      expect(result.language).toBeNull();
     });
   });
 
@@ -267,6 +322,70 @@ describe('MailTemplatesService', () => {
 
       expect(repository.findOne).toHaveBeenCalled();
     });
+
+    it('should persist the shared row with a null language', async () => {
+      repository.findOne!.mockResolvedValue(null);
+
+      const result = await service.upsert(ORG_ID, FORM_ID, TYPE, null, dto, 'user-1');
+
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: {
+          organization: { id: ORG_ID },
+          form: { id: FORM_ID },
+          templateType: TYPE,
+          language: IsNull(),
+        },
+      });
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ language: null, body: dto.body }),
+      );
+      expect(result.resolvedFrom).toBe('shared');
+      expect(auditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({ resourceName: `${TYPE}:shared` }),
+      );
+    });
+
+    it('should invalidate every language when the shared row changes', async () => {
+      repository.findOne!.mockResolvedValue(createTemplate({ body: '<p>old</p>' }));
+      await service.findActiveTemplate(TYPE, 'de', ORG_ID, FORM_ID);
+      await service.findActiveTemplate(TYPE, 'en', ORG_ID, FORM_ID);
+      await service.findActiveTemplate(TYPE, 'fr', ORG_ID, FORM_ID);
+
+      repository.findOne!.mockResolvedValue(null);
+      await service.upsert(ORG_ID, FORM_ID, TYPE, null, dto);
+
+      const updated = createTemplate({ language: null, body: '<p>new</p>' });
+      repository.findOne!.mockResolvedValue(updated);
+
+      for (const language of ['de', 'en', 'fr']) {
+        expect(await service.findActiveTemplate(TYPE, language, ORG_ID, FORM_ID)).toBe(updated);
+      }
+    });
+
+    it('should keep other template types cached when the shared row changes', async () => {
+      const other = createTemplate({ id: 'other-type' });
+      repository.findOne!.mockResolvedValue(other);
+      await service.findActiveTemplate(
+        MailTemplateType.APPOINTMENT_CANCELLED,
+        'de',
+        ORG_ID,
+        FORM_ID,
+      );
+
+      repository.findOne!.mockResolvedValue(null);
+      await service.upsert(ORG_ID, FORM_ID, TYPE, null, dto);
+      repository.findOne!.mockClear();
+
+      const result = await service.findActiveTemplate(
+        MailTemplateType.APPOINTMENT_CANCELLED,
+        'de',
+        ORG_ID,
+        FORM_ID,
+      );
+
+      expect(result).toBe(other);
+      expect(repository.findOne).not.toHaveBeenCalled();
+    });
   });
 
   describe('delete', () => {
@@ -293,6 +412,84 @@ describe('MailTemplatesService', () => {
       expect(repository.remove).not.toHaveBeenCalled();
       expect(auditService.log).not.toHaveBeenCalled();
     });
+
+    it('should remove the shared row without touching language rows', async () => {
+      const shared = createTemplate({ id: 'shared-1', language: null });
+      repository.findOne!.mockResolvedValue(shared);
+
+      await service.delete(ORG_ID, FORM_ID, TYPE, null, 'user-1');
+
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: {
+          organization: { id: ORG_ID },
+          form: { id: FORM_ID },
+          templateType: TYPE,
+          language: IsNull(),
+        },
+      });
+      expect(repository.remove).toHaveBeenCalledWith(shared);
+      expect(auditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({ resourceName: `${TYPE}:shared` }),
+      );
+    });
+  });
+
+  describe('unlinkLanguage', () => {
+    beforeEach(() => {
+      repository.create!.mockImplementation((value) => value as MailTemplate);
+      repository.save!.mockImplementation((value) =>
+        Promise.resolve({ ...createTemplate(), ...(value as MailTemplate) }),
+      );
+    });
+
+    it('should copy the shared body into a language row', async () => {
+      repository
+        .findOne!.mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(
+          createTemplate({
+            id: 'shared-1',
+            language: null,
+            body: '<p>shared</p>',
+            subjectTemplate: 'Shared subject',
+          }),
+        )
+        .mockResolvedValueOnce(null);
+
+      const result = await service.unlinkLanguage(ORG_ID, FORM_ID, TYPE, 'en', 'user-1');
+
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          language: 'en',
+          body: '<p>shared</p>',
+          subjectTemplate: 'Shared subject',
+        }),
+      );
+      expect(result.resolvedFrom).toBe('language');
+      expect(result.language).toBe('en');
+    });
+
+    it('should copy the built-in default when nothing is customized', async () => {
+      repository.findOne!.mockResolvedValue(null);
+
+      await service.unlinkLanguage(ORG_ID, FORM_ID, TYPE, 'en');
+
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en', body: service.getDefaultBody(TYPE) }),
+      );
+    });
+
+    it('should be idempotent when the language is already unlinked', async () => {
+      const existing = createTemplate({ id: 'en-1', language: 'en', body: '<p>own</p>' });
+      repository.findOne!.mockResolvedValue(existing);
+
+      const result = await service.unlinkLanguage(ORG_ID, FORM_ID, TYPE, 'en');
+
+      expect(repository.save).not.toHaveBeenCalled();
+      expect(auditService.log).not.toHaveBeenCalled();
+      expect(result.id).toBe('en-1');
+      expect(result.body).toBe('<p>own</p>');
+    });
   });
 
   describe('findActiveTemplate', () => {
@@ -316,7 +513,10 @@ describe('MailTemplatesService', () => {
 
     it('should fall back to the organization template', async () => {
       const orgTemplate = createTemplate({ id: 'org-tpl' });
-      repository.findOne!.mockResolvedValueOnce(null).mockResolvedValueOnce(orgTemplate);
+      repository
+        .findOne!.mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(orgTemplate);
 
       const result = await service.findActiveTemplate(TYPE, 'de', ORG_ID, FORM_ID);
 
@@ -332,14 +532,54 @@ describe('MailTemplatesService', () => {
       });
     });
 
+    it('should prefer the form template for the language over the shared one', async () => {
+      const languageTemplate = createTemplate({ id: 'lang-tpl' });
+      repository.findOne!.mockResolvedValueOnce(languageTemplate);
+
+      const result = await service.findActiveTemplate(TYPE, 'de', ORG_ID, FORM_ID);
+
+      expect(result).toBe(languageTemplate);
+      expect(repository.findOne).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fall back to the shared form template when the language has none', async () => {
+      const sharedTemplate = createTemplate({ id: 'shared-tpl', language: null });
+      repository.findOne!.mockResolvedValueOnce(null).mockResolvedValueOnce(sharedTemplate);
+
+      const result = await service.findActiveTemplate(TYPE, 'de', ORG_ID, FORM_ID);
+
+      expect(result).toBe(sharedTemplate);
+      expect(repository.findOne).toHaveBeenLastCalledWith({
+        where: {
+          organization: { id: ORG_ID },
+          form: { id: FORM_ID },
+          templateType: TYPE,
+          language: IsNull(),
+          isActive: true,
+        },
+      });
+    });
+
+    it('should resolve the shared template for an unsupported language', async () => {
+      const sharedTemplate = createTemplate({ id: 'shared-tpl', language: null });
+      repository.findOne!.mockResolvedValueOnce(null).mockResolvedValueOnce(sharedTemplate);
+
+      const result = await service.findActiveTemplate(TYPE, 'fr', ORG_ID, FORM_ID);
+
+      expect(result).toBe(sharedTemplate);
+    });
+
     it('should query only the organization scope without a form', async () => {
       repository.findOne!.mockResolvedValue(null);
 
       await service.findActiveTemplate(TYPE, 'de', ORG_ID);
 
-      expect(repository.findOne).toHaveBeenCalledTimes(1);
+      expect(repository.findOne).toHaveBeenCalledTimes(2);
       expect(repository.findOne).toHaveBeenCalledWith({
-        where: expect.objectContaining({ form: { id: IsNull() } }),
+        where: expect.objectContaining({ form: { id: IsNull() }, language: 'de' }),
+      });
+      expect(repository.findOne).toHaveBeenLastCalledWith({
+        where: expect.objectContaining({ form: { id: IsNull() }, language: IsNull() }),
       });
     });
 
@@ -360,7 +600,7 @@ describe('MailTemplatesService', () => {
 
       expect(first).toBeNull();
       expect(second).toBeNull();
-      expect(repository.findOne).toHaveBeenCalledTimes(2);
+      expect(repository.findOne).toHaveBeenCalledTimes(4);
     });
 
     it('should refetch after the cache expires', async () => {
@@ -389,6 +629,19 @@ describe('MailTemplatesService', () => {
       await service.findActiveTemplate(TYPE, 'de', 'org-2', FORM_ID);
 
       expect(repository.findOne).toHaveBeenCalledTimes(5);
+    });
+
+    it('should not let the shared row shadow a concrete language row in the cache', async () => {
+      const deTemplate = createTemplate({ id: 'de-tpl' });
+      const sharedTemplate = createTemplate({ id: 'shared-tpl', language: null });
+
+      repository.findOne!.mockResolvedValueOnce(deTemplate);
+      expect(await service.findActiveTemplate(TYPE, 'de', ORG_ID, FORM_ID)).toBe(deTemplate);
+
+      repository.findOne!.mockResolvedValueOnce(null).mockResolvedValueOnce(sharedTemplate);
+      expect(await service.findActiveTemplate(TYPE, 'en', ORG_ID, FORM_ID)).toBe(sharedTemplate);
+
+      expect(await service.findActiveTemplate(TYPE, 'de', ORG_ID, FORM_ID)).toBe(deTemplate);
     });
   });
 

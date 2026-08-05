@@ -2951,7 +2951,9 @@
       "saveFailed": "Failed to save template",
       "resetFailed": "Failed to reset template",
       "validateFailed": "Failed to validate template",
-      "previewFailed": "Failed to generate preview"
+      "previewFailed": "Failed to generate preview",
+      "unlinkFailed": "Failed to unlink language",
+      "relinkFailed": "Failed to link language"
     },
     "unsavedChanges": "You have unsaved changes. Do you want to discard them?",
     "readOnlyHint": "You do not have permission to edit the email templates of this form.",
@@ -2975,6 +2977,22 @@
         "default": "Fallback value when empty",
         "date": "Format a date"
       }
+    },
+    "savedShared": "Template saved for all languages",
+    "sharedHint": "This template applies to all languages. Changes here affect every language until you unlink one.",
+    "unlinkLanguage": "Unlink {language}",
+    "relinkLanguage": "Link {language} to shared",
+    "unlinkSuccess": "{language} now has its own template",
+    "relinkSuccess": "{language} follows the shared template again",
+    "confirmRelink": "Discard the separate {language} template and follow the shared one again?",
+    "confirmResetShared": "Reset the shared template to the built-in default? This affects all languages.",
+    "confirmResetLanguage": "Reset the {language} template? This language will follow the shared template again.",
+    "languageShared": "{language}, uses the shared template",
+    "languageOwnTemplate": "{language}, has its own template",
+    "scope": {
+      "shared": "Shared across all languages",
+      "languageOnly": "Separate template for {language}",
+      "builtIn": "Built-in default"
     }
   }
 }

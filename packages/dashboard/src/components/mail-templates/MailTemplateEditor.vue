@@ -3,7 +3,17 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
-import { AlertCircle, Check, Eye, EyeOff, GripVertical, RotateCcw, Save } from 'lucide-vue-next';
+import {
+  AlertCircle,
+  Check,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Link2,
+  RotateCcw,
+  Save,
+  Unlink,
+} from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -47,6 +57,8 @@ const {
   validationResult,
   isValid,
   isCustomized,
+  isLinked,
+  unlinkedLanguages,
   isLoading,
   isSaving,
   isPreviewing,
@@ -54,6 +66,8 @@ const {
   loadTemplate,
   save,
   resetToDefault,
+  unlinkLanguage,
+  relinkLanguage,
   confirmDiscard,
   onBodyChange,
   onSubjectChange,
@@ -61,6 +75,13 @@ const {
   () => props.organizationId,
   () => props.formId,
 );
+
+const scopeBadge = computed(() => {
+  if (!isCustomized.value) return t('mailTemplates.scope.builtIn');
+  return isLinked.value
+    ? t('mailTemplates.scope.shared')
+    : t('mailTemplates.scope.languageOnly', { language: selectedLanguage.value.toUpperCase() });
+});
 
 const canSave = computed(
   () => isEditor.value && hasChanges.value && isValid.value && !isSaving.value,
@@ -183,11 +204,8 @@ onBeforeUnmount(() => {
           class="flex items-center gap-2"
           aria-live="polite"
         >
-          <Badge
-            v-if="isCustomized"
-            variant="secondary"
-          >
-            {{ t('mailTemplates.customized') }}
+          <Badge variant="secondary">
+            {{ scopeBadge }}
           </Badge>
           <Badge
             v-if="validationResult?.valid"
@@ -212,6 +230,7 @@ onBeforeUnmount(() => {
         <MailTemplateSelector
           v-model:template-type="selectedType"
           v-model:language="selectedLanguage"
+          :unlinked-languages="unlinkedLanguages"
           :disabled="isLoading"
         />
         <div class="flex items-center gap-2">
@@ -225,6 +244,22 @@ onBeforeUnmount(() => {
               class="mr-2 h-4 w-4"
             />
             {{ showPreview ? t('mailTemplates.hidePreview') : t('mailTemplates.showPreview') }}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="!isEditor || isLoading"
+            @click="isLinked ? unlinkLanguage() : relinkLanguage()"
+          >
+            <component
+              :is="isLinked ? Unlink : Link2"
+              class="mr-2 h-4 w-4"
+            />
+            {{
+              isLinked
+                ? t('mailTemplates.unlinkLanguage', { language: selectedLanguage.toUpperCase() })
+                : t('mailTemplates.relinkLanguage', { language: selectedLanguage.toUpperCase() })
+            }}
           </Button>
           <Button
             variant="outline"
@@ -251,6 +286,13 @@ onBeforeUnmount(() => {
         class="text-muted-foreground text-sm"
       >
         {{ t('mailTemplates.readOnlyHint') }}
+      </p>
+
+      <p
+        v-else-if="isLinked"
+        class="text-muted-foreground text-sm"
+      >
+        {{ t('mailTemplates.sharedHint') }}
       </p>
 
       <div class="flex flex-col gap-1.5">

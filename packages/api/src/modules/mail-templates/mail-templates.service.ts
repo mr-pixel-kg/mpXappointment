@@ -5,7 +5,7 @@ import { render } from '@react-email/render';
 import { I18nService } from 'nestjs-i18n';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
-import { IsNull, Repository } from 'typeorm';
+import { FindOperator, IsNull, Repository } from 'typeorm';
 
 import type { MailConfig } from '../../config/mail.config';
 import { ActorType, EventTypes } from '../audit/constants/audit.constants';
@@ -33,6 +33,7 @@ import type {
 } from './dto/template-variables-response.dto';
 import type { UpsertMailTemplateDto } from './dto/upsert-mail-template.dto';
 import { MailTemplate } from './entities/mail-template.entity';
+import { MailTemplateResolvedFrom } from './enums/mail-template-resolved-from.enum';
 import { MailTemplateType } from './enums/mail-template-type.enum';
 
 const TEMPLATES: Record<MailTemplateType, TemplateConfig> = {
@@ -79,46 +80,70 @@ export class MailTemplatesService {
   async findAllByForm(organizationId: string, formId: string): Promise<MailTemplateResponseDto[]> {
     const templates = await this.repository.find({
       where: { organization: { id: organizationId }, form: { id: formId } },
-      order: { templateType: 'ASC', language: 'ASC' },
+      order: { templateType: 'ASC' },
     });
 
-    return templates.map((template) => this.toResponse(template));
+    return templates
+      .sort((a, b) => {
+        if (a.templateType !== b.templateType) return a.templateType.localeCompare(b.templateType);
+        return (a.language ?? '').localeCompare(b.language ?? '');
+      })
+      .map((template) => this.toResponse(template));
   }
 
   async findOne(
     organizationId: string,
     formId: string,
     templateType: MailTemplateType,
-    language: string,
+    language: string | null,
   ): Promise<MailTemplateResponseDto> {
     const config = this.getConfig(templateType);
 
     const template = await this.repository.findOne({
-      where: { organization: { id: organizationId }, form: { id: formId }, templateType, language },
+      where: {
+        organization: { id: organizationId },
+        form: { id: formId },
+        templateType,
+        language: this.languageCriteria(language),
+      },
     });
 
-    if (!template) {
-      return {
-        id: '',
-        templateType,
-        language,
-        subjectTemplate: null,
-        body: config.defaultBody,
-        isActive: true,
-        isDefault: true,
-        createdAt: null,
-        updatedAt: null,
-      };
+    if (template) return this.toResponse(template);
+
+    if (language !== null) {
+      const shared = await this.repository.findOne({
+        where: {
+          organization: { id: organizationId },
+          form: { id: formId },
+          templateType,
+          language: IsNull(),
+        },
+      });
+
+      if (shared) {
+        return { ...this.toResponse(shared), resolvedFrom: MailTemplateResolvedFrom.SHARED };
+      }
     }
 
-    return this.toResponse(template);
+    return {
+      id: '',
+      templateType,
+      language,
+      resolvedFrom: MailTemplateResolvedFrom.DEFAULT,
+      subjectTemplate: null,
+      body: config.defaultBody,
+      isActive: true,
+      isDefault: true,
+      createdAt: null,
+      updatedAt: null,
+    };
   }
 
   async upsert(
     organizationId: string,
     formId: string,
     templateType: MailTemplateType,
-    language: string,
+    language: string | null,
     dto: UpsertMailTemplateDto,
     userId?: string,
   ): Promise<MailTemplateResponseDto> {
@@ -126,7 +151,12 @@ export class MailTemplatesService {
     this.assertValid(dto.body, dto.subjectTemplate);
 
     const existing = await this.repository.findOne({
-      where: { organization: { id: organizationId }, form: { id: formId }, templateType, language },
+      where: {
+        organization: { id: organizationId },
+        form: { id: formId },
+        templateType,
+        language: this.languageCriteria(language),
+      },
     });
 
     const template = this.repository.create({
@@ -149,7 +179,7 @@ export class MailTemplatesService {
       eventType: existing ? EventTypes.MAIL_TEMPLATE.UPDATED : EventTypes.MAIL_TEMPLATE.CREATED,
       resourceType: 'mail_template',
       resourceId: saved.id,
-      resourceName: `${templateType}:${language}`,
+      resourceName: `${templateType}:${language ?? MailTemplateResolvedFrom.SHARED}`,
       metadata: { organizationId, formId, templateType, language, isActive: saved.isActive },
     });
 
@@ -160,11 +190,16 @@ export class MailTemplatesService {
     organizationId: string,
     formId: string,
     templateType: MailTemplateType,
-    language: string,
+    language: string | null,
     userId?: string,
   ): Promise<void> {
     const template = await this.repository.findOne({
-      where: { organization: { id: organizationId }, form: { id: formId }, templateType, language },
+      where: {
+        organization: { id: organizationId },
+        form: { id: formId },
+        templateType,
+        language: this.languageCriteria(language),
+      },
     });
 
     if (!template) throw new NotFoundException('Mail template not found');
@@ -178,9 +213,38 @@ export class MailTemplatesService {
       eventType: EventTypes.MAIL_TEMPLATE.DELETED,
       resourceType: 'mail_template',
       resourceId: template.id,
-      resourceName: `${templateType}:${language}`,
+      resourceName: `${templateType}:${language ?? MailTemplateResolvedFrom.SHARED}`,
       metadata: { organizationId, formId, templateType, language },
     });
+  }
+
+  async unlinkLanguage(
+    organizationId: string,
+    formId: string,
+    templateType: MailTemplateType,
+    language: string,
+    userId?: string,
+  ): Promise<MailTemplateResponseDto> {
+    const existing = await this.repository.findOne({
+      where: { organization: { id: organizationId }, form: { id: formId }, templateType, language },
+    });
+
+    if (existing) return this.toResponse(existing);
+
+    const resolved = await this.findOne(organizationId, formId, templateType, language);
+
+    return this.upsert(
+      organizationId,
+      formId,
+      templateType,
+      language,
+      {
+        body: resolved.body,
+        subjectTemplate: resolved.subjectTemplate ?? undefined,
+        isActive: resolved.isActive,
+      },
+      userId,
+    );
   }
 
   async findActiveTemplate(
@@ -196,26 +260,12 @@ export class MailTemplatesService {
     let template: MailTemplate | null = null;
 
     if (formId) {
-      template = await this.repository.findOne({
-        where: {
-          organization: { id: organizationId },
-          form: { id: formId },
-          templateType,
-          language,
-          isActive: true,
-        },
-      });
+      template = await this.findActiveIn(organizationId, formId, templateType, language);
+      template ??= await this.findActiveIn(organizationId, formId, templateType, null);
     }
 
-    template ??= await this.repository.findOne({
-      where: {
-        organization: { id: organizationId },
-        form: { id: IsNull() },
-        templateType,
-        language,
-        isActive: true,
-      },
-    });
+    template ??= await this.findActiveIn(organizationId, null, templateType, language);
+    template ??= await this.findActiveIn(organizationId, null, templateType, null);
 
     this.activeTemplateCache.set(cacheKey, {
       template,
@@ -277,6 +327,27 @@ export class MailTemplatesService {
       translations: this.toVariableNodes(variables.translations, 'translations'),
       data: this.toVariableNodes(variables.data, 'data'),
     };
+  }
+
+  private languageCriteria(language: string | null): FindOperator<string> | string {
+    return language === null ? IsNull() : language;
+  }
+
+  private findActiveIn(
+    organizationId: string,
+    formId: string | null,
+    templateType: MailTemplateType,
+    language: string | null,
+  ): Promise<MailTemplate | null> {
+    return this.repository.findOne({
+      where: {
+        organization: { id: organizationId },
+        form: { id: formId === null ? IsNull() : formId },
+        templateType,
+        language: this.languageCriteria(language),
+        isActive: true,
+      },
+    });
   }
 
   private assertValid(body: string, subjectTemplate?: string): void {
@@ -370,6 +441,10 @@ export class MailTemplatesService {
       id: template.id,
       templateType: template.templateType,
       language: template.language,
+      resolvedFrom:
+        template.language === null
+          ? MailTemplateResolvedFrom.SHARED
+          : MailTemplateResolvedFrom.LANGUAGE,
       subjectTemplate: template.subjectTemplate,
       body: template.body,
       isActive: template.isActive,
@@ -383,18 +458,32 @@ export class MailTemplatesService {
     organizationId: string,
     formId: string | null,
     templateType: MailTemplateType,
-    language: string,
+    language: string | null,
   ): string {
-    return `${organizationId}:${formId ?? '-'}:${templateType}:${language}`;
+    return `${organizationId}:${formId ?? '-'}:${templateType}:${language ?? '-'}`;
   }
 
   private invalidateCache(
     organizationId: string,
     formId: string,
     templateType: MailTemplateType,
-    language: string,
+    language: string | null,
   ): void {
-    this.activeTemplateCache.delete(this.cacheKey(organizationId, formId, templateType, language));
-    this.activeTemplateCache.delete(this.cacheKey(organizationId, null, templateType, language));
+    if (language !== null) {
+      this.activeTemplateCache.delete(
+        this.cacheKey(organizationId, formId, templateType, language),
+      );
+      this.activeTemplateCache.delete(this.cacheKey(organizationId, null, templateType, language));
+      return;
+    }
+
+    const formPrefix = `${organizationId}:${formId}:${templateType}:`;
+    const orgPrefix = `${organizationId}:-:${templateType}:`;
+
+    for (const key of this.activeTemplateCache.keys()) {
+      if (key.startsWith(formPrefix) || key.startsWith(orgPrefix)) {
+        this.activeTemplateCache.delete(key);
+      }
+    }
   }
 }

@@ -2947,7 +2947,9 @@
       "saveFailed": "Vorlage konnte nicht gespeichert werden",
       "resetFailed": "Vorlage konnte nicht zurückgesetzt werden",
       "validateFailed": "Vorlage konnte nicht geprüft werden",
-      "previewFailed": "Vorschau konnte nicht erstellt werden"
+      "previewFailed": "Vorschau konnte nicht erstellt werden",
+      "unlinkFailed": "Sprache konnte nicht entkoppelt werden",
+      "relinkFailed": "Sprache konnte nicht verknüpft werden"
     },
     "unsavedChanges": "Sie haben ungespeicherte Änderungen. Möchten Sie diese verwerfen?",
     "readOnlyHint": "Sie haben keine Berechtigung, die E-Mail-Vorlagen dieses Formulars zu bearbeiten.",
@@ -2971,6 +2973,22 @@
         "default": "Ersatzwert, wenn leer",
         "date": "Datum formatieren"
       }
+    },
+    "savedShared": "Vorlage für alle Sprachen gespeichert",
+    "sharedHint": "Diese Vorlage gilt für alle Sprachen. Änderungen wirken sich auf jede Sprache aus, bis Sie eine Sprache entkoppeln.",
+    "unlinkLanguage": "{language} entkoppeln",
+    "relinkLanguage": "{language} mit gemeinsamer Vorlage verknüpfen",
+    "unlinkSuccess": "{language} hat jetzt eine eigene Vorlage",
+    "relinkSuccess": "{language} folgt wieder der gemeinsamen Vorlage",
+    "confirmRelink": "Eigene {language}-Vorlage verwerfen und wieder der gemeinsamen Vorlage folgen?",
+    "confirmResetShared": "Gemeinsame Vorlage auf den Standard zurücksetzen? Dies betrifft alle Sprachen.",
+    "confirmResetLanguage": "{language}-Vorlage zurücksetzen? Diese Sprache folgt danach wieder der gemeinsamen Vorlage.",
+    "languageShared": "{language}, verwendet die gemeinsame Vorlage",
+    "languageOwnTemplate": "{language}, hat eine eigene Vorlage",
+    "scope": {
+      "shared": "Für alle Sprachen",
+      "languageOnly": "Eigene Vorlage für {language}",
+      "builtIn": "Standardvorlage"
     }
   }
 }

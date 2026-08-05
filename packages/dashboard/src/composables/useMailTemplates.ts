@@ -3,7 +3,11 @@ import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { mailTemplatesApi } from '@/api/mail-templates.api';
 import { getApiErrorMessage } from '@/utils/error';
-import { MAIL_TEMPLATE_LANGUAGES, MailTemplateType } from '@/types/mail-template.types';
+import {
+  MAIL_TEMPLATE_LANGUAGES,
+  MailTemplateResolvedFrom,
+  MailTemplateType,
+} from '@/types/mail-template.types';
 import type {
   MailTemplateLanguage,
   MailTemplateResponse,
@@ -36,6 +40,7 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
   const previewSubject = ref<string | null>(null);
   const previewError = ref<string | null>(null);
   const validationResult = ref<ValidationResult | null>(null);
+  const unlinkedLanguages = ref<MailTemplateLanguage[]>([]);
   const isLoading = ref(false);
   const isSaving = ref(false);
   const isPreviewing = ref(false);
@@ -43,7 +48,14 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
   const hasChanges = ref(false);
 
   const isValid = computed(() => validationResult.value?.valid !== false);
-  const isCustomized = computed(() => template.value?.isDefault === false);
+  const resolvedFrom = computed(() => template.value?.resolvedFrom ?? null);
+  const isLinked = computed(() => resolvedFrom.value !== MailTemplateResolvedFrom.LANGUAGE);
+  const isCustomized = computed(
+    () => !!resolvedFrom.value && resolvedFrom.value !== MailTemplateResolvedFrom.DEFAULT,
+  );
+  const saveTarget = computed<MailTemplateLanguage | null>(() =>
+    isLinked.value ? null : selectedLanguage.value,
+  );
 
   let validateTimeout: ReturnType<typeof setTimeout> | null = null;
   let previewTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -76,7 +88,7 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
     previewError.value = null;
 
     try {
-      const [templateRes, variablesRes] = await Promise.all([
+      const [templateRes, variablesRes, savedTemplates] = await Promise.all([
         mailTemplatesApi.findOne(
           organizationId(),
           formId(),
@@ -84,6 +96,7 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
           selectedLanguage.value,
         ),
         mailTemplatesApi.getVariables(organizationId(), selectedType.value),
+        mailTemplatesApi.findAll(organizationId(), formId()),
       ]);
 
       if (token !== loadToken) return;
@@ -93,6 +106,9 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
       subjectTemplate.value = templateRes.subjectTemplate ?? '';
       translationVars.value = variablesRes.translations;
       dataVars.value = variablesRes.data;
+      unlinkedLanguages.value = savedTemplates
+        .filter((saved) => saved.templateType === selectedType.value && saved.language !== null)
+        .map((saved) => saved.language as MailTemplateLanguage);
       hasChanges.value = false;
 
       await Promise.all([validate(), fetchPreview()]);
@@ -111,14 +127,16 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
         organizationId(),
         formId(),
         selectedType.value,
-        selectedLanguage.value,
+        saveTarget.value,
         {
           body: body.value,
           subjectTemplate: subjectTemplate.value || undefined,
         },
       );
       hasChanges.value = false;
-      toast.success(t('mailTemplates.saved'));
+      toast.success(
+        saveTarget.value === null ? t('mailTemplates.savedShared') : t('mailTemplates.saved'),
+      );
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('mailTemplates.errors.saveFailed')));
     } finally {
@@ -127,17 +145,64 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
   }
 
   async function resetToDefault() {
+    const target = saveTarget.value;
+    const confirmMessage =
+      target === null
+        ? t('mailTemplates.confirmResetShared')
+        : t('mailTemplates.confirmResetLanguage', {
+            language: selectedLanguage.value.toUpperCase(),
+          });
+
+    if (!window.confirm(confirmMessage)) return;
+
     try {
-      await mailTemplatesApi.delete(
+      await mailTemplatesApi.delete(organizationId(), formId(), selectedType.value, target);
+      toast.success(t('mailTemplates.resetSuccess'));
+      await loadTemplate();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('mailTemplates.errors.resetFailed')));
+    }
+  }
+
+  async function unlinkLanguage() {
+    try {
+      await mailTemplatesApi.unlink(
         organizationId(),
         formId(),
         selectedType.value,
         selectedLanguage.value,
       );
-      toast.success(t('mailTemplates.resetSuccess'));
+      toast.success(
+        t('mailTemplates.unlinkSuccess', { language: selectedLanguage.value.toUpperCase() }),
+      );
       await loadTemplate();
     } catch (error) {
-      toast.error(getApiErrorMessage(error, t('mailTemplates.errors.resetFailed')));
+      toast.error(getApiErrorMessage(error, t('mailTemplates.errors.unlinkFailed')));
+    }
+  }
+
+  async function relinkLanguage() {
+    if (
+      !window.confirm(
+        t('mailTemplates.confirmRelink', { language: selectedLanguage.value.toUpperCase() }),
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await mailTemplatesApi.relink(
+        organizationId(),
+        formId(),
+        selectedType.value,
+        selectedLanguage.value,
+      );
+      toast.success(
+        t('mailTemplates.relinkSuccess', { language: selectedLanguage.value.toUpperCase() }),
+      );
+      await loadTemplate();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('mailTemplates.errors.relinkFailed')));
     }
   }
 
@@ -242,6 +307,9 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
     validationResult,
     isValid,
     isCustomized,
+    isLinked,
+    resolvedFrom,
+    unlinkedLanguages,
     isLoading,
     isSaving,
     isPreviewing,
@@ -249,6 +317,8 @@ export function useMailTemplates(organizationId: () => string, formId: () => str
     loadTemplate,
     save,
     resetToDefault,
+    unlinkLanguage,
+    relinkLanguage,
     confirmDiscard,
     onBodyChange,
     onSubjectChange,

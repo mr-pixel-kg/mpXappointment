@@ -16,10 +16,22 @@ export interface TemplateVariable {
   children?: TemplateVariable[];
 }
 
+export const MailTemplateResolvedFrom = {
+  LANGUAGE: 'language',
+  SHARED: 'shared',
+  DEFAULT: 'default',
+} as const;
+
+export type MailTemplateResolvedFrom =
+  (typeof MailTemplateResolvedFrom)[keyof typeof MailTemplateResolvedFrom];
+
+export const SHARED_LANGUAGE_SEGMENT = 'shared';
+
 export interface MailTemplateResponse {
   id: string;
   templateType: MailTemplateType;
-  language: string;
+  language: string | null;
+  resolvedFrom: MailTemplateResolvedFrom;
   subjectTemplate: string | null;
   body: string;
   isActive: boolean;

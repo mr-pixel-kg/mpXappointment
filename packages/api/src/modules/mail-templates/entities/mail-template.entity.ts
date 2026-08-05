@@ -28,8 +28,8 @@ export class MailTemplate {
   @Column({ type: 'enum', enum: MailTemplateType })
   templateType: MailTemplateType;
 
-  @Column({ type: 'varchar', length: 5 })
-  language: string;
+  @Column({ type: 'varchar', length: 5, nullable: true })
+  language: string | null;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
   subjectTemplate: string | null;
