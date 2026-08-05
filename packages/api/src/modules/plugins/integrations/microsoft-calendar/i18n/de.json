@@ -8,6 +8,7 @@
     "groups": {
       "connection": "Verbindung",
       "eventSettings": "Ereignis-Einstellungen",
+      "availability": "Verfügbarkeitsblockierung",
       "cancellation": "Stornierung",
       "reminders": "Erinnerungen"
     },
@@ -22,6 +23,42 @@
     "syncEnabled": {
       "label": "Synchronisierung aktiviert",
       "description": "Terminsynchronisierung mit Microsoft Kalender aktivieren"
+    },
+    "availabilityEnabled": {
+      "label": "Verfügbarkeit aus Outlook blockieren",
+      "description": "Ereignisse im ausgewählten Outlook-Kalender als belegte Zeit behandeln, damit keine Doppelbuchungen entstehen"
+    },
+    "blockBusy": {
+      "label": "„Beschäftigt\"-Ereignisse blockieren",
+      "description": "Ereignisse, die in Outlook als beschäftigt angezeigt werden, blockieren Buchungszeiten"
+    },
+    "blockTentative": {
+      "label": "„Mit Vorbehalt\"-Ereignisse blockieren",
+      "description": "Ereignisse, die Sie mit Vorbehalt zugesagt haben, blockieren Buchungszeiten"
+    },
+    "blockOutOfOffice": {
+      "label": "„Abwesend\"-Ereignisse blockieren",
+      "description": "Abwesenheitszeiten blockieren Buchungszeiten"
+    },
+    "blockWorkingElsewhere": {
+      "label": "„Woanders arbeiten\"-Ereignisse blockieren",
+      "description": "Ereignisse mit dem Status „Woanders arbeiten\" blockieren Buchungszeiten"
+    },
+    "blockFree": {
+      "label": "„Frei\"-Ereignisse blockieren",
+      "description": "Auch Ereignisse, die in Outlook als frei markiert sind, blockieren Buchungszeiten"
+    },
+    "blockAllDayEvents": {
+      "label": "Ganztägige Ereignisse blockieren",
+      "description": "Ganztägige Ereignisse blockieren den gesamten Tag. Standardmäßig deaktiviert, da ganztägige Ereignisse oft rein informativ sind."
+    },
+    "blockCancelledEvents": {
+      "label": "Abgesagte Ereignisse blockieren",
+      "description": "Zeiten weiterhin blockieren, auch wenn das Ereignis in Outlook abgesagt wurde"
+    },
+    "busyBufferMinutes": {
+      "label": "Puffer um Ereignisse (Minuten)",
+      "description": "Zusätzlich blockierte Zeit vor und nach jedem Outlook-Ereignis, z. B. für Anfahrt oder Vorbereitung"
     },
     "language": {
       "label": "Ereignissprache",

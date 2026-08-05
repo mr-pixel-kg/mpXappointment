@@ -44,9 +44,37 @@ export interface MicrosoftCalendarInfo {
   isDefault: boolean;
 }
 
-export interface MicrosoftCalendarPluginConfig {
+export type MicrosoftShowAsStatus =
+  | 'free'
+  | 'tentative'
+  | 'busy'
+  | 'oof'
+  | 'workingElsewhere'
+  | 'unknown';
+
+export interface MicrosoftBusyFilterOptions {
+  blockBusy?: boolean;
+  blockTentative?: boolean;
+  blockOutOfOffice?: boolean;
+  blockWorkingElsewhere?: boolean;
+  blockFree?: boolean;
+  blockAllDayEvents?: boolean;
+  blockCancelledEvents?: boolean;
+  busyBufferMinutes?: number;
+}
+
+export interface MicrosoftCalendarEvent {
+  start: Date;
+  end: Date;
+  showAs: MicrosoftShowAsStatus;
+  isAllDay: boolean;
+  isCancelled: boolean;
+}
+
+export interface MicrosoftCalendarPluginConfig extends MicrosoftBusyFilterOptions {
   calendarId?: string;
   syncEnabled?: boolean;
+  availabilityEnabled?: boolean;
   language?: string;
   cancellationBehavior?: 'delete' | 'cancel';
   cancellationPrefix?: string;

@@ -220,24 +220,68 @@ interface SpanCell {
   isToday: boolean;
 }
 
+function isFlexibleDayFree(date: DateValue): boolean {
+  const day = days.value.get(formatCalendarDate(date));
+  return !!day?.hasSchedule && day.available;
+}
+
+function isFlexibleDayAvailable(date: DateValue): boolean {
+  const start = pendingStart.value;
+  if (!start) {
+    const day = days.value.get(formatCalendarDate(date));
+    return !!day?.hasSchedule && day.available && day.startAllowed;
+  }
+
+  if (!isFlexibleDayFree(date)) return false;
+
+  const count = inclusiveDayCount(...orderedTuple(start, date));
+  if (count < minDays.value) return false;
+  if (maxDays.value && count > maxDays.value) return false;
+
+  return isFlexibleStretchFree(start, date);
+}
+
+function orderedTuple(a: DateValue, b: DateValue): [DateValue, DateValue] {
+  return a.compare(b) <= 0 ? [a, b] : [b, a];
+}
+
+function orderedRange(a: DateValue, b: DateValue): SpanRange {
+  const [start, end] = orderedTuple(a, b);
+  return { start, end };
+}
+
+function isFlexibleStretchFree(a: DateValue, b: DateValue): boolean {
+  const [start, end] = orderedTuple(a, b);
+  for (let cursor = start; cursor.compare(end) <= 0; cursor = cursor.add({ days: 1 })) {
+    if (!isFlexibleDayFree(cursor)) return false;
+  }
+  return true;
+}
+
 function buildCell(date: DateValue, monthValue: DateValue): SpanCell {
   const outsideView = date.month !== monthValue.month;
-  const span = outsideView ? null : selectableSpanFor(date);
-  const selected = isWithinSpan(date, selectedSpan.value);
+  const available = outsideView
+    ? false
+    : isSnapMode.value
+      ? !!selectableSpanFor(date)
+      : isFlexibleDayAvailable(date);
+  const isAnchor = !!pendingStart.value && date.compare(pendingStart.value) === 0;
+  const selected = isAnchor || isWithinSpan(date, selectedSpan.value);
   const hovered = !selected && isWithinSpan(date, hoveredSpan.value);
-  const range = selected ? selectedSpan.value : hovered ? hoveredSpan.value : null;
+  const range = selectedSpan.value ?? hoveredSpan.value;
+  const inRange = !!range && isWithinSpan(date, range);
 
   return {
     key: date.toString(),
     date,
     label: date.day,
     outsideView,
-    available: !!span,
+    available: available || isAnchor,
     selected,
     hovered,
     active: selected || hovered,
-    isSpanStart: !!range && date.compare(range.start) === 0,
-    isSpanEnd: !!range && date.compare(range.end) === 0,
+    isSpanStart: isAnchor || (inRange && date.compare(range!.start) === 0),
+    isSpanEnd: isAnchor || (inRange && date.compare(range!.end) === 0),
     isToday: date.compare(todayDate) === 0,
   };
 }
@@ -247,11 +291,20 @@ function buildWeek(weekDates: DateValue[], monthValue: DateValue): SpanCell[] {
 }
 
 function handleCellEnter(cell: SpanCell) {
-  if (props.disabled || isRangeLocked.value || !cell.available) {
-    hoveredSpan.value = null;
+  if (props.disabled || isRangeLocked.value) return;
+
+  if (isSnapMode.value) {
+    hoveredSpan.value = cell.available ? selectableSpanFor(cell.date) : null;
     return;
   }
-  hoveredSpan.value = selectableSpanFor(cell.date);
+
+  const start = pendingStart.value;
+  if (!start) {
+    hoveredSpan.value = cell.available ? { start: cell.date, end: cell.date } : null;
+    return;
+  }
+
+  hoveredSpan.value = cell.available ? orderedRange(start, cell.date) : null;
 }
 
 function handleCellLeave() {
@@ -260,15 +313,38 @@ function handleCellLeave() {
 
 function handleCellClick(cell: SpanCell) {
   if (props.disabled || isRangeLocked.value || !cell.available) return;
-  const span = selectableSpanFor(cell.date);
-  if (span) applySpan(span.start, span.end);
+
+  if (isSnapMode.value) {
+    const span = selectableSpanFor(cell.date);
+    if (span) applySpan(span.start, span.end);
+    return;
+  }
+
+  handleFlexibleClick(cell.date);
 }
 
-function isDateDisabled(date: DateValue): boolean {
-  const day = days.value.get(formatCalendarDate(date));
-  if (!day?.hasSchedule || !day.available) return true;
-  if (!pendingStart.value && !day.startAllowed) return true;
-  return false;
+function handleFlexibleClick(date: DateValue) {
+  const start = pendingStart.value;
+
+  if (!start) {
+    rangeError.value = '';
+    selectedSpan.value = null;
+    pendingStart.value = date;
+    rangeModel.value = { start: date, end: undefined };
+    hoveredSpan.value = null;
+    if (hasSelection.value) clearRangeFields();
+    return;
+  }
+
+  if (date.compare(start) === 0 && minDays.value > 1) {
+    pendingStart.value = undefined;
+    hoveredSpan.value = null;
+    rangeModel.value = { start: undefined, end: undefined };
+    return;
+  }
+
+  const { start: from, end: to } = orderedRange(start, date);
+  handleRangeModelChange({ start: from, end: to });
 }
 
 function clearRangeFields() {
@@ -374,10 +450,10 @@ watch(days, () => validateRestoredSpan());
 watch(
   () => [props.values[TemplateFieldId.START_TIME], props.values[TemplateFieldId.END_TIME]],
   ([startTime, endTime]) => {
+    if (pendingStart.value) return;
     if (!startTime && !endTime && (rangeModel.value.start || rangeModel.value.end)) {
       rangeModel.value = { start: undefined, end: undefined };
       selectedSpan.value = null;
-      pendingStart.value = undefined;
     }
   },
 );
@@ -432,7 +508,7 @@ onMounted(() => {
           </div>
 
           <CalendarRoot
-            v-else-if="isSnapMode"
+            v-else
             v-slot="{ grid, weekDays, date }"
             :placeholder="calendarPlaceholder as never"
             :locale="locale"
@@ -559,18 +635,6 @@ onMounted(() => {
               </div>
             </div>
           </CalendarRoot>
-
-          <RangeCalendar
-            v-else
-            :model-value="rangeModel"
-            :locale="locale"
-            :week-starts-on="weekStartsOn"
-            class="w-full"
-            :disabled="disabled"
-            :is-date-disabled="isRangeLocked ? undefined : isDateDisabled"
-            :min-value="calendarMinValue"
-            @update:model-value="handleRangeModelChange"
-          />
         </div>
 
         <p v-if="fieldErrors.length > 0" class="text-destructive text-sm">

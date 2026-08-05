@@ -8,6 +8,7 @@
     "groups": {
       "connection": "Connection",
       "eventSettings": "Event Settings",
+      "availability": "Availability Blocking",
       "cancellation": "Cancellation",
       "reminders": "Reminders"
     },
@@ -22,6 +23,42 @@
     "syncEnabled": {
       "label": "Sync Enabled",
       "description": "Enable appointment sync to Microsoft Calendar"
+    },
+    "availabilityEnabled": {
+      "label": "Block Availability From Outlook",
+      "description": "Treat events in the selected Outlook calendar as blocked time so they cannot be double-booked"
+    },
+    "blockBusy": {
+      "label": "Block \"Busy\" Events",
+      "description": "Events shown as Busy in Outlook block booking slots"
+    },
+    "blockTentative": {
+      "label": "Block \"Tentative\" Events",
+      "description": "Events you have tentatively accepted block booking slots"
+    },
+    "blockOutOfOffice": {
+      "label": "Block \"Out of Office\" Events",
+      "description": "Out of office periods block booking slots"
+    },
+    "blockWorkingElsewhere": {
+      "label": "Block \"Working Elsewhere\" Events",
+      "description": "Events marked as working elsewhere block booking slots"
+    },
+    "blockFree": {
+      "label": "Block \"Free\" Events",
+      "description": "Even events marked as Free in Outlook block booking slots"
+    },
+    "blockAllDayEvents": {
+      "label": "Block All-Day Events",
+      "description": "All-day events block the entire day. Disabled by default because all-day events are often informational."
+    },
+    "blockCancelledEvents": {
+      "label": "Block Cancelled Events",
+      "description": "Keep blocking slots for events that were cancelled in Outlook"
+    },
+    "busyBufferMinutes": {
+      "label": "Buffer Around Events (Minutes)",
+      "description": "Extra time blocked before and after each Outlook event, e.g. for travel or preparation"
     },
     "language": {
       "label": "Event Language",

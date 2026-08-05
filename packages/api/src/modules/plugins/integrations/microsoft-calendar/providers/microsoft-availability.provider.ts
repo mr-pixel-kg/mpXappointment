@@ -9,6 +9,7 @@ import type {
 import type { PluginContext } from '../../../infrastructure/interfaces/plugin-context.interface';
 import { MicrosoftGraphService } from '../services/microsoft-graph.service';
 import type { MicrosoftCalendarPluginConfig } from '../types/microsoft-calendar.types';
+import { toBusySlots } from '../utils/busy-slot-filter';
 
 @Injectable()
 @PluginDataProvider({
@@ -32,8 +33,8 @@ export class MicrosoftCalendarAvailabilityProvider
       return [];
     }
 
-    if (config.syncEnabled === false) {
-      logger.debug('MS Calendar sync is disabled, returning empty busy slots');
+    if (config.availabilityEnabled === false) {
+      logger.debug('MS Calendar availability blocking is disabled, returning empty busy slots');
       return [];
     }
 
@@ -48,12 +49,18 @@ export class MicrosoftCalendarAvailabilityProvider
     );
 
     try {
-      const busySlots = await this.graphService.getBusySlots(calendarId, start, end);
+      const events = await this.graphService.getCalendarEvents(
+        calendarId,
+        config.calendarId,
+        start,
+        end,
+      );
 
-      return busySlots.map((slot) => ({
-        ...slot,
-        source: PluginIdEnum.MICROSOFT_CALENDAR,
-      }));
+      const busySlots = toBusySlots(events, config);
+
+      logger.debug(`${busySlots.length} of ${events.length} MS Calendar events block availability`);
+
+      return busySlots;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       logger.error(`Failed to fetch MS Calendar busy slots: ${errorMessage}`, error);

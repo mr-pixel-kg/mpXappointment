@@ -1,15 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from '@microsoft/microsoft-graph-client';
-import { formatInTimeZone } from 'date-fns-tz';
+import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
-import type { BusySlot } from '../../../infrastructure/interfaces/data-provider.interface';
 import { PluginIdEnum } from '../../../constants/plugin.constants';
 import { CalendarPluginsService } from '../../../services/calendar-plugins.service';
 import { PluginInternalDataService } from '../../../infrastructure/services/plugin-internal-data.service';
 import type {
+  MicrosoftCalendarEvent,
   MicrosoftCalendarInfo,
   MicrosoftEventData,
   MicrosoftEventResponse,
+  MicrosoftShowAsStatus,
   OAuthStatusData,
 } from '../types/microsoft-calendar.types';
 import { MsalService } from './msal.service';
@@ -30,21 +31,21 @@ interface MicrosoftEventRaw {
   onlineMeeting?: { joinUrl?: string };
 }
 
-interface MicrosoftScheduleItem {
-  status: string;
+interface MicrosoftCalendarViewItem {
+  showAs?: string;
+  isAllDay?: boolean;
+  isCancelled?: boolean;
   start: { dateTime: string; timeZone: string };
   end: { dateTime: string; timeZone: string };
 }
 
-interface MicrosoftScheduleInfo {
-  scheduleItems?: MicrosoftScheduleItem[];
+interface MicrosoftCalendarViewResponse {
+  value?: MicrosoftCalendarViewItem[];
+  '@odata.nextLink'?: string;
 }
 
-interface MicrosoftScheduleResponse {
-  value?: MicrosoftScheduleInfo[];
-}
-
-const NON_BUSY_SCHEDULE_STATUSES = new Set(['free', 'unknown']);
+const CALENDAR_VIEW_PAGE_SIZE = 200;
+const CALENDAR_VIEW_MAX_PAGES = 20;
 
 @Injectable()
 export class MicrosoftGraphService {
@@ -296,74 +297,99 @@ export class MicrosoftGraphService {
     }
   }
 
-  async getBusySlots(calendarId: string, start: Date, end: Date): Promise<BusySlot[]> {
+  async getCalendarEvents(
+    calendarId: string,
+    msCalendarId: string | undefined,
+    start: Date,
+    end: Date,
+  ): Promise<MicrosoftCalendarEvent[]> {
     const client = await this.getClient(calendarId);
 
+    const basePath = msCalendarId
+      ? `/me/calendars/${msCalendarId}/calendarView`
+      : '/me/calendar/calendarView';
+
     try {
-      const accountEmail = await this.getAccountEmail(calendarId);
-      if (!accountEmail) {
-        throw new Error('Could not determine account email for busy slots query');
-      }
+      const events: MicrosoftCalendarEvent[] = [];
 
-      const response = (await client.api('/me/calendar/getSchedule').post({
-        schedules: [accountEmail],
-        startTime: {
-          dateTime: start.toISOString(),
-          timeZone: 'UTC',
-        },
-        endTime: {
-          dateTime: end.toISOString(),
-          timeZone: 'UTC',
-        },
-        availabilityViewInterval: 15,
-      })) as MicrosoftScheduleResponse;
+      let nextLink: string | undefined;
 
-      const busySlots: BusySlot[] = [];
+      for (let page = 0; page < CALENDAR_VIEW_MAX_PAGES; page++) {
+        const request = nextLink
+          ? client.api(nextLink)
+          : client
+              .api(basePath)
+              .query({
+                startDateTime: start.toISOString(),
+                endDateTime: end.toISOString(),
+              })
+              .select('start,end,showAs,isAllDay,isCancelled')
+              .top(CALENDAR_VIEW_PAGE_SIZE);
 
-      if (response.value && response.value.length > 0) {
-        const scheduleInfo = response.value[0];
+        const response = (await request
+          .header('Prefer', 'outlook.timezone="UTC"')
+          .get()) as MicrosoftCalendarViewResponse;
 
-        if (scheduleInfo?.scheduleItems) {
-          for (const item of scheduleInfo.scheduleItems) {
-            if (!NON_BUSY_SCHEDULE_STATUSES.has(item.status)) {
-              const startDateTime = item.start.dateTime.endsWith('Z')
-                ? item.start.dateTime
-                : item.start.dateTime + 'Z';
-              const endDateTime = item.end.dateTime.endsWith('Z')
-                ? item.end.dateTime
-                : item.end.dateTime + 'Z';
+        for (const item of response.value ?? []) {
+          events.push({
+            start: this.parseGraphDateTime(item.start),
+            end: this.parseGraphDateTime(item.end),
+            showAs: this.normalizeShowAs(item.showAs),
+            isAllDay: item.isAllDay === true,
+            isCancelled: item.isCancelled === true,
+          });
+        }
 
-              busySlots.push({
-                start: new Date(startDateTime),
-                end: new Date(endDateTime),
-                source: PluginIdEnum.MICROSOFT_CALENDAR,
-              });
-            }
-          }
+        nextLink = response['@odata.nextLink'];
+        if (!nextLink) {
+          this.logger.debug(
+            `Fetched ${events.length} events from MS Calendar ${msCalendarId ?? '(default)'}`,
+          );
+          return events;
         }
       }
 
-      this.logger.debug(
-        `Fetched ${busySlots.length} busy slots from MS Calendar for ${accountEmail}`,
+      this.logger.warn(
+        `Reached calendarView page limit for MS Calendar ${msCalendarId ?? '(default)'}, results may be truncated`,
       );
 
-      return busySlots;
+      return events;
     } catch (error) {
-      this.logger.error('Failed to fetch busy slots from Microsoft Calendar', error);
+      this.logger.error('Failed to fetch events from Microsoft Calendar', error);
       throw error;
     }
   }
 
-  private async getAccountEmail(calendarId: string): Promise<string | null> {
-    try {
-      const pluginConfig = await this.calendarPluginsService.getPluginConfig(
-        calendarId,
-        PluginIdEnum.MICROSOFT_CALENDAR,
+  private parseGraphDateTime(value: { dateTime: string; timeZone?: string }): Date {
+    const { dateTime, timeZone } = value;
+
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/.test(dateTime)) {
+      return new Date(dateTime);
+    }
+
+    if (timeZone && timeZone !== 'UTC') {
+      const zoned = fromZonedTime(dateTime, timeZone);
+      if (!Number.isNaN(zoned.getTime())) {
+        return zoned;
+      }
+      this.logger.warn(
+        `Unrecognized Microsoft Graph time zone "${timeZone}", interpreting "${dateTime}" as UTC`,
       );
-      const oauthStatus = pluginConfig.config.oauthStatus as OAuthStatusData | undefined;
-      return oauthStatus?.email || null;
-    } catch {
-      return null;
+    }
+
+    return new Date(`${dateTime}Z`);
+  }
+
+  private normalizeShowAs(showAs: string | undefined): MicrosoftShowAsStatus {
+    switch (showAs) {
+      case 'free':
+      case 'tentative':
+      case 'busy':
+      case 'oof':
+      case 'workingElsewhere':
+        return showAs;
+      default:
+        return 'unknown';
     }
   }
 }
