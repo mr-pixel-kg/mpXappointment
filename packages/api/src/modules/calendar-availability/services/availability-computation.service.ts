@@ -25,6 +25,15 @@ export interface AvailableSlot {
   end: Date;
 }
 
+export interface DayAvailability {
+  date: string;
+  hasSchedule: boolean;
+  available: boolean;
+  startAllowed: boolean;
+  windowStart: Date | null;
+  windowEnd: Date | null;
+}
+
 @Injectable()
 export class AvailabilityComputationService {
   constructor(
@@ -48,10 +57,6 @@ export class AvailabilityComputationService {
       where: { calendar: { id: calendarId } },
     });
 
-    if (schedules.length === 0) {
-      return [];
-    }
-
     const schedulesByDay = this.groupSchedulesByDay(schedules);
 
     const overrides = await this.overrideRepository.find({
@@ -69,6 +74,10 @@ export class AvailabilityComputationService {
         naiveTimestampString(o.endAt) > rangeStartLocal,
     );
 
+    if (schedules.length === 0 && !relevantOverrides.some((o) => o.isAvailable)) {
+      return [];
+    }
+
     const slots: AvailableSlot[] = [];
     const now = new Date();
     const earliestBookable = new Date(now.getTime() + policy.minBookingNoticeMin * 60_000);
@@ -85,6 +94,9 @@ export class AvailabilityComputationService {
 
       const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date, timezone));
       const dayBlockingOverrides: BusySlot[] = [];
+      const dayLocalDate = this.dateToNaiveLocal(date, timezone).split('T')[0];
+      const dayStart = this.naiveLocalToDate(`${dayLocalDate}T00:00:00`, timezone);
+      const dayEnd = this.naiveLocalToDate(`${dayLocalDate}T23:59:59`, timezone);
 
       for (const override of dayOverrides) {
         const overrideStart = this.naiveLocalToDate(
@@ -93,10 +105,17 @@ export class AvailabilityComputationService {
         );
         const overrideEnd = this.naiveLocalToDate(naiveTimestampString(override.endAt), timezone);
 
+        const clippedStart = overrideStart < dayStart ? dayStart : overrideStart;
+        const clippedEnd = overrideEnd > dayEnd ? dayEnd : overrideEnd;
+
+        if (clippedEnd <= clippedStart) {
+          continue;
+        }
+
         if (override.isAvailable) {
-          availableWindows.push({ start: overrideStart, end: overrideEnd });
+          availableWindows.push({ start: clippedStart, end: clippedEnd });
         } else {
-          dayBlockingOverrides.push({ start: overrideStart, end: overrideEnd });
+          dayBlockingOverrides.push({ start: clippedStart, end: clippedEnd });
         }
       }
 
@@ -121,6 +140,117 @@ export class AvailabilityComputationService {
     }
 
     return this.deduplicateSlots(slots);
+  }
+
+  async computeDayAvailability(
+    calendarId: string,
+    timezone: string,
+    rangeStart: Date,
+    rangeEnd: Date,
+    busySlots: BusySlot[],
+    policy: ResolvedSchedulingPolicy,
+  ): Promise<DayAvailability[]> {
+    const schedules = await this.scheduleRepository.find({
+      where: { calendar: { id: calendarId } },
+    });
+
+    const schedulesByDay = this.groupSchedulesByDay(schedules);
+
+    const overrides = await this.overrideRepository.find({
+      where: {
+        calendar: { id: calendarId },
+      },
+    });
+
+    const rangeStartLocal = this.dateToNaiveLocal(rangeStart, timezone);
+    const rangeEndLocal = this.dateToNaiveLocal(rangeEnd, timezone);
+
+    const relevantOverrides = overrides.filter(
+      (o) =>
+        naiveTimestampString(o.startAt) < rangeEndLocal &&
+        naiveTimestampString(o.endAt) > rangeStartLocal,
+    );
+
+    const days: DayAvailability[] = [];
+    const now = new Date();
+    const earliestBookable = new Date(now.getTime() + policy.minBookingNoticeMin * 60_000);
+    const horizonEnd = this.computeHorizonEnd(now, policy.maxAdvanceBookingDays, timezone);
+
+    for (const date of this.iterateDays(rangeStart, rangeEnd)) {
+      const dayOfWeek = this.getDayOfWeekForTimezone(date, timezone);
+
+      const daySchedules = schedulesByDay.get(dayOfWeek) ?? [];
+
+      let availableWindows: TimeWindow[] = daySchedules.map((s) =>
+        this.timeToTimestamp(date, s.startTime, s.endTime, timezone),
+      );
+
+      const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date, timezone));
+      const dayBlockingOverrides: BusySlot[] = [];
+      const dayLocalDate = this.dateToNaiveLocal(date, timezone).split('T')[0];
+      const dayStart = this.naiveLocalToDate(`${dayLocalDate}T00:00:00`, timezone);
+      const dayEnd = this.naiveLocalToDate(`${dayLocalDate}T23:59:59`, timezone);
+
+      for (const override of dayOverrides) {
+        const overrideStart = this.naiveLocalToDate(
+          naiveTimestampString(override.startAt),
+          timezone,
+        );
+        const overrideEnd = this.naiveLocalToDate(naiveTimestampString(override.endAt), timezone);
+
+        const clippedStart = overrideStart < dayStart ? dayStart : overrideStart;
+        const clippedEnd = overrideEnd > dayEnd ? dayEnd : overrideEnd;
+
+        if (clippedEnd <= clippedStart) {
+          continue;
+        }
+
+        if (override.isAvailable) {
+          availableWindows.push({ start: clippedStart, end: clippedEnd });
+        } else {
+          dayBlockingOverrides.push({ start: clippedStart, end: clippedEnd });
+        }
+      }
+
+      availableWindows = this.mergeWindows(availableWindows);
+
+      const dateStr = this.formatDate(date);
+
+      if (availableWindows.length === 0) {
+        days.push({
+          date: dateStr,
+          hasSchedule: false,
+          available: false,
+          startAllowed: false,
+          windowStart: null,
+          windowEnd: null,
+        });
+        continue;
+      }
+
+      const windowStart = availableWindows[0].start;
+      const windowEnd = availableWindows[availableWindows.length - 1].end;
+
+      const available = availableWindows.every(
+        (window) => !this.isBusy(window, busySlots) && !this.isBusy(window, dayBlockingOverrides),
+      );
+
+      const startAllowed =
+        windowStart > now &&
+        windowStart >= earliestBookable &&
+        (horizonEnd === null || windowStart <= horizonEnd);
+
+      days.push({
+        date: dateStr,
+        hasSchedule: true,
+        available,
+        startAllowed,
+        windowStart,
+        windowEnd,
+      });
+    }
+
+    return days;
   }
 
   expandBusyByBuffers(busySlots: BusySlot[], policy: ResolvedSchedulingPolicy): BusySlot[] {

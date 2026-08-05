@@ -91,6 +91,53 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
     defaultConfig: {},
   },
 
+  [TemplateStepType.DATE_RANGE_SELECT]: {
+    type: TemplateStepType.DATE_RANGE_SELECT,
+    labelKey: 'forms.builder.templates.dateRangeSelect.label',
+    descriptionKey: 'forms.builder.templates.dateRangeSelect.description',
+    icon: 'CalendarRange',
+    fields: [
+      {
+        field: {
+          id: 'date',
+          type: FormFieldType.DATE,
+          label: 'Time period',
+          required: true,
+        },
+        editPermissions: {
+          label: true,
+          description: true,
+          required: false,
+        },
+      },
+      {
+        field: {
+          id: 'start_time',
+          type: FormFieldType.DATETIME,
+          label: 'Start Time',
+          required: true,
+        },
+        editPermissions: {},
+        isInternal: true,
+      },
+      {
+        field: {
+          id: 'end_time',
+          type: FormFieldType.DATETIME,
+          label: 'End Time',
+          required: true,
+        },
+        editPermissions: {},
+        isInternal: true,
+      },
+    ],
+    defaultConfig: {
+      spanMode: 'unit',
+      unit: 'week',
+      lookaheadDays: 90,
+    },
+  },
+
   [TemplateStepType.CONTACT_INFO]: {
     type: TemplateStepType.CONTACT_INFO,
     labelKey: 'forms.builder.templates.contactInfo.label',

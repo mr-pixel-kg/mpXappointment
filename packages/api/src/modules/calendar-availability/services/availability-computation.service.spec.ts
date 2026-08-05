@@ -114,6 +114,7 @@ describe('AvailabilityComputationService', () => {
 
     it('should return empty for empty schedules', async () => {
       scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([]);
 
       const rangeStart = futureDate('2030-01-07T00:00:00.000Z');
       const rangeEnd = futureDate('2030-01-07T23:59:59.999Z');
@@ -129,6 +130,54 @@ describe('AvailabilityComputationService', () => {
       );
 
       expect(slots).toEqual([]);
+    });
+
+    it('should generate slots from an available override with no weekly schedule', async () => {
+      scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-01-07T09:00:00',
+          endAt: '2030-01-07T11:00:00',
+          isAvailable: true,
+        }),
+      ]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        futureDate('2030-01-07T00:00:00.000Z'),
+        futureDate('2030-01-07T23:59:59.999Z'),
+        30,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(slots).toHaveLength(4);
+      expect(slots[0].start.toISOString()).toBe('2030-01-07T09:00:00.000Z');
+      expect(slots[3].end.toISOString()).toBe('2030-01-07T11:00:00.000Z');
+    });
+
+    it('should not spill override slots into adjacent days', async () => {
+      scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-01-07T00:00:00',
+          endAt: '2030-01-09T23:59:00',
+          isAvailable: true,
+        }),
+      ]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        futureDate('2030-01-07T00:00:00.000Z'),
+        futureDate('2030-01-07T23:59:59.999Z'),
+        60,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(slots.every((s) => s.date === '2030-01-07')).toBe(true);
     });
 
     it('should respect slot duration (30 min slots)', async () => {
@@ -916,6 +965,296 @@ describe('AvailabilityComputationService', () => {
       expect(slots[0].start.getUTCHours()).toBe(9);
       expect(slots[0].start.getUTCMinutes()).toBe(0);
       expect(slots[0].end.getUTCMinutes()).toBe(30);
+    });
+  });
+
+  describe('computeDayAvailability', () => {
+    const monday = new Date('2030-01-07T00:00:00.000Z');
+    const sunday = new Date('2030-01-13T23:59:59.999Z');
+
+    const weekdaySchedules = [
+      DayOfWeek.MONDAY,
+      DayOfWeek.TUESDAY,
+      DayOfWeek.WEDNESDAY,
+      DayOfWeek.THURSDAY,
+      DayOfWeek.FRIDAY,
+    ].map((dayOfWeek) =>
+      createMockSchedule({ dayOfWeek, startTime: '09:00:00', endTime: '17:00:00' }),
+    );
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2029-12-01T00:00:00.000Z'));
+    });
+
+    it('should mark days without schedule coverage', async () => {
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        sunday,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(days).toHaveLength(7);
+      expect(days.map((d) => d.date)).toEqual([
+        '2030-01-07',
+        '2030-01-08',
+        '2030-01-09',
+        '2030-01-10',
+        '2030-01-11',
+        '2030-01-12',
+        '2030-01-13',
+      ]);
+      expect(days.slice(0, 5).every((d) => d.hasSchedule && d.available && d.startAllowed)).toBe(
+        true,
+      );
+      expect(days[5]).toEqual({
+        date: '2030-01-12',
+        hasSchedule: false,
+        available: false,
+        startAllowed: false,
+        windowStart: null,
+        windowEnd: null,
+      });
+      expect(days[6].hasSchedule).toBe(false);
+    });
+
+    it('should expose first and last window bounds', async () => {
+      const splitShift = [
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '12:00:00',
+        }),
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '13:00:00',
+          endTime: '17:00:00',
+        }),
+      ];
+      scheduleRepo.find!.mockResolvedValue(splitShift);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        new Date('2030-01-07T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(days).toHaveLength(1);
+      expect(days[0].windowStart!.toISOString()).toBe('2030-01-07T09:00:00.000Z');
+      expect(days[0].windowEnd!.toISOString()).toBe('2030-01-07T17:00:00.000Z');
+    });
+
+    it('should mark a day unavailable when any window overlaps a busy slot', async () => {
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const busySlots: BusySlot[] = [
+        {
+          start: new Date('2030-01-09T10:00:00.000Z'),
+          end: new Date('2030-01-09T10:30:00.000Z'),
+        },
+      ];
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        sunday,
+        busySlots,
+        DEFAULT_POLICY,
+      );
+
+      const wednesday = days.find((d) => d.date === '2030-01-09')!;
+      expect(wednesday.hasSchedule).toBe(true);
+      expect(wednesday.available).toBe(false);
+      expect(days.find((d) => d.date === '2030-01-08')!.available).toBe(true);
+    });
+
+    it('should mark a day unavailable when a blocking override overlaps', async () => {
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-01-10T00:00:00',
+          endAt: '2030-01-10T23:59:59',
+          isAvailable: false,
+        }),
+      ]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        sunday,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(days.find((d) => d.date === '2030-01-10')!.available).toBe(false);
+      expect(days.find((d) => d.date === '2030-01-11')!.available).toBe(true);
+    });
+
+    it('should treat an available override as schedule coverage', async () => {
+      scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-01-12T10:00:00',
+          endAt: '2030-01-12T16:00:00',
+          isAvailable: true,
+        }),
+      ]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        new Date('2030-01-12T00:00:00.000Z'),
+        new Date('2030-01-12T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(days[0].hasSchedule).toBe(true);
+      expect(days[0].available).toBe(true);
+      expect(days[0].windowStart!.toISOString()).toBe('2030-01-12T10:00:00.000Z');
+    });
+
+    it('should clip a multi-day available override to each day', async () => {
+      scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-01-07T00:00:00',
+          endAt: '2030-01-10T23:59:00',
+          isAvailable: true,
+        }),
+      ]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        new Date('2030-01-07T00:00:00.000Z'),
+        new Date('2030-01-10T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      for (const day of days) {
+        expect(day.hasSchedule).toBe(true);
+        expect(day.available).toBe(true);
+        expect(day.windowStart!.toISOString().slice(0, 10)).toBe(day.date);
+        expect(day.windowEnd!.getTime() - day.windowStart!.getTime()).toBeLessThan(
+          25 * 60 * 60 * 1000,
+        );
+      }
+    });
+
+    it('should not let a booking on one day block other days of a multi-day override', async () => {
+      scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-01-07T00:00:00',
+          endAt: '2030-01-10T23:59:00',
+          isAvailable: true,
+        }),
+      ]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        new Date('2030-01-07T00:00:00.000Z'),
+        new Date('2030-01-10T23:59:59.999Z'),
+        [
+          {
+            start: new Date('2030-01-08T10:00:00.000Z'),
+            end: new Date('2030-01-08T11:00:00.000Z'),
+          },
+        ],
+        DEFAULT_POLICY,
+      );
+
+      expect(days.find((d) => d.date === '2030-01-07')!.available).toBe(true);
+      expect(days.find((d) => d.date === '2030-01-08')!.available).toBe(false);
+      expect(days.find((d) => d.date === '2030-01-09')!.available).toBe(true);
+      expect(days.find((d) => d.date === '2030-01-10')!.available).toBe(true);
+    });
+
+    it('should disallow starts before the booking notice', async () => {
+      jest.setSystemTime(new Date('2030-01-07T05:00:00.000Z'));
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const days = await service.computeDayAvailability(CALENDAR_ID, TIMEZONE, monday, sunday, [], {
+        ...DEFAULT_POLICY,
+        minBookingNoticeMin: 600,
+      });
+
+      const first = days.find((d) => d.date === '2030-01-07')!;
+      expect(first.available).toBe(true);
+      expect(first.startAllowed).toBe(false);
+      expect(days.find((d) => d.date === '2030-01-08')!.startAllowed).toBe(true);
+    });
+
+    it('should disallow starts beyond the booking horizon', async () => {
+      jest.setSystemTime(new Date('2030-01-01T00:00:00.000Z'));
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const days = await service.computeDayAvailability(CALENDAR_ID, TIMEZONE, monday, sunday, [], {
+        ...DEFAULT_POLICY,
+        maxAdvanceBookingDays: 8,
+      });
+
+      expect(days.find((d) => d.date === '2030-01-08')!.startAllowed).toBe(true);
+      expect(days.find((d) => d.date === '2030-01-10')!.startAllowed).toBe(false);
+    });
+
+    it('should disallow starts on days whose window already began', async () => {
+      jest.setSystemTime(new Date('2030-01-07T10:00:00.000Z'));
+      scheduleRepo.find!.mockResolvedValue(weekdaySchedules);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        monday,
+        sunday,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(days.find((d) => d.date === '2030-01-07')!.startAllowed).toBe(false);
+      expect(days.find((d) => d.date === '2030-01-08')!.startAllowed).toBe(true);
+    });
+
+    it('should compute windows in the calendar timezone', async () => {
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+      ]);
+      overrideRepo.find!.mockResolvedValue([]);
+
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        'Europe/Berlin',
+        monday,
+        new Date('2030-01-07T23:59:59.999Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(days[0].windowStart!.toISOString()).toBe('2030-01-07T08:00:00.000Z');
+      expect(days[0].windowEnd!.toISOString()).toBe('2030-01-07T16:00:00.000Z');
     });
   });
 });

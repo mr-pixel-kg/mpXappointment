@@ -9,6 +9,8 @@ import {
   type CancelAppointmentDto,
   type PublicAvailabilityQueryDto,
   type PublicAvailabilityResponseDto,
+  type PublicDayAvailabilityQueryDto,
+  type PublicDayAvailabilityResponseDto,
   type ResolvedBookingLinkPresetDto,
 } from '#imports';
 import { ofetch } from 'ofetch';
@@ -27,6 +29,10 @@ export interface BookingApi {
     calendarFormId: string,
     query: PublicAvailabilityQueryDto,
   ): Promise<PublicAvailabilityResponseDto>;
+  getDayAvailability(
+    calendarFormId: string,
+    query: PublicDayAvailabilityQueryDto,
+  ): Promise<PublicDayAvailabilityResponseDto>;
   getByConfirmationToken(token: string): Promise<PublicAppointmentResponseDto>;
   confirmByToken(token: string): Promise<PublicAppointmentResponseDto>;
   getByCancellationToken(token: string): Promise<PublicAppointmentResponseDto>;
@@ -80,6 +86,15 @@ export function useBookingApi(): BookingApi {
       query: PublicAvailabilityQueryDto,
     ): Promise<PublicAvailabilityResponseDto> {
       return apiFetch(`/public/book/${calendarFormId}/availability`, {
+        params: query,
+      });
+    },
+
+    getDayAvailability(
+      calendarFormId: string,
+      query: PublicDayAvailabilityQueryDto,
+    ): Promise<PublicDayAvailabilityResponseDto> {
+      return apiFetch(`/public/book/${calendarFormId}/availability/days`, {
         params: query,
       });
     },

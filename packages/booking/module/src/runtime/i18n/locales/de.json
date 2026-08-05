@@ -134,6 +134,29 @@
           "selectDateAndDuration": "Wählen Sie Datum und Dauer, um verfügbare Zeitfenster zu sehen",
           "retry": "Erneut versuchen"
         },
+        "dateRangeSelect": {
+          "title": "Zeitraum auswählen",
+          "dateLabel": "Zeitraum",
+          "unitHint": {
+            "week": "Wählen Sie einen beliebigen Tag, um die ganze Woche auszuwählen",
+            "month": "Wählen Sie einen beliebigen Tag, um den ganzen Monat auszuwählen",
+            "year": "Wählen Sie einen beliebigen Tag, um das ganze Jahr auszuwählen"
+          },
+          "fixedHint": "Wählen Sie einen verfügbaren Zeitraum von {days} Tagen",
+          "flexibleHint": "Wählen Sie Start- und Endtag ({min}–{max} Tage)",
+          "flexibleHintMin": "Wählen Sie Start- und Endtag (mindestens {min} Tage)",
+          "flexiblePickEnd": "Wählen Sie nun den Endtag Ihres Zeitraums",
+          "previousMonth": "Vorheriger Monat",
+          "nextMonth": "Nächster Monat",
+          "month": "Monat",
+          "year": "Jahr",
+          "noSpanAvailable": "Dieser Zeitraum ist nicht verfügbar",
+          "spanNoLongerAvailable": "Der ausgewählte Zeitraum ist nicht mehr verfügbar. Bitte wählen Sie einen anderen.",
+          "minDaysError": "Bitte wählen Sie mindestens {min} Tage",
+          "maxDaysError": "Bitte wählen Sie höchstens {max} Tage",
+          "fetchError": "Verfügbarkeit konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+          "retry": "Erneut versuchen"
+        },
         "contactInfo": {
           "title": "Kontaktinformationen",
           "firstNameLabel": "Vorname",
@@ -155,7 +178,8 @@
           "duration": {
             "minutes": "{count} Min.",
             "hours": "{count} Stunde | {count} Stunden",
-            "hoursAndMinutes": "{hours} Std. {minutes} Min."
+            "hoursAndMinutes": "{hours} Std. {minutes} Min.",
+            "days": "{count} Tag | {count} Tage"
           }
         }
       }

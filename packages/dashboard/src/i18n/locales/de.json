@@ -1642,6 +1642,26 @@
           "description": "Lassen Sie Benutzer ein verfügbares Datum und eine Uhrzeit aus Ihrem Kalender auswählen.",
           "integrationNote": "Dieser Schritt integriert sich mit den Verfügbarkeitseinstellungen Ihres Kalenders, um nur verfügbare Zeitfenster anzuzeigen."
         },
+        "dateRangeSelect": {
+          "label": "Zeitraumauswahl",
+          "description": "Lassen Sie Benutzer einen ganzen verfügbaren Zeitraum auswählen, z. B. eine ganze Woche.",
+          "integrationNote": "Ein Zeitraum ist nur auswählbar, wenn jeder geplante Tag darin vollständig frei ist. Eine Buchung blockiert den gesamten Zeitraum.",
+          "config": {
+            "title": "Zeitraum-Einstellungen",
+            "spanMode": "Auswahlmodus",
+            "spanModeUnit": "Kalendereinheit",
+            "spanModeFixed": "Feste Länge",
+            "spanModeFlexible": "Flexibler Bereich",
+            "unit": "Einheit",
+            "unitWeek": "Woche",
+            "unitMonth": "Monat",
+            "unitYear": "Jahr",
+            "fixedDays": "Länge (Tage)",
+            "minDays": "Mindesttage",
+            "maxDays": "Maximale Tage",
+            "lookaheadDays": "Buchbare Tage im Voraus"
+          }
+        },
         "contactInfo": {
           "label": "Kontaktinformationen",
           "description": "Erfassen Sie grundlegende Kontaktdaten: Name, E-Mail und Telefonnummer.",

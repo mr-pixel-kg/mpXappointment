@@ -134,6 +134,29 @@
           "selectDateAndDuration": "Select a date and duration to see available time slots",
           "retry": "Retry"
         },
+        "dateRangeSelect": {
+          "title": "Select Time Period",
+          "dateLabel": "Time period",
+          "unitHint": {
+            "week": "Select any day to choose the whole week",
+            "month": "Select any day to choose the whole month",
+            "year": "Select any day to choose the whole year"
+          },
+          "fixedHint": "Select an available period of {days} days",
+          "flexibleHint": "Select a start and end day ({min}–{max} days)",
+          "flexibleHintMin": "Select a start and end day (at least {min} days)",
+          "flexiblePickEnd": "Now select the end day of your period",
+          "previousMonth": "Previous month",
+          "nextMonth": "Next month",
+          "month": "Month",
+          "year": "Year",
+          "noSpanAvailable": "This period is not available",
+          "spanNoLongerAvailable": "The selected period is no longer available. Please choose another one.",
+          "minDaysError": "Please select at least {min} days",
+          "maxDaysError": "Please select at most {max} days",
+          "fetchError": "Failed to load availability. Please try again.",
+          "retry": "Retry"
+        },
         "contactInfo": {
           "title": "Contact Information",
           "firstNameLabel": "First Name",
@@ -155,7 +178,8 @@
           "duration": {
             "minutes": "{count} min",
             "hours": "{count} hour | {count} hours",
-            "hoursAndMinutes": "{hours}h {minutes}min"
+            "hoursAndMinutes": "{hours}h {minutes}min",
+            "days": "{count} day | {count} days"
           }
         }
       }

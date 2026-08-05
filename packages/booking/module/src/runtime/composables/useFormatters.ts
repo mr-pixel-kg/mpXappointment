@@ -3,6 +3,7 @@ import { useI18n } from '#imports';
 export interface Formatters {
   formatDate: (date: Date | string) => string;
   formatDateShort: (date: Date | string) => string;
+  formatDateRange: (start: Date | string, end: Date | string) => string;
   formatTime: (date: Date | string) => string;
   isoToLocalDateString: (isoString: string) => string;
 }
@@ -29,6 +30,20 @@ export function useFormatters(): Formatters {
     });
   }
 
+  function formatDateRange(start: Date | string, end: Date | string): string {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    try {
+      return new Intl.DateTimeFormat(locale.value, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }).formatRange(startDate, endDate);
+    } catch {
+      return `${formatDateShort(startDate)} – ${formatDateShort(endDate)}`;
+    }
+  }
+
   function formatTime(date: Date | string): string {
     const d = new Date(date);
     return d.toLocaleTimeString(locale.value, {
@@ -49,5 +64,5 @@ export function useFormatters(): Formatters {
     }
   }
 
-  return { formatDate, formatDateShort, formatTime, isoToLocalDateString };
+  return { formatDate, formatDateShort, formatDateRange, formatTime, isoToLocalDateString };
 }

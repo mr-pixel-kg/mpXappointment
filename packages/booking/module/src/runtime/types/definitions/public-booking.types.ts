@@ -94,6 +94,28 @@ export interface PublicAvailabilityResponseDto {
   policy: SchedulingPolicyDto;
 }
 
+export interface PublicDayAvailabilityQueryDto {
+  startDate: string;
+  endDate: string;
+}
+
+export interface AvailabilityDayDto {
+  date: string;
+  hasSchedule: boolean;
+  available: boolean;
+  startAllowed: boolean;
+  windowStart: string | null;
+  windowEnd: string | null;
+}
+
+export interface PublicDayAvailabilityResponseDto {
+  calendar: { id: string; name: string; slug: string };
+  startDate: string;
+  endDate: string;
+  days: AvailabilityDayDto[];
+  policy: SchedulingPolicyDto;
+}
+
 export interface ResolvedFieldOverrideDto {
   fieldId: string;
   isLocked: boolean;

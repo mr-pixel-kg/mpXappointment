@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarCheck, UserCircle, ClipboardCheck, FileText } from 'lucide-vue-next';
+import {
+  CalendarCheck,
+  CalendarRange,
+  UserCircle,
+  ClipboardCheck,
+  FileText,
+} from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
@@ -41,6 +47,8 @@ function getTemplateIcon(type: TemplateStepType) {
   switch (type) {
     case TemplateStepType.DATE_TIME_SELECT:
       return CalendarCheck;
+    case TemplateStepType.DATE_RANGE_SELECT:
+      return CalendarRange;
     case TemplateStepType.CONTACT_INFO:
       return UserCircle;
     case TemplateStepType.SUMMARY:

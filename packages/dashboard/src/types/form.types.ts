@@ -178,6 +178,7 @@ export type FormFieldType = (typeof FormFieldType)[keyof typeof FormFieldType];
 
 export const TemplateStepType = {
   DATE_TIME_SELECT: 'DateTimeSelect',
+  DATE_RANGE_SELECT: 'DateRangeSelect',
   CONTACT_INFO: 'ContactInfo',
   SUMMARY: 'Summary',
 } as const;
@@ -514,6 +515,13 @@ export const TEMPLATE_STEP_CONFIG: Record<TemplateStepType, TemplateStepConfig> 
     descriptionKey: 'forms.builder.templates.dateTimeSelect.description',
     icon: 'CalendarCheck',
     collectedFields: ['start_time', 'end_time', 'duration'],
+  },
+  [TemplateStepType.DATE_RANGE_SELECT]: {
+    type: TemplateStepType.DATE_RANGE_SELECT,
+    labelKey: 'forms.builder.templates.dateRangeSelect.label',
+    descriptionKey: 'forms.builder.templates.dateRangeSelect.description',
+    icon: 'CalendarRange',
+    collectedFields: ['start_time', 'end_time'],
   },
   [TemplateStepType.CONTACT_INFO]: {
     type: TemplateStepType.CONTACT_INFO,

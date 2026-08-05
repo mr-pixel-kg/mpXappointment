@@ -18,6 +18,7 @@ import HeadingField from '../components/forms/fields/HeadingField.vue';
 import ParagraphField from '../components/forms/fields/ParagraphField.vue';
 import DividerField from '../components/forms/fields/DividerField.vue';
 import DateTimeSelectTemplate from '../components/forms/templates/DateTimeSelectTemplate.vue';
+import DateRangeSelectTemplate from '../components/forms/templates/DateRangeSelectTemplate.vue';
 import ContactInfoTemplate from '../components/forms/templates/ContactInfoTemplate.vue';
 import SummaryTemplate from '../components/forms/templates/SummaryTemplate.vue';
 
@@ -43,6 +44,7 @@ export default defineNuxtPlugin({
     registerField(FormFieldType.DIVIDER, DividerField);
 
     registerTemplate(TemplateStepType.DATE_TIME_SELECT, DateTimeSelectTemplate);
+    registerTemplate(TemplateStepType.DATE_RANGE_SELECT, DateRangeSelectTemplate);
     registerTemplate(TemplateStepType.CONTACT_INFO, ContactInfoTemplate);
     registerTemplate(TemplateStepType.SUMMARY, SummaryTemplate);
 

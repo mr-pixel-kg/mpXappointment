@@ -1646,6 +1646,26 @@
           "description": "Let users select an available date and time slot from your calendar.",
           "integrationNote": "This step integrates with your calendar's availability settings to show only available time slots."
         },
+        "dateRangeSelect": {
+          "label": "Time Period Selection",
+          "description": "Let users select a whole available time period, such as an entire week.",
+          "integrationNote": "A period is only selectable when every scheduled day within it is completely free. Booking it blocks the whole period.",
+          "config": {
+            "title": "Period Settings",
+            "spanMode": "Selection mode",
+            "spanModeUnit": "Calendar unit",
+            "spanModeFixed": "Fixed length",
+            "spanModeFlexible": "Flexible range",
+            "unit": "Unit",
+            "unitWeek": "Week",
+            "unitMonth": "Month",
+            "unitYear": "Year",
+            "fixedDays": "Length (days)",
+            "minDays": "Minimum days",
+            "maxDays": "Maximum days",
+            "lookaheadDays": "Bookable days ahead"
+          }
+        },
         "contactInfo": {
           "label": "Contact Information",
           "description": "Collect basic contact details: name, email, and phone number.",

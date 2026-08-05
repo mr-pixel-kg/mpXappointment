@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import {
   Lock,
   CalendarCheck,
+  CalendarRange,
   UserCircle,
   ClipboardCheck,
   FileText,
@@ -23,6 +24,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Input } from '@/components/ui/input';
+import { Field, FieldLabel } from '@/components/ui/field';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Sheet,
   SheetClose,
@@ -67,6 +77,8 @@ function getTemplateIcon(type: TemplateStepType) {
   switch (type) {
     case TemplateStepType.DATE_TIME_SELECT:
       return CalendarCheck;
+    case TemplateStepType.DATE_RANGE_SELECT:
+      return CalendarRange;
     case TemplateStepType.CONTACT_INFO:
       return UserCircle;
     case TemplateStepType.SUMMARY:
@@ -119,6 +131,44 @@ function toggleOptionalField(fieldId: string, enabled: boolean) {
 function isFieldEnabled(fieldId: string): boolean {
   const enabledKey = `${fieldId}Enabled`;
   return props.step.templateConfig?.[enabledKey] !== false;
+}
+
+const DEFAULT_FIXED_DAYS = 5;
+
+const rangeSpanMode = computed(
+  () => (props.step.templateConfig?.spanMode as string | undefined) ?? 'unit',
+);
+const rangeUnit = computed(() => (props.step.templateConfig?.unit as string | undefined) ?? 'week');
+
+function updateRangeConfig(key: string, value: unknown) {
+  emit('update:step', {
+    ...props.step,
+    templateConfig: {
+      ...props.step.templateConfig,
+      [key]: value,
+    },
+  });
+}
+
+function updateRangeConfigNumber(key: string, value: string | number) {
+  const num = Number(value);
+  updateRangeConfig(key, Number.isFinite(num) && num > 0 ? num : undefined);
+}
+
+function updateRangeSpanMode(mode: unknown) {
+  const config: Record<string, unknown> = {
+    ...props.step.templateConfig,
+    spanMode: mode,
+  };
+
+  if (mode === 'fixed' && config.fixedDays === undefined) {
+    config.fixedDays = DEFAULT_FIXED_DAYS;
+  }
+  if (mode === 'unit' && config.unit === undefined) {
+    config.unit = 'week';
+  }
+
+  emit('update:step', { ...props.step, templateConfig: config });
 }
 
 function hasEditableProperties(fieldId: string): boolean {
@@ -285,6 +335,110 @@ function hasEditableProperties(fieldId: string): boolean {
         class="text-muted-foreground text-sm"
       >
         <p>{{ t('forms.builder.templates.dateTimeSelect.integrationNote') }}</p>
+      </div>
+
+      <div
+        v-if="templateType === TemplateStepType.DATE_RANGE_SELECT"
+        class="space-y-4"
+      >
+        <div class="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          {{ t('forms.builder.templates.dateRangeSelect.config.title') }}
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.spanMode') }}</FieldLabel>
+            <Select
+              :model-value="rangeSpanMode"
+              @update:model-value="updateRangeSpanMode($event)"
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="unit">
+                  {{ t('forms.builder.templates.dateRangeSelect.config.spanModeUnit') }}
+                </SelectItem>
+                <SelectItem value="fixed">
+                  {{ t('forms.builder.templates.dateRangeSelect.config.spanModeFixed') }}
+                </SelectItem>
+                <SelectItem value="flexible">
+                  {{ t('forms.builder.templates.dateRangeSelect.config.spanModeFlexible') }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field v-if="rangeSpanMode === 'unit'">
+            <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.unit') }}</FieldLabel>
+            <Select
+              :model-value="rangeUnit"
+              @update:model-value="updateRangeConfig('unit', $event)"
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="week">
+                  {{ t('forms.builder.templates.dateRangeSelect.config.unitWeek') }}
+                </SelectItem>
+                <SelectItem value="month">
+                  {{ t('forms.builder.templates.dateRangeSelect.config.unitMonth') }}
+                </SelectItem>
+                <SelectItem value="year">
+                  {{ t('forms.builder.templates.dateRangeSelect.config.unitYear') }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field v-if="rangeSpanMode === 'fixed'">
+            <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.fixedDays') }}</FieldLabel>
+            <Input
+              type="number"
+              min="1"
+              max="731"
+              :model-value="(step.templateConfig?.fixedDays as number) ?? DEFAULT_FIXED_DAYS"
+              @update:model-value="updateRangeConfigNumber('fixedDays', $event as number)"
+            />
+          </Field>
+
+          <template v-if="rangeSpanMode === 'flexible'">
+            <Field>
+              <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.minDays') }}</FieldLabel>
+              <Input
+                type="number"
+                min="1"
+                max="731"
+                :model-value="(step.templateConfig?.minDays as number) ?? 1"
+                @update:model-value="updateRangeConfigNumber('minDays', $event as number)"
+              />
+            </Field>
+            <Field>
+              <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.maxDays') }}</FieldLabel>
+              <Input
+                type="number"
+                min="1"
+                max="731"
+                :model-value="(step.templateConfig?.maxDays as number) ?? 14"
+                @update:model-value="updateRangeConfigNumber('maxDays', $event as number)"
+              />
+            </Field>
+          </template>
+
+          <Field>
+            <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.lookaheadDays') }}</FieldLabel>
+            <Input
+              type="number"
+              min="1"
+              max="731"
+              :model-value="(step.templateConfig?.lookaheadDays as number) ?? 90"
+              @update:model-value="updateRangeConfigNumber('lookaheadDays', $event as number)"
+            />
+          </Field>
+        </div>
+        <p class="text-muted-foreground text-sm">
+          {{ t('forms.builder.templates.dateRangeSelect.integrationNote') }}
+        </p>
       </div>
 
       <div

@@ -117,6 +117,8 @@ describe('AppointmentsService', () => {
 
     mockAvailabilityService = {
       isSlotAvailable: jest.fn().mockResolvedValue({ available: true }),
+      isSpanAvailable: jest.fn().mockResolvedValue({ available: true }),
+      isMultiDaySpan: jest.fn().mockReturnValue(false),
     } as unknown as jest.Mocked<CalendarAvailabilityService>;
 
     mockMailService = {
@@ -1053,6 +1055,65 @@ describe('AppointmentsService', () => {
           start: new Date(startTime),
           end: new Date(endTime),
         }),
+      );
+    });
+
+    it('should validate multi-day spans via isSpanAvailable', async () => {
+      const startTime = '2030-06-10T07:00:00.000Z';
+      const endTime = '2030-06-14T15:00:00.000Z';
+
+      const { mockCalendarForm, mockSubmission } = setupCreateFromSubmission({
+        extractedFields: {
+          firstName: 'Jane',
+          lastName: 'Smith',
+          email: 'jane.smith@example.com',
+          startTime,
+          endTime,
+        },
+      });
+
+      mockAvailabilityService.isMultiDaySpan.mockReturnValue(true);
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+
+      expect(mockAvailabilityService.isMultiDaySpan).toHaveBeenCalledWith(
+        new Date(startTime),
+        new Date(endTime),
+        mockCalendarForm.calendar.timezone,
+      );
+      expect(mockAvailabilityService.isSpanAvailable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          start: new Date(startTime),
+          end: new Date(endTime),
+        }),
+      );
+      expect(mockAvailabilityService.isSlotAvailable).not.toHaveBeenCalled();
+    });
+
+    it('should validate single-day intervals via isSlotAvailable', async () => {
+      const { mockCalendarForm, mockSubmission } = setupCreateFromSubmission();
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+
+      expect(mockAvailabilityService.isSlotAvailable).toHaveBeenCalled();
+      expect(mockAvailabilityService.isSpanAvailable).not.toHaveBeenCalled();
+    });
+
+    it('should reject an unavailable span with the mapped exception', async () => {
+      const { mockCalendarForm, mockSubmission } = setupCreateFromSubmission();
+
+      mockAvailabilityService.isMultiDaySpan.mockReturnValue(true);
+      mockAvailabilityService.isSpanAvailable.mockResolvedValue({
+        available: false,
+        reason: 'existing_appointment',
+      });
+
+      await expect(service.createFromSubmission(mockCalendarForm, mockSubmission)).rejects.toThrow(
+        ConflictException,
+      );
+
+      expect(submissionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ status: SubmissionStatus.FAILED }),
       );
     });
 

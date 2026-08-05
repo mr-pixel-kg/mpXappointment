@@ -27,6 +27,10 @@ import { resolveSchedulingPolicy } from './utils/resolve-scheduling-policy';
 import { PublicAvailabilityQueryDto } from './dto/public-availability-query.dto';
 import { PublicAvailabilityResponseDto } from './dto/public-availability-response.dto';
 import {
+  PublicDayAvailabilityQueryDto,
+  PublicDayAvailabilityResponseDto,
+} from './dto/public-day-availability.dto';
+import {
   PublicAppointmentResponseDto,
   PublicBookingFormResponseDto,
   PublicBookingSubmissionResponseDto,
@@ -138,6 +142,23 @@ export class PublicBookingController {
   @ApiResponse({ status: 404, description: 'Invalid or unknown token' })
   async resolvePreset(@Param('token') token: string): Promise<ResolvedBookingLinkPresetDto> {
     return this.bookingLinkPresetsService.resolvePresetPayload(token);
+  }
+
+  @Get(':calendarFormId/availability/days')
+  @ApiOperation({ summary: 'Get day-granularity availability' })
+  @ApiParam({ name: 'calendarFormId', description: 'Calendar Form ID', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Per-day availability',
+    type: PublicDayAvailabilityResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid parameters or date range' })
+  @ApiResponse({ status: 404, description: 'Calendar form not found' })
+  async getDayAvailability(
+    @Param('calendarFormId', ParseUUIDPipe) calendarFormId: string,
+    @Query() query: PublicDayAvailabilityQueryDto,
+  ): Promise<PublicDayAvailabilityResponseDto> {
+    return this.availabilityService.getPublicDayAvailability(calendarFormId, query);
   }
 
   @Get(':orgSlug/:calendarSlug/:calendarFormSlug')

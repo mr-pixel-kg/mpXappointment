@@ -9,6 +9,10 @@ import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { PublicAvailabilityQueryDto } from '../calendars/dto/public-availability-query.dto';
 import { PublicAvailabilityResponseDto } from '../calendars/dto/public-availability-response.dto';
 import {
+  PublicDayAvailabilityQueryDto,
+  PublicDayAvailabilityResponseDto,
+} from '../calendars/dto/public-day-availability.dto';
+import {
   ResolvedSchedulingPolicy,
   resolveSchedulingPolicy,
 } from '../calendars/utils/resolve-scheduling-policy';
@@ -76,6 +80,7 @@ export interface AvailabilityCheckResult {
 @Injectable()
 export class CalendarAvailabilityService {
   private static readonly MAX_DATE_RANGE_DAYS = 31;
+  private static readonly MAX_DAY_RANGE_DAYS = 731;
   private readonly logger = new Logger(CalendarAvailabilityService.name);
 
   constructor(
@@ -204,6 +209,28 @@ export class CalendarAvailabilityService {
   }
 
   async isSlotAvailable(options: IsSlotAvailableOptions): Promise<AvailabilityCheckResult> {
+    return this.checkIntervalAvailability(options, (schedules) =>
+      this.isWithinSchedule(schedules, options.start, options.end, options.timezone),
+    );
+  }
+
+  async isSpanAvailable(options: IsSlotAvailableOptions): Promise<AvailabilityCheckResult> {
+    return this.checkIntervalAvailability(options, (schedules) =>
+      this.isSpanWithinSchedule(schedules, options.start, options.end, options.timezone),
+    );
+  }
+
+  isMultiDaySpan(start: Date, end: Date, timezone: string): boolean {
+    return (
+      this.dateToNaiveLocal(start, timezone).split('T')[0] !==
+      this.dateToNaiveLocal(end, timezone).split('T')[0]
+    );
+  }
+
+  private async checkIntervalAvailability(
+    options: IsSlotAvailableOptions,
+    scheduleCheck: (schedules: AvailabilitySchedule[]) => boolean,
+  ): Promise<AvailabilityCheckResult> {
     const { calendarId, organizationId, timezone, start, end, excludeAppointmentId, policy } =
       options;
 
@@ -298,8 +325,7 @@ export class CalendarAvailabilityService {
       };
     }
 
-    const isWithinSchedule = this.isWithinSchedule(schedules, start, end, timezone);
-    if (!isWithinSchedule) {
+    if (!scheduleCheck(schedules)) {
       return {
         available: false,
         reason: 'outside_schedule',
@@ -377,6 +403,60 @@ export class CalendarAvailabilityService {
     };
   }
 
+  async getPublicDayAvailability(
+    calendarFormId: string,
+    query: PublicDayAvailabilityQueryDto,
+  ): Promise<PublicDayAvailabilityResponseDto> {
+    const calendarForm = await this.validateCalendarForm(calendarFormId);
+    const calendar = calendarForm.calendar;
+
+    const startDate = new Date(query.startDate);
+    const endDate = new Date(query.endDate);
+
+    this.validateDateRange(startDate, endDate, CalendarAvailabilityService.MAX_DAY_RANGE_DAYS);
+
+    const policy = resolveSchedulingPolicy(calendar, calendarForm);
+
+    const appointments = await this.getBookedAppointments(calendar.id, startDate, endDate);
+
+    const externalBusySlots = await this.computationService.getExternalBusySlots(
+      calendar.organization.id,
+      calendar.id,
+      startDate,
+      endDate,
+    );
+
+    const allBusyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
+
+    const days = await this.computationService.computeDayAvailability(
+      calendar.id,
+      calendar.timezone,
+      startDate,
+      endDate,
+      allBusyTimes,
+      policy,
+    );
+
+    return {
+      calendar: {
+        id: calendar.id,
+        name: calendar.name,
+        slug: calendar.slug,
+      },
+      startDate: query.startDate,
+      endDate: query.endDate,
+      days: days.map((day) => ({
+        date: day.date,
+        hasSchedule: day.hasSchedule,
+        available: day.available,
+        startAllowed: day.startAllowed,
+        windowStart: day.windowStart?.toISOString() ?? null,
+        windowEnd: day.windowEnd?.toISOString() ?? null,
+      })),
+      policy,
+    };
+  }
+
   private async validateCalendarForm(calendarFormId: string): Promise<CalendarForm> {
     const calendarForm = await this.calendarFormRepository.findOne({
       where: { id: calendarFormId },
@@ -398,7 +478,11 @@ export class CalendarAvailabilityService {
     return calendarForm;
   }
 
-  private validateDateRange(startDate: Date, endDate: Date): void {
+  private validateDateRange(
+    startDate: Date,
+    endDate: Date,
+    maxDays = CalendarAvailabilityService.MAX_DATE_RANGE_DAYS,
+  ): void {
     if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
       throw new BadRequestException('Invalid date format');
     }
@@ -409,10 +493,8 @@ export class CalendarAvailabilityService {
 
     const diffDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
 
-    if (diffDays > CalendarAvailabilityService.MAX_DATE_RANGE_DAYS) {
-      throw new BadRequestException(
-        `Date range cannot exceed ${CalendarAvailabilityService.MAX_DATE_RANGE_DAYS} days`,
-      );
+    if (diffDays > maxDays) {
+      throw new BadRequestException(`Date range cannot exceed ${maxDays} days`);
     }
   }
 
@@ -592,6 +674,34 @@ export class CalendarAvailabilityService {
     }
 
     return false;
+  }
+
+  private isSpanWithinSchedule(
+    schedules: AvailabilitySchedule[],
+    start: Date,
+    end: Date,
+    timezone: string,
+  ): boolean {
+    const startDay = this.getDayOfWeekForTimezone(start, timezone);
+    const endDay = this.getDayOfWeekForTimezone(end, timezone);
+
+    const { startTime, endTime } = this.getTimeStringsInTimezone(start, end, timezone);
+
+    const startsInWindow = schedules.some(
+      (schedule) =>
+        schedule.dayOfWeek === startDay &&
+        startTime >= this.normalizeTimeString(schedule.startTime) &&
+        startTime < this.normalizeTimeString(schedule.endTime),
+    );
+
+    const endsInWindow = schedules.some(
+      (schedule) =>
+        schedule.dayOfWeek === endDay &&
+        endTime > this.normalizeTimeString(schedule.startTime) &&
+        endTime <= this.normalizeTimeString(schedule.endTime),
+    );
+
+    return startsInWindow && endsInWindow;
   }
 
   private getDayOfWeekForTimezone(date: Date, timezone: string): DayOfWeek {

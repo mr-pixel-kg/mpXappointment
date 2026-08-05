@@ -156,14 +156,22 @@ export class AppointmentsService {
 
     const policy = resolveSchedulingPolicy(calendar, calendarForm);
 
-    const availabilityResult = await this.availabilityService.isSlotAvailable({
+    const availabilityOptions = {
       calendarId: calendar.id,
       organizationId: calendar.organization.id,
       timezone: calendar.timezone,
       start,
       end,
       policy,
-    });
+    };
+
+    const availabilityResult = this.availabilityService.isMultiDaySpan(
+      start,
+      end,
+      calendar.timezone,
+    )
+      ? await this.availabilityService.isSpanAvailable(availabilityOptions)
+      : await this.availabilityService.isSlotAvailable(availabilityOptions);
 
     if (!availabilityResult.available) {
       submission.status = SubmissionStatus.FAILED;

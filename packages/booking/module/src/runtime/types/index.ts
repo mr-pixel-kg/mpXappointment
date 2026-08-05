@@ -10,7 +10,10 @@ export type {
   PublicAppointmentResponseDto,
   PublicAvailabilityQueryDto,
   PublicAvailabilityResponseDto,
+  PublicDayAvailabilityQueryDto,
+  PublicDayAvailabilityResponseDto,
   AvailabilitySlotDto,
+  AvailabilityDayDto,
   WeeklyScheduleDto,
   SubmissionMetadata,
   ResolvedFieldOverrideDto,
@@ -24,6 +27,8 @@ export {
   RatingType,
   ConditionOperator,
   ConditionLogic,
+  DateRangeSpanMode,
+  DateRangeUnit,
 } from './definitions/form.types';
 export type {
   FormField,
@@ -35,6 +40,7 @@ export type {
   ConditionGroup,
   ConditionRule,
   DateTimeSelectConfig,
+  DateRangeSelectConfig,
   ContactInfoConfig,
   SummaryConfig,
   TemplateStepConfigData,

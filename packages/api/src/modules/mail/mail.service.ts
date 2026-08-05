@@ -590,14 +590,31 @@ export class MailService {
     return attendee.email.split('@')[0];
   }
 
-  private formatAppointmentDate(date: Date, timezone: string, lang: string): string {
-    return date.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', {
-      weekday: 'long',
+  private formatAppointmentDate(start: Date, end: Date, timezone: string, lang: string): string {
+    const locale = lang === 'de' ? 'de-DE' : 'en-US';
+    const dayFormatter = new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: timezone,
+    });
+
+    if (dayFormatter.format(start) === dayFormatter.format(end)) {
+      return start.toLocaleDateString(locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: timezone,
+      });
+    }
+
+    return new Intl.DateTimeFormat(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
       timeZone: timezone,
-    });
+    }).formatRange(start, end);
   }
 
   private formatAppointmentTime(start: Date, end: Date, timezone: string, lang: string): string {
@@ -628,6 +645,7 @@ export class MailService {
 
     const appointmentDate = this.formatAppointmentDate(
       appointment.start,
+      appointment.end,
       appointment.timezone,
       lang,
     );
@@ -733,6 +751,7 @@ export class MailService {
 
     const appointmentDate = this.formatAppointmentDate(
       appointment.start,
+      appointment.end,
       appointment.timezone,
       lang,
     );
@@ -823,6 +842,7 @@ export class MailService {
 
     const appointmentDate = this.formatAppointmentDate(
       appointment.start,
+      appointment.end,
       appointment.timezone,
       lang,
     );
@@ -909,6 +929,7 @@ export class MailService {
 
     const appointmentDate = this.formatAppointmentDate(
       appointment.start,
+      appointment.end,
       appointment.timezone,
       lang,
     );

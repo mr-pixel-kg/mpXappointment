@@ -17,7 +17,7 @@ defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { formatDate, formatTime } = useFormatters();
+const { formatDate, formatDateRange, formatTime, isoToLocalDateString } = useFormatters();
 
 function formatDuration(minutes: number | undefined): string {
   if (!minutes) return '-';
@@ -27,6 +27,29 @@ function formatDuration(minutes: number | undefined): string {
   if (mins === 0) return t('forms.render.templates.summary.duration.hours', { count: hours });
   return t('forms.render.templates.summary.duration.hoursAndMinutes', { hours, minutes: mins });
 }
+
+const isSpan = computed(() => {
+  const start = props.values[TemplateFieldId.START_TIME] as string | undefined;
+  const end = props.values[TemplateFieldId.END_TIME] as string | undefined;
+  if (!start || !end) return false;
+  return isoToLocalDateString(start) !== isoToLocalDateString(end);
+});
+
+const spanLabel = computed(() => {
+  const start = props.values[TemplateFieldId.START_TIME] as string | undefined;
+  const end = props.values[TemplateFieldId.END_TIME] as string | undefined;
+  if (!start || !end) return '';
+  return (props.values[TemplateFieldId.DATE] as string | undefined) || formatDateRange(start, end);
+});
+
+const spanDayCount = computed(() => {
+  const start = props.values[TemplateFieldId.START_TIME] as string | undefined;
+  const end = props.values[TemplateFieldId.END_TIME] as string | undefined;
+  if (!start || !end) return 0;
+  const startDate = new Date(isoToLocalDateString(start));
+  const endDate = new Date(isoToLocalDateString(end));
+  return Math.round((endDate.getTime() - startDate.getTime()) / 86_400_000) + 1;
+});
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined || value === '') return '-';
@@ -95,7 +118,19 @@ const hasContactData = computed(() => {
         <h4 class="mb-3 text-sm font-medium">
           {{ t('forms.render.templates.summary.appointmentDetails') }}
         </h4>
-        <div class="bg-muted/50 space-y-3 rounded-lg p-4">
+        <div v-if="isSpan" class="bg-muted/50 space-y-3 rounded-lg p-4">
+          <div class="flex items-center gap-3">
+            <Calendar class="text-muted-foreground h-4 w-4" aria-hidden="true" />
+            <span class="text-sm">{{ spanLabel }}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <Timer class="text-muted-foreground h-4 w-4" aria-hidden="true" />
+            <span class="text-sm">{{
+              t('forms.render.templates.summary.duration.days', { count: spanDayCount })
+            }}</span>
+          </div>
+        </div>
+        <div v-else class="bg-muted/50 space-y-3 rounded-lg p-4">
           <div class="flex items-center gap-3">
             <Calendar class="text-muted-foreground h-4 w-4" aria-hidden="true" />
             <span class="text-sm">{{

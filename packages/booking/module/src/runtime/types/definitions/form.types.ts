@@ -21,6 +21,7 @@ export type FormFieldType = (typeof FormFieldType)[keyof typeof FormFieldType];
 
 export const TemplateStepType = {
   DATE_TIME_SELECT: 'DateTimeSelect',
+  DATE_RANGE_SELECT: 'DateRangeSelect',
   CONTACT_INFO: 'ContactInfo',
   SUMMARY: 'Summary',
 } as const;
@@ -125,6 +126,32 @@ export interface DateTimeSelectConfig {
   workingHoursEnd?: number;
 }
 
+export const DateRangeSpanMode = {
+  UNIT: 'unit',
+  FIXED: 'fixed',
+  FLEXIBLE: 'flexible',
+} as const;
+
+export type DateRangeSpanMode = (typeof DateRangeSpanMode)[keyof typeof DateRangeSpanMode];
+
+export const DateRangeUnit = {
+  WEEK: 'week',
+  MONTH: 'month',
+  YEAR: 'year',
+} as const;
+
+export type DateRangeUnit = (typeof DateRangeUnit)[keyof typeof DateRangeUnit];
+
+export interface DateRangeSelectConfig {
+  spanMode?: DateRangeSpanMode;
+  unit?: DateRangeUnit;
+  fixedDays?: number;
+  minDays?: number;
+  maxDays?: number;
+  lookaheadDays?: number;
+  weekStartsOn?: number;
+}
+
 export interface ContactInfoConfig {
   showPhone?: boolean;
   requirePhone?: boolean;
@@ -134,7 +161,11 @@ export interface SummaryConfig {
   showCustomFields?: boolean;
 }
 
-export type TemplateStepConfigData = DateTimeSelectConfig | ContactInfoConfig | SummaryConfig;
+export type TemplateStepConfigData =
+  | DateTimeSelectConfig
+  | DateRangeSelectConfig
+  | ContactInfoConfig
+  | SummaryConfig;
 
 export interface FormStep {
   id: string;
