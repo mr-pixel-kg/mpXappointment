@@ -60,7 +60,7 @@ export class CreateFormDto {
   })
   @IsEnum(FormVisibility)
   @IsOptional()
-  visibility?: FormVisibility = FormVisibility.PRIVATE;
+  visibility?: FormVisibility;
 
   @ApiPropertyOptional({ example: true, default: true })
   @IsBoolean()

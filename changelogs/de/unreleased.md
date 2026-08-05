@@ -20,5 +20,7 @@
 
 - Der Microsoft-Kalender prüft die Verfügbarkeit jetzt anhand des in den Plugin-Einstellungen ausgewählten Kalenders. Zuvor wurden immer alle Kalender des verbundenen Kontos verwendet, sodass fremde Kalender Buchungszeiten blockieren konnten.
 - Der Microsoft-Kalender übersieht bei Kalendern mit sehr vielen Einträgen im abgefragten Zeitraum keine Ereignisse mehr.
+- Beim Speichern eines Kalenders wird die Zeitzone nicht mehr auf „UTC“ zurückgesetzt. Beim Ändern einer beliebigen Einstellung, etwa Name oder Farbe, blieb die Zeitzone nur erhalten, wenn sie mit der Änderung erneut gesendet wurde.
+- Beim Speichern eines Kalenders oder eines Formulars wird die Sichtbarkeit nicht mehr auf „Privat“ zurückgesetzt, wenn die Sichtbarkeit nicht Teil der Änderung ist.
 
 ### Entfernt

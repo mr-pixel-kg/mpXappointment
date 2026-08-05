@@ -65,7 +65,7 @@ export class CreateCalendarDto {
   })
   @IsEnum(CalendarVisibility)
   @IsOptional()
-  visibility?: CalendarVisibility = CalendarVisibility.PRIVATE;
+  visibility?: CalendarVisibility;
 
   @ApiPropertyOptional({ example: true, default: true })
   @IsBoolean()
@@ -79,7 +79,7 @@ export class CreateCalendarDto {
   })
   @IsTimezone()
   @IsOptional()
-  timezone?: string = DEFAULT_TIMEZONE;
+  timezone?: string;
 
   @ApiPropertyOptional({
     type: [String],

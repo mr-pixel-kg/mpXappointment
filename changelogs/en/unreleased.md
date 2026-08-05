@@ -20,5 +20,7 @@
 
 - Microsoft Calendar now checks availability against the calendar selected in the plugin settings. Previously it always used every calendar of the connected account, so unrelated calendars could block booking slots.
 - Microsoft Calendar no longer misses events on calendars with a large number of entries in the requested period.
+- Saving a calendar no longer resets its time zone to "UTC". Changing any setting, such as the name or colour, kept the time zone only if it was re-sent with the change.
+- Saving a calendar or a form no longer resets its visibility to "Private" when visibility is not part of the change.
 
 ### Removed
