@@ -14,6 +14,7 @@
 - Bookings that cover whole days are now recognised as all-day appointments automatically, and are shown as "All day" instead of a "00:00 - 00:00" time range in emails, on the confirmation page and in the dashboard.
 - Availability exceptions can now be saved as real all-day entries. The exception editor keeps working the same way — switch on "All day" and pick a single day or a date range.
 - Appointment lists and the dashboard overview now show the number of days for multi-day all-day appointments.
+- The dashboard now notices when a new version has been released and shows a message with a "Reload" button. The message stays until you act on it, and reloading keeps you on the page you were working on. Until now an open dashboard kept running the old version until it was reloaded by hand.
 
 ### Changed
 
@@ -36,5 +37,6 @@
 - Appointment notifications in Discord, Google Calendar and Outlook now show "All day" and the number of days for all-day bookings, instead of "00:00 - 00:00" and a duration in minutes.
 - Calendars in time zones behind UTC, such as those in North and South America, no longer offer the previous day's opening hours. A calendar open on Monday could show Sunday's hours — or no times at all — for the requested day.
 - Blocked days no longer show bookable times when a single day is viewed. The times were offered but every booking attempt was refused, because the block was ignored when looking at just that one day.
+- The dashboard no longer fails to load with a blank page after a new version has been released. The browser could hold on to an outdated page that pointed at files which no longer existed.
 
 ### Removed

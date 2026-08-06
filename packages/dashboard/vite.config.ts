@@ -6,10 +6,30 @@ import monacoEditorPlugin from 'vite-plugin-monaco-editor';
 import { viteEnvs } from 'vite-envs';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
+import type { Plugin } from 'vite';
+
+const packageVersion: string = JSON.parse(
+  readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'),
+).version;
+
+function emitVersionFile(): Plugin {
+  return {
+    name: 'emit-version-file',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${JSON.stringify({ version: packageVersion, status: 'ok' })}\n`,
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     vue(),
+    emitVersionFile(),
     tailwindcss(),
     VueI18nPlugin({
       include: [path.resolve(__dirname, './src/i18n/locales/**')],
@@ -28,11 +48,8 @@ export default defineConfig({
           'DASHBOARD_',
         );
 
-        const packageJson = JSON.parse(
-          readFileSync(path.join(resolvedConfig.root, 'package.json'), 'utf-8'),
-        );
         return {
-          DASHBOARD_VERSION: packageJson.version,
+          DASHBOARD_VERSION: packageVersion,
           DASHBOARD_API_URL: env.DASHBOARD_API_URL || '',
         };
       },

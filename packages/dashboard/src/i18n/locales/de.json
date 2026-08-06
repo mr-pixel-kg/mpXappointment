@@ -2,6 +2,11 @@
   "app": {
     "name": "mpXappointment"
   },
+  "appUpdate": {
+    "title": "Neue Version verfügbar",
+    "description": "Version {version} ist bereit. Laden Sie neu, um die neuesten Funktionen zu erhalten.",
+    "reload": "Neu laden"
+  },
   "common": {
     "actions": {
       "save": "Speichern",

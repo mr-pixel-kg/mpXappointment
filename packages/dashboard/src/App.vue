@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { Toaster } from '@/components/ui/sonner';
 import 'vue-sonner/style.css';
 import VersionBadge from '@/components/VersionBadge.vue';
+import AppUpdateNotifier from '@/components/AppUpdateNotifier.vue';
 import { useI18n } from 'vue-i18n';
 import { useTheme } from '@/composables/useTheme';
 
@@ -39,6 +40,8 @@ const toasterTheme = computed(() => {
       rich-colors
       :theme="toasterTheme"
     />
+
+    <AppUpdateNotifier />
 
     <VersionBadge class="absolute right-4 bottom-4 z-50" />
   </div>

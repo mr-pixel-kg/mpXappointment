@@ -2,6 +2,11 @@
   "app": {
     "name": "mpXappointment"
   },
+  "appUpdate": {
+    "title": "New version available",
+    "description": "Version {version} is ready. Reload to get the latest features.",
+    "reload": "Reload"
+  },
   "common": {
     "actions": {
       "save": "Save",

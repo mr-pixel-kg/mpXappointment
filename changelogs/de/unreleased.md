@@ -14,6 +14,7 @@
 - Buchungen, die ganze Tage umfassen, werden jetzt automatisch als ganztägige Termine erkannt und in E-Mails, auf der Bestätigungsseite und im Dashboard als „Ganztägig“ statt als Zeitspanne „00:00 - 00:00“ angezeigt.
 - Verfügbarkeitsausnahmen können jetzt als echte ganztägige Einträge gespeichert werden. Der Ausnahme-Editor funktioniert unverändert — aktivieren Sie „Ganztägig“ und wählen Sie einen einzelnen Tag oder einen Zeitraum.
 - Terminlisten und die Dashboard-Übersicht zeigen bei mehrtägigen ganztägigen Terminen jetzt die Anzahl der Tage an.
+- Das Dashboard erkennt jetzt, wenn eine neue Version veröffentlicht wurde, und zeigt einen Hinweis mit der Schaltfläche „Neu laden“. Der Hinweis bleibt bestehen, bis Sie darauf reagieren, und nach dem Neuladen befinden Sie sich weiterhin auf der Seite, auf der Sie gearbeitet haben. Bisher lief ein geöffnetes Dashboard mit der alten Version weiter, bis es manuell neu geladen wurde.
 
 ### Geändert
 
@@ -36,5 +37,6 @@
 - Terminbenachrichtigungen in Discord, Google Kalender und Outlook zeigen bei ganztägigen Buchungen jetzt „Ganztägig“ und die Anzahl der Tage statt „00:00 - 00:00“ und einer Dauer in Minuten.
 - Kalender in Zeitzonen westlich von UTC, etwa in Nord- und Südamerika, bieten nicht mehr die Öffnungszeiten des Vortags an. Ein montags geöffneter Kalender konnte für den angefragten Tag die Zeiten des Sonntags — oder gar keine Zeiten — anzeigen.
 - Gesperrte Tage zeigen bei der Ansicht eines einzelnen Tages keine buchbaren Zeiten mehr an. Die Zeiten wurden angeboten, jede Buchung aber abgelehnt, weil die Sperre beim Blick auf nur diesen einen Tag unberücksichtigt blieb.
+- Das Dashboard lädt nach der Veröffentlichung einer neuen Version nicht mehr mit einer leeren Seite. Der Browser konnte eine veraltete Seite behalten, die auf nicht mehr vorhandene Dateien verwies.
 
 ### Entfernt
