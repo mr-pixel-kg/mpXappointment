@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.9.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.8.0...v0.9.0) (2026-08-06)
+
+
+### Features
+
+* add all-day appointment and override support ([d19f137](https://github.com/mr-pixel-kg/mpXappointment/commit/d19f1379403d6e43282f1748bc6ab6e49776209b))
+* add dashboard update notifier with version polling ([c27b2db](https://github.com/mr-pixel-kg/mpXappointment/commit/c27b2db7c91cf133bc7832fba78fca0198b74b68))
+* add date range booking availability ([dc197e4](https://github.com/mr-pixel-kg/mpXappointment/commit/dc197e447ba3f02c9192301ce56bcd858c11421d))
+* add ms calendar availability blocking & date-range ([8b6a172](https://github.com/mr-pixel-kg/mpXappointment/commit/8b6a172eaea5620398be4694c6ee4f559fe9fb15))
+* allow shared mail templates across languages ([101fd3e](https://github.com/mr-pixel-kg/mpXappointment/commit/101fd3eac983bfceb3a5df404764994ff1aa42ae))
+* **microsoft-calendar:** add free-event availability windows support ([a9ba17b](https://github.com/mr-pixel-kg/mpXappointment/commit/a9ba17b3abd3b451249e37ea6f703826350b7c3a))
+
+
+### Bug Fixes
+
+* dto default value overrides on update ([90c254d](https://github.com/mr-pixel-kg/mpXappointment/commit/90c254df038c069eefb12362c1cdaf035d477e36))
+
+
+### Code Refactoring
+
+* improve numeric form input ux and validation ([c94f0bd](https://github.com/mr-pixel-kg/mpXappointment/commit/c94f0bdd32b5039148ffa9811a0764f3f37a0c64))
+
+
+### Tests
+
+* add span availability and dst tests ([56e10bb](https://github.com/mr-pixel-kg/mpXappointment/commit/56e10bb74741b066e5d0af63705d9e6365c43dbb))
+
 ## [0.8.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.7.1...v0.8.0) (2026-08-04)
 
 
