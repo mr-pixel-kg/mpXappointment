@@ -16,7 +16,12 @@ import type {
   IPluginEventHandler,
   PluginEventPayload,
 } from '../interfaces/event-handler.interface';
-import type { AvailableWindow, BusySlot } from '../interfaces/data-provider.interface';
+import type {
+  AvailableWindow,
+  BusySlot,
+  ExternalAvailabilityResult,
+  ExternalProviderFailure,
+} from '../interfaces/data-provider.interface';
 import type {
   HealthCheckResult,
   PluginHealthStatus,
@@ -143,35 +148,31 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
     calendarId: string,
     start: Date,
     end: Date,
-  ): Promise<BusySlot[]> {
+  ): Promise<ExternalAvailabilityResult<BusySlot>> {
     const providers = this.registry.getDataProviders(DataProviderType.CALENDAR_AVAILABILITY);
-    if (providers.length === 0) return [];
+    if (providers.length === 0) return { items: [], failures: [] };
 
-    const results: BusySlot[] = [];
+    const settled = await Promise.allSettled(
+      providers.map((provider) =>
+        this.invokeWithContext(
+          provider.metadata.pluginId,
+          organizationId,
+          calendarId,
+          async (ctx) => {
+            this.logger.debug(
+              `Fetching busy slots from ${provider.metadata.pluginId} for ${start.toISOString()} to ${end.toISOString()}`,
+            );
+            const busySlots = await provider.instance.getBusySlots(ctx, start, end);
+            this.logger.debug(
+              `Provider ${provider.metadata.pluginId} returned ${busySlots.length} busy slot(s)`,
+            );
+            return busySlots;
+          },
+        ),
+      ),
+    );
 
-    for (const provider of providers) {
-      const slots = await this.invokeWithContext(
-        provider.metadata.pluginId,
-        organizationId,
-        calendarId,
-        async (ctx) => {
-          this.logger.debug(
-            `Fetching busy slots from ${provider.metadata.pluginId} for ${start.toISOString()} to ${end.toISOString()}`,
-          );
-          const busySlots = await provider.instance.getBusySlots(ctx, start, end);
-          this.logger.debug(
-            `Provider ${provider.metadata.pluginId} returned ${busySlots.length} busy slot(s)`,
-          );
-          return busySlots;
-        },
-      );
-
-      if (slots) {
-        results.push(...slots);
-      }
-    }
-
-    return results;
+    return this.collectSettled(providers, settled);
   }
 
   async getExternalAvailableWindows(
@@ -179,37 +180,63 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
     calendarId: string,
     start: Date,
     end: Date,
-  ): Promise<AvailableWindow[]> {
-    const providers = this.registry.getDataProviders(DataProviderType.CALENDAR_AVAILABILITY);
-    if (providers.length === 0) return [];
+  ): Promise<ExternalAvailabilityResult<AvailableWindow>> {
+    const providers = this.registry
+      .getDataProviders(DataProviderType.CALENDAR_AVAILABILITY)
+      .filter((provider) => typeof provider.instance.getAvailableWindows === 'function');
 
-    const results: AvailableWindow[] = [];
+    if (providers.length === 0) return { items: [], failures: [] };
 
-    for (const provider of providers) {
-      if (!provider.instance.getAvailableWindows) continue;
+    const settled = await Promise.allSettled(
+      providers.map((provider) =>
+        this.invokeWithContext(
+          provider.metadata.pluginId,
+          organizationId,
+          calendarId,
+          async (ctx) => {
+            this.logger.debug(
+              `Fetching available windows from ${provider.metadata.pluginId} for ${start.toISOString()} to ${end.toISOString()}`,
+            );
+            const availableWindows = await provider.instance.getAvailableWindows!(ctx, start, end);
+            this.logger.debug(
+              `Provider ${provider.metadata.pluginId} returned ${availableWindows.length} available window(s)`,
+            );
+            return availableWindows;
+          },
+        ),
+      ),
+    );
 
-      const windows = await this.invokeWithContext(
-        provider.metadata.pluginId,
-        organizationId,
-        calendarId,
-        async (ctx) => {
-          this.logger.debug(
-            `Fetching available windows from ${provider.metadata.pluginId} for ${start.toISOString()} to ${end.toISOString()}`,
-          );
-          const availableWindows = await provider.instance.getAvailableWindows!(ctx, start, end);
-          this.logger.debug(
-            `Provider ${provider.metadata.pluginId} returned ${availableWindows.length} available window(s)`,
-          );
-          return availableWindows;
-        },
+    return this.collectSettled(providers, settled);
+  }
+
+  private collectSettled<T>(
+    providers: Array<{ metadata: { pluginId: PluginIdEnum } }>,
+    settled: Array<PromiseSettledResult<T[] | null>>,
+  ): ExternalAvailabilityResult<T> {
+    const items: T[] = [];
+    const failures: ExternalProviderFailure[] = [];
+
+    settled.forEach((result, index) => {
+      const pluginId = providers[index].metadata.pluginId;
+
+      if (result.status === 'fulfilled') {
+        if (result.value) items.push(...result.value);
+        return;
+      }
+
+      const error =
+        result.reason instanceof Error ? result.reason : new Error('Unknown provider error');
+
+      this.logger.error(
+        `Calendar availability provider ${pluginId} failed: ${error.message}`,
+        error.stack,
       );
 
-      if (windows) {
-        results.push(...windows);
-      }
-    }
+      failures.push({ pluginId, error });
+    });
 
-    return results;
+    return { items, failures };
   }
 
   hasHealthProviders(): boolean {

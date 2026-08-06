@@ -3,6 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { ResolvedSchedulingPolicy } from '../../calendars/utils/resolve-scheduling-policy';
+import type {
+  AvailableWindow,
+  ExternalAvailabilityResult,
+  ExternalProviderFailure,
+} from '../../plugins/infrastructure/interfaces/data-provider.interface';
 import { PluginInvokerService } from '../../plugins/infrastructure/services/plugin-invoker.service';
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
@@ -502,7 +507,16 @@ export class AvailabilityComputationService {
     start: Date,
     end: Date,
   ): Promise<BusySlot[]> {
-    return this.pluginInvoker.getExternalBusySlots(organizationId, calendarId, start, end);
+    const result = await this.pluginInvoker.getExternalBusySlots(
+      organizationId,
+      calendarId,
+      start,
+      end,
+    );
+
+    this.throwOnProviderFailure(result.failures);
+
+    return result.items;
   }
 
   async getExternalAvailableWindows(
@@ -511,6 +525,41 @@ export class AvailabilityComputationService {
     start: Date,
     end: Date,
   ): Promise<TimeWindow[]> {
+    const result = await this.pluginInvoker.getExternalAvailableWindows(
+      organizationId,
+      calendarId,
+      start,
+      end,
+    );
+
+    this.throwOnProviderFailure(result.failures);
+
+    return result.items;
+  }
+
+  async getExternalBusySlotsAllowingFailure(
+    organizationId: string,
+    calendarId: string,
+    start: Date,
+    end: Date,
+  ): Promise<ExternalAvailabilityResult<BusySlot>> {
+    return this.pluginInvoker.getExternalBusySlots(organizationId, calendarId, start, end);
+  }
+
+  async getExternalAvailableWindowsAllowingFailure(
+    organizationId: string,
+    calendarId: string,
+    start: Date,
+    end: Date,
+  ): Promise<ExternalAvailabilityResult<AvailableWindow>> {
     return this.pluginInvoker.getExternalAvailableWindows(organizationId, calendarId, start, end);
+  }
+
+  private throwOnProviderFailure(failures: ExternalProviderFailure[]): void {
+    if (failures.length === 0) return;
+
+    const summary = failures.map((failure) => `${failure.pluginId}: ${failure.error.message}`);
+
+    throw new Error(`External calendar provider(s) failed: ${summary.join('; ')}`);
   }
 }

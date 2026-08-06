@@ -658,7 +658,10 @@ describe('AvailabilityComputationService', () => {
         },
       ];
 
-      mockPluginInvoker.getExternalBusySlots.mockResolvedValue(busySlots);
+      mockPluginInvoker.getExternalBusySlots.mockResolvedValue({
+        items: busySlots,
+        failures: [],
+      });
 
       const result = await service.getExternalBusySlots(ORG_ID, CALENDAR_ID, start, end);
 
@@ -675,7 +678,7 @@ describe('AvailabilityComputationService', () => {
       const start = new Date('2030-01-07T00:00:00.000Z');
       const end = new Date('2030-01-07T23:59:59.999Z');
 
-      mockPluginInvoker.getExternalBusySlots.mockResolvedValue([]);
+      mockPluginInvoker.getExternalBusySlots.mockResolvedValue({ items: [], failures: [] });
 
       const result = await service.getExternalBusySlots(ORG_ID, CALENDAR_ID, start, end);
 
@@ -1750,9 +1753,10 @@ describe('AvailabilityComputationService', () => {
           end: new Date('2030-01-06T11:00:00.000Z'),
         },
       ];
-      mockPluginInvoker.getExternalAvailableWindows.mockResolvedValue(
-        windows.map((w) => ({ ...w, source: 'microsoft-calendar' })),
-      );
+      mockPluginInvoker.getExternalAvailableWindows.mockResolvedValue({
+        items: windows.map((w) => ({ ...w, source: 'microsoft-calendar' })),
+        failures: [],
+      });
 
       const start = new Date('2030-01-06T00:00:00.000Z');
       const end = new Date('2030-01-06T23:59:59.999Z');

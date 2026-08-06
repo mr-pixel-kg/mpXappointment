@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import type { calendar_v3 } from '@googleapis/calendar';
 
 import { CalendarPluginsService } from '../../../services/calendar-plugins.service';
@@ -123,5 +124,38 @@ describe('GoogleCalendarService all-day payloads', () => {
       expect(patched.end).toBeUndefined();
       expect(patched.description).toBe('confirmed');
     });
+  });
+});
+
+describe('GoogleCalendarService.isConnected', () => {
+  const buildService = (getCalendarInternalData: jest.Mock) =>
+    new GoogleCalendarService(
+      {} as CalendarPluginsService,
+      { getCalendarInternalData } as unknown as PluginInternalDataService,
+      {} as GoogleAuthService,
+    );
+
+  it('reports connected when a refresh token exists', async () => {
+    const service = buildService(jest.fn().mockResolvedValue({ refreshToken: 'token' }));
+
+    await expect(service.isConnected('cal-1')).resolves.toBe(true);
+  });
+
+  it('reports disconnected when the plugin was never configured', async () => {
+    const service = buildService(jest.fn().mockRejectedValue(new NotFoundException('missing')));
+
+    await expect(service.isConnected('cal-1')).resolves.toBe(false);
+  });
+
+  it('reports disconnected when configuration exists without a refresh token', async () => {
+    const service = buildService(jest.fn().mockResolvedValue({}));
+
+    await expect(service.isConnected('cal-1')).resolves.toBe(false);
+  });
+
+  it('propagates infrastructure failures instead of reporting disconnected', async () => {
+    const service = buildService(jest.fn().mockRejectedValue(new Error('database unavailable')));
+
+    await expect(service.isConnected('cal-1')).rejects.toThrow('database unavailable');
   });
 });

@@ -16,6 +16,16 @@ export interface AvailableWindow {
   subject?: string;
 }
 
+export interface ExternalProviderFailure {
+  pluginId: string;
+  error: Error;
+}
+
+export interface ExternalAvailabilityResult<T> {
+  items: T[];
+  failures: ExternalProviderFailure[];
+}
+
 export interface ICalendarAvailabilityProvider<TConfig = Record<string, unknown>> {
   getBusySlots(context: PluginContext<TConfig>, start: Date, end: Date): Promise<BusySlot[]>;
   getAvailableWindows?(

@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Client } from '@microsoft/microsoft-graph-client';
 
 import { PluginIdEnum } from '../../../constants/plugin.constants';
@@ -5,6 +6,11 @@ import { CalendarPluginsService } from '../../../services/calendar-plugins.servi
 import { PluginInternalDataService } from '../../../infrastructure/services/plugin-internal-data.service';
 import { MsalService } from './msal.service';
 import { MicrosoftGraphService } from './microsoft-graph.service';
+import {
+  MicrosoftAuthRevokedError,
+  MicrosoftCalendarTruncatedError,
+  MicrosoftThrottledError,
+} from '../types/microsoft-calendar.types';
 
 interface RequestSpy {
   path: string;
@@ -40,7 +46,10 @@ describe('MicrosoftGraphService.getCalendarEvents', () => {
         spy.headers[k] = v;
         return api;
       },
-      get: () => Promise.resolve(responses.shift() ?? { value: [] }),
+      get: () => {
+        const next = responses.shift() ?? { value: [] };
+        return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+      },
     };
 
     return api;
@@ -206,13 +215,15 @@ describe('MicrosoftGraphService.getCalendarEvents', () => {
     expect(event.isCancelled).toBe(false);
   });
 
-  it('stops paging at the safety limit instead of looping forever', async () => {
+  it('throws instead of returning truncated results when paging hits the safety limit', async () => {
     responses = Array.from({ length: 50 }, () => ({
       value: [],
       '@odata.nextLink': 'https://graph.microsoft.com/v1.0/next-page',
     }));
 
-    await service.getCalendarEvents('cal-1', 'ms-cal', start, end);
+    await expect(service.getCalendarEvents('cal-1', 'ms-cal', start, end)).rejects.toBeInstanceOf(
+      MicrosoftCalendarTruncatedError,
+    );
 
     expect(requests).toHaveLength(20);
   });
@@ -221,7 +232,7 @@ describe('MicrosoftGraphService.getCalendarEvents', () => {
     await service.getCalendarEvents('cal-1', 'ms-cal', start, end);
 
     expect(requests[0].select).toBe('start,end,showAs,isAllDay,isCancelled');
-    expect(requests[0].top).toBe(200);
+    expect(requests[0].top).toBe(999);
     expect(requests[0].query).toEqual({
       startDateTime: start.toISOString(),
       endDateTime: end.toISOString(),
@@ -244,6 +255,150 @@ describe('MicrosoftGraphService.getCalendarEvents', () => {
     await expect(service.getCalendarEvents('cal-1', 'ms-cal', start, end)).rejects.toThrow(
       'graph down',
     );
+  });
+
+  describe('chunking long ranges', () => {
+    const DAY_IN_MS = 86_400_000;
+
+    it('splits a 180 day range into 60 day requests covering the full range', async () => {
+      const longEnd = new Date(start.getTime() + 180 * DAY_IN_MS);
+
+      await service.getCalendarEvents('cal-1', 'ms-cal', start, longEnd);
+
+      expect(requests).toHaveLength(3);
+      expect(requests[0].query).toEqual({
+        startDateTime: start.toISOString(),
+        endDateTime: new Date(start.getTime() + 60 * DAY_IN_MS).toISOString(),
+      });
+      expect(requests[2].query).toEqual({
+        startDateTime: new Date(start.getTime() + 120 * DAY_IN_MS).toISOString(),
+        endDateTime: longEnd.toISOString(),
+      });
+    });
+
+    it('issues a single request for a range within one chunk', async () => {
+      await service.getCalendarEvents('cal-1', 'ms-cal', start, end);
+
+      expect(requests).toHaveLength(1);
+    });
+
+    it('returns no events and issues no request for an empty range', async () => {
+      const events = await service.getCalendarEvents('cal-1', 'ms-cal', start, start);
+
+      expect(events).toEqual([]);
+      expect(requests).toHaveLength(0);
+    });
+
+    it('returns an event appearing in two chunks only once', async () => {
+      const duplicate = {
+        start: { dateTime: '2026-03-02T10:00:00.0000000', timeZone: 'UTC' },
+        end: { dateTime: '2026-03-02T11:00:00.0000000', timeZone: 'UTC' },
+        showAs: 'busy',
+        isAllDay: false,
+        isCancelled: false,
+      };
+      responses = [{ value: [duplicate] }, { value: [duplicate] }];
+
+      const events = await service.getCalendarEvents(
+        'cal-1',
+        'ms-cal',
+        start,
+        new Date(start.getTime() + 90 * DAY_IN_MS),
+      );
+
+      expect(requests).toHaveLength(2);
+      expect(events).toHaveLength(1);
+    });
+  });
+
+  describe('retrying transient failures', () => {
+    function throttled(retryAfter?: string): Error {
+      return Object.assign(new Error('too many requests'), {
+        statusCode: 429,
+        headers: retryAfter ? { 'retry-after': retryAfter } : {},
+      });
+    }
+
+    it('retries after a throttled response and returns the events', async () => {
+      const item = {
+        start: { dateTime: '2026-03-02T10:00:00.0000000', timeZone: 'UTC' },
+        end: { dateTime: '2026-03-02T11:00:00.0000000', timeZone: 'UTC' },
+        showAs: 'busy',
+        isAllDay: false,
+        isCancelled: false,
+      };
+      responses = [throttled('0'), { value: [item] }];
+
+      const events = await service.getCalendarEvents('cal-1', 'ms-cal', start, end);
+
+      expect(requests).toHaveLength(2);
+      expect(events).toHaveLength(1);
+    });
+
+    it('gives up with a throttled error once the retries are exhausted', async () => {
+      responses = Array.from({ length: 6 }, () => throttled('0'));
+
+      await expect(service.getCalendarEvents('cal-1', 'ms-cal', start, end)).rejects.toBeInstanceOf(
+        MicrosoftThrottledError,
+      );
+
+      expect(requests).toHaveLength(4);
+    });
+
+    it('stops retrying once the wall-clock retry budget is spent', async () => {
+      responses = Array.from({ length: 6 }, () => throttled('60'));
+
+      let now = 1_000_000;
+      jest.spyOn(Date, 'now').mockImplementation(() => now);
+      jest
+        .spyOn(service as unknown as { delay: (ms: number) => Promise<void> }, 'delay')
+        .mockImplementation((ms: number) => {
+          now += ms;
+          return Promise.resolve();
+        });
+
+      await expect(service.getCalendarEvents('cal-1', 'ms-cal', start, end)).rejects.toBeInstanceOf(
+        MicrosoftThrottledError,
+      );
+
+      expect(requests).toHaveLength(2);
+    });
+
+    it('counts slow requests against the retry budget, not just the waiting time', async () => {
+      responses = Array.from({ length: 6 }, () => throttled('0'));
+
+      let now = 1_000_000;
+      jest.spyOn(Date, 'now').mockImplementation(() => {
+        now += 40_000;
+        return now;
+      });
+
+      await expect(service.getCalendarEvents('cal-1', 'ms-cal', start, end)).rejects.toBeInstanceOf(
+        MicrosoftThrottledError,
+      );
+
+      expect(requests.length).toBeLessThan(4);
+    });
+
+    it('does not retry a permission error', async () => {
+      responses = [Object.assign(new Error('forbidden'), { statusCode: 403 })];
+
+      await expect(service.getCalendarEvents('cal-1', 'ms-cal', start, end)).rejects.toThrow(
+        'forbidden',
+      );
+
+      expect(requests).toHaveLength(1);
+    });
+
+    it('maps an expired token to a revoked connection error without retrying', async () => {
+      responses = [Object.assign(new Error('unauthorized'), { statusCode: 401 })];
+
+      await expect(service.getCalendarEvents('cal-1', 'ms-cal', start, end)).rejects.toBeInstanceOf(
+        MicrosoftAuthRevokedError,
+      );
+
+      expect(requests).toHaveLength(1);
+    });
   });
 });
 
@@ -321,5 +476,38 @@ describe('MicrosoftGraphService.createEvent all-day payload', () => {
     await service.createEvent('cal-1', 'ms-cal', eventData);
 
     expect(posted.isAllDay).toBe(false);
+  });
+});
+
+describe('MicrosoftGraphService.isConnected', () => {
+  const buildService = (getCalendarInternalData: jest.Mock) =>
+    new MicrosoftGraphService(
+      {} as unknown as CalendarPluginsService,
+      { getCalendarInternalData } as unknown as PluginInternalDataService,
+      {} as unknown as MsalService,
+    );
+
+  it('reports connected when a cached credential exists', async () => {
+    const service = buildService(jest.fn().mockResolvedValue({ msalCache: 'cache' }));
+
+    await expect(service.isConnected('cal-1')).resolves.toBe(true);
+  });
+
+  it('reports disconnected when the plugin was never configured', async () => {
+    const service = buildService(jest.fn().mockRejectedValue(new NotFoundException('missing')));
+
+    await expect(service.isConnected('cal-1')).resolves.toBe(false);
+  });
+
+  it('reports disconnected when configuration exists without a credential', async () => {
+    const service = buildService(jest.fn().mockResolvedValue({}));
+
+    await expect(service.isConnected('cal-1')).resolves.toBe(false);
+  });
+
+  it('propagates infrastructure failures instead of reporting disconnected', async () => {
+    const service = buildService(jest.fn().mockRejectedValue(new Error('database unavailable')));
+
+    await expect(service.isConnected('cal-1')).rejects.toThrow('database unavailable');
   });
 });

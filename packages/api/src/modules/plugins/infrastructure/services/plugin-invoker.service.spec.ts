@@ -332,4 +332,97 @@ describe('PluginInvokerService', () => {
       expect(mockHandlerInstance.handle).not.toHaveBeenCalled();
     });
   });
+
+  describe('external availability provider isolation', () => {
+    const start = new Date('2030-01-07T00:00:00.000Z');
+    const end = new Date('2030-01-07T23:59:59.999Z');
+
+    const busySlot = {
+      start: new Date('2030-01-07T10:00:00.000Z'),
+      end: new Date('2030-01-07T11:00:00.000Z'),
+      source: 'google-calendar',
+    };
+
+    function provider(pluginId: PluginIdEnum, instance: Record<string, unknown>) {
+      return { metadata: { pluginId }, instance };
+    }
+
+    beforeEach(() => {
+      mockRegistry.isReady.mockReturnValue(true);
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue({
+        pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+        organizationId: 'org-1',
+        calendarId: 'cal-1',
+        config: {},
+        isEnabled: true,
+      });
+    });
+
+    it('keeps a healthy provider busy slots when another provider fails', async () => {
+      mockRegistry.getDataProviders.mockReturnValue([
+        provider(PluginIdEnum.MICROSOFT_CALENDAR, {
+          getBusySlots: jest.fn().mockRejectedValue(new Error('graph down')),
+        }),
+        provider(PluginIdEnum.GOOGLE_CALENDAR, {
+          getBusySlots: jest.fn().mockResolvedValue([busySlot]),
+        }),
+      ] as never);
+
+      const result = await service.getExternalBusySlots('org-1', 'cal-1', start, end);
+
+      expect(result.items).toEqual([busySlot]);
+      expect(result.failures).toHaveLength(1);
+      expect(result.failures[0].pluginId).toBe(PluginIdEnum.MICROSOFT_CALENDAR);
+      expect(result.failures[0].error.message).toBe('graph down');
+    });
+
+    it('reports no failures when every provider succeeds', async () => {
+      mockRegistry.getDataProviders.mockReturnValue([
+        provider(PluginIdEnum.GOOGLE_CALENDAR, {
+          getBusySlots: jest.fn().mockResolvedValue([busySlot]),
+        }),
+      ] as never);
+
+      const result = await service.getExternalBusySlots('org-1', 'cal-1', start, end);
+
+      expect(result).toEqual({ items: [busySlot], failures: [] });
+    });
+
+    it('returns an empty result when no providers are registered', async () => {
+      mockRegistry.getDataProviders.mockReturnValue([]);
+
+      await expect(service.getExternalBusySlots('org-1', 'cal-1', start, end)).resolves.toEqual({
+        items: [],
+        failures: [],
+      });
+    });
+
+    it('does not treat a disabled plugin as a failure', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(null);
+      mockRegistry.getDataProviders.mockReturnValue([
+        provider(PluginIdEnum.MICROSOFT_CALENDAR, {
+          getBusySlots: jest.fn().mockResolvedValue([busySlot]),
+        }),
+      ] as never);
+
+      const result = await service.getExternalBusySlots('org-1', 'cal-1', start, end);
+
+      expect(result).toEqual({ items: [], failures: [] });
+    });
+
+    it('only queries providers that support available windows', async () => {
+      const windows = [{ start, end, source: 'microsoft-calendar' }];
+      mockRegistry.getDataProviders.mockReturnValue([
+        provider(PluginIdEnum.GOOGLE_CALENDAR, { getBusySlots: jest.fn() }),
+        provider(PluginIdEnum.MICROSOFT_CALENDAR, {
+          getBusySlots: jest.fn(),
+          getAvailableWindows: jest.fn().mockResolvedValue(windows),
+        }),
+      ] as never);
+
+      const result = await service.getExternalAvailableWindows('org-1', 'cal-1', start, end);
+
+      expect(result).toEqual({ items: windows, failures: [] });
+    });
+  });
 });

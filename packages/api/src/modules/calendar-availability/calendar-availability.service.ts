@@ -65,6 +65,7 @@ export type UnavailabilityReason =
   | 'blocked_by_override'
   | 'existing_appointment'
   | 'external_conflict'
+  | 'external_check_failed'
   | 'outside_booking_window';
 
 export interface AvailabilityCheckResult {
@@ -167,6 +168,12 @@ export class CalendarAvailabilityService {
   }
 
   async getAvailableSlots(options: GetAvailableSlotsOptions): Promise<AvailableSlot[]> {
+    return (await this.getAvailableSlotsWithStatus(options)).slots;
+  }
+
+  async getAvailableSlotsWithStatus(
+    options: GetAvailableSlotsOptions,
+  ): Promise<{ slots: AvailableSlot[]; externalDataDegraded: boolean }> {
     const {
       calendarId,
       organizationId,
@@ -181,6 +188,9 @@ export class CalendarAvailabilityService {
     const rangeStart = new Date(startDate);
     const rangeEnd = new Date(endDate);
 
+    const externalRangeStart = this.toRangeStart(rangeStart);
+    const externalRangeEnd = this.toRangeEnd(rangeEnd);
+
     const appointments = await this.getBookedAppointments(
       calendarId,
       rangeStart,
@@ -188,24 +198,27 @@ export class CalendarAvailabilityService {
       excludeAppointmentId,
     );
 
-    const [externalBusySlots, externalAvailableWindows] = await Promise.all([
-      this.computationService.getExternalBusySlots(
+    const [busyResult, windowResult] = await Promise.all([
+      this.computationService.getExternalBusySlotsAllowingFailure(
         organizationId,
         calendarId,
-        rangeStart,
-        rangeEnd,
+        externalRangeStart,
+        externalRangeEnd,
       ),
-      this.computationService.getExternalAvailableWindows(
+      this.computationService.getExternalAvailableWindowsAllowingFailure(
         organizationId,
         calendarId,
-        rangeStart,
-        rangeEnd,
+        externalRangeStart,
+        externalRangeEnd,
       ),
     ]);
 
+    const externalBusySlots = busyResult.items;
+    const externalAvailableWindows = windowResult.items;
+
     const allBusyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
 
-    return this.computationService.computeAvailableSlots(
+    const slots = await this.computationService.computeAvailableSlots(
       calendarId,
       timezone,
       rangeStart,
@@ -215,6 +228,11 @@ export class CalendarAvailabilityService {
       policy,
       externalAvailableWindows,
     );
+
+    return {
+      slots,
+      externalDataDegraded: busyResult.failures.length > 0 || windowResult.failures.length > 0,
+    };
   }
 
   async isSlotAvailable(options: IsSlotAvailableOptions): Promise<AvailabilityCheckResult> {
@@ -347,31 +365,42 @@ export class CalendarAvailabilityService {
           : undefined,
       };
     }
-    const hasExternalAvailableWindow = await this.hasContainingExternalAvailableWindow(
-      organizationId,
-      calendarId,
-      start,
-      end,
-    );
+    let hasExternalAvailableWindow: boolean;
 
-    if (overrideResult.hasAvailableOverride || hasExternalAvailableWindow) {
-      const externalConflict = await this.checkExternalConflict(
+    try {
+      hasExternalAvailableWindow = await this.hasContainingExternalAvailableWindow(
         organizationId,
         calendarId,
         start,
         end,
       );
-      if (externalConflict) {
-        return {
-          available: false,
-          reason: 'external_conflict',
-          conflictingSlot: {
-            start: externalConflict.start,
-            end: externalConflict.end,
-            source: 'external_calendar',
-          },
-        };
+    } catch (error) {
+      return this.externalCheckFailed(error);
+    }
+
+    if (overrideResult.hasAvailableOverride || hasExternalAvailableWindow) {
+      try {
+        const externalConflict = await this.checkExternalConflict(
+          organizationId,
+          calendarId,
+          start,
+          end,
+        );
+        if (externalConflict) {
+          return {
+            available: false,
+            reason: 'external_conflict',
+            conflictingSlot: {
+              start: externalConflict.start,
+              end: externalConflict.end,
+              source: 'external_calendar',
+            },
+          };
+        }
+      } catch (error) {
+        return this.externalCheckFailed(error);
       }
+
       return { available: true };
     }
 
@@ -393,25 +422,37 @@ export class CalendarAvailabilityService {
       };
     }
 
-    const externalConflict = await this.checkExternalConflict(
-      organizationId,
-      calendarId,
-      start,
-      end,
-    );
-    if (externalConflict) {
-      return {
-        available: false,
-        reason: 'external_conflict',
-        conflictingSlot: {
-          start: externalConflict.start,
-          end: externalConflict.end,
-          source: 'external_calendar',
-        },
-      };
+    try {
+      const externalConflict = await this.checkExternalConflict(
+        organizationId,
+        calendarId,
+        start,
+        end,
+      );
+      if (externalConflict) {
+        return {
+          available: false,
+          reason: 'external_conflict',
+          conflictingSlot: {
+            start: externalConflict.start,
+            end: externalConflict.end,
+            source: 'external_calendar',
+          },
+        };
+      }
+    } catch (error) {
+      return this.externalCheckFailed(error);
     }
 
     return { available: true };
+  }
+
+  private externalCheckFailed(error: unknown): AvailabilityCheckResult {
+    this.logger.error(
+      `External calendar check failed, refusing the booking to avoid double-booking: ${error instanceof Error ? error.message : 'Unknown error'}`,
+    );
+
+    return { available: false, reason: 'external_check_failed' };
   }
 
   async getPublicAvailability(
@@ -429,7 +470,7 @@ export class CalendarAvailabilityService {
 
     const policy = resolveSchedulingPolicy(calendar, calendarForm);
 
-    const availableSlots = await this.getAvailableSlots({
+    const { slots: availableSlots, externalDataDegraded } = await this.getAvailableSlotsWithStatus({
       calendarId: calendar.id,
       organizationId: calendar.organization.id,
       timezone: calendar.timezone,
@@ -461,6 +502,7 @@ export class CalendarAvailabilityService {
         end: slot.end.toISOString(),
       })),
       policy,
+      externalDataDegraded,
     };
   }
 
@@ -480,20 +522,26 @@ export class CalendarAvailabilityService {
 
     const appointments = await this.getBookedAppointments(calendar.id, startDate, endDate);
 
-    const [externalBusySlots, externalAvailableWindows] = await Promise.all([
-      this.computationService.getExternalBusySlots(
+    const externalRangeStart = this.toRangeStart(startDate);
+    const externalRangeEnd = this.toRangeEnd(endDate);
+
+    const [busyResult, windowResult] = await Promise.all([
+      this.computationService.getExternalBusySlotsAllowingFailure(
         calendar.organization.id,
         calendar.id,
-        startDate,
-        endDate,
+        externalRangeStart,
+        externalRangeEnd,
       ),
-      this.computationService.getExternalAvailableWindows(
+      this.computationService.getExternalAvailableWindowsAllowingFailure(
         calendar.organization.id,
         calendar.id,
-        startDate,
-        endDate,
+        externalRangeStart,
+        externalRangeEnd,
       ),
     ]);
+
+    const externalBusySlots = busyResult.items;
+    const externalAvailableWindows = windowResult.items;
 
     const allBusyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
 
@@ -524,6 +572,7 @@ export class CalendarAvailabilityService {
         windowEnd: day.windowEnd?.toISOString() ?? null,
       })),
       policy,
+      externalDataDegraded: busyResult.failures.length > 0 || windowResult.failures.length > 0,
     };
   }
 
@@ -568,17 +617,26 @@ export class CalendarAvailabilityService {
     }
   }
 
+  private toRangeStart(value: Date): Date {
+    const rangeStart = new Date(value);
+    rangeStart.setUTCHours(0, 0, 0, 0);
+    return rangeStart;
+  }
+
+  private toRangeEnd(value: Date): Date {
+    const rangeEnd = new Date(value);
+    rangeEnd.setUTCHours(23, 59, 59, 999);
+    return rangeEnd;
+  }
+
   private async getBookedAppointments(
     calendarId: string,
     startDate: Date,
     endDate: Date,
     excludeAppointmentId?: string,
   ): Promise<Appointment[]> {
-    const rangeStart = new Date(startDate);
-    rangeStart.setUTCHours(0, 0, 0, 0);
-
-    const rangeEnd = new Date(endDate);
-    rangeEnd.setUTCHours(23, 59, 59, 999);
+    const rangeStart = this.toRangeStart(startDate);
+    const rangeEnd = this.toRangeEnd(endDate);
 
     const queryBuilder = this.appointmentRepository
       .createQueryBuilder('appointment')
@@ -827,21 +885,14 @@ export class CalendarAvailabilityService {
     start: Date,
     end: Date,
   ): Promise<boolean> {
-    try {
-      const windows = await this.computationService.getExternalAvailableWindows(
-        organizationId,
-        calendarId,
-        start,
-        end,
-      );
+    const windows = await this.computationService.getExternalAvailableWindows(
+      organizationId,
+      calendarId,
+      start,
+      end,
+    );
 
-      return windows.some((window) => window.start <= start && window.end >= end);
-    } catch (error) {
-      this.logger.warn(
-        `Failed to check external available windows: ${error instanceof Error ? error.message : 'Unknown error'}`,
-      );
-      return false;
-    }
+    return windows.some((window) => window.start <= start && window.end >= end);
   }
 
   private async checkExternalConflict(
@@ -850,23 +901,17 @@ export class CalendarAvailabilityService {
     start: Date,
     end: Date,
   ): Promise<BusySlot | null> {
-    try {
-      const externalBusySlots = await this.computationService.getExternalBusySlots(
-        organizationId,
-        calendarId,
-        start,
-        end,
-      );
+    const externalBusySlots = await this.computationService.getExternalBusySlots(
+      organizationId,
+      calendarId,
+      start,
+      end,
+    );
 
-      for (const slot of externalBusySlots) {
-        if (slot.start < end && slot.end > start) {
-          return slot;
-        }
+    for (const slot of externalBusySlots) {
+      if (slot.start < end && slot.end > start) {
+        return slot;
       }
-    } catch (error) {
-      this.logger.warn(
-        `Failed to check external busy slots: ${error instanceof Error ? error.message : 'Unknown error'}`,
-      );
     }
 
     return null;

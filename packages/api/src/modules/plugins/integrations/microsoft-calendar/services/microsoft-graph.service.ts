@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Client } from '@microsoft/microsoft-graph-client';
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
@@ -13,6 +13,18 @@ import type {
   MicrosoftShowAsStatus,
   OAuthStatusData,
 } from '../types/microsoft-calendar.types';
+import {
+  MicrosoftAuthRevokedError,
+  MicrosoftCalendarTruncatedError,
+  MicrosoftThrottledError,
+} from '../types/microsoft-calendar.types';
+import { chunkDateRange } from '../utils/date-range-chunker';
+import {
+  getMicrosoftRetryAfterMs,
+  isMicrosoftAuthError,
+  isMicrosoftThrottledError,
+  isMicrosoftTransientError,
+} from '../utils/microsoft-api-error';
 import { MsalService } from './msal.service';
 
 interface MicrosoftCalendarRaw {
@@ -44,8 +56,13 @@ interface MicrosoftCalendarViewResponse {
   '@odata.nextLink'?: string;
 }
 
-const CALENDAR_VIEW_PAGE_SIZE = 200;
+const CALENDAR_VIEW_PAGE_SIZE = 999;
 const CALENDAR_VIEW_MAX_PAGES = 20;
+const CALENDAR_VIEW_MAX_CHUNKS = 40;
+const CALENDAR_VIEW_MAX_RETRIES = 3;
+const CALENDAR_VIEW_RETRY_BASE_MS = 1000;
+const CALENDAR_VIEW_MAX_RETRY_DELAY_MS = 30_000;
+const CALENDAR_VIEW_RETRY_BUDGET_MS = 45_000;
 
 @Injectable()
 export class MicrosoftGraphService {
@@ -92,8 +109,17 @@ export class MicrosoftGraphService {
         PluginIdEnum.MICROSOFT_CALENDAR,
       );
       return !!internalData.msalCache;
-    } catch {
-      return false;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        return false;
+      }
+
+      this.logger.error(
+        `Could not determine Microsoft connection state for calendar ${calendarId}`,
+        error,
+      );
+
+      throw error;
     }
   }
 
@@ -141,7 +167,7 @@ export class MicrosoftGraphService {
       }));
     } catch (error) {
       this.logger.error('Failed to list calendars from Microsoft Graph', error);
-      throw error;
+      this.rethrowMapped(error);
     }
   }
 
@@ -228,7 +254,7 @@ export class MicrosoftGraphService {
       };
     } catch (error) {
       this.logger.error('Failed to create event in Microsoft Calendar', error);
-      throw error;
+      this.rethrowMapped(error);
     }
   }
 
@@ -308,7 +334,7 @@ export class MicrosoftGraphService {
       };
     } catch (error) {
       this.logger.error(`Failed to update event ${eventId} in Microsoft Calendar`, error);
-      throw error;
+      this.rethrowMapped(error);
     }
   }
 
@@ -320,7 +346,7 @@ export class MicrosoftGraphService {
       this.logger.debug(`Deleted MS Calendar event: ${eventId}`);
     } catch (error) {
       this.logger.error(`Failed to delete event ${eventId} from Microsoft Calendar`, error);
-      throw error;
+      this.rethrowMapped(error);
     }
   }
 
@@ -330,17 +356,53 @@ export class MicrosoftGraphService {
     start: Date,
     end: Date,
   ): Promise<MicrosoftCalendarEvent[]> {
+    const chunks = chunkDateRange(start, end);
+
+    if (chunks.length === 0) return [];
+
+    if (chunks.length > CALENDAR_VIEW_MAX_CHUNKS) {
+      throw new Error(
+        `Requested Microsoft Calendar range spans ${chunks.length} chunks, exceeding the limit of ${CALENDAR_VIEW_MAX_CHUNKS}`,
+      );
+    }
+
     const client = await this.getClient(calendarId);
 
     const basePath = msCalendarId
       ? `/me/calendars/${msCalendarId}/calendarView`
       : '/me/calendar/calendarView';
 
+    const events: MicrosoftCalendarEvent[] = [];
+    const deadline = Date.now() + CALENDAR_VIEW_RETRY_BUDGET_MS;
+
+    for (const chunk of chunks) {
+      const chunkEvents = await this.executeWithRetry(
+        () => this.fetchCalendarViewChunk(client, basePath, chunk.start, chunk.end),
+        deadline,
+      );
+      events.push(...chunkEvents);
+    }
+
+    const deduped = this.dedupeEvents(events);
+
+    this.logger.debug(
+      `Fetched ${deduped.length} events from MS Calendar ${msCalendarId ?? '(default)'} across ${chunks.length} chunk(s)`,
+    );
+
+    return deduped;
+  }
+
+  private async fetchCalendarViewChunk(
+    client: Client,
+    basePath: string,
+    start: Date,
+    end: Date,
+  ): Promise<MicrosoftCalendarEvent[]> {
+    const events: MicrosoftCalendarEvent[] = [];
+
+    let nextLink: string | undefined;
+
     try {
-      const events: MicrosoftCalendarEvent[] = [];
-
-      let nextLink: string | undefined;
-
       for (let page = 0; page < CALENDAR_VIEW_MAX_PAGES; page++) {
         const request = nextLink
           ? client.api(nextLink)
@@ -368,23 +430,94 @@ export class MicrosoftGraphService {
         }
 
         nextLink = response['@odata.nextLink'];
-        if (!nextLink) {
-          this.logger.debug(
-            `Fetched ${events.length} events from MS Calendar ${msCalendarId ?? '(default)'}`,
-          );
-          return events;
-        }
+        if (!nextLink) return events;
       }
-
-      this.logger.warn(
-        `Reached calendarView page limit for MS Calendar ${msCalendarId ?? '(default)'}, results may be truncated`,
-      );
-
-      return events;
     } catch (error) {
       this.logger.error('Failed to fetch events from Microsoft Calendar', error);
-      throw error;
+      this.rethrowMapped(error);
     }
+
+    this.logger.error(
+      `Reached calendarView page limit for ${start.toISOString()} to ${end.toISOString()}, refusing to return truncated availability`,
+    );
+
+    throw new MicrosoftCalendarTruncatedError(start, end, events.length);
+  }
+
+  private dedupeEvents(events: MicrosoftCalendarEvent[]): MicrosoftCalendarEvent[] {
+    const seen = new Set<string>();
+
+    return events.filter((event) => {
+      const key = `${event.start.getTime()}|${event.end.getTime()}|${event.showAs}|${event.isAllDay}|${event.isCancelled}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  private async executeWithRetry<T>(operation: () => Promise<T>, deadline: number): Promise<T> {
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt <= CALENDAR_VIEW_MAX_RETRIES; attempt++) {
+      if (Date.now() >= deadline) {
+        this.logger.warn('Microsoft Graph retry budget exhausted, aborting');
+        throw new MicrosoftThrottledError(getMicrosoftRetryAfterMs(lastError));
+      }
+
+      try {
+        return await operation();
+      } catch (error) {
+        lastError = error;
+
+        if (!isMicrosoftTransientError(error) || attempt === CALENDAR_VIEW_MAX_RETRIES) {
+          throw error;
+        }
+
+        const delayMs = this.resolveRetryDelayMs(error, attempt);
+
+        if (Date.now() + delayMs >= deadline) {
+          this.logger.warn('Microsoft Graph retry budget exhausted, aborting');
+          throw new MicrosoftThrottledError(getMicrosoftRetryAfterMs(error));
+        }
+
+        this.logger.warn(
+          `Microsoft Graph transient error, retrying in ${delayMs}ms (attempt ${attempt + 1}/${CALENDAR_VIEW_MAX_RETRIES})`,
+        );
+
+        await this.delay(delayMs);
+      }
+    }
+
+    throw lastError;
+  }
+
+  private resolveRetryDelayMs(error: unknown, attempt: number): number {
+    const retryAfterMs = getMicrosoftRetryAfterMs(error);
+
+    if (retryAfterMs !== undefined) {
+      return Math.min(retryAfterMs, CALENDAR_VIEW_MAX_RETRY_DELAY_MS);
+    }
+
+    const backoff = CALENDAR_VIEW_RETRY_BASE_MS * 2 ** attempt;
+    const jitter = Math.floor(Math.random() * CALENDAR_VIEW_RETRY_BASE_MS);
+
+    return Math.min(backoff + jitter, CALENDAR_VIEW_MAX_RETRY_DELAY_MS);
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  private rethrowMapped(error: unknown): never {
+    if (isMicrosoftAuthError(error)) {
+      throw new MicrosoftAuthRevokedError();
+    }
+
+    if (isMicrosoftThrottledError(error)) {
+      throw new MicrosoftThrottledError(getMicrosoftRetryAfterMs(error));
+    }
+
+    throw error;
   }
 
   private parseGraphDateTime(value: { dateTime: string; timeZone?: string }): Date {

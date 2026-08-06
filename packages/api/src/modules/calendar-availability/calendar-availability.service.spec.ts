@@ -8,6 +8,8 @@ import {
   type MockRepository,
   type MockQueryBuilder,
 } from '../../test/mocks';
+import { PluginIdEnum } from '../plugins/constants/plugin.constants';
+import type { AvailableWindow } from '../plugins/infrastructure/interfaces/data-provider.interface';
 import { createMockCalendar, resetCalendarFactory } from '../../test/factories/calendar.factory';
 import {
   createMockAppointment,
@@ -83,6 +85,8 @@ describe('CalendarAvailabilityService', () => {
       | 'getSchedules'
       | 'getExternalBusySlots'
       | 'getExternalAvailableWindows'
+      | 'getExternalBusySlotsAllowingFailure'
+      | 'getExternalAvailableWindowsAllowingFailure'
       | 'computeHorizonEnd'
       | 'expandBusyByBuffers'
     >
@@ -131,9 +135,27 @@ describe('CalendarAvailabilityService', () => {
       getSchedules: jest.fn().mockResolvedValue([]),
       getExternalBusySlots: jest.fn().mockResolvedValue([]),
       getExternalAvailableWindows: jest.fn().mockResolvedValue([]),
+      getExternalBusySlotsAllowingFailure: jest.fn(),
+      getExternalAvailableWindowsAllowingFailure: jest.fn(),
       computeHorizonEnd: jest.fn().mockReturnValue(null),
       expandBusyByBuffers: jest.fn().mockImplementation((slots: unknown) => slots),
     };
+
+    mockComputationService.getExternalBusySlotsAllowingFailure.mockImplementation(
+      async (...args) => ({
+        items: await mockComputationService.getExternalBusySlots(...args),
+        failures: [],
+      }),
+    );
+
+    mockComputationService.getExternalAvailableWindowsAllowingFailure.mockImplementation(
+      async (...args) => ({
+        items: (await mockComputationService.getExternalAvailableWindows(
+          ...args,
+        )) as AvailableWindow[],
+        failures: [],
+      }),
+    );
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -379,7 +401,7 @@ describe('CalendarAvailabilityService', () => {
         expect(result.reason).toBe('external_conflict');
       });
 
-      it('falls back to the schedule check when the provider fails', async () => {
+      it('fails closed when the provider fails instead of allowing the booking', async () => {
         mockComputationService.getExternalAvailableWindows.mockRejectedValue(
           new Error('graph down'),
         );
@@ -387,7 +409,7 @@ describe('CalendarAvailabilityService', () => {
         const result = await service.isSlotAvailable(defaultOptions);
 
         expect(result.available).toBe(false);
-        expect(result.reason).toBe('outside_schedule');
+        expect(result.reason).toBe('external_check_failed');
       });
     });
 
@@ -1163,6 +1185,77 @@ describe('CalendarAvailabilityService', () => {
         },
       ]);
       expect(result.policy).toBeDefined();
+    });
+
+    it('covers the whole final day when fetching external busy times', async () => {
+      const org = createMockOrganization({ id: ORG_ID });
+      const calendar = createMockCalendar({
+        id: CALENDAR_ID,
+        timezone: TIMEZONE,
+        organization: org,
+      });
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', calendar, isActive: true });
+
+      calendarFormRepo.findOne!.mockResolvedValue(calendarForm);
+      appointmentQueryBuilder.getMany!.mockResolvedValue([]);
+      mockComputationService.computeDayAvailability.mockResolvedValue([]);
+
+      await service.getPublicDayAvailability('cf-1', {
+        startDate: '2030-01-07',
+        endDate: '2030-01-09',
+      });
+
+      const [, , rangeStart, rangeEnd] =
+        mockComputationService.getExternalBusySlotsAllowingFailure.mock.calls[0];
+
+      expect(rangeStart.toISOString()).toBe('2030-01-07T00:00:00.000Z');
+      expect(rangeEnd.toISOString()).toBe('2030-01-09T23:59:59.999Z');
+    });
+
+    it('flags degraded external data when a provider fails', async () => {
+      const org = createMockOrganization({ id: ORG_ID });
+      const calendar = createMockCalendar({
+        id: CALENDAR_ID,
+        timezone: TIMEZONE,
+        organization: org,
+      });
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', calendar, isActive: true });
+
+      calendarFormRepo.findOne!.mockResolvedValue(calendarForm);
+      appointmentQueryBuilder.getMany!.mockResolvedValue([]);
+      mockComputationService.computeDayAvailability.mockResolvedValue([]);
+      mockComputationService.getExternalBusySlotsAllowingFailure.mockResolvedValue({
+        items: [],
+        failures: [{ pluginId: PluginIdEnum.MICROSOFT_CALENDAR, error: new Error('graph down') }],
+      });
+
+      const result = await service.getPublicDayAvailability('cf-1', {
+        startDate: '2030-01-07',
+        endDate: '2030-01-09',
+      });
+
+      expect(result.externalDataDegraded).toBe(true);
+    });
+
+    it('reports healthy external data when every provider succeeds', async () => {
+      const org = createMockOrganization({ id: ORG_ID });
+      const calendar = createMockCalendar({
+        id: CALENDAR_ID,
+        timezone: TIMEZONE,
+        organization: org,
+      });
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', calendar, isActive: true });
+
+      calendarFormRepo.findOne!.mockResolvedValue(calendarForm);
+      appointmentQueryBuilder.getMany!.mockResolvedValue([]);
+      mockComputationService.computeDayAvailability.mockResolvedValue([]);
+
+      const result = await service.getPublicDayAvailability('cf-1', {
+        startDate: '2030-01-07',
+        endDate: '2030-01-09',
+      });
+
+      expect(result.externalDataDegraded).toBe(false);
     });
 
     it('should throw BadRequestException for date range exceeding 731 days', async () => {

@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -209,6 +210,10 @@ export class AppointmentsService {
           throw new ConflictException('Time slot is already booked');
         case 'external_conflict':
           throw new ConflictException('Time slot is blocked by an external calendar event');
+        case 'external_check_failed':
+          throw new ServiceUnavailableException(
+            'Could not verify external calendar availability, please try again',
+          );
         case 'outside_booking_window':
           throw new BadRequestException(
             'Selected time is outside the allowed booking window (lead time or horizon)',
@@ -218,9 +223,23 @@ export class AppointmentsService {
       }
     }
 
-    const isAllDay = isSpan
-      ? await this.availabilityService.isFullDaySpan(availabilityOptions)
-      : false;
+    let isAllDay = false;
+    if (isSpan) {
+      try {
+        isAllDay = await this.availabilityService.isFullDaySpan(availabilityOptions);
+      } catch (error) {
+        submission.status = SubmissionStatus.FAILED;
+        await this.submissionRepository.save(submission);
+
+        this.logger.error(
+          `Could not determine all-day span because an external calendar check failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        );
+
+        throw new ServiceUnavailableException(
+          'Could not verify external calendar availability, please try again',
+        );
+      }
+    }
 
     const attendeeInfo: AttendeeInfo = {
       firstName: extractedFields.firstName,

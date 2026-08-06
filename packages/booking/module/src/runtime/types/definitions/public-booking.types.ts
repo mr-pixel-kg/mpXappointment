@@ -95,6 +95,7 @@ export interface PublicAvailabilityResponseDto {
   weeklySchedule: WeeklyScheduleDto[];
   availableSlots: AvailabilitySlotDto[];
   policy: SchedulingPolicyDto;
+  externalDataDegraded?: boolean;
 }
 
 export interface PublicDayAvailabilityQueryDto {
@@ -117,6 +118,7 @@ export interface PublicDayAvailabilityResponseDto {
   endDate: string;
   days: AvailabilityDayDto[];
   policy: SchedulingPolicyDto;
+  externalDataDegraded?: boolean;
 }
 
 export interface ResolvedFieldOverrideDto {

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { calendar, type calendar_v3 } from '@googleapis/calendar';
 
 import type { BusySlot } from '../../../infrastructure/interfaces/data-provider.interface';
@@ -74,8 +74,17 @@ export class GoogleCalendarService {
         PluginIdEnum.GOOGLE_CALENDAR,
       );
       return !!internalData.refreshToken;
-    } catch {
-      return false;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        return false;
+      }
+
+      this.logger.error(
+        `Could not determine Google connection state for calendar ${calendarId}`,
+        error,
+      );
+
+      throw error;
     }
   }
 

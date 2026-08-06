@@ -92,3 +92,30 @@ export interface MicrosoftCalendarPluginConfig extends MicrosoftBusyFilterOption
   reminderEnabled?: boolean;
   reminderMinutes?: number;
 }
+
+export class MicrosoftAuthRevokedError extends Error {
+  constructor() {
+    super('Microsoft account connection expired or was revoked');
+    this.name = 'MicrosoftAuthRevokedError';
+  }
+}
+
+export class MicrosoftThrottledError extends Error {
+  constructor(readonly retryAfterMs?: number) {
+    super('Microsoft Graph throttled the request');
+    this.name = 'MicrosoftThrottledError';
+  }
+}
+
+export class MicrosoftCalendarTruncatedError extends Error {
+  constructor(
+    readonly chunkStart: Date,
+    readonly chunkEnd: Date,
+    readonly eventsFetched: number,
+  ) {
+    super(
+      `Microsoft Graph returned more events than can be read for ${chunkStart.toISOString()} to ${chunkEnd.toISOString()} (${eventsFetched} fetched)`,
+    );
+    this.name = 'MicrosoftCalendarTruncatedError';
+  }
+}

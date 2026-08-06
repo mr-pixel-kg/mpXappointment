@@ -98,4 +98,12 @@ export class PublicDayAvailabilityResponseDto {
     type: () => SchedulingPolicyDto,
   })
   policy: SchedulingPolicyDto;
+
+  @ApiProperty({
+    description:
+      'Whether at least one connected external calendar could not be reached, meaning some busy times may be missing',
+    example: false,
+    type: Boolean,
+  })
+  externalDataDegraded: boolean;
 }

@@ -43,6 +43,7 @@ export interface SpanInfo {
 export interface DayAvailabilityState {
   isLoadingDays: Readonly<Ref<boolean>>;
   fetchError: Readonly<Ref<UserFacingError | null>>;
+  externalDataDegraded: Readonly<Ref<boolean>>;
   days: Readonly<Ref<ReadonlyMap<string, AvailabilityDayDto>>>;
   fetchDayAvailability: () => Promise<void>;
   setPreviewDays: () => void;
@@ -83,6 +84,7 @@ export function useDayAvailability(options: DayAvailabilityOptions): DayAvailabi
 
   const isLoadingDays = ref(false);
   const fetchError = ref<UserFacingError | null>(null);
+  const externalDataDegraded = ref(false);
   const days = shallowRef<Map<string, AvailabilityDayDto>>(new Map());
   const spanCache = new Map<string, SpanInfo>();
 
@@ -93,6 +95,7 @@ export function useDayAvailability(options: DayAvailabilityOptions): DayAvailabi
   function setDays(entries: AvailabilityDayDto[]) {
     days.value = new Map(entries.map((day) => [day.date, day]));
     spanCache.clear();
+    externalDataDegraded.value = false;
   }
 
   function clearDays() {
@@ -154,6 +157,7 @@ export function useDayAvailability(options: DayAvailabilityOptions): DayAvailabi
       });
 
       setDays(response.days);
+      externalDataDegraded.value = response.externalDataDegraded === true;
     } catch {
       fetchError.value = {
         message: t('forms.render.templates.dateRangeSelect.fetchError'),
@@ -196,6 +200,7 @@ export function useDayAvailability(options: DayAvailabilityOptions): DayAvailabi
   return {
     isLoadingDays: readonly(isLoadingDays),
     fetchError: readonly(fetchError),
+    externalDataDegraded: readonly(externalDataDegraded),
     days: readonly(days),
     fetchDayAvailability,
     setPreviewDays,

@@ -11,6 +11,8 @@ import { getLocalTimeZone, today } from '@internationalized/date';
 const DEFAULT_PREVIEW_HOURS_START = 9;
 const DEFAULT_PREVIEW_HOURS_END = 17;
 const DEFAULT_LOOKAHEAD_DAYS = 30;
+const MAX_REQUEST_WINDOW_DAYS = 31;
+const MAX_LOOKAHEAD_DAYS = 731;
 
 export interface AvailabilityOptions {
   calendarFormId: Ref<string | undefined>;
@@ -25,6 +27,7 @@ export interface AvailabilityOptions {
 export interface AvailabilityState {
   isLoadingSlots: Readonly<Ref<boolean>>;
   fetchError: Readonly<Ref<UserFacingError | null>>;
+  externalDataDegraded: Readonly<Ref<boolean>>;
   availableSlots: DeepReadonly<Ref<AvailabilitySlotDto[]>>;
   fetchAvailability: () => Promise<void>;
   generatePreviewSlots: (dateStr: string, duration: number) => AvailabilitySlotDto[];
@@ -39,6 +42,8 @@ export function useAvailability(options: AvailabilityOptions): AvailabilityState
   const isLoadingSlots = ref(false);
   const fetchError = ref<UserFacingError | null>(null);
   const availableSlots = ref<AvailabilitySlotDto[]>([]);
+  const externalDataDegraded = ref(false);
+  let latestFetchId = 0;
 
   function generatePreviewSlots(dateStr: string, duration: number): AvailabilitySlotDto[] {
     const slots: AvailabilitySlotDto[] = [];
@@ -64,8 +69,15 @@ export function useAvailability(options: AvailabilityOptions): AvailabilityState
     return slots;
   }
 
+  function resolvedLookahead(): number {
+    const configured = options.lookaheadDays?.value ?? DEFAULT_LOOKAHEAD_DAYS;
+    if (!Number.isFinite(configured)) return DEFAULT_LOOKAHEAD_DAYS;
+    return Math.min(Math.max(Math.trunc(configured), 0), MAX_LOOKAHEAD_DAYS);
+  }
+
   function clearSlots() {
     availableSlots.value = [];
+    externalDataDegraded.value = false;
   }
 
   function setPreviewSlots(dateStr: string, duration: number) {
@@ -75,31 +87,46 @@ export function useAvailability(options: AvailabilityOptions): AvailabilityState
   async function fetchAvailability(): Promise<void> {
     if (!options.calendarFormId.value || options.previewMode.value) return;
 
+    const fetchId = ++latestFetchId;
+
     isLoadingSlots.value = true;
     fetchError.value = null;
 
     try {
       const todayDate = today(getLocalTimeZone());
-      const startDate = formatCalendarDate(todayDate);
-      const endDateObj = todayDate.add({
-        days: options.lookaheadDays?.value ?? DEFAULT_LOOKAHEAD_DAYS,
-      });
-      const endDate = formatCalendarDate(endDateObj);
+      const lookahead = resolvedLookahead();
+      const slots: AvailabilitySlotDto[] = [];
+      let degraded = false;
 
-      const response = await getAvailability(options.calendarFormId.value, {
-        startDate,
-        endDate,
-        slotDuration: options.selectedDuration.value ?? undefined,
-      });
+      for (let offset = 0; offset <= lookahead; offset += MAX_REQUEST_WINDOW_DAYS) {
+        const windowEnd = Math.min(offset + MAX_REQUEST_WINDOW_DAYS - 1, lookahead);
 
-      availableSlots.value = response.availableSlots;
+        const response = await getAvailability(options.calendarFormId.value, {
+          startDate: formatCalendarDate(todayDate.add({ days: offset })),
+          endDate: formatCalendarDate(todayDate.add({ days: windowEnd })),
+          slotDuration: options.selectedDuration.value ?? undefined,
+        });
+
+        if (fetchId !== latestFetchId) return;
+
+        slots.push(...response.availableSlots);
+        degraded = degraded || response.externalDataDegraded === true;
+      }
+
+      availableSlots.value = slots;
+      externalDataDegraded.value = degraded;
     } catch {
+      if (fetchId !== latestFetchId) return;
+
+      externalDataDegraded.value = false;
       fetchError.value = {
         message: t('forms.render.templates.dateTimeSelect.fetchError'),
         retryable: true,
       };
     } finally {
-      isLoadingSlots.value = false;
+      if (fetchId === latestFetchId) {
+        isLoadingSlots.value = false;
+      }
     }
   }
 
@@ -120,6 +147,7 @@ export function useAvailability(options: AvailabilityOptions): AvailabilityState
   return {
     isLoadingSlots: readonly(isLoadingSlots),
     fetchError: readonly(fetchError),
+    externalDataDegraded: readonly(externalDataDegraded),
     availableSlots: readonly(availableSlots),
     fetchAvailability,
     generatePreviewSlots,

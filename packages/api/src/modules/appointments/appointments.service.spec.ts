@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -1017,6 +1018,41 @@ describe('AppointmentsService', () => {
 
       await expect(service.createFromSubmission(mockCalendarForm, mockSubmission)).rejects.toThrow(
         ConflictException,
+      );
+
+      expect(submissionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ status: SubmissionStatus.FAILED }),
+      );
+    });
+
+    it('should throw ServiceUnavailableException when the external calendar cannot be checked', async () => {
+      const { mockCalendarForm, mockSubmission } = setupCreateFromSubmission();
+
+      mockAvailabilityService.isSlotAvailable.mockResolvedValue({
+        available: false,
+        reason: 'external_check_failed',
+      });
+
+      await expect(service.createFromSubmission(mockCalendarForm, mockSubmission)).rejects.toThrow(
+        ServiceUnavailableException,
+      );
+
+      expect(submissionRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ status: SubmissionStatus.FAILED }),
+      );
+    });
+
+    it('should throw ServiceUnavailableException when the all-day span check cannot reach the external calendar', async () => {
+      const { mockCalendarForm, mockSubmission } = setupCreateFromSubmission();
+
+      mockAvailabilityService.isMultiDaySpan.mockReturnValue(true);
+      mockAvailabilityService.isSpanAvailable.mockResolvedValue({ available: true });
+      (mockAvailabilityService.isFullDaySpan as jest.Mock).mockRejectedValue(
+        new Error('graph down'),
+      );
+
+      await expect(service.createFromSubmission(mockCalendarForm, mockSubmission)).rejects.toThrow(
+        ServiceUnavailableException,
       );
 
       expect(submissionRepository.save).toHaveBeenCalledWith(
