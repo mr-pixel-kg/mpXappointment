@@ -21,7 +21,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toCalendarDate, fromCalendarDate, todayCalendarDate } from '@/lib/availability/date-value';
-import { parseLocalDateTime } from '@/lib/availability/overrides';
+import { parseLocalDateTime, toInclusiveLastDate } from '@/lib/availability/overrides';
 import type { AvailabilityOverride } from '@/types';
 
 type DateMode = 'single' | 'range' | 'multiple';
@@ -89,12 +89,31 @@ function resetForCreate() {
 }
 
 function resetForEdit(override: AvailabilityOverride) {
-  const start = parseLocalDateTime(override.startAt);
-  const end = parseLocalDateTime(override.endAt);
-
   title.value = override.title ?? '';
   isAvailable.value = override.isAvailable;
-  allDay.value = start.time === '00:00' && end.time === '23:59';
+  multipleDates.value = [];
+  submitted.value = false;
+
+  if (override.startDate && override.endDate) {
+    const firstDate = override.startDate;
+    const lastDate = toInclusiveLastDate(override.endDate);
+
+    allDay.value = true;
+    startTime.value = '09:00';
+    endTime.value = '17:00';
+    dateMode.value = firstDate === lastDate ? 'single' : 'range';
+    singleDate.value = toCalendarDate(firstDate);
+    rangeDates.value = {
+      start: toCalendarDate(firstDate),
+      end: toCalendarDate(lastDate),
+    };
+    return;
+  }
+
+  const start = parseLocalDateTime(override.startAt ?? '');
+  const end = parseLocalDateTime(override.endAt ?? '');
+
+  allDay.value = false;
   startTime.value = start.time;
   endTime.value = end.time;
   dateMode.value = start.date === end.date ? 'single' : 'range';
@@ -103,8 +122,6 @@ function resetForEdit(override: AvailabilityOverride) {
     start: toCalendarDate(start.date),
     end: toCalendarDate(end.date),
   };
-  multipleDates.value = [];
-  submitted.value = false;
 }
 
 watch(

@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThan, MoreThan, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 
 import { AuditService } from '../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.constants';
@@ -11,7 +11,17 @@ import {
   UpdateOverrideDto,
 } from '../dto/availability-override.dto';
 import { AvailabilityOverride } from '../entities/availability-override.entity';
+import { AvailabilityOverrideTimeKind } from '../enums/availability-override-time-kind.enum';
 import { naiveTimestampString } from '../utils/naive-timestamp';
+import { dateOnly, overrideNaiveInterval } from '../utils/override-interval';
+
+interface OverrideShape {
+  timeKind: AvailabilityOverrideTimeKind;
+  startAt: string | null;
+  endAt: string | null;
+  startDate: string | null;
+  endDate: string | null;
+}
 
 @Injectable()
 export class AvailabilityOverrideService {
@@ -27,23 +37,22 @@ export class AvailabilityOverrideService {
     calendarId: string,
     query: GetOverridesQueryDto,
   ): Promise<OverrideResponseDto[]> {
-    const qb = this.overrideRepository
-      .createQueryBuilder('override')
-      .where('override.calendar_id = :calendarId', { calendarId })
-      .orderBy('override.start_at', 'ASC');
+    const overrides = await this.overrideRepository.find({
+      where: { calendar: { id: calendarId } },
+    });
 
-    if (query.startDate) {
-      const startDateTime = `${query.startDate}T00:00:00`;
-      qb.andWhere('override.end_at > :startDateTime', { startDateTime });
-    }
+    const rangeStart = query.startDate ? `${query.startDate}T00:00:00` : null;
+    const rangeEnd = query.endDate ? `${query.endDate}T23:59:59` : null;
 
-    if (query.endDate) {
-      const endDateTime = `${query.endDate}T23:59:59`;
-      qb.andWhere('override.start_at < :endDateTime', { endDateTime });
-    }
-
-    const overrides = await qb.getMany();
-    return overrides.map(this.toOverrideResponse);
+    return overrides
+      .map((override) => ({ override, interval: overrideNaiveInterval(override) }))
+      .filter(
+        ({ interval }) =>
+          (rangeStart === null || interval.endAt > rangeStart) &&
+          (rangeEnd === null || interval.startAt < rangeEnd),
+      )
+      .sort((a, b) => a.interval.startAt.localeCompare(b.interval.startAt))
+      .map(({ override }) => this.toOverrideResponse(override));
   }
 
   async createOverride(
@@ -51,12 +60,11 @@ export class AvailabilityOverrideService {
     userId: string,
     dto: CreateOverrideDto,
   ): Promise<OverrideResponseDto> {
-    this.validateTimeRange(dto.startAt, dto.endAt);
+    const shape = this.resolveShape(dto);
 
     const override = this.overrideRepository.create({
       calendar: { id: calendarId },
-      startAt: dto.startAt,
-      endAt: dto.endAt,
+      ...shape,
       isAvailable: dto.isAvailable,
       title: dto.title ?? null,
     });
@@ -95,23 +103,23 @@ export class AvailabilityOverrideService {
       throw new NotFoundException('Override not found');
     }
 
-    const currentStartAt = naiveTimestampString(override.startAt);
-    const currentEndAt = naiveTimestampString(override.endAt);
-    const startAt = dto.startAt ?? currentStartAt;
-    const endAt = dto.endAt ?? currentEndAt;
-
-    this.validateTimeRange(startAt, endAt);
+    const current = this.currentShape(override);
+    const merged = this.resolveShape({
+      startAt: dto.startAt ?? (dto.startDate ? undefined : (current.startAt ?? undefined)),
+      endAt: dto.endAt ?? (dto.endDate ? undefined : (current.endAt ?? undefined)),
+      startDate: dto.startDate ?? (dto.startAt ? undefined : (current.startDate ?? undefined)),
+      endDate: dto.endDate ?? (dto.endAt ? undefined : (current.endDate ?? undefined)),
+    });
 
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
-    if (dto.startAt && dto.startAt !== currentStartAt) {
-      changes.startAt = { old: currentStartAt, new: dto.startAt };
-      override.startAt = dto.startAt;
+    for (const key of ['timeKind', 'startAt', 'endAt', 'startDate', 'endDate'] as const) {
+      if (merged[key] !== current[key]) {
+        changes[key] = { old: current[key], new: merged[key] };
+      }
     }
-    if (dto.endAt && dto.endAt !== currentEndAt) {
-      changes.endAt = { old: currentEndAt, new: dto.endAt };
-      override.endAt = dto.endAt;
-    }
+    Object.assign(override, merged);
+
     if (dto.isAvailable !== undefined && dto.isAvailable !== override.isAvailable) {
       changes.isAvailable = { old: override.isAvailable, new: dto.isAvailable };
       override.isAvailable = dto.isAvailable;
@@ -167,28 +175,85 @@ export class AvailabilityOverrideService {
     rangeStart: string,
     rangeEnd: string,
   ): Promise<AvailabilityOverride[]> {
-    return this.overrideRepository.find({
-      where: {
-        calendar: { id: calendarId },
-        startAt: LessThan(rangeEnd),
-        endAt: MoreThan(rangeStart),
-      },
-      order: { startAt: 'ASC' },
+    const overrides = await this.overrideRepository.find({
+      where: { calendar: { id: calendarId } },
     });
+
+    return overrides
+      .map((override) => ({ override, interval: overrideNaiveInterval(override) }))
+      .filter(({ interval }) => interval.startAt < rangeEnd && interval.endAt > rangeStart)
+      .sort((a, b) => a.interval.startAt.localeCompare(b.interval.startAt))
+      .map(({ override }) => override);
   }
 
-  private validateTimeRange(startAt: string, endAt: string): void {
-    if (endAt <= startAt) {
+  private resolveShape(input: {
+    startAt?: string;
+    endAt?: string;
+    startDate?: string;
+    endDate?: string;
+  }): OverrideShape {
+    const hasTimed = Boolean(input.startAt || input.endAt);
+    const hasAllDay = Boolean(input.startDate || input.endDate);
+
+    if (hasTimed && hasAllDay) {
+      throw new BadRequestException(
+        'Provide either startAt/endAt for a timed override or startDate/endDate for an all-day override, not both',
+      );
+    }
+
+    if (hasAllDay) {
+      if (!input.startDate || !input.endDate) {
+        throw new BadRequestException('All-day overrides require both startDate and endDate');
+      }
+      if (input.endDate <= input.startDate) {
+        throw new BadRequestException('endDate must be greater than startDate');
+      }
+      return {
+        timeKind: AvailabilityOverrideTimeKind.ALL_DAY,
+        startAt: null,
+        endAt: null,
+        startDate: input.startDate,
+        endDate: input.endDate,
+      };
+    }
+
+    if (!input.startAt || !input.endAt) {
+      throw new BadRequestException('Timed overrides require both startAt and endAt');
+    }
+    if (input.endAt <= input.startAt) {
       throw new BadRequestException('endAt must be greater than startAt');
     }
+    return {
+      timeKind: AvailabilityOverrideTimeKind.TIMED,
+      startAt: input.startAt,
+      endAt: input.endAt,
+      startDate: null,
+      endDate: null,
+    };
   }
 
-  private toOverrideResponse = (override: AvailabilityOverride): OverrideResponseDto => ({
-    id: override.id,
-    startAt: naiveTimestampString(override.startAt),
-    endAt: naiveTimestampString(override.endAt),
-    isAvailable: override.isAvailable,
-    title: override.title,
-    createdAt: override.createdAt,
-  });
+  private currentShape(override: AvailabilityOverride): OverrideShape {
+    return {
+      timeKind: override.timeKind,
+      startAt: override.startAt === null ? null : naiveTimestampString(override.startAt),
+      endAt: override.endAt === null ? null : naiveTimestampString(override.endAt),
+      startDate: override.startDate === null ? null : dateOnly(override.startDate),
+      endDate: override.endDate === null ? null : dateOnly(override.endDate),
+    };
+  }
+
+  private toOverrideResponse = (override: AvailabilityOverride): OverrideResponseDto => {
+    const shape = this.currentShape(override);
+    return {
+      id: override.id,
+      timeKind: shape.timeKind,
+      startAt: shape.startAt,
+      endAt: shape.endAt,
+      startDate: shape.startDate,
+      endDate: shape.endDate,
+      isAvailable: override.isAvailable,
+      title: override.title,
+      createdAt: override.createdAt,
+    };
+  };
 }

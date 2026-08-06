@@ -7,7 +7,7 @@ import { PluginInvokerService } from '../../plugins/infrastructure/services/plug
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
 import { DAY_INDEX_TO_ENUM, DayOfWeek } from '../enums/day-of-week.enum';
-import { naiveTimestampString } from '../utils/naive-timestamp';
+import { overrideNaiveInterval } from '../utils/override-interval';
 
 export interface TimeWindow {
   start: Date;
@@ -66,13 +66,12 @@ export class AvailabilityComputationService {
     });
 
     const rangeStartLocal = this.dateToNaiveLocal(rangeStart, timezone);
-    const rangeEndLocal = this.dateToNaiveLocal(rangeEnd, timezone);
+    const rangeEndLocal = this.dateToNaiveLocal(this.lastIteratedInstant(rangeEnd), timezone);
 
-    const relevantOverrides = overrides.filter(
-      (o) =>
-        naiveTimestampString(o.startAt) < rangeEndLocal &&
-        naiveTimestampString(o.endAt) > rangeStartLocal,
-    );
+    const relevantOverrides = overrides.filter((o) => {
+      const interval = overrideNaiveInterval(o);
+      return interval.startAt < rangeEndLocal && interval.endAt > rangeStartLocal;
+    });
 
     if (schedules.length === 0 && !relevantOverrides.some((o) => o.isAvailable)) {
       return [];
@@ -84,7 +83,7 @@ export class AvailabilityComputationService {
     const horizonEnd = this.computeHorizonEnd(now, policy.maxAdvanceBookingDays, timezone);
 
     for (const date of this.iterateDays(rangeStart, rangeEnd)) {
-      const dayOfWeek = this.getDayOfWeekForTimezone(date, timezone);
+      const dayOfWeek = this.getDayOfWeekForTimezone(date);
 
       const daySchedules = schedulesByDay.get(dayOfWeek) ?? [];
 
@@ -92,18 +91,16 @@ export class AvailabilityComputationService {
         this.timeToTimestamp(date, s.startTime, s.endTime, timezone),
       );
 
-      const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date, timezone));
+      const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date));
       const dayBlockingOverrides: BusySlot[] = [];
-      const dayLocalDate = this.dateToNaiveLocal(date, timezone).split('T')[0];
+      const dayLocalDate = date.toISOString().split('T')[0];
       const dayStart = this.naiveLocalToDate(`${dayLocalDate}T00:00:00`, timezone);
       const dayEnd = this.naiveLocalToDate(`${dayLocalDate}T23:59:59`, timezone);
 
       for (const override of dayOverrides) {
-        const overrideStart = this.naiveLocalToDate(
-          naiveTimestampString(override.startAt),
-          timezone,
-        );
-        const overrideEnd = this.naiveLocalToDate(naiveTimestampString(override.endAt), timezone);
+        const overrideInterval = overrideNaiveInterval(override);
+        const overrideStart = this.naiveLocalToDate(overrideInterval.startAt, timezone);
+        const overrideEnd = this.naiveLocalToDate(overrideInterval.endAt, timezone);
 
         const clippedStart = overrideStart < dayStart ? dayStart : overrideStart;
         const clippedEnd = overrideEnd > dayEnd ? dayEnd : overrideEnd;
@@ -131,7 +128,7 @@ export class AvailabilityComputationService {
           if (this.isBusy(slot, busySlots)) continue;
           if (this.isBusy(slot, dayBlockingOverrides)) continue;
           slots.push({
-            date: this.formatDate(slot.start),
+            date: this.formatDate(date),
             start: slot.start,
             end: slot.end,
           });
@@ -163,13 +160,12 @@ export class AvailabilityComputationService {
     });
 
     const rangeStartLocal = this.dateToNaiveLocal(rangeStart, timezone);
-    const rangeEndLocal = this.dateToNaiveLocal(rangeEnd, timezone);
+    const rangeEndLocal = this.dateToNaiveLocal(this.lastIteratedInstant(rangeEnd), timezone);
 
-    const relevantOverrides = overrides.filter(
-      (o) =>
-        naiveTimestampString(o.startAt) < rangeEndLocal &&
-        naiveTimestampString(o.endAt) > rangeStartLocal,
-    );
+    const relevantOverrides = overrides.filter((o) => {
+      const interval = overrideNaiveInterval(o);
+      return interval.startAt < rangeEndLocal && interval.endAt > rangeStartLocal;
+    });
 
     const days: DayAvailability[] = [];
     const now = new Date();
@@ -177,7 +173,7 @@ export class AvailabilityComputationService {
     const horizonEnd = this.computeHorizonEnd(now, policy.maxAdvanceBookingDays, timezone);
 
     for (const date of this.iterateDays(rangeStart, rangeEnd)) {
-      const dayOfWeek = this.getDayOfWeekForTimezone(date, timezone);
+      const dayOfWeek = this.getDayOfWeekForTimezone(date);
 
       const daySchedules = schedulesByDay.get(dayOfWeek) ?? [];
 
@@ -185,18 +181,16 @@ export class AvailabilityComputationService {
         this.timeToTimestamp(date, s.startTime, s.endTime, timezone),
       );
 
-      const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date, timezone));
+      const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date));
       const dayBlockingOverrides: BusySlot[] = [];
-      const dayLocalDate = this.dateToNaiveLocal(date, timezone).split('T')[0];
+      const dayLocalDate = date.toISOString().split('T')[0];
       const dayStart = this.naiveLocalToDate(`${dayLocalDate}T00:00:00`, timezone);
       const dayEnd = this.naiveLocalToDate(`${dayLocalDate}T23:59:59`, timezone);
 
       for (const override of dayOverrides) {
-        const overrideStart = this.naiveLocalToDate(
-          naiveTimestampString(override.startAt),
-          timezone,
-        );
-        const overrideEnd = this.naiveLocalToDate(naiveTimestampString(override.endAt), timezone);
+        const overrideInterval = overrideNaiveInterval(override);
+        const overrideStart = this.naiveLocalToDate(overrideInterval.startAt, timezone);
+        const overrideEnd = this.naiveLocalToDate(overrideInterval.endAt, timezone);
 
         const clippedStart = overrideStart < dayStart ? dayStart : overrideStart;
         const clippedEnd = overrideEnd > dayEnd ? dayEnd : overrideEnd;
@@ -299,6 +293,12 @@ export class AvailabilityComputationService {
     return map;
   }
 
+  private lastIteratedInstant(end: Date): Date {
+    const last = new Date(end);
+    last.setUTCHours(23, 59, 59, 999);
+    return last;
+  }
+
   private *iterateDays(start: Date, end: Date): Generator<Date> {
     const current = new Date(start);
     current.setUTCHours(0, 0, 0, 0);
@@ -312,10 +312,10 @@ export class AvailabilityComputationService {
     }
   }
 
-  private getDayOfWeekForTimezone(date: Date, timezone: string): DayOfWeek {
+  private getDayOfWeekForTimezone(date: Date): DayOfWeek {
     const options: Intl.DateTimeFormatOptions = {
       weekday: 'long',
-      timeZone: timezone,
+      timeZone: 'UTC',
     };
 
     const dayName = date.toLocaleDateString('en-US', options).toLowerCase();
@@ -387,8 +387,9 @@ export class AvailabilityComputationService {
     const tzDay = parseInt(getValue('day'));
     const tzHour = parseInt(getValue('hour'));
     const tzMinute = parseInt(getValue('minute'));
+    const tzSecond = parseInt(getValue('second'));
 
-    const utcTime = Date.UTC(tzYear, tzMonth - 1, tzDay, tzHour, tzMinute, 0);
+    const utcTime = Date.UTC(tzYear, tzMonth - 1, tzDay, tzHour, tzMinute, tzSecond);
     const offsetMs = utcTime - tempDate.getTime();
 
     return new Date(
@@ -403,15 +404,13 @@ export class AvailabilityComputationService {
     );
   }
 
-  private overlapsDay(override: AvailabilityOverride, date: Date, timezone: string): boolean {
-    const dateStr = this.dateToNaiveLocal(date, timezone).split('T')[0];
+  private overlapsDay(override: AvailabilityOverride, date: Date): boolean {
+    const dateStr = date.toISOString().split('T')[0];
     const dayStartLocal = `${dateStr}T00:00:00`;
     const dayEndLocal = `${dateStr}T23:59:59`;
 
-    return (
-      naiveTimestampString(override.startAt) < dayEndLocal &&
-      naiveTimestampString(override.endAt) > dayStartLocal
-    );
+    const interval = overrideNaiveInterval(override);
+    return interval.startAt < dayEndLocal && interval.endAt > dayStartLocal;
   }
 
   private dateToNaiveLocal(date: Date, timezone: string): string {

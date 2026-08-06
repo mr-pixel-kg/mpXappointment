@@ -7,6 +7,7 @@ jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
 import type { Appointment } from '../../../../appointments/entities/appointment.entity';
+import { AppointmentTimeKind } from '../../../../appointments/enums/appointment-time-kind.enum';
 import type { Calendar } from '../../../../calendars/entities/calendar.entity';
 import { PluginEventType, PluginIdEnum } from '../../../constants/plugin.constants';
 import type {
@@ -41,6 +42,21 @@ describe('GoogleAppointmentHandler', () => {
     } as unknown as Calendar,
     ...overrides,
   });
+
+  const createAllDayEventData = (): AppointmentEventData => {
+    const data = createEventData();
+    return {
+      ...data,
+      appointment: {
+        ...data.appointment,
+        start: new Date('2026-06-14T22:00:00Z'),
+        end: new Date('2026-06-17T22:00:00Z'),
+        timeKind: AppointmentTimeKind.ALL_DAY,
+        startDate: '2026-06-15',
+        endDate: '2026-06-18',
+      } as unknown as Appointment,
+    };
+  };
 
   const createPayload = (
     eventType: PluginEventType,
@@ -177,6 +193,31 @@ describe('GoogleAppointmentHandler', () => {
           attendees: [{ email: 'owner@example.com', responseStatus: 'accepted' }],
         }),
       );
+    });
+
+    it('passes the all-day interval for all-day appointments', async () => {
+      await handler.handle(
+        createPayload(PluginEventType.APPOINTMENT_CREATED, createAllDayEventData()),
+        createContext(),
+      );
+
+      expect(mockGoogleCalendarService.createEvent).toHaveBeenCalledWith(
+        'cal-1',
+        undefined,
+        expect.objectContaining({
+          allDay: { startDate: '2026-06-15', endDate: '2026-06-18' },
+        }),
+      );
+    });
+
+    it('leaves allDay undefined for timed appointments', async () => {
+      await handler.handle(
+        createPayload(PluginEventType.APPOINTMENT_CREATED, createEventData()),
+        createContext(),
+      );
+
+      const eventData = mockGoogleCalendarService.createEvent.mock.calls[0][2];
+      expect(eventData.allDay).toBeUndefined();
     });
 
     it('omits attendees when the account email is unknown', async () => {

@@ -24,7 +24,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { AppointmentStatusBadge } from '@/components/calendars/settings';
-import { getAttendeeDisplayName } from '@/composables/useCalendarAppointments';
+import {
+  formatAllDayAppointmentRange,
+  getAttendeeDisplayName,
+  isAllDayAppointment,
+} from '@/composables/useCalendarAppointments';
 import { User, Mail, Phone, Calendar, Loader2, Ban } from 'lucide-vue-next';
 import { AppointmentStatus, type AppointmentResponseDto } from '@/types';
 
@@ -60,6 +64,15 @@ const attendeePhone = computed(() => props.appointment?.attendeeInfo?.phone ?? n
 
 const formattedDateTime = computed(() => {
   if (!props.appointment) return '';
+
+  if (isAllDayAppointment(props.appointment)) {
+    const range = formatAllDayAppointmentRange(
+      props.appointment.startDate as string,
+      props.appointment.endDate as string,
+    );
+    return `${range} · ${t('calendars.settings.appointments.details.allDay')}`;
+  }
+
   const start = new Date(props.appointment.start);
   const end = new Date(props.appointment.end);
   const dateStr = start.toLocaleDateString(undefined, { dateStyle: 'medium' });

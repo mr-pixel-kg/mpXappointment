@@ -1,9 +1,15 @@
 export type IcsEventStatus = 'confirmed' | 'tentative' | 'cancelled';
 
+export interface IcsAllDayInterval {
+  startDate: string;
+  endDate: string;
+}
+
 export interface IcsEventData {
   uid: string;
   start: Date;
   end: Date;
+  allDay?: IcsAllDayInterval;
   summary: string;
   timezone: string;
   status: IcsEventStatus;
@@ -53,6 +59,10 @@ function formatIcsDate(date: Date, timezone: string): string {
   return `${year}${month}${day}T${hour}${minute}${second}`;
 }
 
+function formatIcsDateOnly(date: string): string {
+  return date.replace(/-/g, '');
+}
+
 function formatIcsDateUtc(date: Date): string {
   const y = date.getUTCFullYear();
   const m = pad(date.getUTCMonth() + 1);
@@ -84,6 +94,16 @@ export function generateIcsContent(data: IcsEventData): string {
   const uid = `${data.uid}@mpxappointment`;
   const dtstamp = formatIcsDateUtc(new Date());
 
+  const timeLines = data.allDay
+    ? [
+        `DTSTART;VALUE=DATE:${formatIcsDateOnly(data.allDay.startDate)}`,
+        `DTEND;VALUE=DATE:${formatIcsDateOnly(data.allDay.endDate)}`,
+      ]
+    : [
+        `DTSTART;TZID=${data.timezone}:${formatIcsDate(data.start, data.timezone)}`,
+        `DTEND;TZID=${data.timezone}:${formatIcsDate(data.end, data.timezone)}`,
+      ];
+
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -93,8 +113,7 @@ export function generateIcsContent(data: IcsEventData): string {
     'BEGIN:VEVENT',
     `UID:${uid}`,
     `DTSTAMP:${dtstamp}`,
-    `DTSTART;TZID=${data.timezone}:${formatIcsDate(data.start, data.timezone)}`,
-    `DTEND;TZID=${data.timezone}:${formatIcsDate(data.end, data.timezone)}`,
+    ...timeLines,
     `SUMMARY:${escapeIcsText(data.summary)}`,
     `STATUS:${status}`,
     `SEQUENCE:${sequence}`,

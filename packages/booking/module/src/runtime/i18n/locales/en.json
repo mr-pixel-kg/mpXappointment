@@ -20,6 +20,9 @@
       "calendar": "Calendar",
       "dateTime": "Date & Time"
     },
+    "appointment": {
+      "allDay": "All day"
+    },
     "confirm": {
       "title": "Confirm Your Appointment",
       "description": "Please confirm your appointment by clicking the button below.",

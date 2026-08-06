@@ -160,7 +160,10 @@
     "durationUnit": "Min.",
     "defaultCalendar": "Standardkalender",
     "unknown": "Unbekannt",
-    "appointment": "Termin"
+    "appointment": "Termin",
+    "allDay": "Ganztägig",
+    "dayUnit": "Tag",
+    "dayUnitPlural": "Tage"
   },
   "health": {
     "clientIdNotConfigured": "Client-ID nicht konfiguriert",

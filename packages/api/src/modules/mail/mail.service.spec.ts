@@ -726,6 +726,25 @@ describe('MailService', () => {
       return calls[calls.length - 1][1].data.appointmentDate;
     }
 
+    function renderedTime(): string {
+      const calls = (createElement as jest.Mock).mock.calls;
+      return calls[calls.length - 1][1].data.appointmentTime;
+    }
+
+    const allDayAppointment = (
+      startDate: string,
+      endDate: string,
+      timezone = 'Europe/Berlin',
+    ): AppointmentEmailData => ({
+      appointmentId: 'appt-all-day',
+      calendarName: 'Range Calendar',
+      start: new Date(`${startDate}T00:00:00Z`),
+      end: new Date(`${endDate}T00:00:00Z`),
+      allDay: { startDate, endDate },
+      timezone,
+      status: 'confirmed',
+    });
+
     it('renders a single weekday-style date for same-day appointments (en)', async () => {
       await service.sendAppointmentConfirmedEmail(
         attendee('en'),
@@ -799,6 +818,61 @@ describe('MailService', () => {
       const utcSpanValue = renderedDate();
       expect(utcSpanValue).toContain('17');
       expect(utcSpanValue).toContain('18');
+    });
+
+    it('renders the localized all-day label instead of a time range (en)', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        allDayAppointment('2030-06-17', '2030-06-20'),
+        'https://cancel',
+      );
+
+      expect(renderedTime()).toBe('All day');
+      expect(renderedTime()).not.toContain(' - ');
+    });
+
+    it('renders the localized all-day label instead of a time range (de)', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('de'),
+        allDayAppointment('2030-06-17', '2030-06-20'),
+        'https://cancel',
+      );
+
+      expect(renderedTime()).toBe('Ganztägig');
+    });
+
+    it('renders the inclusive last date for multi-day all-day appointments', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        allDayAppointment('2030-06-17', '2030-06-20'),
+        'https://cancel',
+      );
+
+      const value = renderedDate();
+      expect(value).toContain('June 17');
+      expect(value).toContain('19');
+      expect(value).toContain('2030');
+      expect(value).not.toContain('June 20');
+    });
+
+    it('renders a single date when an all-day appointment covers one day', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        allDayAppointment('2030-06-17', '2030-06-18'),
+        'https://cancel',
+      );
+
+      expect(renderedDate()).toBe('Monday, June 17, 2030');
+    });
+
+    it('ignores the appointment timezone when formatting all-day dates', async () => {
+      await service.sendAppointmentConfirmedEmail(
+        attendee('en'),
+        allDayAppointment('2030-06-17', '2030-06-18', 'Pacific/Auckland'),
+        'https://cancel',
+      );
+
+      expect(renderedDate()).toBe('Monday, June 17, 2030');
     });
 
     it('renders a range in the created, cancelled and owner notification emails', async () => {

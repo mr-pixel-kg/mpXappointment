@@ -160,7 +160,10 @@
     "durationUnit": "min",
     "defaultCalendar": "Default calendar",
     "unknown": "Unknown",
-    "appointment": "Appointment"
+    "appointment": "Appointment",
+    "allDay": "All day",
+    "dayUnit": "day",
+    "dayUnitPlural": "days"
   },
   "health": {
     "clientIdNotConfigured": "Client ID not configured",

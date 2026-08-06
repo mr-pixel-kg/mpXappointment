@@ -9,6 +9,7 @@ import { createElement } from 'react';
 
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { AuditService } from '../audit/audit.service';
+import { allDayInclusiveLastDate } from '../appointments/utils/all-day-interval';
 import { AppConfig } from '../../config/app.config';
 import { AuthConfig } from '../../config/auth.config';
 import { MailConfig } from '../../config/mail.config';
@@ -590,8 +591,33 @@ export class MailService {
     return attendee.email.split('@')[0];
   }
 
-  private formatAppointmentDate(start: Date, end: Date, timezone: string, lang: string): string {
+  private formatAppointmentDate(appointment: AppointmentEmailData, lang: string): string {
     const locale = lang === 'de' ? 'de-DE' : 'en-US';
+    const { timezone } = appointment;
+
+    if (appointment.allDay) {
+      const first = new Date(`${appointment.allDay.startDate}T00:00:00Z`);
+      const last = new Date(`${allDayInclusiveLastDate(appointment.allDay)}T00:00:00Z`);
+
+      if (first.getTime() === last.getTime()) {
+        return first.toLocaleDateString(locale, {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          timeZone: 'UTC',
+        });
+      }
+
+      return new Intl.DateTimeFormat(locale, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }).formatRange(first, last);
+    }
+
+    const { start, end } = appointment;
     const dayFormatter = new Intl.DateTimeFormat(locale, {
       year: 'numeric',
       month: '2-digit',
@@ -617,13 +643,20 @@ export class MailService {
     }).formatRange(start, end);
   }
 
-  private formatAppointmentTime(start: Date, end: Date, timezone: string, lang: string): string {
-    const startTime = start.toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', {
+  private formatAppointmentTime(appointment: AppointmentEmailData, lang: string): string {
+    if (appointment.allDay) {
+      return this.translate('mail.common.allDay', lang);
+    }
+
+    const locale = lang === 'de' ? 'de-DE' : 'en-US';
+    const { start, end, timezone } = appointment;
+
+    const startTime = start.toLocaleTimeString(locale, {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: timezone,
     });
-    const endTime = end.toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', {
+    const endTime = end.toLocaleTimeString(locale, {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: timezone,
@@ -643,18 +676,8 @@ export class MailService {
     const userName = this.getAttendeeName(attendee);
     const isPending = appointment.status === 'pending';
 
-    const appointmentDate = this.formatAppointmentDate(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
-    const appointmentTime = this.formatAppointmentTime(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
+    const appointmentDate = this.formatAppointmentDate(appointment, lang);
+    const appointmentTime = this.formatAppointmentTime(appointment, lang);
 
     const translations: AppointmentCreatedEmailTranslations = {
       preview: isPending
@@ -749,18 +772,8 @@ export class MailService {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
 
-    const appointmentDate = this.formatAppointmentDate(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
-    const appointmentTime = this.formatAppointmentTime(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
+    const appointmentDate = this.formatAppointmentDate(appointment, lang);
+    const appointmentTime = this.formatAppointmentTime(appointment, lang);
 
     const translations: AppointmentConfirmedEmailTranslations = {
       preview: this.translate('mail.appointmentConfirmed.preview', lang),
@@ -840,18 +853,8 @@ export class MailService {
     const lang = attendee.language || 'de';
     const userName = this.getAttendeeName(attendee);
 
-    const appointmentDate = this.formatAppointmentDate(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
-    const appointmentTime = this.formatAppointmentTime(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
+    const appointmentDate = this.formatAppointmentDate(appointment, lang);
+    const appointmentTime = this.formatAppointmentTime(appointment, lang);
 
     const translations: AppointmentCancelledEmailTranslations = {
       preview: this.translate('mail.appointmentCancelled.preview', lang),
@@ -927,18 +930,8 @@ export class MailService {
     const ownerName = this.getUserName(owner);
     const attendeeName = this.getAttendeeName(attendee);
 
-    const appointmentDate = this.formatAppointmentDate(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
-    const appointmentTime = this.formatAppointmentTime(
-      appointment.start,
-      appointment.end,
-      appointment.timezone,
-      lang,
-    );
+    const appointmentDate = this.formatAppointmentDate(appointment, lang);
+    const appointmentTime = this.formatAppointmentTime(appointment, lang);
 
     const eventTypeKey = `mail.appointmentOwnerNotification.${eventType}`;
 

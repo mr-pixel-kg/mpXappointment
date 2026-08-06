@@ -998,7 +998,9 @@
           "createdAt": "Erstellt",
           "confirmedAt": "Bestätigt",
           "cancelledAt": "Storniert",
-          "cancellationReason": "Grund"
+          "cancellationReason": "Grund",
+          "allDay": "Ganztägig",
+          "dayCount": "{count} Tag | {count} Tage"
         },
         "actions": {
           "confirm": "Bestätigen",

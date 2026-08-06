@@ -2,6 +2,8 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
+import { AppointmentTimeKind } from '../../../appointments/enums/appointment-time-kind.enum';
+
 export class UpcomingQueryDto {
   @ApiPropertyOptional({
     default: 5,
@@ -40,6 +42,23 @@ export class UpcomingAppointmentDto {
 
   @ApiProperty({ type: Date, description: 'Appointment end time' })
   end: Date;
+
+  @ApiProperty({ enum: AppointmentTimeKind, example: AppointmentTimeKind.TIMED })
+  timeKind: AppointmentTimeKind;
+
+  @ApiProperty({
+    nullable: true,
+    description: 'First all-day date, null for timed appointments',
+    example: null,
+  })
+  startDate: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    description: 'Exclusive end date: the day after the last all-day date. Null for timed',
+    example: null,
+  })
+  endDate: string | null;
 
   @ApiProperty({ example: 'pending', description: 'Appointment status' })
   status: string;

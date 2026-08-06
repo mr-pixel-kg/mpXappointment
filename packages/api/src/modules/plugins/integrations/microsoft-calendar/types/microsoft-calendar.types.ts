@@ -16,10 +16,16 @@ export interface MicrosoftEventAttendee {
   type: 'required' | 'optional' | 'resource';
 }
 
+export interface MicrosoftEventAllDay {
+  startDate: string;
+  endDate: string;
+}
+
 export interface MicrosoftEventData {
   subject: string;
   start: Date;
   end: Date;
+  allDay?: MicrosoftEventAllDay;
   body?: string;
   isHtml?: boolean;
   location?: string;

@@ -189,6 +189,23 @@ export class GoogleCalendarService {
     };
   }
 
+  private buildEventTimes(
+    eventData: Pick<GoogleEventData, 'start' | 'end' | 'allDay'>,
+    timeZone: string,
+  ): { start: calendar_v3.Schema$EventDateTime; end: calendar_v3.Schema$EventDateTime } {
+    if (eventData.allDay) {
+      return {
+        start: { date: eventData.allDay.startDate },
+        end: { date: eventData.allDay.endDate },
+      };
+    }
+
+    return {
+      start: this.toEventDateTime(eventData.start, timeZone),
+      end: this.toEventDateTime(eventData.end, timeZone),
+    };
+  }
+
   private buildReminders(
     reminderEnabled: boolean | undefined,
     reminderMinutes: number | undefined,
@@ -208,11 +225,13 @@ export class GoogleCalendarService {
 
     const timeZone = eventData.timeZone || 'UTC';
 
+    const times = this.buildEventTimes(eventData, timeZone);
+
     const requestBody: calendar_v3.Schema$Event = {
       summary: eventData.summary,
       description: eventData.description,
-      start: this.toEventDateTime(eventData.start, timeZone),
-      end: this.toEventDateTime(eventData.end, timeZone),
+      start: times.start,
+      end: times.end,
       location: eventData.location,
       status: eventData.status,
       transparency: eventData.transparency,
@@ -266,12 +285,13 @@ export class GoogleCalendarService {
       requestBody.description = eventData.description;
     }
 
-    if (eventData.start !== undefined) {
-      requestBody.start = this.toEventDateTime(eventData.start, timeZone);
-    }
-
-    if (eventData.end !== undefined) {
-      requestBody.end = this.toEventDateTime(eventData.end, timeZone);
+    if (eventData.start !== undefined && eventData.end !== undefined) {
+      const times = this.buildEventTimes(
+        { start: eventData.start, end: eventData.end, allDay: eventData.allDay },
+        timeZone,
+      );
+      requestBody.start = times.start;
+      requestBody.end = times.end;
     }
 
     if (eventData.location !== undefined) {

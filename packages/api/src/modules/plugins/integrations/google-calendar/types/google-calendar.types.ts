@@ -21,10 +21,16 @@ export interface GoogleEventAttendee {
   responseStatus?: GoogleAttendeeResponseStatus;
 }
 
+export interface GoogleEventAllDay {
+  startDate: string;
+  endDate: string;
+}
+
 export interface GoogleEventData {
   summary: string;
   start: Date;
   end: Date;
+  allDay?: GoogleEventAllDay;
   description?: string;
   location?: string;
   timeZone?: string;

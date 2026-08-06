@@ -1,4 +1,36 @@
-import type { AvailabilityOverride, CreateOverrideDto } from '@/types';
+import {
+  AvailabilityOverrideTimeKind,
+  type AvailabilityOverride,
+  type CreateOverrideDto,
+} from '@/types';
+
+function shiftDate(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().substring(0, 10);
+}
+
+export function toExclusiveEndDate(inclusiveLastDate: string): string {
+  return shiftDate(inclusiveLastDate, 1);
+}
+
+export function toInclusiveLastDate(exclusiveEndDate: string): string {
+  return shiftDate(exclusiveEndDate, -1);
+}
+
+export function isAllDayOverride(override: AvailabilityOverride): boolean {
+  return override.timeKind === AvailabilityOverrideTimeKind.ALL_DAY;
+}
+
+export function overrideSortKey(override: AvailabilityOverride): string {
+  if (override.startDate) return `${override.startDate}T00:00:00`;
+  return override.startAt ?? '';
+}
+
+export function overrideEndKey(override: AvailabilityOverride): string {
+  if (override.endDate) return `${override.endDate}T00:00:00`;
+  return override.endAt ?? '';
+}
 
 export interface ParsedDateTime {
   date: string;
@@ -84,17 +116,41 @@ export function splitOverridesByTime(
   const past: AvailabilityOverride[] = [];
 
   for (const override of overrides) {
-    if (override.endAt < nowLocal) {
+    if (overrideEndKey(override) < nowLocal) {
       past.push(override);
     } else {
       upcoming.push(override);
     }
   }
 
-  upcoming.sort((a, b) => a.startAt.localeCompare(b.startAt));
-  past.sort((a, b) => b.startAt.localeCompare(a.startAt));
+  upcoming.sort((a, b) => overrideSortKey(a).localeCompare(overrideSortKey(b)));
+  past.sort((a, b) => overrideSortKey(b).localeCompare(overrideSortKey(a)));
 
   return { upcoming, past };
+}
+
+export function formatAllDayRange(startDate: string, endDate: string, allDayLabel: string): string {
+  const lastDate = toInclusiveLastDate(endDate);
+  const first = new Date(`${startDate}T00:00:00Z`);
+  const last = new Date(`${lastDate}T00:00:00Z`);
+
+  const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeZone: 'UTC' };
+
+  if (startDate === lastDate) {
+    return `${first.toLocaleDateString(undefined, options)} · ${allDayLabel}`;
+  }
+
+  return `${first.toLocaleDateString(undefined, options)} - ${last.toLocaleDateString(undefined, options)} · ${allDayLabel}`;
+}
+
+export function formatOverrideRange(override: AvailabilityOverride, allDayLabel: string): string {
+  if (override.startDate && override.endDate) {
+    return formatAllDayRange(override.startDate, override.endDate, allDayLabel);
+  }
+
+  if (!override.startAt || !override.endAt) return '';
+
+  return formatDateRange(override.startAt, override.endAt);
 }
 
 export interface OverrideTimeConfig {
@@ -109,17 +165,9 @@ export function datesToOverrideDtos(
   dates: string[],
   config: OverrideTimeConfig,
 ): CreateOverrideDto[] {
-  const startTime = config.allDay ? '00:00' : config.startTime;
-  const endTime = config.allDay ? '23:59' : config.endTime;
-
   return [...dates]
     .sort((a, b) => a.localeCompare(b))
-    .map((date) => ({
-      startAt: buildDateTimeString(date, startTime),
-      endAt: buildDateTimeString(date, endTime),
-      isAvailable: config.isAvailable,
-      ...(config.title ? { title: config.title } : {}),
-    }));
+    .map((date) => dateRangeToOverrideDto(date, date, config));
 }
 
 export function dateRangeToOverrideDto(
@@ -127,13 +175,22 @@ export function dateRangeToOverrideDto(
   endDate: string,
   config: OverrideTimeConfig,
 ): CreateOverrideDto {
-  const startTime = config.allDay ? '00:00' : config.startTime;
-  const endTime = config.allDay ? '23:59' : config.endTime;
-
-  return {
-    startAt: buildDateTimeString(startDate, startTime),
-    endAt: buildDateTimeString(endDate, endTime),
+  const base = {
     isAvailable: config.isAvailable,
     ...(config.title ? { title: config.title } : {}),
+  };
+
+  if (config.allDay) {
+    return {
+      ...base,
+      startDate,
+      endDate: toExclusiveEndDate(endDate),
+    };
+  }
+
+  return {
+    ...base,
+    startAt: buildDateTimeString(startDate, config.startTime),
+    endAt: buildDateTimeString(endDate, config.endTime),
   };
 }

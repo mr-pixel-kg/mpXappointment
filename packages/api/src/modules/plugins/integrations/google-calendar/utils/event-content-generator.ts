@@ -1,5 +1,11 @@
 import { escape } from 'lodash';
 
+import {
+  type AllDayInterval,
+  allDayDayCount,
+  allDayInclusiveLastDate,
+  resolveAppointmentAllDay,
+} from '../../../../appointments/utils/all-day-interval';
 import type { AppointmentEventData } from '../../../infrastructure/interfaces/event-handler.interface';
 import type { PluginTranslator } from '../../../infrastructure/services/plugin-i18n.service';
 
@@ -10,6 +16,27 @@ const LANG_TO_LOCALE: Record<string, string> = {
 
 function resolveLocale(lang: string): string {
   return LANG_TO_LOCALE[lang] ?? 'en-US';
+}
+
+function formatAllDayDateRange(interval: AllDayInterval, locale: string): string {
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  };
+  const first = new Date(`${interval.startDate}T00:00:00Z`);
+  const last = new Date(`${allDayInclusiveLastDate(interval)}T00:00:00Z`);
+
+  if (first.getTime() === last.getTime()) {
+    return first.toLocaleDateString(locale, { weekday: 'long', ...options });
+  }
+
+  return new Intl.DateTimeFormat(locale, options).formatRange(first, last);
+}
+
+function formatDayCount(days: number, t: (key: string) => string): string {
+  return `${days} ${days === 1 ? t('eventBody.dayUnit') : t('eventBody.dayUnitPlural')}`;
 }
 
 export function generateAppointmentDescription(
@@ -25,13 +52,17 @@ export function generateAppointmentDescription(
   const locale = resolveLocale(lang);
   const t = (key: string) => i18n.t(key, { lang });
 
-  const dateStr = appointment.start.toLocaleDateString(locale, {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: calendar.timezone,
-  });
+  const allDay = resolveAppointmentAllDay(appointment);
+
+  const dateStr = allDay
+    ? formatAllDayDateRange(allDay, locale)
+    : appointment.start.toLocaleDateString(locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: calendar.timezone,
+      });
   const startTime = appointment.start.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
@@ -49,6 +80,11 @@ export function generateAppointmentDescription(
   const durationMinutes =
     calendarForm?.slotDuration ||
     Math.round((appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000));
+
+  const timeValue = allDay ? t('eventBody.allDay') : `${startTime} - ${endTime}`;
+  const durationValue = allDay
+    ? formatDayCount(allDayDayCount(allDay), t)
+    : `${durationMinutes} ${t('eventBody.durationUnit')}`;
 
   const lines: string[] = [];
 
@@ -68,10 +104,8 @@ export function generateAppointmentDescription(
   lines.push('');
   lines.push(`<b>${escape(t('eventBody.schedule'))}</b>`);
   lines.push(`${escape(t('eventBody.date'))} ${escape(dateStr)}`);
-  lines.push(`${escape(t('eventBody.time'))} ${escape(startTime)} - ${escape(endTime)}`);
-  lines.push(
-    `${escape(t('eventBody.duration'))} ${durationMinutes} ${escape(t('eventBody.durationUnit'))}`,
-  );
+  lines.push(`${escape(t('eventBody.time'))} ${escape(timeValue)}`);
+  lines.push(`${escape(t('eventBody.duration'))} ${escape(durationValue)}`);
   lines.push(`${escape(t('eventBody.calendar'))} ${escape(calendar.name)}`);
   lines.push(`${escape(t('eventBody.timezone'))} ${escape(calendar.timezone)}`);
 
@@ -171,23 +205,30 @@ export function generateAppointmentSubject(
     calendarForm?.slotDuration ||
     Math.round((appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000));
 
+  const allDay = resolveAppointmentAllDay(appointment);
+  const t = (key: string) => i18n.t(key, { lang });
+
   const variables: Record<string, string> = {
     attendeeFirstName: attendee?.firstName || '',
     attendeeName,
     attendeeEmail: attendee?.email || '',
     appointmentType: extracted?.appointmentType ? String(extracted.appointmentType) : '',
-    date: appointment.start.toLocaleDateString(locale, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: calendar.timezone,
-    }),
-    time: appointment.start.toLocaleTimeString(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: calendar.timezone,
-    }),
-    duration: String(durationMinutes),
+    date: allDay
+      ? formatAllDayDateRange(allDay, locale)
+      : appointment.start.toLocaleDateString(locale, {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          timeZone: calendar.timezone,
+        }),
+    time: allDay
+      ? t('eventBody.allDay')
+      : appointment.start.toLocaleTimeString(locale, {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: calendar.timezone,
+        }),
+    duration: allDay ? String(allDayDayCount(allDay)) : String(durationMinutes),
     formName: calendarForm?.name || '',
     calendarName: calendar.name || '',
     organizationName: organization?.name || '',

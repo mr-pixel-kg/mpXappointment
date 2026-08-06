@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { resolveAppointmentAllDay } from '../../../../appointments/utils/all-day-interval';
 import { PluginEventType, PluginIdEnum } from '../../../constants/plugin.constants';
 import { PluginEventHandler } from '../../../infrastructure/decorators/event-handler.decorator';
 import type {
@@ -104,6 +105,7 @@ export class MicrosoftAppointmentHandler
       subject,
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       body: htmlBody,
       isHtml: true,
       location: location ? String(location) : undefined,
@@ -162,6 +164,7 @@ export class MicrosoftAppointmentHandler
       subject,
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       body: confirmedBody,
       isHtml: true,
       location: location ? String(location) : undefined,

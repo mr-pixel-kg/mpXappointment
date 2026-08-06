@@ -1,14 +1,37 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Calendar, Clock } from 'lucide-vue-next';
-import { useFormatters } from '#imports';
+import { AppointmentTimeKind, useFormatters, useI18n } from '#imports';
 
-defineProps<{
+const props = defineProps<{
   calendarName: string;
   start: Date | string;
   end: Date | string;
+  timeKind?: AppointmentTimeKind;
+  startDate?: string | null;
+  endDate?: string | null;
 }>();
 
-const { formatDate, formatTime } = useFormatters();
+const { t } = useI18n();
+const { formatDate, formatTime, formatAllDayRange } = useFormatters();
+
+const allDay = computed(() =>
+  props.timeKind === AppointmentTimeKind.ALL_DAY && props.startDate && props.endDate
+    ? { startDate: props.startDate, endDate: props.endDate }
+    : null,
+);
+
+const dateLabel = computed(() =>
+  allDay.value
+    ? formatAllDayRange(allDay.value.startDate, allDay.value.endDate)
+    : formatDate(props.start),
+);
+
+const timeLabel = computed(() =>
+  allDay.value
+    ? t('publicBooking.appointment.allDay')
+    : `${formatTime(props.start)} - ${formatTime(props.end)}`,
+);
 </script>
 
 <template>
@@ -20,8 +43,8 @@ const { formatDate, formatTime } = useFormatters();
     <div class="flex items-center gap-2">
       <Clock class="text-muted-foreground h-4 w-4" />
       <div class="text-sm">
-        <div>{{ formatDate(start) }}</div>
-        <div class="text-muted-foreground">{{ formatTime(start) }} - {{ formatTime(end) }}</div>
+        <div>{{ dateLabel }}</div>
+        <div class="text-muted-foreground">{{ timeLabel }}</div>
       </div>
     </div>
   </div>

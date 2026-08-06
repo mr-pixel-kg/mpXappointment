@@ -121,6 +121,9 @@
     "appointmentId": "Termin-ID:",
     "created": "Erstellt:",
     "durationUnit": "Min.",
+    "allDay": "Ganztägig",
+    "dayUnit": "Tag",
+    "dayUnitPlural": "Tage",
     "defaultCalendar": "Standardkalender",
     "unknown": "Unbekannt",
     "appointment": "Termin"

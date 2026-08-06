@@ -20,6 +20,9 @@
       "calendar": "Kalender",
       "dateTime": "Datum & Uhrzeit"
     },
+    "appointment": {
+      "allDay": "Ganztägig"
+    },
     "confirm": {
       "title": "Termin bestätigen",
       "description": "Bitte bestätigen Sie Ihren Termin, indem Sie auf die Schaltfläche unten klicken.",

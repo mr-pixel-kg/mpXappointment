@@ -998,7 +998,9 @@
           "createdAt": "Created",
           "confirmedAt": "Confirmed",
           "cancelledAt": "Cancelled",
-          "cancellationReason": "Reason"
+          "cancellationReason": "Reason",
+          "allDay": "All day",
+          "dayCount": "{count} day | {count} days"
         },
         "actions": {
           "confirm": "Confirm",

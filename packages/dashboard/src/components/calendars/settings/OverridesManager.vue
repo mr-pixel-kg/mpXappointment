@@ -103,8 +103,8 @@ async function handleSubmitUpdate(id: string, payload: SubmitSinglePayload) {
       allDay: payload.allDay,
     });
     const update: UpdateOverrideDto = {
-      startAt: dto.startAt,
-      endAt: dto.endAt,
+      ...(dto.startAt !== undefined ? { startAt: dto.startAt, endAt: dto.endAt } : {}),
+      ...(dto.startDate !== undefined ? { startDate: dto.startDate, endDate: dto.endDate } : {}),
       isAvailable: dto.isAvailable,
       ...(dto.title !== undefined ? { title: dto.title } : {}),
     };

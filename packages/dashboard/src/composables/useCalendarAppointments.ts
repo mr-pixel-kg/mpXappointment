@@ -6,7 +6,13 @@ import { appointmentsApi } from '@/api/appointments.api';
 import { useCalendarStore } from '@/stores/calendar.store';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { getApiErrorMessage } from '@/utils/error';
-import { AppointmentStatus, type AppointmentResponseDto, type AttendeeInfo } from '@/types';
+import { toInclusiveLastDate } from '@/lib/availability/overrides';
+import {
+  AppointmentStatus,
+  AppointmentTimeKind,
+  type AppointmentResponseDto,
+  type AttendeeInfo,
+} from '@/types';
 
 export const APPOINTMENT_STATUS_COLORS: Record<AppointmentStatus, string> = {
   [AppointmentStatus.PENDING]: '#eab308',
@@ -24,6 +30,37 @@ export function getAttendeeDisplayName(
     return [firstName, lastName].filter(Boolean).join(' ');
   }
   return email || fallback;
+}
+
+export function isAllDayAppointment(appointment: {
+  timeKind?: AppointmentTimeKind;
+  startDate?: string | null;
+  endDate?: string | null;
+}): boolean {
+  return (
+    appointment.timeKind === AppointmentTimeKind.ALL_DAY &&
+    Boolean(appointment.startDate) &&
+    Boolean(appointment.endDate)
+  );
+}
+
+export function allDayAppointmentDayCount(startDate: string, endDate: string): number {
+  const first = new Date(`${startDate}T00:00:00Z`).getTime();
+  const last = new Date(`${endDate}T00:00:00Z`).getTime();
+  return Math.round((last - first) / 86_400_000);
+}
+
+export function formatAllDayAppointmentRange(startDate: string, endDate: string): string {
+  const lastDate = toInclusiveLastDate(endDate);
+  const options: Intl.DateTimeFormatOptions = { dateStyle: 'full', timeZone: 'UTC' };
+  const first = new Date(`${startDate}T00:00:00Z`);
+
+  if (startDate === lastDate) {
+    return first.toLocaleDateString(undefined, options);
+  }
+
+  const last = new Date(`${lastDate}T00:00:00Z`);
+  return `${first.toLocaleDateString(undefined, options)} - ${last.toLocaleDateString(undefined, options)}`;
 }
 
 export function useCalendarAppointments() {

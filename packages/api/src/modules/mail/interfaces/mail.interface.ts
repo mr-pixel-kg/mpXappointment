@@ -118,6 +118,7 @@ export interface AppointmentEmailData {
   calendarName: string;
   start: Date;
   end: Date;
+  allDay?: { startDate: string; endDate: string };
   timezone: string;
   status: 'pending' | 'confirmed' | 'cancelled';
   onlineMeetingUrl?: string;

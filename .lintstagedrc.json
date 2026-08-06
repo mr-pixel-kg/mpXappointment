@@ -15,10 +15,6 @@
     "biome format --write",
     "oxlint -c .oxlintrc.json --disable-nested-config"
   ],
-  "docs/**/*.md": [
-    "biome format --write"
-  ],
-  "changelogs/**/*.md": [
-    "tsx changelogs/scripts/lint.ts --fix"
-  ]
+  "docs/**/*.md": ["biome format --write"],
+  "changelogs/**/*.md": ["tsx changelogs/scripts/lint.ts --fix"]
 }

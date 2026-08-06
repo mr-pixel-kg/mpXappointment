@@ -43,6 +43,7 @@ import {
   resetFormSubmissionFactory,
 } from '../../test/factories/form-submission.factory';
 import { AppointmentStatus } from './enums/appointment-status.enum';
+import { AppointmentTimeKind } from './enums/appointment-time-kind.enum';
 import { SubmissionStatus } from '../forms/enums/submission-status.enum';
 import { AuditService } from '../audit/audit.service';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
@@ -119,6 +120,7 @@ describe('AppointmentsService', () => {
       isSlotAvailable: jest.fn().mockResolvedValue({ available: true }),
       isSpanAvailable: jest.fn().mockResolvedValue({ available: true }),
       isMultiDaySpan: jest.fn().mockReturnValue(false),
+      isFullDaySpan: jest.fn().mockResolvedValue(false),
     } as unknown as jest.Mocked<CalendarAvailabilityService>;
 
     mockMailService = {
@@ -1297,6 +1299,141 @@ describe('AppointmentsService', () => {
       expect(emitCall).toBeDefined();
       const urls = (emitCall![1] as { data: { urls: { cancellationUrl?: string } } }).data.urls;
       expect(urls.cancellationUrl).toBeUndefined();
+    });
+  });
+
+  describe('all-day appointments', () => {
+    const setupAllDaySubmission = () => {
+      const mockOrg = createMockOrganization();
+      const mockCalendar = createMockCalendar({
+        organization: mockOrg,
+        timezone: 'Europe/Berlin',
+        allowCancellation: true,
+      });
+      const mockCalendarForm = createMockCalendarForm({
+        calendar: mockCalendar,
+        confirmationRequired: false,
+      });
+
+      const startTime = '2030-06-17T00:00:00+02:00';
+      const endTime = '2030-06-20T00:00:00+02:00';
+
+      const mockSubmission = createMockFormSubmission({
+        calendarForm: mockCalendarForm,
+        extractedFields: {
+          firstName: 'Jane',
+          lastName: 'Smith',
+          email: 'jane.smith@example.com',
+          phone: '+49123456789',
+          startTime,
+          endTime,
+        },
+      });
+
+      const savedAppointment = createMockAppointment({
+        calendar: mockCalendar,
+        formSubmission: mockSubmission,
+        start: new Date(startTime),
+        end: new Date(endTime),
+        timeKind: AppointmentTimeKind.ALL_DAY,
+        startDate: '2030-06-17',
+        endDate: '2030-06-20',
+        status: AppointmentStatus.CONFIRMED,
+        attendeeInfo: {
+          firstName: 'Jane',
+          lastName: 'Smith',
+          email: 'jane.smith@example.com',
+          phone: '+49123456789',
+        },
+      });
+
+      const mockQueryRunner = {
+        connect: jest.fn(),
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        rollbackTransaction: jest.fn(),
+        release: jest.fn(),
+        manager: {
+          create: jest.fn().mockReturnValue(savedAppointment),
+          save: jest
+            .fn()
+            .mockResolvedValueOnce(savedAppointment)
+            .mockResolvedValueOnce(mockSubmission)
+            .mockResolvedValueOnce({
+              id: 'cancel-token-id',
+              token: 'generated-cancellation-token',
+              appointment: { id: savedAppointment.id },
+              expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            }),
+          findOne: jest.fn(),
+        },
+      };
+
+      (mockDataSource.createQueryRunner as jest.Mock).mockReturnValue(mockQueryRunner);
+      (mockAvailabilityService.isMultiDaySpan as jest.Mock).mockReturnValue(true);
+      (mockAvailabilityService.isFullDaySpan as jest.Mock).mockResolvedValue(true);
+
+      return { mockCalendarForm, mockSubmission, savedAppointment, mockQueryRunner };
+    };
+
+    it('persists the all-day discriminator with an exclusive end date', async () => {
+      const { mockCalendarForm, mockSubmission, mockQueryRunner } = setupAllDaySubmission();
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+
+      const created = mockQueryRunner.manager.create.mock.calls[0][1];
+      expect(created.timeKind).toBe(AppointmentTimeKind.ALL_DAY);
+      expect(created.startDate).toBe('2030-06-17');
+      expect(created.endDate).toBe('2030-06-20');
+    });
+
+    it('keeps start and end instants populated for all-day appointments', async () => {
+      const { mockCalendarForm, mockSubmission, mockQueryRunner } = setupAllDaySubmission();
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+
+      const created = mockQueryRunner.manager.create.mock.calls[0][1];
+      expect(created.start).toBeInstanceOf(Date);
+      expect(created.end).toBeInstanceOf(Date);
+    });
+
+    it('writes the timed shape when the span is not a full day', async () => {
+      const { mockCalendarForm, mockSubmission, mockQueryRunner } = setupAllDaySubmission();
+      (mockAvailabilityService.isFullDaySpan as jest.Mock).mockResolvedValue(false);
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+
+      const created = mockQueryRunner.manager.create.mock.calls[0][1];
+      expect(created.timeKind).toBe(AppointmentTimeKind.TIMED);
+      expect(created.startDate).toBeNull();
+      expect(created.endDate).toBeNull();
+    });
+
+    it('hands the all-day interval to the attendee email', async () => {
+      const { mockCalendarForm, mockSubmission } = setupAllDaySubmission();
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(mockMailService.sendAppointmentCreatedEmail).toHaveBeenCalled();
+      const emailData = (mockMailService.sendAppointmentCreatedEmail as jest.Mock).mock.calls[0][1];
+      expect(emailData.allDay).toEqual({ startDate: '2030-06-17', endDate: '2030-06-20' });
+    });
+
+    it('attaches an ICS with VALUE=DATE lines for all-day appointments', async () => {
+      const { mockCalendarForm, mockSubmission } = setupAllDaySubmission();
+
+      await service.createFromSubmission(mockCalendarForm, mockSubmission);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      const attachment = (mockMailService.sendAppointmentCreatedEmail as jest.Mock).mock
+        .calls[0][4];
+      expect(attachment).toBeDefined();
+      const ics = Buffer.from(attachment.content, 'base64').toString('utf8');
+
+      expect(ics).toContain('DTSTART;VALUE=DATE:20300617');
+      expect(ics).toContain('DTEND;VALUE=DATE:20300620');
+      expect(ics).not.toContain('TZID');
     });
   });
 

@@ -6,6 +6,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getStatusClasses, formatTime, formatDate } from '@/lib/stats-utils';
+import {
+  allDayAppointmentDayCount,
+  isAllDayAppointment,
+} from '@/composables/useCalendarAppointments';
 
 interface Props {
   appointments: UpcomingAppointment[];
@@ -69,9 +73,25 @@ const { t } = useI18n();
           >
             <div class="w-16 shrink-0 text-center">
               <p class="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
-                {{ formatDate(apt.start) }}
+                {{ formatDate(apt.startDate ?? apt.start) }}
               </p>
-              <p class="text-lg font-semibold tabular-nums">
+              <p
+                v-if="isAllDayAppointment(apt)"
+                class="text-muted-foreground text-xs font-semibold"
+              >
+                {{
+                  allDayAppointmentDayCount(apt.startDate!, apt.endDate!) > 1
+                    ? t(
+                      'calendars.settings.appointments.details.dayCount',
+                      allDayAppointmentDayCount(apt.startDate!, apt.endDate!),
+                    )
+                    : t('calendars.settings.appointments.details.allDay')
+                }}
+              </p>
+              <p
+                v-else
+                class="text-lg font-semibold tabular-nums"
+              >
                 {{ formatTime(apt.start) }}
               </p>
             </div>

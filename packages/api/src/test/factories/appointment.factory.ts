@@ -1,5 +1,7 @@
 import { AppointmentStatus } from '../../modules/appointments/enums/appointment-status.enum';
+import { AppointmentTimeKind } from '../../modules/appointments/enums/appointment-time-kind.enum';
 import type { Appointment } from '../../modules/appointments/entities/appointment.entity';
+import { allDayInstants } from '../../modules/appointments/utils/all-day-interval';
 import { createMockCalendar } from './calendar.factory';
 
 let appointmentIdCounter = 0;
@@ -11,14 +13,36 @@ export const resetAppointmentFactory = () => {
 export const createMockAppointment = (overrides: Partial<Appointment> = {}): Appointment => {
   const id = overrides.id ?? `appointment-${++appointmentIdCounter}`;
   const now = new Date();
-  const start = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const end = new Date(tomorrow.getTime() + 60 * 60 * 1000);
+
+  const isAllDay =
+    overrides.timeKind === AppointmentTimeKind.ALL_DAY ||
+    Boolean(overrides.startDate ?? overrides.endDate);
+
+  const calendar = overrides.calendar ?? createMockCalendar();
+
+  const startDate = isAllDay
+    ? (overrides.startDate ?? tomorrow.toISOString().substring(0, 10))
+    : null;
+  const endDate = isAllDay
+    ? (overrides.endDate ??
+      new Date(tomorrow.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString().substring(0, 10))
+    : null;
+
+  const instants =
+    startDate && endDate
+      ? allDayInstants({ startDate, endDate }, calendar.timezone ?? 'UTC')
+      : { start: tomorrow, end };
 
   return {
     id,
-    start: overrides.start ?? start,
-    end: overrides.end ?? end,
-    calendar: overrides.calendar ?? createMockCalendar(),
+    start: overrides.start ?? instants.start,
+    end: overrides.end ?? instants.end,
+    timeKind: isAllDay ? AppointmentTimeKind.ALL_DAY : AppointmentTimeKind.TIMED,
+    startDate,
+    endDate,
+    calendar,
     status: overrides.status ?? AppointmentStatus.PENDING,
     formSubmission: 'formSubmission' in overrides ? overrides.formSubmission : null,
     attendeeInfo: overrides.attendeeInfo ?? {
@@ -46,6 +70,13 @@ export const createConfirmedAppointment = (overrides: Partial<Appointment> = {})
   return createMockAppointment({
     status: AppointmentStatus.CONFIRMED,
     confirmedAt: new Date(),
+    ...overrides,
+  });
+};
+
+export const createAllDayAppointment = (overrides: Partial<Appointment> = {}): Appointment => {
+  return createMockAppointment({
+    timeKind: AppointmentTimeKind.ALL_DAY,
     ...overrides,
   });
 };

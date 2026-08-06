@@ -22,6 +22,7 @@ import {
   useCalendarAppointments,
   APPOINTMENT_STATUS_COLORS,
   getAttendeeDisplayName,
+  isAllDayAppointment,
 } from '@/composables/useCalendarAppointments';
 import { AppointmentStatus, type AppointmentResponseDto } from '@/types';
 
@@ -72,8 +73,9 @@ const calendarEvents = computed(() =>
       apt.attendeeInfo,
       t('calendars.settings.appointments.details.noAttendee'),
     ),
-    start: apt.start,
-    end: apt.end,
+    allDay: isAllDayAppointment(apt),
+    start: apt.startDate ?? apt.start,
+    end: apt.endDate ?? apt.end,
     backgroundColor: APPOINTMENT_STATUS_COLORS[apt.status] || '#6b7280',
     borderColor: APPOINTMENT_STATUS_COLORS[apt.status] || '#6b7280',
     textColor: '#ffffff',
@@ -93,7 +95,7 @@ const calendarOptions = computed<CalendarOptions>(() => ({
   nowIndicator: true,
   slotMinTime: '06:00:00',
   slotMaxTime: '22:00:00',
-  allDaySlot: false,
+  allDaySlot: true,
   weekends: true,
   editable: false,
   selectable: false,

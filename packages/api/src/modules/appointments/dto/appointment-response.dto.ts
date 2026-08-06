@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { AppointmentStatus } from '../enums/appointment-status.enum';
+import { AppointmentTimeKind } from '../enums/appointment-time-kind.enum';
 import { AttendeeInfo } from '../entities/appointment.entity';
 
 export class AppointmentResponseDto {
@@ -15,6 +16,23 @@ export class AppointmentResponseDto {
 
   @ApiProperty({ example: '2025-01-15T11:00:00.000Z' })
   end: Date;
+
+  @ApiProperty({ enum: AppointmentTimeKind, example: AppointmentTimeKind.TIMED })
+  timeKind: AppointmentTimeKind;
+
+  @ApiProperty({
+    nullable: true,
+    description: 'First all-day date, null for timed appointments',
+    example: null,
+  })
+  startDate: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    description: 'Exclusive end date: the day after the last all-day date. Null for timed',
+    example: null,
+  })
+  endDate: string | null;
 
   @ApiProperty({ enum: AppointmentStatus, example: AppointmentStatus.PENDING })
   status: AppointmentStatus;

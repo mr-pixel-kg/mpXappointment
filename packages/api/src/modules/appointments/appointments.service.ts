@@ -34,6 +34,8 @@ import { Appointment, AttendeeInfo } from './entities/appointment.entity';
 import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
 import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
 import { AppointmentStatus } from './enums/appointment-status.enum';
+import { AppointmentTimeKind } from './enums/appointment-time-kind.enum';
+import { allDayIntervalFromInstants, resolveAppointmentAllDay } from './utils/all-day-interval';
 
 export interface CreateAppointmentResult {
   appointment: Appointment | null;
@@ -82,6 +84,29 @@ export class AppointmentsService {
 
   private generateSecureToken(): string {
     return randomBytes(32).toString('hex');
+  }
+
+  private buildTimeKindFields(
+    allDay: boolean | undefined,
+    start: Date,
+    end: Date,
+    timezone: string,
+  ): Pick<Appointment, 'timeKind' | 'startDate' | 'endDate'> {
+    if (!allDay) {
+      return {
+        timeKind: AppointmentTimeKind.TIMED,
+        startDate: null,
+        endDate: null,
+      };
+    }
+
+    const interval = allDayIntervalFromInstants(start, end, timezone);
+
+    return {
+      timeKind: AppointmentTimeKind.ALL_DAY,
+      startDate: interval.startDate,
+      endDate: interval.endDate,
+    };
   }
 
   private getBookingBaseUrl(appointment: Appointment): string {
@@ -165,11 +190,9 @@ export class AppointmentsService {
       policy,
     };
 
-    const availabilityResult = this.availabilityService.isMultiDaySpan(
-      start,
-      end,
-      calendar.timezone,
-    )
+    const isSpan = this.availabilityService.isMultiDaySpan(start, end, calendar.timezone);
+
+    const availabilityResult = isSpan
       ? await this.availabilityService.isSpanAvailable(availabilityOptions)
       : await this.availabilityService.isSlotAvailable(availabilityOptions);
 
@@ -194,6 +217,10 @@ export class AppointmentsService {
           throw new BadRequestException('Selected time is not available');
       }
     }
+
+    const isAllDay = isSpan
+      ? await this.availabilityService.isFullDaySpan(availabilityOptions)
+      : false;
 
     const attendeeInfo: AttendeeInfo = {
       firstName: extractedFields.firstName,
@@ -233,6 +260,7 @@ export class AppointmentsService {
         bookingInstance: bookingInstance ?? undefined,
         start,
         end,
+        ...this.buildTimeKindFields(isAllDay, start, end, calendar.timezone),
         status,
         attendeeInfo,
         confirmedAt: status === AppointmentStatus.CONFIRMED ? new Date() : null,
@@ -441,6 +469,7 @@ export class AppointmentsService {
       calendarName: calendar.name,
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       timezone: calendar.timezone,
       status: status === AppointmentStatus.PENDING ? 'pending' : 'confirmed',
       onlineMeetingUrl,
@@ -452,6 +481,7 @@ export class AppointmentsService {
       uid: appointment.id,
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       summary: calendar.name,
       timezone: calendar.timezone,
       status: icsStatus,
@@ -1020,6 +1050,7 @@ export class AppointmentsService {
       calendarName: appointment.calendar?.name || 'Calendar',
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       timezone: appointment.calendar?.timezone || 'UTC',
       status: 'confirmed',
       onlineMeetingUrl,
@@ -1029,6 +1060,7 @@ export class AppointmentsService {
       uid: appointment.id,
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       summary: appointment.calendar?.name || 'Calendar',
       timezone: appointment.calendar?.timezone || 'UTC',
       status: 'confirmed',
@@ -1114,6 +1146,7 @@ export class AppointmentsService {
       calendarName: appointment.calendar?.name || 'Calendar',
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       timezone: appointment.calendar?.timezone || 'UTC',
       status: 'cancelled',
     };
@@ -1122,6 +1155,7 @@ export class AppointmentsService {
       uid: appointment.id,
       start: appointment.start,
       end: appointment.end,
+      allDay: resolveAppointmentAllDay(appointment),
       summary: appointment.calendar?.name || 'Calendar',
       timezone: appointment.calendar?.timezone || 'UTC',
       status: 'cancelled',

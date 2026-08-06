@@ -23,4 +23,4 @@ export default {
     'body-max-line-length': [0],
     'footer-max-line-length': [0],
   },
-}
+};

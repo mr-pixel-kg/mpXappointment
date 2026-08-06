@@ -1,3 +1,9 @@
+import {
+  type AllDayInterval,
+  allDayDayCount,
+  allDayInclusiveLastDate,
+  resolveAppointmentAllDay,
+} from '../../../../appointments/utils/all-day-interval';
 import { PluginEventType } from '../../../constants/plugin.constants';
 import type { AppointmentEventData } from '../../../infrastructure/interfaces/event-handler.interface';
 import {
@@ -7,6 +13,8 @@ import {
   type DiscordPluginConfig,
   type DiscordWebhookPayload,
 } from '../types/discord.types';
+
+const ALL_DAY_LABEL = 'All day';
 
 export function buildDiscordPayload(
   eventType: PluginEventType,
@@ -33,13 +41,17 @@ function buildEmbed(
   const attendee = appointment.attendeeInfo;
   const extracted = formSubmission?.extractedFields;
 
-  const dateStr = appointment.start.toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: calendar.timezone,
-  });
+  const allDay = resolveAppointmentAllDay(appointment);
+
+  const dateStr = allDay
+    ? formatAllDayDateRange(allDay)
+    : appointment.start.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: calendar.timezone,
+      });
   const startTime = appointment.start.toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
@@ -50,9 +62,13 @@ function buildEmbed(
     minute: '2-digit',
     timeZone: calendar.timezone,
   });
-  const durationMinutes =
-    calendarForm?.slotDuration ||
-    Math.round((appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000));
+  const timeValue = allDay ? ALL_DAY_LABEL : `${startTime} – ${endTime}`;
+  const durationValue = allDay
+    ? formatDayCount(allDayDayCount(allDay))
+    : `${
+        calendarForm?.slotDuration ||
+        Math.round((appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000))
+      } min`;
   const attendeeName =
     [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ') || 'Unknown';
 
@@ -65,8 +81,8 @@ function buildEmbed(
     ...(attendee?.email ? [{ name: 'Email', value: attendee.email, inline: true }] : []),
     ...(attendee?.phone ? [{ name: 'Phone', value: attendee.phone, inline: true }] : []),
     { name: 'Date', value: dateStr, inline: false },
-    { name: 'Time', value: `${startTime} – ${endTime}`, inline: true },
-    { name: 'Duration', value: `${durationMinutes} min`, inline: true },
+    { name: 'Time', value: timeValue, inline: true },
+    { name: 'Duration', value: durationValue, inline: true },
     { name: 'Calendar', value: calendar.name, inline: true },
     ...(extracted?.appointmentType
       ? [{ name: 'Type', value: String(extracted.appointmentType), inline: true }]
@@ -147,6 +163,7 @@ function applyTemplate(template: string, data: AppointmentEventData): string {
   const { appointment, calendar, formSubmission, calendarForm, organization } = data;
   const attendee = appointment.attendeeInfo;
   const extracted = formSubmission?.extractedFields;
+  const allDay = resolveAppointmentAllDay(appointment);
   const durationMinutes =
     calendarForm?.slotDuration ||
     Math.round((appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000));
@@ -154,27 +171,52 @@ function applyTemplate(template: string, data: AppointmentEventData): string {
   const vars: Record<string, string> = {
     appointeeName: [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ') || '',
     appointeeEmail: attendee?.email || '',
-    date: appointment.start.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: calendar.timezone,
-    }),
-    time: appointment.start.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: calendar.timezone,
-    }),
+    date: allDay
+      ? formatAllDayDateRange(allDay)
+      : appointment.start.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          timeZone: calendar.timezone,
+        }),
+    time: allDay
+      ? ALL_DAY_LABEL
+      : appointment.start.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: calendar.timezone,
+        }),
     calendarName: calendar.name || '',
     reason: data.reason || '',
     serviceName: extracted?.appointmentType ? String(extracted.appointmentType) : '',
-    duration: String(durationMinutes),
+    duration: allDay ? formatDayCount(allDayDayCount(allDay)) : String(durationMinutes),
     organizationName: organization?.name || '',
   };
 
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
     vars[key] !== undefined ? vars[key] : match,
   );
+}
+
+function formatAllDayDateRange(interval: AllDayInterval): string {
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  };
+  const first = new Date(`${interval.startDate}T00:00:00Z`);
+  const last = new Date(`${allDayInclusiveLastDate(interval)}T00:00:00Z`);
+
+  if (first.getTime() === last.getTime()) {
+    return first.toLocaleDateString('en-US', { weekday: 'long', ...options });
+  }
+
+  return new Intl.DateTimeFormat('en-US', options).formatRange(first, last);
+}
+
+function formatDayCount(days: number): string {
+  return days === 1 ? '1 day' : `${days} days`;
 }
 
 function truncate(str: string, max: number): string {

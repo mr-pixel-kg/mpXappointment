@@ -4,6 +4,7 @@ export interface Formatters {
   formatDate: (date: Date | string) => string;
   formatDateShort: (date: Date | string) => string;
   formatDateRange: (start: Date | string, end: Date | string) => string;
+  formatAllDayRange: (startDate: string, endDate: string) => string;
   formatTime: (date: Date | string) => string;
   isoToLocalDateString: (isoString: string) => string;
 }
@@ -28,6 +29,18 @@ export function useFormatters(): Formatters {
       day: 'numeric',
       month: 'long',
     });
+  }
+
+  function formatAllDayRange(startDate: string, endDate: string): string {
+    const lastDate = new Date(`${endDate}T00:00:00`);
+    lastDate.setDate(lastDate.getDate() - 1);
+    const first = new Date(`${startDate}T00:00:00`);
+
+    if (first.getTime() === lastDate.getTime()) {
+      return formatDate(first);
+    }
+
+    return formatDateRange(first, lastDate);
   }
 
   function formatDateRange(start: Date | string, end: Date | string): string {
@@ -64,5 +77,12 @@ export function useFormatters(): Formatters {
     }
   }
 
-  return { formatDate, formatDateShort, formatDateRange, formatTime, isoToLocalDateString };
+  return {
+    formatDate,
+    formatDateShort,
+    formatDateRange,
+    formatAllDayRange,
+    formatTime,
+    isoToLocalDateString,
+  };
 }

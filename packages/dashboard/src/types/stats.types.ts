@@ -1,3 +1,5 @@
+import type { AppointmentTimeKind } from './appointment.types';
+
 export interface StatValue {
   value: number;
   previousValue: number;
@@ -92,6 +94,9 @@ export interface UpcomingAppointment {
   id: string;
   start: string;
   end: string;
+  timeKind: AppointmentTimeKind;
+  startDate: string | null;
+  endDate: string | null;
   status: string;
   attendeeInfo: AttendeeInfo | null;
   calendarId: string;

@@ -1,6 +1,6 @@
 import type { FormField, FormSchema, FormStep } from './definitions/form.types';
 
-export { AppointmentStatus } from './definitions/appointment.types';
+export { AppointmentStatus, AppointmentTimeKind } from './definitions/appointment.types';
 export type { AttendeeInfo, CancelAppointmentDto } from './definitions/appointment.types';
 
 export type {

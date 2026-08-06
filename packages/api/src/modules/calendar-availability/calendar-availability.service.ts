@@ -37,7 +37,7 @@ import {
 } from './services/availability-computation.service';
 import { AvailabilityOverrideService } from './services/availability-override.service';
 import { AvailabilityScheduleService } from './services/availability-schedule.service';
-import { naiveTimestampString } from './utils/naive-timestamp';
+import { overrideNaiveInterval } from './utils/override-interval';
 
 export interface GetAvailableSlotsOptions {
   calendarId: string;
@@ -227,6 +227,52 @@ export class CalendarAvailabilityService {
     );
   }
 
+  async isFullDaySpan(options: IsSlotAvailableOptions): Promise<boolean> {
+    const { calendarId, organizationId, timezone, start, end, policy } = options;
+
+    if (!this.isMultiDaySpan(start, end, timezone)) {
+      return false;
+    }
+
+    const appointments = await this.getBookedAppointments(calendarId, start, end);
+
+    const externalBusySlots = await this.computationService.getExternalBusySlots(
+      organizationId,
+      calendarId,
+      start,
+      end,
+    );
+
+    const busyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
+
+    const days = await this.computationService.computeDayAvailability(
+      calendarId,
+      timezone,
+      start,
+      end,
+      busyTimes,
+      policy,
+    );
+
+    const scheduledDays = days.filter((day) => day.hasSchedule);
+
+    if (scheduledDays.length === 0) {
+      return false;
+    }
+
+    if (!scheduledDays.every((day) => day.available && day.windowStart && day.windowEnd)) {
+      return false;
+    }
+
+    const first = scheduledDays[0];
+    const last = scheduledDays[scheduledDays.length - 1];
+
+    return (
+      first.windowStart!.getTime() === start.getTime() &&
+      last.windowEnd!.getTime() === end.getTime()
+    );
+  }
+
   private async checkIntervalAvailability(
     options: IsSlotAvailableOptions,
     scheduleCheck: (schedules: AvailabilitySchedule[]) => boolean,
@@ -281,11 +327,11 @@ export class CalendarAvailabilityService {
         conflictingSlot: overrideResult.blockingOverride
           ? {
               start: this.naiveLocalToDate(
-                naiveTimestampString(overrideResult.blockingOverride.startAt),
+                overrideNaiveInterval(overrideResult.blockingOverride).startAt,
                 timezone,
               ),
               end: this.naiveLocalToDate(
-                naiveTimestampString(overrideResult.blockingOverride.endAt),
+                overrideNaiveInterval(overrideResult.blockingOverride).endAt,
                 timezone,
               ),
               source: 'override',
@@ -583,8 +629,7 @@ export class CalendarAvailabilityService {
     let blockingOverride: AvailabilityOverride | undefined;
 
     for (const override of overrides) {
-      const overrideStart = naiveTimestampString(override.startAt);
-      const overrideEnd = naiveTimestampString(override.endAt);
+      const { startAt: overrideStart, endAt: overrideEnd } = overrideNaiveInterval(override);
 
       if (overrideStart <= localStart && overrideEnd >= localEnd) {
         if (!override.isAvailable) {

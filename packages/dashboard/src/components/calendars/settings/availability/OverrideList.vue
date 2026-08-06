@@ -11,7 +11,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { formatDateRange, splitOverridesByTime } from '@/lib/availability/overrides';
+import { formatOverrideRange, splitOverridesByTime } from '@/lib/availability/overrides';
 import type { AvailabilityOverride } from '@/types';
 
 const { t } = useI18n();
@@ -94,7 +94,7 @@ function labelFor(override: AvailabilityOverride): string {
               </div>
               <div class="text-muted-foreground flex items-center gap-1 text-sm">
                 <Clock class="h-3 w-3 shrink-0" />
-                <span class="truncate">{{ formatDateRange(override.startAt, override.endAt) }}</span>
+                <span class="truncate">{{ formatOverrideRange(override, t('calendars.settings.availability.overrides.allDay')) }}</span>
               </div>
             </div>
 
@@ -147,7 +147,7 @@ function labelFor(override: AvailabilityOverride): string {
               </div>
               <div class="text-muted-foreground flex items-center gap-1 text-sm">
                 <Clock class="h-3 w-3 shrink-0" />
-                <span class="truncate">{{ formatDateRange(override.startAt, override.endAt) }}</span>
+                <span class="truncate">{{ formatOverrideRange(override, t('calendars.settings.availability.overrides.allDay')) }}</span>
               </div>
             </div>
 

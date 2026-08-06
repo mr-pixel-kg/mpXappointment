@@ -177,12 +177,18 @@ function validateCrossLanguageSync(
 
   for (const name of deNames) {
     if (!enNames.has(name)) {
-      errors.push({ file: `changelogs/de/${name}`, message: `Missing English counterpart: changelogs/en/${name}` });
+      errors.push({
+        file: `changelogs/de/${name}`,
+        message: `Missing English counterpart: changelogs/en/${name}`,
+      });
     }
   }
   for (const name of enNames) {
     if (!deNames.has(name)) {
-      errors.push({ file: `changelogs/en/${name}`, message: `Missing German counterpart: changelogs/de/${name}` });
+      errors.push({
+        file: `changelogs/en/${name}`,
+        message: `Missing German counterpart: changelogs/de/${name}`,
+      });
     }
   }
 

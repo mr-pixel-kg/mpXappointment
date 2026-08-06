@@ -1,4 +1,4 @@
-import type { AppointmentStatus, AttendeeInfo } from './appointment.types';
+import type { AppointmentStatus, AppointmentTimeKind, AttendeeInfo } from './appointment.types';
 import type { FormSchema } from './form.types';
 
 export interface PublicBookingSubmitDto {
@@ -59,6 +59,9 @@ export interface PublicAppointmentResponseDto {
   calendarName: string;
   start: Date;
   end: Date;
+  timeKind: AppointmentTimeKind;
+  startDate: string | null;
+  endDate: string | null;
   status: AppointmentStatus;
   attendeeInfo: AttendeeInfo | null;
   confirmedAt: Date | null;

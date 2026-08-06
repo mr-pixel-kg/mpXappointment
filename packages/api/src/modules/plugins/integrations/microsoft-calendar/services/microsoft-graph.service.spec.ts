@@ -259,3 +259,74 @@ describe('MicrosoftGraphService source tagging', () => {
     expect(PluginIdEnum.MICROSOFT_CALENDAR).toBe('microsoft-calendar');
   });
 });
+
+describe('MicrosoftGraphService.createEvent all-day payload', () => {
+  let service: MicrosoftGraphService;
+  let posted: Record<string, unknown>;
+
+  beforeEach(() => {
+    posted = {};
+
+    jest.spyOn(Client, 'init').mockReturnValue({
+      api: () => ({
+        post: (body: Record<string, unknown>) => {
+          posted = body;
+          return Promise.resolve({ id: 'event-1' });
+        },
+      }),
+    } as unknown as ReturnType<typeof Client.init>);
+
+    const internalData = {
+      getCalendarInternalData: jest.fn().mockResolvedValue({ msalCache: 'cache' }),
+      updateCalendarInternalData: jest.fn().mockResolvedValue(undefined),
+    } as unknown as PluginInternalDataService;
+
+    const msal = {
+      acquireTokenSilent: jest.fn().mockResolvedValue({ accessToken: 'token', cache: 'cache' }),
+    } as unknown as MsalService;
+
+    const calendarPlugins = {
+      getPluginConfig: jest.fn().mockResolvedValue({ config: {} }),
+    } as unknown as CalendarPluginsService;
+
+    service = new MicrosoftGraphService(calendarPlugins, internalData, msal);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const eventData = {
+    subject: 'All-day booking',
+    start: new Date('2026-08-10T00:00:00Z'),
+    end: new Date('2026-08-13T00:00:00Z'),
+    timeZone: 'Europe/Berlin',
+  };
+
+  it('marks the event as all-day with midnight-anchored boundaries', async () => {
+    await service.createEvent('cal-1', 'ms-cal', {
+      ...eventData,
+      allDay: { startDate: '2026-08-10', endDate: '2026-08-13' },
+    });
+
+    expect(posted.isAllDay).toBe(true);
+    expect(posted.start).toEqual({ dateTime: '2026-08-10T00:00:00', timeZone: 'Europe/Berlin' });
+    expect(posted.end).toEqual({ dateTime: '2026-08-13T00:00:00', timeZone: 'Europe/Berlin' });
+  });
+
+  it('passes the exclusive end date through without adjustment', async () => {
+    await service.createEvent('cal-1', 'ms-cal', {
+      ...eventData,
+      allDay: { startDate: '2026-08-10', endDate: '2026-08-13' },
+    });
+
+    const end = posted.end as { dateTime: string };
+    expect(end.dateTime.startsWith('2026-08-13')).toBe(true);
+  });
+
+  it('emits a timed event when no all-day interval is present', async () => {
+    await service.createEvent('cal-1', 'ms-cal', eventData);
+
+    expect(posted.isAllDay).toBe(false);
+  });
+});

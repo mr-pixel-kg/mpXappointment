@@ -38,6 +38,7 @@ import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import type { ResolvedSchedulingPolicy } from '../calendars/utils/resolve-scheduling-policy';
 import { AvailabilityOverride } from './entities/availability-override.entity';
 import { AvailabilitySchedule } from './entities/availability-schedule.entity';
+import { AvailabilityOverrideTimeKind } from './enums/availability-override-time-kind.enum';
 import { DayOfWeek } from './enums/day-of-week.enum';
 import { AvailabilityComputationService } from './services/availability-computation.service';
 import { AvailabilityOverrideService } from './services/availability-override.service';
@@ -420,6 +421,53 @@ describe('CalendarAvailabilityService', () => {
 
       expect(result.available).toBe(false);
       expect(result.reason).toBe('blocked_by_override');
+    });
+
+    it('should block a slot covered by an all-day override', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+
+      const blockingOverride = createMockOverride({
+        timeKind: AvailabilityOverrideTimeKind.ALL_DAY,
+        startAt: null,
+        endAt: null,
+        startDate: '2030-01-07',
+        endDate: '2030-01-08',
+        isAvailable: false,
+      });
+      mockOverrideService.getOverridesInRange.mockResolvedValue([blockingOverride]);
+
+      const result = await service.isSlotAvailable(defaultOptions);
+
+      expect(result.available).toBe(false);
+      expect(result.reason).toBe('blocked_by_override');
+      expect(result.conflictingSlot).toBeDefined();
+      expect(result.conflictingSlot!.source).toBe('override');
+    });
+
+    it('should not block a slot on the exclusive end day of an all-day override', async () => {
+      appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+
+      const blockingOverride = createMockOverride({
+        timeKind: AvailabilityOverrideTimeKind.ALL_DAY,
+        startAt: null,
+        endAt: null,
+        startDate: '2030-01-05',
+        endDate: '2030-01-07',
+        isAvailable: false,
+      });
+      mockOverrideService.getOverridesInRange.mockResolvedValue([blockingOverride]);
+
+      const schedule = createMockSchedule({
+        dayOfWeek: DayOfWeek.MONDAY,
+        startTime: '09:00:00',
+        endTime: '17:00:00',
+      });
+      scheduleRepo.find!.mockResolvedValue([schedule]);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+
+      const result = await service.isSlotAvailable(defaultOptions);
+
+      expect(result.available).toBe(true);
     });
 
     it('should detect blocking override when entity returns Date objects (pg runtime shape)', async () => {
@@ -868,6 +916,97 @@ describe('CalendarAvailabilityService', () => {
     });
   });
 
+  describe('isFullDaySpan', () => {
+    const fullDayOptions = (start: Date, end: Date) => ({
+      calendarId: CALENDAR_ID,
+      organizationId: ORG_ID,
+      timezone: TIMEZONE,
+      start,
+      end,
+      policy: DEFAULT_POLICY,
+    });
+
+    const SPAN_START = new Date('2030-01-07T00:00:00.000Z');
+    const SPAN_END = new Date('2030-01-09T00:00:00.000Z');
+
+    const day = (date: string, windowStart: Date | null, windowEnd: Date | null) => ({
+      date,
+      hasSchedule: windowStart !== null,
+      available: windowStart !== null,
+      startAllowed: windowStart !== null,
+      windowStart,
+      windowEnd,
+    });
+
+    const primeSpan = (days: ReturnType<typeof day>[]) => {
+      appointmentQueryBuilder.getMany!.mockResolvedValue([]);
+      mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+      mockComputationService.computeDayAvailability.mockResolvedValue(days);
+    };
+
+    it('should return true when every scheduled day is fully covered by the span', async () => {
+      primeSpan([
+        day('2030-01-07', SPAN_START, new Date('2030-01-08T00:00:00.000Z')),
+        day('2030-01-08', new Date('2030-01-08T00:00:00.000Z'), SPAN_END),
+      ]);
+
+      expect(await service.isFullDaySpan(fullDayOptions(SPAN_START, SPAN_END))).toBe(true);
+    });
+
+    it('should return false when the span starts after the first available window', async () => {
+      primeSpan([
+        day(
+          '2030-01-07',
+          new Date('2030-01-07T09:00:00.000Z'),
+          new Date('2030-01-08T00:00:00.000Z'),
+        ),
+        day('2030-01-08', new Date('2030-01-08T00:00:00.000Z'), SPAN_END),
+      ]);
+
+      expect(await service.isFullDaySpan(fullDayOptions(SPAN_START, SPAN_END))).toBe(false);
+    });
+
+    it('should return false when the span ends before the last available window', async () => {
+      primeSpan([
+        day('2030-01-07', SPAN_START, new Date('2030-01-08T00:00:00.000Z')),
+        day(
+          '2030-01-08',
+          new Date('2030-01-08T00:00:00.000Z'),
+          new Date('2030-01-09T17:00:00.000Z'),
+        ),
+      ]);
+
+      expect(await service.isFullDaySpan(fullDayOptions(SPAN_START, SPAN_END))).toBe(false);
+    });
+
+    it('should return false when a scheduled day within the span is unavailable', async () => {
+      primeSpan([
+        day('2030-01-07', SPAN_START, new Date('2030-01-08T00:00:00.000Z')),
+        {
+          ...day('2030-01-08', new Date('2030-01-08T00:00:00.000Z'), SPAN_END),
+          available: false,
+        },
+      ]);
+
+      expect(await service.isFullDaySpan(fullDayOptions(SPAN_START, SPAN_END))).toBe(false);
+    });
+
+    it('should return false when no day in the span has a schedule', async () => {
+      primeSpan([day('2030-01-07', null, null), day('2030-01-08', null, null)]);
+
+      expect(await service.isFullDaySpan(fullDayOptions(SPAN_START, SPAN_END))).toBe(false);
+    });
+
+    it('should return false for a single-day span without computing availability', async () => {
+      const result = await service.isFullDaySpan(
+        fullDayOptions(new Date('2030-01-07T09:00:00.000Z'), new Date('2030-01-07T17:00:00.000Z')),
+      );
+
+      expect(result).toBe(false);
+      expect(mockComputationService.computeDayAvailability).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getPublicDayAvailability', () => {
     it('should return per-day availability with ISO window bounds', async () => {
       const org = createMockOrganization({ id: ORG_ID });
@@ -1219,8 +1358,11 @@ describe('CalendarAvailabilityService', () => {
       const expected = [
         {
           id: 'o-1',
+          timeKind: AvailabilityOverrideTimeKind.TIMED,
           startAt: '2030-01-07T09:00:00',
           endAt: '2030-01-07T10:00:00',
+          startDate: null,
+          endDate: null,
           isAvailable: false,
           title: null,
           createdAt: new Date(),
@@ -1242,8 +1384,11 @@ describe('CalendarAvailabilityService', () => {
       };
       const expected = {
         id: 'o-1',
+        timeKind: AvailabilityOverrideTimeKind.TIMED,
         startAt: '2030-01-07T09:00:00',
         endAt: '2030-01-07T10:00:00',
+        startDate: null,
+        endDate: null,
         isAvailable: false,
         title: null,
         createdAt: new Date(),

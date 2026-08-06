@@ -1,4 +1,7 @@
 {
+  "common": {
+    "allDay": "Ganztägig"
+  },
   "welcome": {
     "subject": "Willkommen bei {appName}!",
     "preview": "Willkommen bei {appName}!",

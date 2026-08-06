@@ -59,6 +59,51 @@ describe('ICS Utility', () => {
       expect(content).toContain('DTEND;TZID=Europe/Berlin:');
     });
 
+    it('should emit VALUE=DATE lines for all-day events', () => {
+      const content = generateIcsContent({
+        ...baseEvent,
+        timezone: 'Europe/Berlin',
+        allDay: { startDate: '2025-12-25', endDate: '2025-12-27' },
+      });
+
+      expect(content).toContain('DTSTART;VALUE=DATE:20251225');
+      expect(content).toContain('DTEND;VALUE=DATE:20251227');
+    });
+
+    it('should not emit TZID on all-day date lines', () => {
+      const content = generateIcsContent({
+        ...baseEvent,
+        timezone: 'Europe/Berlin',
+        allDay: { startDate: '2025-12-25', endDate: '2025-12-27' },
+      });
+
+      const lines = content.split('\r\n').filter((line) => /^DT(START|END)/.test(line));
+
+      expect(lines).toHaveLength(2);
+      for (const line of lines) {
+        expect(line).not.toContain('TZID');
+      }
+    });
+
+    it('should pass the exclusive endDate through without adjustment', () => {
+      const content = generateIcsContent({
+        ...baseEvent,
+        allDay: { startDate: '2026-01-31', endDate: '2026-02-01' },
+      });
+
+      expect(content).toContain('DTSTART;VALUE=DATE:20260131');
+      expect(content).toContain('DTEND;VALUE=DATE:20260201');
+      expect(content).not.toContain('20260202');
+      expect(content).not.toContain('20260130');
+    });
+
+    it('should keep timed formatting when allDay is absent', () => {
+      const content = generateIcsContent({ ...baseEvent, timezone: 'Europe/Berlin' });
+
+      expect(content).toContain('DTSTART;TZID=Europe/Berlin:');
+      expect(content).not.toContain('VALUE=DATE');
+    });
+
     it('should include sequence number', () => {
       const content = generateIcsContent({ ...baseEvent, sequence: 2 });
       expect(content).toContain('SEQUENCE:2');

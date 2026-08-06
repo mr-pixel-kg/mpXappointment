@@ -1418,6 +1418,77 @@ describe('AvailabilityComputationService', () => {
       expect(days[0].windowStart!.toISOString()).toBe('2030-06-11T09:00:00.000Z');
     });
 
+    it('applies the schedule of the requested weekday in a negative-offset timezone', async () => {
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+      ]);
+
+      const monday = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        NEW_YORK,
+        new Date('2030-06-10T00:00:00.000Z'),
+        new Date('2030-06-10T23:59:59.999Z'),
+        60,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(monday.length).toBeGreaterThan(0);
+      for (const slot of monday) {
+        expect(slot.date).toBe('2030-06-10');
+      }
+
+      const sunday = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        NEW_YORK,
+        new Date('2030-06-09T00:00:00.000Z'),
+        new Date('2030-06-09T23:59:59.999Z'),
+        60,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(sunday).toHaveLength(0);
+    });
+
+    it('applies an override on the final day when the range ends at that day midnight', async () => {
+      const day = new Date('2030-01-07T00:00:00.000Z');
+
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2029-12-01T00:00:00.000Z'));
+
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '11:00:00',
+        }),
+      ]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startDate: '2030-01-07',
+          endDate: '2030-01-08',
+          isAvailable: false,
+        }),
+      ]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        day,
+        day,
+        30,
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(slots).toHaveLength(0);
+    });
+
     it('does not leak slots into the neighbouring day in a negative-offset timezone', async () => {
       scheduleRepo.find!.mockResolvedValue(allDaySchedules);
 

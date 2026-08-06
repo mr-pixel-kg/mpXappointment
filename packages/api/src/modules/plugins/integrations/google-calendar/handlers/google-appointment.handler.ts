@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 
+import { resolveAppointmentAllDay } from '../../../../appointments/utils/all-day-interval';
 import { PluginEventType, PluginIdEnum } from '../../../constants/plugin.constants';
 import { PluginEventHandler } from '../../../infrastructure/decorators/event-handler.decorator';
 import type {
@@ -111,6 +112,7 @@ export class GoogleAppointmentHandler
         summary,
         start: appointment.start,
         end: appointment.end,
+        allDay: resolveAppointmentAllDay(appointment),
         description,
         location: location ? String(location) : undefined,
         timeZone: calendar.timezone,
@@ -193,6 +195,7 @@ export class GoogleAppointmentHandler
         summary,
         start: appointment.start,
         end: appointment.end,
+        allDay: resolveAppointmentAllDay(appointment),
         description: confirmedDescription,
         location: location ? String(location) : undefined,
         timeZone: calendar.timezone,

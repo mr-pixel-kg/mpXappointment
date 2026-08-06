@@ -28,18 +28,31 @@ export interface BulkSetSchedulesDto {
   schedules: CreateScheduleDto[];
 }
 
+export const AvailabilityOverrideTimeKind = {
+  TIMED: 'timed',
+  ALL_DAY: 'all_day',
+} as const;
+
+export type AvailabilityOverrideTimeKind =
+  (typeof AvailabilityOverrideTimeKind)[keyof typeof AvailabilityOverrideTimeKind];
+
 export interface AvailabilityOverride {
   id: string;
-  startAt: string;
-  endAt: string;
+  timeKind: AvailabilityOverrideTimeKind;
+  startAt: string | null;
+  endAt: string | null;
+  startDate: string | null;
+  endDate: string | null;
   isAvailable: boolean;
   title: string | null;
   createdAt: string;
 }
 
 export interface CreateOverrideDto {
-  startAt: string;
-  endAt: string;
+  startAt?: string;
+  endAt?: string;
+  startDate?: string;
+  endDate?: string;
   isAvailable: boolean;
   title?: string;
 }
@@ -47,6 +60,8 @@ export interface CreateOverrideDto {
 export interface UpdateOverrideDto {
   startAt?: string;
   endAt?: string;
+  startDate?: string;
+  endDate?: string;
   isAvailable?: boolean;
   title?: string;
 }

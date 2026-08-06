@@ -155,6 +155,29 @@ export class MicrosoftGraphService {
     };
   }
 
+  private buildGraphTimes(
+    eventData: Pick<MicrosoftEventData, 'start' | 'end' | 'allDay'>,
+    timeZone: string,
+  ): {
+    isAllDay: boolean;
+    start: { dateTime: string; timeZone: string };
+    end: { dateTime: string; timeZone: string };
+  } {
+    if (eventData.allDay) {
+      return {
+        isAllDay: true,
+        start: { dateTime: `${eventData.allDay.startDate}T00:00:00`, timeZone },
+        end: { dateTime: `${eventData.allDay.endDate}T00:00:00`, timeZone },
+      };
+    }
+
+    return {
+      isAllDay: false,
+      start: this.formatGraphDateTime(eventData.start, timeZone),
+      end: this.formatGraphDateTime(eventData.end, timeZone),
+    };
+  }
+
   async createEvent(
     calendarId: string,
     msCalendarId: string | undefined,
@@ -163,6 +186,7 @@ export class MicrosoftGraphService {
     const client = await this.getClient(calendarId);
 
     const timeZone = eventData.timeZone || 'UTC';
+    const times = this.buildGraphTimes(eventData, timeZone);
 
     const event = {
       subject: eventData.subject,
@@ -172,8 +196,9 @@ export class MicrosoftGraphService {
             content: eventData.body,
           }
         : undefined,
-      start: this.formatGraphDateTime(eventData.start, timeZone),
-      end: this.formatGraphDateTime(eventData.end, timeZone),
+      isAllDay: times.isAllDay,
+      start: times.start,
+      end: times.end,
       location: eventData.location
         ? {
             displayName: eventData.location,
@@ -229,12 +254,14 @@ export class MicrosoftGraphService {
       };
     }
 
-    if (eventData.start !== undefined) {
-      update.start = this.formatGraphDateTime(eventData.start, timeZone);
-    }
-
-    if (eventData.end !== undefined) {
-      update.end = this.formatGraphDateTime(eventData.end, timeZone);
+    if (eventData.start !== undefined && eventData.end !== undefined) {
+      const times = this.buildGraphTimes(
+        { start: eventData.start, end: eventData.end, allDay: eventData.allDay },
+        timeZone,
+      );
+      update.isAllDay = times.isAllDay;
+      update.start = times.start;
+      update.end = times.end;
     }
 
     if (eventData.location !== undefined) {

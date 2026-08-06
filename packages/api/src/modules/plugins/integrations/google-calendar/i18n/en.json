@@ -121,6 +121,9 @@
     "appointmentId": "Appointment ID:",
     "created": "Created:",
     "durationUnit": "min",
+    "allDay": "All day",
+    "dayUnit": "day",
+    "dayUnitPlural": "days",
     "defaultCalendar": "Default calendar",
     "unknown": "Unknown",
     "appointment": "Appointment"

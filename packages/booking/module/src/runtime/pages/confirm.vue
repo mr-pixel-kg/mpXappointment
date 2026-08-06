@@ -108,6 +108,9 @@ async function confirmAppointment() {
           :calendar-name="appointment.calendarName"
           :start="appointment.start"
           :end="appointment.end"
+          :time-kind="appointment.timeKind"
+          :start-date="appointment.startDate"
+          :end-date="appointment.endDate"
         />
 
         <BookingError
