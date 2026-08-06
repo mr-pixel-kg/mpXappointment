@@ -33,9 +33,9 @@ const emit = defineEmits<{
 
 const isFormDisabled = computed(() => props.disabled || props.isLoading);
 
-const bufferBeforeMin = ref(props.currentValues.bufferBeforeMin);
-const bufferAfterMin = ref(props.currentValues.bufferAfterMin);
-const minBookingNoticeMin = ref(props.currentValues.minBookingNoticeMin);
+const bufferBeforeMin = ref<number | null>(props.currentValues.bufferBeforeMin);
+const bufferAfterMin = ref<number | null>(props.currentValues.bufferAfterMin);
+const minBookingNoticeMin = ref<number | null>(props.currentValues.minBookingNoticeMin);
 const maxAdvanceBookingDays = ref<number | null>(props.currentValues.maxAdvanceBookingDays);
 const allowCancellation = ref(props.currentValues.allowCancellation);
 const cancellationCutoffMin = ref<number | null>(props.currentValues.cancellationCutoffMin);
@@ -52,9 +52,10 @@ watch(
   },
 );
 
-function parseNonNegativeInt(value: string | number): number {
-  const n = typeof value === 'number' ? value : Number.parseInt(value, 10);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+function parseNullableInt(value: string | number): number | null {
+  if (value === '' || value === null || value === undefined) return null;
+  const n = typeof value === 'number' ? value : Number.parseInt(String(value), 10);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
 }
 
 function parseOptionalInt(value: string | number): number | null {
@@ -67,9 +68,9 @@ function parseOptionalInt(value: string | number): number | null {
 const hasChanges = computed(() => {
   const v = props.currentValues;
   return (
-    bufferBeforeMin.value !== v.bufferBeforeMin ||
-    bufferAfterMin.value !== v.bufferAfterMin ||
-    minBookingNoticeMin.value !== v.minBookingNoticeMin ||
+    (bufferBeforeMin.value ?? 0) !== v.bufferBeforeMin ||
+    (bufferAfterMin.value ?? 0) !== v.bufferAfterMin ||
+    (minBookingNoticeMin.value ?? 0) !== v.minBookingNoticeMin ||
     maxAdvanceBookingDays.value !== v.maxAdvanceBookingDays ||
     allowCancellation.value !== v.allowCancellation ||
     cancellationCutoffMin.value !== v.cancellationCutoffMin
@@ -81,10 +82,13 @@ function onSubmit(event: Event) {
   const data: UpdateCalendarDto = {};
   const v = props.currentValues;
 
-  if (bufferBeforeMin.value !== v.bufferBeforeMin) data.bufferBeforeMin = bufferBeforeMin.value;
-  if (bufferAfterMin.value !== v.bufferAfterMin) data.bufferAfterMin = bufferAfterMin.value;
-  if (minBookingNoticeMin.value !== v.minBookingNoticeMin)
-    data.minBookingNoticeMin = minBookingNoticeMin.value;
+  const bufferBefore = bufferBeforeMin.value ?? 0;
+  const bufferAfter = bufferAfterMin.value ?? 0;
+  const minNotice = minBookingNoticeMin.value ?? 0;
+
+  if (bufferBefore !== v.bufferBeforeMin) data.bufferBeforeMin = bufferBefore;
+  if (bufferAfter !== v.bufferAfterMin) data.bufferAfterMin = bufferAfter;
+  if (minNotice !== v.minBookingNoticeMin) data.minBookingNoticeMin = minNotice;
   if (maxAdvanceBookingDays.value !== v.maxAdvanceBookingDays)
     data.maxAdvanceBookingDays = maxAdvanceBookingDays.value;
   if (allowCancellation.value !== v.allowCancellation)
@@ -111,9 +115,11 @@ function onSubmit(event: Event) {
             id="policy-buffer-before"
             type="number"
             min="0"
-            :model-value="bufferBeforeMin"
+            placeholder="0"
+            :model-value="bufferBeforeMin ?? ''"
             :disabled="isFormDisabled"
-            @update:model-value="(val) => (bufferBeforeMin = parseNonNegativeInt(val))"
+            @update:model-value="(val) => (bufferBeforeMin = parseNullableInt(val))"
+            @blur="bufferBeforeMin = bufferBeforeMin ?? 0"
           />
           <FieldDescription>
             {{ t('calendars.settings.schedulingPolicy.bufferBefore.description') }}
@@ -128,9 +134,11 @@ function onSubmit(event: Event) {
             id="policy-buffer-after"
             type="number"
             min="0"
-            :model-value="bufferAfterMin"
+            placeholder="0"
+            :model-value="bufferAfterMin ?? ''"
             :disabled="isFormDisabled"
-            @update:model-value="(val) => (bufferAfterMin = parseNonNegativeInt(val))"
+            @update:model-value="(val) => (bufferAfterMin = parseNullableInt(val))"
+            @blur="bufferAfterMin = bufferAfterMin ?? 0"
           />
           <FieldDescription>
             {{ t('calendars.settings.schedulingPolicy.bufferAfter.description') }}
@@ -147,9 +155,11 @@ function onSubmit(event: Event) {
             id="policy-min-notice"
             type="number"
             min="0"
-            :model-value="minBookingNoticeMin"
+            placeholder="0"
+            :model-value="minBookingNoticeMin ?? ''"
             :disabled="isFormDisabled"
-            @update:model-value="(val) => (minBookingNoticeMin = parseNonNegativeInt(val))"
+            @update:model-value="(val) => (minBookingNoticeMin = parseNullableInt(val))"
+            @blur="minBookingNoticeMin = minBookingNoticeMin ?? 0"
           />
           <FieldDescription>
             {{ t('calendars.settings.schedulingPolicy.minNotice.description') }}

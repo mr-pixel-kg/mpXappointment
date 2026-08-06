@@ -24,8 +24,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Field, FieldLabel, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Field, FieldLabel } from '@/components/ui/field';
 import {
   Select,
   SelectContent,
@@ -134,6 +134,15 @@ function isFieldEnabled(fieldId: string): boolean {
 }
 
 const DEFAULT_FIXED_DAYS = 5;
+const DEFAULT_MIN_DAYS = 1;
+const DEFAULT_MAX_DAYS = 14;
+
+const hasRangeDaysError = computed(() => {
+  const min = props.step.templateConfig?.minDays as number | undefined;
+  const max = props.step.templateConfig?.maxDays as number | undefined;
+  if (min === undefined || max === undefined) return false;
+  return min > max;
+});
 
 const rangeSpanMode = computed(
   () => (props.step.templateConfig?.spanMode as string | undefined) ?? 'unit',
@@ -151,8 +160,12 @@ function updateRangeConfig(key: string, value: unknown) {
 }
 
 function updateRangeConfigNumber(key: string, value: string | number) {
+  if (value === '' || value === null || value === undefined) {
+    updateRangeConfig(key, undefined);
+    return;
+  }
   const num = Number(value);
-  updateRangeConfig(key, Number.isFinite(num) && num > 0 ? num : undefined);
+  updateRangeConfig(key, Number.isFinite(num) ? num : undefined);
 }
 
 function updateRangeSpanMode(mode: unknown) {
@@ -166,6 +179,10 @@ function updateRangeSpanMode(mode: unknown) {
   }
   if (mode === 'unit' && config.unit === undefined) {
     config.unit = 'week';
+  }
+  if (mode === 'flexible') {
+    if (config.minDays === undefined) config.minDays = DEFAULT_MIN_DAYS;
+    if (config.maxDays === undefined) config.maxDays = DEFAULT_MAX_DAYS;
   }
 
   emit('update:step', { ...props.step, templateConfig: config });
@@ -392,47 +409,65 @@ function hasEditableProperties(fieldId: string): boolean {
           </Field>
 
           <Field v-if="rangeSpanMode === 'fixed'">
-            <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.fixedDays') }}</FieldLabel>
+            <FieldLabel for="range-fixed-days">
+              {{ t('forms.builder.templates.dateRangeSelect.config.fixedDays') }}
+            </FieldLabel>
             <Input
+              id="range-fixed-days"
               type="number"
               min="1"
               max="731"
-              :model-value="(step.templateConfig?.fixedDays as number) ?? DEFAULT_FIXED_DAYS"
-              @update:model-value="updateRangeConfigNumber('fixedDays', $event as number)"
+              :model-value="(step.templateConfig?.fixedDays as number | undefined) ?? ''"
+              @update:model-value="updateRangeConfigNumber('fixedDays', $event)"
             />
           </Field>
 
           <template v-if="rangeSpanMode === 'flexible'">
-            <Field>
-              <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.minDays') }}</FieldLabel>
+            <Field :data-invalid="hasRangeDaysError || undefined">
+              <FieldLabel for="range-min-days">
+                {{ t('forms.builder.templates.dateRangeSelect.config.minDays') }}
+              </FieldLabel>
               <Input
+                id="range-min-days"
                 type="number"
                 min="1"
                 max="731"
-                :model-value="(step.templateConfig?.minDays as number) ?? 1"
-                @update:model-value="updateRangeConfigNumber('minDays', $event as number)"
+                :model-value="(step.templateConfig?.minDays as number | undefined) ?? ''"
+                :aria-invalid="hasRangeDaysError || undefined"
+                @update:model-value="updateRangeConfigNumber('minDays', $event)"
               />
             </Field>
-            <Field>
-              <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.maxDays') }}</FieldLabel>
+            <Field :data-invalid="hasRangeDaysError || undefined">
+              <FieldLabel for="range-max-days">
+                {{ t('forms.builder.templates.dateRangeSelect.config.maxDays') }}
+              </FieldLabel>
               <Input
+                id="range-max-days"
                 type="number"
                 min="1"
                 max="731"
-                :model-value="(step.templateConfig?.maxDays as number) ?? 14"
-                @update:model-value="updateRangeConfigNumber('maxDays', $event as number)"
+                :model-value="(step.templateConfig?.maxDays as number | undefined) ?? ''"
+                :aria-invalid="hasRangeDaysError || undefined"
+                @update:model-value="updateRangeConfigNumber('maxDays', $event)"
+              />
+              <FieldError
+                v-if="hasRangeDaysError"
+                :errors="[t('forms.builder.templates.dateRangeSelect.config.minMaxError')]"
               />
             </Field>
           </template>
 
           <Field>
-            <FieldLabel>{{ t('forms.builder.templates.dateRangeSelect.config.lookaheadDays') }}</FieldLabel>
+            <FieldLabel for="range-lookahead-days">
+              {{ t('forms.builder.templates.dateRangeSelect.config.lookaheadDays') }}
+            </FieldLabel>
             <Input
+              id="range-lookahead-days"
               type="number"
               min="1"
               max="731"
-              :model-value="(step.templateConfig?.lookaheadDays as number) ?? 90"
-              @update:model-value="updateRangeConfigNumber('lookaheadDays', $event as number)"
+              :model-value="(step.templateConfig?.lookaheadDays as number | undefined) ?? ''"
+              @update:model-value="updateRangeConfigNumber('lookaheadDays', $event)"
             />
           </Field>
         </div>

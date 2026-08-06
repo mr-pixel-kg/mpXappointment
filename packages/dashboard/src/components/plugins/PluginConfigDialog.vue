@@ -169,14 +169,15 @@ function groupLabel(group: string): string {
             :key="group"
             type="button"
             :class="[
-              'mb-0.5 flex w-full items-center rounded-md px-2.5 py-2 text-left text-sm transition-colors',
+              'mb-0.5 flex w-full min-w-0 items-center rounded-md px-2.5 py-2 text-left text-sm transition-colors',
               activeGroup === group
                 ? 'bg-background font-medium shadow-sm'
                 : 'text-muted-foreground hover:bg-muted',
             ]"
+            :title="groupLabel(group)"
             @click="activeGroup = group"
           >
-            {{ groupLabel(group) }}
+            <span class="min-w-0 flex-1 truncate">{{ groupLabel(group) }}</span>
           </button>
         </nav>
 

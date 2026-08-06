@@ -1661,7 +1661,8 @@
             "fixedDays": "Länge (Tage)",
             "minDays": "Mindesttage",
             "maxDays": "Maximale Tage",
-            "lookaheadDays": "Buchbare Tage im Voraus"
+            "lookaheadDays": "Buchbare Tage im Voraus",
+            "minMaxError": "Die maximale Tageszahl muss größer oder gleich der Mindesttageszahl sein."
           }
         },
         "contactInfo": {

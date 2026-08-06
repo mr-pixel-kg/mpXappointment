@@ -135,6 +135,8 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
       spanMode: 'unit',
       unit: 'week',
       lookaheadDays: 90,
+      minDays: 1,
+      maxDays: 14,
     },
   },
 

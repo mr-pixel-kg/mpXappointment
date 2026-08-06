@@ -1665,7 +1665,8 @@
             "fixedDays": "Length (days)",
             "minDays": "Minimum days",
             "maxDays": "Maximum days",
-            "lookaheadDays": "Bookable days ahead"
+            "lookaheadDays": "Bookable days ahead",
+            "minMaxError": "Maximum days must be greater than or equal to minimum days."
           }
         },
         "contactInfo": {
