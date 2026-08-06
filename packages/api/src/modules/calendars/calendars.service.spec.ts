@@ -1,4 +1,4 @@
-import { ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -33,8 +33,6 @@ import { CalendarsService } from './calendars.service';
 import { TagsService } from '../tags/tags.service';
 
 const TEST_STORAGE_BUCKET = 'test-bucket';
-
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
 jest.mock('nestjs-typeorm-paginate', () => ({
   paginate: jest.fn(),

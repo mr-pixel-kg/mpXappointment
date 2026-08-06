@@ -1,10 +1,3 @@
-import { Logger } from '@nestjs/common';
-
-jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-
 import type { calendar_v3 } from '@googleapis/calendar';
 
 import { CalendarPluginsService } from '../../../services/calendar-plugins.service';

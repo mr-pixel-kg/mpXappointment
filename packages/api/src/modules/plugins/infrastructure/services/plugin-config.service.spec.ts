@@ -1,10 +1,5 @@
-import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-
-jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 import { createMockRepository } from '../../../../test/mocks';
 import { PluginQuotaPort } from '../interfaces/plugin-quota.port';

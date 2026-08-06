@@ -23,7 +23,6 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -73,10 +72,6 @@ describe('InvitationsService', () => {
     resetOrganizationFactory();
     resetUserFactory();
     resetMembershipFactory();
-
-    jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
-    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-    jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
     invitationRepository = createMockRepository<OrganizationInvitation>();
 

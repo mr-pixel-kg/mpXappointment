@@ -48,6 +48,14 @@
       "label": "„Frei\"-Ereignisse blockieren",
       "description": "Auch Ereignisse, die in Outlook als frei markiert sind, blockieren Buchungszeiten"
     },
+    "freeAddsAvailability": {
+      "label": "Ereignisse mit Status „Frei“ als verfügbar behandeln",
+      "description": "In Outlook als „Frei“ markierte Ereignisse geben buchbare Zeit frei – genau wie eine Verfügbarkeitsausnahme in mpXappointment. Funktioniert auch außerhalb der wöchentlichen Arbeitszeiten. Blockierende Ausnahmen und überlappende „Beschäftigt“-Ereignisse haben weiterhin Vorrang."
+    },
+    "freeAvailabilityIncludesAllDay": {
+      "label": "Ganztägige „Frei“-Ereignisse einbeziehen",
+      "description": "Ein ganztägiges Ereignis mit Status „Frei“ gibt den gesamten Tag für Buchungen frei"
+    },
     "blockAllDayEvents": {
       "label": "Ganztägige Ereignisse blockieren",
       "description": "Ganztägige Ereignisse blockieren den gesamten Tag. Standardmäßig deaktiviert, da ganztägige Ereignisse oft rein informativ sind."

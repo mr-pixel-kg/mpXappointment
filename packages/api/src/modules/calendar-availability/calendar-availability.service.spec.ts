@@ -1,8 +1,6 @@
-import { BadRequestException, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 import {
   createMockRepository,
@@ -84,6 +82,7 @@ describe('CalendarAvailabilityService', () => {
       | 'computeDayAvailability'
       | 'getSchedules'
       | 'getExternalBusySlots'
+      | 'getExternalAvailableWindows'
       | 'computeHorizonEnd'
       | 'expandBusyByBuffers'
     >
@@ -131,6 +130,7 @@ describe('CalendarAvailabilityService', () => {
       computeDayAvailability: jest.fn().mockResolvedValue([]),
       getSchedules: jest.fn().mockResolvedValue([]),
       getExternalBusySlots: jest.fn().mockResolvedValue([]),
+      getExternalAvailableWindows: jest.fn().mockResolvedValue([]),
       computeHorizonEnd: jest.fn().mockReturnValue(null),
       expandBusyByBuffers: jest.fn().mockImplementation((slots: unknown) => slots),
     };
@@ -236,6 +236,7 @@ describe('CalendarAvailabilityService', () => {
           }),
         ]),
         DEFAULT_POLICY,
+        [],
       );
       expect(result).toEqual(expectedSlots);
     });
@@ -301,6 +302,94 @@ describe('CalendarAvailabilityService', () => {
       end: slotEnd,
       policy: DEFAULT_POLICY,
     };
+
+    describe('external available windows', () => {
+      beforeEach(() => {
+        appointmentQueryBuilder.getOne!.mockResolvedValue(null);
+        mockOverrideService.getOverridesInRange.mockResolvedValue([]);
+        scheduleRepo.find!.mockResolvedValue([]);
+        mockComputationService.getExternalBusySlots.mockResolvedValue([]);
+      });
+
+      it('allows booking inside a containing window even with no schedule', async () => {
+        mockComputationService.getExternalAvailableWindows.mockResolvedValue([
+          {
+            start: new Date('2030-01-07T08:00:00.000Z'),
+            end: new Date('2030-01-07T12:00:00.000Z'),
+          },
+        ]);
+
+        await expect(service.isSlotAvailable(defaultOptions)).resolves.toEqual({
+          available: true,
+        });
+      });
+
+      it('does not allow booking when the window only partially covers the slot', async () => {
+        mockComputationService.getExternalAvailableWindows.mockResolvedValue([
+          {
+            start: new Date('2030-01-07T09:15:00.000Z'),
+            end: new Date('2030-01-07T12:00:00.000Z'),
+          },
+        ]);
+
+        const result = await service.isSlotAvailable(defaultOptions);
+
+        expect(result.available).toBe(false);
+        expect(result.reason).toBe('outside_schedule');
+      });
+
+      it('still blocks when a local unavailable override overlaps', async () => {
+        mockOverrideService.getOverridesInRange.mockResolvedValue([
+          createMockOverride({
+            isAvailable: false,
+            startAt: '2030-01-07T09:00:00',
+            endAt: '2030-01-07T10:00:00',
+          }),
+        ]);
+        mockComputationService.getExternalAvailableWindows.mockResolvedValue([
+          {
+            start: new Date('2030-01-07T08:00:00.000Z'),
+            end: new Date('2030-01-07T12:00:00.000Z'),
+          },
+        ]);
+
+        const result = await service.isSlotAvailable(defaultOptions);
+
+        expect(result.available).toBe(false);
+        expect(result.reason).toBe('blocked_by_override');
+      });
+
+      it('still blocks when an external busy event overlaps the window', async () => {
+        mockComputationService.getExternalAvailableWindows.mockResolvedValue([
+          {
+            start: new Date('2030-01-07T08:00:00.000Z'),
+            end: new Date('2030-01-07T12:00:00.000Z'),
+          },
+        ]);
+        mockComputationService.getExternalBusySlots.mockResolvedValue([
+          {
+            start: new Date('2030-01-07T09:00:00.000Z'),
+            end: new Date('2030-01-07T09:30:00.000Z'),
+          },
+        ]);
+
+        const result = await service.isSlotAvailable(defaultOptions);
+
+        expect(result.available).toBe(false);
+        expect(result.reason).toBe('external_conflict');
+      });
+
+      it('falls back to the schedule check when the provider fails', async () => {
+        mockComputationService.getExternalAvailableWindows.mockRejectedValue(
+          new Error('graph down'),
+        );
+
+        const result = await service.isSlotAvailable(defaultOptions);
+
+        expect(result.available).toBe(false);
+        expect(result.reason).toBe('outside_schedule');
+      });
+    });
 
     it('should return available true when no conflicts', async () => {
       appointmentQueryBuilder.getOne!.mockResolvedValue(null);
@@ -1166,6 +1255,7 @@ describe('CalendarAvailabilityService', () => {
         expect.any(Date),
         expect.any(Array),
         expect.objectContaining({ bufferBeforeMin: expect.any(Number) }),
+        [],
       );
     });
 

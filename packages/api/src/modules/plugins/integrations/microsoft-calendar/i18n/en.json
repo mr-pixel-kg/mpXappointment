@@ -48,6 +48,14 @@
       "label": "Block \"Free\" Events",
       "description": "Even events marked as Free in Outlook block booking slots"
     },
+    "freeAddsAvailability": {
+      "label": "Treat \"Free\" Events As Available",
+      "description": "Events marked as Free in Outlook open bookable time, just like an availability exception in mpXappointment. Works outside your weekly schedule. Blocked exceptions and overlapping Busy events still win."
+    },
+    "freeAvailabilityIncludesAllDay": {
+      "label": "Include All-Day \"Free\" Events",
+      "description": "An all-day event marked as Free opens the entire day for bookings"
+    },
     "blockAllDayEvents": {
       "label": "Block All-Day Events",
       "description": "All-day events block the entire day. Disabled by default because all-day events are often informational."

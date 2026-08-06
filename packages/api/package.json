@@ -146,8 +146,12 @@
     "transformIgnorePatterns": [
       "/node_modules/\\.pnpm/(?!(htmlparser2|domhandler|domutils|dom-serializer|domelementtype|entities)@)"
     ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/test/setup-logger.ts"
+    ],
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "**/*.(t|j)s",
+      "!test/**"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"

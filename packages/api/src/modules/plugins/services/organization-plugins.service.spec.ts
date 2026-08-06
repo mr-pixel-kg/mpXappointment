@@ -1,10 +1,6 @@
-import { ConflictException, ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-
-jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 import { createMockRepository, createMockQueryBuilder } from '../../../test/mocks';
 import { AuditService } from '../../audit/audit.service';

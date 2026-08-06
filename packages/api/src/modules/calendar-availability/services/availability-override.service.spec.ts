@@ -1,4 +1,4 @@
-import { BadRequestException, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -13,8 +13,6 @@ import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.
 import { AvailabilityOverride } from '../entities/availability-override.entity';
 import { AvailabilityOverrideTimeKind } from '../enums/availability-override-time-kind.enum';
 import { AvailabilityOverrideService } from './availability-override.service';
-
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
 describe('AvailabilityOverrideService', () => {
   let service: AvailabilityOverrideService;

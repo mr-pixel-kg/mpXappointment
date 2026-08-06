@@ -1,4 +1,4 @@
-import { BadRequestException, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { paginate } from 'nestjs-typeorm-paginate';
@@ -20,8 +20,6 @@ import { FormSubmissionsService } from './form-submissions.service';
 jest.mock('nestjs-typeorm-paginate', () => ({
   paginate: jest.fn(),
 }));
-
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
 describe('FormSubmissionsService', () => {
   let service: FormSubmissionsService;

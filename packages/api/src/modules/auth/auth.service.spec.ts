@@ -1,9 +1,7 @@
-import { Logger, UnauthorizedException } from '@nestjs/common';
+import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
-
-jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
 import { createMockConfigService } from '../../test/mocks';
 import { createMockSession, resetSessionFactory } from '../../test/factories';

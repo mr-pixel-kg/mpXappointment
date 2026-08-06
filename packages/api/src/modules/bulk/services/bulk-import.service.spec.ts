@@ -1,4 +1,4 @@
-import { BadRequestException, Logger } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 
@@ -14,9 +14,6 @@ import { MembersImportProcessor } from '../processors/members-import.processor';
 import { BulkImportService } from './bulk-import.service';
 import { CsvParserService } from './csv-parser.service';
 import { ZipHandlerService } from './zip-handler.service';
-
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
 describe('BulkImportService', () => {
   let service: BulkImportService;

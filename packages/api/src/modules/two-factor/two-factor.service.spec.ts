@@ -1,10 +1,7 @@
-import { BadRequestException, Logger, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-
-jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
 jest.mock('bcrypt', () => ({
   hash: jest.fn().mockResolvedValue('$2b$10$mockedhash'),

@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { createHash } from 'crypto';
@@ -23,8 +23,6 @@ describe('ApiKeysService', () => {
   const userId = 'user-1';
 
   beforeEach(async () => {
-    jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
-
     apiKeyRepository = createMockRepository<ApiKey>();
     quotaRepository = createMockRepository<OrganizationQuota>();
 

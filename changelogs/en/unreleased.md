@@ -10,6 +10,7 @@
 - Microsoft Calendar can optionally block all-day events and events that were cancelled in Outlook.
 - New buffer setting for Microsoft Calendar that blocks extra time before and after each Outlook event, for example for travel or preparation.
 - Microsoft Calendar availability blocking can now be switched off separately from appointment sync.
+- New "Treat 'Free' Events As Available" setting for the Microsoft Calendar plugin: events marked as "Free" in Outlook can now open bookable time, exactly like an availability exception in mpXappointment. This also works on days outside your weekly working hours, so you can open extra availability straight from Outlook. All-day "Free" events open the whole day and can be excluded with a separate setting. Blocking exceptions and overlapping "Busy" events still win, and the setting is switched off by default.
 - Bookings that cover whole days are now recognised as all-day appointments automatically, and are shown as "All day" instead of a "00:00 - 00:00" time range in emails, on the confirmation page and in the dashboard.
 - Availability exceptions can now be saved as real all-day entries. The exception editor keeps working the same way — switch on "All day" and pick a single day or a date range.
 - Appointment lists and the dashboard overview now show the number of days for multi-day all-day appointments.

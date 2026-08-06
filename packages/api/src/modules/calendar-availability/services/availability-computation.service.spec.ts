@@ -31,7 +31,9 @@ describe('AvailabilityComputationService', () => {
   let service: AvailabilityComputationService;
   let scheduleRepo: MockRepository<AvailabilitySchedule>;
   let overrideRepo: MockRepository<AvailabilityOverride>;
-  let mockPluginInvoker: jest.Mocked<Pick<PluginInvokerService, 'getExternalBusySlots'>>;
+  let mockPluginInvoker: jest.Mocked<
+    Pick<PluginInvokerService, 'getExternalBusySlots' | 'getExternalAvailableWindows'>
+  >;
 
   const CALENDAR_ID = 'calendar-1';
   const ORG_ID = 'org-1';
@@ -46,6 +48,7 @@ describe('AvailabilityComputationService', () => {
     overrideRepo = createMockRepository<AvailabilityOverride>();
     mockPluginInvoker = {
       getExternalBusySlots: jest.fn().mockResolvedValue([]),
+      getExternalAvailableWindows: jest.fn().mockResolvedValue([]),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -1512,6 +1515,257 @@ describe('AvailabilityComputationService', () => {
         }).format(slot.start);
         expect(localDay).toBe('2030-06-10');
       }
+    });
+  });
+
+  describe('external available windows', () => {
+    const SUNDAY = new Date('2030-01-06T00:00:00.000Z');
+    const SUNDAY_END = new Date('2030-01-06T23:59:59.999Z');
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2029-12-01T00:00:00.000Z'));
+      scheduleRepo.find!.mockResolvedValue([]);
+      overrideRepo.find!.mockResolvedValue([]);
+    });
+
+    it('opens bookable time on a day with no schedule at all', async () => {
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        SUNDAY_END,
+        60,
+        [],
+        DEFAULT_POLICY,
+        [
+          {
+            start: new Date('2030-01-06T09:00:00.000Z'),
+            end: new Date('2030-01-06T11:00:00.000Z'),
+          },
+        ],
+      );
+
+      expect(slots.map((s) => s.start.toISOString())).toEqual([
+        '2030-01-06T09:00:00.000Z',
+        '2030-01-06T10:00:00.000Z',
+      ]);
+    });
+
+    it('still returns nothing when there are no windows and no schedule', async () => {
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        SUNDAY_END,
+        60,
+        [],
+        DEFAULT_POLICY,
+        [],
+      );
+
+      expect(slots).toEqual([]);
+    });
+
+    it('lets a blocking override clip an external window', async () => {
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          isAvailable: false,
+          startAt: '2030-01-06T10:00:00',
+          endAt: '2030-01-06T11:00:00',
+        }),
+      ]);
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        SUNDAY_END,
+        60,
+        [],
+        DEFAULT_POLICY,
+        [
+          {
+            start: new Date('2030-01-06T09:00:00.000Z'),
+            end: new Date('2030-01-06T11:00:00.000Z'),
+          },
+        ],
+      );
+
+      expect(slots.map((s) => s.start.toISOString())).toEqual(['2030-01-06T09:00:00.000Z']);
+    });
+
+    it('lets an overlapping busy slot remove time inside an external window', async () => {
+      const busy: BusySlot[] = [
+        {
+          start: new Date('2030-01-06T09:00:00.000Z'),
+          end: new Date('2030-01-06T10:00:00.000Z'),
+        },
+      ];
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        SUNDAY_END,
+        60,
+        busy,
+        DEFAULT_POLICY,
+        [
+          {
+            start: new Date('2030-01-06T09:00:00.000Z'),
+            end: new Date('2030-01-06T11:00:00.000Z'),
+          },
+        ],
+      );
+
+      expect(slots.map((s) => s.start.toISOString())).toEqual(['2030-01-06T10:00:00.000Z']);
+    });
+
+    it('clips a multi-day window at local midnight boundaries', async () => {
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        new Date('2030-01-07T23:59:59.999Z'),
+        60,
+        [],
+        DEFAULT_POLICY,
+        [
+          {
+            start: new Date('2030-01-06T22:00:00.000Z'),
+            end: new Date('2030-01-07T02:00:00.000Z'),
+          },
+        ],
+      );
+
+      const byDate = slots.reduce<Record<string, string[]>>((acc, slot) => {
+        acc[slot.date] = acc[slot.date] ?? [];
+        acc[slot.date].push(slot.start.toISOString());
+        return acc;
+      }, {});
+
+      expect(byDate['2030-01-06']).toEqual(['2030-01-06T22:00:00.000Z']);
+      expect(byDate['2030-01-07']).toEqual([
+        '2030-01-07T00:00:00.000Z',
+        '2030-01-07T01:00:00.000Z',
+      ]);
+    });
+
+    it('produces the same slots as an equivalent isAvailable override', async () => {
+      const window = {
+        start: new Date('2030-01-06T09:00:00.000Z'),
+        end: new Date('2030-01-06T11:00:00.000Z'),
+      };
+
+      const fromExternal = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        SUNDAY_END,
+        60,
+        [],
+        DEFAULT_POLICY,
+        [window],
+      );
+
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          isAvailable: true,
+          startAt: '2030-01-06T09:00:00',
+          endAt: '2030-01-06T11:00:00',
+        }),
+      ]);
+
+      const fromOverride = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        SUNDAY_END,
+        60,
+        [],
+        DEFAULT_POLICY,
+        [],
+      );
+
+      expect(fromExternal.map((s) => s.start.toISOString())).toEqual(
+        fromOverride.map((s) => s.start.toISOString()),
+      );
+    });
+
+    it('keeps external windows aligned to wall clock across a DST transition', async () => {
+      const BERLIN = 'Europe/Berlin';
+
+      const slots = await service.computeAvailableSlots(
+        CALENDAR_ID,
+        BERLIN,
+        new Date('2030-03-31T00:00:00.000Z'),
+        new Date('2030-03-31T23:59:59.999Z'),
+        60,
+        [],
+        DEFAULT_POLICY,
+        [
+          {
+            start: new Date('2030-03-31T08:00:00.000Z'),
+            end: new Date('2030-03-31T10:00:00.000Z'),
+          },
+        ],
+      );
+
+      expect(slots.map((s) => s.start.toISOString())).toEqual([
+        '2030-03-31T08:00:00.000Z',
+        '2030-03-31T09:00:00.000Z',
+      ]);
+    });
+
+    it('marks a day available in computeDayAvailability from an external window alone', async () => {
+      const days = await service.computeDayAvailability(
+        CALENDAR_ID,
+        TIMEZONE,
+        SUNDAY,
+        SUNDAY_END,
+        [],
+        DEFAULT_POLICY,
+        [
+          {
+            start: new Date('2030-01-06T09:00:00.000Z'),
+            end: new Date('2030-01-06T11:00:00.000Z'),
+          },
+        ],
+      );
+
+      expect(days).toHaveLength(1);
+      expect(days[0].hasSchedule).toBe(true);
+      expect(days[0].available).toBe(true);
+      expect(days[0].windowStart?.toISOString()).toBe('2030-01-06T09:00:00.000Z');
+      expect(days[0].windowEnd?.toISOString()).toBe('2030-01-06T11:00:00.000Z');
+    });
+  });
+
+  describe('getExternalAvailableWindows', () => {
+    it('delegates to the plugin invoker', async () => {
+      const windows = [
+        {
+          start: new Date('2030-01-06T09:00:00.000Z'),
+          end: new Date('2030-01-06T11:00:00.000Z'),
+        },
+      ];
+      mockPluginInvoker.getExternalAvailableWindows.mockResolvedValue(
+        windows.map((w) => ({ ...w, source: 'microsoft-calendar' })),
+      );
+
+      const start = new Date('2030-01-06T00:00:00.000Z');
+      const end = new Date('2030-01-06T23:59:59.999Z');
+
+      const result = await service.getExternalAvailableWindows(ORG_ID, CALENDAR_ID, start, end);
+
+      expect(mockPluginInvoker.getExternalAvailableWindows).toHaveBeenCalledWith(
+        ORG_ID,
+        CALENDAR_ID,
+        start,
+        end,
+      );
+      expect(result).toHaveLength(1);
     });
   });
 });

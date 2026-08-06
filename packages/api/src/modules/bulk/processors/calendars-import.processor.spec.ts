@@ -1,4 +1,4 @@
-import { BadRequestException, Logger } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -12,8 +12,6 @@ import { StorageService } from '../../../storage/storage.service';
 import { BulkRowStatus } from '../interfaces/bulk.interfaces';
 import { MemberResolverService } from '../services/member-resolver.service';
 import { CalendarsImportProcessor } from './calendars-import.processor';
-
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 describe('CalendarsImportProcessor', () => {
   let processor: CalendarsImportProcessor;

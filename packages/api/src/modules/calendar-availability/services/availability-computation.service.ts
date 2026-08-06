@@ -52,6 +52,7 @@ export class AvailabilityComputationService {
     slotDurationMin: number,
     busySlots: BusySlot[],
     policy: ResolvedSchedulingPolicy,
+    externalAvailableWindows: TimeWindow[] = [],
   ): Promise<AvailableSlot[]> {
     const schedules = await this.scheduleRepository.find({
       where: { calendar: { id: calendarId } },
@@ -73,7 +74,11 @@ export class AvailabilityComputationService {
       return interval.startAt < rangeEndLocal && interval.endAt > rangeStartLocal;
     });
 
-    if (schedules.length === 0 && !relevantOverrides.some((o) => o.isAvailable)) {
+    if (
+      schedules.length === 0 &&
+      !relevantOverrides.some((o) => o.isAvailable) &&
+      externalAvailableWindows.length === 0
+    ) {
       return [];
     }
 
@@ -83,40 +88,13 @@ export class AvailabilityComputationService {
     const horizonEnd = this.computeHorizonEnd(now, policy.maxAdvanceBookingDays, timezone);
 
     for (const date of this.iterateDays(rangeStart, rangeEnd)) {
-      const dayOfWeek = this.getDayOfWeekForTimezone(date);
-
-      const daySchedules = schedulesByDay.get(dayOfWeek) ?? [];
-
-      let availableWindows: TimeWindow[] = daySchedules.map((s) =>
-        this.timeToTimestamp(date, s.startTime, s.endTime, timezone),
+      const { availableWindows, dayBlockingOverrides } = this.buildDayWindows(
+        date,
+        timezone,
+        schedulesByDay,
+        relevantOverrides,
+        externalAvailableWindows,
       );
-
-      const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date));
-      const dayBlockingOverrides: BusySlot[] = [];
-      const dayLocalDate = date.toISOString().split('T')[0];
-      const dayStart = this.naiveLocalToDate(`${dayLocalDate}T00:00:00`, timezone);
-      const dayEnd = this.naiveLocalToDate(`${dayLocalDate}T23:59:59`, timezone);
-
-      for (const override of dayOverrides) {
-        const overrideInterval = overrideNaiveInterval(override);
-        const overrideStart = this.naiveLocalToDate(overrideInterval.startAt, timezone);
-        const overrideEnd = this.naiveLocalToDate(overrideInterval.endAt, timezone);
-
-        const clippedStart = overrideStart < dayStart ? dayStart : overrideStart;
-        const clippedEnd = overrideEnd > dayEnd ? dayEnd : overrideEnd;
-
-        if (clippedEnd <= clippedStart) {
-          continue;
-        }
-
-        if (override.isAvailable) {
-          availableWindows.push({ start: clippedStart, end: clippedEnd });
-        } else {
-          dayBlockingOverrides.push({ start: clippedStart, end: clippedEnd });
-        }
-      }
-
-      availableWindows = this.mergeWindows(availableWindows);
 
       for (const window of availableWindows) {
         const windowSlots = this.generateSlots(window, slotDurationMin);
@@ -146,6 +124,7 @@ export class AvailabilityComputationService {
     rangeEnd: Date,
     busySlots: BusySlot[],
     policy: ResolvedSchedulingPolicy,
+    externalAvailableWindows: TimeWindow[] = [],
   ): Promise<DayAvailability[]> {
     const schedules = await this.scheduleRepository.find({
       where: { calendar: { id: calendarId } },
@@ -173,40 +152,13 @@ export class AvailabilityComputationService {
     const horizonEnd = this.computeHorizonEnd(now, policy.maxAdvanceBookingDays, timezone);
 
     for (const date of this.iterateDays(rangeStart, rangeEnd)) {
-      const dayOfWeek = this.getDayOfWeekForTimezone(date);
-
-      const daySchedules = schedulesByDay.get(dayOfWeek) ?? [];
-
-      let availableWindows: TimeWindow[] = daySchedules.map((s) =>
-        this.timeToTimestamp(date, s.startTime, s.endTime, timezone),
+      const { availableWindows, dayBlockingOverrides } = this.buildDayWindows(
+        date,
+        timezone,
+        schedulesByDay,
+        relevantOverrides,
+        externalAvailableWindows,
       );
-
-      const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date));
-      const dayBlockingOverrides: BusySlot[] = [];
-      const dayLocalDate = date.toISOString().split('T')[0];
-      const dayStart = this.naiveLocalToDate(`${dayLocalDate}T00:00:00`, timezone);
-      const dayEnd = this.naiveLocalToDate(`${dayLocalDate}T23:59:59`, timezone);
-
-      for (const override of dayOverrides) {
-        const overrideInterval = overrideNaiveInterval(override);
-        const overrideStart = this.naiveLocalToDate(overrideInterval.startAt, timezone);
-        const overrideEnd = this.naiveLocalToDate(overrideInterval.endAt, timezone);
-
-        const clippedStart = overrideStart < dayStart ? dayStart : overrideStart;
-        const clippedEnd = overrideEnd > dayEnd ? dayEnd : overrideEnd;
-
-        if (clippedEnd <= clippedStart) {
-          continue;
-        }
-
-        if (override.isAvailable) {
-          availableWindows.push({ start: clippedStart, end: clippedEnd });
-        } else {
-          dayBlockingOverrides.push({ start: clippedStart, end: clippedEnd });
-        }
-      }
-
-      availableWindows = this.mergeWindows(availableWindows);
 
       const dateStr = this.formatDate(date);
 
@@ -277,6 +229,65 @@ export class AvailabilityComputationService {
       where: { calendar: { id: calendarId } },
       order: { dayOfWeek: 'ASC', startTime: 'ASC' },
     });
+  }
+
+  private buildDayWindows(
+    date: Date,
+    timezone: string,
+    schedulesByDay: Map<DayOfWeek, AvailabilitySchedule[]>,
+    relevantOverrides: AvailabilityOverride[],
+    externalAvailableWindows: TimeWindow[],
+  ): { availableWindows: TimeWindow[]; dayBlockingOverrides: BusySlot[] } {
+    const dayOfWeek = this.getDayOfWeekForTimezone(date);
+    const daySchedules = schedulesByDay.get(dayOfWeek) ?? [];
+
+    const availableWindows: TimeWindow[] = daySchedules.map((s) =>
+      this.timeToTimestamp(date, s.startTime, s.endTime, timezone),
+    );
+
+    const dayBlockingOverrides: BusySlot[] = [];
+    const dayLocalDate = date.toISOString().split('T')[0];
+    const dayStart = this.naiveLocalToDate(`${dayLocalDate}T00:00:00`, timezone);
+    const dayEnd = this.naiveLocalToDate(`${dayLocalDate}T23:59:59`, timezone);
+
+    const dayOverrides = relevantOverrides.filter((o) => this.overlapsDay(o, date));
+
+    for (const override of dayOverrides) {
+      const overrideInterval = overrideNaiveInterval(override);
+      const overrideStart = this.naiveLocalToDate(overrideInterval.startAt, timezone);
+      const overrideEnd = this.naiveLocalToDate(overrideInterval.endAt, timezone);
+
+      const clipped = this.clipToDay(overrideStart, overrideEnd, dayStart, dayEnd);
+      if (!clipped) {
+        continue;
+      }
+
+      if (override.isAvailable) {
+        availableWindows.push(clipped);
+      } else {
+        dayBlockingOverrides.push(clipped);
+      }
+    }
+
+    for (const window of externalAvailableWindows) {
+      const clipped = this.clipToDay(window.start, window.end, dayStart, dayEnd);
+      if (clipped) {
+        availableWindows.push(clipped);
+      }
+    }
+
+    return { availableWindows: this.mergeWindows(availableWindows), dayBlockingOverrides };
+  }
+
+  private clipToDay(start: Date, end: Date, dayStart: Date, dayEnd: Date): TimeWindow | null {
+    const clippedStart = start < dayStart ? dayStart : start;
+    const clippedEnd = end > dayEnd ? dayEnd : end;
+
+    if (clippedEnd <= clippedStart) {
+      return null;
+    }
+
+    return { start: clippedStart, end: clippedEnd };
   }
 
   private groupSchedulesByDay(
@@ -492,5 +503,14 @@ export class AvailabilityComputationService {
     end: Date,
   ): Promise<BusySlot[]> {
     return this.pluginInvoker.getExternalBusySlots(organizationId, calendarId, start, end);
+  }
+
+  async getExternalAvailableWindows(
+    organizationId: string,
+    calendarId: string,
+    start: Date,
+    end: Date,
+  ): Promise<TimeWindow[]> {
+    return this.pluginInvoker.getExternalAvailableWindows(organizationId, calendarId, start, end);
   }
 }

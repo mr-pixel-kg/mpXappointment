@@ -1,4 +1,4 @@
-import { ConflictException, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -29,8 +29,6 @@ import { SortOrder } from '../../common/enums/sort-order.enum';
 import { OrganizationRole } from '../../common/enums/organization-role.enum';
 
 const TEST_STORAGE_BUCKET = 'test-bucket';
-
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
 jest.mock('nestjs-typeorm-paginate', () => ({
   paginate: jest.fn(),

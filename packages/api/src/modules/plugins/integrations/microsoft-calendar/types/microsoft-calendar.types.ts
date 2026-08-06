@@ -67,6 +67,8 @@ export interface MicrosoftBusyFilterOptions {
   blockAllDayEvents?: boolean;
   blockCancelledEvents?: boolean;
   busyBufferMinutes?: number;
+  freeAddsAvailability?: boolean;
+  freeAvailabilityIncludesAllDay?: boolean;
 }
 
 export interface MicrosoftCalendarEvent {

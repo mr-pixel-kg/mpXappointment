@@ -1,5 +1,8 @@
 import { PluginIdEnum } from '../../../constants/plugin.constants';
-import type { BusySlot } from '../../../infrastructure/interfaces/data-provider.interface';
+import type {
+  AvailableWindow,
+  BusySlot,
+} from '../../../infrastructure/interfaces/data-provider.interface';
 import type {
   MicrosoftBusyFilterOptions,
   MicrosoftCalendarEvent,
@@ -26,7 +29,7 @@ function isBlockingStatus(
     case 'workingElsewhere':
       return options.blockWorkingElsewhere !== false;
     case 'free':
-      return options.blockFree === true;
+      return options.freeAddsAvailability !== true && options.blockFree === true;
     default:
       return false;
   }
@@ -62,6 +65,42 @@ export function toBusySlots(
     .map((event) => ({
       start: new Date(event.start.getTime() - bufferMs),
       end: new Date(event.end.getTime() + bufferMs),
+      source: PluginIdEnum.MICROSOFT_CALENDAR,
+    }));
+}
+
+export function isAvailabilityEvent(
+  event: MicrosoftCalendarEvent,
+  options: MicrosoftBusyFilterOptions,
+): boolean {
+  if (options.freeAddsAvailability !== true) {
+    return false;
+  }
+
+  if (!isUsableRange(event.start, event.end)) {
+    return false;
+  }
+
+  if (event.isCancelled) {
+    return false;
+  }
+
+  if (event.isAllDay && options.freeAvailabilityIncludesAllDay === false) {
+    return false;
+  }
+
+  return event.showAs === 'free';
+}
+
+export function toAvailableWindows(
+  events: MicrosoftCalendarEvent[],
+  options: MicrosoftBusyFilterOptions,
+): AvailableWindow[] {
+  return events
+    .filter((event) => isAvailabilityEvent(event, options))
+    .map((event) => ({
+      start: new Date(event.start.getTime()),
+      end: new Date(event.end.getTime()),
       source: PluginIdEnum.MICROSOFT_CALENDAR,
     }));
 }

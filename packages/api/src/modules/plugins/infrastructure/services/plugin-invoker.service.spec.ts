@@ -2,11 +2,6 @@ import { Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 
-jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-
 import { AuditService } from '../../../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../../../audit/constants/audit.constants';
 import { PluginEventType, PluginIdEnum } from '../../constants/plugin.constants';

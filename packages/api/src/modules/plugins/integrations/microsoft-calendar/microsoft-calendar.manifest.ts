@@ -6,7 +6,7 @@ import { DYNAMIC_OPTIONS_CALENDARS } from './types/microsoft-calendar.types';
 export function createMicrosoftCalendarManifest(t: TranslateFunction): Omit<PluginManifest, 'id'> {
   return {
     name: t('manifest.name'),
-    version: '3.1.0',
+    version: '3.2.0',
     author: 'mpXappointment',
     description: t('manifest.description'),
     longDescription: t('manifest.longDescription'),
@@ -93,6 +93,24 @@ export function createMicrosoftCalendarManifest(t: TranslateFunction): Omit<Plug
           description: t('config.blockFree.description'),
           group: t('config.groups.availability'),
           visibleWhen: { availabilityEnabled: true },
+        },
+        freeAddsAvailability: {
+          type: 'boolean',
+          required: false,
+          default: false,
+          label: t('config.freeAddsAvailability.label'),
+          description: t('config.freeAddsAvailability.description'),
+          group: t('config.groups.availability'),
+          visibleWhen: { availabilityEnabled: true },
+        },
+        freeAvailabilityIncludesAllDay: {
+          type: 'boolean',
+          required: false,
+          default: true,
+          label: t('config.freeAvailabilityIncludesAllDay.label'),
+          description: t('config.freeAvailabilityIncludesAllDay.description'),
+          group: t('config.groups.availability'),
+          visibleWhen: { freeAddsAvailability: true },
         },
         blockAllDayEvents: {
           type: 'boolean',

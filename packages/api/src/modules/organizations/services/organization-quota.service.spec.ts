@@ -1,4 +1,4 @@
-import { ConflictException, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -13,8 +13,6 @@ import { OrganizationQuota } from '../entities/organization-quota.entity';
 import { OrganizationQuotaPlugin } from '../entities/organization-quota-plugin.entity';
 import { OrganizationPluginsService } from '../../plugins/services/organization-plugins.service';
 import { OrganizationQuotaService } from './organization-quota.service';
-
-jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
 
 describe('OrganizationQuotaService', () => {
   let service: OrganizationQuotaService;

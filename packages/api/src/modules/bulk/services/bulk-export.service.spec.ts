@@ -1,4 +1,3 @@
-import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -18,8 +17,6 @@ import { StorageService } from '../../../storage/storage.service';
 import { BulkExportService } from './bulk-export.service';
 import { CsvParserService } from './csv-parser.service';
 import { ZipHandlerService } from './zip-handler.service';
-
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 describe('BulkExportService', () => {
   let service: BulkExportService;

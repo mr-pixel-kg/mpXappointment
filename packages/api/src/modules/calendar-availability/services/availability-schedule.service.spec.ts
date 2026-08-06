@@ -1,4 +1,4 @@
-import { BadRequestException, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -13,8 +13,6 @@ import { ActorType, AuditStatus, EventTypes } from '../../audit/constants/audit.
 import { DayOfWeek } from '../enums/day-of-week.enum';
 import { AvailabilitySchedule } from '../entities/availability-schedule.entity';
 import { AvailabilityScheduleService } from './availability-schedule.service';
-
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
 describe('AvailabilityScheduleService', () => {
   let service: AvailabilityScheduleService;

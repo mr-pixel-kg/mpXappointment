@@ -16,7 +16,7 @@ import type {
   IPluginEventHandler,
   PluginEventPayload,
 } from '../interfaces/event-handler.interface';
-import type { BusySlot } from '../interfaces/data-provider.interface';
+import type { AvailableWindow, BusySlot } from '../interfaces/data-provider.interface';
 import type {
   HealthCheckResult,
   PluginHealthStatus,
@@ -168,6 +168,44 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
 
       if (slots) {
         results.push(...slots);
+      }
+    }
+
+    return results;
+  }
+
+  async getExternalAvailableWindows(
+    organizationId: string,
+    calendarId: string,
+    start: Date,
+    end: Date,
+  ): Promise<AvailableWindow[]> {
+    const providers = this.registry.getDataProviders(DataProviderType.CALENDAR_AVAILABILITY);
+    if (providers.length === 0) return [];
+
+    const results: AvailableWindow[] = [];
+
+    for (const provider of providers) {
+      if (!provider.instance.getAvailableWindows) continue;
+
+      const windows = await this.invokeWithContext(
+        provider.metadata.pluginId,
+        organizationId,
+        calendarId,
+        async (ctx) => {
+          this.logger.debug(
+            `Fetching available windows from ${provider.metadata.pluginId} for ${start.toISOString()} to ${end.toISOString()}`,
+          );
+          const availableWindows = await provider.instance.getAvailableWindows!(ctx, start, end);
+          this.logger.debug(
+            `Provider ${provider.metadata.pluginId} returned ${availableWindows.length} available window(s)`,
+          );
+          return availableWindows;
+        },
+      );
+
+      if (windows) {
+        results.push(...windows);
       }
     }
 

@@ -1,4 +1,4 @@
-import { BadRequestException, Logger } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { OrganizationRole } from '../../../common/enums/organization-role.enum';
@@ -8,8 +8,6 @@ import { MembershipsService } from '../../memberships/memberships.service';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { BulkRowStatus } from '../interfaces/bulk.interfaces';
 import { InvitationsImportProcessor } from './invitations-import.processor';
-
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 describe('InvitationsImportProcessor', () => {
   let processor: InvitationsImportProcessor;

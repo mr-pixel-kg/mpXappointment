@@ -1,10 +1,3 @@
-import { Logger } from '@nestjs/common';
-
-jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-
 import { Client } from '@microsoft/microsoft-graph-client';
 
 import { PluginIdEnum } from '../../../constants/plugin.constants';

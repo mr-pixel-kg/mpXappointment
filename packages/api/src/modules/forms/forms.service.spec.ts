@@ -1,4 +1,4 @@
-import { ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -30,8 +30,6 @@ import { Form } from './entities/form.entity';
 import { FormMember } from './entities/form-member.entity';
 import { FormsService } from './forms.service';
 import { TagsService } from '../tags/tags.service';
-
-jest.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
 
 jest.mock('nestjs-typeorm-paginate', () => ({
   paginate: jest.fn(),

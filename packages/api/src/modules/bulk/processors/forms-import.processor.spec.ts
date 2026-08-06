@@ -1,4 +1,4 @@
-import { BadRequestException, Logger } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { FormRole } from '../../../common/enums/form-role.enum';
@@ -10,8 +10,6 @@ import { OrganizationQuotaService } from '../../organizations/services/organizat
 import { BulkRowStatus } from '../interfaces/bulk.interfaces';
 import { MemberResolverService } from '../services/member-resolver.service';
 import { FormsImportProcessor } from './forms-import.processor';
-
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 describe('FormsImportProcessor', () => {
   let processor: FormsImportProcessor;

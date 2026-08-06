@@ -3,7 +3,7 @@ import type {
   MicrosoftCalendarEvent,
   MicrosoftShowAsStatus,
 } from '../types/microsoft-calendar.types';
-import { toBusySlots } from './busy-slot-filter';
+import { toAvailableWindows, toBusySlots } from './busy-slot-filter';
 
 function event(
   showAs: MicrosoftShowAsStatus,
@@ -197,5 +197,103 @@ describe('toBusySlots', () => {
     const [slot] = toBusySlots([event('busy')], defaults);
 
     expect(slot.source).toBe('microsoft-calendar');
+  });
+});
+
+describe('toAvailableWindows', () => {
+  const enabled: MicrosoftBusyFilterOptions = { freeAddsAvailability: true };
+
+  it('returns nothing when the feature is disabled', () => {
+    expect(toAvailableWindows([event('free')], {})).toHaveLength(0);
+    expect(toAvailableWindows([event('free')], { freeAddsAvailability: false })).toHaveLength(0);
+  });
+
+  it('turns free events into available windows when enabled', () => {
+    const [window] = toAvailableWindows([event('free')], enabled);
+
+    expect(window.start.toISOString()).toBe('2026-03-02T10:00:00.000Z');
+    expect(window.end.toISOString()).toBe('2026-03-02T11:00:00.000Z');
+    expect(window.source).toBe('microsoft-calendar');
+  });
+
+  it('ignores every status other than free', () => {
+    const events = [event('busy'), event('tentative'), event('oof'), event('workingElsewhere')];
+
+    expect(toAvailableWindows(events, enabled)).toHaveLength(0);
+  });
+
+  it('ignores unknown status events', () => {
+    expect(toAvailableWindows([event('unknown')], enabled)).toHaveLength(0);
+  });
+
+  it('includes all-day free events by default', () => {
+    expect(toAvailableWindows([event('free', { isAllDay: true })], enabled)).toHaveLength(1);
+  });
+
+  it('excludes all-day free events when freeAvailabilityIncludesAllDay is false', () => {
+    const options = { ...enabled, freeAvailabilityIncludesAllDay: false };
+
+    expect(toAvailableWindows([event('free', { isAllDay: true })], options)).toHaveLength(0);
+    expect(toAvailableWindows([event('free')], options)).toHaveLength(1);
+  });
+
+  it('ignores cancelled free events', () => {
+    expect(toAvailableWindows([event('free', { isCancelled: true })], enabled)).toHaveLength(0);
+  });
+
+  it('ignores unusable ranges', () => {
+    const inverted = event('free', {
+      start: new Date('2026-03-02T11:00:00Z'),
+      end: new Date('2026-03-02T10:00:00Z'),
+    });
+    const invalid = event('free', { start: new Date('nope'), end: new Date('nope') });
+
+    expect(toAvailableWindows([inverted, invalid], enabled)).toHaveLength(0);
+  });
+
+  it('never applies busyBufferMinutes to available windows', () => {
+    const [window] = toAvailableWindows([event('free')], {
+      ...enabled,
+      busyBufferMinutes: 30,
+    });
+
+    expect(window.start.toISOString()).toBe('2026-03-02T10:00:00.000Z');
+    expect(window.end.toISOString()).toBe('2026-03-02T11:00:00.000Z');
+  });
+
+  it('stops free events from blocking when they add availability instead', () => {
+    const contradictory: MicrosoftBusyFilterOptions = {
+      freeAddsAvailability: true,
+      blockFree: true,
+    };
+
+    expect(toBusySlots([event('free')], contradictory)).toHaveLength(0);
+    expect(toAvailableWindows([event('free')], contradictory)).toHaveLength(1);
+  });
+
+  it('leaves blockFree behaviour untouched when the feature is off', () => {
+    expect(toBusySlots([event('free')], { blockFree: true })).toHaveLength(1);
+  });
+
+  describe('backward compatibility with stored configs that predate these settings', () => {
+    it('does not add availability for configs without the new fields', () => {
+      const legacy = {
+        blockBusy: true,
+        blockFree: false,
+        busyBufferMinutes: 0,
+      } as MicrosoftBusyFilterOptions;
+
+      expect(toAvailableWindows([event('free')], legacy)).toHaveLength(0);
+      expect(toBusySlots([event('busy')], legacy)).toHaveLength(1);
+    });
+
+    it('treats an explicitly undefined freeAddsAvailability as disabled', () => {
+      const undefinedish = {
+        freeAddsAvailability: undefined,
+        freeAvailabilityIncludesAllDay: undefined,
+      } as MicrosoftBusyFilterOptions;
+
+      expect(toAvailableWindows([event('free')], undefinedish)).toHaveLength(0);
+    });
   });
 });

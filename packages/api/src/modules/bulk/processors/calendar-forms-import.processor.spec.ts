@@ -1,4 +1,4 @@
-import { BadRequestException, Logger } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 
 import { createMockQueryRunner, type MockQueryRunner } from '../../../test/mocks';
 import { Calendar } from '../../calendars/entities/calendar.entity';
@@ -6,8 +6,6 @@ import { CalendarForm } from '../../calendars/entities/calendar-form.entity';
 import { Form } from '../../forms/entities/form.entity';
 import { BulkRowStatus } from '../interfaces/bulk.interfaces';
 import { CalendarFormsImportProcessor } from './calendar-forms-import.processor';
-
-jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
 describe('CalendarFormsImportProcessor', () => {
   let processor: CalendarFormsImportProcessor;

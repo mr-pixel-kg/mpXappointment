@@ -188,12 +188,20 @@ export class CalendarAvailabilityService {
       excludeAppointmentId,
     );
 
-    const externalBusySlots = await this.computationService.getExternalBusySlots(
-      organizationId,
-      calendarId,
-      rangeStart,
-      rangeEnd,
-    );
+    const [externalBusySlots, externalAvailableWindows] = await Promise.all([
+      this.computationService.getExternalBusySlots(
+        organizationId,
+        calendarId,
+        rangeStart,
+        rangeEnd,
+      ),
+      this.computationService.getExternalAvailableWindows(
+        organizationId,
+        calendarId,
+        rangeStart,
+        rangeEnd,
+      ),
+    ]);
 
     const allBusyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
 
@@ -205,6 +213,7 @@ export class CalendarAvailabilityService {
       slotDuration,
       allBusyTimes,
       policy,
+      externalAvailableWindows,
     );
   }
 
@@ -236,12 +245,10 @@ export class CalendarAvailabilityService {
 
     const appointments = await this.getBookedAppointments(calendarId, start, end);
 
-    const externalBusySlots = await this.computationService.getExternalBusySlots(
-      organizationId,
-      calendarId,
-      start,
-      end,
-    );
+    const [externalBusySlots, externalAvailableWindows] = await Promise.all([
+      this.computationService.getExternalBusySlots(organizationId, calendarId, start, end),
+      this.computationService.getExternalAvailableWindows(organizationId, calendarId, start, end),
+    ]);
 
     const busyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
 
@@ -252,6 +259,7 @@ export class CalendarAvailabilityService {
       end,
       busyTimes,
       policy,
+      externalAvailableWindows,
     );
 
     const scheduledDays = days.filter((day) => day.hasSchedule);
@@ -339,7 +347,14 @@ export class CalendarAvailabilityService {
           : undefined,
       };
     }
-    if (overrideResult.hasAvailableOverride) {
+    const hasExternalAvailableWindow = await this.hasContainingExternalAvailableWindow(
+      organizationId,
+      calendarId,
+      start,
+      end,
+    );
+
+    if (overrideResult.hasAvailableOverride || hasExternalAvailableWindow) {
       const externalConflict = await this.checkExternalConflict(
         organizationId,
         calendarId,
@@ -465,12 +480,20 @@ export class CalendarAvailabilityService {
 
     const appointments = await this.getBookedAppointments(calendar.id, startDate, endDate);
 
-    const externalBusySlots = await this.computationService.getExternalBusySlots(
-      calendar.organization.id,
-      calendar.id,
-      startDate,
-      endDate,
-    );
+    const [externalBusySlots, externalAvailableWindows] = await Promise.all([
+      this.computationService.getExternalBusySlots(
+        calendar.organization.id,
+        calendar.id,
+        startDate,
+        endDate,
+      ),
+      this.computationService.getExternalAvailableWindows(
+        calendar.organization.id,
+        calendar.id,
+        startDate,
+        endDate,
+      ),
+    ]);
 
     const allBusyTimes = this.combineBookedAndExternal(appointments, externalBusySlots, policy);
 
@@ -481,6 +504,7 @@ export class CalendarAvailabilityService {
       endDate,
       allBusyTimes,
       policy,
+      externalAvailableWindows,
     );
 
     return {
@@ -795,6 +819,29 @@ export class CalendarAvailabilityService {
 
   private normalizeTimeString(time: string): string {
     return time.slice(0, 5);
+  }
+
+  private async hasContainingExternalAvailableWindow(
+    organizationId: string,
+    calendarId: string,
+    start: Date,
+    end: Date,
+  ): Promise<boolean> {
+    try {
+      const windows = await this.computationService.getExternalAvailableWindows(
+        organizationId,
+        calendarId,
+        start,
+        end,
+      );
+
+      return windows.some((window) => window.start <= start && window.end >= end);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to check external available windows: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+      return false;
+    }
   }
 
   private async checkExternalConflict(
