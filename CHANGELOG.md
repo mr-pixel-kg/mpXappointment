@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.9.0...v0.9.1) (2026-08-06)
+
+
+### Code Refactoring
+
+* harden external calendar availability checks ([8ca4210](https://github.com/mr-pixel-kg/mpXappointment/commit/8ca4210ec63a576a00b6379e62f91aaf8279a8e8))
+
 ## [0.9.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.8.0...v0.9.0) (2026-08-06)
 
 
