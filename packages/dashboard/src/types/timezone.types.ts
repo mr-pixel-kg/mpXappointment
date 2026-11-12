@@ -475,11 +475,10 @@ export function getTimezoneOffset(timezone: IANATimezone): string {
 export function formatTimezoneLabel(timezone: IANATimezone): string {
   const city = timezone.split('/').pop()?.replace(/_/g, ' ') || timezone;
   const offset = getTimezoneOffset(timezone);
-  const sign = offset.startsWith('-') ? '' : '+';
   const simplifiedOffset = offset
     .replace(/^([+-])0?(\d+):00$/, '$1$2')
     .replace(/^([+-])0?(\d+):(\d+)$/, '$1$2:$3');
-  return `${city} (GMT${sign}${simplifiedOffset})`;
+  return `${city} (GMT${simplifiedOffset})`;
 }
 
 export function getTimezoneRegion(timezone: IANATimezone): TimezoneRegion {
