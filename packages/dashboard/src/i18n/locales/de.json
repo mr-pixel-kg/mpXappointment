@@ -35,7 +35,9 @@
       "update": "Aktualisieren",
       "showPassword": "Passwort anzeigen",
       "hidePassword": "Passwort verbergen",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "clearFilters": "Filter zurücksetzen",
+      "copy": "Kopieren"
     },
     "status": {
       "loading": "Laden...",
@@ -59,7 +61,8 @@
       "error": "Fehler",
       "warning": "Warnung",
       "info": "Info",
-      "slugRenameHint": "Der alte Link funktioniert weiter und leitet auf den neuen weiter."
+      "slugRenameHint": "Der alte Link funktioniert weiter und leitet auf den neuen weiter.",
+      "optional": "optional"
     },
     "permissions": {
       "noEditPermission": "Sie haben keine Berechtigung für diese Aktion"
@@ -68,6 +71,13 @@
       "title": "Server nicht erreichbar",
       "description": "Wir versuchen, die Verbindung wiederherzustellen. Du bleibst angemeldet.",
       "retry": "Jetzt erneut versuchen"
+    },
+    "dangerZone": "Gefahrenzone",
+    "confirmByTyping": "Zur Bestätigung \"{text}\" eingeben",
+    "cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "empty": {
+      "noResults": "Keine Ergebnisse",
+      "noResultsDescription": "Versuchen Sie eine andere Suche oder setzen Sie die Filter zurück."
     }
   },
   "roles": {
@@ -318,7 +328,6 @@
     }
   },
   "navigation": {
-    "organization": "Organisation",
     "calendars": "Kalender",
     "forms": "Formulare",
     "dashboard": "Dashboard",

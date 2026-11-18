@@ -35,7 +35,9 @@
       "update": "Update",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
-      "retry": "Retry"
+      "retry": "Retry",
+      "clearFilters": "Clear filters",
+      "copy": "Copy"
     },
     "status": {
       "loading": "Loading...",
@@ -59,7 +61,8 @@
       "error": "Error",
       "warning": "Warning",
       "info": "Info",
-      "slugRenameHint": "The old link will keep working and redirect to the new one."
+      "slugRenameHint": "The old link will keep working and redirect to the new one.",
+      "optional": "optional"
     },
     "permissions": {
       "noEditPermission": "You don't have permission to perform this action"
@@ -68,6 +71,13 @@
       "title": "Can't reach the server",
       "description": "We're trying to reconnect. You stay signed in.",
       "retry": "Retry now"
+    },
+    "dangerZone": "Danger zone",
+    "confirmByTyping": "Type \"{text}\" to confirm",
+    "cannotBeUndone": "This action cannot be undone.",
+    "empty": {
+      "noResults": "No results",
+      "noResultsDescription": "Try a different search or clear the filters."
     }
   },
   "roles": {
@@ -318,7 +328,6 @@
     }
   },
   "navigation": {
-    "organization": "Organization",
     "calendars": "Calendars",
     "forms": "Forms",
     "dashboard": "Dashboard",
