@@ -9,12 +9,12 @@
     "lint:changelogs:fix": "tsx changelogs/scripts/lint.ts --fix"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.10",
+    "@biomejs/biome": "2.6.9",
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
-    "lefthook": "^2.1.9",
+    "lefthook": "^2.2.4",
     "lint-staged": "^16.4.0",
-    "oxlint": "^1.69.0",
-    "tsx": "^4.22.4"
+    "oxlint": "^1.95.0",
+    "tsx": "^4.23.15"
   }
 }
