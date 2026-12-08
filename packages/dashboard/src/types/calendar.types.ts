@@ -43,6 +43,7 @@ export interface CalendarResponseDto {
   role: CalendarRole | null;
   tags?: TagResponseDto[];
   members?: CalendarMemberPreview[];
+  promotedLinkCount?: number;
   avatar?: MediaResponse | null;
   bufferBeforeMin: number;
   bufferAfterMin: number;

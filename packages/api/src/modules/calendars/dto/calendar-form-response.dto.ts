@@ -39,6 +39,12 @@ export class CalendarFormResponseDto {
   @ApiProperty({ description: 'Whether appointments booked via this form require confirmation' })
   confirmationRequired: boolean;
 
+  @ApiProperty({
+    description:
+      'Whether this booking link is promoted to all organization members, even when the calendar is private',
+  })
+  isPromoted: boolean;
+
   @ApiPropertyOptional({
     nullable: true,
     description: 'Override for buffer before (minutes). null = inherit calendar.',

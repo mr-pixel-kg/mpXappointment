@@ -72,6 +72,10 @@ async function onToggleActive(calendarFormId: string, isActive: boolean) {
   await handleUpdateCalendarForm(calendarFormId, { isActive });
 }
 
+async function onTogglePromoted(calendarFormId: string, isPromoted: boolean) {
+  await handleUpdateCalendarForm(calendarFormId, { isPromoted });
+}
+
 async function onDetachForm(calendarFormId: string) {
   await handleDetachForm(calendarFormId);
 }
@@ -102,6 +106,7 @@ async function onDetachForm(calendarFormId: string) {
         @page-size-change="setCalendarFormsPageSize"
         @edit-form="openEditFormDialog"
         @toggle-active="onToggleActive"
+        @toggle-promoted="onTogglePromoted"
         @detach-form="onDetachForm"
         @attach-form="openAttachFormDialog"
       />

@@ -1252,7 +1252,11 @@
         "managePresets": "Vorlagen verwalten",
         "getEmbedCode": "Einbettungscode",
         "globalInstance": "Global",
-        "customInstance": "Benutzerdefiniert"
+        "customInstance": "Benutzerdefiniert",
+        "promoted": "Freigegeben",
+        "promotedHint": "Für alle Mitglieder der Organisation sichtbar, auch wenn der Kalender privat ist.",
+        "promote": "Für Organisation freigeben",
+        "unpromote": "Freigabe aufheben"
       },
       "embedDialog": {
         "title": "Buchungsformular einbetten",
@@ -1424,6 +1428,18 @@
         "description": "Verwalten Sie Plugins für diesen Kalender.",
         "noPlugins": "Keine Plugins für diesen Kalender verfügbar."
       }
+    },
+    "promotedLinks": {
+      "title": "Buchungslinks von {name}",
+      "description": "Für Ihre Organisation freigegeben.",
+      "empty": "Für diesen Kalender sind aktuell keine Buchungslinks freigegeben.",
+      "noInstances": "Aktuell ist keine Buchungsseite verfügbar. Bitte versuchen Sie es später erneut.",
+      "copy": "Link kopieren",
+      "open": "Link öffnen",
+      "linkCopied": "Buchungslink in die Zwischenablage kopiert",
+      "openAction": "Freigegebene Buchungslinks anzeigen",
+      "label": "Buchungslinks",
+      "copyFailed": "Link konnte nicht kopiert werden"
     }
   },
   "forms": {

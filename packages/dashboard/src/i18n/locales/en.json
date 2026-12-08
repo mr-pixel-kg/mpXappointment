@@ -1252,7 +1252,11 @@
         "managePresets": "Manage Presets",
         "getEmbedCode": "Get Embed Code",
         "globalInstance": "Global",
-        "customInstance": "Custom"
+        "customInstance": "Custom",
+        "promoted": "Promoted",
+        "promotedHint": "Visible to all organization members, even when the calendar is private.",
+        "promote": "Promote to organization",
+        "unpromote": "Stop promoting"
       },
       "embedDialog": {
         "title": "Embed Booking Form",
@@ -1428,6 +1432,18 @@
         "description": "Manage plugins for this calendar.",
         "noPlugins": "No plugins available for this calendar."
       }
+    },
+    "promotedLinks": {
+      "title": "Booking links of {name}",
+      "description": "Shared with your organization.",
+      "empty": "No booking links are promoted for this calendar right now.",
+      "noInstances": "No booking page is available right now. Please try again later.",
+      "copy": "Copy link",
+      "open": "Open link",
+      "linkCopied": "Booking link copied to clipboard",
+      "openAction": "Show promoted booking links",
+      "label": "Booking links",
+      "copyFailed": "Could not copy the link"
     }
   },
   "forms": {

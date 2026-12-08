@@ -28,6 +28,7 @@ import { MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { Calendar } from './entities/calendar.entity';
+import { CalendarForm } from './entities/calendar-form.entity';
 import { CalendarMember } from './entities/calendar-member.entity';
 import { CalendarsService } from './calendars.service';
 import { TagsService } from '../tags/tags.service';
@@ -44,6 +45,7 @@ describe('CalendarsService', () => {
   let service: CalendarsService;
   let calendarRepository: MockRepository<Calendar>;
   let calendarMemberRepository: MockRepository<CalendarMember>;
+  let calendarFormRepository: MockRepository<CalendarForm>;
   let mockOrganizationQuotaService: jest.Mocked<OrganizationQuotaService>;
   let mockMembershipsService: jest.Mocked<MembershipsService>;
   let mockAuditService: jest.Mocked<AuditService>;
@@ -72,6 +74,10 @@ describe('CalendarsService', () => {
 
     calendarRepository = createMockRepository<Calendar>();
     calendarMemberRepository = createMockRepository<CalendarMember>();
+    calendarFormRepository = createMockRepository<CalendarForm>();
+    const defaultPromotedQb = createMockQueryBuilder<CalendarForm>();
+    defaultPromotedQb.getRawMany!.mockResolvedValue([]);
+    calendarFormRepository.createQueryBuilder!.mockReturnValue(defaultPromotedQb as never);
 
     mockQueryRunner = {
       connect: jest.fn(),
@@ -137,6 +143,7 @@ describe('CalendarsService', () => {
         CalendarsService,
         { provide: getRepositoryToken(Calendar), useValue: calendarRepository },
         { provide: getRepositoryToken(CalendarMember), useValue: calendarMemberRepository },
+        { provide: getRepositoryToken(CalendarForm), useValue: calendarFormRepository },
         { provide: MembershipsService, useValue: mockMembershipsService },
         { provide: OrganizationQuotaService, useValue: mockOrganizationQuotaService },
         { provide: AuditService, useValue: mockAuditService },
@@ -688,6 +695,35 @@ describe('CalendarsService', () => {
       expect(result.items).toHaveLength(1);
       expect(result.items[0].role).toBe(CalendarRole.OWNER);
       expect(result.items[0].members).toHaveLength(1);
+    });
+
+    it('should attach promoted link counts per calendar', async () => {
+      const mockOrg = createMockOrganization({ id: organizationId });
+      setupPaginatedMocks();
+
+      (paginate as jest.Mock).mockResolvedValue({
+        items: [
+          createMockCalendar({ id: 'cal-1', organization: mockOrg }),
+          createMockCalendar({ id: 'cal-2', organization: mockOrg }),
+        ],
+        meta: { itemCount: 2, totalItems: 2, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
+      });
+
+      const mockMembersQb = createMockQueryBuilder<CalendarMember>();
+      mockMembersQb.getMany!.mockResolvedValue([]);
+      calendarMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockMembersQb as never);
+
+      const mockPromotedQb = createMockQueryBuilder<CalendarForm>();
+      mockPromotedQb.getRawMany!.mockResolvedValue([{ calendarId: 'cal-1', count: '2' }]);
+      calendarFormRepository.createQueryBuilder!.mockReturnValueOnce(mockPromotedQb as never);
+
+      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+
+      expect(mockPromotedQb.andWhere).toHaveBeenCalledWith('calendarForm.isPromoted = true');
+      expect(mockPromotedQb.andWhere).toHaveBeenCalledWith('calendarForm.isActive = true');
+      expect(mockPromotedQb.andWhere).toHaveBeenCalledWith('calendar.isActive = true');
+      expect(mockPromotedQb.andWhere).toHaveBeenCalledWith('form.isActive = true');
+      expect(result.items.map((c) => c.promotedLinkCount)).toEqual([2, 0]);
     });
 
     it('should apply visibility filter', async () => {

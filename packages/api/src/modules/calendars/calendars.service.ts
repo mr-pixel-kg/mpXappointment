@@ -38,6 +38,7 @@ import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { PaginatedCalendarResponseDto } from './dto/paginated-calendar-response.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
 import { Calendar } from './entities/calendar.entity';
+import { CalendarForm } from './entities/calendar-form.entity';
 import { CalendarMember } from './entities/calendar-member.entity';
 
 @Injectable()
@@ -50,6 +51,8 @@ export class CalendarsService {
     private readonly calendarRepository: Repository<Calendar>,
     @InjectRepository(CalendarMember)
     private readonly calendarMemberRepository: Repository<CalendarMember>,
+    @InjectRepository(CalendarForm)
+    private readonly calendarFormRepository: Repository<CalendarForm>,
     @Inject(forwardRef(() => MembershipsService))
     private readonly membershipsService: MembershipsService,
     @Inject(forwardRef(() => OrganizationQuotaService))
@@ -376,6 +379,30 @@ export class CalendarsService {
     };
   }
 
+  private async countPromotedLinks(calendarIds: string[]): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    if (!calendarIds.length) return counts;
+
+    const rows = await this.calendarFormRepository
+      .createQueryBuilder('calendarForm')
+      .innerJoin('calendarForm.calendar', 'calendar')
+      .innerJoin('calendarForm.form', 'form')
+      .select('calendar.id', 'calendarId')
+      .addSelect('COUNT(*)', 'count')
+      .where('calendar.id IN (:...calendarIds)', { calendarIds })
+      .andWhere('calendarForm.isPromoted = true')
+      .andWhere('calendarForm.isActive = true')
+      .andWhere('calendar.isActive = true')
+      .andWhere('form.isActive = true')
+      .groupBy('calendar.id')
+      .getRawMany<{ calendarId: string; count: string }>();
+
+    for (const row of rows) {
+      counts.set(row.calendarId, Number(row.count));
+    }
+    return counts;
+  }
+
   async findByOrganizationPaginated(
     organizationId: string,
     userId: string,
@@ -485,6 +512,7 @@ export class CalendarsService {
     }
 
     const tagsByCalendar = await this.tagsService.loadCalendarTags(calendarIds);
+    const promotedCounts = await this.countPromotedLinks(calendarIds);
 
     const items: CalendarResponseDto[] = result.items.map((calendar) => ({
       id: calendar.id,
@@ -505,6 +533,7 @@ export class CalendarsService {
       role: (roleMap.get(calendar.id) as CalendarRole) || null,
       tags: tagsByCalendar.get(calendar.id) || [],
       members: membersByCalendar.get(calendar.id) || [],
+      promotedLinkCount: promotedCounts.get(calendar.id) ?? 0,
       avatar: calendar.avatar
         ? {
             id: calendar.avatar.id,

@@ -5,6 +5,7 @@ import type {
   AttachFormDto,
   UpdateCalendarFormDto,
   PaginatedResponse,
+  PromotedLinkResponseDto,
 } from '@/types';
 
 export const calendarFormsApi = {
@@ -16,6 +17,16 @@ export const calendarFormsApi = {
     const { data } = await apiClient.get<PaginatedResponse<CalendarFormResponseDto>>(
       `/organizations/${organizationId}/calendars/${calendarId}/forms`,
       { params: query },
+    );
+    return data;
+  },
+
+  findPromoted: async (
+    organizationId: string,
+    calendarId: string,
+  ): Promise<PromotedLinkResponseDto[]> => {
+    const { data } = await apiClient.get<PromotedLinkResponseDto[]>(
+      `/organizations/${organizationId}/calendars/${calendarId}/promoted-links`,
     );
     return data;
   },

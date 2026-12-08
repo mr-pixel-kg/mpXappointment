@@ -10,6 +10,7 @@ import { AttachFormDto } from './dto/attach-form.dto';
 import { CalendarFormQueryDto } from './dto/calendar-form-query.dto';
 import { CalendarFormResponseDto } from './dto/calendar-form-response.dto';
 import { PaginatedCalendarFormResponseDto } from './dto/paginated-calendar-form-response.dto';
+import { PromotedLinkResponseDto } from './dto/promoted-link-response.dto';
 import { UpdateCalendarFormDto } from './dto/update-calendar-form.dto';
 import { Calendar } from './entities/calendar.entity';
 import { CalendarForm } from './entities/calendar-form.entity';
@@ -40,6 +41,7 @@ export class CalendarFormsService {
       slug: calendarForm.slug,
       isActive: calendarForm.isActive,
       confirmationRequired: calendarForm.confirmationRequired,
+      isPromoted: calendarForm.isPromoted,
       bufferBeforeMin: calendarForm.bufferBeforeMin,
       bufferAfterMin: calendarForm.bufferAfterMin,
       minBookingNoticeMin: calendarForm.minBookingNoticeMin,
@@ -82,6 +84,7 @@ export class CalendarFormsService {
       slug,
       isActive: dto.isActive ?? true,
       confirmationRequired: dto.confirmationRequired ?? false,
+      isPromoted: dto.isPromoted ?? false,
       bufferBeforeMin: dto.bufferBeforeMin ?? null,
       bufferAfterMin: dto.bufferAfterMin ?? null,
       minBookingNoticeMin: dto.minBookingNoticeMin ?? null,
@@ -159,6 +162,38 @@ export class CalendarFormsService {
     };
   }
 
+  async findPromotedByCalendar(
+    organizationId: string,
+    calendarId: string,
+  ): Promise<PromotedLinkResponseDto[]> {
+    const calendarForms = await this.calendarFormRepository
+      .createQueryBuilder('calendarForm')
+      .innerJoinAndSelect('calendarForm.calendar', 'calendar')
+      .innerJoinAndSelect('calendar.organization', 'organization')
+      .innerJoinAndSelect('calendarForm.form', 'form')
+      .leftJoinAndSelect('form.favicon', 'favicon')
+      .where('calendar.id = :calendarId', { calendarId })
+      .andWhere('organization.id = :organizationId', { organizationId })
+      .andWhere('calendarForm.isPromoted = true')
+      .andWhere('calendarForm.isActive = true')
+      .andWhere('calendar.isActive = true')
+      .andWhere('form.isActive = true')
+      .orderBy('form.name', 'ASC')
+      .getMany();
+
+    return calendarForms.map((cf) => ({
+      id: cf.id,
+      slug: cf.slug,
+      calendarSlug: cf.calendar.slug,
+      organizationSlug: cf.calendar.organization.slug,
+      form: {
+        name: cf.form.name,
+        description: cf.form.description,
+        faviconUrl: cf.form.favicon?.url ?? null,
+      },
+    }));
+  }
+
   async update(
     calendarFormId: string,
     userId: string,
@@ -196,10 +231,15 @@ export class CalendarFormsService {
       };
     }
 
+    if (dto.isPromoted !== undefined && dto.isPromoted !== calendarForm.isPromoted) {
+      changes.isPromoted = { old: calendarForm.isPromoted, new: dto.isPromoted };
+    }
+
     if (dto.slug !== undefined) calendarForm.slug = dto.slug;
     if (dto.isActive !== undefined) calendarForm.isActive = dto.isActive;
     if (dto.confirmationRequired !== undefined)
       calendarForm.confirmationRequired = dto.confirmationRequired;
+    if (dto.isPromoted !== undefined) calendarForm.isPromoted = dto.isPromoted;
 
     const policyFields = [
       'bufferBeforeMin',

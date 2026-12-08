@@ -45,6 +45,15 @@ export class AttachFormDto {
   confirmationRequired?: boolean;
 
   @ApiPropertyOptional({
+    description:
+      'Whether this booking link is promoted to all organization members, even when the calendar is private',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isPromoted?: boolean;
+
+  @ApiPropertyOptional({
     description: 'Override for buffer before each appointment (minutes). null = inherit calendar.',
     minimum: 0,
     nullable: true,

@@ -45,6 +45,9 @@ export class CalendarForm {
   @Column({ type: 'boolean', default: false })
   confirmationRequired: boolean;
 
+  @Column({ type: 'boolean', default: false })
+  isPromoted: boolean;
+
   @Column({ type: 'int', nullable: true })
   bufferBeforeMin: number | null;
 

@@ -19,6 +19,7 @@ export const createMockCalendarForm = (overrides: Partial<CalendarForm> = {}): C
     slug: overrides.slug ?? `booking-${calendarFormIdCounter}`,
     isActive: overrides.isActive ?? true,
     confirmationRequired: overrides.confirmationRequired ?? false,
+    isPromoted: overrides.isPromoted ?? false,
     bufferBeforeMin: 'bufferBeforeMin' in overrides ? overrides.bufferBeforeMin : null,
     bufferAfterMin: 'bufferAfterMin' in overrides ? overrides.bufferAfterMin : null,
     minBookingNoticeMin: 'minBookingNoticeMin' in overrides ? overrides.minBookingNoticeMin : null,

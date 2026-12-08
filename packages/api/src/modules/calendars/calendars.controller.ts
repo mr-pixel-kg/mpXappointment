@@ -46,6 +46,7 @@ import { CreateCalendarDto } from './dto/create-calendar.dto';
 import { PaginatedCalendarFormResponseDto } from './dto/paginated-calendar-form-response.dto';
 import { PaginatedCalendarMemberResponseDto } from './dto/paginated-calendar-member-response.dto';
 import { PaginatedCalendarResponseDto } from './dto/paginated-calendar-response.dto';
+import { PromotedLinkResponseDto } from './dto/promoted-link-response.dto';
 import { UpdateCalendarDto } from './dto/update-calendar.dto';
 import { UpdateCalendarFormDto } from './dto/update-calendar-form.dto';
 import { UpdateCalendarMemberDto } from './dto/update-calendar-member.dto';
@@ -334,6 +335,23 @@ export class CalendarsController {
     @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
   ): Promise<CalendarResponseDto> {
     return await this.calendarsService.deleteAvatar(calendar.id, calendarMember);
+  }
+
+  @Get('organizations/:organizationId/calendars/:calendarId/promoted-links')
+  @RequirePermissions(['organization:calendars.read'])
+  @ApiOperation({
+    summary: 'List Promoted Booking Links',
+    description:
+      'Booking links the calendar owners promoted to all organization members. Does not require access to the calendar itself.',
+  })
+  @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
+  @ApiParam({ name: 'calendarId', description: 'Calendar ID', format: 'uuid' })
+  @ApiResponse({ status: 200, type: [PromotedLinkResponseDto] })
+  async findPromotedLinks(
+    @ActiveOrganization('organization') organization: Organization,
+    @Param('calendarId', ParseUUIDPipe) calendarId: string,
+  ): Promise<PromotedLinkResponseDto[]> {
+    return this.calendarFormsService.findPromotedByCalendar(organization.id, calendarId);
   }
 
   @Get('organizations/:organizationId/calendars/:calendarId/forms')

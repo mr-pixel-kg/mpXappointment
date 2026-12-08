@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import CalendarCard from './CalendarCard.vue';
+import PromotedLinksSheet from './PromotedLinksSheet.vue';
 import { getContrastColor } from '@/utils/color';
 import { useTags } from '@/composables/useTags';
 import {
@@ -121,6 +122,14 @@ function handlePageSizeChange(
 
 function handleCalendarClick(calendar: CalendarResponseDto) {
   emit('calendarClick', calendar);
+}
+
+const promotedLinksCalendar = ref<CalendarResponseDto | null>(null);
+const promotedLinksOpen = ref(false);
+
+function handleShowPromotedLinks(calendar: CalendarResponseDto) {
+  promotedLinksCalendar.value = calendar;
+  promotedLinksOpen.value = true;
 }
 
 function getGroupKey(tagId: string): string {
@@ -292,6 +301,7 @@ const ungroupedItems = computed(() => {
           :key="calendar.id"
           :calendar="calendar"
           @click="handleCalendarClick(calendar)"
+          @show-promoted-links="handleShowPromotedLinks(calendar)"
         />
       </div>
 
@@ -326,6 +336,7 @@ const ungroupedItems = computed(() => {
               :key="calendar.id"
               :calendar="calendar"
               @click="handleCalendarClick(calendar)"
+              @show-promoted-links="handleShowPromotedLinks(calendar)"
             />
           </div>
         </CollapsibleContent>
@@ -341,6 +352,7 @@ const ungroupedItems = computed(() => {
         :key="calendar.id"
         :calendar="calendar"
         @click="handleCalendarClick(calendar)"
+        @show-promoted-links="handleShowPromotedLinks(calendar)"
       />
     </div>
 
@@ -402,5 +414,11 @@ const ungroupedItems = computed(() => {
         </div>
       </div>
     </div>
+
+    <PromotedLinksSheet
+      v-model:open="promotedLinksOpen"
+      :calendar="promotedLinksCalendar"
+      :organization-id="currentOrganizationId ?? ''"
+    />
   </div>
 </template>

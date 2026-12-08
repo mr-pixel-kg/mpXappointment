@@ -46,6 +46,13 @@ export class CalendarResponseDto {
   })
   members?: CalendarMemberPreviewDto[];
 
+  @ApiPropertyOptional({
+    example: 0,
+    description:
+      'Number of active booking links promoted to all organization members (list endpoint only)',
+  })
+  promotedLinkCount?: number;
+
   @ApiPropertyOptional({ type: [TagResponseDto], description: 'Tags assigned to this calendar' })
   tags?: TagResponseDto[];
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Globe, Lock } from 'lucide-vue-next';
+import { Globe, Link2, Lock } from 'lucide-vue-next';
 import { Card, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   click: [];
+  showPromotedLinks: [];
 }>();
 
 function getInitials(name: string) {
@@ -31,6 +32,9 @@ function getMemberInitials(firstName: string, lastName: string) {
 
 const isPublic = computed(() => props.calendar.visibility === 'organization');
 const isLocked = computed(() => props.calendar.visibility === 'private' && !props.calendar.role);
+const promotedLinkCount = computed(() => props.calendar.promotedLinkCount ?? 0);
+const showPromotedEntry = computed(() => isLocked.value && promotedLinkCount.value > 0);
+const dimClass = computed(() => (isLocked.value ? 'opacity-50' : ''));
 const sortedMembers = computed(() => {
   const members = props.calendar.members || [];
   return [...members].sort((a, b) => {
@@ -46,14 +50,18 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
 <template>
   <Card
     class="relative flex h-48 flex-col gap-0 overflow-hidden p-4"
-    :class="isLocked ? 'opacity-50' : 'cursor-pointer'"
+    :class="isLocked ? 'border-border/50 bg-card/50' : 'cursor-pointer'"
     @click="!isLocked && emit('click')"
   >
     <div
       class="absolute inset-y-0 left-0 w-1"
+      :class="dimClass"
       :style="{ backgroundColor: calendar.color || '#6b7280' }"
     />
-    <div class="absolute top-4 right-4 flex items-center gap-3">
+    <div
+      class="absolute top-4 right-4 flex items-center gap-3"
+      :class="dimClass"
+    >
       <span class="relative flex h-3 w-3">
         <span
           class="absolute inline-flex h-full w-full rounded-full"
@@ -67,7 +75,10 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
       </span>
     </div>
 
-    <div class="mb-3 flex items-start gap-3">
+    <div
+      class="mb-3 flex items-start gap-3"
+      :class="dimClass"
+    >
       <Avatar class="h-10 w-10 rounded-md">
         <AvatarImage
           v-if="calendar.avatar?.url"
@@ -109,6 +120,7 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
 
     <CardDescription
       class="flex-1 overflow-hidden text-xs text-ellipsis"
+      :class="dimClass"
       style="hyphens: auto; word-break: break-word"
     >
       {{ calendar.description || t('calendars.noDescription') }}
@@ -119,6 +131,7 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
         <div
           v-if="displayedMembers.length > 0"
           class="*:data-[slot=avatar]:border-card flex flex-row-reverse -space-x-2 space-x-reverse"
+          :class="dimClass"
         >
           <Avatar
             v-if="remainingMembersCount > 0"
@@ -141,22 +154,37 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
         </div>
         <div v-else />
 
-        <Badge
-          :variant="isPublic ? 'default' : 'secondary'"
-          class="text-xs"
-        >
-          <Globe
-            v-if="isPublic"
-            class="mr-1 h-3 w-3"
-          />
-          <Lock
-            v-else
-            class="mr-1 h-3 w-3"
-          />
-          {{
-            isPublic ? t('calendars.visibility.organization') : t('calendars.visibility.private')
-          }}
-        </Badge>
+        <div class="flex items-center gap-1">
+          <Badge
+            v-if="showPromotedEntry"
+            as="button"
+            type="button"
+            variant="outline"
+            class="hover:border-primary/60 hover:text-primary hover:bg-accent cursor-pointer transition-colors"
+            :title="t('calendars.promotedLinks.openAction')"
+            @click.stop="emit('showPromotedLinks')"
+          >
+            <Link2 />
+            {{ t('calendars.promotedLinks.label') }}
+          </Badge>
+          <Badge
+            :variant="isPublic ? 'default' : 'secondary'"
+            class="text-xs"
+            :class="dimClass"
+          >
+            <Globe
+              v-if="isPublic"
+              class="mr-1 h-3 w-3"
+            />
+            <Lock
+              v-else
+              class="mr-1 h-3 w-3"
+            />
+            {{
+              isPublic ? t('calendars.visibility.organization') : t('calendars.visibility.private')
+            }}
+          </Badge>
+        </div>
       </div>
     </CardFooter>
   </Card>

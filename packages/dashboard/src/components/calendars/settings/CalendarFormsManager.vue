@@ -16,6 +16,7 @@ import {
   Code,
   Globe,
   Server,
+  Megaphone,
 } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type {
@@ -65,6 +66,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { BookingLinkPresetsSheet, EmbedEditorDialog } from '@/components/calendars/settings';
 import { buildReturnState } from '@/composables/useReturnNavigation';
+import { buildBookingUrl } from '@/utils/booking-url';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -87,6 +89,7 @@ const emit = defineEmits<{
   editForm: [calendarForm: CalendarFormResponseDto];
   detachForm: [calendarFormId: string];
   toggleActive: [calendarFormId: string, isActive: boolean];
+  togglePromoted: [calendarFormId: string, isPromoted: boolean];
   'update:searchValue': [value: string];
   pageChange: [page: number];
   pageSizeChange: [size: number];
@@ -195,6 +198,10 @@ function handleToggleActive(calendarForm: CalendarFormResponseDto) {
   emit('toggleActive', calendarForm.id, !calendarForm.isActive);
 }
 
+function handleTogglePromoted(calendarForm: CalendarFormResponseDto) {
+  emit('togglePromoted', calendarForm.id, !calendarForm.isPromoted);
+}
+
 function handleDetachClick(calendarForm: CalendarFormResponseDto) {
   formToDetach.value = calendarForm;
   showDetachDialog.value = true;
@@ -209,11 +216,7 @@ function confirmDetach() {
 }
 
 function openBookingLink(calendarFormSlug: string, instance: OrgBookingInstanceResponseDto) {
-  const baseUrl = instance.baseUrl.replace(/\/+$/, '');
-  const url =
-    instance.organizationSlug === null
-      ? `${baseUrl}/${props.orgSlug}/${props.calendarSlug}/${calendarFormSlug}`
-      : `${baseUrl}/${props.calendarSlug}/${calendarFormSlug}`;
+  const url = buildBookingUrl(instance, props.orgSlug, props.calendarSlug, calendarFormSlug);
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
@@ -406,6 +409,22 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
                 >
                   {{ t('calendars.settings.formsManager.inactive') }}
                 </Badge>
+                <TooltipProvider v-if="row.original.isPromoted">
+                  <Tooltip>
+                    <TooltipTrigger as-child>
+                      <Badge
+                        variant="secondary"
+                        class="ml-1 border-blue-500/50 bg-blue-500/10 text-blue-600"
+                      >
+                        <Megaphone class="mr-1 h-3 w-3" />
+                        {{ t('calendars.settings.formsManager.promoted') }}
+                      </Badge>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{{ t('calendars.settings.formsManager.promotedHint') }}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               </TableCell>
 
               <TableCell>
@@ -457,6 +476,14 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
                     <DropdownMenuItem @click="handleToggleActive(row.original)">
                       <Power class="mr-2 h-4 w-4" />
                       {{ t('calendars.settings.formsManager.toggleActive') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem @click="handleTogglePromoted(row.original)">
+                      <Megaphone class="mr-2 h-4 w-4" />
+                      {{
+                        row.original.isPromoted
+                          ? t('calendars.settings.formsManager.unpromote')
+                          : t('calendars.settings.formsManager.promote')
+                      }}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem

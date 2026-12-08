@@ -387,6 +387,39 @@ describe('CalendarFormsService', () => {
       );
     });
 
+    it('should toggle isPromoted and log the change', async () => {
+      const mockCalendar = createMockCalendar({ id: 'cal-1', name: 'My Calendar' });
+      const mockForm = createMockForm({ id: 'form-1', name: 'Booking Form' });
+      const existing = createMockCalendarForm({
+        id: 'cf-1',
+        calendar: mockCalendar,
+        form: mockForm,
+        isPromoted: false,
+      });
+      const updated = createMockCalendarForm({
+        id: 'cf-1',
+        calendar: mockCalendar,
+        form: mockForm,
+        isPromoted: true,
+      });
+
+      calendarFormRepository
+        .findOne!.mockResolvedValueOnce(existing)
+        .mockResolvedValueOnce(updated);
+
+      const result = await service.update('cf-1', userId, { isPromoted: true });
+
+      expect(calendarFormRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ isPromoted: true }),
+      );
+      expect(result.isPromoted).toBe(true);
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          changes: { isPromoted: { old: false, new: true } },
+        }),
+      );
+    });
+
     it('should throw BadRequestException when slug is already in use', async () => {
       const mockCalendar = createMockCalendar({ id: 'cal-1' });
       const existingCalendarForm = createMockCalendarForm({
@@ -493,6 +526,59 @@ describe('CalendarFormsService', () => {
     });
   });
 
+  describe('findPromotedByCalendar', () => {
+    it('should scope the query to the organization and to promoted, active links', async () => {
+      const mockOrg = createMockOrganization({ id: 'org-1', slug: 'acme' });
+      const mockCalendar = createMockCalendar({
+        id: 'cal-1',
+        slug: 'team',
+        organization: mockOrg,
+      });
+      const mockForm = createMockForm({
+        id: 'form-1',
+        name: 'Intro call',
+        description: 'Short intro',
+      });
+      mockQueryBuilder.getMany!.mockResolvedValue([
+        createMockCalendarForm({
+          id: 'cf-1',
+          calendar: mockCalendar,
+          form: mockForm,
+          slug: 'intro',
+          isPromoted: true,
+        }),
+      ]);
+
+      const result = await service.findPromotedByCalendar('org-1', 'cal-1');
+
+      expect(mockQueryBuilder.where).toHaveBeenCalledWith('calendar.id = :calendarId', {
+        calendarId: 'cal-1',
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('organization.id = :organizationId', {
+        organizationId: 'org-1',
+      });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('calendarForm.isPromoted = true');
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('calendarForm.isActive = true');
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('calendar.isActive = true');
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('form.isActive = true');
+      expect(result).toEqual([
+        {
+          id: 'cf-1',
+          slug: 'intro',
+          calendarSlug: 'team',
+          organizationSlug: 'acme',
+          form: { name: 'Intro call', description: 'Short intro', faviconUrl: null },
+        },
+      ]);
+    });
+
+    it('should return an empty list when nothing matches (e.g. calendar from another org)', async () => {
+      mockQueryBuilder.getMany!.mockResolvedValue([]);
+
+      await expect(service.findPromotedByCalendar('org-other', 'cal-1')).resolves.toEqual([]);
+    });
+  });
+
   describe('toResponse', () => {
     it('should map calendar form entity to response DTO', () => {
       const mockCalendar = createMockCalendar({ id: 'cal-1' });
@@ -528,6 +614,7 @@ describe('CalendarFormsService', () => {
         slug: 'my-slug',
         isActive: true,
         confirmationRequired: false,
+        isPromoted: false,
         bufferBeforeMin: null,
         bufferAfterMin: null,
         minBookingNoticeMin: null,

@@ -14,6 +14,7 @@ export interface CalendarFormResponseDto {
   slug: string;
   isActive: boolean;
   confirmationRequired: boolean;
+  isPromoted: boolean;
   settings: Record<string, unknown> | null;
   bufferBeforeMin: number | null;
   bufferAfterMin: number | null;
@@ -30,6 +31,7 @@ export interface AttachFormDto {
   slug?: string;
   isActive?: boolean;
   confirmationRequired?: boolean;
+  isPromoted?: boolean;
   settings?: Record<string, unknown>;
   bufferBeforeMin?: number | null;
   bufferAfterMin?: number | null;
@@ -43,6 +45,7 @@ export interface UpdateCalendarFormDto {
   slug?: string;
   isActive?: boolean;
   confirmationRequired?: boolean;
+  isPromoted?: boolean;
   settings?: Record<string, unknown>;
   bufferBeforeMin?: number | null;
   bufferAfterMin?: number | null;
@@ -57,4 +60,16 @@ export interface CalendarFormQueryDto {
   limit?: number;
   search?: string;
   isActive?: boolean;
+}
+
+export interface PromotedLinkResponseDto {
+  id: string;
+  slug: string;
+  calendarSlug: string;
+  organizationSlug: string;
+  form: {
+    name: string;
+    description: string | null;
+    faviconUrl: string | null;
+  };
 }
