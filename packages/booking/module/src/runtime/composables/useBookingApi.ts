@@ -12,6 +12,8 @@ import {
   type PublicDayAvailabilityQueryDto,
   type PublicDayAvailabilityResponseDto,
   type ResolvedBookingLinkPresetDto,
+  type PublicGroupBookingResponseDto,
+  type PublicGroupBookingSubmissionResponseDto,
 } from '#imports';
 import { ofetch } from 'ofetch';
 
@@ -38,6 +40,15 @@ export interface BookingApi {
   getByCancellationToken(token: string): Promise<PublicAppointmentResponseDto>;
   cancelByToken(token: string, payload?: CancelAppointmentDto): Promise<void>;
   resolvePreset(token: string): Promise<ResolvedBookingLinkPresetDto>;
+  getGroupByToken(token: string): Promise<PublicGroupBookingResponseDto>;
+  getGroupAvailability(
+    token: string,
+    query: PublicAvailabilityQueryDto,
+  ): Promise<PublicAvailabilityResponseDto>;
+  submitGroup(
+    token: string,
+    payload: PublicBookingSubmitDto,
+  ): Promise<PublicGroupBookingSubmissionResponseDto>;
 }
 
 export function useBookingApi(): BookingApi {
@@ -122,6 +133,29 @@ export function useBookingApi(): BookingApi {
 
     resolvePreset(token: string): Promise<ResolvedBookingLinkPresetDto> {
       return apiFetch(`/public/book/resolve-preset/${token}`);
+    },
+
+    getGroupByToken(token: string): Promise<PublicGroupBookingResponseDto> {
+      return apiFetch(`/public/group-book/${encodeURIComponent(token)}`);
+    },
+
+    getGroupAvailability(
+      token: string,
+      query: PublicAvailabilityQueryDto,
+    ): Promise<PublicAvailabilityResponseDto> {
+      return apiFetch(`/public/group-book/${encodeURIComponent(token)}/availability`, {
+        params: query,
+      });
+    },
+
+    submitGroup(
+      token: string,
+      payload: PublicBookingSubmitDto,
+    ): Promise<PublicGroupBookingSubmissionResponseDto> {
+      return apiFetch(`/public/group-book/${encodeURIComponent(token)}`, {
+        method: 'POST',
+        body: payload,
+      });
     },
   };
 }

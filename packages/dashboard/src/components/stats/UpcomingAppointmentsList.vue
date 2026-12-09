@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { Users } from 'lucide-vue-next';
 import type { UpcomingAppointment } from '@/types/stats.types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -98,9 +99,16 @@ function timeLabel(apt: UpcomingAppointment): string {
             </p>
           </div>
           <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-medium">
-              {{ apt.attendeeInfo?.firstName }} {{ apt.attendeeInfo?.lastName }}
-            </p>
+            <div class="flex items-center gap-1.5">
+              <p class="truncate text-sm font-medium">
+                {{ apt.attendeeInfo?.firstName }} {{ apt.attendeeInfo?.lastName }}
+              </p>
+              <Users
+                v-if="apt.groupId"
+                class="text-muted-foreground size-3.5 shrink-0"
+                :aria-label="t('calendars.settings.appointments.group.badge')"
+              />
+            </div>
             <p class="text-muted-foreground truncate text-xs">
               {{ apt.calendarName }}
             </p>

@@ -111,6 +111,7 @@ async function confirmAppointment() {
           :time-kind="appointment.timeKind"
           :start-date="appointment.startDate"
           :end-date="appointment.endDate"
+          :participants="appointment.group?.memberNames"
         />
 
         <BookingError

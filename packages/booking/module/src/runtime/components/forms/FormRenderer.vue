@@ -9,6 +9,7 @@ import {
   useI18n,
   useNuxtApp,
   watch,
+  type BookingSource,
   type FormSchema,
   type FormStep,
 } from '#imports';
@@ -19,6 +20,7 @@ const props = defineProps<{
   previewMode?: boolean;
   initialData?: Record<string, unknown>;
   calendarFormId?: string;
+  availabilitySource?: BookingSource;
   stepper?: boolean;
   disabled?: boolean;
 }>();
@@ -246,6 +248,7 @@ function handleValueUpdate(fieldId: string, value: unknown) {
                 :disabled="disabled"
                 :preview-mode="previewMode"
                 :calendar-form-id="calendarFormId"
+                :availability-source="availabilitySource"
                 @update:value="handleValueUpdate"
               />
             </CardContent>

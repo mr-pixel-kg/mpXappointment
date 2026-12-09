@@ -3,7 +3,13 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Globe, Link2, Lock } from 'lucide-vue-next';
 import { Card, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarImage,
+  type AvatarGroupItem,
+} from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { getContrastColor } from '@/utils/color';
 import type { CalendarResponseDto } from '@/types';
@@ -43,8 +49,13 @@ const sortedMembers = computed(() => {
     return 0;
   });
 });
-const displayedMembers = computed(() => sortedMembers.value.slice(0, 4));
-const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.length - 4));
+const memberAvatars = computed<AvatarGroupItem[]>(() =>
+  sortedMembers.value.map((member) => ({
+    id: member.id,
+    imageUrl: member.user.avatar?.url,
+    fallback: getMemberInitials(member.user.firstName, member.user.lastName),
+  })),
+);
 </script>
 
 <template>
@@ -123,30 +134,11 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
 
     <CardFooter class="mt-auto w-full p-0">
       <div class="flex w-full items-center justify-between">
-        <div
-          v-if="displayedMembers.length > 0"
-          class="*:data-[slot=avatar]:border-card flex flex-row-reverse -space-x-2 space-x-reverse"
+        <AvatarGroup
+          v-if="memberAvatars.length > 0"
+          :items="memberAvatars"
           :class="dimClass"
-        >
-          <Avatar
-            v-if="remainingMembersCount > 0"
-            class="h-7 w-7 rounded-full"
-          >
-            <AvatarFallback class="bg-muted text-xs">
-              +{{ remainingMembersCount }}
-            </AvatarFallback>
-          </Avatar>
-          <Avatar
-            v-for="member in [...displayedMembers].reverse()"
-            :key="member.id"
-            class="h-7 w-7 rounded-full"
-          >
-            <AvatarImage :src="member.user.avatar?.url ?? ''" />
-            <AvatarFallback class="text-xs">
-              {{ getMemberInitials(member.user.firstName, member.user.lastName) }}
-            </AvatarFallback>
-          </Avatar>
-        </div>
+        />
         <div v-else />
 
         <div class="flex items-center gap-1">

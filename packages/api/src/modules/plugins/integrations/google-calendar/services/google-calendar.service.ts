@@ -14,7 +14,11 @@ import {
   type GoogleOAuthInternalData,
   type OAuthStatusData,
 } from '../types/google-calendar.types';
-import { isGoogleNotFoundError, isInvalidGrantError } from '../utils/google-api-error';
+import {
+  isGoogleConflictError,
+  isGoogleNotFoundError,
+  isInvalidGrantError,
+} from '../utils/google-api-error';
 import { GoogleAuthService } from './google-auth.service';
 
 const DEFAULT_CALENDAR_ID = 'primary';
@@ -237,6 +241,7 @@ export class GoogleCalendarService {
     const times = this.buildEventTimes(eventData, timeZone);
 
     const requestBody: calendar_v3.Schema$Event = {
+      id: eventData.eventId,
       summary: eventData.summary,
       description: eventData.description,
       start: times.start,
@@ -269,6 +274,27 @@ export class GoogleCalendarService {
 
       return this.toEventResponse(response.data);
     } catch (error) {
+      if (eventData.eventId && isGoogleConflictError(error)) {
+        const existing = await client.events.get({
+          calendarId: googleCalendarId || DEFAULT_CALENDAR_ID,
+          eventId: eventData.eventId,
+        });
+        if (existing.data.status !== 'cancelled') {
+          this.logger.debug(
+            `Google Calendar event ${eventData.eventId} already exists, reusing it`,
+          );
+          return this.toEventResponse(existing.data);
+        }
+        const restored = await client.events.update({
+          calendarId: googleCalendarId || DEFAULT_CALENDAR_ID,
+          eventId: eventData.eventId,
+          requestBody: { ...requestBody, status: requestBody.status ?? 'confirmed' },
+          conferenceDataVersion: eventData.createMeet ? 1 : 0,
+          sendUpdates: eventData.sendUpdates ?? 'none',
+        });
+        this.logger.debug(`Restored cancelled Google Calendar event ${eventData.eventId}`);
+        return this.toEventResponse(restored.data);
+      }
       this.logger.error('Failed to create event in Google Calendar', error);
       this.rethrowMapped(error);
     }

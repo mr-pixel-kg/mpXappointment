@@ -108,6 +108,11 @@ export function generateAppointmentDescription(
   lines.push(`${escape(t('eventBody.duration'))} ${escape(durationValue)}`);
   lines.push(`${escape(t('eventBody.calendar'))} ${escape(calendar.name)}`);
   lines.push(`${escape(t('eventBody.timezone'))} ${escape(calendar.timezone)}`);
+  if (data.group && data.group.memberNames.length > 0) {
+    lines.push(
+      `${escape(t('eventBody.groupMembers'))} ${escape(data.group.memberNames.join(', '))}`,
+    );
+  }
 
   const hasAdditionalInfo =
     extracted?.appointmentType || extracted?.company || extracted?.title || extracted?.location;
@@ -198,7 +203,8 @@ export function generateAppointmentSubject(
 
   if (!template) {
     const appointmentType = extracted?.appointmentType;
-    return appointmentType ? `${attendeeName} - ${appointmentType}` : attendeeName;
+    const subject = appointmentType ? `${attendeeName} - ${appointmentType}` : attendeeName;
+    return data.group ? `${subject} - ${data.group.title}` : subject;
   }
 
   const durationMinutes =
@@ -231,6 +237,7 @@ export function generateAppointmentSubject(
     duration: allDay ? String(allDayDayCount(allDay)) : String(durationMinutes),
     formName: calendarForm?.name || '',
     calendarName: calendar.name || '',
+    groupTitle: data.group?.title ?? '',
     organizationName: organization?.name || '',
     location: extracted?.location ? String(extracted.location) : '',
     company: extracted?.company ? String(extracted.company) : '',

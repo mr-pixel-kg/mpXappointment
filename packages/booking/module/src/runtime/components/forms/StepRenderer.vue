@@ -3,6 +3,7 @@ import {
   type FormStep,
   type FormSchema,
   type ConditionGroup,
+  type BookingSource,
   computed,
   useConditions,
   useBooking,
@@ -19,6 +20,7 @@ const props = defineProps<{
   disabled?: boolean;
   previewMode?: boolean;
   calendarFormId?: string;
+  availabilitySource?: BookingSource;
 }>();
 
 const emit = defineEmits<{
@@ -94,6 +96,7 @@ const templateComponent = computed(() => {
       :disabled="disabled"
       :preview-mode="previewMode"
       :calendar-form-id="calendarFormId"
+      :availability-source="availabilitySource"
       @update:value="handleFieldUpdate"
     />
   </div>

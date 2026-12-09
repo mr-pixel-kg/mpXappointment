@@ -54,6 +54,8 @@ export const createMockAppointment = (overrides: Partial<Appointment> = {}): App
     cancellationReason: 'cancellationReason' in overrides ? overrides.cancellationReason : null,
     cancelledAt: 'cancelledAt' in overrides ? overrides.cancelledAt : null,
     confirmedAt: 'confirmedAt' in overrides ? overrides.confirmedAt : null,
+    group: overrides.group ?? null,
+    groupRole: overrides.groupRole ?? null,
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
   } as Appointment;

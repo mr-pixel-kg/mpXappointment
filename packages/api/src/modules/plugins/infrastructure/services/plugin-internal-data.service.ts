@@ -102,22 +102,22 @@ export class PluginInternalDataService {
     pluginId: PluginIdEnum,
     data: Record<string, unknown>,
   ): Promise<void> {
-    const where = this.whereClause(scope, scopeId, pluginId);
-    const config =
-      scope === 'calendar'
-        ? await this.calPluginRepo.findOne({ where })
-        : await this.orgPluginRepo.findOne({ where });
+    const repository = scope === 'calendar' ? this.calPluginRepo : this.orgPluginRepo;
+    const scopeColumn = scope === 'calendar' ? 'calendarId' : 'organizationId';
 
-    if (!config) {
+    const result = await repository
+      .createQueryBuilder()
+      .update()
+      .set({
+        internalData: () => `COALESCE("internalData", '{}'::jsonb) || CAST(:patch AS jsonb)`,
+      })
+      .where(`"${scopeColumn}" = :scopeId`, { scopeId })
+      .andWhere('"pluginId" = :pluginId', { pluginId })
+      .setParameter('patch', JSON.stringify(data))
+      .execute();
+
+    if (!result.affected) {
       throw new NotFoundException(this.notFoundMessage(scope, pluginId));
-    }
-
-    config.internalData = { ...(config.internalData || {}), ...data };
-
-    if (scope === 'calendar') {
-      await this.calPluginRepo.save(config as CalendarPluginConfig);
-    } else {
-      await this.orgPluginRepo.save(config as OrganizationPluginConfig);
     }
 
     this.logger.debug(`Internal data updated for plugin ${pluginId} on ${scope} ${scopeId}`);

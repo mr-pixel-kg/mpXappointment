@@ -1,4 +1,5 @@
 import type { FormField, FormSchema, FormStep } from './definitions/form.types';
+import type { BookingSource } from './definitions/public-booking.types';
 
 export { AppointmentStatus, AppointmentTimeKind } from './definitions/appointment.types';
 export type { AttendeeInfo, CancelAppointmentDto } from './definitions/appointment.types';
@@ -18,6 +19,13 @@ export type {
   SubmissionMetadata,
   ResolvedFieldOverrideDto,
   ResolvedBookingLinkPresetDto,
+  GroupBookingTitleMode,
+  PublicGroupMemberDto,
+  PublicGroupInfoDto,
+  PublicGroupBookingResponseDto,
+  PublicGroupBookingSubmissionResponseDto,
+  PublicAppointmentGroupDto,
+  BookingSource,
 } from './definitions/public-booking.types';
 
 export {
@@ -65,6 +73,7 @@ export interface TemplateComponentProps {
   disabled?: boolean;
   previewMode?: boolean;
   calendarFormId?: string;
+  availabilitySource?: BookingSource;
 }
 
 export interface FieldComponentProps {

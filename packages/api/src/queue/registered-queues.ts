@@ -8,6 +8,10 @@ export const REGISTERED_QUEUES = {
     name: 'mail',
     description: 'Email delivery queue',
   },
+  APPOINTMENT_SYNC: {
+    name: 'appointment-sync',
+    description: 'Calendar plugin sync and notifications for appointment changes',
+  },
 } as const satisfies Record<string, QueueDefinition>;
 
 export type RegisteredQueueKey = keyof typeof REGISTERED_QUEUES;

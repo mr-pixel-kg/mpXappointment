@@ -1,4 +1,3 @@
-import { randomUUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 
 import { resolveAppointmentAllDay } from '../../../../appointments/utils/all-day-interval';
@@ -11,6 +10,12 @@ import type {
   PluginEventPayload,
 } from '../../../infrastructure/interfaces/event-handler.interface';
 import type { PluginContext } from '../../../infrastructure/interfaces/plugin-context.interface';
+import {
+  GroupSyncRole,
+  groupParticipantEmails,
+  resolveGroupSyncRole,
+  shouldInviteCustomer,
+} from '../../../infrastructure/utils/appointment-group-sync';
 import { GoogleCalendarService } from '../services/google-calendar.service';
 import type {
   GoogleAttendeeResponseStatus,
@@ -37,6 +42,22 @@ export class GoogleAppointmentHandler
 {
   constructor(private readonly googleCalendarService: GoogleCalendarService) {}
 
+  async isCalendarSyncActive(ctx: PluginContext<GoogleCalendarPluginConfig>): Promise<boolean> {
+    if (!ctx.calendarId || ctx.config.syncEnabled === false) {
+      return false;
+    }
+    return this.googleCalendarService.isConnected(ctx.calendarId);
+  }
+
+  async resolveCalendarAccountEmail(
+    ctx: PluginContext<GoogleCalendarPluginConfig>,
+  ): Promise<string | null> {
+    if (!ctx.calendarId || !(await this.googleCalendarService.isConnected(ctx.calendarId))) {
+      return null;
+    }
+    return this.googleCalendarService.getAccountEmail(ctx.calendarId);
+  }
+
   async handle(
     event: PluginEventPayload<AppointmentEventData>,
     ctx: PluginContext<GoogleCalendarPluginConfig>,
@@ -56,6 +77,14 @@ export class GoogleAppointmentHandler
     const isConnected = await this.googleCalendarService.isConnected(calendarId);
     if (!isConnected) {
       logger.debug('No Google account connected for this calendar, skipping sync');
+      return { success: true };
+    }
+
+    if (
+      resolveGroupSyncRole(event.data) === GroupSyncRole.PARTICIPANT &&
+      event.eventType !== PluginEventType.APPOINTMENT_CANCELLED
+    ) {
+      logger.debug('Group participant is covered by the host event, skipping Google Calendar sync');
       return { success: true };
     }
 
@@ -94,6 +123,12 @@ export class GoogleAppointmentHandler
     const { i18n, logger } = ctx;
     const lang = config.language ?? 'en';
 
+    const existingId = await ctx.data.get(appointment.id, 'externalId');
+    if (typeof existingId === 'string' && existingId) {
+      logger.debug(`Google Calendar event already exists for appointment: ${existingId}`);
+      return { success: true, externalId: existingId };
+    }
+
     const needsConfirmation = !!data.urls?.confirmationUrl;
     const description = generateAppointmentDescription(
       data,
@@ -109,6 +144,7 @@ export class GoogleAppointmentHandler
       calendarId,
       config.calendarId,
       {
+        eventId: toGoogleEventId(appointment.id),
         summary,
         start: appointment.start,
         end: appointment.end,
@@ -119,7 +155,7 @@ export class GoogleAppointmentHandler
         status: needsConfirmation ? 'tentative' : 'confirmed',
         transparency: 'opaque',
         createMeet: config.createGoogleMeet ?? false,
-        meetRequestId: config.createGoogleMeet ? randomUUID() : undefined,
+        meetRequestId: config.createGoogleMeet ? appointment.id : undefined,
         reminderEnabled: config.reminderEnabled ?? true,
         reminderMinutes: this.resolveReminderMinutes(config),
         attendees: this.buildAttendees(
@@ -128,7 +164,7 @@ export class GoogleAppointmentHandler
           accountEmail,
           needsConfirmation ? 'tentative' : 'accepted',
         ),
-        sendUpdates: this.resolveSendUpdates(config),
+        sendUpdates: this.resolveSendUpdates(data, config),
       },
     );
 
@@ -175,7 +211,7 @@ export class GoogleAppointmentHandler
         status: 'confirmed',
         description: confirmedDescription,
         ...(attendees ? { attendees } : {}),
-        sendUpdates: this.resolveSendUpdates(config),
+        sendUpdates: this.resolveSendUpdates(data, config),
       });
 
       logger.debug(`Updated Google Calendar event to confirmed: ${externalId}`);
@@ -192,6 +228,7 @@ export class GoogleAppointmentHandler
       calendarId,
       config.calendarId,
       {
+        eventId: toGoogleEventId(appointment.id),
         summary,
         start: appointment.start,
         end: appointment.end,
@@ -202,11 +239,11 @@ export class GoogleAppointmentHandler
         status: 'confirmed',
         transparency: 'opaque',
         createMeet: config.createGoogleMeet ?? false,
-        meetRequestId: config.createGoogleMeet ? randomUUID() : undefined,
+        meetRequestId: config.createGoogleMeet ? appointment.id : undefined,
         reminderEnabled: config.reminderEnabled ?? true,
         reminderMinutes: this.resolveReminderMinutes(config),
         attendees: this.buildAttendees(data, config, accountEmail, 'accepted'),
-        sendUpdates: this.resolveSendUpdates(config),
+        sendUpdates: this.resolveSendUpdates(data, config),
       },
     );
 
@@ -253,7 +290,7 @@ export class GoogleAppointmentHandler
           description: cancelledDescription,
           transparency: 'transparent',
           reminderEnabled: false,
-          sendUpdates: this.resolveSendUpdates(config),
+          sendUpdates: this.resolveSendUpdates(data, config),
         });
         logger.debug(`Marked Google Calendar event as cancelled: ${externalId}`);
       } catch (error) {
@@ -266,7 +303,7 @@ export class GoogleAppointmentHandler
         calendarId,
         config.calendarId,
         externalId,
-        this.resolveSendUpdates(config),
+        this.resolveSendUpdates(data, config),
       );
       await ctx.data.delete(data.appointment.id);
       logger.debug(`Deleted Google Calendar event: ${externalId}`);
@@ -279,8 +316,14 @@ export class GoogleAppointmentHandler
     return config.reminderMinutes ?? 15;
   }
 
-  private resolveSendUpdates(config: GoogleCalendarPluginConfig): 'all' | 'none' {
-    return config.inviteAttendees ? 'all' : 'none';
+  private resolveSendUpdates(
+    data: AppointmentEventData,
+    config: GoogleCalendarPluginConfig,
+  ): 'all' | 'none' {
+    if (groupParticipantEmails(data).length > 0) {
+      return 'all';
+    }
+    return shouldInviteCustomer(data, config.inviteAttendees) ? 'all' : 'none';
   }
 
   private async resolveConfirmedAttendees(
@@ -321,10 +364,18 @@ export class GoogleAppointmentHandler
       attendees.push({ email: accountEmail, responseStatus: selfResponseStatus });
     }
 
-    if (config.inviteAttendees) {
+    const invited = new Set(attendees.map((entry) => entry.email.toLowerCase()));
+    for (const email of groupParticipantEmails(data)) {
+      if (!invited.has(email.toLowerCase())) {
+        invited.add(email.toLowerCase());
+        attendees.push({ email });
+      }
+    }
+
+    if (shouldInviteCustomer(data, config.inviteAttendees)) {
       const attendee = data.appointment.attendeeInfo;
       const email = attendee?.email?.trim();
-      if (email && email.toLowerCase() !== accountEmail?.toLowerCase()) {
+      if (email && !invited.has(email.toLowerCase())) {
         const name = [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ').trim();
         attendees.push({
           email,
@@ -335,4 +386,8 @@ export class GoogleAppointmentHandler
 
     return attendees.length > 0 ? attendees : undefined;
   }
+}
+
+function toGoogleEventId(appointmentId: string): string {
+  return appointmentId.replace(/-/g, '').toLowerCase();
 }

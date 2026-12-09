@@ -16,6 +16,9 @@ import {
   type FormSchema,
   type UserFacingError,
   type BookingDraftSnapshot,
+  type BookingSource,
+  type PublicBookingSubmitDto,
+  type PublicGroupInfoDto,
 } from '#imports';
 
 export const useBookingStore = defineStore(
@@ -27,6 +30,8 @@ export const useBookingStore = defineStore(
     const api = useBookingApi();
 
     const formData = ref<PublicBookingFormResponseDto | null>(null);
+    const source = ref<BookingSource | null>(null);
+    const groupData = ref<PublicGroupInfoDto | null>(null);
     const values = ref<Record<string, unknown>>({});
     const touchedFields = ref<Set<string>>(new Set());
     const currentStepIndex = ref(0);
@@ -48,8 +53,19 @@ export const useBookingStore = defineStore(
     const calendarFormId = computed(() => formData.value?.id);
 
     async function fetchForm(orgSlug: string, calendarSlug: string, formSlug: string) {
-      formData.value = await api.getFormBySlug(orgSlug, calendarSlug, formSlug);
-      return formData.value;
+      const form = await api.getFormBySlug(orgSlug, calendarSlug, formSlug);
+      formData.value = form;
+      groupData.value = null;
+      source.value = { kind: 'form', calendarFormId: form.id };
+      return form;
+    }
+
+    async function fetchGroup(token: string) {
+      const response = await api.getGroupByToken(token);
+      formData.value = response;
+      groupData.value = response.group;
+      source.value = { kind: 'group', token: response.token || token };
+      return response;
     }
 
     async function applyPreset(token: string) {
@@ -95,7 +111,7 @@ export const useBookingStore = defineStore(
 
       try {
         const bookingInstanceId = config.public.bookingInstanceId as string;
-        submissionResult.value = await api.submit(formData.value.id, {
+        const payload: PublicBookingSubmitDto = {
           data,
           metadata: import.meta.client
             ? {
@@ -109,7 +125,12 @@ export const useBookingStore = defineStore(
                 ...(bookingInstanceId ? { bookingInstanceId } : {}),
                 ...(presetToken.value ? { presetToken: presetToken.value } : {}),
               },
-        });
+        };
+        const currentSource = source.value;
+        submissionResult.value =
+          currentSource?.kind === 'group'
+            ? await api.submitGroup(currentSource.token, payload)
+            : await api.submit(formData.value.id, payload);
         await nuxtApp.callHook('booking:after-submit', {
           result: submissionResult.value,
         });
@@ -207,6 +228,8 @@ export const useBookingStore = defineStore(
 
     function $reset() {
       formData.value = null;
+      source.value = null;
+      groupData.value = null;
       values.value = {};
       touchedFields.value = new Set();
       currentStepIndex.value = 0;
@@ -222,6 +245,8 @@ export const useBookingStore = defineStore(
 
     return {
       formData,
+      source,
+      groupData,
       values,
       currentStepIndex,
       isSubmitting,
@@ -236,6 +261,7 @@ export const useBookingStore = defineStore(
       isConfirmed,
       calendarFormId,
       fetchForm,
+      fetchGroup,
       applyPreset,
       isFieldLocked,
       forceSetValue,

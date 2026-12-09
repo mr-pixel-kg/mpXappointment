@@ -113,6 +113,7 @@ const selectedDate = computed(() => {
 const needsDurationSelection = computed(() => durationOptions.value.length > 1);
 
 const calendarFormIdRef = computed(() => props.calendarFormId);
+const availabilitySourceRef = computed(() => props.availabilitySource);
 const previewModeRef = computed(() => !!props.previewMode);
 const selectedDurationRef = computed(() => selectedDuration.value);
 const templateConfig = computed(
@@ -131,6 +132,7 @@ const {
   setPreviewSlots,
 } = useAvailability({
   calendarFormId: calendarFormIdRef,
+  source: availabilitySourceRef,
   previewMode: previewModeRef,
   selectedDuration: selectedDurationRef,
   selectedCalendarDate,
@@ -350,7 +352,7 @@ onMounted(() => {
     selectedCalendarDate.value = presetDate;
   }
 
-  if (!props.previewMode && props.calendarFormId) {
+  if (!props.previewMode && (props.availabilitySource || props.calendarFormId)) {
     fetchAvailability();
   }
 });

@@ -21,7 +21,6 @@ export function useBookingSeo(options: {
   const runtimeConfig = useRuntimeConfig();
   const { formData, orgSlug, calendarSlug, formSlug } = options;
   const configuredOrgSlug = runtimeConfig.public.organizationSlug as string;
-  const siteName = runtimeConfig.public.siteName as string;
 
   const canonicalUrl = configuredOrgSlug
     ? `${runtimeConfig.public.siteUrl}/${calendarSlug}/${formSlug}`
@@ -62,10 +61,6 @@ export function useBookingSeo(options: {
   });
 
   useHead({
-    titleTemplate: (title) => {
-      if (!title || !siteName || title === siteName) return title || siteName || '';
-      return `${title} | ${siteName}`;
-    },
     link: computed(() => {
       const url = formData.value?.form.faviconUrl;
       return [

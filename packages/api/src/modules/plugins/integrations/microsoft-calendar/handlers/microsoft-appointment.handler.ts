@@ -10,6 +10,12 @@ import type {
   PluginEventPayload,
 } from '../../../infrastructure/interfaces/event-handler.interface';
 import type { PluginContext } from '../../../infrastructure/interfaces/plugin-context.interface';
+import {
+  GroupSyncRole,
+  groupParticipantEmails,
+  resolveGroupSyncRole,
+  shouldInviteCustomer,
+} from '../../../infrastructure/utils/appointment-group-sync';
 import { MicrosoftGraphService } from '../services/microsoft-graph.service';
 import type {
   MicrosoftCalendarPluginConfig,
@@ -34,6 +40,23 @@ export class MicrosoftAppointmentHandler
 {
   constructor(private readonly graphService: MicrosoftGraphService) {}
 
+  async isCalendarSyncActive(ctx: PluginContext<MicrosoftCalendarPluginConfig>): Promise<boolean> {
+    if (!ctx.calendarId || ctx.config.syncEnabled === false) {
+      return false;
+    }
+    return this.graphService.isConnected(ctx.calendarId);
+  }
+
+  async resolveCalendarAccountEmail(
+    ctx: PluginContext<MicrosoftCalendarPluginConfig>,
+  ): Promise<string | null> {
+    if (!ctx.calendarId) {
+      return null;
+    }
+    const status = await this.graphService.getOAuthStatus(ctx.calendarId);
+    return status.connected && status.email ? status.email : null;
+  }
+
   async handle(
     event: PluginEventPayload<AppointmentEventData>,
     ctx: PluginContext<MicrosoftCalendarPluginConfig>,
@@ -53,6 +76,14 @@ export class MicrosoftAppointmentHandler
     const isConnected = await this.graphService.isConnected(calendarId);
     if (!isConnected) {
       logger.debug('No Microsoft account connected for this calendar, skipping sync');
+      return { success: true };
+    }
+
+    if (
+      resolveGroupSyncRole(event.data) === GroupSyncRole.PARTICIPANT &&
+      event.eventType !== PluginEventType.APPOINTMENT_CANCELLED
+    ) {
+      logger.debug('Group participant is covered by the host event, skipping MS Calendar sync');
       return { success: true };
     }
 
@@ -91,6 +122,12 @@ export class MicrosoftAppointmentHandler
     const { i18n, logger } = ctx;
     const lang = config.language ?? 'en';
 
+    const existingId = await ctx.data.get(appointment.id, 'externalId');
+    if (typeof existingId === 'string' && existingId) {
+      logger.debug(`MS Calendar event already exists for appointment: ${existingId}`);
+      return { success: true, externalId: existingId };
+    }
+
     const needsConfirmation = !!data.urls?.confirmationUrl;
     const htmlBody = generateAppointmentHtmlBody(
       data,
@@ -102,6 +139,7 @@ export class MicrosoftAppointmentHandler
     const location = data.formSubmission?.extractedFields?.location;
 
     const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
+      transactionId: appointment.id,
       subject,
       start: appointment.start,
       end: appointment.end,
@@ -161,6 +199,7 @@ export class MicrosoftAppointmentHandler
     const location = data.formSubmission?.extractedFields?.location;
 
     const msEvent = await this.graphService.createEvent(calendarId, config.calendarId, {
+      transactionId: appointment.id,
       subject,
       start: appointment.start,
       end: appointment.end,
@@ -234,19 +273,24 @@ export class MicrosoftAppointmentHandler
     data: AppointmentEventData,
     config: MicrosoftCalendarPluginConfig,
   ): MicrosoftEventAttendee[] | undefined {
-    if (!config.inviteAttendees) return undefined;
+    const attendees: MicrosoftEventAttendee[] = groupParticipantEmails(data).map((address) => ({
+      emailAddress: { address },
+      type: 'required',
+    }));
 
     const attendee = data.appointment.attendeeInfo;
     const email = attendee?.email?.trim();
-    if (!email) return undefined;
-
-    const name = [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ').trim();
-
-    return [
-      {
+    const alreadyInvited = attendees.some(
+      (entry) => entry.emailAddress.address.toLowerCase() === email?.toLowerCase(),
+    );
+    if (shouldInviteCustomer(data, config.inviteAttendees) && email && !alreadyInvited) {
+      const name = [attendee?.firstName, attendee?.lastName].filter(Boolean).join(' ').trim();
+      attendees.push({
         emailAddress: { address: email, ...(name ? { name } : {}) },
         type: 'required',
-      },
-    ];
+      });
+    }
+
+    return attendees.length > 0 ? attendees : undefined;
   }
 }

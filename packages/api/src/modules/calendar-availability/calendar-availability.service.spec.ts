@@ -89,6 +89,7 @@ describe('CalendarAvailabilityService', () => {
       | 'getExternalAvailableWindowsAllowingFailure'
       | 'computeHorizonEnd'
       | 'expandBusyByBuffers'
+      | 'conflictWindowForCandidate'
     >
   >;
   let appointmentQueryBuilder: MockQueryBuilder<Appointment>;
@@ -139,6 +140,12 @@ describe('CalendarAvailabilityService', () => {
       getExternalAvailableWindowsAllowingFailure: jest.fn(),
       computeHorizonEnd: jest.fn().mockReturnValue(null),
       expandBusyByBuffers: jest.fn().mockImplementation((slots: unknown) => slots),
+      conflictWindowForCandidate: jest
+        .fn()
+        .mockImplementation((start: Date, end: Date, policy: ResolvedSchedulingPolicy) => ({
+          start: new Date(start.getTime() - policy.bufferAfterMin * 60_000),
+          end: new Date(end.getTime() + policy.bufferBeforeMin * 60_000),
+        })),
     };
 
     mockComputationService.getExternalBusySlotsAllowingFailure.mockImplementation(
@@ -432,7 +439,7 @@ describe('CalendarAvailabilityService', () => {
       expect(result).toEqual({ available: true });
     });
 
-    it('should widen the conflict window by buffer-before on start and buffer-after on end', async () => {
+    it('should keep buffer-after behind and buffer-before ahead of existing appointments', async () => {
       appointmentQueryBuilder.getOne!.mockResolvedValue(null);
       mockOverrideService.getOverridesInRange.mockResolvedValue([]);
 
@@ -457,9 +464,9 @@ describe('CalendarAvailabilityService', () => {
       );
 
       expect((startCall![1] as { start: Date }).start).toEqual(
-        new Date(slotStart.getTime() - 30 * 60_000),
+        new Date(slotStart.getTime() - 15 * 60_000),
       );
-      expect((endCall![1] as { end: Date }).end).toEqual(new Date(slotEnd.getTime() + 15 * 60_000));
+      expect((endCall![1] as { end: Date }).end).toEqual(new Date(slotEnd.getTime() + 30 * 60_000));
     });
 
     it('should return outside_booking_window when the slot is before minBookingNoticeMin', async () => {
@@ -915,10 +922,10 @@ describe('CalendarAvailabilityService', () => {
       });
 
       expect(appointmentQueryBuilder.andWhere).toHaveBeenCalledWith('appointment.start < :end', {
-        end: new Date('2030-01-11T17:45:00.000Z'),
+        end: new Date('2030-01-11T17:30:00.000Z'),
       });
       expect(appointmentQueryBuilder.andWhere).toHaveBeenCalledWith('appointment.end > :start', {
-        start: new Date('2030-01-07T08:30:00.000Z'),
+        start: new Date('2030-01-07T08:15:00.000Z'),
       });
     });
 

@@ -2,6 +2,7 @@ export interface BookingRouteConfig {
   bookingForm?: string;
   confirm?: string;
   cancel?: string;
+  groupBooking?: string;
 }
 
 export interface BookingModuleOptions {

@@ -10,6 +10,7 @@ import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { BookingLinkPresetsModule } from './modules/booking-link-presets/booking-link-presets.module';
+import { GroupBookingLinksModule } from './modules/group-booking-links/group-booking-links.module';
 import { MailTemplatesModule } from './modules/mail-templates/mail-templates.module';
 import { BookingRegistryModule } from './modules/booking-registry/booking-registry.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -78,6 +79,7 @@ import { UsersModule } from './modules/users/users.module';
     TagsModule,
     AppointmentsModule,
     BookingLinkPresetsModule,
+    GroupBookingLinksModule,
     PluginsModule,
     RedirectsModule,
     BulkModule,

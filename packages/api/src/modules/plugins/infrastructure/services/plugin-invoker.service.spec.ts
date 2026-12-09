@@ -333,6 +333,236 @@ describe('PluginInvokerService', () => {
     });
   });
 
+  describe('dispatchEvent', () => {
+    const eventData = {
+      organizationId: 'org-1',
+      calendarId: 'cal-1',
+      data: { appointmentId: 'apt-1' },
+      actor: { type: 'system' as const },
+    };
+
+    const enabledConfig = {
+      pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+      organizationId: 'org-1',
+      calendarId: 'cal-1',
+      config: {},
+      isEnabled: true,
+    };
+
+    it('awaits the handler and reports success', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(enabledConfig);
+      mockHandlerInstance.handle.mockResolvedValue({ success: true });
+
+      const outcomes = await service.dispatchEvent(PluginEventType.APPOINTMENT_CREATED, eventData);
+
+      expect(mockHandlerInstance.handle).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: PluginEventType.APPOINTMENT_CREATED,
+          organizationId: 'org-1',
+          calendarId: 'cal-1',
+        }),
+        expect.anything(),
+      );
+      expect(outcomes).toEqual([
+        { pluginId: PluginIdEnum.MICROSOFT_CALENDAR, status: 'succeeded' },
+      ]);
+    });
+
+    it('reports skipped when the plugin is not enabled for the calendar', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(null);
+
+      const outcomes = await service.dispatchEvent(PluginEventType.APPOINTMENT_CREATED, eventData);
+
+      expect(outcomes).toEqual([{ pluginId: PluginIdEnum.MICROSOFT_CALENDAR, status: 'skipped' }]);
+    });
+
+    it('reports failed with the handler error', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(enabledConfig);
+      mockHandlerInstance.handle.mockResolvedValue({ success: false, error: 'Calendar not found' });
+
+      const outcomes = await service.dispatchEvent(PluginEventType.APPOINTMENT_CREATED, eventData);
+
+      expect(outcomes).toEqual([
+        {
+          pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+          status: 'failed',
+          error: 'Calendar not found',
+        },
+      ]);
+    });
+
+    it('reports failed when the handler throws', async () => {
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(enabledConfig);
+      mockHandlerInstance.handle.mockRejectedValue(new Error('Graph timeout'));
+
+      const outcomes = await service.dispatchEvent(PluginEventType.APPOINTMENT_CREATED, eventData);
+
+      expect(outcomes).toEqual([
+        { pluginId: PluginIdEnum.MICROSOFT_CALENDAR, status: 'failed', error: 'Graph timeout' },
+      ]);
+    });
+
+    it('reports skipped when a plugin that is not ready is not enabled for the calendar', async () => {
+      mockRegistry.isReady.mockReturnValue(false);
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(null);
+
+      const outcomes = await service.dispatchEvent(PluginEventType.APPOINTMENT_CREATED, eventData);
+
+      expect(mockHandlerInstance.handle).not.toHaveBeenCalled();
+      expect(outcomes).toEqual([{ pluginId: PluginIdEnum.MICROSOFT_CALENDAR, status: 'skipped' }]);
+    });
+
+    it('reports unavailable when an enabled plugin is not ready', async () => {
+      mockRegistry.isReady.mockReturnValue(false);
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(enabledConfig);
+
+      const outcomes = await service.dispatchEvent(PluginEventType.APPOINTMENT_CREATED, eventData);
+
+      expect(mockHandlerInstance.handle).not.toHaveBeenCalled();
+      expect(outcomes).toEqual([
+        expect.objectContaining({
+          pluginId: PluginIdEnum.MICROSOFT_CALENDAR,
+          status: 'unavailable',
+        }),
+      ]);
+    });
+
+    it('does not run handlers listed as already completed', async () => {
+      const outcomes = await service.dispatchEvent(PluginEventType.APPOINTMENT_CREATED, eventData, [
+        PluginIdEnum.MICROSOFT_CALENDAR,
+      ]);
+
+      expect(mockPluginConfigService.getEffectiveConfig).not.toHaveBeenCalled();
+      expect(outcomes).toEqual([]);
+    });
+  });
+
+  describe('hasConnectedCalendarSync', () => {
+    const syncHandler = (pluginId: PluginIdEnum, active: jest.Mock) => ({
+      metadata: { pluginId, events: [PluginEventType.APPOINTMENT_CREATED] },
+      metatype: class SyncHandler {},
+      instance: { handle: jest.fn(), isCalendarSyncActive: active },
+    });
+
+    const enabledConfig = (pluginId: PluginIdEnum) => ({
+      pluginId,
+      organizationId: 'org-1',
+      calendarId: 'cal-1',
+      config: {},
+      isEnabled: true,
+    });
+
+    it('is true when an enabled calendar sync handler reports an active connection', async () => {
+      const googleActive = jest.fn().mockResolvedValue(false);
+      const microsoftActive = jest.fn().mockResolvedValue(true);
+      mockRegistry.getEventHandlersForEvent.mockReturnValue([
+        {
+          metadata: mockHandlerMetadata,
+          metatype: class PlainHandler {},
+          instance: { handle: jest.fn() },
+        },
+        syncHandler(PluginIdEnum.GOOGLE_CALENDAR, googleActive),
+        syncHandler(PluginIdEnum.MICROSOFT_CALENDAR, microsoftActive),
+      ] as never);
+      mockPluginConfigService.getEffectiveConfig.mockImplementation((pluginId) =>
+        Promise.resolve(enabledConfig(pluginId)),
+      );
+
+      await expect(service.hasConnectedCalendarSync('org-1', 'cal-1')).resolves.toBe(true);
+      expect(mockRegistry.getEventHandlersForEvent).toHaveBeenCalledWith(
+        PluginEventType.APPOINTMENT_CREATED,
+      );
+      expect(googleActive).toHaveBeenCalled();
+      expect(microsoftActive).toHaveBeenCalled();
+      expect(mockPluginConfigService.getEffectiveConfig).toHaveBeenCalledTimes(2);
+    });
+
+    it('is false when no sync plugin is enabled for the calendar', async () => {
+      const active = jest.fn().mockResolvedValue(true);
+      mockRegistry.getEventHandlersForEvent.mockReturnValue([
+        syncHandler(PluginIdEnum.MICROSOFT_CALENDAR, active),
+      ] as never);
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(null);
+
+      await expect(service.hasConnectedCalendarSync('org-1', 'cal-1')).resolves.toBe(false);
+      expect(active).not.toHaveBeenCalled();
+    });
+
+    it('treats a failing connection check as not connected', async () => {
+      mockRegistry.getEventHandlersForEvent.mockReturnValue([
+        syncHandler(
+          PluginIdEnum.MICROSOFT_CALENDAR,
+          jest.fn().mockRejectedValue(new Error('boom')),
+        ),
+      ] as never);
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(
+        enabledConfig(PluginIdEnum.MICROSOFT_CALENDAR),
+      );
+
+      await expect(service.hasConnectedCalendarSync('org-1', 'cal-1')).resolves.toBe(false);
+    });
+
+    it('skips plugins that are not ready', async () => {
+      const active = jest.fn().mockResolvedValue(true);
+      mockRegistry.getEventHandlersForEvent.mockReturnValue([
+        syncHandler(PluginIdEnum.MICROSOFT_CALENDAR, active),
+      ] as never);
+      mockRegistry.isReady.mockReturnValue(false);
+
+      await expect(service.hasConnectedCalendarSync('org-1', 'cal-1')).resolves.toBe(false);
+      expect(active).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('resolveCalendarAccountEmails', () => {
+    const emailHandler = (pluginId: PluginIdEnum, resolve: jest.Mock) => ({
+      metadata: { pluginId, events: [PluginEventType.APPOINTMENT_CREATED] },
+      metatype: class EmailHandler {},
+      instance: { handle: jest.fn(), resolveCalendarAccountEmail: resolve },
+    });
+
+    it('collects the account emails of every enabled plugin and skips failures', async () => {
+      mockRegistry.getEventHandlersForEvent.mockReturnValue([
+        {
+          metadata: mockHandlerMetadata,
+          metatype: class PlainHandler {},
+          instance: { handle: jest.fn() },
+        },
+        emailHandler(PluginIdEnum.GOOGLE_CALENDAR, jest.fn().mockResolvedValue('anna@gmail.test')),
+        emailHandler(
+          PluginIdEnum.MICROSOFT_CALENDAR,
+          jest.fn().mockRejectedValue(new Error('boom')),
+        ),
+        emailHandler(PluginIdEnum.DISCORD, jest.fn().mockResolvedValue(null)),
+      ] as never);
+      mockPluginConfigService.getEffectiveConfig.mockImplementation((pluginId) =>
+        Promise.resolve({
+          pluginId,
+          organizationId: 'org-1',
+          calendarId: 'cal-1',
+          config: {},
+          isEnabled: true,
+        }),
+      );
+
+      await expect(service.resolveCalendarAccountEmails('org-1', 'cal-1')).resolves.toEqual([
+        'anna@gmail.test',
+      ]);
+      expect(mockPluginConfigService.getEffectiveConfig).toHaveBeenCalledTimes(3);
+    });
+
+    it('returns no emails when the plugins are not enabled', async () => {
+      const resolve = jest.fn().mockResolvedValue('anna@acme.test');
+      mockRegistry.getEventHandlersForEvent.mockReturnValue([
+        emailHandler(PluginIdEnum.MICROSOFT_CALENDAR, resolve),
+      ] as never);
+      mockPluginConfigService.getEffectiveConfig.mockResolvedValue(null);
+
+      await expect(service.resolveCalendarAccountEmails('org-1', 'cal-1')).resolves.toEqual([]);
+      expect(resolve).not.toHaveBeenCalled();
+    });
+  });
+
   describe('external availability provider isolation', () => {
     const start = new Date('2030-01-07T00:00:00.000Z');
     const end = new Date('2030-01-07T23:59:59.999Z');

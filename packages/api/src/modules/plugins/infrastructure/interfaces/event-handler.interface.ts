@@ -4,6 +4,8 @@ import type { PluginContext } from './plugin-context.interface';
 export type {
   AppointmentEventData,
   AppointmentFormSubmission,
+  AppointmentGroupEventData,
+  AppointmentGroupParticipant,
   AppointmentCalendarForm,
   AppointmentOrganization,
   AppointmentUrls,
@@ -36,4 +38,6 @@ export interface IPluginEventHandler<T = unknown, TConfig = Record<string, unkno
     event: PluginEventPayload<T>,
     context: PluginContext<TConfig>,
   ): Promise<EventHandlerResult>;
+  isCalendarSyncActive?(context: PluginContext<TConfig>): Promise<boolean>;
+  resolveCalendarAccountEmail?(context: PluginContext<TConfig>): Promise<string | null>;
 }

@@ -22,6 +22,7 @@ export interface MicrosoftEventAllDay {
 }
 
 export interface MicrosoftEventData {
+  transactionId?: string;
   subject: string;
   start: Date;
   end: Date;

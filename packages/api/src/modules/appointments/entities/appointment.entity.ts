@@ -6,7 +6,6 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
-  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -14,8 +13,10 @@ import {
 import { BookingInstance } from '../../booking-registry/entities/booking-instance.entity';
 import { Calendar } from '../../calendars/entities/calendar.entity';
 import { FormSubmission } from '../../forms/entities/form-submission.entity';
+import { AppointmentGroupRole } from '../enums/appointment-group-role.enum';
 import { AppointmentStatus } from '../enums/appointment-status.enum';
 import { AppointmentTimeKind } from '../enums/appointment-time-kind.enum';
+import { AppointmentGroup } from './appointment-group.entity';
 
 export interface AttendeeInfo {
   firstName?: string;
@@ -31,6 +32,10 @@ export interface AttendeeInfo {
 @Check(
   'CHK_appointments_time_kind_shape',
   `("timeKind" = 'timed' AND "startDate" IS NULL AND "endDate" IS NULL) OR ("timeKind" = 'all_day' AND "startDate" IS NOT NULL AND "endDate" IS NOT NULL AND "endDate" > "startDate")`,
+)
+@Check(
+  'CHK_appointments_group_shape',
+  `("groupId" IS NULL AND "groupRole" IS NULL) OR ("groupId" IS NOT NULL AND "groupRole" IS NOT NULL)`,
 )
 export class Appointment {
   @PrimaryGeneratedColumn('uuid')
@@ -72,9 +77,22 @@ export class Appointment {
   })
   status: AppointmentStatus;
 
-  @OneToOne(() => FormSubmission, { nullable: true, onDelete: 'SET NULL' })
+  @ManyToOne(() => FormSubmission, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'formSubmissionId' })
+  @Index()
   formSubmission: FormSubmission | null;
+
+  @ManyToOne(
+    () => AppointmentGroup,
+    (group) => group.appointments,
+    { nullable: true, onDelete: 'NO ACTION' },
+  )
+  @JoinColumn({ name: 'groupId' })
+  @Index()
+  group: AppointmentGroup | null;
+
+  @Column({ type: 'enum', enum: AppointmentGroupRole, nullable: true })
+  groupRole: AppointmentGroupRole | null;
 
   @ManyToOne(() => BookingInstance, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'bookingInstanceId' })

@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -294,6 +294,32 @@ describe('CalendarsService', () => {
       expect(mockAuditService.log).not.toHaveBeenCalled();
     });
 
+    it('skips reserved slugs when generating one from the name', async () => {
+      const mockCalendar = createMockCalendar({ name: 'G', slug: 'g-1' });
+      calendarRepository.findOne!.mockResolvedValue(null);
+      mockQueryRunner.manager.create.mockReturnValueOnce(mockCalendar).mockReturnValueOnce({});
+      mockQueryRunner.manager.save.mockResolvedValueOnce(mockCalendar).mockResolvedValueOnce({});
+
+      await service.create(organizationId, userId, { name: 'G' });
+
+      expect(calendarRepository.findOne).toHaveBeenCalledTimes(1);
+      expect(calendarRepository.findOne).toHaveBeenCalledWith({
+        where: { organization: { id: organizationId }, slug: 'g-1' },
+      });
+      expect(mockQueryRunner.manager.create).toHaveBeenCalledWith(
+        Calendar,
+        expect.objectContaining({ slug: 'g-1' }),
+      );
+    });
+
+    it.each(['g', 'embed', 'confirm', 'cancel'])('rejects the reserved slug %s', async (slug) => {
+      await expect(service.create(organizationId, userId, { name: 'Team', slug })).rejects.toThrow(
+        new BadRequestException('This slug is reserved'),
+      );
+
+      expect(mockQueryRunner.connect).not.toHaveBeenCalled();
+    });
+
     it('should use provided slug when given', async () => {
       const dtoWithSlug = { name: 'Team Meetings', slug: 'custom-slug' };
       const mockCalendar = createMockCalendar({
@@ -366,6 +392,33 @@ describe('CalendarsService', () => {
   describe('update', () => {
     const userId = 'user-1';
     const mockUser = { id: userId };
+
+    it('rejects changing the slug to a reserved one', async () => {
+      const existingCalendar = createMockCalendar({ slug: 'team' });
+      const owner = { id: 'cm-1', role: CalendarRole.OWNER, user: mockUser } as CalendarMember;
+
+      await expect(
+        service.update(existingCalendar, owner, userId, { slug: 'embed' }),
+      ).rejects.toThrow(new BadRequestException('This slug is reserved'));
+
+      expect(calendarRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps an existing reserved slug when it is sent unchanged', async () => {
+      const existingCalendar = createMockCalendar({ name: 'G', slug: 'g' });
+      const owner = { id: 'cm-1', role: CalendarRole.OWNER, user: mockUser } as CalendarMember;
+      calendarRepository.update!.mockResolvedValue({ affected: 1 });
+      calendarRepository.findOne!.mockResolvedValue(
+        createMockCalendar({ id: existingCalendar.id, name: 'Gamma', slug: 'g' }),
+      );
+
+      await service.update(existingCalendar, owner, userId, { name: 'Gamma', slug: 'g' });
+
+      expect(calendarRepository.update).toHaveBeenCalledWith(existingCalendar.id, {
+        name: 'Gamma',
+        slug: 'g',
+      });
+    });
 
     it('should update fields and log audit with changes', async () => {
       const existingCalendar = createMockCalendar({

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   forwardRef,
   Inject,
@@ -23,6 +24,7 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { RESERVED_CALENDAR_SLUGS } from './constants/reserved-calendar-slugs';
 import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
 import { SlugRedirectsService } from '../redirects/slug-redirects.service';
 import { TagsService } from '../tags/tags.service';
@@ -121,6 +123,12 @@ export class CalendarsService {
     };
   }
 
+  private assertSlugNotReserved(slug: string): void {
+    if (RESERVED_CALENDAR_SLUGS.includes(slug)) {
+      throw new BadRequestException('This slug is reserved');
+    }
+  }
+
   private async generateUniqueSlug(organizationId: string, name: string): Promise<string> {
     const baseSlug = name
       .toLowerCase()
@@ -131,9 +139,10 @@ export class CalendarsService {
     let counter = 1;
 
     while (
-      await this.calendarRepository.findOne({
+      RESERVED_CALENDAR_SLUGS.includes(slug) ||
+      (await this.calendarRepository.findOne({
         where: { organization: { id: organizationId }, slug },
-      })
+      }))
     ) {
       slug = `${baseSlug || 'calendar'}-${counter}`;
       counter++;
@@ -150,6 +159,10 @@ export class CalendarsService {
     const canAdd = await this.organizationQuotaService.canAddCalendar(organizationId);
     if (!canAdd) {
       throw new ForbiddenException('Calendar quota exceeded');
+    }
+
+    if (dto.slug) {
+      this.assertSlugNotReserved(dto.slug);
     }
 
     const slug = dto.slug || (await this.generateUniqueSlug(organizationId, dto.name));
@@ -584,6 +597,7 @@ export class CalendarsService {
       changes.name = { old: calendar.name, new: dto.name };
     }
     if (dto.slug && dto.slug !== calendar.slug) {
+      this.assertSlugNotReserved(dto.slug);
       changes.slug = { old: calendar.slug, new: dto.slug };
     }
     if (dto.description !== undefined && dto.description !== calendar.description) {

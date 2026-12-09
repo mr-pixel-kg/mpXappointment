@@ -18,10 +18,11 @@ import { RequirePermissions } from '../rbac/decorators/require-permissions.decor
 import { Calendar } from '../calendars/entities/calendar.entity';
 import { AppointmentsService } from './appointments.service';
 import { AppointmentQueryDto } from './dto/appointment-query.dto';
-import { AppointmentResponseDto } from './dto/appointment-response.dto';
+import { AppointmentGroupDto, AppointmentResponseDto } from './dto/appointment-response.dto';
 import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
 import { PaginatedAppointmentResponseDto } from './dto/paginated-appointment-response.dto';
 import { Appointment } from './entities/appointment.entity';
+import { orderedGroupMembers, resolveGroupTitle } from './utils/group-members';
 
 @ApiTags('Appointments')
 @ApiBearerAuth('access_token')
@@ -46,6 +47,27 @@ export class AppointmentsController {
       cancelledAt: appointment.cancelledAt,
       createdAt: appointment.createdAt,
       updatedAt: appointment.updatedAt,
+      group: this.toGroupResponse(appointment),
+    };
+  }
+
+  private toGroupResponse(appointment: Appointment): AppointmentGroupDto | null {
+    if (!appointment.group || !appointment.groupRole) {
+      return null;
+    }
+
+    return {
+      id: appointment.group.id,
+      role: appointment.groupRole,
+      linkId: appointment.group.groupBookingLink?.id ?? null,
+      title: resolveGroupTitle(appointment),
+      members: orderedGroupMembers(appointment).map((member) => ({
+        appointmentId: member.id,
+        calendarId: member.calendar?.id ?? '',
+        calendarName: member.calendar?.name ?? '',
+        role: member.groupRole ?? appointment.groupRole!,
+        status: member.status,
+      })),
     };
   }
 

@@ -65,6 +65,11 @@
       "stepInfo": "You were on step {step} of {total}.",
       "restore": "Resume",
       "discard": "Start Fresh"
+    },
+    "group": {
+      "title": "Booking with {names}",
+      "participants": "Participants",
+      "notFound": "This group booking link is no longer available"
     }
   },
   "error": {

@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { AppointmentStatus } from '../appointments/enums/appointment-status.enum';
@@ -34,6 +34,7 @@ import {
   AvailabilityComputationService,
   AvailableSlot,
   BusySlot,
+  FreeIntervals,
 } from './services/availability-computation.service';
 import { AvailabilityOverrideService } from './services/availability-override.service';
 import { AvailabilityScheduleService } from './services/availability-schedule.service';
@@ -235,6 +236,58 @@ export class CalendarAvailabilityService {
     };
   }
 
+  async getFreeIntervalsWithStatus(
+    options: Omit<GetAvailableSlotsOptions, 'slotDuration'>,
+  ): Promise<FreeIntervals & { externalDataDegraded: boolean }> {
+    const {
+      calendarId,
+      organizationId,
+      timezone,
+      startDate,
+      endDate,
+      excludeAppointmentId,
+      policy,
+    } = options;
+
+    const rangeStart = new Date(startDate);
+    const rangeEnd = new Date(endDate);
+    const externalRangeStart = this.toRangeStart(rangeStart);
+    const externalRangeEnd = this.toRangeEnd(rangeEnd);
+
+    const [appointments, busyResult, windowResult] = await Promise.all([
+      this.getBookedAppointments(calendarId, rangeStart, rangeEnd, excludeAppointmentId),
+      this.computationService.getExternalBusySlotsAllowingFailure(
+        organizationId,
+        calendarId,
+        externalRangeStart,
+        externalRangeEnd,
+      ),
+      this.computationService.getExternalAvailableWindowsAllowingFailure(
+        organizationId,
+        calendarId,
+        externalRangeStart,
+        externalRangeEnd,
+      ),
+    ]);
+
+    const allBusyTimes = this.combineBookedAndExternal(appointments, busyResult.items, policy);
+
+    const free = await this.computationService.computeFreeIntervals(
+      calendarId,
+      timezone,
+      rangeStart,
+      rangeEnd,
+      allBusyTimes,
+      policy,
+      windowResult.items,
+    );
+
+    return {
+      ...free,
+      externalDataDegraded: busyResult.failures.length > 0 || windowResult.failures.length > 0,
+    };
+  }
+
   async isSlotAvailable(options: IsSlotAvailableOptions): Promise<AvailabilityCheckResult> {
     return this.checkIntervalAvailability(options, (schedules) =>
       this.isWithinSchedule(schedules, options.start, options.end, options.timezone),
@@ -322,27 +375,16 @@ export class CalendarAvailabilityService {
       }
     }
 
-    const bufferBeforeMs = policy.bufferBeforeMin * 60_000;
-    const bufferAfterMs = policy.bufferAfterMin * 60_000;
-    const bufferedStart = new Date(start.getTime() - bufferBeforeMs);
-    const bufferedEnd = new Date(end.getTime() + bufferAfterMs);
-
-    const appointmentConflict = await this.checkAppointmentConflict(
+    const internalResult = await this.checkInternalConflict(
+      this.appointmentRepository.manager,
       calendarId,
-      bufferedStart,
-      bufferedEnd,
+      start,
+      end,
+      policy,
       excludeAppointmentId,
     );
-    if (appointmentConflict) {
-      return {
-        available: false,
-        reason: 'existing_appointment',
-        conflictingSlot: {
-          start: appointmentConflict.start,
-          end: appointmentConflict.end,
-          source: 'appointment',
-        },
-      };
+    if (!internalResult.available) {
+      return internalResult;
     }
 
     const overrideResult = await this.checkOverrides(calendarId, start, end, timezone);
@@ -445,6 +487,34 @@ export class CalendarAvailabilityService {
     }
 
     return { available: true };
+  }
+
+  async checkInternalConflict(
+    manager: EntityManager,
+    calendarId: string,
+    start: Date,
+    end: Date,
+    policy: ResolvedSchedulingPolicy,
+    excludeAppointmentId?: string,
+  ): Promise<AvailabilityCheckResult> {
+    const window = this.computationService.conflictWindowForCandidate(start, end, policy);
+    const conflict = await this.checkAppointmentConflict(
+      manager,
+      calendarId,
+      window.start,
+      window.end,
+      excludeAppointmentId,
+    );
+
+    if (!conflict) {
+      return { available: true };
+    }
+
+    return {
+      available: false,
+      reason: 'existing_appointment',
+      conflictingSlot: { start: conflict.start, end: conflict.end, source: 'appointment' },
+    };
   }
 
   private externalCheckFailed(error: unknown): AvailabilityCheckResult {
@@ -666,12 +736,14 @@ export class CalendarAvailabilityService {
   }
 
   private async checkAppointmentConflict(
+    manager: EntityManager,
     calendarId: string,
     start: Date,
     end: Date,
     excludeId?: string,
   ): Promise<Appointment | null> {
-    const queryBuilder = this.appointmentRepository
+    const queryBuilder = manager
+      .getRepository(Appointment)
       .createQueryBuilder('appointment')
       .where('appointment.calendarId = :calendarId', { calendarId })
       .andWhere('appointment.status != :cancelled', {
