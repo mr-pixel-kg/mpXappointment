@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import {
   addComponentsDir,
   addImportsDir,
-  addLayout,
   addPlugin,
   addServerHandler,
   addServerPlugin,
@@ -326,15 +325,13 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.pages = true;
 
-    addLayout(resolve('./runtime/layouts/embed.vue'), 'embed');
-
     nuxt.hook('app:resolve', (app) => {
       app.mainComponent ||= resolve('./runtime/app.vue');
       app.errorComponent ||= resolve('./runtime/error.vue');
-      if (!app.layouts['default']) {
-        app.layouts['default'] = {
-          file: resolve('./runtime/layouts/default.vue'),
-          name: 'default',
+      for (const name of ['default', 'embed']) {
+        app.layouts[name] ||= {
+          file: resolve(`./runtime/layouts/${name}.vue`),
+          name,
         };
       }
     });
