@@ -18,7 +18,7 @@ const tabBg = computed(() => (isDark.value ? '#35363a' : '#ffffff'));
 <template>
   <div
     aria-hidden="true"
-    class="pointer-events-none w-[560px] shrink-0 select-none"
+    class="pointer-events-none w-full min-w-[480px] select-none"
     :style="{ filter: 'drop-shadow(-6px -3px 16px rgba(0,0,0,0.08))' }"
   >
     <div class="overflow-hidden rounded-tl-xl bg-[#dee1e6] dark:bg-[#292b2e]">

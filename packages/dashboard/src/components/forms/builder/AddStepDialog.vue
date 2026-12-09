@@ -8,19 +8,12 @@ import {
   ClipboardCheck,
   FileText,
 } from 'lucide-vue-next';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Field, FieldLabel, FieldDescription } from '@/components/ui/field';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { FormStepType, TemplateStepType, TEMPLATE_STEP_CONFIG, type FormStep } from '@/types';
 import { TEMPLATE_DEFINITIONS, generateTemplateFields } from '@/lib/form-templates';
 
@@ -110,12 +103,12 @@ function handleOpenChange(value: boolean) {
     :open="open"
     @update:open="handleOpenChange"
   >
-    <DialogContent class="sm:max-w-lg">
+    <DialogContent
+      class="sm:max-w-lg"
+      :aria-describedby="undefined"
+    >
       <DialogHeader>
         <DialogTitle>{{ t('forms.builder.addStepDialog.title') }}</DialogTitle>
-        <DialogDescription>
-          {{ t('forms.builder.addStepDialog.description') }}
-        </DialogDescription>
       </DialogHeader>
 
       <Tabs
@@ -142,9 +135,6 @@ function handleOpenChange(value: boolean) {
               :placeholder="t('forms.builder.addStepDialog.stepTitlePlaceholder')"
               @keydown.enter="handleAddCustomStep"
             />
-            <FieldDescription>
-              {{ t('forms.builder.addStepDialog.stepTitleDescription') }}
-            </FieldDescription>
           </Field>
 
           <Button
@@ -175,7 +165,7 @@ function handleOpenChange(value: boolean) {
             >
               <CardContent class="flex items-start gap-3">
                 <div
-                  class="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+                  class="bg-muted text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                 >
                   <component
                     :is="getTemplateIcon(templateType)"
@@ -183,30 +173,12 @@ function handleOpenChange(value: boolean) {
                   />
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2">
-                    <span class="font-medium">
-                      {{ t(TEMPLATE_STEP_CONFIG[templateType].labelKey) }}
-                    </span>
-                    <Badge
-                      variant="secondary"
-                      class="text-xs"
-                    >
-                      {{ t('forms.builder.templateBadge') }}
-                    </Badge>
+                  <div class="font-medium">
+                    {{ t(TEMPLATE_STEP_CONFIG[templateType].labelKey) }}
                   </div>
                   <p class="text-muted-foreground mt-1 text-sm">
                     {{ t(TEMPLATE_STEP_CONFIG[templateType].descriptionKey) }}
                   </p>
-                  <div class="mt-2 flex flex-wrap gap-1">
-                    <Badge
-                      v-for="field in TEMPLATE_STEP_CONFIG[templateType].collectedFields"
-                      :key="field"
-                      variant="outline"
-                      class="text-xs"
-                    >
-                      {{ field }}
-                    </Badge>
-                  </div>
                 </div>
               </CardContent>
             </Card>

@@ -5,7 +5,6 @@ import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import {
   AlertCircle,
-  Check,
   Eye,
   EyeOff,
   GripVertical,
@@ -15,11 +14,12 @@ import {
   Unlink,
 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMailTemplates } from '@/composables/useMailTemplates';
 import { useFormStore } from '@/stores/form.store';
 import MailTemplateSelector from './MailTemplateSelector.vue';
@@ -194,45 +194,45 @@ onBeforeUnmount(() => {
     class="flex flex-col"
     style="min-height: calc(100vh - 280px)"
   >
-    <CardHeader>
-      <div class="flex items-center justify-between">
-        <div>
-          <CardTitle>{{ t('mailTemplates.title') }}</CardTitle>
-          <CardDescription>{{ t('mailTemplates.description') }}</CardDescription>
-        </div>
+    <CardContent class="flex flex-1 flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div
-          class="flex items-center gap-2"
+          class="flex flex-wrap items-center gap-3"
           aria-live="polite"
         >
-          <Badge variant="secondary">
+          <MailTemplateSelector
+            v-model:template-type="selectedType"
+            v-model:language="selectedLanguage"
+            :unlinked-languages="unlinkedLanguages"
+            :disabled="isLoading"
+          />
+          <Tooltip v-if="isEditor && isLinked">
+            <TooltipTrigger as-child>
+              <Badge
+                variant="secondary"
+                tabindex="0"
+              >
+                {{ scopeBadge }}
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent class="max-w-xs">
+              {{ t('mailTemplates.sharedHint') }}
+            </TooltipContent>
+          </Tooltip>
+          <Badge
+            v-else
+            variant="secondary"
+          >
             {{ scopeBadge }}
           </Badge>
           <Badge
-            v-if="validationResult?.valid"
-            variant="outline"
-            class="border-green-500/50 bg-green-500/10 text-green-600 dark:text-green-400"
-          >
-            <Check class="mr-1 h-3 w-3" />
-            {{ t('mailTemplates.valid') }}
-          </Badge>
-          <Badge
-            v-else-if="validationResult"
+            v-if="validationResult && !validationResult.valid"
             variant="destructive"
           >
             <AlertCircle class="mr-1 h-3 w-3" />
             {{ t('mailTemplates.invalid') }}
           </Badge>
         </div>
-      </div>
-    </CardHeader>
-    <CardContent class="flex flex-1 flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <MailTemplateSelector
-          v-model:template-type="selectedType"
-          v-model:language="selectedLanguage"
-          :unlinked-languages="unlinkedLanguages"
-          :disabled="isLoading"
-        />
         <div class="flex items-center gap-2">
           <Button
             variant="outline"
@@ -286,13 +286,6 @@ onBeforeUnmount(() => {
         class="text-muted-foreground text-sm"
       >
         {{ t('mailTemplates.readOnlyHint') }}
-      </p>
-
-      <p
-        v-else-if="isLinked"
-        class="text-muted-foreground text-sm"
-      >
-        {{ t('mailTemplates.sharedHint') }}
       </p>
 
       <div class="flex flex-col gap-1.5">

@@ -12,7 +12,6 @@ import { FormStepType, type FormStep, type FormField, type FormFieldType } from 
 
 const props = defineProps<{
   step: FormStep;
-  stepIndex: number;
   selectedFieldId: string | null;
 }>();
 
@@ -42,26 +41,21 @@ function updateDescription(value: string) {
 <template>
   <div class="space-y-6">
     <div class="space-y-4">
-      <div class="flex items-center gap-2">
-        <span class="text-muted-foreground text-sm">
-          {{ t('forms.builder.stepNumber', { n: stepIndex + 1 }) }}
-        </span>
-      </div>
-
       <Field>
         <FieldLabel>{{ t('forms.builder.stepTitle') }}</FieldLabel>
         <Input
           :model-value="step.title"
-          :placeholder="t('forms.builder.stepTitlePlaceholder')"
           @update:model-value="updateTitle($event as string)"
         />
       </Field>
 
       <Field>
-        <FieldLabel>{{ t('forms.builder.stepDescription') }}</FieldLabel>
+        <FieldLabel>
+          {{ t('forms.builder.stepDescription') }}
+          <span class="text-muted-foreground font-normal">({{ t('common.labels.optional') }})</span>
+        </FieldLabel>
         <Textarea
           :model-value="step.description || ''"
-          :placeholder="t('forms.builder.stepDescriptionPlaceholder')"
           rows="2"
           @update:model-value="updateDescription($event as string)"
         />
@@ -72,8 +66,6 @@ function updateDescription(value: string) {
 
     <template v-if="isCustomStep">
       <FieldPalette @add="emit('addField', $event)" />
-
-      <Separator />
 
       <FieldList
         :fields="fields"

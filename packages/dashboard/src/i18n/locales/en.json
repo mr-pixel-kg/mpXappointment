@@ -1421,10 +1421,8 @@
   },
   "forms": {
     "title": "Forms",
-    "description": "View and manage all forms in this organization.",
     "createButton": "Create form",
     "searchPlaceholder": "Search forms...",
-    "noDescription": "No description",
     "visibility": {
       "private": "Private",
       "organization": "Organization"
@@ -1444,9 +1442,8 @@
       "inactive": "Inactive"
     },
     "empty": {
-      "title": "No Forms Found",
-      "description": "You don't have any forms yet. Create one to get started.",
-      "noResults": "No forms match your search."
+      "title": "No forms yet",
+      "description": "Create a form to collect bookings and inquiries."
     },
     "validation": {
       "nameRequired": "Form name is required",
@@ -1478,9 +1475,6 @@
       "createError": "Failed to create form"
     },
     "builder": {
-      "title": "Builder",
-      "description": "Create simple forms to collect information before booking a calendar event.",
-      "stepCount": "{count} step(s)",
       "steps": "Steps",
       "fields": "Fields",
       "addStep": "Add step",
@@ -1493,15 +1487,10 @@
       "noFieldsDescription": "Add fields using the buttons above",
       "required": "Required",
       "optionCount": "{count} option(s)",
-      "stepNumber": "Step {n}",
       "stepTitle": "Step title",
-      "stepTitlePlaceholder": "Enter step title",
       "stepDescription": "Step description",
-      "stepDescriptionPlaceholder": "Optional description for this step",
       "templateTitleLocked": "Template step titles are automatically set",
-      "templateBadge": "Template",
       "templateLockedInfo": "This is a template step. Its fields are pre-configured and cannot be modified.",
-      "templateConfigInfo": "Configure the template fields below. Some properties may be locked.",
       "templateFields": "Template fields",
       "configure": "Configure",
       "collectedFields": "Collected fields",
@@ -1512,12 +1501,10 @@
       "conditionsSection": "Conditions",
       "addStepDialog": {
         "title": "Add step",
-        "description": "Add a custom step with your own fields, or use a pre-built template.",
         "customTab": "Custom step",
         "templateTab": "Template step",
         "stepTitle": "Step title",
         "stepTitlePlaceholder": "e.g., Personal Information",
-        "stepTitleDescription": "Give your step a descriptive title.",
         "addCustom": "Add custom step",
         "addTemplate": "Add template step"
       },
@@ -1678,11 +1665,11 @@
           "description": "Display a summary of all entered information for review before submission.",
           "displayNote": "This step displays all data collected in previous steps for user review."
         }
-      }
+      },
+      "showField": "Show field"
     },
     "settings": {
       "title": "Form settings",
-      "description": "Configure your form settings.",
       "backToForms": "Back to forms",
       "tabs": {
         "general": "General",
@@ -1691,43 +1678,32 @@
         "emails": "Emails"
       },
       "generalForm": {
-        "title": "General Settings",
-        "cardDescription": "Update your form's general information.",
+        "title": "Details",
         "name": "Name",
-        "nameDescription": "The display name of your form.",
         "slug": "URL slug",
-        "slugDescription": "URL-friendly identifier for your form. Only lowercase letters, numbers, and hyphens.",
+        "slugDescription": "Used in booking URLs.",
         "description": "Description",
-        "descriptionDescription": "A brief description of this form.",
         "descriptionPlaceholder": "What is this form for?",
         "color": "Color",
-        "colorDescription": "Choose a color to identify this form.",
         "tags": "Tags",
         "tagsDescription": "Assign tags to organize and categorize this form.",
         "tagsPlaceholder": "Select tags...",
         "tagsEmpty": "No tags available. Create tags in organization settings.",
         "tagsSearch": "Search tags...",
         "visibility": "Visibility",
-        "visibilityDescription": "Control who can see this form.",
         "visibilityPlaceholder": "Select visibility",
-        "visibilityPrivate": "Private - Only members can see",
-        "visibilityOrganization": "Organization - All org members can see",
+        "visibilityPrivate": "Private (members only)",
+        "visibilityOrganization": "Organization (everyone in the organization)",
         "isActive": "Active",
         "isActiveDescription": "Active forms accept new submissions.",
-        "browserTitle": "Browser Title",
-        "browserTitleDescription": "Customize the browser tab title. Use variables like {calendarName} to insert dynamic values.",
-        "browserTitlePlaceholder": "e.g. Book with {calendarName}",
-        "browserTitleVariables": "Variables",
         "stepper": "Step progress",
         "stepperDescription": "Show the step progress indicator on multi-step forms."
       },
       "favicon": {
         "title": "Favicon",
-        "description": "Upload a custom favicon that appears in the browser tab for your booking page.",
         "upload": "Upload favicon",
         "remove": "Remove",
-        "placeholder": "32x32",
-        "hint": "PNG, JPEG or WebP. Max 5MB. Will be processed to 32x32 PNG.",
+        "hint": "PNG, JPEG or WebP, up to 5 MB.",
         "uploaded": "Favicon uploaded successfully",
         "deleted": "Favicon removed successfully",
         "uploadError": "Failed to upload favicon",
@@ -1736,20 +1712,15 @@
         "invalidType": "Invalid file type. Please use PNG, JPEG or WebP."
       },
       "membersManager": {
-        "title": "Form Members",
-        "description": "Manage who has access to this form and their permissions.",
         "searchPlaceholder": "Search by name or email...",
-        "empty": "No members found.",
+        "empty": "No members found",
         "you": "You",
         "name": "Name",
-        "username": "Username",
-        "email": "Email",
         "role": "Role",
-        "actions": "Actions",
         "changeRole": "Change role",
         "removeMember": "Remove member",
-        "removeConfirmTitle": "Remove Member?",
-        "removeConfirmDescription": "Are you sure you want to remove {name} from this form? They will lose access immediately.",
+        "removeConfirmTitle": "Remove {name}?",
+        "removeConfirmDescription": "They lose access to this form immediately.",
         "addMember": "Add member"
       },
       "addMemberDialog": {
@@ -1764,20 +1735,13 @@
         "add": "Add member"
       },
       "dangerZone": {
-        "title": "Danger Zone",
-        "warning": "Destructive Actions",
-        "deleteDescription": "Once you delete this form, there is no going back. All data will be permanently removed.",
-        "leaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
+        "deleteDescription": "Permanently delete this form and all of its data.",
+        "leaveDescription": "Remove your access to this form.",
         "deleteForm": "Delete form",
         "leaveForm": "Leave form",
-        "confirmDeleteTitle": "Delete Form?",
-        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
-        "confirmLeaveTitle": "Leave Form?",
-        "confirmLeaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
-        "confirmLabel": "Type \"{name}\" to confirm",
-        "nameMismatch": "Form name does not match",
-        "deleteButton": "Delete Form",
-        "leaveButton": "Leave Form"
+        "confirmDeleteTitle": "Delete {name}?",
+        "confirmLeaveTitle": "Leave {name}?",
+        "confirmLeaveDescription": "An owner or editor can add you back later."
       },
       "messages": {
         "updated": "Form updated successfully",
@@ -1798,6 +1762,17 @@
         "loadError": "Failed to load form schema",
         "saveSuccess": "Form schema saved successfully",
         "saveError": "Failed to save form schema"
+      },
+      "browserTab": {
+        "title": "Browser tab",
+        "description": "How your booking page appears in browser tabs.",
+        "titleLabel": "Title",
+        "titleDescription": "Defaults to the form name. Type {'{'} or click a variable to insert it.",
+        "variables": {
+          "formName": "Form name",
+          "calendarName": "Calendar name",
+          "organizationName": "Organization name"
+        }
       }
     }
   },
@@ -2998,11 +2973,7 @@
     }
   },
   "mailTemplates": {
-    "title": "Email Templates",
-    "description": "Customize the email templates sent for appointments on this form.",
     "selectTemplate": "Select template",
-    "customized": "Customized",
-    "valid": "Valid",
     "invalid": "Has errors",
     "save": "Save",
     "saving": "Saving...",

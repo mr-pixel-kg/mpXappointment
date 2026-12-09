@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTimeAgo } from '@vueuse/core';
-import { Globe, Lock, Clock, Users } from 'lucide-vue-next';
+import { Globe, Lock, Clock } from 'lucide-vue-next';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -37,7 +37,6 @@ const sortedMembers = computed(() => {
 });
 const displayedMembers = computed(() => sortedMembers.value.slice(0, 3));
 const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.length - 3));
-const memberCount = computed(() => props.form.members?.length || 0);
 
 const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
 </script>
@@ -69,17 +68,18 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
         {{ form.name }}
       </CardTitle>
       <Badge
-        :variant="form.isActive ? 'default' : 'secondary'"
+        v-if="!form.isActive"
+        variant="secondary"
         class="shrink-0 text-xs"
       >
-        {{ form.isActive ? t('forms.status.active') : t('forms.status.inactive') }}
+        {{ t('forms.status.inactive') }}
       </Badge>
     </div>
     <CardDescription
       class="mt-1 flex-1 truncate text-xs"
       style="hyphens: auto; word-break: break-word"
     >
-      {{ form.description || t('forms.noDescription') }}
+      {{ form.description }}
     </CardDescription>
 
     <div
@@ -133,16 +133,9 @@ const timeAgo = useTimeAgo(() => new Date(props.form.updatedAt));
             </AvatarFallback>
           </Avatar>
         </div>
-        <span
-          v-else
-          class="flex items-center gap-1"
-        >
-          <Users class="h-3 w-3" />
-          {{ memberCount }}
-        </span>
 
         <Badge
-          :variant="isPublic ? 'default' : 'secondary'"
+          variant="secondary"
           class="text-xs"
         >
           <Globe

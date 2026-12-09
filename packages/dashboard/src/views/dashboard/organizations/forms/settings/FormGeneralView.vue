@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { AlertTriangle } from 'lucide-vue-next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FormGeneralForm, FormDangerZone, FormFaviconForm } from '@/components/forms/settings';
+import { FormGeneralForm, FormDangerZone, FormBrowserTabForm } from '@/components/forms/settings';
 import { useFormSettings } from '@/composables/useFormSettings';
 import { useFormStore } from '@/stores/form.store';
+import { useOrganizationStore } from '@/stores/organization.store';
 
 const { t } = useI18n();
 const formStore = useFormStore();
 const { isOwner } = storeToRefs(formStore);
+const { currentOrganization } = storeToRefs(useOrganizationStore());
 const {
   currentForm,
   generalCurrentValues,
@@ -26,31 +27,9 @@ const {
 
 <template>
   <div class="space-y-6">
-    <Card class="overflow-visible">
-      <CardHeader>
-        <CardTitle>{{ t('forms.settings.favicon.title') }}</CardTitle>
-        <CardDescription>
-          {{ t('forms.settings.favicon.description') }}
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="overflow-visible">
-        <FormFaviconForm
-          :current-favicon-url="currentForm?.faviconUrl"
-          :browser-title="currentForm?.browserTitle || currentForm?.name"
-          :is-loading="faviconLoading"
-          :disabled="!isOwner"
-          @upload="handleUploadFavicon"
-          @delete="handleDeleteFavicon"
-        />
-      </CardContent>
-    </Card>
-
     <Card>
       <CardHeader>
         <CardTitle>{{ t('forms.settings.generalForm.title') }}</CardTitle>
-        <CardDescription>
-          {{ t('forms.settings.generalForm.cardDescription') }}
-        </CardDescription>
       </CardHeader>
       <CardContent>
         <FormGeneralForm
@@ -62,22 +41,33 @@ const {
       </CardContent>
     </Card>
 
-    <Card class="border-destructive/50">
+    <Card>
       <CardHeader>
-        <CardTitle class="text-destructive flex items-center gap-2">
-          <AlertTriangle class="h-5 w-5" />
-          {{ t('forms.settings.dangerZone.title') }}
-        </CardTitle>
+        <CardTitle>{{ t('forms.settings.browserTab.title') }}</CardTitle>
+        <CardDescription>{{ t('forms.settings.browserTab.description') }}</CardDescription>
       </CardHeader>
       <CardContent>
-        <FormDangerZone
-          :is-owner="isOwner"
-          :is-loading="deleteLoading"
+        <FormBrowserTabForm
+          :favicon-url="currentForm?.faviconUrl"
+          :browser-title="generalCurrentValues.browserTitle"
           :form-name="generalCurrentValues.name"
-          @delete="handleDeleteForm"
-          @leave="handleLeaveForm"
+          :organization-name="currentOrganization?.name"
+          :favicon-loading="faviconLoading"
+          :is-saving="updateLoading"
+          :can-edit-favicon="isOwner"
+          @upload="handleUploadFavicon"
+          @delete-favicon="handleDeleteFavicon"
+          @submit="handleGeneralUpdate"
         />
       </CardContent>
     </Card>
+
+    <FormDangerZone
+      :is-owner="isOwner"
+      :is-loading="deleteLoading"
+      :form-name="generalCurrentValues.name"
+      @delete="handleDeleteForm"
+      @leave="handleLeaveForm"
+    />
   </div>
 </template>
