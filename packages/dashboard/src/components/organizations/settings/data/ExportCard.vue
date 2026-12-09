@@ -2,8 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Download, Loader2, Calendars, ClipboardList, Link, Mail, Users } from 'lucide-vue-next';
-import type { Component } from 'vue';
+import { Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -16,7 +15,6 @@ import {
   FieldSet,
   FieldTitle,
 } from '@/components/ui/field';
-import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useBulkOperations } from '@/composables/useBulkOperations';
@@ -34,13 +32,12 @@ const { exportOptions, exportLoading, handleExport } = useBulkOperations(
 const resourceTypes: {
   key: 'invitations' | 'calendars' | 'forms' | 'calendarForms' | 'members';
   labelKey: string;
-  icon: Component;
 }[] = [
-  { key: 'invitations', labelKey: 'bulk.export.resources.invitations', icon: Mail },
-  { key: 'calendars', labelKey: 'bulk.export.resources.calendars', icon: Calendars },
-  { key: 'forms', labelKey: 'bulk.export.resources.forms', icon: ClipboardList },
-  { key: 'calendarForms', labelKey: 'bulk.export.resources.calendarForms', icon: Link },
-  { key: 'members', labelKey: 'bulk.export.resources.members', icon: Users },
+  { key: 'invitations', labelKey: 'bulk.export.resources.invitations' },
+  { key: 'calendars', labelKey: 'bulk.export.resources.calendars' },
+  { key: 'forms', labelKey: 'bulk.export.resources.forms' },
+  { key: 'calendarForms', labelKey: 'bulk.export.resources.calendarForms' },
+  { key: 'members', labelKey: 'bulk.export.resources.members' },
 ];
 
 const anySelected = computed(
@@ -61,7 +58,7 @@ const anySelected = computed(
     </CardHeader>
     <CardContent class="space-y-8">
       <FieldSet>
-        <FieldLegend variant="legend">
+        <FieldLegend class="sr-only">
           {{ t('bulk.export.selectResources') }}
         </FieldLegend>
         <div class="grid gap-3 sm:grid-cols-2">
@@ -74,17 +71,11 @@ const anySelected = computed(
                 :model-value="exportOptions[type.key]"
                 @update:model-value="exportOptions[type.key] = $event as boolean"
               />
-              <component
-                :is="type.icon"
-                class="text-muted-foreground size-4 shrink-0"
-              />
               <FieldTitle>{{ t(type.labelKey) }}</FieldTitle>
             </Field>
           </FieldLabel>
         </div>
       </FieldSet>
-
-      <Separator />
 
       <Field orientation="horizontal">
         <FieldContent>
@@ -100,7 +91,7 @@ const anySelected = computed(
         />
       </Field>
 
-      <div class="flex justify-end border-t pt-6">
+      <div class="flex justify-end">
         <Button
           :disabled="!anySelected || exportLoading"
           @click="handleExport"
@@ -108,10 +99,6 @@ const anySelected = computed(
           <Loader2
             v-if="exportLoading"
             class="mr-2 h-4 w-4 animate-spin"
-          />
-          <Download
-            v-else
-            class="mr-2 h-4 w-4"
           />
           {{ t('bulk.export.download') }}
         </Button>

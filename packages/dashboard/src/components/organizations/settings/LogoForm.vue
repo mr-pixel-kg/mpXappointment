@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Loader2, Upload, Trash2 } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
-import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { ImageCropDialog } from '@/components/settings';
 import type { MediaResponse } from '@/types';
 
@@ -20,6 +19,8 @@ const props = defineProps<{
   isLoading?: boolean;
   disabled?: boolean;
 }>();
+
+const isDisabled = computed(() => props.disabled || props.isLoading);
 
 const emit = defineEmits<{
   upload: [file: File];
@@ -70,50 +71,36 @@ function handleDelete() {
 </script>
 
 <template>
-  <div class="flex items-center gap-6">
+  <div class="flex items-center gap-5">
     <Avatar
       :key="props.currentLogo?.url ?? 'fallback'"
-      class="h-24 w-24"
+      class="size-16"
     >
       <AvatarImage
         :src="props.currentLogo?.url ?? ''"
-        alt="Logo"
+        alt=""
       />
-      <AvatarFallback class="text-2xl">
+      <AvatarFallback class="text-lg">
         {{ props.organizationInitials }}
       </AvatarFallback>
     </Avatar>
 
-    <div class="flex flex-col gap-3">
+    <div class="space-y-2">
       <input
         ref="fileInput"
         type="file"
         accept="image/png,image/jpeg,image/webp"
         class="hidden"
-        :disabled="props.disabled"
+        :disabled="isDisabled"
         @change="handleFileSelect"
       >
 
       <div class="flex gap-2">
-        <Tooltip v-if="props.disabled">
-          <TooltipTrigger as-child>
-            <span>
-              <Button
-                type="button"
-                variant="outline"
-                disabled
-              >
-                <Upload class="h-4 w-4" />
-                {{ t('organizations.settings.logoForm.upload') }}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-        </Tooltip>
-        <Button
-          v-else
+        <PermissionButton
+          :allowed="!props.disabled"
           type="button"
           variant="outline"
+          size="sm"
           :disabled="props.isLoading"
           @click="triggerFileInput"
         >
@@ -121,47 +108,24 @@ function handleDelete() {
             v-if="props.isLoading"
             class="animate-spin"
           />
-          <Upload
-            v-else
-            class="h-4 w-4"
-          />
           {{
-            props.isLoading
-              ? t('common.status.uploading')
-              : t('organizations.settings.logoForm.upload')
+            props.isLoading ? t('common.status.uploading') : t('organizations.settings.logoForm.upload')
           }}
-        </Button>
-
-        <template v-if="props.currentLogo">
-          <Tooltip v-if="props.disabled">
-            <TooltipTrigger as-child>
-              <span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled
-                >
-                  <Trash2 class="h-4 w-4" />
-                  {{ t('organizations.settings.logoForm.remove') }}
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-          </Tooltip>
-          <Button
-            v-else
-            type="button"
-            variant="outline"
-            :disabled="props.isLoading"
-            @click="handleDelete"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ t('organizations.settings.logoForm.remove') }}
-          </Button>
-        </template>
+        </PermissionButton>
+        <PermissionButton
+          v-if="props.currentLogo"
+          :allowed="!props.disabled"
+          type="button"
+          variant="ghost"
+          size="sm"
+          :disabled="props.isLoading"
+          @click="handleDelete"
+        >
+          {{ t('organizations.settings.logoForm.remove') }}
+        </PermissionButton>
       </div>
 
-      <p class="text-muted-foreground text-sm">
+      <p class="text-muted-foreground text-xs">
         {{ t('organizations.settings.logoForm.hint') }}
       </p>
     </div>

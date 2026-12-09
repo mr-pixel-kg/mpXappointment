@@ -232,9 +232,10 @@ const routes: RouteRecordRaw[] = [
               {
                 path: 'logo',
                 name: 'organization-settings-logo',
-                component: () =>
-                  import('@/views/dashboard/organizations/settings/OrganizationLogoView.vue'),
-                meta: { breadcrumb: { labelKey: 'organizations.settings.logo' } },
+                redirect: (to) => ({
+                  name: 'organization-settings-general',
+                  params: { orgSlug: to.params.orgSlug },
+                }),
               },
               {
                 path: 'members',
@@ -274,25 +275,35 @@ const routes: RouteRecordRaw[] = [
                 meta: { breadcrumb: { labelKey: 'organizations.settings.tags' } },
               },
               {
+                path: 'data',
+                name: 'organization-settings-data',
+                component: () =>
+                  import('@/views/dashboard/organizations/settings/OrganizationDataView.vue'),
+                meta: { breadcrumb: { labelKey: 'organizations.settings.data' } },
+              },
+              {
                 path: 'import',
                 name: 'organization-settings-import',
-                component: () =>
-                  import('@/views/dashboard/organizations/settings/OrganizationImportView.vue'),
-                meta: { breadcrumb: { labelKey: 'organizations.settings.import' } },
+                redirect: (to) => ({
+                  name: 'organization-settings-data',
+                  params: { orgSlug: to.params.orgSlug },
+                }),
               },
               {
                 path: 'export',
                 name: 'organization-settings-export',
-                component: () =>
-                  import('@/views/dashboard/organizations/settings/OrganizationExportView.vue'),
-                meta: { breadcrumb: { labelKey: 'organizations.settings.export' } },
+                redirect: (to) => ({
+                  name: 'organization-settings-data',
+                  params: { orgSlug: to.params.orgSlug },
+                }),
               },
               {
                 path: 'danger',
                 name: 'organization-settings-danger',
-                component: () =>
-                  import('@/views/dashboard/organizations/settings/OrganizationDangerView.vue'),
-                meta: { breadcrumb: { labelKey: 'navigation.dangerZone' } },
+                redirect: (to) => ({
+                  name: 'organization-settings-general',
+                  params: { orgSlug: to.params.orgSlug },
+                }),
               },
             ],
           },

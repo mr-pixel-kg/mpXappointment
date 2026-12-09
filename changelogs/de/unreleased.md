@@ -8,9 +8,12 @@
 - Die Kalendereinstellungen sind übersichtlicher, mit weniger doppelten Titeln, Hinweisen und Badges. Suchen und Filter ohne Treffer zeigen „Keine Ergebnisse“, und Löschdialoge nennen, was gelöscht wird.
 - Die Formulareinstellungen haben einen Abschnitt „Browser-Tab“ für Favicon und Titel, Builder und E-Mail-Editor sind aufgeräumter, und E-Mail-Vorlagen zeigen nur bei Fehlern ein Badge.
 - Die Plugin-Liste hat nur noch einen Filter und markiert nur gesperrte Plugins.
+- Die Organisationseinstellungen haben weniger Tabs: Logo und Löschen liegen unter „Allgemein“, Import und Export teilen sich den Tab „Daten“. Alte Links funktionieren weiterhin.
 
 ### Behoben
 
 - Zeitzonen mit positivem Versatz zeigen kein doppeltes Pluszeichen mehr an, zum Beispiel „Berlin (GMT++1)“.
+- Die Tag-Einstellungen zeigen nicht mehr das Wort „Beschreibung“ als Untertitel.
+- Das Feld für den Einladungscode zeigt ein Beispiel im richtigen Format (ABCD-1234).
 
 ### Entfernt

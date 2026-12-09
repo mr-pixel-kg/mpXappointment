@@ -584,8 +584,8 @@
     "noOrganization": "No organization",
     "createFirst": "Create your first organization",
     "empty": {
-      "title": "No Organization Found",
-      "description": "You are not part of any organization yet. Join an existing organization or create a new one to get started.",
+      "title": "No organization yet",
+      "description": "Create an organization or join one you were invited to.",
       "join": "Join organization",
       "create": "Create organization"
     },
@@ -595,30 +595,22 @@
       "paid": "Paid"
     },
     "dialog": {
-      "title": "Organization",
-      "description": "Create a new organization or join an existing one with an invite code."
+      "title": "Add organization"
     },
     "tabs": {
       "create": "Create",
       "join": "Join"
     },
     "create": {
-      "title": "Create Organization",
-      "description": "Create a new organization to collaborate with your team.",
       "nameLabel": "Organization name",
-      "namePlaceholder": "My Organization",
-      "nameDescription": "This is your organization's display name.",
       "slugLabel": "URL slug",
       "slugPlaceholder": "my-organization",
       "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
       "submit": "Create organization"
     },
     "join": {
-      "title": "Join Organization",
-      "description": "Enter an invite code to join an existing organization.",
       "inviteCodeLabel": "Invite code",
-      "inviteCodePlaceholder": "ABC123-XYZ789",
-      "inviteCodeDescription": "Enter the invite code you received from your organization.",
+      "inviteCodePlaceholder": "ABCD-1234",
       "submit": "Join organization"
     },
     "validation": {
@@ -640,106 +632,75 @@
     },
     "settings": {
       "title": "Settings",
-      "description": "Manage your organization settings and team members.",
       "general": "General",
-      "logo": "Logo",
       "members": "Members",
       "invitations": "Invitations",
       "plugins": "Plugins",
       "apiKeys": "API keys",
       "tags": "Tags",
-      "import": "Import",
-      "export": "Export",
       "tagsManager": {
-        "title": "Organization Tags",
         "description": "Description",
         "add": "Add tag",
         "searchPlaceholder": "Search tags...",
-        "count": "{count} tags",
         "empty": "No tags yet. Create your first tag to start organizing.",
         "name": "Name",
         "color": "Color",
         "scope": "Scope",
-        "group": "Group",
         "isGroup": "Visual group",
         "isGroupDescription": "Display as a visual group header in listing views",
-        "calendars": "Calendars",
-        "forms": "Forms",
         "scopeAll": "All",
         "scopeCalendar": "Calendars",
         "scopeForm": "Forms",
         "edit": "Edit",
         "delete": "Delete",
-        "deleteConfirmTitle": "Delete Tag",
-        "deleteConfirmDescription": "Are you sure you want to delete \"{name}\"? This will remove the tag from all calendars and forms.",
+        "deleteConfirmTitle": "Delete {name}?",
+        "deleteConfirmDescription": "It will be removed from all calendars and forms.",
         "noResults": "No tags match your search."
       },
       "tagDialog": {
         "addTitle": "Add tag",
-        "addDescription": "Create a new tag for your organization.",
         "editTitle": "Edit tag",
-        "editDescription": "Update the tag details.",
         "namePlaceholder": "e.g. Marketing",
-        "descriptionPlaceholder": "Optional description for this tag",
         "colorPlaceholder": "#FF5733",
-        "scopeDescription": "Restrict which resources this tag can be assigned to.",
         "save": "Save",
         "create": "Create"
       },
       "generalForm": {
-        "title": "General Information",
-        "description": "Update your organization's name and URL slug.",
+        "title": "Details",
         "name": "Organization name",
         "slug": "URL slug",
-        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens."
+        "slugDescription": "Used in URLs. Lowercase letters, numbers and hyphens only."
       },
       "logoForm": {
-        "title": "Organization Logo",
-        "description": "Upload a logo for your organization.",
         "upload": "Upload new logo",
         "remove": "Remove",
-        "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512."
+        "hint": "PNG, JPEG or WebP, up to 5 MB."
       },
       "membersManager": {
-        "title": "Team Members",
-        "description": "Manage members and their roles within your organization.",
         "searchPlaceholder": "Search by name or email...",
         "empty": "No members found.",
         "you": "You",
         "name": "Name",
-        "username": "Username",
-        "email": "Email",
         "role": "Role",
-        "actions": "Actions",
         "changeRole": "Change role",
         "removeMember": "Remove member",
-        "removeConfirmTitle": "Remove Member?",
-        "removeConfirmDescription": "Are you sure you want to remove {name} from this organization? They will lose access immediately.",
+        "removeConfirmTitle": "Remove {name}?",
+        "removeConfirmDescription": "They will lose access immediately.",
         "transferOwnership": "Transfer ownership",
-        "transferConfirmTitle": "Transfer Ownership?",
-        "transferConfirmDescription": "Are you sure you want to transfer ownership of this organization to {name}? You will be demoted to a regular member and will no longer be the owner.",
+        "transferConfirmTitle": "Transfer ownership to {name}?",
+        "transferConfirmDescription": "You will become a regular member.",
         "transferConfirm": "Transfer ownership"
       },
       "invitationsManager": {
-        "title": "Pending Invitations",
-        "description": "Manage team invitations. Invitations expire after 7 days.",
         "invite": "Invite member",
         "searchPlaceholder": "Search by email...",
         "empty": "No pending invitations.",
         "email": "Email",
         "role": "Role",
-        "status": "Status",
         "expiresAt": "Expires",
-        "invitedBy": "Invited By",
-        "actions": "Actions",
-        "statusPending": "Pending",
-        "statusAccepted": "Accepted",
-        "statusExpired": "Expired",
-        "statusRevoked": "Revoked",
         "revoke": "Revoke",
-        "revokeConfirmTitle": "Revoke Invitation?",
-        "revokeConfirmDescription": "Are you sure you want to revoke the invitation sent to {email}?",
-        "pendingCount": "{count} pending",
+        "revokeConfirmTitle": "Revoke the invitation for {email}?",
+        "revokeConfirmDescription": "The invite link and code will stop working.",
         "copyCode": "Copy code",
         "copyLink": "Copy link"
       },
@@ -761,8 +722,6 @@
         "noValidEmails": "Add at least one valid email"
       },
       "pluginsManager": {
-        "title": "Plugins",
-        "description": "Manage plugins for your organization.",
         "searchPlaceholder": "Search plugins...",
         "filters": {
           "installed": "Installed",
@@ -778,36 +737,28 @@
           "title": "No plugins found",
           "description": "There are no plugins available yet."
         },
-        "versionShort": "v{version}",
         "install": "Install",
         "uninstall": "Uninstall",
         "contactAdmin": "Contact admin",
         "uninstallConfirmTitle": "Uninstall {name}?",
         "uninstallConfirmDescription": "You can reinstall it later.",
         "byline": "v{version} by {author}",
+        "versionShort": "v{version}",
         "by": "by {author}"
       },
       "dangerZone": {
-        "title": "Danger Zone",
-        "description": "Irreversible and destructive actions.",
         "delete": "Delete organization",
-        "warning": "Once you delete this organization, there is no going back. All data, including members and settings, will be permanently removed.",
-        "confirmTitle": "Are you absolutely sure?",
-        "confirmDescription": "This action cannot be undone. This will permanently delete the \"{name}\" organization and all associated data.",
-        "confirmLabel": "Type \"{name}\" to confirm",
-        "deleteButton": "Delete Organization",
-        "nameMismatch": "Organization name does not match"
+        "confirmTitle": "Delete {name}?",
+        "confirmDescription": "All members, calendars and forms will be removed. This cannot be undone.",
+        "deleteDescription": "Permanently delete this organization and all of its data."
       },
       "apiKeysManager": {
-        "title": "API Keys",
-        "description": "Create and manage API keys for programmatic access to your organization.",
         "create": "Create API key",
         "searchPlaceholder": "Search by name...",
         "empty": "No API keys yet.",
         "name": "Name",
         "scopes": "Scopes",
         "key": "Key",
-        "status": "Status",
         "lastUsed": "Last used",
         "expires": "Expires",
         "never": "Never",
@@ -815,12 +766,10 @@
         "statusRevoked": "Revoked",
         "statusExpired": "Expired",
         "revoke": "Revoke",
-        "revokeConfirmTitle": "Revoke API Key?",
-        "revokeConfirmDescription": "Are you sure you want to revoke \"{name}\"? Applications using this key will immediately lose access.",
+        "revokeConfirmTitle": "Revoke {name}?",
+        "revokeConfirmDescription": "Applications using this key will lose access immediately.",
         "delete": "Delete",
-        "deleteConfirmTitle": "Delete API Key?",
-        "deleteConfirmDescription": "Are you sure you want to permanently delete \"{name}\"? This removes it from your list and cannot be undone.",
-        "totalCount": "{count} keys",
+        "deleteConfirmTitle": "Delete {name}?",
         "notEnabledTitle": "API keys are not enabled",
         "notEnabledDescription": "API keys are not enabled for this organization. Contact an administrator to enable them."
       },
@@ -838,7 +787,6 @@
         "submit": "Create API key",
         "createdTitle": "API key created",
         "createdDescription": "Copy your API key now. You will not be able to see it again.",
-        "createdWarning": "This key will not be shown again. Store it somewhere safe.",
         "done": "Done"
       },
       "apiKeyScopes": {
@@ -893,7 +841,8 @@
         "apiKeyDeleteError": "Failed to delete API key",
         "apiKeyCopied": "API key copied to clipboard",
         "apiKeyCopyError": "Failed to copy API key"
-      }
+      },
+      "data": "Data"
     }
   },
   "calendars": {
@@ -932,19 +881,19 @@
     },
     "create": {
       "title": "Create calendar",
-      "description": "Create a new calendar to organize your events.",
       "nameLabel": "Name",
       "namePlaceholder": "My calendar",
-      "nameDescription": "Give your calendar a descriptive name.",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "What is this calendar for?",
-      "descriptionDescription": "Optional description for your calendar.",
       "colorLabel": "Color",
-      "colorDescription": "Choose a color to identify this calendar.",
       "visibilityLabel": "Visibility",
       "visibilityPlaceholder": "Select visibility",
       "visibilityDescription": "Private calendars are only visible to members. Organization calendars are visible to all organization members.",
-      "submit": "Create calendar"
+      "submit": "Create calendar",
+      "description": "Create a new calendar to organize your events.",
+      "nameDescription": "Give your calendar a descriptive name.",
+      "descriptionDescription": "Optional description for your calendar.",
+      "colorDescription": "Choose a color to identify this calendar."
     },
     "messages": {
       "loadError": "Failed to load calendars",
@@ -1665,7 +1614,6 @@
         "descriptionPlaceholder": "What is this form for?",
         "color": "Color",
         "tags": "Tags",
-        "tagsDescription": "Assign tags to organize and categorize this form.",
         "tagsPlaceholder": "Select tags...",
         "tagsEmpty": "No tags available. Create tags in organization settings.",
         "tagsSearch": "Search tags...",
@@ -1676,7 +1624,8 @@
         "isActive": "Active",
         "isActiveDescription": "Active forms accept new submissions.",
         "stepper": "Step progress",
-        "stepperDescription": "Show the step progress indicator on multi-step forms."
+        "stepperDescription": "Show the step progress indicator on multi-step forms.",
+        "tagsDescription": "Assign tags to organize and categorize this form."
       },
       "favicon": {
         "title": "Favicon",
@@ -2860,19 +2809,15 @@
   },
   "bulk": {
     "import": {
-      "title": "Bulk Import",
+      "title": "Import",
       "description": "Import data from CSV or ZIP files into your organization.",
       "steps": {
         "select": "Select",
-        "selectDesc": "Choose file & options",
         "preview": "Preview",
-        "previewDesc": "Review before import",
         "import": "Import",
-        "importDesc": "Processing data",
-        "results": "Results",
-        "resultsDesc": "View import summary"
+        "results": "Results"
       },
-      "selectResourceType": "Resource Type",
+      "selectResourceType": "Resource type",
       "resourceTypes": {
         "invitations": "Invitations",
         "invitationsDesc": "Invite members via email",
@@ -2885,16 +2830,16 @@
         "members": "Members",
         "membersDesc": "Export members and re-invite them"
       },
-      "uploadFile": "Upload File",
+      "uploadFile": "Upload file",
       "dropzone": "Drop your file here or click to browse",
       "dropzoneFormats": ".csv or .zip",
       "fileSize": "({size} KB)",
-      "upsertMode": "Upsert Mode",
+      "upsertMode": "Upsert mode",
       "upsertModeDesc": "Update existing resources if they already exist (matched by slug or email).",
       "downloadTemplates": "Download CSV templates",
       "validate": "Validate",
       "back": "Back",
-      "importNow": "Import Now",
+      "importNow": "Import now",
       "importing": "Importing...",
       "success": "Import completed successfully.",
       "preview": {
@@ -2913,11 +2858,11 @@
         "updated": "Updated",
         "skipped": "Skipped",
         "failed": "Failed",
-        "downloadReport": "Download Import Report",
-        "importAnother": "Import Another"
+        "downloadReport": "Download import report",
+        "importAnother": "Import another"
       },
       "manifest": {
-        "title": "Export Info",
+        "title": "Export info",
         "organization": "Organization",
         "exportedAt": "Exported at",
         "version": "Version",
@@ -2932,19 +2877,19 @@
       }
     },
     "export": {
-      "title": "Bulk Export",
+      "title": "Export",
       "description": "Export your organization's data as CSV or ZIP files.",
-      "selectResources": "Select Resources to Export",
+      "selectResources": "Select resources to export",
       "resources": {
         "invitations": "Invitations",
         "calendars": "Calendars",
         "forms": "Forms",
-        "calendarForms": "Calendar-Form Attachments",
+        "calendarForms": "Calendar-form attachments",
         "members": "Members"
       },
-      "includeMedia": "Include Media",
+      "includeMedia": "Include media",
       "includeMediaDesc": "Include calendar avatar images in a ZIP archive.",
-      "download": "Download Export",
+      "download": "Download export",
       "success": "Export downloaded successfully.",
       "errors": {
         "exportFailed": "Failed to export data."
@@ -3022,5 +2967,12 @@
     "stop": "Stop impersonating",
     "stopShort": "Stop",
     "stopError": "Failed to stop impersonating"
+  },
+  "tags": {
+    "messages": {
+      "loadError": "Failed to load tags.",
+      "updated": "Tags updated.",
+      "updateError": "Failed to update tags."
+    }
   }
 }

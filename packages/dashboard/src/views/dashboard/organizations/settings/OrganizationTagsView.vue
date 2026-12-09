@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { onMounted, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { TagsManager } from '@/components/organizations';
 import { useTags } from '@/composables/useTags';
 import { useOrganizationStore } from '@/stores/organization.store';
 import type { UpdateTagItemDto } from '@/types';
 
-const { t } = useI18n();
 const organizationStore = useOrganizationStore();
 const { isOwner, isAdmin } = storeToRefs(organizationStore);
 
@@ -27,12 +25,6 @@ onMounted(() => {
 
 <template>
   <Card>
-    <CardHeader>
-      <CardTitle>{{ t('organizations.settings.tagsManager.title') }}</CardTitle>
-      <CardDescription>
-        {{ t('organizations.settings.tagsManager.description') }}
-      </CardDescription>
-    </CardHeader>
     <CardContent>
       <TagsManager
         :tags="tags"

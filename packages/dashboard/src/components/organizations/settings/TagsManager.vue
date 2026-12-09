@@ -16,10 +16,10 @@ import type { TagResponseDto, UpdateTagItemDto } from '@/types';
 import { TagScope } from '@/types';
 
 import { Button } from '@/components/ui/button';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -101,12 +101,6 @@ function getScopeLabel(scope: TagResponseDto['scope']): string {
   return t('organizations.settings.tagsManager.scopeAll');
 }
 
-function getScopeBadgeClass(scope: TagResponseDto['scope']): string {
-  if (scope === TagScope.CALENDAR) return 'border-blue-500/50 bg-blue-500/10 text-blue-600';
-  if (scope === TagScope.FORM) return 'border-purple-500/50 bg-purple-500/10 text-purple-600';
-  return 'border-gray-500/50 bg-gray-500/10 text-gray-600';
-}
-
 function handleAdd() {
   editingTag.value = null;
   showTagDialog.value = true;
@@ -161,24 +155,13 @@ function handleDialogSave(data: UpdateTagItemDto) {
         :placeholder="t('organizations.settings.tagsManager.searchPlaceholder')"
         class="max-w-sm"
       />
-      <Tooltip v-if="!props.canManage">
-        <TooltipTrigger as-child>
-          <span>
-            <Button disabled>
-              <Plus class="h-4 w-4" />
-              {{ t('organizations.settings.tagsManager.add') }}
-            </Button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-      </Tooltip>
-      <Button
-        v-else
+      <PermissionButton
+        :allowed="!!props.canManage"
         @click="handleAdd"
       >
         <Plus class="h-4 w-4" />
         {{ t('organizations.settings.tagsManager.add') }}
-      </Button>
+      </PermissionButton>
     </div>
 
     <div
@@ -194,12 +177,6 @@ function handleDialogSave(data: UpdateTagItemDto) {
       v-else
       class="rounded-md border"
     >
-      <div class="bg-muted/50 flex items-center justify-between border-b px-4 py-3">
-        <span class="text-sm font-medium">
-          {{ t('organizations.settings.tagsManager.count', { count: filteredTags.length }) }}
-        </span>
-      </div>
-
       <draggable
         v-if="filteredTags.length"
         v-model="localTags"
@@ -236,9 +213,8 @@ function handleDialogSave(data: UpdateTagItemDto) {
 
             <div class="mx-2 shrink-0">
               <Badge
-                variant="secondary"
-                :class="getScopeBadgeClass(tag.scope)"
-                class="text-xs"
+                v-if="tag.scope"
+                variant="outline"
               >
                 {{ getScopeLabel(tag.scope) }}
               </Badge>
@@ -319,14 +295,14 @@ function handleDialogSave(data: UpdateTagItemDto) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {{ t('organizations.settings.tagsManager.deleteConfirmTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
             {{
-              t('organizations.settings.tagsManager.deleteConfirmDescription', {
-                name: tagToDelete?.name,
+              t('organizations.settings.tagsManager.deleteConfirmTitle', {
+                name: tagToDelete?.name ?? '',
               })
             }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ t('organizations.settings.tagsManager.deleteConfirmDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

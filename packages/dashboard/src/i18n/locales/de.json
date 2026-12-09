@@ -584,8 +584,8 @@
     "noOrganization": "Keine Organisation",
     "createFirst": "Erstellen Sie Ihre erste Organisation",
     "empty": {
-      "title": "Keine Organisation gefunden",
-      "description": "Sie sind noch keiner Organisation beigetreten. Treten Sie einer bestehenden Organisation bei oder erstellen Sie eine neue.",
+      "title": "Noch keine Organisation",
+      "description": "Erstellen Sie eine Organisation oder treten Sie einer bei, zu der Sie eingeladen wurden.",
       "join": "Organisation beitreten",
       "create": "Organisation erstellen"
     },
@@ -595,30 +595,22 @@
       "paid": "Bezahlt"
     },
     "dialog": {
-      "title": "Organisation",
-      "description": "Erstellen Sie eine neue Organisation oder treten Sie einer bestehenden mit einem Einladungscode bei."
+      "title": "Organisation hinzufügen"
     },
     "tabs": {
       "create": "Erstellen",
       "join": "Beitreten"
     },
     "create": {
-      "title": "Organisation erstellen",
-      "description": "Erstellen Sie eine neue Organisation, um mit Ihrem Team zusammenzuarbeiten.",
       "nameLabel": "Organisationsname",
-      "namePlaceholder": "Meine Organisation",
-      "nameDescription": "Dies ist der Anzeigename Ihrer Organisation.",
       "slugLabel": "URL-Slug",
       "slugPlaceholder": "meine-organisation",
       "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
       "submit": "Organisation erstellen"
     },
     "join": {
-      "title": "Organisation beitreten",
-      "description": "Geben Sie einen Einladungscode ein, um einer bestehenden Organisation beizutreten.",
       "inviteCodeLabel": "Einladungscode",
-      "inviteCodePlaceholder": "ABC123-XYZ789",
-      "inviteCodeDescription": "Geben Sie den Einladungscode ein, den Sie von Ihrer Organisation erhalten haben.",
+      "inviteCodePlaceholder": "ABCD-1234",
       "submit": "Organisation beitreten"
     },
     "validation": {
@@ -640,106 +632,75 @@
     },
     "settings": {
       "title": "Einstellungen",
-      "description": "Verwalten Sie Ihre Organisationseinstellungen und Teammitglieder.",
       "general": "Allgemein",
-      "logo": "Logo",
       "members": "Mitglieder",
       "invitations": "Einladungen",
       "plugins": "Plugins",
       "apiKeys": "API-Schlüssel",
       "tags": "Tags",
-      "import": "Import",
-      "export": "Export",
       "tagsManager": {
-        "title": "Tags der Organisation",
         "description": "Beschreibung",
         "add": "Tag hinzufügen",
         "searchPlaceholder": "Tags suchen...",
-        "count": "{count} Tags",
         "empty": "Noch keine Tags. Erstellen Sie Ihren ersten Tag.",
         "name": "Name",
         "color": "Farbe",
         "scope": "Bereich",
-        "group": "Gruppe",
         "isGroup": "Visuelle Gruppe",
         "isGroupDescription": "Als visuelle Gruppenüberschrift in Listenansichten anzeigen",
-        "calendars": "Kalender",
-        "forms": "Formulare",
         "scopeAll": "Alle",
         "scopeCalendar": "Kalender",
         "scopeForm": "Formulare",
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "deleteConfirmTitle": "Tag löschen",
-        "deleteConfirmDescription": "Möchten Sie \"{name}\" wirklich löschen? Der Tag wird von allen Kalendern und Formularen entfernt.",
+        "deleteConfirmTitle": "{name} löschen?",
+        "deleteConfirmDescription": "Der Tag wird von allen Kalendern und Formularen entfernt.",
         "noResults": "Keine Tags gefunden."
       },
       "tagDialog": {
         "addTitle": "Tag hinzufügen",
-        "addDescription": "Erstellen Sie einen neuen Tag für Ihre Organisation.",
         "editTitle": "Tag bearbeiten",
-        "editDescription": "Aktualisieren Sie die Tag-Details.",
         "namePlaceholder": "z.B. Marketing",
-        "descriptionPlaceholder": "Optionale Beschreibung für diesen Tag",
         "colorPlaceholder": "#FF5733",
-        "scopeDescription": "Einschränken, welchen Ressourcen dieser Tag zugewiesen werden kann.",
         "save": "Speichern",
         "create": "Erstellen"
       },
       "generalForm": {
-        "title": "Allgemeine Informationen",
-        "description": "Aktualisieren Sie den Namen und URL-Slug Ihrer Organisation.",
+        "title": "Details",
         "name": "Organisationsname",
         "slug": "URL-Slug",
         "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche."
       },
       "logoForm": {
-        "title": "Organisationslogo",
-        "description": "Laden Sie ein Logo für Ihre Organisation hoch.",
         "upload": "Neues Logo hochladen",
         "remove": "Entfernen",
-        "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten."
+        "hint": "PNG, JPEG oder WebP, bis 5 MB."
       },
       "membersManager": {
-        "title": "Teammitglieder",
-        "description": "Verwalten Sie Mitglieder und ihre Rollen innerhalb Ihrer Organisation.",
         "searchPlaceholder": "Nach Name oder E-Mail suchen...",
         "empty": "Keine Mitglieder gefunden.",
         "you": "Sie",
         "name": "Name",
-        "username": "Benutzername",
-        "email": "E-Mail",
         "role": "Rolle",
-        "actions": "Aktionen",
         "changeRole": "Rolle ändern",
         "removeMember": "Mitglied entfernen",
-        "removeConfirmTitle": "Mitglied entfernen?",
-        "removeConfirmDescription": "Möchten Sie {name} wirklich aus dieser Organisation entfernen? Der Zugang wird sofort entzogen.",
+        "removeConfirmTitle": "{name} entfernen?",
+        "removeConfirmDescription": "Der Zugang wird sofort entzogen.",
         "transferOwnership": "Eigentümerschaft übertragen",
-        "transferConfirmTitle": "Eigentümerschaft übertragen?",
-        "transferConfirmDescription": "Möchten Sie die Eigentümerschaft dieser Organisation wirklich an {name} übertragen? Sie werden zu einem normalen Mitglied herabgestuft und sind nicht mehr der Eigentümer.",
+        "transferConfirmTitle": "Eigentümerschaft an {name} übertragen?",
+        "transferConfirmDescription": "Sie werden danach ein normales Mitglied.",
         "transferConfirm": "Eigentümerschaft übertragen"
       },
       "invitationsManager": {
-        "title": "Ausstehende Einladungen",
-        "description": "Verwalten Sie Teameinladungen. Einladungen laufen nach 7 Tagen ab.",
         "invite": "Mitglied einladen",
         "searchPlaceholder": "Nach E-Mail suchen...",
         "empty": "Keine ausstehenden Einladungen.",
         "email": "E-Mail",
         "role": "Rolle",
-        "status": "Status",
         "expiresAt": "Läuft ab",
-        "invitedBy": "Eingeladen von",
-        "actions": "Aktionen",
-        "statusPending": "Ausstehend",
-        "statusAccepted": "Angenommen",
-        "statusExpired": "Abgelaufen",
-        "statusRevoked": "Widerrufen",
         "revoke": "Widerrufen",
-        "revokeConfirmTitle": "Einladung widerrufen?",
-        "revokeConfirmDescription": "Möchten Sie die Einladung an {email} wirklich widerrufen?",
-        "pendingCount": "{count} ausstehend",
+        "revokeConfirmTitle": "Einladung für {email} widerrufen?",
+        "revokeConfirmDescription": "Einladungslink und -code funktionieren dann nicht mehr.",
         "copyCode": "Code kopieren",
         "copyLink": "Link kopieren"
       },
@@ -761,8 +722,6 @@
         "noValidEmails": "Mindestens eine gültige E-Mail hinzufügen"
       },
       "pluginsManager": {
-        "title": "Plugins",
-        "description": "Verwalten Sie Plugins für Ihre Organisation.",
         "searchPlaceholder": "Plugins suchen...",
         "filters": {
           "installed": "Installiert",
@@ -778,36 +737,28 @@
           "title": "Keine Plugins gefunden",
           "description": "Es sind noch keine Plugins verfügbar."
         },
-        "versionShort": "v{version}",
         "install": "Installieren",
         "uninstall": "Deinstallieren",
         "contactAdmin": "Admin kontaktieren",
         "uninstallConfirmTitle": "{name} deinstallieren?",
         "uninstallConfirmDescription": "Sie können es später erneut installieren.",
         "byline": "v{version} von {author}",
+        "versionShort": "v{version}",
         "by": "von {author}"
       },
       "dangerZone": {
-        "title": "Gefahrenzone",
-        "description": "Irreversible und destruktive Aktionen.",
         "delete": "Organisation löschen",
-        "warning": "Sobald Sie diese Organisation löschen, gibt es kein Zurück. Alle Daten, einschließlich Mitglieder und Einstellungen, werden dauerhaft entfernt.",
-        "confirmTitle": "Sind Sie absolut sicher?",
-        "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Dies wird die Organisation \"{name}\" und alle zugehörigen Daten dauerhaft löschen.",
-        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
-        "deleteButton": "Organisation löschen",
-        "nameMismatch": "Organisationsname stimmt nicht überein"
+        "confirmTitle": "{name} löschen?",
+        "confirmDescription": "Alle Mitglieder, Kalender und Formulare werden entfernt. Dies kann nicht rückgängig gemacht werden.",
+        "deleteDescription": "Diese Organisation und alle zugehörigen Daten dauerhaft löschen."
       },
       "apiKeysManager": {
-        "title": "API-Schlüssel",
-        "description": "Erstellen und verwalten Sie API-Schlüssel für den programmatischen Zugriff auf Ihre Organisation.",
         "create": "API-Schlüssel erstellen",
         "searchPlaceholder": "Nach Namen suchen...",
         "empty": "Noch keine API-Schlüssel.",
         "name": "Name",
         "scopes": "Berechtigungen",
         "key": "Schlüssel",
-        "status": "Status",
         "lastUsed": "Zuletzt verwendet",
         "expires": "Läuft ab",
         "never": "Nie",
@@ -815,12 +766,10 @@
         "statusRevoked": "Widerrufen",
         "statusExpired": "Abgelaufen",
         "revoke": "Widerrufen",
-        "revokeConfirmTitle": "API-Schlüssel widerrufen?",
-        "revokeConfirmDescription": "Sind Sie sicher, dass Sie \"{name}\" widerrufen möchten? Anwendungen, die diesen Schlüssel verwenden, verlieren sofort den Zugriff.",
+        "revokeConfirmTitle": "{name} widerrufen?",
+        "revokeConfirmDescription": "Anwendungen, die diesen Schlüssel verwenden, verlieren sofort den Zugriff.",
         "delete": "Löschen",
-        "deleteConfirmTitle": "API-Schlüssel löschen?",
-        "deleteConfirmDescription": "Sind Sie sicher, dass Sie \"{name}\" dauerhaft löschen möchten? Dadurch wird er aus Ihrer Liste entfernt und kann nicht rückgängig gemacht werden.",
-        "totalCount": "{count} Schlüssel",
+        "deleteConfirmTitle": "{name} löschen?",
         "notEnabledTitle": "API-Schlüssel sind nicht aktiviert",
         "notEnabledDescription": "Für diese Organisation sind keine API-Schlüssel aktiviert. Wenden Sie sich an einen Administrator, um sie zu aktivieren."
       },
@@ -838,7 +787,6 @@
         "submit": "API-Schlüssel erstellen",
         "createdTitle": "API-Schlüssel erstellt",
         "createdDescription": "Kopieren Sie Ihren API-Schlüssel jetzt. Sie werden ihn nicht erneut sehen können.",
-        "createdWarning": "Dieser Schlüssel wird nicht erneut angezeigt. Bewahren Sie ihn an einem sicheren Ort auf.",
         "done": "Fertig"
       },
       "apiKeyScopes": {
@@ -893,7 +841,8 @@
         "apiKeyDeleteError": "API-Schlüssel konnte nicht gelöscht werden",
         "apiKeyCopied": "API-Schlüssel in Zwischenablage kopiert",
         "apiKeyCopyError": "API-Schlüssel konnte nicht kopiert werden"
-      }
+      },
+      "data": "Daten"
     }
   },
   "calendars": {
@@ -932,19 +881,19 @@
     },
     "create": {
       "title": "Kalender erstellen",
-      "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
       "nameLabel": "Name",
       "namePlaceholder": "Mein Kalender",
-      "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
       "descriptionLabel": "Beschreibung",
       "descriptionPlaceholder": "Wofür ist dieser Kalender?",
-      "descriptionDescription": "Optionale Beschreibung für Ihren Kalender.",
       "colorLabel": "Farbe",
-      "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
       "visibilityLabel": "Sichtbarkeit",
       "visibilityPlaceholder": "Sichtbarkeit auswählen",
       "visibilityDescription": "Private Kalender sind nur für Mitglieder sichtbar. Organisationskalender sind für alle Organisationsmitglieder sichtbar.",
-      "submit": "Kalender erstellen"
+      "submit": "Kalender erstellen",
+      "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
+      "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
+      "descriptionDescription": "Optionale Beschreibung für Ihren Kalender.",
+      "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders."
     },
     "messages": {
       "loadError": "Kalender konnten nicht geladen werden",
@@ -1665,7 +1614,6 @@
         "descriptionPlaceholder": "Wofür ist dieses Formular?",
         "color": "Farbe",
         "tags": "Tags",
-        "tagsDescription": "Weisen Sie Tags zu, um dieses Formular zu organisieren und zu kategorisieren.",
         "tagsPlaceholder": "Tags auswählen...",
         "tagsEmpty": "Keine Tags verfügbar. Erstellen Sie Tags in den Organisationseinstellungen.",
         "tagsSearch": "Tags suchen...",
@@ -1676,7 +1624,8 @@
         "isActive": "Aktiv",
         "isActiveDescription": "Aktive Formulare nehmen neue Einsendungen an.",
         "stepper": "Schrittanzeige",
-        "stepperDescription": "Zeigt die Schrittfortschrittsanzeige bei mehrstufigen Formularen an."
+        "stepperDescription": "Zeigt die Schrittfortschrittsanzeige bei mehrstufigen Formularen an.",
+        "tagsDescription": "Weisen Sie Tags zu, um dieses Formular zu organisieren und zu kategorisieren."
       },
       "favicon": {
         "title": "Favicon",
@@ -2860,17 +2809,13 @@
   },
   "bulk": {
     "import": {
-      "title": "Massenimport",
+      "title": "Import",
       "description": "Importieren Sie Daten aus CSV- oder ZIP-Dateien in Ihre Organisation.",
       "steps": {
         "select": "Auswählen",
-        "selectDesc": "Datei & Optionen wählen",
         "preview": "Vorschau",
-        "previewDesc": "Vor dem Import prüfen",
         "import": "Importieren",
-        "importDesc": "Daten werden verarbeitet",
-        "results": "Ergebnisse",
-        "resultsDesc": "Import-Zusammenfassung"
+        "results": "Ergebnisse"
       },
       "selectResourceType": "Ressourcentyp",
       "resourceTypes": {
@@ -2932,7 +2877,7 @@
       }
     },
     "export": {
-      "title": "Massenexport",
+      "title": "Export",
       "description": "Exportieren Sie die Daten Ihrer Organisation als CSV- oder ZIP-Dateien.",
       "selectResources": "Ressourcen zum Export auswählen",
       "resources": {
@@ -3022,5 +2967,12 @@
     "stop": "Benutzeranmeldung beenden",
     "stopShort": "Beenden",
     "stopError": "Benutzeranmeldung konnte nicht beendet werden"
+  },
+  "tags": {
+    "messages": {
+      "loadError": "Tags konnten nicht geladen werden.",
+      "updated": "Tags aktualisiert.",
+      "updateError": "Tags konnten nicht aktualisiert werden."
+    }
   }
 }

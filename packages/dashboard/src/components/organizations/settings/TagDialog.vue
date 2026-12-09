@@ -5,7 +5,6 @@ import { Loader2, RefreshCcw } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -119,7 +118,10 @@ function close() {
     :open="open"
     @update:open="close"
   >
-    <DialogContent class="sm:max-w-md">
+    <DialogContent
+      class="sm:max-w-md"
+      :aria-describedby="undefined"
+    >
       <DialogHeader>
         <DialogTitle>
           {{
@@ -128,13 +130,6 @@ function close() {
               : t('organizations.settings.tagDialog.addTitle')
           }}
         </DialogTitle>
-        <DialogDescription>
-          {{
-            isEditing
-              ? t('organizations.settings.tagDialog.editDescription')
-              : t('organizations.settings.tagDialog.addDescription')
-          }}
-        </DialogDescription>
       </DialogHeader>
 
       <form @submit.prevent="onSubmit">
@@ -150,10 +145,12 @@ function close() {
           </Field>
 
           <Field>
-            <FieldLabel>{{ t('organizations.settings.tagsManager.description') }}</FieldLabel>
+            <FieldLabel>
+              {{ t('organizations.settings.tagsManager.description') }}
+              <span class="text-muted-foreground font-normal">({{ t('common.labels.optional') }})</span>
+            </FieldLabel>
             <Textarea
               v-model="description"
-              :placeholder="t('organizations.settings.tagDialog.descriptionPlaceholder')"
               :disabled="props.isLoading"
               maxlength="500"
               rows="2"
@@ -217,9 +214,6 @@ function close() {
                 </SelectItem>
               </SelectContent>
             </Select>
-            <FieldDescription>
-              {{ t('organizations.settings.tagDialog.scopeDescription') }}
-            </FieldDescription>
           </Field>
 
           <Field>

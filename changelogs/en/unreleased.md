@@ -8,9 +8,12 @@
 - Calendar settings are calmer, with fewer repeated titles, hints and badges. Searches and filters with no match show "No results", and delete dialogs name what is being deleted.
 - Form settings have one "Browser tab" section for favicon and title, the builder and email editor are less cluttered, and email templates only show a badge when they have errors.
 - The plugin list has a single filter and only marks suspended plugins.
+- Organization settings have fewer tabs: logo and delete moved into General, and import and export share a Data tab. Old links still work.
 
 ### Fixed
 
 - Timezone names with a positive offset no longer show a doubled plus sign, for example "Berlin (GMT++1)".
+- The Tags settings page no longer shows the word "Description" as its subtitle.
+- The invite code field shows an example in the correct format (ABCD-1234).
 
 ### Removed
