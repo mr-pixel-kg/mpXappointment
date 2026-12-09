@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.12.0...v0.12.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **dashboard:** show promoted booking links badge on every calendar ([e0bdc68](https://github.com/mr-pixel-kg/mpXappointment/commit/e0bdc6865d9e6af6cf74b44a5d3e03fe3fc833ad))
+
+
+### Code Refactoring
+
+* **dashboard:** declutter home statistics ([e8d3de5](https://github.com/mr-pixel-kg/mpXappointment/commit/e8d3de5768d273d130c9b1b78ba36771e679da15))
+* **dashboard:** merge personal settings tabs ([a7ac057](https://github.com/mr-pixel-kg/mpXappointment/commit/a7ac057b772af2f2879386933f6d86a050e6b450))
+* **dashboard:** redesign import and export ([bd7d2f2](https://github.com/mr-pixel-kg/mpXappointment/commit/bd7d2f2c8092e84366f5b3722ab43b5199180296))
+* **dashboard:** simplify shell, status and auth screens ([097daa0](https://github.com/mr-pixel-kg/mpXappointment/commit/097daa005d48ffe307f270f04d3bade72c5f1894))
+
 ## [0.12.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.11.0...v0.12.0) (2026-12-09)
 
 
