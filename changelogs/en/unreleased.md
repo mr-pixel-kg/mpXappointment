@@ -11,6 +11,7 @@
 - Organization settings have fewer tabs: logo and delete moved into General, and import and export share a Data tab. Old links still work.
 - Import and export are simpler: export uses checkboxes, import options appear after choosing a file, and the preview is a single table.
 - Personal settings have three tabs: Profile, Appearance and Security. Old links still work, and sessions can be signed out with one click.
+- The home page opens on statistics, and recent activity reads as short, translated sentences.
 
 ### Fixed
 
@@ -18,5 +19,7 @@
 - The Tags settings page no longer shows the word "Description" as its subtitle.
 - The invite code field shows an example in the correct format (ABCD-1234).
 - The button that turns off two-factor authentication says "Disable" instead of "Delete".
+- The "Pending" card on the home page shows the change in percent instead of the absolute change.
+- Dates and times on the home page follow the selected language.
 
 ### Removed

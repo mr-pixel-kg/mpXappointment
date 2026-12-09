@@ -341,7 +341,6 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Übersicht über Ihre Termine und Aktivitäten",
     "tabs": {
       "statistics": "Statistiken",
       "changelog": "Changelog"
@@ -369,44 +368,51 @@
     },
     "charts": {
       "trend": "Terminentwicklung",
-      "trendDescription": {
-        "today": "Heute",
-        "week": "Letzte 7 Tage",
-        "month": "Letzte 30 Tage",
-        "total": "Letzte 12 Monate"
-      },
       "calendarBreakdown": "Termine nach Kalender",
-      "calendarBreakdownDescription": {
-        "today": "Heute",
-        "week": "Diese Woche",
-        "month": "Diesen Monat",
-        "total": "Gesamt"
-      },
-      "busiestDays": "Beliebteste Tage",
-      "busiestDaysDescription": {
-        "today": "Buchungsspitzen heute",
-        "week": "Buchungsspitzen diese Woche",
-        "month": "Buchungsspitzen diesen Monat",
-        "total": "Buchungsspitzen gesamt"
-      }
+      "busiestDays": "Beliebteste Tage"
     },
     "appointments": {
       "upcoming": "Anstehende Termine",
-      "upcomingDescription": "Ihre nächsten geplanten Termine",
       "noUpcoming": "Keine anstehenden Termine"
     },
     "activity": {
       "recent": "Letzte Aktivitäten",
-      "recentDescription": "Neueste Aktionen in Ihrer Organisation",
-      "noRecent": "Keine Aktivitäten"
+      "noRecent": "Keine Aktivitäten",
+      "other": "Sonstige Änderung",
+      "events": {
+        "appointment": {
+          "created": "Termin gebucht",
+          "updated": "Termin geändert",
+          "confirmed": "Termin bestätigt",
+          "cancelled": "Termin storniert"
+        },
+        "calendar": {
+          "created": "Kalender {name} erstellt",
+          "updated": "Kalender {name} aktualisiert",
+          "avatar_uploaded": "Bild von {name} geändert",
+          "avatar_deleted": "Bild von {name} entfernt",
+          "member_added": "Mitglied zu {name} hinzugefügt",
+          "member_updated": "Mitgliederrolle in {name} geändert",
+          "member_removed": "Mitglied aus {name} entfernt",
+          "member_left": "{name} verlassen"
+        },
+        "form": {
+          "created": "Formular {name} erstellt",
+          "updated": "Formular {name} aktualisiert",
+          "schema_updated": "Felder von {name} bearbeitet",
+          "member_added": "Mitglied zu {name} hinzugefügt",
+          "member_updated": "Mitgliederrolle in {name} geändert",
+          "member_removed": "Mitglied aus {name} entfernt",
+          "member_left": "{name} verlassen"
+        }
+      }
     },
     "usage": {
       "title": "Nutzung",
-      "description": "Ressourcennutzung im Überblick",
       "calendars": "Kalender",
       "forms": "Formulare",
       "members": "Teammitglieder",
-      "noPlan": "(Kein Plan)"
+      "noPlan": "Kein Plan"
     },
     "status": {
       "confirmed": "Bestätigt",

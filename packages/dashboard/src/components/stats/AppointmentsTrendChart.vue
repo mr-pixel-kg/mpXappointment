@@ -2,7 +2,7 @@
 import type { ChartConfig } from '@/components/ui/chart';
 import { computed } from 'vue';
 import { VisAxis, VisGroupedBar, VisLine, VisXYContainer } from '@unovis/vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChartContainer, ChartCrosshair, ChartTooltip } from '@/components/ui/chart';
 
@@ -16,7 +16,6 @@ interface Props {
   data: ChartData[];
   timeRange: 'today' | 'week' | 'month' | 'total';
   title: string;
-  description: string;
   loading?: boolean;
 }
 
@@ -88,14 +87,7 @@ const formatTickLabel = (d: number) => {
 <template>
   <Card>
     <CardHeader>
-      <template v-if="props.loading">
-        <Skeleton class="h-5 w-32" />
-        <Skeleton class="h-4 w-48" />
-      </template>
-      <template v-else>
-        <CardTitle>{{ props.title }}</CardTitle>
-        <CardDescription>{{ props.description }}</CardDescription>
-      </template>
+      <CardTitle>{{ props.title }}</CardTitle>
     </CardHeader>
     <CardContent>
       <template v-if="props.loading">

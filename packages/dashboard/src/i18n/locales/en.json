@@ -341,7 +341,6 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Overview of your appointments and activity",
     "tabs": {
       "statistics": "Statistics",
       "changelog": "Changelog"
@@ -369,44 +368,51 @@
     },
     "charts": {
       "trend": "Appointments trend",
-      "trendDescription": {
-        "today": "Today",
-        "week": "Last 7 days",
-        "month": "Last 30 days",
-        "total": "Last 12 months"
-      },
       "calendarBreakdown": "Appointments by calendar",
-      "calendarBreakdownDescription": {
-        "today": "Today",
-        "week": "This week",
-        "month": "This month",
-        "total": "All time"
-      },
-      "busiestDays": "Busiest days",
-      "busiestDaysDescription": {
-        "today": "Peak booking days today",
-        "week": "Peak booking days this week",
-        "month": "Peak booking days this month",
-        "total": "Peak booking days all time"
-      }
+      "busiestDays": "Busiest days"
     },
     "appointments": {
       "upcoming": "Upcoming appointments",
-      "upcomingDescription": "Your next scheduled appointments",
       "noUpcoming": "No upcoming appointments"
     },
     "activity": {
       "recent": "Recent activity",
-      "recentDescription": "Latest actions in your organization",
-      "noRecent": "No recent activity"
+      "noRecent": "No recent activity",
+      "other": "Other change",
+      "events": {
+        "appointment": {
+          "created": "Appointment booked",
+          "updated": "Appointment updated",
+          "confirmed": "Appointment confirmed",
+          "cancelled": "Appointment cancelled"
+        },
+        "calendar": {
+          "created": "Created calendar {name}",
+          "updated": "Updated calendar {name}",
+          "avatar_uploaded": "Changed the image of {name}",
+          "avatar_deleted": "Removed the image of {name}",
+          "member_added": "Added a member to {name}",
+          "member_updated": "Changed a member role in {name}",
+          "member_removed": "Removed a member from {name}",
+          "member_left": "Left {name}"
+        },
+        "form": {
+          "created": "Created form {name}",
+          "updated": "Updated form {name}",
+          "schema_updated": "Edited the fields of {name}",
+          "member_added": "Added a member to {name}",
+          "member_updated": "Changed a member role in {name}",
+          "member_removed": "Removed a member from {name}",
+          "member_left": "Left {name}"
+        }
+      }
     },
     "usage": {
       "title": "Usage",
-      "description": "Resource usage overview",
       "calendars": "Calendars",
       "forms": "Forms",
       "members": "Team members",
-      "noPlan": "(No Plan)"
+      "noPlan": "No plan"
     },
     "status": {
       "confirmed": "Confirmed",

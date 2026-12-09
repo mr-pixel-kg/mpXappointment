@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import type { PeakDayItem } from '@/types/stats.types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface Props {
   data: PeakDayItem[];
   maxCount: number;
   title: string;
-  description: string;
   loading?: boolean;
 }
 
@@ -19,14 +18,7 @@ const props = withDefaults(defineProps<Props>(), {
 <template>
   <Card>
     <CardHeader>
-      <template v-if="props.loading">
-        <Skeleton class="h-5 w-28" />
-        <Skeleton class="h-4 w-40" />
-      </template>
-      <template v-else>
-        <CardTitle>{{ props.title }}</CardTitle>
-        <CardDescription>{{ props.description }}</CardDescription>
-      </template>
+      <CardTitle>{{ props.title }}</CardTitle>
     </CardHeader>
     <CardContent>
       <div class="space-y-3">
