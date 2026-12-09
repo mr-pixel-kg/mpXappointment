@@ -84,6 +84,23 @@ function getActorDisplay(l: AuditLogDetailResponseDto): string {
         </div>
 
         <div
+          v-if="log.impersonator"
+          class="flex items-center justify-between"
+        >
+          <span class="text-muted-foreground text-sm">{{
+            t('admin.audit.actorInfo.impersonator')
+          }}</span>
+          <Button
+            variant="link"
+            class="h-auto p-0 text-amber-600"
+            @click="navigateToUser(log.impersonator.id)"
+          >
+            {{ log.impersonator.username }}
+            <ExternalLink class="ml-1 h-3 w-3" />
+          </Button>
+        </div>
+
+        <div
           v-if="log.actorId"
           class="flex items-start justify-between gap-4"
         >

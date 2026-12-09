@@ -27,6 +27,14 @@ export class Session {
   @JoinColumn({ name: 'userId' })
   user: User;
 
+  @Index()
+  @ManyToOne(() => Session, { nullable: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'impersonatorSessionId' })
+  impersonatorSession?: Session | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  impersonatorSessionId?: string | null;
+
   @Exclude()
   @Column({ type: 'varchar', length: 64 })
   hash: string;

@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
+import { isAxiosError } from 'axios';
 import { authApi } from '@/api/auth.api';
+import { isTransientError, refreshTokens } from '@/api/token-refresh';
 import { usersApi } from '@/api/users.api';
 import { setLocale, type SupportedLocale, SUPPORTED_LOCALES } from '@/i18n';
 import { useTheme } from '@/composables/useTheme';
@@ -10,24 +12,47 @@ import {
   clearTokens,
   getRefreshToken,
   isTokenExpired,
+  getTokenSubject,
   getTokenExpiryMs,
   getDeviceToken,
   setDeviceToken,
 } from '@/utils/storage';
 import { useOrganizationStore } from '@/stores/organization.store';
-import type { User, LoginDto, RegisterDto, AuthResponse, Verify2faDto, Theme } from '@/types';
+import type {
+  User,
+  LoginDto,
+  RegisterDto,
+  AuthResponse,
+  Verify2faDto,
+  Theme,
+  ImpersonationStatus,
+} from '@/types';
 
 const REFRESH_BUFFER_MS = 2 * 60 * 1000;
+const REFRESH_RETRY_MS = 30 * 1000;
+const RECONNECT_BASE_DELAY_MS = 1000;
+const RECONNECT_MAX_DELAY_MS = 30 * 1000;
+const IMPERSONATION_STOP_BUFFER_MS = 30 * 1000;
+
+export type ConnectionState = 'online' | 'reconnecting';
+
+type RestoreResult = 'restored' | 'rejected' | 'unavailable';
 
 export const useAuthStore = defineStore('auth', () => {
   const isInitialized = ref(false);
   const user = ref<User | null>(null);
   const isLoading = ref(false);
+  const connection = ref<ConnectionState>('online');
+  const impersonation = ref<ImpersonationStatus | null>(null);
 
   let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  let impersonationTimer: ReturnType<typeof setTimeout> | null = null;
   let visibilityCleanup: (() => void) | null = null;
+  let initPromise: Promise<void> | null = null;
+  let wakeReconnect: (() => void) | null = null;
 
   const isAuthenticated = computed(() => !!user.value);
+  const isImpersonating = computed(() => !!impersonation.value?.active);
 
   async function syncUserLanguage(userLanguage: string): Promise<void> {
     if (userLanguage in SUPPORTED_LOCALES) {
@@ -41,26 +66,27 @@ export const useAuthStore = defineStore('auth', () => {
     applyTheme(userTheme as Theme);
   }
 
-  async function refreshTokens(): Promise<boolean> {
-    const refreshToken = getRefreshToken();
-    if (!refreshToken || isTokenExpired(refreshToken)) {
-      return false;
-    }
-
-    try {
-      const response = await authApi.refresh(refreshToken);
-      setTokens(response.accessToken!, response.refreshToken!);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function scheduleTokenRefresh(): void {
+  function clearRefreshTimer(): void {
     if (refreshTimer) {
       clearTimeout(refreshTimer);
       refreshTimer = null;
     }
+  }
+
+  async function runTokenRefresh(): Promise<void> {
+    const result = await refreshTokens();
+    if (result === 'ok') {
+      scheduleTokenRefresh();
+    } else if (result === 'rejected') {
+      clearAuthState();
+    } else {
+      clearRefreshTimer();
+      refreshTimer = setTimeout(runTokenRefresh, REFRESH_RETRY_MS);
+    }
+  }
+
+  function scheduleTokenRefresh(): void {
+    clearRefreshTimer();
 
     const accessToken = getAccessToken();
     if (!accessToken) return;
@@ -70,12 +96,29 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (delay <= 0) return;
 
-    refreshTimer = setTimeout(async () => {
-      const success = await refreshTokens();
-      if (success) {
-        scheduleTokenRefresh();
-      }
-    }, delay);
+    refreshTimer = setTimeout(runTokenRefresh, delay);
+  }
+
+  function clearImpersonationTimer(): void {
+    if (impersonationTimer) {
+      clearTimeout(impersonationTimer);
+      impersonationTimer = null;
+    }
+  }
+
+  function scheduleImpersonationEnd(): void {
+    clearImpersonationTimer();
+
+    const expiresAt = impersonation.value?.expiresAt;
+    if (!impersonation.value?.active || !expiresAt) return;
+
+    const delay = new Date(expiresAt).getTime() - Date.now() - IMPERSONATION_STOP_BUFFER_MS;
+    impersonationTimer = setTimeout(
+      () => {
+        stopImpersonation().catch(() => undefined);
+      },
+      Math.max(delay, 0),
+    );
   }
 
   function setupVisibilityListener(): void {
@@ -90,12 +133,7 @@ export const useAuthStore = defineStore('auth', () => {
       const msUntilExpiry = getTokenExpiryMs(accessToken);
 
       if (msUntilExpiry < 60 * 1000) {
-        const success = await refreshTokens();
-        if (success) {
-          scheduleTokenRefresh();
-        } else {
-          clearAuthState();
-        }
+        await runTokenRefresh();
       }
     };
 
@@ -110,44 +148,101 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function initialize(): Promise<void> {
-    if (isInitialized.value) return;
+  async function loadSession(): Promise<void> {
+    const [me, status] = await Promise.all([usersApi.getMe(), authApi.getImpersonation()]);
+    user.value = me;
+    impersonation.value = status.active ? status : null;
+    if (me.language) {
+      await syncUserLanguage(me.language);
+    }
+    if (me.theme) {
+      syncUserTheme(me.theme);
+    }
+  }
 
+  async function restoreSession(): Promise<RestoreResult> {
     try {
       const accessToken = getAccessToken();
-      const refreshToken = getRefreshToken();
-
-      if (!accessToken && !refreshToken) {
-        return;
+      if (!accessToken || isTokenExpired(accessToken)) {
+        const result = await refreshTokens();
+        if (result === 'rejected') return 'rejected';
+        if (result === 'unavailable') return 'unavailable';
       }
 
-      isLoading.value = true;
+      await loadSession();
+      return 'restored';
+    } catch (error) {
+      return isTransientError(error) ? 'unavailable' : 'rejected';
+    }
+  }
 
-      if (!accessToken || isTokenExpired(accessToken)) {
-        const refreshed = await refreshTokens();
-        if (!refreshed) {
-          clearTokens();
+  function waitForReconnect(attempt: number): Promise<void> {
+    const delay = Math.min(RECONNECT_BASE_DELAY_MS * 2 ** attempt, RECONNECT_MAX_DELAY_MS);
+
+    return new Promise((resolve) => {
+      const onVisible = () => {
+        if (document.visibilityState === 'visible') done();
+      };
+      const done = () => {
+        clearTimeout(timer);
+        window.removeEventListener('online', done);
+        document.removeEventListener('visibilitychange', onVisible);
+        wakeReconnect = null;
+        resolve();
+      };
+      const timer = setTimeout(done, delay);
+      window.addEventListener('online', done);
+      document.addEventListener('visibilitychange', onVisible);
+      wakeReconnect = done;
+    });
+  }
+
+  function retryNow(): void {
+    wakeReconnect?.();
+  }
+
+  async function runInitialize(): Promise<void> {
+    if (!getAccessToken() && !getRefreshToken()) {
+      isInitialized.value = true;
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      for (let attempt = 0; ; attempt++) {
+        const result = await restoreSession();
+
+        if (result === 'restored') {
+          connection.value = 'online';
+          scheduleTokenRefresh();
+          scheduleImpersonationEnd();
+          setupVisibilityListener();
           return;
         }
-      }
 
-      user.value = await usersApi.getMe();
-      if (user.value?.language) {
-        await syncUserLanguage(user.value.language);
-      }
-      if (user.value?.theme) {
-        syncUserTheme(user.value.theme);
-      }
+        if (result === 'rejected') {
+          connection.value = 'online';
+          clearTokens();
+          user.value = null;
+          impersonation.value = null;
+          return;
+        }
 
-      scheduleTokenRefresh();
-      setupVisibilityListener();
-    } catch {
-      clearTokens();
-      user.value = null;
+        connection.value = 'reconnecting';
+        await waitForReconnect(attempt);
+      }
     } finally {
       isLoading.value = false;
       isInitialized.value = true;
     }
+  }
+
+  function initialize(): Promise<void> {
+    if (isInitialized.value) return Promise.resolve();
+    initPromise ??= runInitialize().finally(() => {
+      initPromise = null;
+    });
+    return initPromise;
   }
 
   function finalizeLogin(response: AuthResponse): void {
@@ -156,6 +251,7 @@ export const useAuthStore = defineStore('auth', () => {
       setDeviceToken(response.deviceToken);
     }
     user.value = response.user!;
+    impersonation.value = null;
     if (response.user!.language) {
       syncUserLanguage(response.user!.language);
     }
@@ -215,19 +311,56 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout(): Promise<void> {
+    const accessToken = getAccessToken();
     clearAuthState();
     isInitialized.value = false;
-    await authApi.logout().catch(console.warn);
+    if (accessToken) {
+      await authApi.logout(accessToken).catch(console.warn);
+    }
+  }
+
+  async function startImpersonation(userId: string): Promise<void> {
+    const response = await authApi.impersonate(userId);
+    setTokens(response.accessToken!, response.refreshToken!);
+    useOrganizationStore().reset();
+    window.location.assign('/');
+  }
+
+  async function stopImpersonation(): Promise<void> {
+    const targetUserId = user.value?.id;
+    try {
+      const response = await authApi.stopImpersonation();
+      clearImpersonationTimer();
+      setTokens(response.accessToken!, response.refreshToken!);
+      useOrganizationStore().reset();
+      window.location.assign(targetUserId ? `/admin/users/${targetUserId}` : '/');
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401) {
+        clearAuthState();
+        window.location.assign('/login');
+        return;
+      }
+      throw error;
+    }
+  }
+
+  function handleExternalTokenChange(accessToken: string | null): void {
+    if (!accessToken) {
+      clearAuthState();
+      return;
+    }
+    if (user.value && getTokenSubject(accessToken) !== user.value.id) {
+      window.location.reload();
+    }
   }
 
   function clearAuthState(): void {
-    if (refreshTimer) {
-      clearTimeout(refreshTimer);
-      refreshTimer = null;
-    }
+    clearRefreshTimer();
+    clearImpersonationTimer();
     cleanupVisibilityListener();
     clearTokens();
     user.value = null;
+    impersonation.value = null;
     isLoading.value = false;
 
     const organizationStore = useOrganizationStore();
@@ -239,11 +372,18 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     isLoading,
     isAuthenticated,
+    connection,
+    impersonation,
+    isImpersonating,
     initialize,
+    retryNow,
     login,
     verify2fa,
     register,
     logout,
     clearAuthState,
+    startImpersonation,
+    stopImpersonation,
+    handleExternalTokenChange,
   };
 });

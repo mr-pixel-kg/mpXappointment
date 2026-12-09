@@ -1,4 +1,4 @@
-import type { User } from './user.types';
+import type { User, UserImpersonatorDto } from './user.types';
 
 export interface LoginDto {
   email: string;
@@ -26,6 +26,12 @@ export interface AuthResponse {
   twoFactorRequired?: boolean;
   challengeToken?: string;
   twoFactorMethod?: TwoFactorMethod;
+}
+
+export interface ImpersonationStatus {
+  active: boolean;
+  impersonator: UserImpersonatorDto | null;
+  expiresAt: string | null;
 }
 
 export interface MessageResponse {

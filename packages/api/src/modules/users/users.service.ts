@@ -579,6 +579,8 @@ export class UsersService {
     const sessions = await this.userRepository.manager
       .getRepository(Session)
       .createQueryBuilder('session')
+      .leftJoinAndSelect('session.impersonatorSession', 'impersonatorSession')
+      .leftJoinAndSelect('impersonatorSession.user', 'impersonator')
       .where('session.userId = :userId', { userId })
       .andWhere('session.isValid = :isValid', { isValid: true })
       .orderBy('session.createdAt', 'DESC')
@@ -592,6 +594,15 @@ export class UsersService {
       ipAddress: s.ipAddress,
       createdAt: s.createdAt,
       expiresAt: s.expiresAt,
+      impersonatedBy: s.impersonatorSession?.user
+        ? {
+            id: s.impersonatorSession.user.id,
+            username: s.impersonatorSession.user.username,
+            email: s.impersonatorSession.user.email,
+            firstName: s.impersonatorSession.user.firstName ?? null,
+            lastName: s.impersonatorSession.user.lastName ?? null,
+          }
+        : null,
     }));
 
     const stats = await this.getUserStats(userId, memberships);

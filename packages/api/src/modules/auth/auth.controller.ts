@@ -1,14 +1,18 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
 import { Verify2faDto } from '../two-factor/dto/verify-2fa.dto';
 import { AuthService } from './auth.service';
 import { ActiveUser } from './decorators/active-user.decorator';
@@ -16,6 +20,7 @@ import { Public } from './decorators/public.decorator';
 import { GetRequestMetadata } from './decorators/request-metadata.decorator';
 import { AuthResponseDto, MessageResponseDto } from './dto/auth-response.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ImpersonationStatusDto } from './dto/impersonation-status.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
@@ -115,6 +120,53 @@ export class AuthController {
       throw new UnauthorizedException('Session required');
     }
     await this.authService.logoutAll(activeUser.userId, activeUser.sessionId);
+  }
+
+  @Post('impersonate/:userId')
+  @RequirePermissions(['global:users.impersonate'])
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth('access_token')
+  @ApiOperation({ summary: 'Impersonate User' })
+  @ApiResponse({ status: 200, description: 'Impersonation started', type: AuthResponseDto })
+  @ApiResponse({ status: 400, description: 'Self or nested impersonation' })
+  @ApiResponse({ status: 403, description: 'Target is an administrator' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async impersonate(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @GetRequestMetadata() metadata: RequestMetadata,
+  ): Promise<AuthResponseDto> {
+    if (!activeUser.sessionId) {
+      throw new UnauthorizedException('Session required');
+    }
+    return this.authService.impersonate(activeUser.userId, activeUser.sessionId, userId, metadata);
+  }
+
+  @Get('impersonation')
+  @ApiBearerAuth('access_token')
+  @ApiOperation({ summary: 'Impersonation Status' })
+  @ApiResponse({ status: 200, type: ImpersonationStatusDto })
+  async impersonationStatus(
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<ImpersonationStatusDto> {
+    if (!activeUser.sessionId) {
+      return { active: false, impersonator: null, expiresAt: null };
+    }
+    return this.authService.getImpersonationStatus(activeUser.sessionId);
+  }
+
+  @Post('impersonation/stop')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth('access_token')
+  @ApiOperation({ summary: 'Stop Impersonation' })
+  @ApiResponse({ status: 200, description: 'Returned to original session', type: AuthResponseDto })
+  @ApiResponse({ status: 400, description: 'No active impersonation' })
+  @ApiResponse({ status: 401, description: 'Original session no longer valid' })
+  async stopImpersonation(@ActiveUser() activeUser: ActiveUserData): Promise<AuthResponseDto> {
+    if (!activeUser.sessionId) {
+      throw new UnauthorizedException('Session required');
+    }
+    return this.authService.stopImpersonation(activeUser.sessionId);
   }
 
   @Post('verify-email')

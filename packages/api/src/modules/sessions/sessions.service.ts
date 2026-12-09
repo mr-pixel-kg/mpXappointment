@@ -10,11 +10,14 @@ import { SortOrder } from '../../common/enums/sort-order.enum';
 import { AuthConfig } from '../../config/auth.config';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { Role } from '../rbac/enums/role.enum';
 import { User } from '../users/entities/user.entity';
 import { SessionQueryDto, SessionSortField } from './dto/session-query.dto';
 import { Session } from './entities/session.entity';
 import { TrustedDevice } from './entities/trusted-device.entity';
 import { RequestMetadata } from './interfaces/request-metadata.interface';
+
+export const IMPERSONATION_SESSION_TTL_MS = ms('1h');
 
 export interface SessionWithCurrent extends Session {
   isCurrent: boolean;
@@ -71,9 +74,59 @@ export class SessionsService {
     return { session: savedSession, hash };
   }
 
+  async createImpersonation(
+    targetUserId: string,
+    impersonatorSessionId: string,
+    metadata: RequestMetadata,
+  ): Promise<{ session: Session; hash: string }> {
+    const hash = this.generateHash();
+
+    const session = this.sessionRepository.create({
+      user: { id: targetUserId } as User,
+      impersonatorSessionId,
+      hash,
+      expiresAt: new Date(Date.now() + IMPERSONATION_SESSION_TTL_MS),
+      ipAddress: metadata.ipAddress,
+      userAgent: metadata.userAgent,
+      device: metadata.device,
+      browser: metadata.browser,
+      os: metadata.os,
+    });
+
+    const savedSession = await this.sessionRepository.save(session);
+    this.logger.debug(
+      `Impersonation session created: ${savedSession.id} for user: ${targetUserId} from session: ${impersonatorSessionId}`,
+    );
+
+    return { session: savedSession, hash };
+  }
+
+  private isActive(session: Session): boolean {
+    if (!session.isValid || session.expiresAt < new Date()) {
+      return false;
+    }
+    if (!session.impersonatorSessionId) {
+      return true;
+    }
+    const impersonatorSession = session.impersonatorSession;
+    return (
+      !!impersonatorSession &&
+      impersonatorSession.isValid &&
+      impersonatorSession.expiresAt >= new Date() &&
+      impersonatorSession.user?.role === Role.ADMIN
+    );
+  }
+
   async findById(sessionId: string): Promise<Session | null> {
     return this.sessionRepository.findOne({
       where: { id: sessionId },
+    });
+  }
+
+  async findImpersonationContext(sessionId: string): Promise<Session | null> {
+    return this.sessionRepository.findOne({
+      where: { id: sessionId },
+      relations: { user: true, impersonatorSession: { user: true } },
     });
   }
 
@@ -85,12 +138,19 @@ export class SessionsService {
   }
 
   async findValidSession(sessionId: string): Promise<Session | null> {
-    return this.sessionRepository.findOne({
+    const session = await this.sessionRepository.findOne({
       where: {
         id: sessionId,
         isValid: true,
       },
+      relations: { impersonatorSession: { user: true } },
     });
+
+    if (!session || !this.isActive(session)) {
+      return null;
+    }
+
+    return session;
   }
 
   async validateSessionHash(sessionId: string, hash: string): Promise<boolean> {
@@ -100,17 +160,26 @@ export class SessionsService {
         hash,
         isValid: true,
       },
+      relations: { impersonatorSession: { user: true } },
     });
 
     if (!session) {
       return false;
     }
 
-    return session.expiresAt >= new Date();
+    return this.isActive(session);
   }
 
   async updateHash(sessionId: string): Promise<string> {
     const newHash = this.generateHash();
+    const session = await this.sessionRepository.findOne({ where: { id: sessionId } });
+
+    if (session?.impersonatorSessionId) {
+      await this.sessionRepository.update(sessionId, { hash: newHash });
+      this.logger.debug(`Impersonation session hash updated: ${sessionId}`);
+      return newHash;
+    }
+
     const expiresIn = ms(this.authConfig.API_JWT_REFRESH_EXPIRES_IN as ms.StringValue);
     const expiresAt = new Date(Date.now() + expiresIn);
 
@@ -204,7 +273,8 @@ export class SessionsService {
     const queryBuilder = this.sessionRepository
       .createQueryBuilder('session')
       .where('session.userId = :userId', { userId })
-      .andWhere('session.isValid = :isValid', { isValid: true });
+      .andWhere('session.isValid = :isValid', { isValid: true })
+      .andWhere('session.impersonatorSessionId IS NULL');
 
     if (search && search.trim()) {
       const searchTerm = `%${search.trim().toLowerCase()}%`;

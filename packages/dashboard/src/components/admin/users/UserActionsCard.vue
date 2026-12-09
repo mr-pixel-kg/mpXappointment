@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Mail, LogOut, Trash2 } from 'lucide-vue-next';
+import { Mail, LogOut, Trash2, UserRoundCheck } from 'lucide-vue-next';
 import type { AdminUserDetailResponseDto } from '@/types';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,12 +11,14 @@ defineProps<{
   user: AdminUserDetailResponseDto;
   isUpdating: boolean;
   sessionsCount: number;
+  canImpersonate: boolean;
 }>();
 
 const emit = defineEmits<{
   openPasswordReset: [];
   openInvalidateSessions: [];
   openDelete: [];
+  openImpersonate: [];
 }>();
 
 const { t } = useI18n();
@@ -46,6 +48,16 @@ const { t } = useI18n();
         >
           <LogOut class="mr-2 h-4 w-4" />
           {{ t('admin.users.actionsCard.invalidateSessions') }}
+        </Button>
+
+        <Button
+          v-if="canImpersonate"
+          variant="outline"
+          :disabled="isUpdating"
+          @click="emit('openImpersonate')"
+        >
+          <UserRoundCheck class="mr-2 h-4 w-4" />
+          {{ t('admin.users.actionsCard.impersonate') }}
         </Button>
       </div>
 

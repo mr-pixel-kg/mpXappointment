@@ -29,6 +29,10 @@ export class AuditLogResponseDto {
   @Type(() => AuditLogActorDto)
   actor?: AuditLogActorDto | null;
 
+  @ApiPropertyOptional({ type: () => AuditLogActorDto, nullable: true })
+  @Type(() => AuditLogActorDto)
+  impersonator?: AuditLogActorDto | null;
+
   @ApiProperty({ enum: ActorType, example: ActorType.USER })
   actorType: ActorType;
 

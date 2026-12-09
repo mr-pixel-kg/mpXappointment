@@ -27,6 +27,8 @@ export const createMockSession = (
     device: overrides.device ?? 'Desktop',
     browser: overrides.browser ?? 'Chrome',
     os: overrides.os ?? 'macOS',
+    impersonatorSessionId: overrides.impersonatorSessionId ?? null,
+    impersonatorSession: overrides.impersonatorSession ?? null,
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
   };

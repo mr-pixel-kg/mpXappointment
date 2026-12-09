@@ -1,11 +1,21 @@
-import { UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { createMockConfigService } from '../../test/mocks';
 import { createMockSession, resetSessionFactory } from '../../test/factories';
-import { createMockUser, createUnverifiedUser, resetUserFactory } from '../../test/factories';
+import {
+  createAdminUser,
+  createMockUser,
+  createUnverifiedUser,
+  resetUserFactory,
+} from '../../test/factories';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { AuditService } from '../audit/audit.service';
 import { MailService } from '../mail/mail.service';
@@ -37,6 +47,7 @@ describe('AuthService', () => {
     mockUsersService = {
       create: jest.fn(),
       findByEmail: jest.fn(),
+      findById: jest.fn(),
       validateCredentials: jest.fn(),
       generateVerificationToken: jest.fn(),
       verifyEmail: jest.fn(),
@@ -47,6 +58,9 @@ describe('AuthService', () => {
     mockSessionsService = {
       create: jest.fn(),
       findByIdWithUser: jest.fn(),
+      findValidSession: jest.fn(),
+      findImpersonationContext: jest.fn(),
+      createImpersonation: jest.fn(),
       updateHash: jest.fn(),
       invalidate: jest.fn(),
       invalidateAllUserSessions: jest.fn(),
@@ -361,11 +375,225 @@ describe('AuthService', () => {
       );
     });
 
+    it('should also invalidate the impersonator session when logging out of an impersonation', async () => {
+      mockSessionsService.findByIdWithUser.mockResolvedValue(
+        createMockSession({ id: 'imp-session', impersonatorSessionId: 'admin-session' }),
+      );
+
+      await service.logout('imp-session');
+
+      expect(mockSessionsService.invalidate).toHaveBeenCalledWith('imp-session');
+      expect(mockSessionsService.invalidate).toHaveBeenCalledWith('admin-session');
+    });
+
     it('should not throw when session not found', async () => {
       mockSessionsService.findByIdWithUser.mockResolvedValue(null);
 
       await expect(service.logout('invalid-session')).resolves.not.toThrow();
       expect(mockSessionsService.invalidate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('impersonate', () => {
+    const admin = () => createAdminUser({ id: 'admin-1' });
+    const adminSession = () => createMockSession({ id: 'admin-session', user: admin() });
+
+    it('should create an impersonation session and return tokens for the target user', async () => {
+      const target = createMockUser({ id: 'target-1', email: 'target@example.com' });
+      const impSession = createMockSession({
+        id: 'imp-session',
+        user: target,
+        impersonatorSessionId: 'admin-session',
+      });
+      mockSessionsService.findValidSession.mockResolvedValue(adminSession());
+      mockUsersService.findById.mockResolvedValue(target);
+      mockSessionsService.createImpersonation.mockResolvedValue({
+        session: impSession,
+        hash: 'imp-hash',
+      });
+
+      const result = await service.impersonate(
+        'admin-1',
+        'admin-session',
+        'target-1',
+        mockMetadata,
+      );
+
+      expect(mockSessionsService.createImpersonation).toHaveBeenCalledWith(
+        'target-1',
+        'admin-session',
+        mockMetadata,
+      );
+      expect(mockJwtService.signAsync).toHaveBeenCalledWith(
+        { sub: 'target-1', sessionId: 'imp-session' },
+        expect.anything(),
+      );
+      expect(mockJwtService.signAsync).toHaveBeenCalledWith(
+        { sessionId: 'imp-session', hash: 'imp-hash' },
+        expect.anything(),
+      );
+      expect(result.user?.id).toBe('target-1');
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'admin-1',
+          eventType: EventTypes.USER.IMPERSONATION_STARTED,
+          resourceId: 'target-1',
+        }),
+      );
+      expect(mockSessionsService.create).not.toHaveBeenCalled();
+      expect(mockMailService.sendLoginNotificationEmail).not.toHaveBeenCalled();
+    });
+
+    it('should reject when the admin session is no longer valid', async () => {
+      mockSessionsService.findValidSession.mockResolvedValue(null);
+
+      await expect(
+        service.impersonate('admin-1', 'admin-session', 'target-1', mockMetadata),
+      ).rejects.toThrow(UnauthorizedException);
+      expect(mockSessionsService.createImpersonation).not.toHaveBeenCalled();
+    });
+
+    it('should reject nested impersonation', async () => {
+      mockSessionsService.findValidSession.mockResolvedValue(
+        createMockSession({ id: 'imp-session', impersonatorSessionId: 'admin-session' }),
+      );
+
+      await expect(
+        service.impersonate('admin-1', 'imp-session', 'target-1', mockMetadata),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockSessionsService.createImpersonation).not.toHaveBeenCalled();
+    });
+
+    it('should reject impersonating yourself', async () => {
+      mockSessionsService.findValidSession.mockResolvedValue(adminSession());
+
+      await expect(
+        service.impersonate('admin-1', 'admin-session', 'admin-1', mockMetadata),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockSessionsService.createImpersonation).not.toHaveBeenCalled();
+    });
+
+    it('should reject impersonating another administrator', async () => {
+      mockSessionsService.findValidSession.mockResolvedValue(adminSession());
+      mockUsersService.findById.mockResolvedValue(createAdminUser({ id: 'admin-2' }));
+
+      await expect(
+        service.impersonate('admin-1', 'admin-session', 'admin-2', mockMetadata),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockSessionsService.createImpersonation).not.toHaveBeenCalled();
+    });
+
+    it('should reject missing or deleted users', async () => {
+      mockSessionsService.findValidSession.mockResolvedValue(adminSession());
+      mockUsersService.findById.mockRejectedValue(new NotFoundException('User not found'));
+
+      await expect(
+        service.impersonate('admin-1', 'admin-session', 'missing', mockMetadata),
+      ).rejects.toThrow(NotFoundException);
+      expect(mockSessionsService.createImpersonation).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('stopImpersonation', () => {
+    const buildContext = () => {
+      const admin = createAdminUser({ id: 'admin-1' });
+      const target = createMockUser({ id: 'target-1' });
+      const adminSession = createMockSession({ id: 'admin-session', user: admin });
+      const impSession = createMockSession({
+        id: 'imp-session',
+        user: target,
+        impersonatorSessionId: adminSession.id,
+        impersonatorSession: adminSession,
+      });
+      return { admin, target, adminSession, impSession };
+    };
+
+    it('should end the impersonation and return rotated tokens for the admin session', async () => {
+      const { adminSession, impSession } = buildContext();
+      mockSessionsService.findImpersonationContext.mockResolvedValue(impSession);
+      mockSessionsService.findValidSession.mockResolvedValue(adminSession);
+      mockSessionsService.updateHash.mockResolvedValue('rotated-hash');
+
+      const result = await service.stopImpersonation('imp-session');
+
+      expect(mockSessionsService.invalidate).toHaveBeenCalledWith('imp-session');
+      expect(mockSessionsService.updateHash).toHaveBeenCalledWith('admin-session');
+      expect(mockJwtService.signAsync).toHaveBeenCalledWith(
+        { sub: 'admin-1', sessionId: 'admin-session' },
+        expect.anything(),
+      );
+      expect(mockJwtService.signAsync).toHaveBeenCalledWith(
+        { sessionId: 'admin-session', hash: 'rotated-hash' },
+        expect.anything(),
+      );
+      expect(result.user?.id).toBe('admin-1');
+      expect(mockAuditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'admin-1',
+          impersonatorId: null,
+          eventType: EventTypes.USER.IMPERSONATION_STOPPED,
+          resourceId: 'target-1',
+        }),
+      );
+    });
+
+    it('should reject when the session is not an impersonation', async () => {
+      mockSessionsService.findImpersonationContext.mockResolvedValue(createMockSession());
+
+      await expect(service.stopImpersonation('session-1')).rejects.toThrow(BadRequestException);
+      expect(mockSessionsService.invalidate).not.toHaveBeenCalled();
+    });
+
+    it('should end the impersonation and reject when the admin session was revoked', async () => {
+      const { impSession } = buildContext();
+      mockSessionsService.findImpersonationContext.mockResolvedValue(impSession);
+      mockSessionsService.findValidSession.mockResolvedValue(null);
+
+      await expect(service.stopImpersonation('imp-session')).rejects.toThrow(UnauthorizedException);
+      expect(mockSessionsService.invalidate).toHaveBeenCalledWith('imp-session');
+      expect(mockSessionsService.updateHash).not.toHaveBeenCalled();
+    });
+
+    it('should reject without restoring when the impersonator lost admin rights', async () => {
+      const { adminSession, impSession } = buildContext();
+      adminSession.user = createMockUser({ id: 'admin-1' });
+      mockSessionsService.findImpersonationContext.mockResolvedValue(impSession);
+      mockSessionsService.findValidSession.mockResolvedValue(adminSession);
+
+      await expect(service.stopImpersonation('imp-session')).rejects.toThrow(UnauthorizedException);
+      expect(mockSessionsService.invalidate).toHaveBeenCalledWith('imp-session');
+      expect(mockSessionsService.invalidate).not.toHaveBeenCalledWith('admin-session');
+      expect(mockSessionsService.updateHash).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getImpersonationStatus', () => {
+    it('should report the impersonator for impersonation sessions', async () => {
+      const admin = createAdminUser({ id: 'admin-1', email: 'admin@example.com' });
+      const expiresAt = new Date(Date.now() + 1000);
+      mockSessionsService.findImpersonationContext.mockResolvedValue(
+        createMockSession({
+          expiresAt,
+          impersonatorSessionId: 'admin-session',
+          impersonatorSession: createMockSession({ id: 'admin-session', user: admin }),
+        }),
+      );
+
+      const result = await service.getImpersonationStatus('imp-session');
+
+      expect(result).toEqual({
+        active: true,
+        impersonator: expect.objectContaining({ id: 'admin-1', email: 'admin@example.com' }),
+        expiresAt,
+      });
+    });
+
+    it('should report inactive for regular sessions', async () => {
+      mockSessionsService.findImpersonationContext.mockResolvedValue(createMockSession());
+
+      const result = await service.getImpersonationStatus('session-1');
+
+      expect(result).toEqual({ active: false, impersonator: null, expiresAt: null });
     });
   });
 

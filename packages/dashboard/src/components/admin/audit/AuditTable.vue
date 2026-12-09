@@ -670,6 +670,12 @@ onMounted(() => {
                   <div class="flex flex-col">
                     <span class="font-medium">{{ getActorDisplay(log) }}</span>
                     <span class="text-muted-foreground text-xs">{{ log.actorType }}</span>
+                    <span
+                      v-if="log.impersonator"
+                      class="text-xs text-amber-600"
+                    >
+                      {{ t('admin.audit.impersonatedBy', { name: log.impersonator.username }) }}
+                    </span>
                   </div>
                 </TableCell>
                 <TableCell>

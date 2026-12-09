@@ -4,8 +4,11 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import type { AdminUserDetailResponseDto } from '@/types';
+import { Role } from '@/types';
 import { usersApi } from '@/api/users.api';
 import { useAdminBreadcrumbStore } from '@/stores/adminBreadcrumb.store';
+import { useAuthStore } from '@/stores/auth.store';
+import { getApiErrorMessage } from '@/utils/error';
 import { buildReturnState, useBackTarget } from '@/composables/useReturnNavigation';
 
 import { PageHeader } from '@/components/ui/page-header';
@@ -19,6 +22,7 @@ import {
   UserActionsCard,
   UserPasswordResetDialog,
   UserInvalidateSessionsDialog,
+  UserImpersonateDialog,
   UserDeleteDialog,
   UserEditDialog,
 } from '@/components/admin/users';
@@ -29,6 +33,7 @@ const route = useRoute();
 const router = useRouter();
 
 const adminBreadcrumbStore = useAdminBreadcrumbStore();
+const authStore = useAuthStore();
 const { backTarget } = useBackTarget(() => ({ name: 'admin-users' }));
 const userId = route.params.userId as string;
 const user = ref<AdminUserDetailResponseDto | null>(null);
@@ -39,6 +44,7 @@ const showDeleteDialog = ref(false);
 const showInvalidateSessionsDialog = ref(false);
 const showPasswordResetDialog = ref(false);
 const showEditDialog = ref(false);
+const showImpersonateDialog = ref(false);
 
 async function fetchUser() {
   isLoading.value = true;
@@ -96,6 +102,16 @@ async function handleDeleteUser() {
   }
 }
 
+async function handleImpersonate() {
+  isUpdating.value = true;
+  try {
+    await authStore.startImpersonation(userId);
+  } catch (error) {
+    toast.error(getApiErrorMessage(error, t('admin.users.messages.impersonateError')));
+    isUpdating.value = false;
+  }
+}
+
 function handleViewOrganization(organizationId: string) {
   router.push({
     name: 'admin-organization-detail',
@@ -108,6 +124,14 @@ const fullName = computed(() => {
   if (!user.value) return '';
   return [user.value.firstName, user.value.lastName].filter(Boolean).join(' ');
 });
+
+const canImpersonate = computed(
+  () =>
+    !!user.value &&
+    user.value.role !== Role.ADMIN &&
+    user.value.id !== authStore.user?.id &&
+    !authStore.isImpersonating,
+);
 
 onMounted(fetchUser);
 </script>
@@ -185,6 +209,8 @@ onMounted(fetchUser);
         :user="user"
         :is-updating="isUpdating"
         :sessions-count="user.sessions.length"
+        :can-impersonate="canImpersonate"
+        @open-impersonate="showImpersonateDialog = true"
         @open-password-reset="showPasswordResetDialog = true"
         @open-invalidate-sessions="showInvalidateSessionsDialog = true"
         @open-delete="showDeleteDialog = true"
@@ -204,6 +230,14 @@ onMounted(fetchUser);
       :is-updating="isUpdating"
       @confirm="handleInvalidateSessions"
       @cancel="showInvalidateSessionsDialog = false"
+    />
+
+    <UserImpersonateDialog
+      v-model:open="showImpersonateDialog"
+      :name="fullName || user?.username || ''"
+      :is-updating="isUpdating"
+      @confirm="handleImpersonate"
+      @cancel="showImpersonateDialog = false"
     />
 
     <UserDeleteDialog

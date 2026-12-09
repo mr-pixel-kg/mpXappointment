@@ -63,6 +63,11 @@
     },
     "permissions": {
       "noEditPermission": "You don't have permission to perform this action"
+    },
+    "connection": {
+      "title": "Can't reach the server",
+      "description": "We're trying to reconnect. You stay signed in.",
+      "retry": "Retry now"
     }
   },
   "roles": {
@@ -1972,7 +1977,8 @@
         "sessionsInvalidated": "Invalidated {count} session(s)",
         "sessionsInvalidateError": "Failed to invalidate sessions",
         "deleteSuccess": "User deleted successfully",
-        "deleteError": "Failed to delete user"
+        "deleteError": "Failed to delete user",
+        "impersonateError": "Failed to start impersonation"
       },
       "info": {
         "title": "User Information",
@@ -2012,7 +2018,8 @@
         "revokeConfirmTitle": "Revoke Session?",
         "revokeConfirmDescription": "This session will be terminated immediately. The user will need to log in again on this device.",
         "sessionRevoked": "Session revoked successfully",
-        "sessionRevokeError": "Failed to revoke session"
+        "sessionRevokeError": "Failed to revoke session",
+        "impersonatedBy": "Impersonated by {name}"
       },
       "actionsCard": {
         "title": "Actions",
@@ -2020,7 +2027,8 @@
         "sendPasswordReset": "Send Password Reset",
         "invalidateSessions": "Invalidate All Sessions",
         "dangerZone": "Danger Zone",
-        "deleteUser": "Delete User"
+        "deleteUser": "Delete User",
+        "impersonate": "Impersonate User"
       },
       "deleteDialog": {
         "title": "Delete User?",
@@ -2054,6 +2062,11 @@
         "rolePlaceholder": "Select role",
         "success": "User updated successfully",
         "error": "Failed to update user"
+      },
+      "impersonateDialog": {
+        "title": "Impersonate {name}?",
+        "description": "You will be signed in as this user for up to one hour and can see and do exactly what they can. Every action is recorded in the audit log under your name.",
+        "confirm": "Start Impersonating"
       }
     },
     "organizations": {
@@ -2525,7 +2538,8 @@
         "description": "Who performed this action",
         "actorType": "Actor Type",
         "actor": "Actor",
-        "actorId": "Actor ID"
+        "actorId": "Actor ID",
+        "impersonator": "Impersonated by"
       },
       "requestDetails": {
         "title": "Request Details",
@@ -2565,7 +2579,8 @@
         "title": "Related Events",
         "description": "Other events related to this action",
         "resource": "Resource"
-      }
+      },
+      "impersonatedBy": "via {name}"
     },
     "bookingRegistry": {
       "title": "Booking Registry",
@@ -2765,7 +2780,8 @@
       "timestamp": "Timestamp"
     },
     "actions": {
-      "viewDetails": "View Details"
+      "viewDetails": "View Details",
+      "impersonate": "Impersonate"
     },
     "common": {
       "yes": "Yes",
@@ -3076,5 +3092,12 @@
       "languageOnly": "Separate template for {language}",
       "builtIn": "Built-in default"
     }
+  },
+  "impersonation": {
+    "banner": "You are impersonating {name} ({email})",
+    "endsIn": "Ends {time}",
+    "stop": "Stop Impersonating",
+    "stopShort": "Stop",
+    "stopError": "Failed to stop impersonating"
   }
 }

@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   CalendarIcon,
   X,
+  UserRoundCheck,
 } from 'lucide-vue-next';
 import type { AdminUserQueryDto, AdminUserResponseDto } from '@/types';
 import { AdminUserSortField, Role as RoleConst } from '@/types';
@@ -48,8 +49,13 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { RangeCalendar } from '@/components/ui/range-calendar';
 
+const props = defineProps<{
+  canImpersonate?: (user: AdminUserResponseDto) => boolean;
+}>();
+
 const emit = defineEmits<{
   rowClick: [user: AdminUserResponseDto];
+  impersonate: [user: AdminUserResponseDto];
 }>();
 
 const { t } = useI18n();
@@ -410,6 +416,13 @@ onMounted(fetchUsers);
                       <DropdownMenuItem @click="handleRowClick(user)">
                         <Eye class="mr-2 h-4 w-4" />
                         {{ t('admin.actions.viewDetails') }}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        v-if="props.canImpersonate?.(user)"
+                        @click="emit('impersonate', user)"
+                      >
+                        <UserRoundCheck class="mr-2 h-4 w-4" />
+                        {{ t('admin.actions.impersonate') }}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

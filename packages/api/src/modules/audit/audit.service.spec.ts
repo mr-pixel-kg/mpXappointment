@@ -136,6 +136,33 @@ describe('AuditService', () => {
       );
     });
 
+    it('should take impersonator from context', async () => {
+      mockClsService.set('impersonatorId', 'admin-1');
+      auditRepository.create!.mockReturnValue({ id: 'audit-1' });
+      auditRepository.save!.mockResolvedValue({ id: 'audit-1' });
+
+      await service.logSync(mockPayload);
+
+      expect(auditRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actor: { id: 'user-1' },
+          impersonator: { id: 'admin-1' },
+        }),
+      );
+    });
+
+    it('should let an explicit null impersonatorId override context', async () => {
+      mockClsService.set('impersonatorId', 'admin-1');
+      auditRepository.create!.mockReturnValue({ id: 'audit-1' });
+      auditRepository.save!.mockResolvedValue({ id: 'audit-1' });
+
+      await service.logSync({ ...mockPayload, impersonatorId: null });
+
+      expect(auditRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ impersonator: undefined }),
+      );
+    });
+
     it('should default status to SUCCESS', async () => {
       const mockAuditLog = { id: 'audit-1', ...mockPayload };
       auditRepository.create!.mockReturnValue(mockAuditLog);
@@ -488,11 +515,11 @@ describe('AuditService', () => {
       expect(result.relatedEvents[0].id).toBe('log-related');
       expect(auditRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'log-main' },
-        relations: ['actor'],
+        relations: ['actor', 'impersonator'],
       });
       expect(auditRepository.find).toHaveBeenCalledWith({
         where: { correlationId: 'shared-corr' },
-        relations: ['actor'],
+        relations: ['actor', 'impersonator'],
         order: { createdAt: 'ASC' },
       });
     });

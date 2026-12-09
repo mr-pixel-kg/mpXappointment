@@ -36,6 +36,11 @@ export class AuditLog {
   @JoinColumn({ name: 'actorId' })
   actor?: User;
 
+  @Index()
+  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'impersonatorId' })
+  impersonator?: User | null;
+
   @Column({
     type: 'enum',
     enum: ActorType,

@@ -107,6 +107,7 @@ export interface AuditLogResponseDto {
   createdAt: string;
   actorId?: string | null;
   actor?: AuditLogActorDto | null;
+  impersonator?: AuditLogActorDto | null;
   actorType: ActorType;
   eventType: string;
   resourceType: string;

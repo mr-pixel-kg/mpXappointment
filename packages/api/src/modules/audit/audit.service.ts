@@ -41,6 +41,8 @@ export class AuditService {
     const context = this.getContext();
 
     const actorId = payload.actorId ?? context.userId;
+    const impersonatorId =
+      payload.impersonatorId === undefined ? context.impersonatorId : payload.impersonatorId;
     const auditLog = this.repository.create({
       ...payload,
       correlationId: payload.correlationId ?? context.correlationId,
@@ -48,6 +50,7 @@ export class AuditService {
       ipAddress: context.ipAddress,
       userAgent: context.userAgent,
       actor: actorId ? { id: actorId } : undefined,
+      impersonator: impersonatorId ? { id: impersonatorId } : undefined,
       status: payload.status ?? AuditStatus.SUCCESS,
     });
 
@@ -61,6 +64,7 @@ export class AuditService {
       ipAddress: this.cls.get('ipAddress'),
       userAgent: this.cls.get('userAgent'),
       userId: this.cls.get('userId'),
+      impersonatorId: this.cls.get('impersonatorId'),
     };
   }
 
@@ -110,7 +114,8 @@ export class AuditService {
 
     const queryBuilder = this.repository
       .createQueryBuilder('audit')
-      .leftJoinAndSelect('audit.actor', 'actor');
+      .leftJoinAndSelect('audit.actor', 'actor')
+      .leftJoinAndSelect('audit.impersonator', 'impersonator');
 
     if (search && search.trim()) {
       const searchTerm = `%${search.trim().toLowerCase()}%`;
@@ -186,7 +191,7 @@ export class AuditService {
   async findByIdWithDetails(id: string): Promise<AuditLogDetailResponseDto> {
     const log = await this.repository.findOne({
       where: { id },
-      relations: ['actor'],
+      relations: ['actor', 'impersonator'],
     });
 
     if (!log) {
@@ -195,7 +200,7 @@ export class AuditService {
 
     const relatedLogs = await this.repository.find({
       where: { correlationId: log.correlationId },
-      relations: ['actor'],
+      relations: ['actor', 'impersonator'],
       order: { createdAt: 'ASC' },
     });
 
@@ -551,6 +556,13 @@ export class AuditService {
             id: log.actor.id,
             username: log.actor.username,
             email: log.actor.email,
+          }
+        : null,
+      impersonator: log.impersonator
+        ? {
+            id: log.impersonator.id,
+            username: log.impersonator.username,
+            email: log.impersonator.email,
           }
         : null,
       actorType: log.actorType,

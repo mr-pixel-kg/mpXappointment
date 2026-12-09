@@ -1,4 +1,10 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { plainToInstance } from 'class-transformer';
@@ -8,6 +14,7 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { AuditService } from '../audit/audit.service';
 import { AuthConfig } from '../../config/auth.config';
 import { MailService } from '../mail/mail.service';
+import { Role } from '../rbac/enums/role.enum';
 import { RequestMetadata } from '../sessions/interfaces/request-metadata.interface';
 import { Session } from '../sessions/entities/session.entity';
 import { SessionsService } from '../sessions/sessions.service';
@@ -16,6 +23,7 @@ import { UserResponseDto } from '../users/dto/user-response.dto';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { AuthResponseDto } from './dto/auth-response.dto';
+import { ImpersonationStatusDto } from './dto/impersonation-status.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -193,6 +201,9 @@ export class AuthService {
     const session = await this.sessionsService.findByIdWithUser(sessionId);
     if (session) {
       await this.sessionsService.invalidate(sessionId);
+      if (session.impersonatorSessionId) {
+        await this.sessionsService.invalidate(session.impersonatorSessionId);
+      }
 
       this.auditService.log({
         actorId: session.user.id,
@@ -203,6 +214,105 @@ export class AuthService {
         status: AuditStatus.SUCCESS,
       });
     }
+  }
+
+  async impersonate(
+    impersonatorId: string,
+    impersonatorSessionId: string,
+    targetUserId: string,
+    metadata: RequestMetadata,
+  ): Promise<AuthResponseDto> {
+    const impersonatorSession = await this.sessionsService.findValidSession(impersonatorSessionId);
+    if (!impersonatorSession) {
+      throw new UnauthorizedException('Session invalid or expired');
+    }
+    if (impersonatorSession.impersonatorSessionId) {
+      throw new BadRequestException('Stop the current impersonation before starting a new one');
+    }
+    if (impersonatorId === targetUserId) {
+      throw new BadRequestException('You cannot impersonate yourself');
+    }
+
+    const target = await this.usersService.findById(targetUserId);
+    if (target.role === Role.ADMIN) {
+      throw new ForbiddenException('Administrators cannot be impersonated');
+    }
+
+    const { session, hash } = await this.sessionsService.createImpersonation(
+      target.id,
+      impersonatorSession.id,
+      metadata,
+    );
+
+    this.auditService.log({
+      actorId: impersonatorId,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.IMPERSONATION_STARTED,
+      resourceType: 'user',
+      resourceId: target.id,
+      resourceName: target.email,
+      status: AuditStatus.SUCCESS,
+      metadata: { sessionId: session.id, expiresAt: session.expiresAt.toISOString() },
+    });
+
+    return this.generateTokens(target, session, hash);
+  }
+
+  async stopImpersonation(sessionId: string): Promise<AuthResponseDto> {
+    const session = await this.sessionsService.findImpersonationContext(sessionId);
+    if (!session?.impersonatorSession) {
+      throw new BadRequestException('No active impersonation');
+    }
+
+    await this.sessionsService.invalidate(session.id);
+
+    const impersonatorSession = await this.sessionsService.findValidSession(
+      session.impersonatorSession.id,
+    );
+    if (!impersonatorSession) {
+      throw new UnauthorizedException('Original session invalid or expired');
+    }
+
+    const impersonator = session.impersonatorSession.user;
+    if (impersonator?.role !== Role.ADMIN) {
+      throw new UnauthorizedException('Original session is no longer authorized');
+    }
+
+    const newHash = await this.sessionsService.updateHash(impersonatorSession.id);
+
+    this.auditService.log({
+      actorId: impersonator.id,
+      impersonatorId: null,
+      actorType: ActorType.USER,
+      eventType: EventTypes.USER.IMPERSONATION_STOPPED,
+      resourceType: 'user',
+      resourceId: session.user.id,
+      resourceName: session.user.email,
+      status: AuditStatus.SUCCESS,
+      metadata: { sessionId: session.id },
+    });
+
+    return this.generateTokens(impersonator, impersonatorSession, newHash);
+  }
+
+  async getImpersonationStatus(sessionId: string): Promise<ImpersonationStatusDto> {
+    const session = await this.sessionsService.findImpersonationContext(sessionId);
+    const impersonator = session?.impersonatorSession?.user;
+    if (!session || !impersonator) {
+      return { active: false, impersonator: null, expiresAt: null };
+    }
+
+    return {
+      active: true,
+      impersonator: {
+        id: impersonator.id,
+        username: impersonator.username,
+        email: impersonator.email,
+        firstName: impersonator.firstName ?? null,
+        lastName: impersonator.lastName ?? null,
+      },
+      expiresAt: session.expiresAt,
+    };
   }
 
   async logoutAll(userId: string, currentSessionId?: string): Promise<void> {

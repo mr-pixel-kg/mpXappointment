@@ -30,6 +30,8 @@ export const EventTypes = {
     ADMIN_DELETED: 'user.admin_deleted',
     ADMIN_PASSWORD_RESET: 'user.admin_password_reset',
     ADMIN_SESSIONS_INVALIDATED: 'user.admin_sessions_invalidated',
+    IMPERSONATION_STARTED: 'user.impersonation_started',
+    IMPERSONATION_STOPPED: 'user.impersonation_stopped',
     AVATAR_UPLOADED: 'user.avatar_uploaded',
     AVATAR_DELETED: 'user.avatar_deleted',
   },

@@ -2,6 +2,7 @@ export interface MockClsContext {
   correlationId?: string;
   requestId?: string;
   userId?: string;
+  impersonatorId?: string;
   ipAddress?: string;
   userAgent?: string;
 }

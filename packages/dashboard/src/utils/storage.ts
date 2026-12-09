@@ -31,6 +31,17 @@ export function isTokenExpired(token: string): boolean {
   }
 }
 
+export function getTokenSubject(token: string): string | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3 || !parts[1]) return null;
+    const payload = JSON.parse(atob(parts[1]));
+    return typeof payload.sub === 'string' ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
 export function getTokenExpiryMs(token: string): number {
   try {
     const parts = token.split('.');
@@ -54,9 +65,11 @@ export function clearDeviceToken(): void {
   localStorage.removeItem(DEVICE_TOKEN_KEY);
 }
 
-export function setupStorageListener(onLogout: () => void): () => void {
+export function setupStorageListener(
+  onAccessTokenChange: (accessToken: string | null) => void,
+): () => void {
   const handler = (e: StorageEvent) => {
-    if (e.key === ACCESS_TOKEN_KEY && !e.newValue) onLogout();
+    if (e.key === ACCESS_TOKEN_KEY) onAccessTokenChange(e.newValue);
   };
   window.addEventListener('storage', handler);
   return () => window.removeEventListener('storage', handler);

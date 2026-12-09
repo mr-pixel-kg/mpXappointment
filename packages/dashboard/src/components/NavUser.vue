@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ChevronsUpDown, LogOut, Settings, LifeBuoy } from 'lucide-vue-next';
+import { ChevronsUpDown, LogOut, Settings, LifeBuoy, UserRoundX } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth.store';
+import { toast } from 'vue-sonner';
+import { getApiErrorMessage } from '@/utils/error';
 
 const { t } = useI18n();
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -48,6 +50,14 @@ const displayName = computed(() => {
 });
 
 const currentAvatar = computed(() => user.value?.avatar);
+
+const handleStopImpersonation = async () => {
+  try {
+    await authStore.stopImpersonation();
+  } catch (error) {
+    toast.error(getApiErrorMessage(error, t('impersonation.stopError')));
+  }
+};
 
 const handleLogout = async () => {
   await authStore.logout();
@@ -129,6 +139,13 @@ const handleLogout = async () => {
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
+          <DropdownMenuItem
+            v-if="authStore.isImpersonating"
+            @click="handleStopImpersonation"
+          >
+            <UserRoundX class="size-4" />
+            {{ t('impersonation.stop') }}
+          </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
             @click="handleLogout"

@@ -9,13 +9,19 @@ import {
   createMockRepository,
   type MockRepository,
 } from '../../test/mocks';
-import { createExpiredSession, createMockSession, resetSessionFactory } from '../../test/factories';
+import {
+  createAdminUser,
+  createExpiredSession,
+  createMockSession,
+  createMockUser,
+  resetSessionFactory,
+} from '../../test/factories';
 import { paginate } from 'nestjs-typeorm-paginate';
 
 import { AuditService } from '../audit/audit.service';
 import { Session } from './entities/session.entity';
 import { TrustedDevice } from './entities/trusted-device.entity';
-import { SessionsService } from './sessions.service';
+import { IMPERSONATION_SESSION_TTL_MS, SessionsService } from './sessions.service';
 
 jest.mock('crypto', () => ({
   randomBytes: jest.fn().mockReturnValue({
@@ -172,7 +178,72 @@ describe('SessionsService', () => {
       expect(result).toEqual(mockSession);
       expect(sessionRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'session-1', isValid: true },
+        relations: { impersonatorSession: { user: true } },
       });
+    });
+
+    it('should return impersonation session while the impersonator session is active', async () => {
+      const adminSession = createMockSession({
+        id: 'admin-session',
+        user: createAdminUser({ id: 'admin-1' }),
+      });
+      const impersonation = createMockSession({
+        id: 'imp-session',
+        impersonatorSessionId: adminSession.id,
+        impersonatorSession: adminSession,
+      });
+      sessionRepository.findOne!.mockResolvedValue(impersonation);
+
+      const result = await service.findValidSession('imp-session');
+
+      expect(result).toBe(impersonation);
+    });
+
+    it('should return null for impersonation session when impersonator is no longer an admin', async () => {
+      const impersonation = createMockSession({
+        impersonatorSessionId: 'admin-session',
+        impersonatorSession: createMockSession({
+          id: 'admin-session',
+          user: createMockUser({ id: 'admin-1' }),
+        }),
+      });
+      sessionRepository.findOne!.mockResolvedValue(impersonation);
+
+      const result = await service.findValidSession(impersonation.id);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null for impersonation session when impersonator session is invalidated', async () => {
+      const impersonation = createMockSession({
+        impersonatorSessionId: 'admin-session',
+        impersonatorSession: createMockSession({ id: 'admin-session', isValid: false }),
+      });
+      sessionRepository.findOne!.mockResolvedValue(impersonation);
+
+      const result = await service.findValidSession(impersonation.id);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null for impersonation session when impersonator session is expired', async () => {
+      const impersonation = createMockSession({
+        impersonatorSessionId: 'admin-session',
+        impersonatorSession: createExpiredSession({ id: 'admin-session' }),
+      });
+      sessionRepository.findOne!.mockResolvedValue(impersonation);
+
+      const result = await service.findValidSession(impersonation.id);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null for expired session', async () => {
+      sessionRepository.findOne!.mockResolvedValue(createExpiredSession());
+
+      const result = await service.findValidSession('session-1');
+
+      expect(result).toBeNull();
     });
 
     it('should return null for invalidated session', async () => {
@@ -225,12 +296,53 @@ describe('SessionsService', () => {
           hash: 'test-hash',
           isValid: true,
         },
+        relations: { impersonatorSession: { user: true } },
       });
+    });
+
+    it('should return false for impersonation session when impersonator session is invalidated', async () => {
+      sessionRepository.findOne!.mockResolvedValue(
+        createMockSession({
+          impersonatorSessionId: 'admin-session',
+          impersonatorSession: createMockSession({ id: 'admin-session', isValid: false }),
+        }),
+      );
+
+      const result = await service.validateSessionHash('session-1', 'hash');
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('createImpersonation', () => {
+    it('should create a one hour session linked to the impersonator session', async () => {
+      const now = Date.now();
+      jest.spyOn(Date, 'now').mockReturnValue(now);
+      sessionRepository.create!.mockImplementation((data) => data as Session);
+      sessionRepository.save!.mockImplementation((data) =>
+        Promise.resolve({ id: 'imp-session', ...data }),
+      );
+
+      const result = await service.createImpersonation('target-1', 'admin-session', {
+        ipAddress: '127.0.0.1',
+        userAgent: 'UA',
+      });
+
+      expect(result.hash).toBe('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef');
+      expect(sessionRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          user: { id: 'target-1' },
+          impersonatorSessionId: 'admin-session',
+          expiresAt: new Date(now + IMPERSONATION_SESSION_TTL_MS),
+        }),
+      );
+      expect(IMPERSONATION_SESSION_TTL_MS).toBe(60 * 60 * 1000);
     });
   });
 
   describe('updateHash', () => {
     it('should update session with new hash and expiry', async () => {
+      sessionRepository.findOne!.mockResolvedValue(createMockSession({ id: 'session-1' }));
       sessionRepository.update!.mockResolvedValue({ affected: 1 });
 
       const result = await service.updateHash('session-1');
@@ -239,6 +351,19 @@ describe('SessionsService', () => {
       expect(sessionRepository.update).toHaveBeenCalledWith('session-1', {
         hash: expect.any(String),
         expiresAt: expect.any(Date),
+      });
+    });
+
+    it('should rotate only the hash for impersonation sessions so expiry is never extended', async () => {
+      sessionRepository.findOne!.mockResolvedValue(
+        createMockSession({ id: 'imp-session', impersonatorSessionId: 'admin-session' }),
+      );
+      sessionRepository.update!.mockResolvedValue({ affected: 1 });
+
+      await service.updateHash('imp-session');
+
+      expect(sessionRepository.update).toHaveBeenCalledWith('imp-session', {
+        hash: expect.any(String),
       });
     });
   });
@@ -417,6 +542,9 @@ describe('SessionsService', () => {
       expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('session.isValid = :isValid', {
         isValid: true,
       });
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+        'session.impersonatorSessionId IS NULL',
+      );
     });
 
     it('should mark non-current sessions as isCurrent false', async () => {

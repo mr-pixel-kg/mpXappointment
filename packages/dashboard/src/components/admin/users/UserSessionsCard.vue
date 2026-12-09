@@ -10,6 +10,7 @@ import { formatRelativeTime } from '@/utils/formatRelativeTime';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Table,
   TableBody,
@@ -55,6 +56,15 @@ const deviceIcons: Record<string, typeof Monitor> = {
   Tablet: Tablet,
   Unknown: Monitor,
 };
+
+function impersonatorName(session: UserSessionDto): string {
+  const impersonator = session.impersonatedBy;
+  if (!impersonator) return '';
+  return (
+    [impersonator.firstName, impersonator.lastName].filter(Boolean).join(' ') ||
+    impersonator.username
+  );
+}
 
 function openRevokeDialog(session: UserSessionDto) {
   selectedSession.value = session;
@@ -123,6 +133,13 @@ async function handleRevokeSession() {
                     <span class="text-muted-foreground text-sm">
                       {{ session.os ?? 'Unknown' }}
                     </span>
+                    <Badge
+                      v-if="session.impersonatedBy"
+                      variant="outline"
+                      class="mt-1 block w-fit border-amber-500/50 bg-amber-500/10 text-amber-600"
+                    >
+                      {{ t('admin.users.sessions.impersonatedBy', { name: impersonatorName(session) }) }}
+                    </Badge>
                   </div>
                 </div>
               </TableCell>

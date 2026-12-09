@@ -8,7 +8,7 @@ import { i18n, initializeI18n } from '@/i18n';
 import App from '@/App.vue';
 import '@/style.css';
 
-async function bootstrap(): Promise<void> {
+function bootstrap(): void {
   const app = createApp(App);
 
   const pinia = createPinia();
@@ -19,10 +19,9 @@ async function bootstrap(): Promise<void> {
   app.use(i18n);
 
   const authStore = useAuthStore();
-  await authStore.initialize();
 
-  setupStorageListener(() => {
-    authStore.clearAuthState();
+  setupStorageListener((accessToken) => {
+    authStore.handleExternalTokenChange(accessToken);
   });
 
   app.use(router);
@@ -30,6 +29,8 @@ async function bootstrap(): Promise<void> {
   app.mount('#app');
 }
 
-bootstrap().catch((error) => {
+try {
+  bootstrap();
+} catch (error) {
   console.error('Failed to bootstrap application:', error);
-});
+}

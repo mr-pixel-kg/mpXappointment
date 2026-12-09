@@ -9,6 +9,7 @@ import type {
   ForgotPasswordDto,
   ResetPasswordDto,
   Verify2faDto,
+  ImpersonationStatus,
 } from '@/types';
 
 export const authApi = {
@@ -22,17 +23,12 @@ export const authApi = {
     return response.data;
   },
 
-  refresh: async (refreshToken: string): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>(
-      '/auth/refresh',
+  logout: async (accessToken: string): Promise<void> => {
+    await apiClient.post(
+      '/auth/logout',
       {},
-      { headers: { Authorization: `Bearer ${refreshToken}` } },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
     );
-    return response.data;
-  },
-
-  logout: async (): Promise<void> => {
-    await apiClient.post('/auth/logout');
   },
 
   logoutAll: async (): Promise<void> => {
@@ -61,6 +57,21 @@ export const authApi = {
 
   verify2fa: async (dto: Verify2faDto): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/2fa/verify', dto);
+    return response.data;
+  },
+
+  impersonate: async (userId: string): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>(`/auth/impersonate/${userId}`);
+    return response.data;
+  },
+
+  getImpersonation: async (): Promise<ImpersonationStatus> => {
+    const response = await apiClient.get<ImpersonationStatus>('/auth/impersonation');
+    return response.data;
+  },
+
+  stopImpersonation: async (): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/auth/impersonation/stop');
     return response.data;
   },
 };

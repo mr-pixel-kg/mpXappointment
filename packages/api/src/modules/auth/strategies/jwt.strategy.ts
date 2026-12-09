@@ -41,9 +41,15 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 
     this.cls.set('userId', payload.sub);
 
+    const impersonatorId = session.impersonatorSession?.user?.id;
+    if (impersonatorId) {
+      this.cls.set('impersonatorId', impersonatorId);
+    }
+
     return {
       userId: payload.sub,
       sessionId: payload.sessionId,
+      ...(impersonatorId && { impersonatorId }),
     };
   }
 }

@@ -4,6 +4,7 @@ import { ActorType, AuditStatus } from '../constants/audit.constants';
 
 export interface AuditLogPayload {
   actorId?: string;
+  impersonatorId?: string | null;
   actorType: ActorType;
   eventType: string;
   resourceType: string;
@@ -23,6 +24,7 @@ export interface AuditContext extends ClsStore {
   ipAddress?: string;
   userAgent?: string;
   userId?: string;
+  impersonatorId?: string;
 }
 
 export interface AuditMetadata {

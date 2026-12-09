@@ -72,6 +72,23 @@ export class UserMembershipDto {
   joinedAt: Date;
 }
 
+export class UserImpersonatorDto {
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
+  id: string;
+
+  @ApiProperty({ example: 'admin' })
+  username: string;
+
+  @ApiProperty({ example: 'admin@example.com' })
+  email: string;
+
+  @ApiPropertyOptional({ example: 'Jane', nullable: true })
+  firstName?: string | null;
+
+  @ApiPropertyOptional({ example: 'Admin', nullable: true })
+  lastName?: string | null;
+}
+
 export class UserSessionDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
   id: string;
@@ -93,6 +110,9 @@ export class UserSessionDto {
 
   @ApiProperty({ example: '2024-01-08T00:00:00.000Z' })
   expiresAt: Date;
+
+  @ApiPropertyOptional({ type: () => UserImpersonatorDto, nullable: true })
+  impersonatedBy?: UserImpersonatorDto | null;
 }
 
 export class AdminUserStatsDto {

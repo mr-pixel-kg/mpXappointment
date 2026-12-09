@@ -63,6 +63,11 @@
     },
     "permissions": {
       "noEditPermission": "Sie haben keine Berechtigung für diese Aktion"
+    },
+    "connection": {
+      "title": "Server nicht erreichbar",
+      "description": "Wir versuchen, die Verbindung wiederherzustellen. Du bleibst angemeldet.",
+      "retry": "Jetzt erneut versuchen"
     }
   },
   "roles": {
@@ -1968,7 +1973,8 @@
         "sessionsInvalidated": "{count} Sitzung(en) ungültig gemacht",
         "sessionsInvalidateError": "Sitzungen konnten nicht ungültig gemacht werden",
         "deleteSuccess": "Benutzer erfolgreich gelöscht",
-        "deleteError": "Benutzer konnte nicht gelöscht werden"
+        "deleteError": "Benutzer konnte nicht gelöscht werden",
+        "impersonateError": "Anmeldung als Benutzer fehlgeschlagen"
       },
       "info": {
         "title": "Benutzerinformationen",
@@ -2008,7 +2014,8 @@
         "revokeConfirmTitle": "Sitzung beenden?",
         "revokeConfirmDescription": "Diese Sitzung wird sofort beendet. Der Benutzer muss sich auf diesem Gerät erneut anmelden.",
         "sessionRevoked": "Sitzung erfolgreich beendet",
-        "sessionRevokeError": "Sitzung konnte nicht beendet werden"
+        "sessionRevokeError": "Sitzung konnte nicht beendet werden",
+        "impersonatedBy": "Angemeldet durch {name}"
       },
       "actionsCard": {
         "title": "Aktionen",
@@ -2016,7 +2023,8 @@
         "sendPasswordReset": "Passwort-Reset senden",
         "invalidateSessions": "Alle Sitzungen ungültig machen",
         "dangerZone": "Gefahrenzone",
-        "deleteUser": "Benutzer löschen"
+        "deleteUser": "Benutzer löschen",
+        "impersonate": "Als Benutzer anmelden"
       },
       "deleteDialog": {
         "title": "Benutzer löschen?",
@@ -2050,6 +2058,11 @@
         "rolePlaceholder": "Rolle auswählen",
         "success": "Benutzer erfolgreich aktualisiert",
         "error": "Benutzer konnte nicht aktualisiert werden"
+      },
+      "impersonateDialog": {
+        "title": "Als {name} anmelden?",
+        "description": "Du wirst für bis zu eine Stunde als dieser Benutzer angemeldet und siehst und kannst genau das, was dieser Benutzer kann. Jede Aktion wird im Audit-Log unter deinem Namen protokolliert.",
+        "confirm": "Anmelden als Benutzer"
       }
     },
     "organizations": {
@@ -2521,7 +2534,8 @@
         "description": "Wer diese Aktion durchgeführt hat",
         "actorType": "Akteurtyp",
         "actor": "Akteur",
-        "actorId": "Akteur-ID"
+        "actorId": "Akteur-ID",
+        "impersonator": "Angemeldet durch"
       },
       "requestDetails": {
         "title": "Anforderungsdetails",
@@ -2561,7 +2575,8 @@
         "title": "Verwandte Ereignisse",
         "description": "Andere Ereignisse im Zusammenhang mit dieser Aktion",
         "resource": "Ressource"
-      }
+      },
+      "impersonatedBy": "über {name}"
     },
     "bookingRegistry": {
       "title": "Buchungs-Registry",
@@ -2761,7 +2776,8 @@
       "timestamp": "Zeitstempel"
     },
     "actions": {
-      "viewDetails": "Details anzeigen"
+      "viewDetails": "Details anzeigen",
+      "impersonate": "Als Benutzer anmelden"
     },
     "common": {
       "yes": "Ja",
@@ -3072,5 +3088,12 @@
       "languageOnly": "Eigene Vorlage für {language}",
       "builtIn": "Standardvorlage"
     }
+  },
+  "impersonation": {
+    "banner": "Du bist als {name} ({email}) angemeldet",
+    "endsIn": "Endet {time}",
+    "stop": "Benutzeranmeldung beenden",
+    "stopShort": "Beenden",
+    "stopError": "Benutzeranmeldung konnte nicht beendet werden"
   }
 }

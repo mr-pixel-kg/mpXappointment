@@ -81,6 +81,14 @@ export interface UserMembershipDto {
   joinedAt: string;
 }
 
+export interface UserImpersonatorDto {
+  id: string;
+  username: string;
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+}
+
 export interface UserSessionDto {
   id: string;
   browser?: string;
@@ -89,6 +97,7 @@ export interface UserSessionDto {
   ipAddress?: string;
   createdAt: string;
   expiresAt: string;
+  impersonatedBy?: UserImpersonatorDto | null;
 }
 
 export interface AdminUserStatsDto {

@@ -71,6 +71,35 @@ describe('JwtStrategy', () => {
       expect(mockClsService.set).toHaveBeenCalledWith('userId', 'user-123');
     });
 
+    it('should expose impersonatorId for impersonation sessions', async () => {
+      const adminSession = createMockSession({ id: 'admin-session', userId: 'admin-1' });
+      mockSessionsService.findValidSession.mockResolvedValue(
+        createMockSession({
+          id: 'imp-session',
+          userId: 'user-1',
+          impersonatorSessionId: adminSession.id,
+          impersonatorSession: adminSession,
+        }),
+      );
+
+      const result = await strategy.validate({ sub: 'user-1', sessionId: 'imp-session' });
+
+      expect(result).toEqual({
+        userId: 'user-1',
+        sessionId: 'imp-session',
+        impersonatorId: 'admin-1',
+      });
+      expect(mockClsService.set).toHaveBeenCalledWith('impersonatorId', 'admin-1');
+    });
+
+    it('should not set impersonatorId for regular sessions', async () => {
+      mockSessionsService.findValidSession.mockResolvedValue(createMockSession());
+
+      await strategy.validate({ sub: 'user-1', sessionId: 'session-1' });
+
+      expect(mockClsService.set).not.toHaveBeenCalledWith('impersonatorId', expect.anything());
+    });
+
     it('should throw UnauthorizedException when sessionId is missing', async () => {
       const payload = { sub: 'user-1', sessionId: '' };
 

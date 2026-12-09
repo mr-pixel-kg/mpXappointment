@@ -8,3 +8,4 @@ export { default as UserPasswordResetDialog } from './UserPasswordResetDialog.vu
 export { default as UserInvalidateSessionsDialog } from './UserInvalidateSessionsDialog.vue';
 export { default as UserDeleteDialog } from './UserDeleteDialog.vue';
 export { default as UserEditDialog } from './UserEditDialog.vue';
+export { default as UserImpersonateDialog } from './UserImpersonateDialog.vue';

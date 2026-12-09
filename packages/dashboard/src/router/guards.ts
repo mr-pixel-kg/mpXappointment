@@ -6,9 +6,7 @@ export function setupGuards(router: Router): void {
   router.beforeEach(async (to) => {
     const authStore = useAuthStore();
 
-    if (!authStore.isInitialized) {
-      await authStore.initialize();
-    }
+    await authStore.initialize();
 
     if (to.meta.guest && authStore.isAuthenticated) {
       return { name: 'home' };
