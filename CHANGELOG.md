@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.12.1...v0.13.0) (2026-12-09)
+
+
+### Features
+
+* add group booking links ([f3c4382](https://github.com/mr-pixel-kg/mpXappointment/commit/f3c438227d56d6a24ccd6062e11c5eeb4ca991a5))
+* add group booking links ([b87d17b](https://github.com/mr-pixel-kg/mpXappointment/commit/b87d17b4909faf483f891d7099262414b360ae45))
+
 ## [0.12.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.12.0...v0.12.1) (2026-12-09)
 
 
