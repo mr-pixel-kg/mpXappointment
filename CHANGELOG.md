@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.10.0...v0.11.0) (2026-12-09)
+
+
+### Features
+
+* add slug redirects and aliases so renamed booking links keep working ([d4cd33f](https://github.com/mr-pixel-kg/mpXappointment/commit/d4cd33fa7e6d585b4e54b1b0b91a2f221c0580a4))
+
+
+### Bug Fixes
+
+* **deps:** align typescript to 6.0.3 so booking loads a single pinia ([a8acbbb](https://github.com/mr-pixel-kg/mpXappointment/commit/a8acbbb1c3c5d1394bdaf52c268607475f5b8d4a))
+
 ## [0.10.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.9.1...v0.10.0) (2026-12-09)
 
 
