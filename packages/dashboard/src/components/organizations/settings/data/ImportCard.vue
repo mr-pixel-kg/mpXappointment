@@ -2,13 +2,28 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Loader2 } from 'lucide-vue-next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChevronDown } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
 import {
-  ImportStepper,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   ImportSelectStep,
   ImportPreviewStep,
   ImportResultsStep,
+  RESOURCE_TYPES,
+  resourceTypeLabelKey,
 } from '@/components/organizations/settings/import';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { useBulkOperations } from '@/composables/useBulkOperations';
@@ -38,17 +53,47 @@ const {
   handleDownloadTemplate,
   downloadResultsCsv,
 } = useBulkOperations(() => organizationId.value);
+
+const showPreview = computed(
+  () => (importStep.value === 'preview' || importStep.value === 'import') && !!dryRunResults.value,
+);
+
+const description = computed(() => {
+  if (showPreview.value) return t('bulk.import.previewDescription');
+  if (importStep.value === 'results') return t('bulk.import.resultsDescription');
+  return t('bulk.import.description');
+});
 </script>
 
 <template>
   <Card v-if="organizationId">
     <CardHeader>
       <CardTitle>{{ t('bulk.import.title') }}</CardTitle>
-      <CardDescription>{{ t('bulk.import.description') }}</CardDescription>
+      <CardDescription>{{ description }}</CardDescription>
+      <CardAction v-if="importStep === 'select'">
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="outline"
+              size="sm"
+            >
+              {{ t('bulk.import.templates') }}
+              <ChevronDown class="text-muted-foreground size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              v-for="type in RESOURCE_TYPES"
+              :key="type"
+              @select="handleDownloadTemplate(type)"
+            >
+              {{ t(resourceTypeLabelKey(type)) }}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </CardAction>
     </CardHeader>
     <CardContent>
-      <ImportStepper :current-step="importStep" />
-
       <ImportSelectStep
         v-if="importStep === 'select'"
         :selected-resource-type="selectedResourceType"
@@ -62,11 +107,10 @@ const {
         @update:upsert-mode="upsertMode = $event"
         @file-select="handleFileSelect"
         @validate="handleValidate"
-        @download-template="handleDownloadTemplate"
       />
 
       <ImportPreviewStep
-        v-else-if="importStep === 'preview' && dryRunResults"
+        v-else-if="showPreview && dryRunResults"
         :results="dryRunResults"
         :manifest="zipManifest ?? undefined"
         :loading="importLoading"
@@ -74,16 +118,6 @@ const {
         @back="importStep = 'select'"
         @import="handleImport"
       />
-
-      <div
-        v-else-if="importStep === 'import'"
-        class="flex flex-col items-center justify-center py-12"
-      >
-        <Loader2 class="text-primary h-8 w-8 animate-spin" />
-        <p class="text-muted-foreground mt-4">
-          {{ t('bulk.import.importing') }}
-        </p>
-      </div>
 
       <ImportResultsStep
         v-else-if="importStep === 'results' && importResults"

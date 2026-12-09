@@ -9,6 +9,7 @@
 - Die Formulareinstellungen haben einen Abschnitt „Browser-Tab“ für Favicon und Titel, Builder und E-Mail-Editor sind aufgeräumter, und E-Mail-Vorlagen zeigen nur bei Fehlern ein Badge.
 - Die Plugin-Liste hat nur noch einen Filter und markiert nur gesperrte Plugins.
 - Die Organisationseinstellungen haben weniger Tabs: Logo und Löschen liegen unter „Allgemein“, Import und Export teilen sich den Tab „Daten“. Alte Links funktionieren weiterhin.
+- Import und Export sind einfacher: Der Export nutzt Checkboxen, die Import-Optionen erscheinen nach der Dateiauswahl, und die Vorschau ist eine einzige Tabelle.
 
 ### Behoben
 

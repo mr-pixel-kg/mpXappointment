@@ -737,13 +737,13 @@
           "title": "No plugins found",
           "description": "There are no plugins available yet."
         },
+        "versionShort": "v{version}",
         "install": "Install",
         "uninstall": "Uninstall",
         "contactAdmin": "Contact admin",
         "uninstallConfirmTitle": "Uninstall {name}?",
         "uninstallConfirmDescription": "You can reinstall it later.",
         "byline": "v{version} by {author}",
-        "versionShort": "v{version}",
         "by": "by {author}"
       },
       "dangerZone": {
@@ -881,19 +881,19 @@
     },
     "create": {
       "title": "Create calendar",
+      "description": "Create a new calendar to organize your events.",
       "nameLabel": "Name",
       "namePlaceholder": "My calendar",
+      "nameDescription": "Give your calendar a descriptive name.",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "What is this calendar for?",
+      "descriptionDescription": "Optional description for your calendar.",
       "colorLabel": "Color",
+      "colorDescription": "Choose a color to identify this calendar.",
       "visibilityLabel": "Visibility",
       "visibilityPlaceholder": "Select visibility",
       "visibilityDescription": "Private calendars are only visible to members. Organization calendars are visible to all organization members.",
-      "submit": "Create calendar",
-      "description": "Create a new calendar to organize your events.",
-      "nameDescription": "Give your calendar a descriptive name.",
-      "descriptionDescription": "Optional description for your calendar.",
-      "colorDescription": "Choose a color to identify this calendar."
+      "submit": "Create calendar"
     },
     "messages": {
       "loadError": "Failed to load calendars",
@@ -1614,6 +1614,7 @@
         "descriptionPlaceholder": "What is this form for?",
         "color": "Color",
         "tags": "Tags",
+        "tagsDescription": "Assign tags to organize and categorize this form.",
         "tagsPlaceholder": "Select tags...",
         "tagsEmpty": "No tags available. Create tags in organization settings.",
         "tagsSearch": "Search tags...",
@@ -1624,8 +1625,7 @@
         "isActive": "Active",
         "isActiveDescription": "Active forms accept new submissions.",
         "stepper": "Step progress",
-        "stepperDescription": "Show the step progress indicator on multi-step forms.",
-        "tagsDescription": "Assign tags to organize and categorize this form."
+        "stepperDescription": "Show the step progress indicator on multi-step forms."
       },
       "favicon": {
         "title": "Favicon",
@@ -2810,37 +2810,23 @@
   "bulk": {
     "import": {
       "title": "Import",
-      "description": "Import data from CSV or ZIP files into your organization.",
-      "steps": {
-        "select": "Select",
-        "preview": "Preview",
-        "import": "Import",
-        "results": "Results"
-      },
-      "selectResourceType": "Resource type",
+      "description": "Upload a CSV file or a ZIP file from an export.",
+      "selectResourceType": "Contains",
       "resourceTypes": {
         "invitations": "Invitations",
-        "invitationsDesc": "Invite members via email",
         "calendars": "Calendars",
-        "calendarsDesc": "Create or update calendars",
         "forms": "Forms",
-        "formsDesc": "Create or update forms",
-        "calendarForms": "Calendar-Forms",
-        "calendarFormsDesc": "Attach forms to calendars",
-        "members": "Members",
-        "membersDesc": "Export members and re-invite them"
+        "calendarForms": "Calendar forms",
+        "members": "Members"
       },
-      "uploadFile": "Upload file",
-      "dropzone": "Drop your file here or click to browse",
-      "dropzoneFormats": ".csv or .zip",
-      "fileSize": "({size} KB)",
-      "upsertMode": "Upsert mode",
-      "upsertModeDesc": "Update existing resources if they already exist (matched by slug or email).",
-      "downloadTemplates": "Download CSV templates",
-      "validate": "Validate",
+      "dropzone": "Drop a file here or click to browse",
+      "dropzoneFormats": "CSV or ZIP",
+      "fileSize": "{size} KB",
+      "upsertMode": "Update existing entries",
+      "upsertModeDesc": "Entries with the same slug or email are updated instead of skipped.",
+      "validate": "Continue",
       "back": "Back",
-      "importNow": "Import now",
-      "importing": "Importing...",
+      "importNow": "Import",
       "success": "Import completed successfully.",
       "preview": {
         "toCreate": "To create",
@@ -2848,53 +2834,47 @@
         "toSkip": "To skip",
         "errors": "Errors",
         "row": "Row",
-        "identifier": "Identifier",
+        "identifier": "Entry",
         "status": "Status",
-        "message": "Message",
-        "errorWarning": "There are validation errors. Please fix all errors in your CSV before importing. The entire import will be rolled back if any row fails."
+        "message": "Details",
+        "errorWarning": "Some rows have errors. Fix them in your file and upload it again. Nothing is imported while any row has an error."
       },
       "results": {
         "created": "Created",
         "updated": "Updated",
         "skipped": "Skipped",
         "failed": "Failed",
-        "downloadReport": "Download import report",
-        "importAnother": "Import another"
-      },
-      "manifest": {
-        "title": "Export info",
-        "organization": "Organization",
-        "exportedAt": "Exported at",
-        "version": "Version",
-        "contents": "Contents",
-        "rows": "rows",
-        "mediaFiles": "Media files"
+        "downloadReport": "Download report",
+        "importAnother": "Import another file"
       },
       "errors": {
         "validationFailed": "Validation failed. Please check your file.",
         "importFailed": "Import failed. All changes have been rolled back.",
         "templateFailed": "Failed to download template."
+      },
+      "previewDescription": "Check the rows below. Nothing changes until you import.",
+      "resultsDescription": "The import is complete.",
+      "templates": "CSV templates",
+      "removeFile": "Remove file",
+      "exportedFrom": "Exported from {organization} on {date}.",
+      "status": {
+        "created": "New",
+        "updated": "Update",
+        "skipped": "Skip",
+        "failed": "Error"
       }
     },
     "export": {
       "title": "Export",
-      "description": "Export your organization's data as CSV or ZIP files.",
-      "selectResources": "Select resources to export",
-      "resources": {
-        "invitations": "Invitations",
-        "calendars": "Calendars",
-        "forms": "Forms",
-        "calendarForms": "Calendar-form attachments",
-        "members": "Members"
-      },
-      "includeMedia": "Include media",
-      "includeMediaDesc": "Include calendar avatar images in a ZIP archive.",
-      "download": "Download export",
+      "description": "Download a copy of your organization's data.",
+      "includeMedia": "Calendar pictures",
+      "download": "Download",
       "success": "Export downloaded successfully.",
       "errors": {
         "exportFailed": "Failed to export data."
       }
-    }
+    },
+    "include": "Include"
   },
   "mailTemplates": {
     "selectTemplate": "Select template",

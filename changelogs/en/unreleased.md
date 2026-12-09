@@ -9,6 +9,7 @@
 - Form settings have one "Browser tab" section for favicon and title, the builder and email editor are less cluttered, and email templates only show a badge when they have errors.
 - The plugin list has a single filter and only marks suspended plugins.
 - Organization settings have fewer tabs: logo and delete moved into General, and import and export share a Data tab. Old links still work.
+- Import and export are simpler: export uses checkboxes, import options appear after choosing a file, and the preview is a single table.
 
 ### Fixed
 

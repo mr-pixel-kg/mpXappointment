@@ -737,13 +737,13 @@
           "title": "Keine Plugins gefunden",
           "description": "Es sind noch keine Plugins verfügbar."
         },
+        "versionShort": "v{version}",
         "install": "Installieren",
         "uninstall": "Deinstallieren",
         "contactAdmin": "Admin kontaktieren",
         "uninstallConfirmTitle": "{name} deinstallieren?",
         "uninstallConfirmDescription": "Sie können es später erneut installieren.",
         "byline": "v{version} von {author}",
-        "versionShort": "v{version}",
         "by": "von {author}"
       },
       "dangerZone": {
@@ -881,19 +881,19 @@
     },
     "create": {
       "title": "Kalender erstellen",
+      "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
       "nameLabel": "Name",
       "namePlaceholder": "Mein Kalender",
+      "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
       "descriptionLabel": "Beschreibung",
       "descriptionPlaceholder": "Wofür ist dieser Kalender?",
+      "descriptionDescription": "Optionale Beschreibung für Ihren Kalender.",
       "colorLabel": "Farbe",
+      "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
       "visibilityLabel": "Sichtbarkeit",
       "visibilityPlaceholder": "Sichtbarkeit auswählen",
       "visibilityDescription": "Private Kalender sind nur für Mitglieder sichtbar. Organisationskalender sind für alle Organisationsmitglieder sichtbar.",
-      "submit": "Kalender erstellen",
-      "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
-      "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
-      "descriptionDescription": "Optionale Beschreibung für Ihren Kalender.",
-      "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders."
+      "submit": "Kalender erstellen"
     },
     "messages": {
       "loadError": "Kalender konnten nicht geladen werden",
@@ -1614,6 +1614,7 @@
         "descriptionPlaceholder": "Wofür ist dieses Formular?",
         "color": "Farbe",
         "tags": "Tags",
+        "tagsDescription": "Weisen Sie Tags zu, um dieses Formular zu organisieren und zu kategorisieren.",
         "tagsPlaceholder": "Tags auswählen...",
         "tagsEmpty": "Keine Tags verfügbar. Erstellen Sie Tags in den Organisationseinstellungen.",
         "tagsSearch": "Tags suchen...",
@@ -1624,8 +1625,7 @@
         "isActive": "Aktiv",
         "isActiveDescription": "Aktive Formulare nehmen neue Einsendungen an.",
         "stepper": "Schrittanzeige",
-        "stepperDescription": "Zeigt die Schrittfortschrittsanzeige bei mehrstufigen Formularen an.",
-        "tagsDescription": "Weisen Sie Tags zu, um dieses Formular zu organisieren und zu kategorisieren."
+        "stepperDescription": "Zeigt die Schrittfortschrittsanzeige bei mehrstufigen Formularen an."
       },
       "favicon": {
         "title": "Favicon",
@@ -2810,37 +2810,23 @@
   "bulk": {
     "import": {
       "title": "Import",
-      "description": "Importieren Sie Daten aus CSV- oder ZIP-Dateien in Ihre Organisation.",
-      "steps": {
-        "select": "Auswählen",
-        "preview": "Vorschau",
-        "import": "Importieren",
-        "results": "Ergebnisse"
-      },
-      "selectResourceType": "Ressourcentyp",
+      "description": "Laden Sie eine CSV-Datei oder eine ZIP-Datei aus einem Export hoch.",
+      "selectResourceType": "Inhalt",
       "resourceTypes": {
         "invitations": "Einladungen",
-        "invitationsDesc": "Mitglieder per E-Mail einladen",
         "calendars": "Kalender",
-        "calendarsDesc": "Kalender erstellen oder aktualisieren",
         "forms": "Formulare",
-        "formsDesc": "Formulare erstellen oder aktualisieren",
-        "calendarForms": "Kalender-Formulare",
-        "calendarFormsDesc": "Formulare an Kalender anhängen",
-        "members": "Mitglieder",
-        "membersDesc": "Mitglieder exportieren und erneut einladen"
+        "calendarForms": "Kalenderformulare",
+        "members": "Mitglieder"
       },
-      "uploadFile": "Datei hochladen",
-      "dropzone": "Datei hier ablegen oder klicken zum Durchsuchen",
-      "dropzoneFormats": ".csv oder .zip",
-      "fileSize": "({size} KB)",
-      "upsertMode": "Upsert-Modus",
-      "upsertModeDesc": "Vorhandene Ressourcen aktualisieren, wenn sie bereits existieren (Zuordnung über Slug oder E-Mail).",
-      "downloadTemplates": "CSV-Vorlagen herunterladen",
-      "validate": "Validieren",
+      "dropzone": "Datei hier ablegen oder klicken zum Auswählen",
+      "dropzoneFormats": "CSV oder ZIP",
+      "fileSize": "{size} KB",
+      "upsertMode": "Vorhandene Einträge aktualisieren",
+      "upsertModeDesc": "Einträge mit gleichem Slug oder gleicher E-Mail werden aktualisiert statt übersprungen.",
+      "validate": "Weiter",
       "back": "Zurück",
-      "importNow": "Jetzt importieren",
-      "importing": "Importiere...",
+      "importNow": "Importieren",
       "success": "Import erfolgreich abgeschlossen.",
       "preview": {
         "toCreate": "Zu erstellen",
@@ -2848,53 +2834,47 @@
         "toSkip": "Zu überspringen",
         "errors": "Fehler",
         "row": "Zeile",
-        "identifier": "Bezeichner",
+        "identifier": "Eintrag",
         "status": "Status",
-        "message": "Nachricht",
-        "errorWarning": "Es gibt Validierungsfehler. Bitte beheben Sie alle Fehler in Ihrer CSV-Datei vor dem Import. Der gesamte Import wird bei einem Fehler zurückgesetzt."
+        "message": "Details",
+        "errorWarning": "Einige Zeilen enthalten Fehler. Korrigieren Sie die Datei und laden Sie sie erneut hoch. Solange eine Zeile fehlerhaft ist, wird nichts importiert."
       },
       "results": {
         "created": "Erstellt",
         "updated": "Aktualisiert",
         "skipped": "Übersprungen",
         "failed": "Fehlgeschlagen",
-        "downloadReport": "Importbericht herunterladen",
-        "importAnother": "Weiteren Import durchführen"
-      },
-      "manifest": {
-        "title": "Export-Info",
-        "organization": "Organisation",
-        "exportedAt": "Exportiert am",
-        "version": "Version",
-        "contents": "Inhalte",
-        "rows": "Zeilen",
-        "mediaFiles": "Mediendateien"
+        "downloadReport": "Bericht herunterladen",
+        "importAnother": "Weitere Datei importieren"
       },
       "errors": {
         "validationFailed": "Validierung fehlgeschlagen. Bitte überprüfen Sie Ihre Datei.",
         "importFailed": "Import fehlgeschlagen. Alle Änderungen wurden zurückgesetzt.",
         "templateFailed": "Vorlage konnte nicht heruntergeladen werden."
+      },
+      "previewDescription": "Prüfen Sie die Zeilen. Geändert wird erst beim Import.",
+      "resultsDescription": "Der Import ist abgeschlossen.",
+      "templates": "CSV-Vorlagen",
+      "removeFile": "Datei entfernen",
+      "exportedFrom": "Exportiert aus {organization} am {date}.",
+      "status": {
+        "created": "Neu",
+        "updated": "Aktualisieren",
+        "skipped": "Überspringen",
+        "failed": "Fehler"
       }
     },
     "export": {
       "title": "Export",
-      "description": "Exportieren Sie die Daten Ihrer Organisation als CSV- oder ZIP-Dateien.",
-      "selectResources": "Ressourcen zum Export auswählen",
-      "resources": {
-        "invitations": "Einladungen",
-        "calendars": "Kalender",
-        "forms": "Formulare",
-        "calendarForms": "Kalender-Formular-Zuordnungen",
-        "members": "Mitglieder"
-      },
-      "includeMedia": "Medien einschließen",
-      "includeMediaDesc": "Kalender-Avatarbilder in einem ZIP-Archiv einschließen.",
-      "download": "Export herunterladen",
+      "description": "Laden Sie eine Kopie der Daten Ihrer Organisation herunter.",
+      "includeMedia": "Kalenderbilder",
+      "download": "Herunterladen",
       "success": "Export erfolgreich heruntergeladen.",
       "errors": {
         "exportFailed": "Daten konnten nicht exportiert werden."
       }
-    }
+    },
+    "include": "Einschließen"
   },
   "mailTemplates": {
     "selectTemplate": "Vorlage auswählen",
