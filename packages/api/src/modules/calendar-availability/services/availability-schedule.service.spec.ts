@@ -201,7 +201,7 @@ describe('AvailabilityScheduleService', () => {
       });
 
       scheduleRepository.findOne!.mockResolvedValue(schedule);
-      scheduleRepository.delete!.mockResolvedValue({ affected: 1 } as never);
+      scheduleRepository.delete!.mockResolvedValue({ affected: 1 });
 
       await service.deleteSchedule(calendarId, 'schedule-1', userId);
 

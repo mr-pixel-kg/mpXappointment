@@ -1,7 +1,6 @@
 import type { Type } from '@nestjs/common';
 import { DiscoveryService, Reflector } from '@nestjs/core';
-import type { OpenAPIObject } from '@nestjs/swagger';
-import type { OperationObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
+import type { OpenAPIObject, OperationObject } from '@nestjs/swagger';
 
 import { PERMISSIONS_KEY } from '../../modules/rbac/decorators/require-permissions.decorator';
 import { RbacService } from '../../modules/rbac/rbac.service';

@@ -48,45 +48,49 @@ describe('template configs', () => {
       }
     });
 
-    it.each(
-      CONFIGS.map((config) => [config.type, config] as const),
-    )('should expose the required config surface for %s', (_type, config) => {
-      expect(config.i18nKey).toMatch(/^mail\./);
-      expect(config.defaultBody.length).toBeGreaterThan(0);
-      expect(config.variables.translations).toBeDefined();
-      expect(config.variables.data).toBeDefined();
-      expect(config.previewArgs).toBeDefined();
-      expect(config.previewData).toBeDefined();
-    });
+    it.each(CONFIGS.map((config) => [config.type, config] as const))(
+      'should expose the required config surface for %s',
+      (_type, config) => {
+        expect(config.i18nKey).toMatch(/^mail\./);
+        expect(config.defaultBody.length).toBeGreaterThan(0);
+        expect(config.variables.translations).toBeDefined();
+        expect(config.variables.data).toBeDefined();
+        expect(config.previewArgs).toBeDefined();
+        expect(config.previewData).toBeDefined();
+      },
+    );
   });
 
   describe('buildVariables', () => {
-    it.each(
-      CONFIGS.map((config) => [config.type, config] as const),
-    )('should remove footer from translations for %s', (_type, config) => {
-      const result = config.buildVariables({ heading: 'Hi', footer: { legal: 'x' } }, {});
+    it.each(CONFIGS.map((config) => [config.type, config] as const))(
+      'should remove footer from translations for %s',
+      (_type, config) => {
+        const result = config.buildVariables({ heading: 'Hi', footer: { legal: 'x' } }, {});
 
-      expect(result.translations).not.toHaveProperty('footer');
-      expect(result.translations.heading).toBe('Hi');
-    });
+        expect(result.translations).not.toHaveProperty('footer');
+        expect(result.translations.heading).toBe('Hi');
+      },
+    );
 
-    it.each(
-      CONFIGS.map((config) => [config.type, config] as const),
-    )('should not mutate its input for %s', (_type, config) => {
-      const translations = { heading: 'Hi', footer: { legal: 'x' } };
+    it.each(CONFIGS.map((config) => [config.type, config] as const))(
+      'should not mutate its input for %s',
+      (_type, config) => {
+        const translations = { heading: 'Hi', footer: { legal: 'x' } };
 
-      config.buildVariables(translations, {});
+        config.buildVariables(translations, {});
 
-      expect(translations).toHaveProperty('footer');
-    });
+        expect(translations).toHaveProperty('footer');
+      },
+    );
 
-    it.each(
-      CONFIGS.map((config) => [config.type, config] as const),
-    )('should pass data through untouched for %s', (_type, config) => {
-      const data = { calendarName: 'Main' };
+    it.each(CONFIGS.map((config) => [config.type, config] as const))(
+      'should pass data through untouched for %s',
+      (_type, config) => {
+        const data = { calendarName: 'Main' };
 
-      expect(config.buildVariables({}, data).data).toEqual(data);
-    });
+        expect(config.buildVariables({}, data).data).toEqual(data);
+      },
+    );
   });
 
   describe('preview translations', () => {
@@ -100,20 +104,22 @@ describe('template configs', () => {
       expect(JSON.stringify(translations)).not.toMatch(/\{[a-zA-Z]+}/);
     });
 
-    it.each(
-      CONFIGS.map((config) => [config.type, config] as const),
-    )('should omit subject keys from the rendered translations for %s', (_type, config) => {
-      const translations = resolvePreviewTranslations(config, 'de');
+    it.each(CONFIGS.map((config) => [config.type, config] as const))(
+      'should omit subject keys from the rendered translations for %s',
+      (_type, config) => {
+        const translations = resolvePreviewTranslations(config, 'de');
 
-      expect(translations).not.toHaveProperty('subject');
-      expect(translations).not.toHaveProperty('subjectPending');
-    });
+        expect(translations).not.toHaveProperty('subject');
+        expect(translations).not.toHaveProperty('subjectPending');
+      },
+    );
 
-    it.each(
-      CONFIGS.map((config) => [config.type, config] as const),
-    )('should include the footer for %s', (_type, config) => {
-      expect(resolvePreviewTranslations(config, 'de').footer).toBeDefined();
-    });
+    it.each(CONFIGS.map((config) => [config.type, config] as const))(
+      'should include the footer for %s',
+      (_type, config) => {
+        expect(resolvePreviewTranslations(config, 'de').footer).toBeDefined();
+      },
+    );
 
     it('should resolve German and English to different text', () => {
       const de = resolvePreviewTranslations(createdConfig, 'de');

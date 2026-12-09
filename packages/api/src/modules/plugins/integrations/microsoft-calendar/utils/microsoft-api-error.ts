@@ -29,7 +29,7 @@ const THROTTLED_ERROR_CODES = ['TooManyRequests', 'ApplicationThrottled', 'Activ
 const TRANSIENT_STATUS_CODES = [429, 500, 502, 503, 504];
 
 function asErrorShape(error: unknown): MicrosoftApiErrorShape | null {
-  return typeof error === 'object' && error !== null ? (error as MicrosoftApiErrorShape) : null;
+  return typeof error === 'object' && error !== null ? error : null;
 }
 
 function parseJsonSafely(value: string): unknown {

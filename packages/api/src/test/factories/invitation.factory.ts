@@ -33,7 +33,7 @@ export const createMockInvitation = (
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
     deletedAt: 'deletedAt' in overrides ? overrides.deletedAt : undefined,
-  } as OrganizationInvitation;
+  };
 };
 
 export const createExpiredInvitation = (

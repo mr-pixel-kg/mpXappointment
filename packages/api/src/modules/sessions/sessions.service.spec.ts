@@ -231,7 +231,7 @@ describe('SessionsService', () => {
 
   describe('updateHash', () => {
     it('should update session with new hash and expiry', async () => {
-      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 });
 
       const result = await service.updateHash('session-1');
 
@@ -245,7 +245,7 @@ describe('SessionsService', () => {
 
   describe('invalidate', () => {
     it('should set session isValid to false', async () => {
-      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.invalidate('session-1');
 
@@ -259,7 +259,7 @@ describe('SessionsService', () => {
     it('should revoke session belonging to user', async () => {
       const mockSession = createMockSession({ userId: 'user-1' });
       sessionRepository.findOne!.mockResolvedValue(mockSession);
-      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.revokeSessionForUser('user-1', 'session-1');
 
@@ -288,7 +288,7 @@ describe('SessionsService', () => {
     it('should log audit on successful revocation', async () => {
       const mockSession = createMockSession({ userId: 'user-1' });
       sessionRepository.findOne!.mockResolvedValue(mockSession);
-      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.revokeSessionForUser('user-1', 'session-1');
 
@@ -306,7 +306,7 @@ describe('SessionsService', () => {
     it('should allow admin to revoke session belonging to different user', async () => {
       const mockSession = createMockSession({ userId: 'other-user' });
       sessionRepository.findOne!.mockResolvedValue(mockSession);
-      sessionRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.revokeSessionForUser('admin-user', 'session-1', true);
 
@@ -334,7 +334,7 @@ describe('SessionsService', () => {
 
   describe('invalidateAllUserSessions', () => {
     it('should invalidate all valid sessions for user', async () => {
-      sessionRepository.update!.mockResolvedValue({ affected: 5 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 5 });
 
       await service.invalidateAllUserSessions('user-1');
 
@@ -347,7 +347,7 @@ describe('SessionsService', () => {
 
   describe('invalidateAllExcept', () => {
     it('should invalidate all sessions except specified one', async () => {
-      sessionRepository.update!.mockResolvedValue({ affected: 4 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 4 });
 
       await service.invalidateAllExcept('user-1', 'keep-session');
 
@@ -361,7 +361,7 @@ describe('SessionsService', () => {
     });
 
     it('should pass Not(id) condition to exclude the kept session', async () => {
-      sessionRepository.update!.mockResolvedValue({ affected: 3 } as never);
+      sessionRepository.update!.mockResolvedValue({ affected: 3 });
 
       await service.invalidateAllExcept('user-1', 'session-to-keep');
 
@@ -522,7 +522,7 @@ describe('SessionsService', () => {
 
   describe('cleanupExpired', () => {
     it('should delete expired sessions and return count', async () => {
-      sessionRepository.delete!.mockResolvedValue({ affected: 5 } as never);
+      sessionRepository.delete!.mockResolvedValue({ affected: 5 });
 
       const result = await service.cleanupExpired();
 
@@ -533,7 +533,7 @@ describe('SessionsService', () => {
     });
 
     it('should return 0 when no expired sessions', async () => {
-      sessionRepository.delete!.mockResolvedValue({ affected: 0 } as never);
+      sessionRepository.delete!.mockResolvedValue({ affected: 0 });
 
       const result = await service.cleanupExpired();
 
@@ -541,7 +541,7 @@ describe('SessionsService', () => {
     });
 
     it('should handle undefined affected count', async () => {
-      sessionRepository.delete!.mockResolvedValue({} as never);
+      sessionRepository.delete!.mockResolvedValue({});
 
       const result = await service.cleanupExpired();
 
@@ -606,7 +606,7 @@ describe('SessionsService', () => {
 
   describe('updateTrustedDeviceUsage', () => {
     it('should update lastUsedAt and ipAddress', async () => {
-      trustedDeviceRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      trustedDeviceRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.updateTrustedDeviceUsage('device-1', '10.0.0.1');
 
@@ -617,7 +617,7 @@ describe('SessionsService', () => {
     });
 
     it('should update only lastUsedAt when no ipAddress provided', async () => {
-      trustedDeviceRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      trustedDeviceRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.updateTrustedDeviceUsage('device-1');
 

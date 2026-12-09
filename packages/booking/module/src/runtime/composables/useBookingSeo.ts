@@ -67,12 +67,21 @@ export function useBookingSeo(options: {
       return `${title} | ${siteName}`;
     },
     link: computed(() => {
-      const links: Array<Record<string, string>> = [{ rel: 'canonical', href: canonicalUrl }];
       const url = formData.value?.form.faviconUrl;
-      if (url) {
-        links.push({ rel: 'icon', type: 'image/png', sizes: '32x32', href: url, key: 'favicon' });
-      }
-      return links;
+      return [
+        { rel: 'canonical' as const, href: canonicalUrl },
+        ...(url
+          ? [
+              {
+                rel: 'icon' as const,
+                type: 'image/png',
+                sizes: '32x32',
+                href: url,
+                key: 'favicon',
+              },
+            ]
+          : []),
+      ];
     }),
   });
 

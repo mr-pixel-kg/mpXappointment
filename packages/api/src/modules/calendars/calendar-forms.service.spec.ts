@@ -492,7 +492,7 @@ describe('CalendarFormsService', () => {
       });
 
       calendarFormRepository.findOne!.mockResolvedValue(calendarForm);
-      calendarFormRepository.delete!.mockResolvedValue({ affected: 1 } as never);
+      calendarFormRepository.delete!.mockResolvedValue({ affected: 1 });
 
       await service.detach('cf-1', userId);
 

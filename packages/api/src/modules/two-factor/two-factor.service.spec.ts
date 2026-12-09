@@ -291,7 +291,7 @@ describe('TwoFactorService', () => {
 
   describe('disable', () => {
     it('should throw UnauthorizedException for invalid password', async () => {
-      mockUsersService.validateCredentialsById.mockResolvedValue(null as any);
+      mockUsersService.validateCredentialsById.mockResolvedValue(null);
 
       await expect(service.disable(userId, 'wrong')).rejects.toThrow(UnauthorizedException);
     });
@@ -350,7 +350,7 @@ describe('TwoFactorService', () => {
 
   describe('regenerateBackupCodes', () => {
     it('should throw UnauthorizedException for invalid password', async () => {
-      mockUsersService.validateCredentialsById.mockResolvedValue(null as any);
+      mockUsersService.validateCredentialsById.mockResolvedValue(null);
 
       await expect(service.regenerateBackupCodes(userId, 'wrong')).rejects.toThrow(
         UnauthorizedException,

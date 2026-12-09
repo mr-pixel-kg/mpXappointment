@@ -24,5 +24,5 @@ export const createMockMedia = (overrides: Partial<Media> = {}): Media => {
     get url() {
       return `http://localhost:3000/storage/${this.bucket}/${this.key}`;
     },
-  } as Media;
+  };
 };

@@ -136,7 +136,7 @@ describe('MailService custom templates', () => {
 
     it('should forward an unsupported attendee language to the lookup unchanged', async () => {
       await service.sendAppointmentCreatedEmail(
-        { ...attendee, language: 'fr' } as AttendeeEmailData,
+        { ...attendee, language: 'fr' },
         appointment,
         undefined,
         undefined,

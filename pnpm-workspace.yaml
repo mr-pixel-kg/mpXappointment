@@ -4,3 +4,14 @@ packages:
   - packages/booking
   - packages/booking/module
   - docs
+
+packageExtensions:
+  langium@4:
+    dependencies:
+      vscode-jsonrpc: 8.2.0
+  nuxt-seo-utils@8:
+    dependencies:
+      '@vitejs/devtools-kit': ^0.7.6
+
+overrides:
+  nuxt-seo-utils>@unhead/bundler: ^3.5.4

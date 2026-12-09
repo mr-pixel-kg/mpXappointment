@@ -45,7 +45,7 @@ export class FormSubmissionsService {
 
     for (const [fieldName, key] of Object.entries(FIELD_NAME_TO_KEY)) {
       if (data[fieldName] !== undefined) {
-        extracted[key] = data[fieldName] as string;
+        extracted[key] = data[fieldName];
       }
     }
 

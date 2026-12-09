@@ -22,7 +22,7 @@ export const createMockCalendarMember = (
     role: overrides.role ?? CalendarRole.VIEWER,
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
-  } as CalendarMember;
+  };
 };
 
 export const createOwnerCalendarMember = (

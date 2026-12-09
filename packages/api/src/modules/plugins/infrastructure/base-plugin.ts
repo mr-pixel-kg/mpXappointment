@@ -18,7 +18,7 @@ export abstract class BasePlugin implements IPlugin {
     const pluginId = Reflect.getMetadata(PLUGIN_METADATA_KEY, this.constructor) as PluginIdEnum;
     const translator = this.__pluginI18nService.forPlugin(pluginId);
     const t: TranslateFunction = (key: string) => translator.t(key, { lang });
-    return { id: pluginId, ...this.defineManifest(t) } as PluginManifest;
+    return { id: pluginId, ...this.defineManifest(t) };
   }
 
   onLoad?(context: PluginContext): void | Promise<void>;

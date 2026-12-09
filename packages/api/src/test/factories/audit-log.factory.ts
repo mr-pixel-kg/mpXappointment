@@ -30,7 +30,7 @@ export const createMockAuditLog = (overrides: Partial<AuditLog> = {}): AuditLog 
     durationMs: 'durationMs' in overrides ? overrides.durationMs : undefined,
     createdAt: overrides.createdAt ?? now,
     deletedAt: 'deletedAt' in overrides ? overrides.deletedAt : undefined,
-  } as AuditLog;
+  };
 };
 
 export const createFailedAuditLog = (overrides: Partial<AuditLog> = {}): AuditLog => {

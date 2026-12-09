@@ -454,7 +454,7 @@ describe('FormSubmissionsService', () => {
       });
 
       submissionRepo.findOne!.mockResolvedValue(submission);
-      submissionRepo.delete!.mockResolvedValue({ affected: 1 } as never);
+      submissionRepo.delete!.mockResolvedValue({ affected: 1 });
 
       await service.delete('sub-1', 'user-1');
 

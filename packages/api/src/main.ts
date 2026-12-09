@@ -108,7 +108,6 @@ async function bootstrap() {
         operationTitleSource: 'summary',
         persistAuth: true,
         isEditable: true,
-        isLoading: true,
         showDeveloperTools: 'never',
         hideModels: true,
         documentDownloadType: 'both',

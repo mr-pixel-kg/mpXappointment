@@ -137,7 +137,7 @@ describe('CalendarsImportProcessor', () => {
       queryRunner.manager.findOne.mockResolvedValue(null);
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         false,
@@ -158,7 +158,7 @@ describe('CalendarsImportProcessor', () => {
       mockMemberResolver.resolve.mockRejectedValue(new BadRequestException('owner required'));
 
       try {
-        await processor.process(rows as never, organization, false, false, queryRunner as never);
+        await processor.process(rows, organization, false, false, queryRunner as never);
         fail('Expected BadRequestException');
       } catch (e) {
         const error = e as BadRequestException;
@@ -198,7 +198,7 @@ describe('CalendarsImportProcessor', () => {
         .mockResolvedValueOnce({ id: 'cal-1', slug: 'existing', members: [] }) // process: existing
         .mockResolvedValueOnce(null); // process: new
 
-      await processor.process(rows as never, organization, true, false, queryRunner as never);
+      await processor.process(rows, organization, true, false, queryRunner as never);
 
       expect(mockQuotaService.canAddCalendar).toHaveBeenCalled();
     });
@@ -211,7 +211,7 @@ describe('CalendarsImportProcessor', () => {
       queryRunner.manager.findOne.mockResolvedValue(null);
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         false,
@@ -234,7 +234,7 @@ describe('CalendarsImportProcessor', () => {
 
       queryRunner.manager.findOne.mockResolvedValue(null);
 
-      await processor.process(rows as never, organization, false, false, queryRunner as never);
+      await processor.process(rows, organization, false, false, queryRunner as never);
 
       expect(queryRunner.manager.create).toHaveBeenCalledWith(
         Calendar,
@@ -250,7 +250,7 @@ describe('CalendarsImportProcessor', () => {
         .mockResolvedValueOnce({ id: 'cal-1', slug: 'existing', members: [] }); // process
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         false,
@@ -287,7 +287,7 @@ describe('CalendarsImportProcessor', () => {
         .mockResolvedValueOnce(existingCalendar); // process
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         true,
         false,
@@ -308,7 +308,7 @@ describe('CalendarsImportProcessor', () => {
       queryRunner.manager.findOne.mockResolvedValue(null);
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         true,
@@ -328,7 +328,7 @@ describe('CalendarsImportProcessor', () => {
       queryRunner.manager.findOne.mockResolvedValue(null);
       mockMemberResolver.resolveMultiple.mockResolvedValue([resolvedEditor] as never);
 
-      await processor.process(rows as never, organization, false, false, queryRunner as never);
+      await processor.process(rows, organization, false, false, queryRunner as never);
 
       expect(queryRunner.manager.save).toHaveBeenCalledWith(
         CalendarMember,

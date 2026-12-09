@@ -11,7 +11,7 @@ interface GoogleApiErrorShape {
 }
 
 function asErrorShape(error: unknown): GoogleApiErrorShape | null {
-  return typeof error === 'object' && error !== null ? (error as GoogleApiErrorShape) : null;
+  return typeof error === 'object' && error !== null ? error : null;
 }
 
 export function getGoogleApiErrorStatus(error: unknown): number | undefined {

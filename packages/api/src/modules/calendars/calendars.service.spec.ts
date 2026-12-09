@@ -375,7 +375,7 @@ describe('CalendarsService', () => {
         user: mockUser,
       } as CalendarMember;
 
-      calendarRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      calendarRepository.update!.mockResolvedValue({ affected: 1 });
       calendarRepository.findOne!.mockResolvedValue(updatedCalendar);
 
       const result = await service.update(existingCalendar, mockCalendarMember, userId, {
@@ -443,7 +443,7 @@ describe('CalendarsService', () => {
         user: mockUser,
       } as CalendarMember;
 
-      calendarRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      calendarRepository.update!.mockResolvedValue({ affected: 1 });
       calendarRepository.findOne!.mockResolvedValue(updatedCalendar);
 
       const result = await service.update(existingCalendar, mockCalendarMember, userId, {
@@ -475,7 +475,7 @@ describe('CalendarsService', () => {
         user: mockUser,
       } as CalendarMember;
 
-      calendarRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      calendarRepository.update!.mockResolvedValue({ affected: 1 });
       calendarRepository.findOne!.mockResolvedValue(existingCalendar);
 
       await service.update(existingCalendar, mockCalendarMember, userId, {
@@ -494,7 +494,7 @@ describe('CalendarsService', () => {
       const mockOrg = createMockOrganization();
       const mockCalendar = createMockCalendar({ organization: mockOrg });
 
-      calendarRepository.delete!.mockResolvedValue({ affected: 1 } as never);
+      calendarRepository.delete!.mockResolvedValue({ affected: 1 });
 
       await service.delete(mockCalendar, userId);
 

@@ -401,7 +401,7 @@ describe('FormMembersService', () => {
       const mockQb = createMockQueryBuilder<FormMember>();
       mockQb.getOne!.mockResolvedValue(targetMember);
       formMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
-      formMemberRepo.delete!.mockResolvedValue({ affected: 1 } as never);
+      formMemberRepo.delete!.mockResolvedValue({ affected: 1 });
 
       await service.removeMember('form-1', 'member-1', 'actor-user');
 
@@ -462,7 +462,7 @@ describe('FormMembersService', () => {
       const mockQb = createMockQueryBuilder<FormMember>();
       mockQb.getOne!.mockResolvedValue(membership);
       formMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
-      formMemberRepo.delete!.mockResolvedValue({ affected: 1 } as never);
+      formMemberRepo.delete!.mockResolvedValue({ affected: 1 });
 
       await service.leave('form-1', 'user-1');
 

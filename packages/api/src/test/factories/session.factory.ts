@@ -29,7 +29,7 @@ export const createMockSession = (
     os: overrides.os ?? 'macOS',
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
-  } as Session;
+  };
 };
 
 export const createExpiredSession = (overrides: Partial<Session> = {}): Session => {

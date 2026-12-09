@@ -215,9 +215,7 @@ describe('InvitationsService', () => {
 
     it('should throw ConflictException when user is already a member', async () => {
       const existingMembership = createMockMembership();
-      mockMembershipsService.findByOrganizationAndEmail.mockResolvedValueOnce(
-        existingMembership as never,
-      );
+      mockMembershipsService.findByOrganizationAndEmail.mockResolvedValueOnce(existingMembership);
 
       await expect(service.create(organizationId, inviterId, organization, dto)).rejects.toThrow(
         new ConflictException('User is already a member of this organization'),
@@ -368,9 +366,9 @@ describe('InvitationsService', () => {
 
       invitationRepository.findOne!.mockResolvedValueOnce(invitation);
       mockUsersService.findById.mockResolvedValue(user);
-      mockMembershipsService.create.mockResolvedValue(membership as never);
-      mockMembershipsService.findById.mockResolvedValue(membership as never);
-      invitationRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      mockMembershipsService.create.mockResolvedValue(membership);
+      mockMembershipsService.findById.mockResolvedValue(membership);
+      invitationRepository.update!.mockResolvedValue({ affected: 1 });
 
       const result = await service.accept('valid-token', 'user-1');
 
@@ -411,7 +409,7 @@ describe('InvitationsService', () => {
         organization: createMockOrganization({ id: 'org-1' }),
       });
       invitationRepository.findOne!.mockResolvedValueOnce(expiredInvitation);
-      invitationRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      invitationRepository.update!.mockResolvedValue({ affected: 1 });
 
       await expect(service.accept('expired-token', 'user-1')).rejects.toThrow(
         new BadRequestException('Invitation has expired'),
@@ -502,8 +500,8 @@ describe('InvitationsService', () => {
         .mockResolvedValueOnce(invitation);
 
       mockUsersService.findById.mockResolvedValue(user);
-      mockMembershipsService.create.mockResolvedValue(membership as never);
-      mockMembershipsService.findById.mockResolvedValue(membership as never);
+      mockMembershipsService.create.mockResolvedValue(membership);
+      mockMembershipsService.findById.mockResolvedValue(membership);
 
       const result = await service.acceptByCode('ABCD-1234', 'user-1');
 
@@ -532,7 +530,7 @@ describe('InvitationsService', () => {
         status: InvitationStatus.PENDING,
       });
       invitationRepository.findOne!.mockResolvedValue(invitation);
-      invitationRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      invitationRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.revoke('invitation-1', 'org-1', 'actor-1');
 

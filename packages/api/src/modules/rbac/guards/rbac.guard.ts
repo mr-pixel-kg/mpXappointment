@@ -117,7 +117,7 @@ export class RbacGuard implements CanActivate {
       request.calendarMember = calendarMember;
 
       if (isGlobalAdmin) {
-        roles.push('global:admin' as RoleKey);
+        roles.push('global:admin');
       } else if (calendarMember) {
         roles.push(`calendar:${calendarMember.role}` as RoleKey);
       } else if (calendar.visibility === CalendarVisibility.ORGANIZATION) {
@@ -128,7 +128,7 @@ export class RbacGuard implements CanActivate {
           },
         });
         if (membership) {
-          roles.push('calendar:viewer' as RoleKey);
+          roles.push('calendar:viewer');
         } else {
           throw new ForbiddenException('You do not have access to this calendar');
         }
@@ -162,7 +162,7 @@ export class RbacGuard implements CanActivate {
       request.formMember = formMember;
 
       if (isGlobalAdmin) {
-        roles.push('global:admin' as RoleKey);
+        roles.push('global:admin');
       } else if (formMember) {
         roles.push(`form:${formMember.role}` as RoleKey);
       } else if (form.visibility === FormVisibility.ORGANIZATION) {
@@ -173,7 +173,7 @@ export class RbacGuard implements CanActivate {
           },
         });
         if (membership) {
-          roles.push('form:viewer' as RoleKey);
+          roles.push('form:viewer');
         } else {
           throw new ForbiddenException('You do not have access to this form');
         }
@@ -207,7 +207,7 @@ export class RbacGuard implements CanActivate {
       request.membership = membership ?? null;
 
       if (isGlobalAdmin) {
-        roles.push('global:admin' as RoleKey);
+        roles.push('global:admin');
       }
 
       if (membership) {
@@ -242,7 +242,7 @@ export class RbacGuard implements CanActivate {
       }
 
       const scopeSet = new Set<string>(apiKeyScopes as string[]);
-      const inScope = permissions.some((permission) => scopeSet.has(permission as string));
+      const inScope = permissions.some((permission) => scopeSet.has(permission));
       if (!inScope) {
         throw new ForbiddenException('API key scope does not permit this action');
       }

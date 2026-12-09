@@ -199,12 +199,8 @@ describe('FormsService', () => {
 
       formRepository.findOne!.mockResolvedValue(null);
 
-      mockQueryRunner.manager.create
-        .mockReturnValueOnce(savedForm)
-        .mockReturnValueOnce({} as FormMember);
-      mockQueryRunner.manager.save
-        .mockResolvedValueOnce(savedForm)
-        .mockResolvedValueOnce({} as FormMember);
+      mockQueryRunner.manager.create.mockReturnValueOnce(savedForm).mockReturnValueOnce({});
+      mockQueryRunner.manager.save.mockResolvedValueOnce(savedForm).mockResolvedValueOnce({});
 
       const result = await service.create('org-1', 'user-1', dto);
 
@@ -266,12 +262,8 @@ describe('FormsService', () => {
         slug: 'custom-slug',
       });
 
-      mockQueryRunner.manager.create
-        .mockReturnValueOnce(savedForm)
-        .mockReturnValueOnce({} as FormMember);
-      mockQueryRunner.manager.save
-        .mockResolvedValueOnce(savedForm)
-        .mockResolvedValueOnce({} as FormMember);
+      mockQueryRunner.manager.create.mockReturnValueOnce(savedForm).mockReturnValueOnce({});
+      mockQueryRunner.manager.save.mockResolvedValueOnce(savedForm).mockResolvedValueOnce({});
 
       const result = await service.create('org-1', 'user-1', dto);
 
@@ -365,7 +357,7 @@ describe('FormsService', () => {
         organization: mockOrg,
       });
 
-      formRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      formRepository.update!.mockResolvedValue({ affected: 1 });
       formRepository.findOne!.mockResolvedValue(updatedForm);
 
       const result = await service.update(mockForm, mockFormMember, 'user-1', dto);
@@ -433,7 +425,7 @@ describe('FormsService', () => {
         organization: mockOrg,
       });
 
-      formRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      formRepository.update!.mockResolvedValue({ affected: 1 });
       formRepository.findOne!.mockResolvedValue(updatedForm);
 
       const result = await service.update(mockForm, mockFormMember, 'user-1', dto);
@@ -465,7 +457,7 @@ describe('FormsService', () => {
 
       const dto = { name: 'Same Name', slug: 'same-slug' };
 
-      formRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      formRepository.update!.mockResolvedValue({ affected: 1 });
       formRepository.findOne!.mockResolvedValue(mockForm);
 
       await service.update(mockForm, mockFormMember, 'user-1', dto);
@@ -552,7 +544,7 @@ describe('FormsService', () => {
         organization: mockOrg,
       });
 
-      formRepository.delete!.mockResolvedValue({ affected: 1 } as never);
+      formRepository.delete!.mockResolvedValue({ affected: 1 });
 
       await service.delete(mockForm, 'user-1');
 
@@ -578,7 +570,7 @@ describe('FormsService', () => {
         organization: mockOrg,
       });
 
-      formRepository.delete!.mockResolvedValue({ affected: 1 } as never);
+      formRepository.delete!.mockResolvedValue({ affected: 1 });
 
       await service.delete(mockForm, 'user-1');
 

@@ -75,9 +75,9 @@ export class ApiKeysController {
     const roleKeys: RoleKey[] = [`organization:${orgRole}` as RoleKey];
 
     if (orgRole === OrganizationRole.OWNER) {
-      roleKeys.push('calendar:owner' as RoleKey, 'form:owner' as RoleKey);
+      roleKeys.push('calendar:owner', 'form:owner');
     } else if (orgRole === OrganizationRole.ADMIN) {
-      roleKeys.push('calendar:editor' as RoleKey, 'form:editor' as RoleKey);
+      roleKeys.push('calendar:editor', 'form:editor');
     }
 
     return roleKeys.flatMap((roleKey) => this.rbacService.getPermissionsForRole(roleKey));

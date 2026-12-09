@@ -49,7 +49,7 @@ describe('GoogleAppointmentHandler', () => {
         timeKind: AppointmentTimeKind.ALL_DAY,
         startDate: '2026-06-15',
         endDate: '2026-06-18',
-      } as unknown as Appointment,
+      },
     };
   };
 

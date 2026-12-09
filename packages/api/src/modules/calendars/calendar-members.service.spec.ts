@@ -402,7 +402,7 @@ describe('CalendarMembersService', () => {
       const mockQb = createMockQueryBuilder<CalendarMember>();
       mockQb.getOne!.mockResolvedValue(targetMember);
       calendarMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
-      calendarMemberRepo.delete!.mockResolvedValue({ affected: 1 } as never);
+      calendarMemberRepo.delete!.mockResolvedValue({ affected: 1 });
 
       await service.removeMember('calendar-1', 'member-1', 'actor-user');
 
@@ -463,7 +463,7 @@ describe('CalendarMembersService', () => {
       const mockQb = createMockQueryBuilder<CalendarMember>();
       mockQb.getOne!.mockResolvedValue(membership);
       calendarMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
-      calendarMemberRepo.delete!.mockResolvedValue({ affected: 1 } as never);
+      calendarMemberRepo.delete!.mockResolvedValue({ affected: 1 });
 
       await service.leave('calendar-1', 'user-1');
 

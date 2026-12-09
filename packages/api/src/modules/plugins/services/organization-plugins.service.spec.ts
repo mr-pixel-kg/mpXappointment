@@ -65,7 +65,7 @@ describe('OrganizationPluginsService', () => {
     mockQuotaService = {
       isPluginProvisioned: jest.fn(),
       getProvisionedPlugins: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<PluginQuotaPort>;
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -90,7 +90,7 @@ describe('OrganizationPluginsService', () => {
       mockOrgPluginRepo.find!.mockResolvedValue([
         { pluginId, isEnabled: true, config: { key: 'val' } },
       ]);
-      mockQuotaService.getProvisionedPlugins.mockResolvedValue([{ pluginId } as any]);
+      mockQuotaService.getProvisionedPlugins.mockResolvedValue([{ pluginId }]);
 
       const result = await service.getPlugins(organizationId);
 
@@ -102,7 +102,7 @@ describe('OrganizationPluginsService', () => {
 
     it('should mark plugin as not enabled when no org config exists', async () => {
       mockOrgPluginRepo.find!.mockResolvedValue([]);
-      mockQuotaService.getProvisionedPlugins.mockResolvedValue([{ pluginId } as any]);
+      mockQuotaService.getProvisionedPlugins.mockResolvedValue([{ pluginId }]);
 
       const result = await service.getPlugins(organizationId);
 

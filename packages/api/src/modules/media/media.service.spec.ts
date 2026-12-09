@@ -266,7 +266,7 @@ describe('MediaService', () => {
     it('should soft delete media and remove from storage', async () => {
       const mockMedia = createMockMedia();
       mediaRepository.findOne!.mockResolvedValue(mockMedia);
-      mediaRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      mediaRepository.softDelete!.mockResolvedValue({ affected: 1 });
 
       await service.delete('media-1');
 
@@ -286,7 +286,7 @@ describe('MediaService', () => {
     it('should permanently delete media and remove from storage', async () => {
       const mockMedia = createMockMedia();
       mediaRepository.findOne!.mockResolvedValue(mockMedia);
-      mediaRepository.delete!.mockResolvedValue({ affected: 1 } as never);
+      mediaRepository.delete!.mockResolvedValue({ affected: 1 });
 
       await service.hardDelete('media-1');
 
@@ -318,7 +318,7 @@ describe('MediaService', () => {
     it('should soft delete media record without removing from storage', async () => {
       const mockMedia = createMockMedia();
       mediaRepository.findOne!.mockResolvedValue(mockMedia);
-      mediaRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      mediaRepository.softDelete!.mockResolvedValue({ affected: 1 });
 
       await service.softDelete('media-1');
 

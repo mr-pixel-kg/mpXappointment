@@ -510,7 +510,7 @@ describe('AvailabilityOverrideService', () => {
       });
 
       overrideRepository.findOne!.mockResolvedValue(override);
-      overrideRepository.delete!.mockResolvedValue({ affected: 1 } as never);
+      overrideRepository.delete!.mockResolvedValue({ affected: 1 });
 
       await service.deleteOverride(calendarId, 'override-1', userId);
 

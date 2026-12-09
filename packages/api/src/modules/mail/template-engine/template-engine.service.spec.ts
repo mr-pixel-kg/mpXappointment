@@ -7,7 +7,7 @@ import type { TemplateVariables } from '../interfaces/template-config.interface'
 const buildVariables = (
   translations: Record<string, unknown> = {},
   data: Record<string, unknown> = {},
-): TemplateVariables => ({ translations, data }) as unknown as TemplateVariables;
+): TemplateVariables => ({ translations, data });
 
 describe('TemplateEngineService', () => {
   let service: TemplateEngineService;

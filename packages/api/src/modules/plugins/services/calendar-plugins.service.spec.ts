@@ -74,7 +74,7 @@ describe('CalendarPluginsService', () => {
     mockQuotaService = {
       isPluginProvisioned: jest.fn(),
       getProvisionedPlugins: jest.fn().mockResolvedValue([]),
-    } as unknown as jest.Mocked<PluginQuotaPort>;
+    };
 
     mockContextFactory = {
       create: jest.fn().mockReturnValue({
@@ -123,7 +123,7 @@ describe('CalendarPluginsService', () => {
       mockCalPluginRepo.find!.mockResolvedValue([
         { pluginId, isEnabled: true, config: { calKey: 'calVal' } },
       ]);
-      mockQuotaService.getProvisionedPlugins.mockResolvedValue([{ pluginId } as any]);
+      mockQuotaService.getProvisionedPlugins.mockResolvedValue([{ pluginId }]);
 
       const result = await service.getPlugins(organizationId, calendarId);
 

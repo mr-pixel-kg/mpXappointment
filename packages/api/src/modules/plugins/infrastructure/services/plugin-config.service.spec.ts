@@ -64,7 +64,7 @@ describe('PluginConfigService', () => {
     mockQuotaService = {
       isPluginProvisioned: jest.fn(),
       getProvisionedPlugins: jest.fn(),
-    } as unknown as jest.Mocked<PluginQuotaPort>;
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

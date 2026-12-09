@@ -140,7 +140,7 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
       `Handling event (awaited) ${eventType} for org=${data.organizationId}, calendar=${data.calendarId || 'none'}`,
     );
 
-    await this.handleEvent(eventType, payload as PluginEventPayload);
+    await this.handleEvent(eventType, payload);
   }
 
   async getExternalBusySlots(

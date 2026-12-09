@@ -468,7 +468,7 @@ export class TwoFactorService {
       });
     }
 
-    return challengeData as TwoFactorChallenge;
+    return challengeData;
   }
 
   private decryptSetupToken<T extends { userId: string; exp: number }>(

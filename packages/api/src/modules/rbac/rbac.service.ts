@@ -14,10 +14,7 @@ export class RbacService {
 
   private initialize() {
     for (const [scope, config] of Object.entries(rbacConfig.scopes)) {
-      const allPerms = this.extractAllPermissions(
-        scope,
-        config.permissions as Record<string, readonly string[]>,
-      );
+      const allPerms = this.extractAllPermissions(scope, config.permissions);
       this.scopePermissions.set(scope, allPerms);
     }
 
@@ -43,10 +40,7 @@ export class RbacService {
           result.add(`${scope}:${resource}.${action}`);
         }
       } else if (config && typeof config === 'object' && 'actions' in config) {
-        const { actions, variants } = config as {
-          actions: string[];
-          variants: string[];
-        };
+        const { actions, variants } = config;
         for (const action of actions) {
           result.add(`${scope}:${resource}.${action}`);
           for (const variant of variants) {
@@ -90,7 +84,7 @@ export class RbacService {
   hasPermission(roles: RoleKey[], permission: Permission): boolean {
     const required = permission as string;
 
-    if (roles.includes('global:admin' as RoleKey)) {
+    if (roles.includes('global:admin')) {
       const scope = required.split(':')[0];
       if (['organization', 'calendar', 'form'].includes(scope)) {
         return true;

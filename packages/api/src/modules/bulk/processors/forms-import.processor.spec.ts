@@ -119,7 +119,7 @@ describe('FormsImportProcessor', () => {
       queryRunner.manager.findOne.mockResolvedValue(null);
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         false,
@@ -154,7 +154,7 @@ describe('FormsImportProcessor', () => {
       queryRunner.manager.findOne.mockResolvedValue(null);
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         false,
@@ -202,10 +202,10 @@ describe('FormsImportProcessor', () => {
       queryRunner.manager.findOne
         .mockResolvedValueOnce(existingForm) // quota check
         .mockResolvedValueOnce(existingForm); // process
-      queryRunner.manager.createQueryBuilder.mockReturnValue(mockQb as never);
+      queryRunner.manager.createQueryBuilder.mockReturnValue(mockQb);
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         true,
         false,
@@ -226,7 +226,7 @@ describe('FormsImportProcessor', () => {
         .mockResolvedValueOnce({ id: 'form-1', slug: 'existing', members: [] }); // process
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         false,
@@ -243,7 +243,7 @@ describe('FormsImportProcessor', () => {
       queryRunner.manager.findOne.mockResolvedValue(null);
 
       const results = await processor.process(
-        rows as never,
+        rows,
         organization,
         false,
         true,
@@ -259,7 +259,7 @@ describe('FormsImportProcessor', () => {
 
       queryRunner.manager.findOne.mockResolvedValue(null);
 
-      await processor.process(rows as never, organization, false, false, queryRunner as never);
+      await processor.process(rows, organization, false, false, queryRunner as never);
 
       expect(queryRunner.manager.create).toHaveBeenCalledWith(
         Form,

@@ -1,5 +1,3 @@
-import type { Readable } from 'stream';
-
 import type { StorageProvider } from '../../storage/providers/storage-provider.interface';
 
 export const createMockStorageProvider = (): jest.Mocked<StorageProvider> => ({
@@ -13,7 +11,7 @@ export const createMockStorageProvider = (): jest.Mocked<StorageProvider> => ({
   download: jest.fn().mockResolvedValue({
     pipe: jest.fn(),
     on: jest.fn(),
-  } as unknown as Readable),
+  }),
   delete: jest.fn().mockResolvedValue(undefined),
   exists: jest.fn().mockResolvedValue(true),
 

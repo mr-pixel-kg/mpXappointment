@@ -245,7 +245,10 @@ export function generateAppointmentSubject(
     const value = extracted?.[fieldName] ?? formSubmission?.data?.[fieldName];
     if (value === undefined || value === null) return '';
     if (typeof value === 'object') return JSON.stringify(value);
-    return String(value as string | number | boolean);
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+    return '';
   });
 
   result = result

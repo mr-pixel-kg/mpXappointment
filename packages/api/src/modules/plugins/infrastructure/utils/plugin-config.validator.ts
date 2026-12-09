@@ -66,7 +66,9 @@ export function validatePluginConfig(
       case 'radio': {
         if (field.options && !field.allowCustomValue && !field.dynamicOptions) {
           const validValues = field.options.map((o) => o.value);
-          if (!validValues.includes(String(value as string | number | boolean))) {
+          const isPrimitive =
+            typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+          if (!isPrimitive || !validValues.includes(String(value))) {
             errors.push({
               field: key,
               message: `${field.label ?? key} must be one of: ${validValues.join(', ')}`,

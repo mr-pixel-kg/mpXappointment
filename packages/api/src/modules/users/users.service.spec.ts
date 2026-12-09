@@ -331,7 +331,7 @@ describe('UsersService', () => {
 
   describe('generateVerificationToken', () => {
     it('should update user with new verification token', async () => {
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
 
       const result = await service.generateVerificationToken('user-1');
 
@@ -417,7 +417,7 @@ describe('UsersService', () => {
       const mockQueryBuilder = createMockQueryBuilder<User>();
       mockQueryBuilder.getOne!.mockResolvedValue(mockUser);
       userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
 
       const result = await service.generatePasswordResetToken('test@example.com');
 
@@ -476,7 +476,7 @@ describe('UsersService', () => {
       const mockQueryBuilder = createMockQueryBuilder<User>();
       mockQueryBuilder.getOne!.mockResolvedValue(mockUser);
       userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
       userRepository.findOne!.mockResolvedValue(updatedUser);
 
       const result = await service.resetPassword('valid-token', 'newpassword');
@@ -506,7 +506,7 @@ describe('UsersService', () => {
       const mockUser = createMockUser();
       const updatedUser = createMockUser({ firstName: 'Updated' });
       userRepository.findOne!.mockResolvedValue(mockUser);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
 
       userRepository.findOne!.mockResolvedValueOnce(mockUser);
       userRepository.findOne!.mockResolvedValueOnce(updatedUser);
@@ -548,7 +548,7 @@ describe('UsersService', () => {
     it('should allow updating to same email', async () => {
       const mockUser = createMockUser({ email: 'same@example.com' });
       userRepository.findOne!.mockResolvedValue(mockUser);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.updateProfile('user-1', { email: 'same@example.com' });
 
@@ -563,7 +563,7 @@ describe('UsersService', () => {
       mockQueryBuilder.getOne!.mockResolvedValue(mockUser);
       userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.changePassword('user-1', {
         currentPassword: 'currentpass',
@@ -608,7 +608,7 @@ describe('UsersService', () => {
 
   describe('softDelete', () => {
     it('should soft delete user', async () => {
-      userRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.softDelete!.mockResolvedValue({ affected: 1 });
 
       await service.softDelete('user-1');
 
@@ -623,7 +623,7 @@ describe('UsersService', () => {
       mockQueryBuilder.getOne!.mockResolvedValue(mockUser);
       userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-      userRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.softDelete!.mockResolvedValue({ affected: 1 });
 
       await service.deleteAccount('user-1', 'correctpassword');
 
@@ -662,7 +662,7 @@ describe('UsersService', () => {
       mockQueryBuilder.getOne!.mockResolvedValue(mockUser);
       userRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder as never);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-      userRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.softDelete!.mockResolvedValue({ affected: 1 });
 
       await service.deleteAccount('user-1', 'correctpassword');
 
@@ -1049,7 +1049,7 @@ describe('UsersService', () => {
       const updatedUser = createMockUser({ id: 'target-user', role: Role.ADMIN });
 
       userRepository.findOne!.mockResolvedValueOnce(mockUser).mockResolvedValueOnce(updatedUser);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
 
       const result = await service.adminUpdateUser(
         'target-user',
@@ -1100,8 +1100,8 @@ describe('UsersService', () => {
     it('should invalidate sessions, soft-delete user, and log audit', async () => {
       const mockUser = createMockUser({ id: 'target-user' });
       userRepository.findOne!.mockResolvedValue(mockUser);
-      userRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
-      membershipRepository.softDelete!.mockResolvedValue({ affected: 0 } as never);
+      userRepository.softDelete!.mockResolvedValue({ affected: 1 });
+      membershipRepository.softDelete!.mockResolvedValue({ affected: 0 });
 
       await service.adminDeleteUser('target-user', 'admin-user');
 
@@ -1136,7 +1136,7 @@ describe('UsersService', () => {
     it('should generate token and log audit', async () => {
       const mockUser = createMockUser({ id: 'target-user' });
       userRepository.findOne!.mockResolvedValue(mockUser);
-      userRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      userRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.adminSendPasswordReset('target-user', 'admin-user');
 

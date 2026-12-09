@@ -360,7 +360,7 @@ describe('MembershipsService', () => {
         role: OrganizationRole.MEMBER,
       });
       membershipRepository.findOne!.mockResolvedValue(targetMembership);
-      membershipRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      membershipRepository.softDelete!.mockResolvedValue({ affected: 1 });
 
       await service.removeById(orgId, 'target-membership', actorMembership, 'actor-user-id');
 
@@ -430,7 +430,7 @@ describe('MembershipsService', () => {
         organization: org,
         role: OrganizationRole.MEMBER,
       });
-      membershipRepository.softDelete!.mockResolvedValue({ affected: 1 } as never);
+      membershipRepository.softDelete!.mockResolvedValue({ affected: 1 });
 
       await service.leave(membership);
 

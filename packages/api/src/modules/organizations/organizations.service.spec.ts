@@ -269,7 +269,7 @@ describe('OrganizationsService', () => {
         .findOne!.mockResolvedValueOnce(existingOrg)
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(updatedOrg);
-      organizationRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      organizationRepository.update!.mockResolvedValue({ affected: 1 });
 
       const result = await service.update(
         existingOrg.id,
@@ -319,7 +319,7 @@ describe('OrganizationsService', () => {
       organizationRepository
         .findOne!.mockResolvedValueOnce(existingOrg)
         .mockResolvedValueOnce(existingOrg);
-      organizationRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      organizationRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.update(existingOrg.id, { slug: 'same-slug' }, actorId);
 
@@ -333,7 +333,7 @@ describe('OrganizationsService', () => {
       organizationRepository
         .findOne!.mockResolvedValueOnce(existingOrg)
         .mockResolvedValueOnce(existingOrg);
-      organizationRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      organizationRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.update(existingOrg.id, { name: 'Same Name' }, actorId);
 
@@ -351,7 +351,7 @@ describe('OrganizationsService', () => {
       organizationRepository
         .findOne!.mockResolvedValueOnce(existingOrg)
         .mockResolvedValueOnce(updatedOrg);
-      organizationRepository.update!.mockResolvedValue({ affected: 1 } as never);
+      organizationRepository.update!.mockResolvedValue({ affected: 1 });
 
       await service.update(existingOrg.id, { name: 'New Name' }, actorId);
 
@@ -617,7 +617,7 @@ describe('OrganizationsService', () => {
         items: [mockMembership],
         meta: { itemCount: 1, totalItems: 1, itemsPerPage: 20, totalPages: 1, currentPage: 1 },
         links: {},
-      } as any);
+      });
 
       const result = await service.findUserOrganizationsPaginated('user-1', {});
 
@@ -632,7 +632,7 @@ describe('OrganizationsService', () => {
         items: [],
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
         links: {},
-      } as any);
+      });
 
       await service.findUserOrganizationsPaginated('user-1', { search: 'acme' });
 
@@ -646,7 +646,7 @@ describe('OrganizationsService', () => {
         items: [],
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
         links: {},
-      } as any);
+      });
 
       const query = { sort: 'created_at' as any, order: SortOrder.DESC };
       await service.findUserOrganizationsPaginated('user-1', query);

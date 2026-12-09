@@ -21,5 +21,5 @@ export const createMockSchedule = (
     startTime: overrides.startTime ?? '09:00:00',
     endTime: overrides.endTime ?? '17:00:00',
     createdAt: overrides.createdAt ?? now,
-  } as AvailabilitySchedule;
+  };
 };

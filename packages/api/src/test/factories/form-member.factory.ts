@@ -20,7 +20,7 @@ export const createMockFormMember = (overrides: Partial<FormMember> = {}): FormM
     role: overrides.role ?? FormRole.VIEWER,
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
-  } as FormMember;
+  };
 };
 
 export const createOwnerFormMember = (overrides: Partial<FormMember> = {}): FormMember => {

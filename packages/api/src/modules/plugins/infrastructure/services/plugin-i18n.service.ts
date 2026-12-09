@@ -55,7 +55,9 @@ export class PluginTranslator {
   private interpolate(value: string, args: Record<string, unknown>): string {
     return value.replace(/\{(\w+)}/g, (match, k: string) => {
       const v = args[k];
-      return v != null ? String(v as string | number | boolean) : match;
+      return typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean'
+        ? String(v)
+        : match;
     });
   }
 }

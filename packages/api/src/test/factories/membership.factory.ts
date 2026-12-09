@@ -21,7 +21,7 @@ export const createMockMembership = (overrides: Partial<Membership> = {}): Membe
     createdAt: overrides.createdAt ?? now,
     updatedAt: overrides.updatedAt ?? now,
     deletedAt: 'deletedAt' in overrides ? overrides.deletedAt : undefined,
-  } as Membership;
+  };
 };
 
 export const createOwnerMembership = (overrides: Partial<Membership> = {}): Membership => {

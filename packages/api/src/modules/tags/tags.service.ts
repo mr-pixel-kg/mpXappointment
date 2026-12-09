@@ -151,7 +151,7 @@ export class TagsService {
           if (item.isGroup !== undefined) updatePayload.isGroup = item.isGroup;
 
           await queryRunner.manager.update(Tag, item.id, updatePayload);
-          resultTags.push(Object.assign({}, existing, updatePayload) as Tag);
+          resultTags.push(Object.assign({}, existing, updatePayload));
         } else {
           const newTag = queryRunner.manager.create(Tag, {
             name: item.name,
