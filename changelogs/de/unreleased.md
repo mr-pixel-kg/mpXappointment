@@ -10,11 +10,13 @@
 - Die Plugin-Liste hat nur noch einen Filter und markiert nur gesperrte Plugins.
 - Die Organisationseinstellungen haben weniger Tabs: Logo und Löschen liegen unter „Allgemein“, Import und Export teilen sich den Tab „Daten“. Alte Links funktionieren weiterhin.
 - Import und Export sind einfacher: Der Export nutzt Checkboxen, die Import-Optionen erscheinen nach der Dateiauswahl, und die Vorschau ist eine einzige Tabelle.
+- Die persönlichen Einstellungen haben drei Tabs: Profil, Darstellung und Sicherheit. Alte Links funktionieren weiterhin, und Sitzungen lassen sich mit einem Klick abmelden.
 
 ### Behoben
 
 - Zeitzonen mit positivem Versatz zeigen kein doppeltes Pluszeichen mehr an, zum Beispiel „Berlin (GMT++1)“.
 - Die Tag-Einstellungen zeigen nicht mehr das Wort „Beschreibung“ als Untertitel.
 - Das Feld für den Einladungscode zeigt ein Beispiel im richtigen Format (ABCD-1234).
+- Die Schaltfläche zum Ausschalten der Zwei-Faktor-Authentifizierung heißt „Deaktivieren“ statt „Löschen“.
 
 ### Entfernt

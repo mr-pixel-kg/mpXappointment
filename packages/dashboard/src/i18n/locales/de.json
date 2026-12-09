@@ -333,11 +333,8 @@
     "dashboard": "Dashboard",
     "settings": "Einstellungen",
     "profile": "Profil",
-    "avatar": "Avatar",
     "appearance": "Darstellung",
     "security": "Sicherheit",
-    "sessions": "Sitzungen",
-    "dangerZone": "Gefahrenzone",
     "logout": "Abmelden",
     "help": "Hilfe",
     "documentationUrl": "https://docs.mpxappointment.app/de"
@@ -419,10 +416,8 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "description": "Verwalten Sie Ihre Kontoeinstellungen und Präferenzen.",
     "profile": {
-      "title": "Profilinformationen",
-      "description": "Aktualisieren Sie Ihre Profilinformationen und E-Mail-Adresse.",
+      "title": "Details",
       "firstName": "Vorname",
       "lastName": "Nachname",
       "username": "Benutzername",
@@ -430,11 +425,9 @@
       "email": "E-Mail"
     },
     "avatar": {
-      "title": "Avatar",
-      "description": "Laden Sie einen neuen Avatar hoch oder entfernen Sie den aktuellen.",
       "upload": "Neuen Avatar hochladen",
       "remove": "Entfernen",
-      "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten.",
+      "hint": "PNG, JPEG oder WebP, bis 5 MB.",
       "fileTooLarge": "Dateigröße muss unter 5MB sein",
       "invalidType": "Datei muss PNG, JPEG oder WebP sein",
       "cropTitle": "Bild zuschneiden",
@@ -442,52 +435,37 @@
       "cropDescriptionDesktop": "Ziehen zum Neupositionieren, scrollen zum Zoomen"
     },
     "password": {
-      "title": "Passwort ändern",
-      "description": "Stellen Sie sicher, dass Ihr Konto ein sicheres Passwort verwendet.",
+      "title": "Passwort",
       "current": "Aktuelles Passwort",
       "new": "Neues Passwort",
-      "newDescription": "Mindestens 8 Zeichen.",
       "confirm": "Neues Passwort bestätigen",
       "updateButton": "Passwort aktualisieren"
     },
     "sessions": {
-      "title": "Aktive Sitzungen",
-      "description": "Verwalten Sie Ihre aktiven Sitzungen auf allen Geräten. Sie können Sitzungen beenden, die Sie nicht erkennen.",
+      "title": "Sitzungen",
       "device": "Gerät",
       "ipAddress": "IP-Adresse",
       "lastActive": "Zuletzt aktiv",
-      "current": "Aktuell",
-      "terminateSession": "Sitzung beenden",
-      "terminateAll": "Alle anderen Sitzungen beenden",
-      "searchPlaceholder": "Nach Gerät oder Standort suchen...",
+      "current": "Dieses Gerät",
+      "terminateAll": "Andere Sitzungen abmelden",
       "empty": "Keine Sitzungen gefunden.",
-      "viewDetails": "Details anzeigen",
-      "detailsTitle": "Sitzungsdetails",
-      "detailsDescription": "Detaillierte Informationen zu dieser Sitzung.",
-      "deviceType": "Gerätetyp",
-      "browser": "Browser",
-      "os": "Betriebssystem",
-      "created": "Erstellt",
-      "currentSession": "Dies ist Ihre aktuelle Sitzung",
-      "terminateConfirmTitle": "Sitzung beenden?",
-      "terminateConfirmDescription": "Dadurch wird das Gerät sofort von Ihrem Konto abgemeldet. Die Sitzung von {browser} auf {os} wird beendet.",
-      "terminateAllConfirmTitle": "Alle anderen Sitzungen beenden?",
-      "terminateAllConfirmDescription": "Dadurch werden alle anderen Geräte sofort von Ihrem Konto abgemeldet. {count} Sitzung(en) werden beendet. Ihre aktuelle Sitzung bleibt aktiv."
+      "terminateConfirmTitle": "{browser} auf {os} abmelden?",
+      "terminateConfirmDescription": "Das Gerät wird sofort abgemeldet.",
+      "terminateAllConfirmTitle": "Alle anderen Sitzungen abmelden?",
+      "terminateAllConfirmDescription": "Alle Geräte außer diesem werden sofort abgemeldet.",
+      "unknown": "Unbekannt",
+      "signOut": "Abmelden",
+      "terminateAllAction": "Alle abmelden"
     },
     "danger": {
-      "title": "Gefahrenzone",
-      "description": "Irreversible und destruktive Aktionen.",
       "deleteAccount": "Konto löschen",
-      "deleteAccountWarning": "Sobald Sie Ihr Konto löschen, gibt es kein Zurück. Diese Aktion ist dauerhaft und entfernt alle Ihre Daten, einschließlich Ihres Profils, Ihrer Beiträge und Einstellungen.",
-      "confirmTitle": "Sind Sie absolut sicher?",
-      "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto und alle Ihre Daten werden dauerhaft von unseren Servern gelöscht.",
-      "passwordLabel": "Geben Sie Ihr Passwort zur Bestätigung ein",
-      "passwordPlaceholder": "Ihr Passwort",
-      "deleteButton": "Konto löschen"
+      "confirmTitle": "Ihr Konto löschen?",
+      "confirmDescription": "Ihr Profil und Ihre Mitgliedschaften werden entfernt. Dies kann nicht rückgängig gemacht werden.",
+      "passwordLabel": "Passwort",
+      "deleteAccountDescription": "Ihr Konto und alle zugehörigen Daten dauerhaft löschen."
     },
     "language": {
       "title": "Sprache",
-      "description": "Wählen Sie Ihre bevorzugte Sprache für die Anwendung.",
       "label": "Anzeigesprache",
       "options": {
         "en": "Englisch",
@@ -499,8 +477,6 @@
     "appearance": {
       "theme": {
         "title": "Design",
-        "description": "Wählen Sie Ihr bevorzugtes Farbdesign für die Anwendung.",
-        "label": "Farbdesign",
         "light": "Hell",
         "dark": "Dunkel",
         "system": "System",
@@ -510,47 +486,41 @@
     },
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
-      "description": "Fügen Sie Ihrem Konto eine zusätzliche Sicherheitsebene hinzu.",
-      "status": "Status",
-      "enabled": "Aktiviert",
-      "disabled": "Deaktiviert",
-      "enabledSince": "Aktiviert seit {date}",
-      "method": "Methode",
+      "enabledSince": "Aktiviert am {date}.",
       "methodTotp": "Authenticator-App",
       "methodEmail": "E-Mail",
-      "backupCodesRemaining": "{count} Backup-Codes verbleibend",
+      "backupCodesRemaining": "{count} Backup-Codes übrig.",
       "chooseMethod": "Wählen Sie eine Methode, um die Zwei-Faktor-Authentifizierung zu aktivieren.",
       "setupTotp": {
-        "title": "Authenticator-App einrichten",
         "description": "Scannen Sie den QR-Code mit Ihrer Authenticator-App (z.B. Google Authenticator, Authy) und geben Sie den 6-stelligen Code ein.",
         "scanQrCode": "QR-Code scannen",
         "manualEntry": "Manueller Schlüssel",
         "enterCode": "Geben Sie den Code aus Ihrer App ein"
       },
       "setupEmail": {
-        "title": "E-Mail-Verifizierung einrichten",
         "description": "Ein Bestätigungscode wurde an Ihre E-Mail-Adresse gesendet.",
         "enterCode": "Geben Sie den Code aus Ihrer E-Mail ein"
       },
       "backupCodes": {
-        "title": "Backup-Codes",
         "description": "Speichern Sie diese Backup-Codes an einem sicheren Ort. Jeder Code kann nur einmal verwendet werden. Wenn Sie den Zugang zu Ihrem Authenticator verlieren, können Sie diese Codes zur Anmeldung verwenden.",
         "copy": "Codes kopieren",
         "copied": "Codes in die Zwischenablage kopiert",
         "done": "Ich habe meine Codes gespeichert"
       },
       "disable": {
-        "title": "Zwei-Faktor-Authentifizierung deaktivieren",
-        "description": "Geben Sie Ihr Passwort ein, um die Zwei-Faktor-Authentifizierung zu deaktivieren. Dadurch wird Ihr Konto weniger sicher.",
+        "title": "Zwei-Faktor-Authentifizierung deaktivieren?",
+        "description": "Ihr Konto ist dann nur noch durch Ihr Passwort geschützt.",
         "passwordLabel": "Passwort",
-        "passwordPlaceholder": "Geben Sie Ihr Passwort ein"
+        "action": "Deaktivieren"
       },
       "regenerate": {
-        "title": "Backup-Codes neu generieren",
-        "description": "Dadurch werden alle bestehenden Backup-Codes ungültig und neue generiert. Geben Sie Ihr Passwort ein, um fortzufahren.",
+        "title": "Backup-Codes neu generieren?",
+        "description": "Ihre bisherigen Backup-Codes funktionieren dann nicht mehr.",
         "passwordLabel": "Passwort",
-        "passwordPlaceholder": "Geben Sie Ihr Passwort ein"
-      }
+        "action": "Backup-Codes neu generieren",
+        "confirm": "Neu generieren"
+      },
+      "enabledWith": "Aktiv mit {method}"
     },
     "messages": {
       "profileUpdated": "Profil erfolgreich aktualisiert",

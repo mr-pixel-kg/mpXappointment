@@ -1,8 +1,7 @@
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
-import { useDebounceFn } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth.store';
 import { usersApi } from '@/api/users.api';
 import { sessionsApi } from '@/api/sessions.api';
@@ -29,10 +28,8 @@ export function useSettings() {
   const sessionsMeta = ref<PaginationMeta | null>(null);
   const sessionsQuery = ref<SessionQueryDto>({
     page: 1,
-    limit: uiStore.get<number>('pageSize:sessions', 5),
-    search: uiStore.get<string>('search:sessions', ''),
+    limit: uiStore.get<number>('pageSize:sessions', 10),
   });
-  const sessionsSearchInput = ref(uiStore.get<string>('search:sessions', ''));
   const sessionsLoading = ref(false);
 
   const profileLoading = ref(false);
@@ -56,20 +53,6 @@ export function useSettings() {
     firstName: authStore.user?.firstName ?? '',
     lastName: authStore.user?.lastName ?? '',
   }));
-
-  const debouncedSessionsSearch = useDebounceFn((value: string) => {
-    sessionsQuery.value = {
-      ...sessionsQuery.value,
-      search: value,
-      page: 1,
-    };
-    void fetchSessions();
-  }, 300);
-
-  watch(sessionsSearchInput, (value) => {
-    uiStore.set('search:sessions', value);
-    debouncedSessionsSearch(value);
-  });
 
   function setSessionsPage(page: number) {
     sessionsQuery.value = { ...sessionsQuery.value, page };
@@ -226,7 +209,6 @@ export function useSettings() {
     sessions,
     sessionsMeta,
     sessionsQuery,
-    sessionsSearchInput,
 
     profileLoading,
     passwordLoading,

@@ -10,11 +10,13 @@
 - The plugin list has a single filter and only marks suspended plugins.
 - Organization settings have fewer tabs: logo and delete moved into General, and import and export share a Data tab. Old links still work.
 - Import and export are simpler: export uses checkboxes, import options appear after choosing a file, and the preview is a single table.
+- Personal settings have three tabs: Profile, Appearance and Security. Old links still work, and sessions can be signed out with one click.
 
 ### Fixed
 
 - Timezone names with a positive offset no longer show a doubled plus sign, for example "Berlin (GMT++1)".
 - The Tags settings page no longer shows the word "Description" as its subtitle.
 - The invite code field shows an example in the correct format (ABCD-1234).
+- The button that turns off two-factor authentication says "Disable" instead of "Delete".
 
 ### Removed

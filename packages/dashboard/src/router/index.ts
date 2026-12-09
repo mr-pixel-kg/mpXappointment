@@ -41,8 +41,7 @@ const routes: RouteRecordRaw[] = [
           {
             path: 'avatar',
             name: 'settings-avatar',
-            component: () => import('@/views/dashboard/settings/AvatarView.vue'),
-            meta: { breadcrumb: { labelKey: 'navigation.avatar' } },
+            redirect: { name: 'settings-profile' },
           },
           {
             path: 'appearance',
@@ -59,14 +58,12 @@ const routes: RouteRecordRaw[] = [
           {
             path: 'sessions',
             name: 'settings-sessions',
-            component: () => import('@/views/dashboard/settings/SessionsView.vue'),
-            meta: { breadcrumb: { labelKey: 'navigation.sessions' } },
+            redirect: { name: 'settings-security' },
           },
           {
             path: 'danger',
             name: 'settings-danger',
-            component: () => import('@/views/dashboard/settings/UserDangerView.vue'),
-            meta: { breadcrumb: { labelKey: 'navigation.dangerZone' } },
+            redirect: { name: 'settings-profile' },
           },
         ],
       },

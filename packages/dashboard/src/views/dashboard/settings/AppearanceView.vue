@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { ThemeSelector, LanguageSelector } from '@/components/settings';
 import { useSettings } from '@/composables/useSettings';
 
@@ -10,37 +10,32 @@ const { user, themeLoading, languageLoading, handleThemeChange, handleLanguageCh
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
-    <Card>
-      <CardHeader>
-        <CardTitle>{{ t('settings.appearance.theme.title') }}</CardTitle>
-        <CardDescription>
-          {{ t('settings.appearance.theme.description') }}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+  <Card>
+    <CardContent class="divide-y">
+      <div
+        class="flex flex-col gap-3 pb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+      >
+        <p class="text-sm font-medium">
+          {{ t('settings.appearance.theme.title') }}
+        </p>
         <ThemeSelector
           :current-theme="user?.theme ?? 'system'"
           :is-loading="themeLoading"
           @change="handleThemeChange"
         />
-      </CardContent>
-    </Card>
-
-    <Card>
-      <CardHeader>
-        <CardTitle>{{ t('settings.language.title') }}</CardTitle>
-        <CardDescription>
-          {{ t('settings.language.description') }}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div
+        class="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+      >
+        <p class="text-sm font-medium">
+          {{ t('settings.language.title') }}
+        </p>
         <LanguageSelector
           :current-language="user?.language ?? 'en'"
           :is-loading="languageLoading"
           @change="handleLanguageChange"
         />
-      </CardContent>
-    </Card>
-  </div>
+      </div>
+    </CardContent>
+  </Card>
 </template>

@@ -333,11 +333,8 @@
     "dashboard": "Dashboard",
     "settings": "Settings",
     "profile": "Profile",
-    "avatar": "Avatar",
     "appearance": "Appearance",
     "security": "Security",
-    "sessions": "Sessions",
-    "dangerZone": "Danger Zone",
     "logout": "Log out",
     "help": "Help",
     "documentationUrl": "https://docs.mpxappointment.app/en"
@@ -419,10 +416,8 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Manage your account settings and preferences.",
     "profile": {
-      "title": "Profile Information",
-      "description": "Update your account profile information and email address.",
+      "title": "Details",
       "firstName": "First name",
       "lastName": "Last name",
       "username": "Username",
@@ -430,11 +425,9 @@
       "email": "Email"
     },
     "avatar": {
-      "title": "Avatar",
-      "description": "Upload a new avatar or remove your current one.",
       "upload": "Upload new avatar",
       "remove": "Remove",
-      "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512.",
+      "hint": "PNG, JPEG or WebP, up to 5 MB.",
       "fileTooLarge": "File size must be less than 5MB",
       "invalidType": "File must be PNG, JPEG, or WebP",
       "cropTitle": "Crop image",
@@ -442,52 +435,37 @@
       "cropDescriptionDesktop": "Drag to reposition, scroll to zoom"
     },
     "password": {
-      "title": "Change Password",
-      "description": "Ensure your account is using a secure password.",
+      "title": "Password",
       "current": "Current password",
       "new": "New password",
-      "newDescription": "Must be at least 8 characters.",
       "confirm": "Confirm new password",
       "updateButton": "Update password"
     },
     "sessions": {
-      "title": "Active Sessions",
-      "description": "Manage your active sessions across all devices. You can terminate sessions you don't recognize.",
+      "title": "Sessions",
       "device": "Device",
       "ipAddress": "IP address",
       "lastActive": "Last active",
-      "current": "Current",
-      "terminateSession": "Terminate session",
-      "terminateAll": "Terminate All Other Sessions",
-      "searchPlaceholder": "Search by device or location...",
+      "current": "This device",
+      "terminateAll": "Sign out other sessions",
       "empty": "No sessions found.",
-      "viewDetails": "View details",
-      "detailsTitle": "Session Details",
-      "detailsDescription": "Detailed information about this session.",
-      "deviceType": "Device Type",
-      "browser": "Browser",
-      "os": "Operating System",
-      "created": "Created",
-      "currentSession": "This is your current session",
-      "terminateConfirmTitle": "Terminate Session?",
-      "terminateConfirmDescription": "This will immediately log out the device from your account. The session from {browser} on {os} will be terminated.",
-      "terminateAllConfirmTitle": "Terminate All Other Sessions?",
-      "terminateAllConfirmDescription": "This will immediately log out all other devices from your account. {count} session(s) will be terminated. Your current session will remain active."
+      "terminateConfirmTitle": "Sign out {browser} on {os}?",
+      "terminateConfirmDescription": "The device will be signed out right away.",
+      "terminateAllConfirmTitle": "Sign out all other sessions?",
+      "terminateAllConfirmDescription": "Every device except this one will be signed out right away.",
+      "unknown": "Unknown",
+      "signOut": "Sign out",
+      "terminateAllAction": "Sign out all"
     },
     "danger": {
-      "title": "Danger Zone",
-      "description": "Irreversible and destructive actions.",
       "deleteAccount": "Delete account",
-      "deleteAccountWarning": "Once you delete your account, there is no going back. This action is permanent and will remove all your data, including your profile, contributions, and settings.",
-      "confirmTitle": "Are you absolutely sure?",
-      "confirmDescription": "This action cannot be undone. This will permanently delete your account and remove all your data from our servers.",
-      "passwordLabel": "Enter your password to confirm",
-      "passwordPlaceholder": "Your password",
-      "deleteButton": "Delete Account"
+      "confirmTitle": "Delete your account?",
+      "confirmDescription": "Your profile and memberships will be removed. This cannot be undone.",
+      "passwordLabel": "Password",
+      "deleteAccountDescription": "Permanently delete your account and all of its data."
     },
     "language": {
       "title": "Language",
-      "description": "Select your preferred language for the application.",
       "label": "Display language",
       "options": {
         "en": "English",
@@ -499,8 +477,6 @@
     "appearance": {
       "theme": {
         "title": "Theme",
-        "description": "Select your preferred color theme for the application.",
-        "label": "Color Theme",
         "light": "Light",
         "dark": "Dark",
         "system": "System",
@@ -510,47 +486,41 @@
     },
     "twoFactor": {
       "title": "Two-factor authentication",
-      "description": "Add an extra layer of security to your account.",
-      "status": "Status",
-      "enabled": "Enabled",
-      "disabled": "Disabled",
-      "enabledSince": "Enabled since {date}",
-      "method": "Method",
+      "enabledSince": "Enabled on {date}.",
       "methodTotp": "Authenticator app",
       "methodEmail": "Email",
-      "backupCodesRemaining": "{count} backup codes remaining",
+      "backupCodesRemaining": "{count} backup codes left.",
       "chooseMethod": "Choose a method to enable two-factor authentication.",
       "setupTotp": {
-        "title": "Set Up Authenticator App",
         "description": "Scan the QR code with your authenticator app (e.g. Google Authenticator, Authy), then enter the 6-digit code.",
         "scanQrCode": "Scan QR code",
         "manualEntry": "Manual entry key",
         "enterCode": "Enter the code from your app"
       },
       "setupEmail": {
-        "title": "Set Up Email Verification",
         "description": "A verification code has been sent to your email address.",
         "enterCode": "Enter the code from your email"
       },
       "backupCodes": {
-        "title": "Backup Codes",
         "description": "Save these backup codes in a safe place. Each code can only be used once. If you lose access to your authenticator, you can use these codes to sign in.",
         "copy": "Copy codes",
         "copied": "Codes copied to clipboard",
         "done": "I've saved my codes"
       },
       "disable": {
-        "title": "Disable Two-Factor Authentication",
-        "description": "Enter your password to disable two-factor authentication. This will make your account less secure.",
+        "title": "Disable two-factor authentication?",
+        "description": "Your account will be protected by your password only.",
         "passwordLabel": "Password",
-        "passwordPlaceholder": "Enter your password"
+        "action": "Disable"
       },
       "regenerate": {
-        "title": "Regenerate Backup Codes",
-        "description": "This will invalidate all existing backup codes and generate new ones. Enter your password to continue.",
+        "title": "Regenerate backup codes?",
+        "description": "Your current backup codes will stop working.",
         "passwordLabel": "Password",
-        "passwordPlaceholder": "Enter your password"
-      }
+        "action": "Regenerate backup codes",
+        "confirm": "Regenerate"
+      },
+      "enabledWith": "On, using {method}"
     },
     "messages": {
       "profileUpdated": "Profile updated successfully",

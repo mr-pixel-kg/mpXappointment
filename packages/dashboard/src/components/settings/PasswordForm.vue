@@ -139,17 +139,18 @@ defineExpose({ reset: resetForm });
         </Field>
       </VeeField>
 
-      <Button
-        type="submit"
-        class="w-fit"
-        :disabled="!canSubmit"
-      >
-        <Loader2
-          v-if="props.isLoading"
-          class="animate-spin"
-        />
-        {{ props.isLoading ? t('common.status.updating') : t('settings.password.updateButton') }}
-      </Button>
+      <div class="flex justify-end">
+        <Button
+          type="submit"
+          :disabled="!canSubmit"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          {{ props.isLoading ? t('common.status.updating') : t('settings.password.updateButton') }}
+        </Button>
+      </div>
     </FieldGroup>
   </form>
 </template>
