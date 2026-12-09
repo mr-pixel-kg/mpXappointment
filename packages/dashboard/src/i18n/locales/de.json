@@ -919,10 +919,8 @@
   },
   "calendars": {
     "title": "Kalender",
-    "description": "Alle Kalender in dieser Organisation anzeigen und verwalten.",
     "createButton": "Kalender erstellen",
     "searchPlaceholder": "Kalender suchen...",
-    "noDescription": "Keine Beschreibung",
     "visibility": {
       "private": "Privat",
       "organization": "Organisation"
@@ -942,9 +940,8 @@
       "inactive": "Inaktiv"
     },
     "empty": {
-      "title": "Keine Kalender gefunden",
-      "description": "Sie haben noch keine Kalender. Erstellen Sie einen, um zu beginnen.",
-      "noResults": "Keine Kalender entsprechen Ihrer Suche."
+      "title": "Noch keine Kalender",
+      "description": "Erstellen Sie einen Kalender, um Buchungen anzunehmen."
     },
     "validation": {
       "nameRequired": "Kalendername ist erforderlich",
@@ -957,7 +954,7 @@
     "create": {
       "title": "Kalender erstellen",
       "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
-      "nameLabel": "Kalendername",
+      "nameLabel": "Name",
       "namePlaceholder": "Mein Kalender",
       "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
       "descriptionLabel": "Beschreibung",
@@ -977,7 +974,6 @@
     },
     "settings": {
       "title": "Kalendereinstellungen",
-      "description": "Konfigurieren Sie Ihre Kalendereinstellungen.",
       "backToCalendars": "Zurück zu Kalender",
       "tabs": {
         "general": "Allgemein",
@@ -988,8 +984,6 @@
         "plugins": "Plugins"
       },
       "appointments": {
-        "title": "Termine",
-        "description": "Alle Termine für diesen Kalender anzeigen und verwalten.",
         "empty": {
           "title": "Keine Termine",
           "description": "Im ausgewählten Zeitraum sind keine Termine vorhanden."
@@ -1041,21 +1035,16 @@
         }
       },
       "avatar": {
-        "title": "Kalender-Avatar",
-        "description": "Laden Sie ein Bild hoch, um diesen Kalender darzustellen.",
         "upload": "Bild hochladen",
         "remove": "Entfernen",
         "hint": "PNG, JPEG oder WebP. Max. 5 MB."
       },
       "generalForm": {
-        "title": "Allgemeine Einstellungen",
-        "cardDescription": "Aktualisieren Sie die allgemeinen Informationen Ihres Kalenders.",
+        "title": "Details",
         "name": "Name",
-        "nameDescription": "Der Anzeigename Ihres Kalenders.",
         "slug": "URL-Slug",
-        "slugDescription": "URL-freundliche Kennung für Ihren Kalender. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "slugDescription": "Wird in Buchungs-URLs verwendet.",
         "description": "Beschreibung",
-        "descriptionDescription": "Eine kurze Beschreibung dieses Kalenders.",
         "descriptionPlaceholder": "Wofür ist dieser Kalender?",
         "color": "Farbe",
         "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
@@ -1065,10 +1054,9 @@
         "tagsEmpty": "Keine Tags verfügbar. Erstellen Sie Tags in den Organisationseinstellungen.",
         "tagsSearch": "Tags suchen...",
         "visibility": "Sichtbarkeit",
-        "visibilityDescription": "Steuern Sie, wer diesen Kalender sehen kann.",
         "visibilityPlaceholder": "Sichtbarkeit auswählen",
-        "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
-        "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
+        "visibilityPrivate": "Privat (nur Mitglieder)",
+        "visibilityOrganization": "Organisation (alle in der Organisation)",
         "isActive": "Aktiv",
         "isActiveDescription": "Aktive Kalender nehmen neue Termine an.",
         "timezone": "Zeitzone",
@@ -1107,12 +1095,11 @@
         },
         "inherit": {
           "label": "Vom Kalender erben",
-          "placeholder": "Erbt {value}"
+          "placeholder": "Erbt {value}",
+          "override": "Überschreiben"
         }
       },
       "availability": {
-        "title": "Verfügbarkeit",
-        "description": "Konfigurieren Sie, wann dieser Kalender für Buchungen verfügbar ist.",
         "tabs": {
           "weekly": "Wochenplan",
           "overrides": "Ausnahmen"
@@ -1128,7 +1115,6 @@
         "removeSlot": "Entfernen",
         "lastSlotHint": "Mindestens ein Zeitfenster erforderlich. Deaktivieren Sie den Tag, um alle Zeitfenster zu entfernen.",
         "to": "bis",
-        "dayDisabled": "An diesem Tag nicht verfügbar",
         "invalidTime": "Endzeit muss nach Startzeit liegen",
         "overlapError": "Zeitfenster dürfen sich nicht überschneiden",
         "slotRequired": "Fügen Sie mindestens ein Zeitfenster hinzu",
@@ -1147,15 +1133,11 @@
         "discardConfirmDescription": "Ihre nicht gespeicherten Verfügbarkeitsänderungen gehen verloren.",
         "timezoneHint": "Zeiten gelten in der Zeitzone des Kalenders ({timezone}).",
         "overrides": {
-          "title": "Datum-Ausnahmen",
-          "description": "Überschreiben Sie Ihre Standardverfügbarkeit für bestimmte Daten. Perfekt für Urlaub, Feiertage oder Sonderstunden.",
           "addOverride": "Ausnahme hinzufügen",
           "noOverrides": "Keine Ausnahmen",
           "noOverridesDescription": "Fügen Sie Ausnahmen hinzu, um Daten zu blockieren oder zusätzliche Verfügbarkeit außerhalb Ihres regulären Zeitplans hinzuzufügen.",
           "available": "Verfügbar",
           "unavailable": "Nicht verfügbar",
-          "blocked": "Blockiert",
-          "extraAvailability": "Zusätzliche Verfügbarkeit",
           "createTitle": "Ausnahme erstellen",
           "createDescription": "Erstellen Sie eine Datumsausnahme, um Ihren regulären Zeitplan zu überschreiben.",
           "editTitle": "Ausnahme bearbeiten",
@@ -1198,20 +1180,15 @@
         }
       },
       "membersManager": {
-        "title": "Kalendermitglieder",
-        "description": "Verwalten Sie, wer Zugriff auf diesen Kalender hat und deren Berechtigungen.",
         "searchPlaceholder": "Nach Name oder E-Mail suchen...",
-        "empty": "Keine Mitglieder gefunden.",
+        "empty": "Keine Mitglieder gefunden",
         "you": "Sie",
         "name": "Name",
-        "username": "Benutzername",
-        "email": "E-Mail",
         "role": "Rolle",
-        "actions": "Aktionen",
         "changeRole": "Rolle ändern",
         "removeMember": "Mitglied entfernen",
-        "removeConfirmTitle": "Mitglied entfernen?",
-        "removeConfirmDescription": "Möchten Sie {name} wirklich aus diesem Kalender entfernen? Der Zugang wird sofort entzogen.",
+        "removeConfirmTitle": "{name} entfernen?",
+        "removeConfirmDescription": "Der Zugriff auf diesen Kalender wird sofort entzogen.",
         "addMember": "Mitglied hinzufügen"
       },
       "addMemberDialog": {
@@ -1226,52 +1203,40 @@
         "add": "Mitglied hinzufügen"
       },
       "dangerZone": {
-        "title": "Gefahrenzone",
-        "warning": "Destruktive Aktionen",
-        "deleteDescription": "Sobald Sie diesen Kalender löschen, gibt es kein Zurück. Alle Daten werden dauerhaft entfernt.",
-        "leaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "deleteDescription": "Diesen Kalender und alle zugehörigen Daten dauerhaft löschen.",
+        "leaveDescription": "Ihren Zugriff auf diesen Kalender entfernen.",
         "deleteCalendar": "Kalender löschen",
         "leaveCalendar": "Kalender verlassen",
-        "confirmDeleteTitle": "Kalender löschen?",
-        "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie \"{name}\" ein, um das Löschen zu bestätigen.",
-        "confirmLeaveTitle": "Kalender verlassen?",
-        "confirmLeaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
-        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
-        "nameMismatch": "Kalendername stimmt nicht überein",
-        "deleteButton": "Kalender löschen",
-        "leaveButton": "Kalender verlassen"
+        "confirmDeleteTitle": "{name} löschen?",
+        "confirmLeaveTitle": "{name} verlassen?",
+        "confirmLeaveDescription": "Ein Eigentümer oder Bearbeiter kann Sie später wieder hinzufügen."
       },
       "formsManager": {
-        "title": "Kalenderformulare",
-        "description": "Verwalten Sie Formulare, die diesem Kalender für öffentliche Buchungen zugeordnet sind.",
         "searchPlaceholder": "Zugeordnete Formulare suchen...",
-        "empty": "Keine Formulare diesem Kalender zugeordnet.",
-        "emptyDescription": "Ordnen Sie Formulare zu, damit Benutzer Termine darüber buchen können.",
+        "empty": "Keine Formulare zugeordnet",
+        "emptyDescription": "Ordnen Sie ein Formular zu, damit dieser Kalender gebucht werden kann.",
         "formName": "Formular",
         "slug": "Slug",
         "status": "Status",
-        "confirmation": "Bestätigung",
-        "actions": "Aktionen",
-        "active": "Aktiv",
         "inactive": "Inaktiv",
-        "confirmationRequired": "Erforderlich",
-        "confirmationOptional": "Optional",
         "attachForm": "Formular zuordnen",
-        "editForm": "Einstellungen bearbeiten",
-        "goToFormSettings": "Zum Formular",
         "detachForm": "Formular entfernen",
-        "toggleActive": "Status umschalten",
         "openBookingLink": "Buchungslink öffnen",
-        "detachConfirmTitle": "Formular entfernen?",
-        "detachConfirmDescription": "Möchten Sie \"{name}\" wirklich von diesem Kalender entfernen? Bestehende Buchungen sind davon nicht betroffen.",
-        "managePresets": "Vorlagen verwalten",
-        "getEmbedCode": "Einbettungscode",
+        "detachConfirmTitle": "{name} entfernen?",
+        "detachConfirmDescription": "Bestehende Buchungen bleiben erhalten.",
+        "managePresets": "Buchungslink-Vorlagen",
+        "getEmbedCode": "Einbetten",
         "globalInstance": "Global",
         "customInstance": "Benutzerdefiniert",
         "promoted": "Freigegeben",
         "promotedHint": "Für alle Mitglieder der Organisation sichtbar, auch wenn der Kalender privat ist.",
         "promote": "Für Organisation freigeben",
-        "unpromote": "Freigabe aufheben"
+        "unpromote": "Freigabe aufheben",
+        "needsConfirmation": "Bestätigung nötig",
+        "editBookingSettings": "Buchungseinstellungen bearbeiten",
+        "openForm": "Formular öffnen",
+        "activate": "Aktivieren",
+        "deactivate": "Deaktivieren"
       },
       "embedDialog": {
         "title": "Buchungsformular einbetten",
@@ -1363,7 +1328,6 @@
       },
       "createPresetDialog": {
         "title": "Buchungslink-Vorlage erstellen",
-        "description": "Konfigurieren Sie Feldüberschreibungen für diesen Buchungslink.",
         "labelField": "Bezeichnung",
         "labelPlaceholder": "z.B. Winter-Spezial 30min",
         "descriptionField": "Beschreibung",
@@ -1376,13 +1340,11 @@
         "expiresAtDescription": "Leer lassen für kein Ablaufdatum.",
         "maxUses": "Max. Nutzungen",
         "maxUsesPlaceholder": "Unbegrenzt",
-        "maxUsesDescription": "Maximale Anzahl der Nutzungen dieses Links.",
         "submit": "Vorlage erstellen",
         "noFields": "Keine konfigurierbaren Felder in diesem Formular gefunden."
       },
       "editPresetDialog": {
         "title": "Vorlage bearbeiten",
-        "description": "Aktualisieren Sie die Vorlagendetails. Feldüberschreibungen können nach der Erstellung nicht geändert werden.",
         "submit": "Änderungen speichern",
         "payloadSummary": "Feldüberschreibungen",
         "fieldsConfigured": "{count} Feld(er) konfiguriert",
@@ -1391,7 +1353,6 @@
       },
       "attachFormDialog": {
         "title": "Formular zum Kalender zuordnen",
-        "description": "Suchen Sie nach Formularen in Ihrer Organisation, um sie diesem Kalender zuzuordnen.",
         "searchLabel": "Formulare suchen",
         "searchPlaceholder": "Nach Formularname suchen...",
         "noResults": "Keine Formulare gefunden.",
@@ -1407,8 +1368,7 @@
         "attach": "Formular zuordnen"
       },
       "editFormDialog": {
-        "title": "Formulareinstellungen bearbeiten",
-        "description": "Aktualisieren Sie die Einstellungen für dieses Formular in diesem Kalender.",
+        "title": "Buchungseinstellungen",
         "save": "Änderungen speichern"
       },
       "messages": {
@@ -1436,11 +1396,13 @@
         "pluginInstalled": "Plugin erfolgreich installiert",
         "pluginInstallError": "Plugin konnte nicht installiert werden",
         "pluginUninstalled": "Plugin erfolgreich deinstalliert",
-        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden"
+        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden",
+        "avatarUploaded": "Kalender-Avatar aktualisiert",
+        "avatarUploadError": "Avatar konnte nicht hochgeladen werden",
+        "avatarDeleted": "Kalender-Avatar entfernt",
+        "avatarDeleteError": "Avatar konnte nicht entfernt werden"
       },
       "pluginsManager": {
-        "title": "Kalender-Plugins",
-        "description": "Verwalten Sie Plugins für diesen Kalender.",
         "noPlugins": "Keine Plugins für diesen Kalender verfügbar."
       }
     },

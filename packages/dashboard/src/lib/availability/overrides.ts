@@ -137,10 +137,10 @@ export function formatAllDayRange(startDate: string, endDate: string, allDayLabe
   const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeZone: 'UTC' };
 
   if (startDate === lastDate) {
-    return `${first.toLocaleDateString(undefined, options)} · ${allDayLabel}`;
+    return `${first.toLocaleDateString(undefined, options)} (${allDayLabel})`;
   }
 
-  return `${first.toLocaleDateString(undefined, options)} - ${last.toLocaleDateString(undefined, options)} · ${allDayLabel}`;
+  return `${first.toLocaleDateString(undefined, options)} – ${last.toLocaleDateString(undefined, options)} (${allDayLabel})`;
 }
 
 export function formatOverrideRange(override: AvailabilityOverride, allDayLabel: string): string {

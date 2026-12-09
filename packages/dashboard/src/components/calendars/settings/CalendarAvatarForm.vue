@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Loader2, Upload, Trash2 } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
-import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { ImageCropDialog } from '@/components/settings';
 import type { MediaResponse } from '@/types';
 
@@ -72,21 +71,21 @@ function handleDelete() {
 </script>
 
 <template>
-  <div class="flex items-center gap-6">
+  <div class="flex items-center gap-5">
     <Avatar
       :key="props.currentAvatar?.url ?? 'fallback'"
-      class="h-24 w-24"
+      class="size-16"
     >
       <AvatarImage
         :src="props.currentAvatar?.url ?? ''"
-        alt="Calendar Avatar"
+        alt=""
       />
-      <AvatarFallback class="text-2xl">
+      <AvatarFallback class="text-lg">
         {{ props.calendarInitials }}
       </AvatarFallback>
     </Avatar>
 
-    <div class="flex flex-col gap-3">
+    <div class="space-y-2">
       <input
         ref="fileInput"
         type="file"
@@ -97,29 +96,11 @@ function handleDelete() {
       >
 
       <div class="flex gap-2">
-        <TooltipProvider v-if="props.disabled">
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled
-                >
-                  <Upload class="h-4 w-4" />
-                  {{ t('calendars.settings.avatar.upload') }}
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{{ t('common.permissions.noEditPermission') }}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <Button
-          v-else
+        <PermissionButton
+          :allowed="!props.disabled"
           type="button"
           variant="outline"
+          size="sm"
           :disabled="props.isLoading"
           @click="triggerFileInput"
         >
@@ -127,49 +108,24 @@ function handleDelete() {
             v-if="props.isLoading"
             class="animate-spin"
           />
-          <Upload
-            v-else
-            class="h-4 w-4"
-          />
           {{
             props.isLoading ? t('common.status.uploading') : t('calendars.settings.avatar.upload')
           }}
-        </Button>
-
-        <template v-if="props.currentAvatar">
-          <TooltipProvider v-if="props.disabled">
-            <Tooltip>
-              <TooltipTrigger as-child>
-                <span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled
-                  >
-                    <Trash2 class="h-4 w-4" />
-                    {{ t('calendars.settings.avatar.remove') }}
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{{ t('common.permissions.noEditPermission') }}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          <Button
-            v-else
-            type="button"
-            variant="outline"
-            :disabled="props.isLoading"
-            @click="handleDelete"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ t('calendars.settings.avatar.remove') }}
-          </Button>
-        </template>
+        </PermissionButton>
+        <PermissionButton
+          v-if="props.currentAvatar"
+          :allowed="!props.disabled"
+          type="button"
+          variant="ghost"
+          size="sm"
+          :disabled="props.isLoading"
+          @click="handleDelete"
+        >
+          {{ t('calendars.settings.avatar.remove') }}
+        </PermissionButton>
       </div>
 
-      <p class="text-muted-foreground text-sm">
+      <p class="text-muted-foreground text-xs">
         {{ t('calendars.settings.avatar.hint') }}
       </p>
     </div>

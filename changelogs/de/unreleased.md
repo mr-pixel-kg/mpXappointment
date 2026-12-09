@@ -5,6 +5,7 @@
 ### Geändert
 
 - Schaltflächen, Beschriftungen und Titel im englischen Dashboard verwenden durchgehend Satzschreibung, zum Beispiel „Save changes“ und „Create calendar“.
+- Die Kalendereinstellungen sind übersichtlicher, mit weniger doppelten Titeln, Hinweisen und Badges. Suchen und Filter ohne Treffer zeigen „Keine Ergebnisse“, und Löschdialoge nennen, was gelöscht wird.
 
 ### Behoben
 

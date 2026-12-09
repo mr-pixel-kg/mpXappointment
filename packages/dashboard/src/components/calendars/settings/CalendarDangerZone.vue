@@ -1,23 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AlertTriangle, Trash2, LogOut, Loader2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmActionDialog, DangerZoneCard, DangerZoneRow } from '@/components/danger-zone';
 
 const { t } = useI18n();
 
-const props = defineProps<{
+defineProps<{
   calendarName: string;
   isOwner?: boolean;
   isMember?: boolean;
@@ -31,182 +20,55 @@ const emit = defineEmits<{
 
 const deleteDialogOpen = ref(false);
 const leaveDialogOpen = ref(false);
-const confirmName = ref('');
-const error = ref('');
-const hasAttemptedSubmit = ref(false);
-
-const canSubmitDelete = computed(() => confirmName.value === props.calendarName);
-
-watch(deleteDialogOpen, (isOpen) => {
-  if (!isOpen) {
-    confirmName.value = '';
-    error.value = '';
-    hasAttemptedSubmit.value = false;
-  }
-});
-
-function handleDeleteSubmit(e: Event) {
-  e.preventDefault();
-  hasAttemptedSubmit.value = true;
-
-  if (confirmName.value !== props.calendarName) {
-    error.value = t('calendars.settings.dangerZone.nameMismatch');
-    return;
-  }
-
-  error.value = '';
-  emit('delete');
-}
-
-function handleLeaveConfirm() {
-  emit('leave');
-}
 </script>
 
 <template>
-  <div
-    v-if="isOwner || isMember"
-    class="space-y-4"
-  >
-    <template v-if="isOwner">
-      <div
-        class="border-destructive/50 bg-destructive/5 flex items-start gap-4 rounded-lg border p-4"
-      >
-        <AlertTriangle class="text-destructive mt-0.5 h-5 w-5 shrink-0" />
-        <div class="space-y-1">
-          <h4 class="text-destructive font-medium">
-            {{ t('calendars.settings.dangerZone.warning') }}
-          </h4>
-          <p class="text-muted-foreground text-sm">
-            {{ t('calendars.settings.dangerZone.deleteDescription') }}
-          </p>
-        </div>
-      </div>
-
+  <DangerZoneCard v-if="isOwner || isMember">
+    <DangerZoneRow
+      v-if="isOwner"
+      :title="t('calendars.settings.dangerZone.deleteCalendar')"
+      :description="t('calendars.settings.dangerZone.deleteDescription')"
+    >
       <Button
         variant="destructive"
         @click="deleteDialogOpen = true"
       >
-        <Trash2 class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.dangerZone.deleteCalendar') }}
       </Button>
-
-      <AlertDialog v-model:open="deleteDialogOpen">
-        <AlertDialogContent>
-          <form @submit="handleDeleteSubmit">
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {{ t('calendars.settings.dangerZone.confirmDeleteTitle') }}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {{
-                  t('calendars.settings.dangerZone.confirmDeleteDescription', {
-                    name: calendarName,
-                  })
-                }}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-
-            <div class="space-y-2 py-4">
-              <Label for="confirm-calendar-name">
-                {{ t('calendars.settings.dangerZone.confirmLabel', { name: calendarName }) }}
-              </Label>
-              <Input
-                id="confirm-calendar-name"
-                v-model="confirmName"
-                type="text"
-                :placeholder="calendarName"
-                :disabled="isLoading"
-                :class="{ 'border-destructive': hasAttemptedSubmit && error }"
-              />
-              <p
-                v-if="hasAttemptedSubmit && error"
-                class="text-destructive text-sm"
-              >
-                {{ error }}
-              </p>
-            </div>
-
-            <AlertDialogFooter>
-              <AlertDialogCancel :disabled="isLoading">
-                {{ t('common.actions.cancel') }}
-              </AlertDialogCancel>
-              <Button
-                type="submit"
-                variant="destructive"
-                :disabled="!canSubmitDelete || isLoading"
-              >
-                <Loader2
-                  v-if="isLoading"
-                  class="mr-2 h-4 w-4 animate-spin"
-                />
-                {{
-                  isLoading
-                    ? t('common.status.deleting')
-                    : t('calendars.settings.dangerZone.deleteButton')
-                }}
-              </Button>
-            </AlertDialogFooter>
-          </form>
-        </AlertDialogContent>
-      </AlertDialog>
-    </template>
-
-    <template v-else-if="isMember">
-      <div
-        class="border-destructive/50 bg-destructive/5 flex items-start gap-4 rounded-lg border p-4"
-      >
-        <AlertTriangle class="text-destructive mt-0.5 h-5 w-5 shrink-0" />
-        <div class="space-y-1">
-          <h4 class="text-destructive font-medium">
-            {{ t('calendars.settings.dangerZone.warning') }}
-          </h4>
-          <p class="text-muted-foreground text-sm">
-            {{ t('calendars.settings.dangerZone.leaveDescription') }}
-          </p>
-        </div>
-      </div>
-
+    </DangerZoneRow>
+    <DangerZoneRow
+      v-else
+      :title="t('calendars.settings.dangerZone.leaveCalendar')"
+      :description="t('calendars.settings.dangerZone.leaveDescription')"
+    >
       <Button
-        variant="destructive"
+        variant="outline"
+        class="text-destructive hover:text-destructive"
         @click="leaveDialogOpen = true"
       >
-        <LogOut class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.dangerZone.leaveCalendar') }}
       </Button>
+    </DangerZoneRow>
+  </DangerZoneCard>
 
-      <AlertDialog v-model:open="leaveDialogOpen">
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {{ t('calendars.settings.dangerZone.confirmLeaveTitle') }}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {{ t('calendars.settings.dangerZone.confirmLeaveDescription') }}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="isLoading">
-              {{ t('common.actions.cancel') }}
-            </AlertDialogCancel>
-            <Button
-              variant="destructive"
-              :disabled="isLoading"
-              @click="handleLeaveConfirm"
-            >
-              <Loader2
-                v-if="isLoading"
-                class="mr-2 h-4 w-4 animate-spin"
-              />
-              {{
-                isLoading
-                  ? t('common.status.leaving')
-                  : t('calendars.settings.dangerZone.leaveButton')
-              }}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </template>
-  </div>
+  <ConfirmActionDialog
+    v-model:open="deleteDialogOpen"
+    :title="t('calendars.settings.dangerZone.confirmDeleteTitle', { name: calendarName })"
+    :description="t('common.cannotBeUndone')"
+    :action-label="t('calendars.settings.dangerZone.deleteCalendar')"
+    :loading-label="t('common.status.deleting')"
+    :confirm-text="calendarName"
+    :is-loading="isLoading"
+    @confirm="emit('delete')"
+  />
+
+  <ConfirmActionDialog
+    v-model:open="leaveDialogOpen"
+    :title="t('calendars.settings.dangerZone.confirmLeaveTitle', { name: calendarName })"
+    :description="t('calendars.settings.dangerZone.confirmLeaveDescription')"
+    :action-label="t('calendars.settings.dangerZone.leaveCalendar')"
+    :loading-label="t('common.status.leaving')"
+    :is-loading="isLoading"
+    @confirm="emit('leave')"
+  />
 </template>

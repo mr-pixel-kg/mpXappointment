@@ -2,13 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Loader2, Lock, Unlock } from 'lucide-vue-next';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -222,12 +216,12 @@ function handleSubmit() {
     :open="open"
     @update:open="(v) => emit('update:open', v)"
   >
-    <DialogContent class="sm:max-w-lg">
+    <DialogContent
+      class="sm:max-w-lg"
+      :aria-describedby="undefined"
+    >
       <DialogHeader>
         <DialogTitle>{{ t('calendars.settings.createPresetDialog.title') }}</DialogTitle>
-        <DialogDescription>
-          {{ t('calendars.settings.createPresetDialog.description') }}
-        </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4 py-4">
@@ -459,9 +453,6 @@ function handleSubmit() {
               :placeholder="t('calendars.settings.createPresetDialog.maxUsesPlaceholder')"
               :disabled="isLoading"
             />
-            <p class="text-muted-foreground text-xs">
-              {{ t('calendars.settings.createPresetDialog.maxUsesDescription') }}
-            </p>
           </div>
         </div>
       </div>

@@ -919,10 +919,8 @@
   },
   "calendars": {
     "title": "Calendars",
-    "description": "View and manage all calendars in this organization.",
     "createButton": "Create calendar",
     "searchPlaceholder": "Search calendars...",
-    "noDescription": "No description",
     "visibility": {
       "private": "Private",
       "organization": "Organization"
@@ -942,9 +940,8 @@
       "inactive": "Inactive"
     },
     "empty": {
-      "title": "No Calendars Found",
-      "description": "You don't have any calendars yet. Create one to get started.",
-      "noResults": "No calendars match your search."
+      "title": "No calendars yet",
+      "description": "Create a calendar to start taking bookings."
     },
     "validation": {
       "nameRequired": "Calendar name is required",
@@ -957,7 +954,7 @@
     "create": {
       "title": "Create calendar",
       "description": "Create a new calendar to organize your events.",
-      "nameLabel": "Calendar Name",
+      "nameLabel": "Name",
       "namePlaceholder": "My calendar",
       "nameDescription": "Give your calendar a descriptive name.",
       "descriptionLabel": "Description",
@@ -977,7 +974,6 @@
     },
     "settings": {
       "title": "Calendar settings",
-      "description": "Configure your calendar settings.",
       "backToCalendars": "Back to calendars",
       "tabs": {
         "general": "General",
@@ -988,8 +984,6 @@
         "plugins": "Plugins"
       },
       "appointments": {
-        "title": "Appointments",
-        "description": "View and manage all appointments for this calendar.",
         "empty": {
           "title": "No appointments",
           "description": "There are no appointments in the selected date range."
@@ -1041,21 +1035,16 @@
         }
       },
       "avatar": {
-        "title": "Calendar Avatar",
-        "description": "Upload an image to represent this calendar.",
         "upload": "Upload image",
         "remove": "Remove",
         "hint": "PNG, JPEG or WebP. Max 5MB."
       },
       "generalForm": {
-        "title": "General Settings",
-        "cardDescription": "Update your calendar's general information.",
+        "title": "Details",
         "name": "Name",
-        "nameDescription": "The display name of your calendar.",
         "slug": "URL slug",
-        "slugDescription": "URL-friendly identifier for your calendar. Only lowercase letters, numbers, and hyphens.",
+        "slugDescription": "Used in booking URLs.",
         "description": "Description",
-        "descriptionDescription": "A brief description of this calendar.",
         "descriptionPlaceholder": "What is this calendar for?",
         "color": "Color",
         "colorDescription": "Choose a color to identify this calendar.",
@@ -1065,10 +1054,9 @@
         "tagsEmpty": "No tags available. Create tags in organization settings.",
         "tagsSearch": "Search tags...",
         "visibility": "Visibility",
-        "visibilityDescription": "Control who can see this calendar.",
         "visibilityPlaceholder": "Select visibility",
-        "visibilityPrivate": "Private - Only members can see",
-        "visibilityOrganization": "Organization - All org members can see",
+        "visibilityPrivate": "Private (members only)",
+        "visibilityOrganization": "Organization (everyone in the organization)",
         "isActive": "Active",
         "isActiveDescription": "Active calendars accept new appointments.",
         "timezone": "Timezone",
@@ -1107,12 +1095,11 @@
         },
         "inherit": {
           "label": "Inherit from calendar",
-          "placeholder": "Inherits {value}"
+          "placeholder": "Inherits {value}",
+          "override": "Override"
         }
       },
       "availability": {
-        "title": "Availability",
-        "description": "Configure when this calendar is available for bookings.",
         "tabs": {
           "weekly": "Weekly schedule",
           "overrides": "Date exceptions"
@@ -1128,7 +1115,6 @@
         "removeSlot": "Remove",
         "lastSlotHint": "At least one time slot is required. Disable the day to remove all slots.",
         "to": "to",
-        "dayDisabled": "Not available on this day",
         "invalidTime": "End time must be after start time",
         "overlapError": "Time slots cannot overlap",
         "slotRequired": "Add at least one time slot",
@@ -1161,13 +1147,9 @@
           "overridesBulkPartial": "Created {created}, {failed} failed"
         },
         "overrides": {
-          "title": "Date Exceptions",
-          "description": "Add exceptions to your regular schedule for specific dates. Use this for holidays, vacations, or special hours.",
           "addOverride": "Add exception",
           "noOverrides": "No date exceptions",
           "noOverridesDescription": "Add exceptions for holidays, vacations, or days with special hours.",
-          "extraAvailability": "Extra Availability",
-          "blocked": "Blocked Time",
           "available": "Available",
           "unavailable": "Blocked",
           "createTitle": "Add date exception",
@@ -1198,20 +1180,15 @@
         }
       },
       "membersManager": {
-        "title": "Calendar Members",
-        "description": "Manage who has access to this calendar and their permissions.",
         "searchPlaceholder": "Search by name or email...",
-        "empty": "No members found.",
+        "empty": "No members found",
         "you": "You",
         "name": "Name",
-        "username": "Username",
-        "email": "Email",
         "role": "Role",
-        "actions": "Actions",
         "changeRole": "Change role",
         "removeMember": "Remove member",
-        "removeConfirmTitle": "Remove Member?",
-        "removeConfirmDescription": "Are you sure you want to remove {name} from this calendar? They will lose access immediately.",
+        "removeConfirmTitle": "Remove {name}?",
+        "removeConfirmDescription": "They lose access to this calendar immediately.",
         "addMember": "Add member"
       },
       "addMemberDialog": {
@@ -1226,52 +1203,40 @@
         "add": "Add member"
       },
       "dangerZone": {
-        "title": "Danger Zone",
-        "warning": "Destructive Actions",
-        "deleteDescription": "Once you delete this calendar, there is no going back. All data will be permanently removed.",
-        "leaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
+        "deleteDescription": "Permanently delete this calendar and all of its data.",
+        "leaveDescription": "Remove your access to this calendar.",
         "deleteCalendar": "Delete calendar",
         "leaveCalendar": "Leave calendar",
-        "confirmDeleteTitle": "Delete Calendar?",
-        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
-        "confirmLeaveTitle": "Leave Calendar?",
-        "confirmLeaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
-        "confirmLabel": "Type \"{name}\" to confirm",
-        "nameMismatch": "Calendar name does not match",
-        "deleteButton": "Delete Calendar",
-        "leaveButton": "Leave Calendar"
+        "confirmDeleteTitle": "Delete {name}?",
+        "confirmLeaveTitle": "Leave {name}?",
+        "confirmLeaveDescription": "An owner or editor can add you back later."
       },
       "formsManager": {
-        "title": "Calendar Forms",
-        "description": "Manage forms attached to this calendar for public booking.",
         "searchPlaceholder": "Search attached forms...",
-        "empty": "No forms attached to this calendar.",
-        "emptyDescription": "Attach forms to allow users to book appointments through them.",
+        "empty": "No forms attached",
+        "emptyDescription": "Attach a form so people can book this calendar.",
         "formName": "Form",
         "slug": "Slug",
         "status": "Status",
-        "confirmation": "Confirmation",
-        "actions": "Actions",
-        "active": "Active",
         "inactive": "Inactive",
-        "confirmationRequired": "Required",
-        "confirmationOptional": "Optional",
         "attachForm": "Attach form",
-        "editForm": "Edit Settings",
-        "goToFormSettings": "Go to Form",
         "detachForm": "Detach form",
-        "toggleActive": "Toggle Active",
         "openBookingLink": "Open booking link",
-        "detachConfirmTitle": "Detach Form?",
-        "detachConfirmDescription": "Are you sure you want to detach \"{name}\" from this calendar? Existing bookings will not be affected.",
-        "managePresets": "Manage Presets",
-        "getEmbedCode": "Get Embed Code",
+        "detachConfirmTitle": "Detach {name}?",
+        "detachConfirmDescription": "Existing bookings are not affected.",
+        "managePresets": "Booking link presets",
+        "getEmbedCode": "Embed",
         "globalInstance": "Global",
         "customInstance": "Custom",
         "promoted": "Promoted",
         "promotedHint": "Visible to all organization members, even when the calendar is private.",
         "promote": "Promote to organization",
-        "unpromote": "Stop promoting"
+        "unpromote": "Stop promoting",
+        "needsConfirmation": "Needs confirmation",
+        "editBookingSettings": "Edit booking settings",
+        "openForm": "Open form",
+        "activate": "Activate",
+        "deactivate": "Deactivate"
       },
       "embedDialog": {
         "title": "Embed booking form",
@@ -1363,7 +1328,6 @@
       },
       "createPresetDialog": {
         "title": "Create booking link preset",
-        "description": "Configure field overrides for this booking link.",
         "labelField": "Label",
         "labelPlaceholder": "e.g. Winter Special 30min",
         "descriptionField": "Description",
@@ -1376,13 +1340,11 @@
         "expiresAtDescription": "Leave empty for no expiry.",
         "maxUses": "Max uses",
         "maxUsesPlaceholder": "Unlimited",
-        "maxUsesDescription": "Maximum number of times this link can be used.",
         "submit": "Create preset",
         "noFields": "No configurable fields found in this form."
       },
       "editPresetDialog": {
         "title": "Edit preset",
-        "description": "Update the preset details. Field overrides cannot be changed after creation.",
         "submit": "Save changes",
         "payloadSummary": "Field overrides",
         "fieldsConfigured": "{count} field(s) configured",
@@ -1391,7 +1353,6 @@
       },
       "attachFormDialog": {
         "title": "Attach form to calendar",
-        "description": "Search for forms in your organization to attach to this calendar.",
         "searchLabel": "Search forms",
         "searchPlaceholder": "Search by form name...",
         "noResults": "No forms found.",
@@ -1407,8 +1368,7 @@
         "attach": "Attach form"
       },
       "editFormDialog": {
-        "title": "Edit Form Settings",
-        "description": "Update settings for this form on this calendar.",
+        "title": "Booking settings",
         "save": "Save changes"
       },
       "messages": {
@@ -1443,8 +1403,6 @@
         "pluginUninstallError": "Failed to uninstall plugin"
       },
       "pluginsManager": {
-        "title": "Calendar Plugins",
-        "description": "Manage plugins for this calendar.",
         "noPlugins": "No plugins available for this calendar."
       }
     },

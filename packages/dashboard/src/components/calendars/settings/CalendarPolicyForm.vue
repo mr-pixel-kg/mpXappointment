@@ -2,9 +2,8 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Loader2 } from 'lucide-vue-next';
-import { Button } from '@/components/ui/button';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -222,36 +221,19 @@ function onSubmit(event: Event) {
         </FieldDescription>
       </Field>
 
-      <TooltipProvider v-if="props.disabled">
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <span class="w-fit">
-              <Button
-                type="submit"
-                class="w-fit"
-                disabled
-              >
-                {{ t('common.actions.saveChanges') }}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{{ t('common.permissions.noEditPermission') }}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <Button
-        v-else
-        type="submit"
-        class="w-fit"
-        :disabled="!hasChanges || props.isLoading"
-      >
-        <Loader2
-          v-if="props.isLoading"
-          class="mr-2 h-4 w-4 animate-spin"
-        />
-        {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-      </Button>
+      <div class="flex justify-end">
+        <PermissionButton
+          :allowed="!props.disabled"
+          type="submit"
+          :disabled="!hasChanges || props.isLoading"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="mr-2 h-4 w-4 animate-spin"
+          />
+          {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
+        </PermissionButton>
+      </div>
     </FieldGroup>
   </form>
 </template>

@@ -113,11 +113,14 @@ function setAllowCancellation(value: boolean) {
             {{ t(`calendars.settings.schedulingPolicy.${field.labelKey}.description`) }}
           </p>
         </div>
-        <Switch
-          :model-value="isOverridden(field.key)"
-          :disabled="props.disabled"
-          @update:model-value="(val: boolean) => toggleNumeric(field, val)"
-        />
+        <label class="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
+          {{ t('calendars.settings.schedulingPolicy.inherit.override') }}
+          <Switch
+            :model-value="isOverridden(field.key)"
+            :disabled="props.disabled"
+            @update:model-value="(val: boolean) => toggleNumeric(field, val)"
+          />
+        </label>
       </div>
       <Input
         v-if="isOverridden(field.key)"
@@ -144,11 +147,14 @@ function setAllowCancellation(value: boolean) {
             {{ t('calendars.settings.schedulingPolicy.allowCancel.description') }}
           </p>
         </div>
-        <Switch
-          :model-value="cancellationOverridden"
-          :disabled="props.disabled"
-          @update:model-value="toggleCancellationOverride"
-        />
+        <label class="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
+          {{ t('calendars.settings.schedulingPolicy.inherit.override') }}
+          <Switch
+            :model-value="cancellationOverridden"
+            :disabled="props.disabled"
+            @update:model-value="toggleCancellationOverride"
+          />
+        </label>
       </div>
       <div
         v-if="cancellationOverridden"

@@ -1,13 +1,10 @@
 <script setup lang="ts">
+import { Card, CardContent } from '@/components/ui/card';
 import { onMounted, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CalendarMembersManager } from '@/components/calendars/settings';
 import { AddCalendarMemberDialog } from '@/components/calendars/settings';
 import { useCalendarSettings } from '@/composables/useCalendarSettings';
 import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
-
-const { t } = useI18n();
 
 const { canManageMembers } = useCalendarPermissions();
 const {
@@ -46,12 +43,6 @@ async function onAddMember(data: { userId: string; role: 'editor' | 'viewer' }) 
 
 <template>
   <Card>
-    <CardHeader>
-      <CardTitle>{{ t('calendars.settings.membersManager.title') }}</CardTitle>
-      <CardDescription>
-        {{ t('calendars.settings.membersManager.description') }}
-      </CardDescription>
-    </CardHeader>
     <CardContent>
       <CalendarMembersManager
         :members="members"

@@ -1,8 +1,7 @@
 <script setup lang="ts">
+import { Card, CardContent } from '@/components/ui/card';
 import { onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useI18n } from 'vue-i18n';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CalendarFormsManager } from '@/components/calendars/settings';
 import { AttachFormDialog } from '@/components/calendars/settings';
 import { EditCalendarFormDialog } from '@/components/calendars/settings';
@@ -10,8 +9,6 @@ import { useCalendarSettings } from '@/composables/useCalendarSettings';
 import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
 import { useOrganizationStore } from '@/stores/organization.store';
 import type { AttachFormDto, CalendarFormResponseDto, UpdateCalendarFormDto } from '@/types';
-
-const { t } = useI18n();
 
 const { canManageForms } = useCalendarPermissions();
 const organizationStore = useOrganizationStore();
@@ -83,12 +80,6 @@ async function onDetachForm(calendarFormId: string) {
 
 <template>
   <Card>
-    <CardHeader>
-      <CardTitle>{{ t('calendars.settings.formsManager.title') }}</CardTitle>
-      <CardDescription>
-        {{ t('calendars.settings.formsManager.description') }}
-      </CardDescription>
-    </CardHeader>
     <CardContent>
       <CalendarFormsManager
         :forms="calendarForms"
