@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.9.1...v0.10.0) (2026-12-09)
+
+
+### Features
+
+* allow promoting booking links of private calendars to the organization ([c91d8d5](https://github.com/mr-pixel-kg/mpXappointment/commit/c91d8d5c9f842cd206a081dd2d5a182ae722a1f1))
+
+
+### Bug Fixes
+
+* **booking:** register embed layout via app:resolve to avoid duplicate warning ([459ee67](https://github.com/mr-pixel-kg/mpXappointment/commit/459ee679ef1e49f6d18bf550f64ef94d82934d13))
+* **dashboard:** generate vite-envs types before docker build ([4b230ab](https://github.com/mr-pixel-kg/mpXappointment/commit/4b230abcfd7c4d04179295cff1c335858badea4b))
+* switch minio image to maintained pgsty fork ([772ee39](https://github.com/mr-pixel-kg/mpXappointment/commit/772ee39733b772d64a16e7dd975739f1674736da))
+
 ## [0.9.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.9.0...v0.9.1) (2026-08-06)
 
 
