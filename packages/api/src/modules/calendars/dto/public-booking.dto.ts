@@ -36,6 +36,14 @@ export class PublicBookingFormResponseDto {
   @ApiProperty()
   slug: string;
 
+  @ApiProperty({
+    description:
+      'Canonical organization slug. May differ from the requested one when the URL was redirected.',
+  })
+  organization: {
+    slug: string;
+  };
+
   @ApiProperty()
   calendar: {
     id: string;

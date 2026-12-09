@@ -7,6 +7,7 @@ import {
   useBooking,
   useFetchErrorMessage,
   useBookingSeo,
+  useCanonicalBookingRedirect,
 } from '#imports';
 const route = useRoute();
 const { t } = useI18n();
@@ -18,7 +19,9 @@ const orgSlug = configuredOrgSlug || (route.params.orgSlug as string);
 const calendarSlug = route.params.calendarSlug as string;
 const formSlug = route.params.formSlug as string;
 
-const { error: fetchError } = await useAsyncData(
+const redirectToCanonical = useCanonicalBookingRedirect();
+
+const { data: fetchedForm, error: fetchError } = await useAsyncData(
   `booking-form-${orgSlug}-${calendarSlug}-${formSlug}`,
   async () => {
     const form = await booking.fetchForm(orgSlug, calendarSlug, formSlug);
@@ -32,6 +35,8 @@ const { error: fetchError } = await useAsyncData(
     return form;
   },
 );
+
+await redirectToCanonical(fetchedForm.value);
 
 const fetchErrorMessage = useFetchErrorMessage(fetchError, 'publicBooking.notFound');
 

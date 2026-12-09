@@ -23,12 +23,19 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { FormsService } from '../forms/forms.service';
 import { CalendarForm } from './entities/calendar-form.entity';
 import { CalendarFormsService } from './calendar-forms.service';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
+import {
+  createMockSlugRedirectsService,
+  type MockSlugRedirectsService,
+} from '../../test/mocks/slug-redirects-service.mock';
 
 jest.mock('nestjs-typeorm-paginate', () => ({
   paginate: jest.fn(),
 }));
 
 describe('CalendarFormsService', () => {
+  let mockSlugRedirectsService: MockSlugRedirectsService;
   let service: CalendarFormsService;
   let calendarFormRepository: MockRepository<CalendarForm>;
   let mockFormsService: jest.Mocked<FormsService>;
@@ -54,12 +61,15 @@ describe('CalendarFormsService', () => {
       log: jest.fn(),
     } as unknown as jest.Mocked<AuditService>;
 
+    mockSlugRedirectsService = createMockSlugRedirectsService();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CalendarFormsService,
         { provide: getRepositoryToken(CalendarForm), useValue: calendarFormRepository },
         { provide: FormsService, useValue: mockFormsService },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: SlugRedirectsService, useValue: mockSlugRedirectsService },
       ],
     }).compile();
 
@@ -385,6 +395,17 @@ describe('CalendarFormsService', () => {
           },
         }),
       );
+      expect(mockSlugRedirectsService.recordSlugChange).toHaveBeenCalledWith(
+        {
+          segment: SlugRedirectSegment.BOOKING_FORM,
+          organizationId: mockCalendar.organization.id,
+          calendarId: 'cal-1',
+          calendarFormId: 'cf-1',
+        },
+        'old-slug',
+        'new-slug',
+        expect.anything(),
+      );
     });
 
     it('should toggle isPromoted and log the change', async () => {
@@ -418,6 +439,7 @@ describe('CalendarFormsService', () => {
           changes: { isPromoted: { old: false, new: true } },
         }),
       );
+      expect(mockSlugRedirectsService.recordSlugChange).not.toHaveBeenCalled();
     });
 
     it('should throw BadRequestException when slug is already in use', async () => {

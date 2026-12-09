@@ -12,6 +12,8 @@ import { CalendarMember } from '../../calendars/entities/calendar-member.entity'
 import { Media } from '../../media/entities/media.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
+import { SlugRedirectSegment } from '../../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../../redirects/slug-redirects.service';
 import { mediaPath } from '../constants/bulk.constants';
 import { BulkRowResult, BulkRowStatus } from '../interfaces/bulk.interfaces';
 import { MemberResolverService } from '../services/member-resolver.service';
@@ -44,6 +46,7 @@ export class CalendarsImportProcessor {
     private readonly quotaService: OrganizationQuotaService,
     private readonly storageService: StorageService,
     private readonly configService: ConfigService,
+    private readonly slugRedirectsService: SlugRedirectsService,
   ) {
     const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
     this.storageBucket = storageConfig.API_STORAGE_BUCKET;
@@ -242,6 +245,11 @@ export class CalendarsImportProcessor {
           organization: { id: organization.id },
         });
         const savedCalendar = await queryRunner.manager.save(Calendar, calendar);
+        await this.slugRedirectsService.claimSlug(
+          { segment: SlugRedirectSegment.CALENDAR, organizationId: organization.id },
+          slug,
+          queryRunner.manager,
+        );
 
         await queryRunner.manager.save(
           CalendarMember,

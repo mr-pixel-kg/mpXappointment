@@ -8,6 +8,7 @@ import { FormsModule } from '../forms/forms.module';
 import { TagsModule } from '../tags/tags.module';
 import { MembershipsModule } from '../memberships/memberships.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
+import { RedirectsModule } from '../redirects/redirects.module';
 import { CalendarFormsService } from './calendar-forms.service';
 import { CalendarMembersService } from './calendar-members.service';
 import { CalendarsController } from './calendars.controller';
@@ -27,6 +28,7 @@ import { CalendarMember } from './entities/calendar-member.entity';
     forwardRef(() => OrganizationsModule),
     forwardRef(() => TagsModule),
     forwardRef(() => BookingLinkPresetsModule),
+    RedirectsModule,
   ],
   controllers: [CalendarsController, PublicBookingController],
   providers: [CalendarsService, CalendarMembersService, CalendarFormsService],

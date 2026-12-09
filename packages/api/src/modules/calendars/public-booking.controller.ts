@@ -190,6 +190,9 @@ export class PublicBookingController {
     return {
       id: calendarForm.id,
       slug: calendarForm.slug,
+      organization: {
+        slug: calendarForm.calendar.organization.slug,
+      },
       calendar: {
         id: calendarForm.calendar.id,
         name: calendarForm.calendar.name,
@@ -246,6 +249,9 @@ export class PublicBookingController {
     return {
       id: calendarForm.id,
       slug: calendarForm.slug,
+      organization: {
+        slug: calendarForm.calendar.organization.slug,
+      },
       calendar: {
         id: calendarForm.calendar.id,
         name: calendarForm.calendar.name,

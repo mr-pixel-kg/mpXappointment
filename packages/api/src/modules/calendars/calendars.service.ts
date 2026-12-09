@@ -23,6 +23,8 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
 import { TagsService } from '../tags/tags.service';
 import { TagResponseDto } from '../tags/dto/tag-response.dto';
 import { CalendarTag } from '../tags/entities/calendar-tag.entity';
@@ -58,6 +60,7 @@ export class CalendarsService {
     @Inject(forwardRef(() => OrganizationQuotaService))
     private readonly organizationQuotaService: OrganizationQuotaService,
     private readonly auditService: AuditService,
+    private readonly slugRedirectsService: SlugRedirectsService,
     private readonly storageService: StorageService,
     private readonly mediaService: MediaService,
     private readonly imageService: ImageService,
@@ -175,6 +178,11 @@ export class CalendarsService {
         organization: { id: organizationId },
       });
       savedCalendar = await queryRunner.manager.save(calendar);
+      await this.slugRedirectsService.claimSlug(
+        { segment: SlugRedirectSegment.CALENDAR, organizationId },
+        slug,
+        queryRunner.manager,
+      );
 
       const calendarMember = queryRunner.manager.create(CalendarMember, {
         calendar: { id: savedCalendar.id },
@@ -598,7 +606,29 @@ export class CalendarsService {
     const cleanUpdate = Object.fromEntries(
       Object.entries(calendarUpdate).filter(([, v]) => v !== undefined),
     );
-    await this.calendarRepository.update(calendar.id, cleanUpdate);
+    await this.calendarRepository.manager.transaction(async (manager) => {
+      const calendars = manager.getRepository(Calendar);
+      await calendars.update(calendar.id, cleanUpdate);
+      if (changes.slug && dto.slug) {
+        const organizationId =
+          calendar.organization?.id ??
+          (
+            await calendars.findOne({
+              where: { id: calendar.id },
+              relations: { organization: true },
+            })
+          )?.organization.id;
+        if (!organizationId) {
+          throw new NotFoundException('Calendar not found');
+        }
+        await this.slugRedirectsService.recordSlugChange(
+          { segment: SlugRedirectSegment.CALENDAR, organizationId, calendarId: calendar.id },
+          calendar.slug,
+          dto.slug,
+          manager,
+        );
+      }
+    });
 
     if (tagIds !== undefined) {
       await this.tagsService.syncCalendarTags(calendar.id, calendar.organization?.id ?? '', tagIds);
@@ -620,6 +650,7 @@ export class CalendarsService {
     }
 
     const updatedCalendar = await this.findById(calendar.id);
+
     return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
   }
 

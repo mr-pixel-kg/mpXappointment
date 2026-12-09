@@ -177,7 +177,11 @@ const canSubmit = computed(() => {
               :disabled="props.isLoading"
             />
             <p class="text-muted-foreground text-sm">
-              {{ t('calendars.settings.attachFormDialog.slugDescription') }}
+              {{
+                slug && slug !== props.calendarForm.slug
+                  ? t('common.labels.slugRenameHint')
+                  : t('calendars.settings.attachFormDialog.slugDescription')
+              }}
             </p>
           </div>
 

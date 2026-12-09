@@ -9,6 +9,7 @@ import {
   useEmbedMessaging,
   definePageMeta,
   watch,
+  useCanonicalBookingRedirect,
 } from '#imports';
 
 definePageMeta({ layout: 'embed' as unknown as 'default' });
@@ -60,7 +61,9 @@ if (import.meta.client) {
   }
 }
 
-const { error: fetchError } = await useAsyncData(
+const redirectToCanonical = useCanonicalBookingRedirect();
+
+const { data: fetchedForm, error: fetchError } = await useAsyncData(
   `embed-form-${orgSlug}-${calendarSlug}-${formSlug}`,
   async () => {
     const form = await booking.fetchForm(orgSlug, calendarSlug, formSlug);
@@ -81,6 +84,8 @@ const { error: fetchError } = await useAsyncData(
     return form;
   },
 );
+
+await redirectToCanonical(fetchedForm.value);
 
 const fetchErrorMessage = useFetchErrorMessage(fetchError, 'publicBooking.notFound');
 

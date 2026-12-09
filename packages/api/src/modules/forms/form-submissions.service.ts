@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
 import { FIELD_NAME_TO_KEY, ReservedFields } from './constants/reserved-fields.constants';
 import {
   ExtractedFields,
@@ -38,6 +39,7 @@ export class FormSubmissionsService {
     private readonly calendarFormRepository: Repository<CalendarForm>,
     private readonly auditService: AuditService,
     private readonly schemaValidationService: SchemaValidationService,
+    private readonly slugRedirectsService: SlugRedirectsService,
   ) {}
 
   extractReservedFields(data: Record<string, unknown>): ExtractedFields {
@@ -263,7 +265,9 @@ export class FormSubmissionsService {
     calendarSlug: string,
     calendarFormSlug: string,
   ): Promise<CalendarForm> {
-    const calendarForm = await this.calendarFormRepository.findOne({
+    const relations = ['calendar', 'calendar.organization', 'form'];
+
+    let calendarForm = await this.calendarFormRepository.findOne({
       where: {
         slug: calendarFormSlug,
         calendar: {
@@ -273,8 +277,22 @@ export class FormSubmissionsService {
           },
         },
       },
-      relations: ['calendar', 'calendar.organization', 'form'],
+      relations,
     });
+
+    if (!calendarForm) {
+      const redirectedId = await this.slugRedirectsService.resolveCalendarFormId(
+        orgSlug,
+        calendarSlug,
+        calendarFormSlug,
+      );
+      if (redirectedId) {
+        calendarForm = await this.calendarFormRepository.findOne({
+          where: { id: redirectedId },
+          relations,
+        });
+      }
+    }
 
     if (!calendarForm) {
       throw new NotFoundException('Booking form not found');

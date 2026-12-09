@@ -146,6 +146,11 @@ export const EventTypes = {
     UPDATED: 'mail_template.updated',
     DELETED: 'mail_template.deleted',
   },
+  SLUG_REDIRECT: {
+    CREATED: 'slug_redirect.created',
+    UPDATED: 'slug_redirect.updated',
+    DELETED: 'slug_redirect.deleted',
+  },
   API_KEY: {
     CREATED: 'api_key.created',
     REVOKED: 'api_key.revoked',

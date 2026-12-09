@@ -5,6 +5,8 @@ import { Calendar } from '../../calendars/entities/calendar.entity';
 import { CalendarForm } from '../../calendars/entities/calendar-form.entity';
 import { Form } from '../../forms/entities/form.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
+import { SlugRedirectSegment } from '../../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../../redirects/slug-redirects.service';
 import { BulkRowResult, BulkRowStatus } from '../interfaces/bulk.interfaces';
 
 interface CalendarFormRow {
@@ -18,6 +20,8 @@ interface CalendarFormRow {
 @Injectable()
 export class CalendarFormsImportProcessor {
   private readonly logger = new Logger(CalendarFormsImportProcessor.name);
+
+  constructor(private readonly slugRedirectsService: SlugRedirectsService) {}
 
   async process(
     rows: CalendarFormRow[],
@@ -154,6 +158,15 @@ export class CalendarFormsImportProcessor {
           confirmationRequired,
         });
         const saved = await queryRunner.manager.save(CalendarForm, calendarForm);
+        await this.slugRedirectsService.claimSlug(
+          {
+            segment: SlugRedirectSegment.BOOKING_FORM,
+            organizationId: organization.id,
+            calendarId: calendar.id,
+          },
+          slug,
+          queryRunner.manager,
+        );
         results.push({
           row: rowNum,
           status: BulkRowStatus.CREATED,

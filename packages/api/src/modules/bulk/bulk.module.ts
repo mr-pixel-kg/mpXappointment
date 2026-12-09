@@ -13,6 +13,7 @@ import { OrganizationInvitation } from '../invitations/entities/organization-inv
 import { MembershipsModule } from '../memberships/memberships.module';
 import { MediaModule } from '../media/media.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
+import { RedirectsModule } from '../redirects/redirects.module';
 import { UsersModule } from '../users/users.module';
 
 import { BulkController } from './bulk.controller';
@@ -37,6 +38,7 @@ import { Membership } from '../memberships/entities/membership.entity';
     forwardRef(() => OrganizationsModule),
     forwardRef(() => MembershipsModule),
     MediaModule,
+    RedirectsModule,
     StorageModule,
     AuditModule,
     UsersModule,

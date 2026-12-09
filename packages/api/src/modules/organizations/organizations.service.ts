@@ -22,6 +22,8 @@ import { ImageService } from '../../storage/image.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
 import { OrganizationInvitation } from '../invitations/entities/organization-invitation.entity';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { Membership } from '../memberships/entities/membership.entity';
@@ -55,6 +57,7 @@ export class OrganizationsService {
     private readonly imageService: ImageService,
     private readonly configService: ConfigService,
     private readonly organizationQuotaService: OrganizationQuotaService,
+    private readonly slugRedirectsService: SlugRedirectsService,
   ) {
     const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
     this.storageBucket = storageConfig.API_STORAGE_BUCKET;
@@ -75,6 +78,11 @@ export class OrganizationsService {
         slug,
       });
       savedOrganization = await queryRunner.manager.save(organization);
+      await this.slugRedirectsService.claimSlug(
+        { segment: SlugRedirectSegment.ORGANIZATION },
+        slug,
+        queryRunner.manager,
+      );
 
       const membership = queryRunner.manager.create(Membership, {
         organization: { id: savedOrganization.id } as Organization,
@@ -257,7 +265,17 @@ export class OrganizationsService {
       changes.slug = { old: organization.slug, new: dto.slug };
     }
 
-    await this.organizationRepository.update(organizationId, dto);
+    await this.organizationRepository.manager.transaction(async (manager) => {
+      await manager.getRepository(Organization).update(organizationId, dto);
+      if (changes.slug && dto.slug) {
+        await this.slugRedirectsService.recordSlugChange(
+          { segment: SlugRedirectSegment.ORGANIZATION, organizationId },
+          organization.slug,
+          dto.slug,
+          manager,
+        );
+      }
+    });
     this.logger.debug(`Organization updated: ${organizationId}`);
 
     if (Object.keys(changes).length > 0) {

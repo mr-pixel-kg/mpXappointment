@@ -3,7 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { CalendarRole } from '../../../common/enums/calendar-role.enum';
-import { createMockQueryRunner, type MockQueryRunner } from '../../../test/mocks';
+import {
+  createMockQueryRunner,
+  createMockSlugRedirectsService,
+  type MockQueryRunner,
+} from '../../../test/mocks';
+import { SlugRedirectsService } from '../../redirects/slug-redirects.service';
 import { createMockUser, resetUserFactory } from '../../../test/factories/user.factory';
 import { Calendar } from '../../calendars/entities/calendar.entity';
 import { CalendarMember } from '../../calendars/entities/calendar-member.entity';
@@ -57,6 +62,7 @@ describe('CalendarsImportProcessor', () => {
         { provide: OrganizationQuotaService, useValue: mockQuotaService },
         { provide: StorageService, useValue: mockStorageService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: SlugRedirectsService, useValue: createMockSlugRedirectsService() },
       ],
     }).compile();
 

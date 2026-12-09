@@ -40,6 +40,7 @@ import {
 import { CreateCalendarDialog } from '@/components/admin/calendars';
 import { CreateFormDialog } from '@/components/admin/forms';
 import { AuditTable } from '@/components/admin/audit';
+import { RedirectsCard } from '@/components/admin/redirects';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -305,6 +306,12 @@ onMounted(fetchOrganization);
           @open-create-form="showCreateFormDialog = true"
         />
       </div>
+
+      <RedirectsCard
+        :key="organization.slug"
+        :organization-id="organizationId"
+        :organization-slug="organization.slug"
+      />
 
       <OrganizationQuotaCard
         :quota="quota"

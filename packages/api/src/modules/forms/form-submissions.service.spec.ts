@@ -16,12 +16,18 @@ import { FormSubmission } from './entities/form-submission.entity';
 import { SubmissionStatus } from './enums/submission-status.enum';
 import { SchemaValidationService } from './schema-validation/schema-validation.service';
 import { FormSubmissionsService } from './form-submissions.service';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
+import {
+  createMockSlugRedirectsService,
+  type MockSlugRedirectsService,
+} from '../../test/mocks/slug-redirects-service.mock';
 
 jest.mock('nestjs-typeorm-paginate', () => ({
   paginate: jest.fn(),
 }));
 
 describe('FormSubmissionsService', () => {
+  let mockSlugRedirectsService: MockSlugRedirectsService;
   let service: FormSubmissionsService;
   let submissionRepo: MockRepository<FormSubmission>;
   let calendarFormRepo: MockRepository<CalendarForm>;
@@ -40,12 +46,15 @@ describe('FormSubmissionsService', () => {
       validateSubmission: jest.fn().mockReturnValue({ isValid: true, errors: [] }),
     } as unknown as jest.Mocked<SchemaValidationService>;
 
+    mockSlugRedirectsService = createMockSlugRedirectsService();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         FormSubmissionsService,
         { provide: getRepositoryToken(FormSubmission), useValue: submissionRepo },
         { provide: getRepositoryToken(CalendarForm), useValue: calendarFormRepo },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: SlugRedirectsService, useValue: mockSlugRedirectsService },
         { provide: SchemaValidationService, useValue: mockSchemaValidationService },
       ],
     }).compile();
@@ -280,6 +289,57 @@ describe('FormSubmissionsService', () => {
             formId: calendarForm.form.id,
           }),
         }),
+      );
+    });
+  });
+
+  describe('getCalendarFormBySlug', () => {
+    it('should return the calendar form for the live slugs without resolving redirects', async () => {
+      const calendarForm = createMockCalendarForm({ slug: 'consultation' });
+      calendarFormRepo.findOne!.mockResolvedValueOnce(calendarForm);
+
+      const result = await service.getCalendarFormBySlug('acme', 'sales', 'consultation');
+
+      expect(result).toBe(calendarForm);
+      expect(mockSlugRedirectsService.resolveCalendarFormId).not.toHaveBeenCalled();
+    });
+
+    it('should follow slug redirects when the exact path does not exist', async () => {
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', slug: 'consultation' });
+      calendarFormRepo.findOne!.mockResolvedValueOnce(null).mockResolvedValueOnce(calendarForm);
+      mockSlugRedirectsService.resolveCalendarFormId.mockResolvedValueOnce('cf-1');
+
+      const result = await service.getCalendarFormBySlug('old-acme', 'old-sales', 'old-form');
+
+      expect(result).toBe(calendarForm);
+      expect(mockSlugRedirectsService.resolveCalendarFormId).toHaveBeenCalledWith(
+        'old-acme',
+        'old-sales',
+        'old-form',
+      );
+      expect(calendarFormRepo.findOne).toHaveBeenLastCalledWith({
+        where: { id: 'cf-1' },
+        relations: ['calendar', 'calendar.organization', 'form'],
+      });
+    });
+
+    it('should throw NotFoundException when neither a live slug nor a redirect matches', async () => {
+      calendarFormRepo.findOne!.mockResolvedValueOnce(null);
+      mockSlugRedirectsService.resolveCalendarFormId.mockResolvedValueOnce(null);
+
+      await expect(service.getCalendarFormBySlug('acme', 'sales', 'missing')).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(calendarFormRepo.findOne).toHaveBeenCalledTimes(1);
+    });
+
+    it('should apply the active checks to a redirected calendar form', async () => {
+      const calendarForm = createMockCalendarForm({ id: 'cf-1', isActive: false });
+      calendarFormRepo.findOne!.mockResolvedValueOnce(null).mockResolvedValueOnce(calendarForm);
+      mockSlugRedirectsService.resolveCalendarFormId.mockResolvedValueOnce('cf-1');
+
+      await expect(service.getCalendarFormBySlug('acme', 'sales', 'old-form')).rejects.toThrow(
+        new BadRequestException('This booking form is not currently available'),
       );
     });
   });

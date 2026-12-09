@@ -29,6 +29,7 @@ import {
   DetachFormDialog,
 } from '@/components/admin/calendars';
 import { AuditTable } from '@/components/admin/audit';
+import { RedirectsCard } from '@/components/admin/redirects';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -162,6 +163,13 @@ onMounted(fetchData);
         @open-attach-form="showAttachFormDialog = true"
         @open-edit-form="handleOpenEditCalendarForm"
         @open-detach-form="handleOpenDetachForm"
+      />
+
+      <RedirectsCard
+        :key="`${organization!.slug}/${calendar.slug}`"
+        :organization-id="organizationId"
+        :organization-slug="organization!.slug"
+        :calendar="{ id: calendarId, slug: calendar.slug }"
       />
 
       <AuditTable

@@ -5,6 +5,7 @@ import { BookingRegistryModule } from '../booking-registry/booking-registry.modu
 import { CalendarsModule } from '../calendars/calendars.module';
 import { MembershipsModule } from '../memberships/memberships.module';
 import { PluginsModule } from '../plugins/plugins.module';
+import { RedirectsModule } from '../redirects/redirects.module';
 import { MediaModule } from '../media/media.module';
 import { StorageModule } from '../../storage/storage.module';
 import { Form } from '../forms/entities/form.entity';
@@ -25,6 +26,7 @@ import { StatsService } from './services/stats.service';
     forwardRef(() => PluginsModule),
     MediaModule,
     StorageModule,
+    RedirectsModule,
   ],
   controllers: [OrganizationsController],
   providers: [OrganizationsService, OrganizationQuotaService, StatsService],

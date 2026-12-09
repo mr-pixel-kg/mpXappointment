@@ -308,7 +308,10 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleSlugInput(val, handleChange)"
             @blur="handleBlur"
           />
-          <FieldDescription>
+          <FieldDescription v-if="value && value !== props.currentValues.slug">
+            {{ t('common.labels.slugRenameHint') }}
+          </FieldDescription>
+          <FieldDescription v-else>
             {{ t('calendars.settings.generalForm.slugDescription') }}
           </FieldDescription>
           <FieldError

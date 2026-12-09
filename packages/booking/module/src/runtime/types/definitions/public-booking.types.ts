@@ -17,6 +17,9 @@ export interface SubmissionMetadata {
 export interface PublicBookingFormResponseDto {
   id: string;
   slug: string;
+  organization: {
+    slug: string;
+  };
   calendar: {
     id: string;
     name: string;

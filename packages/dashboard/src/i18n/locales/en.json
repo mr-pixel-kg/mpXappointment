@@ -58,7 +58,8 @@
       "success": "Success",
       "error": "Error",
       "warning": "Warning",
-      "info": "Info"
+      "info": "Info",
+      "slugRenameHint": "The old link will keep working and redirect to the new one."
     },
     "permissions": {
       "noEditPermission": "You don't have permission to perform this action"
@@ -2641,6 +2642,63 @@
         "files": "Files",
         "storageUsed": "Storage Used",
         "share": "Share"
+      }
+    },
+    "redirects": {
+      "title": "Redirects",
+      "description": "Old links that still lead to their current page",
+      "add": "Add alias",
+      "delete": "Delete redirect",
+      "empty": "No redirects yet. They are created automatically when a slug is renamed.",
+      "shadowed": "A live page uses this slug again and takes precedence, so the redirect has no effect.",
+      "deleteTitle": "Delete redirect?",
+      "deleteDescription": "Links to {path} will stop working.",
+      "columns": {
+        "source": "Old link",
+        "target": "Leads to",
+        "type": "Type",
+        "origin": "Source",
+        "hits": "Hits",
+        "active": "Active"
+      },
+      "types": {
+        "organization": "Organization",
+        "calendar": "Calendar",
+        "calendar_form": "Booking form",
+        "form": "Form"
+      },
+      "origins": {
+        "auto": "Rename",
+        "manual": "Alias"
+      },
+      "dialog": {
+        "title": "Add alias",
+        "description": "An extra link to an existing page.",
+        "calendar": "Calendar",
+        "bookingForm": "Booking form",
+        "slug": "Alias",
+        "slugFormat": "Use only lowercase letters, numbers and single hyphens.",
+        "kind": "Alias for",
+        "form": "Form",
+        "selectCalendar": "Select a calendar",
+        "selectBookingForm": "Select a booking form",
+        "selectForm": "Select a form",
+        "kinds": {
+          "organization": "Organization",
+          "calendar": "Calendar",
+          "bookingForm": "Booking form in one calendar",
+          "form": "Form in every calendar"
+        },
+        "submit": "Add alias",
+        "leadsTo": "Leads to {target}"
+      },
+      "messages": {
+        "loadError": "Failed to load redirects",
+        "created": "Alias added",
+        "createError": "Failed to add alias",
+        "updateError": "Failed to update redirect",
+        "deleted": "Redirect deleted",
+        "deleteError": "Failed to delete redirect"
       }
     },
     "filters": {

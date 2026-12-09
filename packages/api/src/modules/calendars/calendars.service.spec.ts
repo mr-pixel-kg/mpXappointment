@@ -40,8 +40,15 @@ jest.mock('nestjs-typeorm-paginate', () => ({
 }));
 
 import { paginate } from 'nestjs-typeorm-paginate';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
+import {
+  createMockSlugRedirectsService,
+  type MockSlugRedirectsService,
+} from '../../test/mocks/slug-redirects-service.mock';
 
 describe('CalendarsService', () => {
+  let mockSlugRedirectsService: MockSlugRedirectsService;
   let service: CalendarsService;
   let calendarRepository: MockRepository<Calendar>;
   let calendarMemberRepository: MockRepository<CalendarMember>;
@@ -92,6 +99,7 @@ describe('CalendarsService', () => {
     };
 
     calendarRepository.manager = {
+      ...(calendarRepository.manager as object),
       connection: {
         createQueryRunner: jest.fn().mockReturnValue(mockQueryRunner),
       },
@@ -138,6 +146,8 @@ describe('CalendarsService', () => {
       syncFormTags: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<TagsService>;
 
+    mockSlugRedirectsService = createMockSlugRedirectsService();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CalendarsService,
@@ -147,6 +157,7 @@ describe('CalendarsService', () => {
         { provide: MembershipsService, useValue: mockMembershipsService },
         { provide: OrganizationQuotaService, useValue: mockOrganizationQuotaService },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: SlugRedirectsService, useValue: mockSlugRedirectsService },
         { provide: StorageService, useValue: mockStorageService },
         { provide: MediaService, useValue: mockMediaService },
         { provide: ImageService, useValue: mockImageService },
@@ -406,6 +417,35 @@ describe('CalendarsService', () => {
           },
         }),
       );
+      expect(mockSlugRedirectsService.recordSlugChange).toHaveBeenCalledWith(
+        {
+          segment: SlugRedirectSegment.CALENDAR,
+          organizationId: existingCalendar.organization.id,
+          calendarId: existingCalendar.id,
+        },
+        'old-slug',
+        'new-slug',
+        expect.anything(),
+      );
+    });
+
+    it('should not record a slug redirect when the slug is unchanged', async () => {
+      const existingCalendar = createMockCalendar({ name: 'Old Name', slug: 'same-slug' });
+      const mockCalendarMember = {
+        id: 'cm-1',
+        role: CalendarRole.OWNER,
+        user: mockUser,
+      } as CalendarMember;
+
+      calendarRepository.update!.mockResolvedValue({ affected: 1 });
+      calendarRepository.findOne!.mockResolvedValue(existingCalendar);
+
+      await service.update(existingCalendar, mockCalendarMember, userId, {
+        name: 'New Name',
+        slug: 'same-slug',
+      });
+
+      expect(mockSlugRedirectsService.recordSlugChange).not.toHaveBeenCalled();
     });
 
     it('should throw ForbiddenException when non-owner changes visibility', async () => {

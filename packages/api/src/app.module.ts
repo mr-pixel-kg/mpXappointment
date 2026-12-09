@@ -19,6 +19,7 @@ import { FormsModule } from './modules/forms/forms.module';
 import { TagsModule } from './modules/tags/tags.module';
 import { BulkModule } from './modules/bulk/bulk.module';
 import { PluginsModule } from './modules/plugins/plugins.module';
+import { RedirectsModule } from './modules/redirects/redirects.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { RedisModule } from './redis/redis.module';
@@ -78,6 +79,7 @@ import { UsersModule } from './modules/users/users.module';
     AppointmentsModule,
     BookingLinkPresetsModule,
     PluginsModule,
+    RedirectsModule,
     BulkModule,
     StatusModule,
     BookingRegistryModule,

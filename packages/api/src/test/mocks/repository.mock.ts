@@ -10,24 +10,30 @@ export type MockQueryBuilder<T extends ObjectLiteral = ObjectLiteral> = Partial<
 
 export const createMockRepository = <
   T extends ObjectLiteral = ObjectLiteral,
->(): MockRepository<T> => ({
-  find: jest.fn(),
-  findOne: jest.fn(),
-  findOneBy: jest.fn(),
-  findBy: jest.fn(),
-  create: jest.fn(),
-  save: jest.fn(),
-  update: jest.fn(),
-  delete: jest.fn(),
-  softDelete: jest.fn(),
-  remove: jest.fn(),
-  count: jest.fn(),
-  createQueryBuilder: jest.fn(),
-  manager: {
-    transaction: jest.fn((cb) => cb()),
+>(): MockRepository<T> => {
+  const repository: MockRepository<T> = {
+    find: jest.fn(),
+    exists: jest.fn(),
+    findOne: jest.fn(),
+    findOneBy: jest.fn(),
+    findBy: jest.fn(),
+    create: jest.fn(),
+    save: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+    softDelete: jest.fn(),
+    remove: jest.fn(),
+    count: jest.fn(),
+    createQueryBuilder: jest.fn(),
+  };
+  const manager = {
+    transaction: jest.fn((cb: (entityManager: unknown) => unknown) => cb(manager)),
     query: jest.fn(),
-  } as unknown as jest.Mock,
-});
+    getRepository: jest.fn(() => repository),
+  };
+  repository.manager = manager;
+  return repository;
+};
 
 export const createMockQueryBuilder = <
   T extends ObjectLiteral = ObjectLiteral,
@@ -52,6 +58,7 @@ export const createMockQueryBuilder = <
     innerJoin: jest.fn().mockReturnThis(),
     innerJoinAndSelect: jest.fn().mockReturnThis(),
     getOne: jest.fn(),
+    getExists: jest.fn(),
     getMany: jest.fn(),
     getCount: jest.fn(),
     getManyAndCount: jest.fn(),

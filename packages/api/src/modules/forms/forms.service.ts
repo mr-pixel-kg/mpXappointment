@@ -9,7 +9,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { paginate } from 'nestjs-typeorm-paginate';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 
 import { FormRole } from '../../common/enums/form-role.enum';
 import { FormVisibility } from '../../common/enums/form-visibility.enum';
@@ -21,8 +21,11 @@ import type { StorageConfig } from '../../config/storage.config';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
+import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
 import { TagsService } from '../tags/tags.service';
 import { TagResponseDto } from '../tags/dto/tag-response.dto';
 import { FormTag } from '../tags/entities/form-tag.entity';
@@ -58,6 +61,7 @@ export class FormsService {
     private readonly configService: ConfigService,
     @Inject(forwardRef(() => TagsService))
     private readonly tagsService: TagsService,
+    private readonly slugRedirectsService: SlugRedirectsService,
   ) {
     const storageConfig = this.configService.getOrThrow<StorageConfig>('storage');
     this.storageBucket = storageConfig.API_STORAGE_BUCKET;
@@ -140,6 +144,11 @@ export class FormsService {
         organization: { id: organizationId },
       });
       savedForm = await queryRunner.manager.save(form);
+      await this.slugRedirectsService.claimSlug(
+        { segment: SlugRedirectSegment.BOOKING_FORM, organizationId },
+        slug,
+        queryRunner.manager,
+      );
 
       const formMember = queryRunner.manager.create(FormMember, {
         form: { id: savedForm.id },
@@ -501,7 +510,12 @@ export class FormsService {
     }
 
     const { tagIds, ...formUpdate } = dto;
-    await this.formRepository.update(form.id, formUpdate);
+    await this.formRepository.manager.transaction(async (manager) => {
+      await manager.getRepository(Form).update(form.id, formUpdate);
+      if (changes.slug && dto.slug) {
+        await this.applySlugChange(manager, form, dto.slug);
+      }
+    });
 
     if (tagIds !== undefined) {
       await this.tagsService.syncFormTags(form.id, form.organization?.id ?? '', tagIds);
@@ -524,6 +538,55 @@ export class FormsService {
 
     const updatedForm = await this.findById(form.id);
     return this.toFormResponse(updatedForm, formMember?.role ?? null);
+  }
+
+  private async applySlugChange(
+    manager: EntityManager,
+    form: Form,
+    newSlug: string,
+  ): Promise<void> {
+    const organizationId =
+      form.organization?.id ??
+      (
+        await manager.getRepository(Form).findOne({
+          where: { id: form.id },
+          relations: { organization: true },
+        })
+      )?.organization.id;
+    if (!organizationId) {
+      throw new NotFoundException('Form not found');
+    }
+
+    const calendarForms = manager.getRepository(CalendarForm);
+    const inherited = await calendarForms.find({
+      where: { form: { id: form.id }, slug: form.slug },
+      relations: { calendar: true },
+    });
+
+    for (const calendarForm of inherited) {
+      const taken = await calendarForms.exists({
+        where: { calendar: { id: calendarForm.calendar.id }, slug: newSlug },
+      });
+      if (taken) continue;
+
+      await calendarForms.update(calendarForm.id, { slug: newSlug });
+      await this.slugRedirectsService.claimSlug(
+        {
+          segment: SlugRedirectSegment.BOOKING_FORM,
+          organizationId,
+          calendarId: calendarForm.calendar.id,
+        },
+        newSlug,
+        manager,
+      );
+    }
+
+    await this.slugRedirectsService.recordSlugChange(
+      { segment: SlugRedirectSegment.BOOKING_FORM, organizationId, formId: form.id },
+      form.slug,
+      newSlug,
+      manager,
+    );
   }
 
   async updateSchema(form: Form, userId: string, schema: Record<string, unknown>): Promise<Form> {

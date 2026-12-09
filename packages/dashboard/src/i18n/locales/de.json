@@ -58,7 +58,8 @@
       "success": "Erfolg",
       "error": "Fehler",
       "warning": "Warnung",
-      "info": "Info"
+      "info": "Info",
+      "slugRenameHint": "Der alte Link funktioniert weiter und leitet auf den neuen weiter."
     },
     "permissions": {
       "noEditPermission": "Sie haben keine Berechtigung für diese Aktion"
@@ -2637,6 +2638,63 @@
         "files": "Dateien",
         "storageUsed": "Speicherverbrauch",
         "share": "Anteil"
+      }
+    },
+    "redirects": {
+      "title": "Weiterleitungen",
+      "description": "Alte Links, die weiterhin zur aktuellen Seite führen",
+      "add": "Alias hinzufügen",
+      "delete": "Weiterleitung löschen",
+      "empty": "Noch keine Weiterleitungen. Sie entstehen automatisch, wenn ein Slug umbenannt wird.",
+      "shadowed": "Eine aktive Seite verwendet diesen Slug wieder und hat Vorrang, daher greift die Weiterleitung nicht.",
+      "deleteTitle": "Weiterleitung löschen?",
+      "deleteDescription": "Links auf {path} funktionieren danach nicht mehr.",
+      "columns": {
+        "source": "Alter Link",
+        "target": "Führt zu",
+        "type": "Typ",
+        "origin": "Quelle",
+        "hits": "Aufrufe",
+        "active": "Aktiv"
+      },
+      "types": {
+        "organization": "Organisation",
+        "calendar": "Kalender",
+        "calendar_form": "Buchungsformular",
+        "form": "Formular"
+      },
+      "origins": {
+        "auto": "Umbenennung",
+        "manual": "Alias"
+      },
+      "dialog": {
+        "title": "Alias hinzufügen",
+        "description": "Ein zusätzlicher Link zu einer bestehenden Seite.",
+        "calendar": "Kalender",
+        "bookingForm": "Buchungsformular",
+        "slug": "Alias",
+        "slugFormat": "Nur Kleinbuchstaben, Zahlen und einzelne Bindestriche verwenden.",
+        "kind": "Alias für",
+        "form": "Formular",
+        "selectCalendar": "Kalender auswählen",
+        "selectBookingForm": "Buchungsformular auswählen",
+        "selectForm": "Formular auswählen",
+        "kinds": {
+          "organization": "Organisation",
+          "calendar": "Kalender",
+          "bookingForm": "Buchungsformular in einem Kalender",
+          "form": "Formular in allen Kalendern"
+        },
+        "submit": "Alias hinzufügen",
+        "leadsTo": "Führt zu {target}"
+      },
+      "messages": {
+        "loadError": "Weiterleitungen konnten nicht geladen werden",
+        "created": "Alias hinzugefügt",
+        "createError": "Alias konnte nicht hinzugefügt werden",
+        "updateError": "Weiterleitung konnte nicht aktualisiert werden",
+        "deleted": "Weiterleitung gelöscht",
+        "deleteError": "Weiterleitung konnte nicht gelöscht werden"
       }
     },
     "filters": {

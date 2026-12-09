@@ -6,6 +6,8 @@ import { Repository } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { FormsService } from '../forms/forms.service';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
 import { AttachFormDto } from './dto/attach-form.dto';
 import { CalendarFormQueryDto } from './dto/calendar-form-query.dto';
 import { CalendarFormResponseDto } from './dto/calendar-form-response.dto';
@@ -24,6 +26,7 @@ export class CalendarFormsService {
     private readonly calendarFormRepository: Repository<CalendarForm>,
     private readonly formsService: FormsService,
     private readonly auditService: AuditService,
+    private readonly slugRedirectsService: SlugRedirectsService,
   ) {}
 
   toResponse(calendarForm: CalendarForm): CalendarFormResponseDto {
@@ -93,7 +96,19 @@ export class CalendarFormsService {
       cancellationCutoffMin: dto.cancellationCutoffMin ?? null,
     });
 
-    const saved = await this.calendarFormRepository.save(calendarForm);
+    const saved = await this.calendarFormRepository.manager.transaction(async (manager) => {
+      const savedCalendarForm = await manager.getRepository(CalendarForm).save(calendarForm);
+      await this.slugRedirectsService.claimSlug(
+        {
+          segment: SlugRedirectSegment.BOOKING_FORM,
+          organizationId: calendar.organization.id,
+          calendarId: calendar.id,
+        },
+        slug,
+        manager,
+      );
+      return savedCalendarForm;
+    });
 
     this.logger.debug(`Form ${form.id} attached to calendar ${calendar.id}`);
 
@@ -202,6 +217,8 @@ export class CalendarFormsService {
     const calendarForm = await this.findById(calendarFormId);
     const changes: Record<string, { old: unknown; new: unknown }> = {};
 
+    const previousSlug = calendarForm.slug;
+
     if (dto.slug && dto.slug !== calendarForm.slug) {
       const existing = await this.calendarFormRepository.findOne({
         where: {
@@ -257,7 +274,22 @@ export class CalendarFormsService {
     }
 
     if (Object.keys(changes).length > 0) {
-      await this.calendarFormRepository.save(calendarForm);
+      await this.calendarFormRepository.manager.transaction(async (manager) => {
+        await manager.getRepository(CalendarForm).save(calendarForm);
+        if (changes.slug) {
+          await this.slugRedirectsService.recordSlugChange(
+            {
+              segment: SlugRedirectSegment.BOOKING_FORM,
+              organizationId: calendarForm.calendar.organization.id,
+              calendarId: calendarForm.calendar.id,
+              calendarFormId: calendarForm.id,
+            },
+            previousSlug,
+            calendarForm.slug,
+            manager,
+          );
+        }
+      });
 
       this.auditService.log({
         actorId: userId,

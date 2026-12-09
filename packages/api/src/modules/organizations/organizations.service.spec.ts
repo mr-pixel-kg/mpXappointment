@@ -35,8 +35,15 @@ jest.mock('nestjs-typeorm-paginate', () => ({
 }));
 
 import { paginate } from 'nestjs-typeorm-paginate';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
+import {
+  createMockSlugRedirectsService,
+  type MockSlugRedirectsService,
+} from '../../test/mocks/slug-redirects-service.mock';
 
 describe('OrganizationsService', () => {
+  let mockSlugRedirectsService: MockSlugRedirectsService;
   let service: OrganizationsService;
   let organizationRepository: MockRepository<Organization>;
   let mockMembershipsService: jest.Mocked<MembershipsService>;
@@ -83,6 +90,7 @@ describe('OrganizationsService', () => {
     };
 
     organizationRepository.manager = {
+      ...(organizationRepository.manager as object),
       connection: {
         createQueryRunner: jest.fn().mockReturnValue(mockQueryRunner),
       },
@@ -122,6 +130,8 @@ describe('OrganizationsService', () => {
       getQuota: jest.fn().mockResolvedValue(null),
     } as unknown as jest.Mocked<OrganizationQuotaService>;
 
+    mockSlugRedirectsService = createMockSlugRedirectsService();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OrganizationsService,
@@ -130,6 +140,7 @@ describe('OrganizationsService', () => {
         { provide: StorageService, useValue: mockStorageService },
         { provide: MediaService, useValue: mockMediaService },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: SlugRedirectsService, useValue: mockSlugRedirectsService },
         { provide: ImageService, useValue: mockImageService },
         { provide: ConfigService, useValue: mockConfigService },
         { provide: OrganizationQuotaService, useValue: mockQuotaService },
@@ -296,6 +307,12 @@ describe('OrganizationsService', () => {
           },
         }),
       );
+      expect(mockSlugRedirectsService.recordSlugChange).toHaveBeenCalledWith(
+        { segment: SlugRedirectSegment.ORGANIZATION, organizationId: existingOrg.id },
+        'old-name',
+        'new-slug',
+        expect.anything(),
+      );
     });
 
     it('should throw ConflictException when slug is already taken by another organization', async () => {
@@ -311,6 +328,7 @@ describe('OrganizationsService', () => {
       );
 
       expect(organizationRepository.update).not.toHaveBeenCalled();
+      expect(mockSlugRedirectsService.recordSlugChange).not.toHaveBeenCalled();
     });
 
     it('should allow updating when slug is the same as current', async () => {

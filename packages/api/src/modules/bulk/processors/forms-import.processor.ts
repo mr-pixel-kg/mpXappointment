@@ -7,6 +7,8 @@ import { Form } from '../../forms/entities/form.entity';
 import { FormMember } from '../../forms/entities/form-member.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { OrganizationQuotaService } from '../../organizations/services/organization-quota.service';
+import { SlugRedirectSegment } from '../../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../../redirects/slug-redirects.service';
 import { BulkRowResult, BulkRowStatus } from '../interfaces/bulk.interfaces';
 import { MemberResolverService } from '../services/member-resolver.service';
 
@@ -33,6 +35,7 @@ export class FormsImportProcessor {
     private readonly memberResolverService: MemberResolverService,
     @Inject(forwardRef(() => OrganizationQuotaService))
     private readonly quotaService: OrganizationQuotaService,
+    private readonly slugRedirectsService: SlugRedirectsService,
   ) {}
 
   async process(
@@ -242,6 +245,11 @@ export class FormsImportProcessor {
           organization: { id: organization.id },
         });
         const savedForm = await queryRunner.manager.save(Form, form);
+        await this.slugRedirectsService.claimSlug(
+          { segment: SlugRedirectSegment.BOOKING_FORM, organizationId: organization.id },
+          slug,
+          queryRunner.manager,
+        );
 
         await queryRunner.manager.save(
           FormMember,

@@ -2,7 +2,12 @@ import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { FormRole } from '../../../common/enums/form-role.enum';
-import { createMockQueryRunner, type MockQueryRunner } from '../../../test/mocks';
+import {
+  createMockQueryRunner,
+  createMockSlugRedirectsService,
+  type MockQueryRunner,
+} from '../../../test/mocks';
+import { SlugRedirectsService } from '../../redirects/slug-redirects.service';
 import { createMockUser, resetUserFactory } from '../../../test/factories/user.factory';
 import { Form } from '../../forms/entities/form.entity';
 import { FormMember } from '../../forms/entities/form-member.entity';
@@ -43,6 +48,7 @@ describe('FormsImportProcessor', () => {
         FormsImportProcessor,
         { provide: MemberResolverService, useValue: mockMemberResolver },
         { provide: OrganizationQuotaService, useValue: mockQuotaService },
+        { provide: SlugRedirectsService, useValue: createMockSlugRedirectsService() },
       ],
     }).compile();
 

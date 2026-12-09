@@ -6,7 +6,9 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import {
   createMockQueryBuilder,
   createMockRepository,
+  createMockSlugRedirectsService,
   type MockRepository,
+  type MockSlugRedirectsService,
 } from '../../test/mocks';
 import {
   createMockForm,
@@ -26,6 +28,9 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
+import { CalendarForm } from '../calendars/entities/calendar-form.entity';
+import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
+import { SlugRedirectsService } from '../redirects/slug-redirects.service';
 import { Form } from './entities/form.entity';
 import { FormMember } from './entities/form-member.entity';
 import { FormsService } from './forms.service';
@@ -49,6 +54,8 @@ describe('FormsService', () => {
   let mockImageService: jest.Mocked<ImageService>;
   let mockConfigService: jest.Mocked<ConfigService>;
   let mockTagsService: jest.Mocked<TagsService>;
+  let calendarFormRepository: MockRepository<CalendarForm>;
+  let mockSlugRedirectsService: MockSlugRedirectsService;
 
   beforeEach(async () => {
     resetFormFactory();
@@ -56,6 +63,11 @@ describe('FormsService', () => {
 
     formRepository = createMockRepository<Form>();
     formMemberRepository = createMockRepository<FormMember>();
+    calendarFormRepository = createMockRepository<CalendarForm>();
+    mockSlugRedirectsService = createMockSlugRedirectsService();
+    (formRepository.manager as unknown as { getRepository: jest.Mock }).getRepository = jest.fn(
+      (entity: unknown) => (entity === CalendarForm ? calendarFormRepository : formRepository),
+    );
 
     mockMembershipsService = {} as unknown as jest.Mocked<MembershipsService>;
 
@@ -106,6 +118,7 @@ describe('FormsService', () => {
         { provide: ImageService, useValue: mockImageService },
         { provide: ConfigService, useValue: mockConfigService },
         { provide: TagsService, useValue: mockTagsService },
+        { provide: SlugRedirectsService, useValue: mockSlugRedirectsService },
       ],
     }).compile();
 
@@ -204,6 +217,11 @@ describe('FormsService', () => {
 
       const result = await service.create('org-1', 'user-1', dto);
 
+      expect(mockSlugRedirectsService.claimSlug).toHaveBeenCalledWith(
+        { segment: SlugRedirectSegment.BOOKING_FORM, organizationId: 'org-1' },
+        'my-new-form',
+        mockQueryRunner.manager,
+      );
       expect(mockQueryRunner.connect).toHaveBeenCalled();
       expect(mockQueryRunner.startTransaction).toHaveBeenCalled();
       expect(mockQueryRunner.manager.create).toHaveBeenCalledWith(
@@ -359,10 +377,39 @@ describe('FormsService', () => {
 
       formRepository.update!.mockResolvedValue({ affected: 1 });
       formRepository.findOne!.mockResolvedValue(updatedForm);
+      calendarFormRepository.find!.mockResolvedValue([
+        { id: 'cf-free', calendar: { id: 'cal-free' } },
+        { id: 'cf-taken', calendar: { id: 'cal-taken' } },
+      ]);
+      calendarFormRepository.exists!.mockImplementation(
+        ({ where }: { where: { calendar: { id: string } } }) =>
+          Promise.resolve(where.calendar.id === 'cal-taken'),
+      );
 
       const result = await service.update(mockForm, mockFormMember, 'user-1', dto);
 
       expect(formRepository.update).toHaveBeenCalledWith('form-1', dto);
+      expect(calendarFormRepository.find).toHaveBeenCalledWith({
+        where: { form: { id: 'form-1' }, slug: 'old-slug' },
+        relations: { calendar: true },
+      });
+      expect(calendarFormRepository.update).toHaveBeenCalledTimes(1);
+      expect(calendarFormRepository.update).toHaveBeenCalledWith('cf-free', { slug: 'new-slug' });
+      expect(mockSlugRedirectsService.claimSlug).toHaveBeenCalledWith(
+        {
+          segment: SlugRedirectSegment.BOOKING_FORM,
+          organizationId: 'org-1',
+          calendarId: 'cal-free',
+        },
+        'new-slug',
+        expect.anything(),
+      );
+      expect(mockSlugRedirectsService.recordSlugChange).toHaveBeenCalledWith(
+        { segment: SlugRedirectSegment.BOOKING_FORM, organizationId: 'org-1', formId: 'form-1' },
+        'old-slug',
+        'new-slug',
+        expect.anything(),
+      );
       expect(result.name).toBe('New Name');
       expect(result.slug).toBe('new-slug');
 

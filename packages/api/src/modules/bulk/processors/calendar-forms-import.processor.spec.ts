@@ -1,6 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { createMockQueryRunner, type MockQueryRunner } from '../../../test/mocks';
+import {
+  createMockQueryRunner,
+  createMockSlugRedirectsService,
+  type MockQueryRunner,
+} from '../../../test/mocks';
+import { SlugRedirectsService } from '../../redirects/slug-redirects.service';
 import { Calendar } from '../../calendars/entities/calendar.entity';
 import { CalendarForm } from '../../calendars/entities/calendar-form.entity';
 import { Form } from '../../forms/entities/form.entity';
@@ -14,7 +19,9 @@ describe('CalendarFormsImportProcessor', () => {
   const organization = { id: 'org-1', name: 'Test Org', slug: 'test-org' } as never;
 
   beforeEach(() => {
-    processor = new CalendarFormsImportProcessor();
+    processor = new CalendarFormsImportProcessor(
+      createMockSlugRedirectsService() as unknown as SlugRedirectsService,
+    );
     queryRunner = createMockQueryRunner();
   });
 

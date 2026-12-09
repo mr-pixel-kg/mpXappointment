@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { MembershipsModule } from '../memberships/memberships.module';
 import { OrganizationsModule } from '../organizations/organizations.module';
+import { RedirectsModule } from '../redirects/redirects.module';
 import { TagsModule } from '../tags/tags.module';
 import { Form } from './entities/form.entity';
 import { FormMember } from './entities/form-member.entity';
@@ -20,6 +21,7 @@ import { SchemaValidationService } from './schema-validation/schema-validation.s
     forwardRef(() => MembershipsModule),
     forwardRef(() => OrganizationsModule),
     forwardRef(() => TagsModule),
+    RedirectsModule,
   ],
   controllers: [FormsController],
   providers: [FormsService, FormMembersService, FormSubmissionsService, SchemaValidationService],
