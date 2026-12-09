@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.13.0...v0.13.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* align form and calendar permissions with organization roles and ui ([7a477a1](https://github.com/mr-pixel-kg/mpXappointment/commit/7a477a1e364e4a4500d5f3c1b282dbdab9567ccf))
+
 ## [0.13.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.12.1...v0.13.0) (2026-12-09)
 
 
