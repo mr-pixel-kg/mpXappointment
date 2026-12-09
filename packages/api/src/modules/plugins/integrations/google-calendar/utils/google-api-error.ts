@@ -30,6 +30,10 @@ export function isGoogleNotFoundError(error: unknown): boolean {
   return status === 404 || status === 410;
 }
 
+export function isGoogleConflictError(error: unknown): boolean {
+  return getGoogleApiErrorStatus(error) === 409;
+}
+
 export function isInvalidGrantError(error: unknown): boolean {
   const shape = asErrorShape(error);
   if (!shape) return false;

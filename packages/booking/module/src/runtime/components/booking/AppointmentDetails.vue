@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Calendar, Clock } from 'lucide-vue-next';
+import { Calendar, Clock, Users } from 'lucide-vue-next';
 import { AppointmentTimeKind, useFormatters, useI18n } from '#imports';
 
 const props = defineProps<{
@@ -10,6 +10,7 @@ const props = defineProps<{
   timeKind?: AppointmentTimeKind;
   startDate?: string | null;
   endDate?: string | null;
+  participants?: string[] | null;
 }>();
 
 const { t } = useI18n();
@@ -45,6 +46,15 @@ const timeLabel = computed(() =>
       <div class="text-sm">
         <div>{{ dateLabel }}</div>
         <div class="text-muted-foreground">{{ timeLabel }}</div>
+      </div>
+    </div>
+    <div v-if="participants?.length" class="flex items-start gap-2">
+      <Users class="text-muted-foreground mt-0.5 h-4 w-4" />
+      <div class="text-sm">
+        <div class="text-muted-foreground">{{ t('publicBooking.group.participants') }}</div>
+        <ul>
+          <li v-for="(name, index) in participants" :key="`${index}-${name}`">{{ name }}</li>
+        </ul>
       </div>
     </div>
   </div>

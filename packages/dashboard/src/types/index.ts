@@ -18,6 +18,7 @@ export * from './audit.types';
 export * from './status.types';
 export * from './bulk.types';
 export * from './booking-link-preset.types';
+export * from './group-booking-link.types';
 export * from './booking-registry.types';
 export * from './storage-stats.types';
 export * from './api-key.types';

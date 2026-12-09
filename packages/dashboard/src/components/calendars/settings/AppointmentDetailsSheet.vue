@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,8 +30,8 @@ import {
   getAttendeeDisplayName,
   isAllDayAppointment,
 } from '@/composables/useCalendarAppointments';
-import { User, Mail, Phone, Calendar, Loader2, Ban } from 'lucide-vue-next';
-import { AppointmentStatus, type AppointmentResponseDto } from '@/types';
+import { User, Mail, Phone, Calendar, Loader2, Ban, Users } from 'lucide-vue-next';
+import { AppointmentGroupRole, AppointmentStatus, type AppointmentResponseDto } from '@/types';
 
 const props = defineProps<{
   open: boolean;
@@ -107,8 +108,24 @@ const formattedCancelledAt = computed(() => {
 
 const isPending = computed(() => props.appointment?.status === AppointmentStatus.PENDING);
 const isCancelled = computed(() => props.appointment?.status === AppointmentStatus.CANCELLED);
-const canConfirm = computed(() => isPending.value && !props.isConfirming);
+const group = computed(() => props.appointment?.group ?? null);
+const canConfirmGroup = computed(
+  () => !group.value || group.value.role === AppointmentGroupRole.HOST,
+);
+const groupMembers = computed(() =>
+  [...(group.value?.members ?? [])].sort((a, b) => {
+    const aHost = a.role === AppointmentGroupRole.HOST ? 0 : 1;
+    const bHost = b.role === AppointmentGroupRole.HOST ? 0 : 1;
+    return aHost - bHost;
+  }),
+);
+const canConfirm = computed(() => isPending.value && !props.isConfirming && canConfirmGroup.value);
 const canCancel = computed(() => !isCancelled.value && !props.isCancelling);
+const cancelActionLabel = computed(() =>
+  group.value
+    ? t('calendars.settings.appointments.group.cancelAction')
+    : t('calendars.settings.appointments.actions.cancel'),
+);
 
 function openCancelDialog() {
   cancellationReason.value = '';
@@ -136,7 +153,17 @@ function handleCancelConfirm() {
           v-if="appointment"
           as="div"
         >
-          <AppointmentStatusBadge :status="appointment.status" />
+          <div class="flex flex-wrap items-center gap-2">
+            <AppointmentStatusBadge :status="appointment.status" />
+            <Badge
+              v-if="group"
+              variant="outline"
+              class="border-primary/40 text-primary"
+            >
+              <Users />
+              {{ t('calendars.settings.appointments.group.badge') }}
+            </Badge>
+          </div>
         </SheetDescription>
       </SheetHeader>
 
@@ -207,6 +234,49 @@ function handleCancelConfirm() {
             <span class="text-sm">{{ formattedDateTime }}</span>
           </div>
         </div>
+
+        <template v-if="group">
+          <Separator />
+          <div class="space-y-3">
+            <div class="space-y-1">
+              <h4 class="text-sm font-medium">
+                {{ t('calendars.settings.appointments.group.membersTitle') }}
+              </h4>
+              <p
+                v-if="group.title"
+                class="text-muted-foreground text-sm"
+              >
+                {{ group.title }}
+              </p>
+            </div>
+            <ul class="space-y-2">
+              <li
+                v-for="member in groupMembers"
+                :key="member.appointmentId"
+                class="flex items-center justify-between gap-3 rounded-md border px-3 py-2"
+                :class="member.appointmentId === appointment.id ? 'bg-muted/50' : ''"
+              >
+                <div class="flex min-w-0 items-center gap-2">
+                  <span class="truncate text-sm">{{ member.calendarName }}</span>
+                  <Badge
+                    v-if="member.role === AppointmentGroupRole.HOST"
+                    variant="secondary"
+                    class="shrink-0"
+                  >
+                    {{ t('calendars.settings.appointments.group.host') }}
+                  </Badge>
+                </div>
+                <AppointmentStatusBadge :status="member.status" />
+              </li>
+            </ul>
+            <p
+              v-if="group.role === AppointmentGroupRole.PARTICIPANT && isPending"
+              class="text-muted-foreground text-xs"
+            >
+              {{ t('calendars.settings.appointments.group.confirmByHost') }}
+            </p>
+          </div>
+        </template>
 
         <Separator />
 
@@ -280,7 +350,7 @@ function handleCancelConfirm() {
           :disabled="isCancelling"
           @click="openCancelDialog"
         >
-          {{ t('calendars.settings.appointments.actions.cancel') }}
+          {{ cancelActionLabel }}
         </Button>
       </SheetFooter>
     </SheetContent>
@@ -290,10 +360,20 @@ function handleCancelConfirm() {
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>
-          {{ t('calendars.settings.appointments.cancelDialog.title') }}
+          {{
+            group
+              ? t('calendars.settings.appointments.group.cancelDialogTitle')
+              : t('calendars.settings.appointments.cancelDialog.title')
+          }}
         </AlertDialogTitle>
         <AlertDialogDescription>
-          {{ t('calendars.settings.appointments.cancelDialog.description') }}
+          {{
+            group
+              ? t('calendars.settings.appointments.group.cancelDialogDescription', {
+                count: group.members.length,
+              })
+              : t('calendars.settings.appointments.cancelDialog.description')
+          }}
         </AlertDialogDescription>
       </AlertDialogHeader>
 
@@ -317,9 +397,7 @@ function handleCancelConfirm() {
           @click="handleCancelConfirm"
         >
           {{
-            isCancelling
-              ? t('common.status.processing')
-              : t('calendars.settings.appointments.actions.cancel')
+            isCancelling ? t('common.status.processing') : cancelActionLabel
           }}
         </AlertDialogAction>
       </AlertDialogFooter>

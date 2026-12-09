@@ -14,3 +14,4 @@ export * from './calendar-form.factory';
 export * from './form-submission.factory';
 export * from './availability-schedule.factory';
 export * from './availability-override.factory';
+export * from './group-booking-link.factory';

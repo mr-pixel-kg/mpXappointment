@@ -214,6 +214,11 @@ export function createMicrosoftCalendarManifest(t: TranslateFunction): Omit<Plug
               group: t('config.variableGroups.context'),
             },
             {
+              key: 'groupTitle',
+              label: t('config.variables.groupTitle'),
+              group: t('config.variableGroups.context'),
+            },
+            {
               key: 'organizationName',
               label: t('config.variables.organizationName'),
               group: t('config.variableGroups.context'),

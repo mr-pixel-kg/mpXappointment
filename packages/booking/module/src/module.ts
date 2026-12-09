@@ -360,6 +360,11 @@ export default defineNuxtModule<ModuleOptions>({
           path: routeConfig?.cancel ?? '/cancel/:token',
           file: 'cancel.vue',
         },
+        {
+          name: 'group-booking',
+          path: routeConfig?.groupBooking ?? '/g/:token',
+          file: 'group-booking.vue',
+        },
       ];
 
       for (const modulePage of modulePages) {
@@ -399,6 +404,12 @@ export default defineNuxtModule<ModuleOptions>({
           path: embedPath,
           file: resolve('./runtime/pages/embed.vue'),
         });
+
+        pages.push({
+          name: 'booking-group-embed',
+          path: '/embed/g/:token',
+          file: resolve('./runtime/pages/embed-group.vue'),
+        });
       }
     });
 
@@ -412,10 +423,16 @@ export default defineNuxtModule<ModuleOptions>({
         route: '/api/embed/book/**',
         handler: resolve('./runtime/server/routes/api/embed/book/[...path]'),
       });
+
+      addServerHandler({
+        route: '/api/embed/group-book/**',
+        handler: resolve('./runtime/server/routes/api/embed/group-book/[...path]'),
+      });
     }
 
     addPlugin(resolve('./runtime/plugins/register-components'));
     addPlugin(resolve('./runtime/plugins/ssr-width'));
+    addPlugin(resolve('./runtime/plugins/title-template'));
 
     addServerPlugin(resolve('./runtime/server/plugins/booking-registry'));
   },

@@ -20,6 +20,29 @@ export const AppointmentTimeKind = {
 
 export type AppointmentTimeKind = (typeof AppointmentTimeKind)[keyof typeof AppointmentTimeKind];
 
+export const AppointmentGroupRole = {
+  HOST: 'host',
+  PARTICIPANT: 'participant',
+} as const;
+
+export type AppointmentGroupRole = (typeof AppointmentGroupRole)[keyof typeof AppointmentGroupRole];
+
+export interface AppointmentGroupMemberDto {
+  appointmentId: string;
+  calendarId: string;
+  calendarName: string;
+  role: AppointmentGroupRole;
+  status: AppointmentStatus;
+}
+
+export interface AppointmentGroupDto {
+  id: string;
+  role: AppointmentGroupRole;
+  linkId: string | null;
+  title: string | null;
+  members: AppointmentGroupMemberDto[];
+}
+
 export interface AppointmentResponseDto {
   id: string;
   calendarId: string;
@@ -36,6 +59,7 @@ export interface AppointmentResponseDto {
   cancelledAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  group: AppointmentGroupDto | null;
 }
 
 export interface AppointmentQueryDto {

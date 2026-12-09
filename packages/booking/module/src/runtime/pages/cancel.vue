@@ -125,6 +125,7 @@ async function cancelAppointment() {
           :time-kind="appointment.timeKind"
           :start-date="appointment.startDate"
           :end-date="appointment.endDate"
+          :participants="appointment.group?.memberNames"
         />
 
         <div v-if="!isCancelled && !alreadyCancelled && !cancellationBlocked" class="space-y-2">

@@ -27,6 +27,7 @@ export interface GoogleEventAllDay {
 }
 
 export interface GoogleEventData {
+  eventId?: string;
   summary: string;
   start: Date;
   end: Date;

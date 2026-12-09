@@ -48,6 +48,42 @@ export interface PublicBookingSubmissionResponseDto {
   cancellationToken?: string;
 }
 
+export type GroupBookingTitleMode = 'auto' | 'custom';
+
+export interface PublicGroupMemberDto {
+  name: string;
+  avatarUrl: string | null;
+  color: string | null;
+  isHost: boolean;
+}
+
+export interface PublicGroupInfoDto {
+  titleMode: GroupBookingTitleMode;
+  customTitle: string | null;
+  description: string | null;
+  showAvatars: boolean;
+  members: PublicGroupMemberDto[];
+}
+
+export interface PublicGroupBookingResponseDto extends PublicBookingFormResponseDto {
+  token: string;
+  group: PublicGroupInfoDto;
+}
+
+export interface PublicGroupBookingSubmissionResponseDto
+  extends PublicBookingSubmissionResponseDto {
+  groupId: string;
+}
+
+export interface PublicAppointmentGroupDto {
+  title: string;
+  memberNames: string[];
+}
+
+export type BookingSource =
+  | { kind: 'form'; calendarFormId: string }
+  | { kind: 'group'; token: string };
+
 export interface SchedulingPolicyDto {
   bufferBeforeMin: number;
   bufferAfterMin: number;
@@ -70,6 +106,7 @@ export interface PublicAppointmentResponseDto {
   confirmedAt: Date | null;
   cancelledAt: Date | null;
   policy?: SchedulingPolicyDto;
+  group?: PublicAppointmentGroupDto | null;
 }
 
 export interface PublicAvailabilityQueryDto {

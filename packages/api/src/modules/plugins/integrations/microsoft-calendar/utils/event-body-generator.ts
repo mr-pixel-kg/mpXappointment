@@ -112,7 +112,14 @@ export function generateAppointmentHtmlBody(
     <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.time'))}</td><td>${escape(timeValue)}</td></tr>
     <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.duration'))}</td><td>${escape(durationValue)}</td></tr>
     <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.calendar'))}</td><td>${escape(calendar.name)}</td></tr>
-    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.timezone'))}</td><td>${escape(calendar.timezone)}</td></tr>
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.timezone'))}</td><td>${escape(calendar.timezone)}</td></tr>`;
+
+  if (data.group && data.group.memberNames.length > 0) {
+    html += `
+    <tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.groupMembers'))}</td><td>${escape(data.group.memberNames.join(', '))}</td></tr>`;
+  }
+
+  html += `
   </table>`;
 
   const hasAdditionalInfo =
@@ -213,7 +220,8 @@ export function generateAppointmentSubject(
 
   if (!template) {
     const appointmentType = extracted?.appointmentType;
-    return appointmentType ? `${attendeeName} - ${appointmentType}` : attendeeName;
+    const subject = appointmentType ? `${attendeeName} - ${appointmentType}` : attendeeName;
+    return data.group ? `${subject} - ${data.group.title}` : subject;
   }
 
   const durationMinutes =
@@ -246,6 +254,7 @@ export function generateAppointmentSubject(
     duration: allDay ? String(allDayDayCount(allDay)) : String(durationMinutes),
     formName: calendarForm?.name || '',
     calendarName: calendar.name || '',
+    groupTitle: data.group?.title ?? '',
     organizationName: organization?.name || '',
     location: extracted?.location ? String(extracted.location) : '',
     company: extracted?.company ? String(extracted.company) : '',

@@ -477,6 +477,12 @@ describe('MicrosoftGraphService.createEvent all-day payload', () => {
 
     expect(posted.isAllDay).toBe(false);
   });
+
+  it('sends the transaction id so Graph deduplicates retried creates', async () => {
+    await service.createEvent('cal-1', 'ms-cal', { ...eventData, transactionId: 'appointment-1' });
+
+    expect(posted.transactionId).toBe('appointment-1');
+  });
 });
 
 describe('MicrosoftGraphService.isConnected', () => {

@@ -85,6 +85,14 @@ export class UpcomingAppointmentDto {
     description: 'When the appointment was confirmed',
   })
   confirmedAt: Date | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'Group the appointment belongs to, if it was booked through a group booking link',
+  })
+  groupId: string | null;
 }
 
 export class UpcomingStatsResponseDto {

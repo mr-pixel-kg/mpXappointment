@@ -2,41 +2,50 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  type HttpException,
   Injectable,
   Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes } from 'crypto';
 import { paginate } from 'nestjs-typeorm-paginate';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 
-import { AppConfig } from '../../config/app.config';
 import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { BookingInstance } from '../booking-registry/entities/booking-instance.entity';
-import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
-import { CalendarMembersService } from '../calendars/calendar-members.service';
+import {
+  type AvailabilityCheckResult,
+  CalendarAvailabilityService,
+} from '../calendar-availability/calendar-availability.service';
+import { Calendar } from '../calendars/entities/calendar.entity';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
-import { resolveSchedulingPolicy } from '../calendars/utils/resolve-scheduling-policy';
+import {
+  type ResolvedSchedulingPolicy,
+  resolveSchedulingPolicy,
+} from '../calendars/utils/resolve-scheduling-policy';
 import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { SubmissionStatus } from '../forms/enums/submission-status.enum';
-import type { AppointmentEmailData, AttendeeEmailData } from '../mail/interfaces/mail.interface';
-import { MailService } from '../mail/mail.service';
-import { generateIcsAttachment } from '../mail/utils/ics.util';
-import type { IcsEventStatus } from '../mail/utils/ics.util';
+import { GroupBookingLink } from '../group-booking-links/entities/group-booking-link.entity';
 import { PluginEventType } from '../plugins/constants/plugin.constants';
-import type { AppointmentEventData } from '../plugins/infrastructure/interfaces/event-handler.interface';
-import { MeetingLinkService } from '../plugins/infrastructure/services/meeting-link.service';
-import { PluginInvokerService } from '../plugins/infrastructure/services/plugin-invoker.service';
 import { Appointment, AttendeeInfo } from './entities/appointment.entity';
 import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
 import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
+import { AppointmentGroup } from './entities/appointment-group.entity';
+import type {
+  AppointmentOutbox,
+  AppointmentOutboxPayload,
+} from './entities/appointment-outbox.entity';
+import { AppointmentGroupRole } from './enums/appointment-group-role.enum';
 import { AppointmentStatus } from './enums/appointment-status.enum';
 import { AppointmentTimeKind } from './enums/appointment-time-kind.enum';
-import { allDayIntervalFromInstants, resolveAppointmentAllDay } from './utils/all-day-interval';
+import { APPOINTMENT_EVENT_RELATIONS } from './services/appointment-event-data.builder';
+import { AppointmentOutboxService } from './services/appointment-outbox.service';
+import { BookingLockService } from './services/booking-lock.service';
+import { allDayIntervalFromInstants } from './utils/all-day-interval';
+import { toUnavailableException } from './utils/availability-exception';
 
 export interface CreateAppointmentResult {
   appointment: Appointment | null;
@@ -53,12 +62,50 @@ export interface AppointmentQueryDto {
   endDate?: string;
 }
 
+export interface GroupBookingMember {
+  calendar: Calendar;
+  policy: ResolvedSchedulingPolicy;
+}
+
+export interface CreateGroupAppointmentsInput {
+  groupBookingLinkId: string;
+  host: GroupBookingMember;
+  participants: GroupBookingMember[];
+  confirmationRequired: boolean;
+  submission: FormSubmission;
+  start: Date;
+  end: Date;
+  hostSyncConnected: boolean;
+  bookingInstanceId?: string;
+}
+
+export interface CreateGroupAppointmentsResult extends CreateAppointmentResult {
+  appointment: Appointment;
+  groupId: string;
+}
+
+interface AppointmentChange {
+  appointment: Appointment;
+  outbox: AppointmentOutbox;
+}
+
+interface IssuedTokens {
+  confirmationToken?: string;
+  cancellationToken: string;
+}
+
+function participantUnavailableException(result: AvailabilityCheckResult): HttpException {
+  if (result.reason === 'external_check_failed') {
+    return toUnavailableException(result.reason);
+  }
+  return new ConflictException('Selected time is no longer available');
+}
+
 @Injectable()
 export class AppointmentsService {
   private readonly logger = new Logger(AppointmentsService.name);
   private readonly CONFIRMATION_TOKEN_EXPIRY_HOURS = 24;
   private readonly CANCELLATION_TOKEN_EXPIRY_DAYS = 30;
-  private readonly appConfig: AppConfig;
 
   constructor(
     @InjectRepository(Appointment)
@@ -73,15 +120,10 @@ export class AppointmentsService {
     private readonly bookingInstanceRepository: Repository<BookingInstance>,
     private readonly dataSource: DataSource,
     private readonly auditService: AuditService,
-    private readonly pluginInvoker: PluginInvokerService,
-    private readonly meetingLinkService: MeetingLinkService,
     private readonly availabilityService: CalendarAvailabilityService,
-    private readonly mailService: MailService,
-    private readonly calendarMembersService: CalendarMembersService,
-    private readonly configService: ConfigService,
-  ) {
-    this.appConfig = this.configService.getOrThrow<AppConfig>('app');
-  }
+    private readonly bookingLock: BookingLockService,
+    private readonly outboxService: AppointmentOutboxService,
+  ) {}
 
   private generateSecureToken(): string {
     return randomBytes(32).toString('hex');
@@ -110,33 +152,102 @@ export class AppointmentsService {
     };
   }
 
-  private getBookingBaseUrl(appointment: Appointment): string {
-    return (
-      appointment.bookingInstance?.baseUrl ||
-      this.appConfig.API_DASHBOARD_URL ||
-      'http://localhost:5173'
+  private async markSubmissionFailed(submission: FormSubmission): Promise<void> {
+    submission.status = SubmissionStatus.FAILED;
+    try {
+      await this.submissionRepository.save(submission);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Could not mark submission ${submission.id} as failed: ${message}`);
+    }
+  }
+
+  private async issueTokens(
+    manager: EntityManager,
+    appointmentId: string,
+    status: AppointmentStatus,
+    end: Date,
+  ): Promise<IssuedTokens> {
+    let confirmationToken: string | undefined;
+    if (status === AppointmentStatus.PENDING) {
+      const savedConfToken = await manager.save(
+        AppointmentConfirmationToken,
+        manager.create(AppointmentConfirmationToken, {
+          appointment: { id: appointmentId },
+          token: this.generateSecureToken(),
+          expiresAt: new Date(Date.now() + this.CONFIRMATION_TOKEN_EXPIRY_HOURS * 60 * 60 * 1000),
+        }),
+      );
+      confirmationToken = savedConfToken.token;
+    }
+
+    const savedCancelToken = await manager.save(
+      AppointmentCancellationToken,
+      manager.create(AppointmentCancellationToken, {
+        appointment: { id: appointmentId },
+        token: this.generateSecureToken(),
+        expiresAt: new Date(
+          end.getTime() + this.CANCELLATION_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+        ),
+      }),
     );
+
+    return { confirmationToken, cancellationToken: savedCancelToken.token };
   }
 
-  private getDashboardBaseUrl(): string {
-    return this.appConfig.API_DASHBOARD_URL || 'http://localhost:5173';
+  private async findBookingInstance(instanceId: string): Promise<BookingInstance | null> {
+    const bookingInstance = await this.bookingInstanceRepository.findOne({
+      where: { instanceId },
+    });
+    if (!bookingInstance) {
+      this.logger.warn(
+        `BookingInstance with instanceId ${instanceId} not found, proceeding without relation`,
+      );
+    }
+    return bookingInstance;
   }
 
-  private getTemplateContext(
-    appointment: Appointment,
-  ): { organizationId: string; formId?: string } | undefined {
-    const orgId = appointment.calendar?.organization?.id;
-    if (!orgId) return undefined;
-    const formId = appointment.formSubmission?.calendarForm?.form?.id;
-    return { organizationId: orgId, formId };
+  private async lockAppointment(
+    manager: EntityManager,
+    appointmentId: string,
+  ): Promise<Appointment> {
+    const locked = await manager.findOne(Appointment, {
+      where: { id: appointmentId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!locked) {
+      throw new NotFoundException('Appointment not found');
+    }
+    return locked;
   }
 
-  private getDashboardCalendarUrl(calendar: {
-    slug: string;
-    organization: { slug: string };
-  }): string {
-    const base = this.getDashboardBaseUrl();
-    return `${base}/organizations/${calendar.organization.slug}/calendars/${calendar.slug}/appointments`;
+  private async tokenAppointmentId(
+    manager: EntityManager,
+    entity: typeof AppointmentConfirmationToken | typeof AppointmentCancellationToken,
+    tokenId: string,
+  ): Promise<string> {
+    const tokenWithRelation = await manager.findOne(entity, {
+      where: { id: tokenId },
+      relations: ['appointment'],
+    });
+    if (!tokenWithRelation?.appointment) {
+      throw new NotFoundException('Appointment not found');
+    }
+    return tokenWithRelation.appointment.id;
+  }
+
+  private async loadWithRelations(
+    manager: EntityManager,
+    appointmentId: string,
+  ): Promise<Appointment> {
+    const appointment = await manager.findOne(Appointment, {
+      where: { id: appointmentId },
+      relations: APPOINTMENT_EVENT_RELATIONS,
+    });
+    if (!appointment) {
+      throw new NotFoundException('Appointment not found');
+    }
+    return appointment;
   }
 
   async checkConflicts(
@@ -171,9 +282,7 @@ export class AppointmentsService {
     const extractedFields = submission.extractedFields;
 
     if (!extractedFields?.startTime || !extractedFields?.endTime) {
-      submission.status = SubmissionStatus.FAILED;
-      await this.submissionRepository.save(submission);
-
+      await this.markSubmissionFailed(submission);
       throw new BadRequestException('Submission missing required start/end time fields');
     }
 
@@ -198,29 +307,8 @@ export class AppointmentsService {
       : await this.availabilityService.isSlotAvailable(availabilityOptions);
 
     if (!availabilityResult.available) {
-      submission.status = SubmissionStatus.FAILED;
-      await this.submissionRepository.save(submission);
-
-      switch (availabilityResult.reason) {
-        case 'outside_schedule':
-          throw new BadRequestException('Selected time is outside calendar availability hours');
-        case 'blocked_by_override':
-          throw new BadRequestException('Selected time is blocked by a calendar override');
-        case 'existing_appointment':
-          throw new ConflictException('Time slot is already booked');
-        case 'external_conflict':
-          throw new ConflictException('Time slot is blocked by an external calendar event');
-        case 'external_check_failed':
-          throw new ServiceUnavailableException(
-            'Could not verify external calendar availability, please try again',
-          );
-        case 'outside_booking_window':
-          throw new BadRequestException(
-            'Selected time is outside the allowed booking window (lead time or horizon)',
-          );
-        default:
-          throw new BadRequestException('Selected time is not available');
-      }
+      await this.markSubmissionFailed(submission);
+      throw toUnavailableException(availabilityResult.reason);
     }
 
     let isAllDay = false;
@@ -228,8 +316,7 @@ export class AppointmentsService {
       try {
         isAllDay = await this.availabilityService.isFullDaySpan(availabilityOptions);
       } catch (error) {
-        submission.status = SubmissionStatus.FAILED;
-        await this.submissionRepository.save(submission);
+        await this.markSubmissionFailed(submission);
 
         this.logger.error(
           `Could not determine all-day span because an external calendar check failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
@@ -252,77 +339,63 @@ export class AppointmentsService {
       ? AppointmentStatus.PENDING
       : AppointmentStatus.CONFIRMED;
 
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
+    const bookingInstance = bookingInstanceId
+      ? await this.findBookingInstance(bookingInstanceId)
+      : null;
 
-    let bookingInstance: BookingInstance | null = null;
-    if (bookingInstanceId) {
-      bookingInstance = await this.bookingInstanceRepository.findOne({
-        where: { instanceId: bookingInstanceId },
-      });
-      if (!bookingInstance) {
-        this.logger.warn(
-          `BookingInstance with instanceId ${bookingInstanceId} not found, proceeding without relation`,
-        );
-      }
-    }
-
-    let savedAppointment: Appointment;
-    let confirmationToken: string | undefined;
-    let cancellationToken: string;
+    let created: AppointmentChange & IssuedTokens;
 
     try {
-      const appointment = queryRunner.manager.create(Appointment, {
-        calendar: { id: calendar.id },
-        formSubmission: { id: submission.id },
-        bookingInstance: bookingInstance ?? undefined,
-        start,
-        end,
-        ...this.buildTimeKindFields(isAllDay, start, end, calendar.timezone),
-        status,
-        attendeeInfo,
-        confirmedAt: status === AppointmentStatus.CONFIRMED ? new Date() : null,
-      });
+      created = await this.dataSource.transaction(async (manager: EntityManager) => {
+        await this.bookingLock.lockCalendars(manager, [calendar.id]);
 
-      savedAppointment = await queryRunner.manager.save(Appointment, appointment);
-
-      submission.status = SubmissionStatus.COMPLETED;
-      await queryRunner.manager.save(FormSubmission, submission);
-
-      if (status === AppointmentStatus.PENDING) {
-        const confToken = queryRunner.manager.create(AppointmentConfirmationToken, {
-          appointment: { id: savedAppointment.id },
-          token: this.generateSecureToken(),
-          expiresAt: new Date(Date.now() + this.CONFIRMATION_TOKEN_EXPIRY_HOURS * 60 * 60 * 1000),
-        });
-        const savedConfToken = await queryRunner.manager.save(
-          AppointmentConfirmationToken,
-          confToken,
+        const internal = await this.availabilityService.checkInternalConflict(
+          manager,
+          calendar.id,
+          start,
+          end,
+          policy,
         );
-        confirmationToken = savedConfToken.token;
-      }
+        if (!internal.available) {
+          throw toUnavailableException(internal.reason);
+        }
 
-      const cancelToken = queryRunner.manager.create(AppointmentCancellationToken, {
-        appointment: { id: savedAppointment.id },
-        token: this.generateSecureToken(),
-        expiresAt: new Date(
-          end.getTime() + this.CANCELLATION_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
-        ),
+        const appointment = await manager.save(
+          Appointment,
+          manager.create(Appointment, {
+            calendar: { id: calendar.id },
+            formSubmission: { id: submission.id },
+            bookingInstance: bookingInstance ?? undefined,
+            start,
+            end,
+            ...this.buildTimeKindFields(isAllDay, start, end, calendar.timezone),
+            status,
+            attendeeInfo,
+            confirmedAt: status === AppointmentStatus.CONFIRMED ? new Date() : null,
+          }),
+        );
+
+        submission.status = SubmissionStatus.COMPLETED;
+        await manager.save(FormSubmission, submission);
+
+        const tokens = await this.issueTokens(manager, appointment.id, status, end);
+
+        const outbox = await this.outboxService.record(
+          manager,
+          appointment.id,
+          PluginEventType.APPOINTMENT_CREATED,
+          { actor: { type: 'system' }, appointmentStatus: status, notify: true },
+        );
+
+        return { appointment, outbox, ...tokens };
       });
-      const savedCancelToken = await queryRunner.manager.save(
-        AppointmentCancellationToken,
-        cancelToken,
-      );
-      cancellationToken = savedCancelToken.token;
-
-      await queryRunner.commitTransaction();
     } catch (error) {
-      await queryRunner.rollbackTransaction();
+      await this.markSubmissionFailed(submission);
       throw error;
-    } finally {
-      await queryRunner.release();
     }
+
+    const savedAppointment = created.appointment;
+    savedAppointment.bookingInstance = bookingInstance;
 
     this.logger.debug(
       `Appointment created: ${savedAppointment.id} (${status}) from submission ${submission.id}`,
@@ -343,101 +416,7 @@ export class AppointmentsService {
       },
     });
 
-    savedAppointment.bookingInstance = bookingInstance;
-    const bookingBaseUrl = this.getBookingBaseUrl(savedAppointment);
-
-    const cancellationUrl = policy.allowCancellation
-      ? `${bookingBaseUrl}/cancel/${cancellationToken}`
-      : undefined;
-
-    const pluginEventData: AppointmentEventData = {
-      appointment: savedAppointment,
-      calendar,
-      formSubmission: {
-        id: submission.id,
-        data: submission.data,
-        extractedFields: submission.extractedFields,
-        metadata: submission.metadata,
-      },
-      calendarForm: {
-        id: calendarForm.id,
-        name: calendarForm.form?.name || calendarForm.slug,
-        slotDuration: Math.round((end.getTime() - start.getTime()) / (60 * 1000)),
-      },
-      organization: {
-        id: calendar.organization.id,
-        name: calendar.organization.name,
-      },
-      urls: {
-        confirmationUrl: confirmationToken
-          ? `${bookingBaseUrl}/confirm/${confirmationToken}`
-          : undefined,
-        cancellationUrl,
-        dashboardUrl: this.getDashboardCalendarUrl(calendar),
-      },
-    };
-
-    const pluginEventMeta = {
-      organizationId: calendar.organization.id,
-      calendarId: calendar.id,
-      data: pluginEventData,
-      actor: { type: 'system' as const },
-    };
-
-    const templateContext = {
-      organizationId: calendar.organization.id,
-      formId: calendarForm.form?.id,
-    };
-
-    if (status === AppointmentStatus.CONFIRMED) {
-      void (async () => {
-        try {
-          await this.pluginInvoker.handleEventAndWait<AppointmentEventData>(
-            PluginEventType.APPOINTMENT_CREATED,
-            pluginEventMeta,
-          );
-        } catch (err: unknown) {
-          const msg = err instanceof Error ? err.message : 'Unknown error';
-          this.logger.error(`Plugin handling failed for appointment created: ${msg}`);
-        }
-
-        try {
-          const meetingUrl = await this.meetingLinkService.getOnlineMeetingUrl(savedAppointment.id);
-          await this.sendAppointmentCreatedEmails(
-            savedAppointment,
-            calendar,
-            attendeeInfo,
-            status,
-            confirmationToken,
-            policy.allowCancellation ? cancellationToken : undefined,
-            meetingUrl ?? undefined,
-            templateContext,
-          );
-        } catch (err: unknown) {
-          const msg = err instanceof Error ? err.message : 'Unknown error';
-          this.logger.error(`Failed to send appointment created emails: ${msg}`);
-        }
-      })();
-    } else {
-      this.pluginInvoker.emit<AppointmentEventData>(
-        PluginEventType.APPOINTMENT_CREATED,
-        pluginEventMeta,
-      );
-
-      this.sendAppointmentCreatedEmails(
-        savedAppointment,
-        calendar,
-        attendeeInfo,
-        status,
-        confirmationToken,
-        policy.allowCancellation ? cancellationToken : undefined,
-        undefined,
-        templateContext,
-      ).catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to send appointment created emails: ${message}`);
-      });
-    }
+    await this.outboxService.dispatch(created.outbox);
 
     const message =
       status === AppointmentStatus.PENDING
@@ -447,122 +426,218 @@ export class AppointmentsService {
     return {
       appointment: savedAppointment,
       message,
-      confirmationToken,
-      cancellationToken,
+      confirmationToken: created.confirmationToken,
+      cancellationToken: created.cancellationToken,
     };
   }
 
-  private async sendAppointmentCreatedEmails(
-    appointment: Appointment,
-    calendar: {
-      id: string;
-      name: string;
-      slug: string;
-      timezone: string;
-      organization: { slug: string };
-    },
-    attendeeInfo: AttendeeInfo,
-    status: AppointmentStatus,
-    confirmationToken?: string,
-    cancellationToken?: string,
-    onlineMeetingUrl?: string,
-    templateContext?: { organizationId: string; formId?: string },
-  ): Promise<void> {
-    const bookingBaseUrl = this.getBookingBaseUrl(appointment);
-    const confirmationUrl = confirmationToken
-      ? `${bookingBaseUrl}/confirm/${confirmationToken}`
-      : undefined;
-    const cancellationUrl = cancellationToken
-      ? `${bookingBaseUrl}/cancel/${cancellationToken}`
-      : undefined;
+  async createGroupFromSubmission(
+    input: CreateGroupAppointmentsInput,
+  ): Promise<CreateGroupAppointmentsResult> {
+    const { host, participants, submission, start, end } = input;
+    const organizationId = host.calendar.organization.id;
 
-    const attendeeEmailData: AttendeeEmailData = {
-      firstName: attendeeInfo.firstName,
-      lastName: attendeeInfo.lastName,
-      email: attendeeInfo.email || '',
-      phone: attendeeInfo.phone,
-    };
-
-    const appointmentEmailData: AppointmentEmailData = {
-      appointmentId: appointment.id,
-      calendarName: calendar.name,
-      start: appointment.start,
-      end: appointment.end,
-      allDay: resolveAppointmentAllDay(appointment),
-      timezone: calendar.timezone,
-      status: status === AppointmentStatus.PENDING ? 'pending' : 'confirmed',
-      onlineMeetingUrl,
-    };
-
-    const icsStatus: IcsEventStatus =
-      status === AppointmentStatus.PENDING ? 'tentative' : 'confirmed';
-    const icsAttachment = generateIcsAttachment({
-      uid: appointment.id,
-      start: appointment.start,
-      end: appointment.end,
-      allDay: resolveAppointmentAllDay(appointment),
-      summary: calendar.name,
-      timezone: calendar.timezone,
-      status: icsStatus,
-      attendee: attendeeInfo.email
-        ? {
-            name:
-              [attendeeInfo.firstName, attendeeInfo.lastName].filter(Boolean).join(' ') ||
-              attendeeInfo.email,
-            email: attendeeInfo.email,
-          }
-        : undefined,
-      sequence: 0,
-      url: onlineMeetingUrl,
-      location: onlineMeetingUrl ? 'Online Meeting' : undefined,
+    const checkOptions = (member: GroupBookingMember) => ({
+      calendarId: member.calendar.id,
+      organizationId,
+      timezone: member.calendar.timezone,
+      start,
+      end,
+      policy: member.policy,
     });
 
-    if (attendeeEmailData.email) {
-      try {
-        await this.mailService.sendAppointmentCreatedEmail(
-          attendeeEmailData,
-          appointmentEmailData,
-          confirmationUrl,
-          cancellationUrl,
-          icsAttachment,
-          templateContext,
-        );
-        this.logger.debug(`Appointment created email sent to attendee: ${attendeeInfo.email}`);
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to send appointment created email to attendee: ${message}`);
-      }
+    const [hostResult, ...participantResults] = await Promise.all([
+      this.availabilityService.isSlotAvailable(checkOptions(host)),
+      ...participants.map((member) =>
+        this.availabilityService.isSlotAvailable(checkOptions(member)),
+      ),
+    ]);
+
+    if (!hostResult.available) {
+      await this.markSubmissionFailed(submission);
+      throw toUnavailableException(hostResult.reason);
     }
+
+    const participantFailure = participantResults.find((result) => !result.available);
+    if (participantFailure) {
+      await this.markSubmissionFailed(submission);
+      throw participantUnavailableException(participantFailure);
+    }
+
+    const status = input.confirmationRequired
+      ? AppointmentStatus.PENDING
+      : AppointmentStatus.CONFIRMED;
+    const confirmedAt = status === AppointmentStatus.CONFIRMED ? new Date() : null;
+
+    const bookingInstance = input.bookingInstanceId
+      ? await this.findBookingInstance(input.bookingInstanceId)
+      : null;
+
+    const attendeeInfo: AttendeeInfo = {
+      firstName: submission.extractedFields?.firstName,
+      lastName: submission.extractedFields?.lastName,
+      email: submission.extractedFields?.email,
+      phone: submission.extractedFields?.phone,
+    };
+
+    let created: {
+      group: AppointmentGroup;
+      appointments: Appointment[];
+      outbox: AppointmentOutbox[];
+    } & IssuedTokens;
 
     try {
-      const owners = await this.calendarMembersService.getCalendarOwners(calendar.id);
-      const dashboardUrl = this.getDashboardCalendarUrl(calendar);
+      created = await this.dataSource.transaction(async (manager: EntityManager) => {
+        await this.bookingLock.lockCalendars(manager, [
+          host.calendar.id,
+          ...participants.map((member) => member.calendar.id),
+        ]);
 
-      for (const owner of owners) {
-        try {
-          await this.mailService.sendAppointmentOwnerNotification(
-            owner,
-            attendeeEmailData,
-            appointmentEmailData,
-            'created',
-            dashboardUrl,
-            undefined,
-            undefined,
-            icsAttachment,
-            templateContext,
+        const hostConflict = await this.availabilityService.checkInternalConflict(
+          manager,
+          host.calendar.id,
+          start,
+          end,
+          host.policy,
+        );
+        if (!hostConflict.available) {
+          throw toUnavailableException(hostConflict.reason);
+        }
+
+        for (const member of participants) {
+          const conflict = await this.availabilityService.checkInternalConflict(
+            manager,
+            member.calendar.id,
+            start,
+            end,
+            member.policy,
           );
-          this.logger.debug(`Appointment notification sent to owner: ${owner.email}`);
-        } catch (err: unknown) {
-          const message = err instanceof Error ? err.message : 'Unknown error';
-          this.logger.error(
-            `Failed to send appointment notification to owner ${owner.email}: ${message}`,
+          if (!conflict.available) {
+            throw participantUnavailableException(conflict);
+          }
+        }
+
+        const group = await manager.save(
+          AppointmentGroup,
+          manager.create(AppointmentGroup, {
+            organization: { id: organizationId },
+            groupBookingLink: { id: input.groupBookingLinkId },
+            hostCalendar: { id: host.calendar.id },
+            hostSyncConnected: input.hostSyncConnected,
+          }),
+        );
+
+        const members: [GroupBookingMember, AppointmentGroupRole][] = [
+          [host, AppointmentGroupRole.HOST],
+          ...participants.map(
+            (member) =>
+              [member, AppointmentGroupRole.PARTICIPANT] as [
+                GroupBookingMember,
+                AppointmentGroupRole,
+              ],
+          ),
+        ];
+
+        const appointments: Appointment[] = [];
+        for (const [member, groupRole] of members) {
+          appointments.push(
+            await manager.save(
+              Appointment,
+              manager.create(Appointment, {
+                calendar: { id: member.calendar.id },
+                formSubmission: { id: submission.id },
+                bookingInstance: bookingInstance ?? undefined,
+                group: { id: group.id },
+                groupRole,
+                start,
+                end,
+                ...this.buildTimeKindFields(false, start, end, member.calendar.timezone),
+                status,
+                attendeeInfo,
+                confirmedAt,
+              }),
+            ),
           );
         }
-      }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      this.logger.error(`Failed to get calendar owners for notification: ${message}`);
+
+        submission.status = SubmissionStatus.COMPLETED;
+        await manager.save(FormSubmission, submission);
+
+        const hostAppointment = appointments[0];
+        const tokens = await this.issueTokens(manager, hostAppointment.id, status, end);
+
+        await manager.increment(
+          GroupBookingLink,
+          { id: input.groupBookingLinkId },
+          'bookingCount',
+          1,
+        );
+        await manager.update(GroupBookingLink, input.groupBookingLinkId, {
+          lastBookedAt: new Date(),
+        });
+
+        const outbox: AppointmentOutbox[] = [];
+        for (const appointment of appointments) {
+          outbox.push(
+            await this.outboxService.record(
+              manager,
+              appointment.id,
+              PluginEventType.APPOINTMENT_CREATED,
+              {
+                actor: { type: 'system' },
+                appointmentStatus: status,
+                notify: appointment.id === hostAppointment.id,
+              },
+            ),
+          );
+        }
+
+        return { group, appointments, outbox, ...tokens };
+      });
+    } catch (error) {
+      await this.markSubmissionFailed(submission);
+      throw error;
     }
+
+    const [hostAppointment] = created.appointments;
+    hostAppointment.bookingInstance = bookingInstance;
+
+    this.logger.debug(
+      `Group appointment ${created.group.id} created with ${created.appointments.length} appointments (${status}) from submission ${submission.id}`,
+    );
+
+    for (const appointment of created.appointments) {
+      this.auditService.log({
+        actorType: ActorType.SYSTEM,
+        eventType: EventTypes.APPOINTMENT.CREATED,
+        resourceType: 'appointment',
+        resourceId: appointment.id,
+        status: AuditStatus.SUCCESS,
+        metadata: {
+          calendarId: appointment.calendar.id,
+          submissionId: submission.id,
+          appointmentStatus: status,
+          groupId: created.group.id,
+          groupRole: appointment.groupRole,
+          groupBookingLinkId: input.groupBookingLinkId,
+          start: start.toISOString(),
+          end: end.toISOString(),
+        },
+      });
+    }
+
+    await this.outboxService.dispatch(created.outbox);
+
+    return {
+      appointment: hostAppointment,
+      groupId: created.group.id,
+      message:
+        status === AppointmentStatus.PENDING
+          ? 'Booking submitted. Awaiting confirmation.'
+          : 'Booking confirmed.',
+      confirmationToken: created.confirmationToken,
+      cancellationToken: created.cancellationToken,
+    };
   }
 
   async findById(appointmentId: string): Promise<Appointment> {
@@ -575,6 +650,10 @@ export class AppointmentsService {
         'formSubmission.calendarForm',
         'formSubmission.calendarForm.form',
         'bookingInstance',
+        'group',
+        'group.groupBookingLink',
+        'group.appointments',
+        'group.appointments.calendar',
       ],
     });
 
@@ -591,6 +670,10 @@ export class AppointmentsService {
     const queryBuilder = this.appointmentRepository
       .createQueryBuilder('appointment')
       .leftJoinAndSelect('appointment.formSubmission', 'submission')
+      .leftJoinAndSelect('appointment.group', 'group')
+      .leftJoinAndSelect('group.groupBookingLink', 'groupLink')
+      .leftJoinAndSelect('group.appointments', 'groupMember')
+      .leftJoinAndSelect('groupMember.calendar', 'groupMemberCalendar')
       .where('appointment.calendarId = :calendarId', { calendarId });
 
     if (status) {
@@ -630,385 +713,368 @@ export class AppointmentsService {
     };
   }
 
+  private async lockAffected(
+    manager: EntityManager,
+    appointmentId: string,
+  ): Promise<{ anchor: Appointment; targets: Appointment[] }> {
+    const reference = await manager.findOne(Appointment, {
+      where: { id: appointmentId },
+      relations: { group: true },
+    });
+    if (!reference) {
+      throw new NotFoundException('Appointment not found');
+    }
+
+    if (!reference.group) {
+      const anchor = await this.lockAppointment(manager, appointmentId);
+      return { anchor, targets: [anchor] };
+    }
+
+    await manager
+      .createQueryBuilder(AppointmentGroup, 'appointmentGroup')
+      .where('appointmentGroup.id = :groupId', { groupId: reference.group.id })
+      .setLock('pessimistic_write')
+      .getOne();
+
+    const targets = await manager
+      .createQueryBuilder(Appointment, 'appointment')
+      .where('appointment.groupId = :groupId', { groupId: reference.group.id })
+      .orderBy('appointment.id', 'ASC')
+      .setLock('pessimistic_write')
+      .getMany();
+
+    const anchor = targets.find((target) => target.id === appointmentId);
+    if (!anchor) {
+      throw new NotFoundException('Appointment not found');
+    }
+    return { anchor, targets };
+  }
+
+  private notifyTargetId(anchor: Appointment, targets: Appointment[]): string {
+    return (targets.find((target) => target.groupRole === AppointmentGroupRole.HOST) ?? anchor).id;
+  }
+
+  private async applyTransition(
+    manager: EntityManager,
+    targets: Appointment[],
+    notifyId: string,
+    changes: Partial<
+      Pick<Appointment, 'status' | 'confirmedAt' | 'cancelledAt' | 'cancellationReason'>
+    >,
+    eventType: PluginEventType,
+    payload: Omit<AppointmentOutboxPayload, 'notify'>,
+  ): Promise<AppointmentOutbox[]> {
+    const outbox: AppointmentOutbox[] = [];
+    for (const target of targets) {
+      await manager.update(Appointment, target.id, changes);
+      Object.assign(target, changes);
+      outbox.push(
+        await this.outboxService.record(manager, target.id, eventType, {
+          ...payload,
+          notify: target.id === notifyId,
+        }),
+      );
+    }
+    return outbox;
+  }
+
+  private refreshLoadedMembers(appointment: Appointment, changed: Appointment[]): void {
+    for (const member of appointment.group?.appointments ?? []) {
+      const updated = changed.find((target) => target.id === member.id);
+      if (updated) {
+        member.status = updated.status;
+        member.confirmedAt = updated.confirmedAt;
+        member.cancelledAt = updated.cancelledAt;
+        member.cancellationReason = updated.cancellationReason;
+      }
+    }
+  }
+
+  private assertConfirmable(anchor: Appointment): void {
+    if (anchor.groupRole === AppointmentGroupRole.PARTICIPANT) {
+      throw new BadRequestException(
+        'Group bookings can only be confirmed from the host appointment',
+      );
+    }
+  }
+
   async confirm(appointmentId: string, userId: string): Promise<Appointment> {
     const appointment = await this.findById(appointmentId);
 
-    if (appointment.status === AppointmentStatus.CONFIRMED) {
-      throw new BadRequestException('Appointment is already confirmed');
-    }
+    const { outbox, affected } = await this.dataSource.transaction(
+      async (manager: EntityManager) => {
+        const { anchor, targets } = await this.lockAffected(manager, appointmentId);
 
-    if (appointment.status === AppointmentStatus.CANCELLED) {
-      throw new BadRequestException('Cannot confirm a cancelled appointment');
-    }
+        if (anchor.status === AppointmentStatus.CONFIRMED) {
+          throw new BadRequestException('Appointment is already confirmed');
+        }
 
-    appointment.status = AppointmentStatus.CONFIRMED;
-    appointment.confirmedAt = new Date();
+        if (anchor.status === AppointmentStatus.CANCELLED) {
+          throw new BadRequestException('Cannot confirm a cancelled appointment');
+        }
 
-    const updated = await this.appointmentRepository.save(appointment);
-    updated.bookingInstance = appointment.bookingInstance;
+        this.assertConfirmable(anchor);
 
-    this.auditService.log({
-      actorId: userId,
-      actorType: ActorType.USER,
-      eventType: EventTypes.APPOINTMENT.CONFIRMED,
-      resourceType: 'appointment',
-      resourceId: appointmentId,
-      status: AuditStatus.SUCCESS,
-    });
+        const pending = targets.filter((target) => target.status === AppointmentStatus.PENDING);
+        const confirmedAt = new Date();
+        appointment.status = AppointmentStatus.CONFIRMED;
+        appointment.confirmedAt = confirmedAt;
 
-    const bookingBaseUrl = this.getBookingBaseUrl(appointment);
-    const formSubmission = appointment.formSubmission;
-    const policy = resolveSchedulingPolicy(
-      appointment.calendar,
-      formSubmission?.calendarForm ?? null,
+        return {
+          affected: pending,
+          outbox: await this.applyTransition(
+            manager,
+            pending,
+            anchor.id,
+            { status: AppointmentStatus.CONFIRMED, confirmedAt },
+            PluginEventType.APPOINTMENT_CONFIRMED,
+            {
+              actor: { type: 'user', userId },
+              appointmentStatus: AppointmentStatus.CONFIRMED,
+            },
+          ),
+        };
+      },
     );
 
-    const cancelToken = policy.allowCancellation
-      ? await this.cancellationTokenRepository.findOne({
-          where: { appointment: { id: appointment.id }, isUsed: false },
-        })
-      : null;
+    this.refreshLoadedMembers(appointment, affected);
 
-    this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
-      organizationId: appointment.calendar.organization.id,
-      calendarId: appointment.calendar.id,
-      data: {
-        appointment: updated,
-        calendar: appointment.calendar,
-        formSubmission: formSubmission
-          ? {
-              id: formSubmission.id,
-              data: formSubmission.data,
-              extractedFields: formSubmission.extractedFields,
-              metadata: formSubmission.metadata,
-            }
-          : undefined,
-        organization: {
-          id: appointment.calendar.organization.id,
-          name: appointment.calendar.organization.name,
-        },
-        urls: {
-          cancellationUrl: cancelToken
-            ? `${bookingBaseUrl}/cancel/${cancelToken.token}`
-            : undefined,
-          dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
-        },
-      },
-      actor: { type: 'user', userId },
-    });
+    for (const target of affected) {
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.APPOINTMENT.CONFIRMED,
+        resourceType: 'appointment',
+        resourceId: target.id,
+        status: AuditStatus.SUCCESS,
+      });
+    }
 
-    this.sendAppointmentConfirmedEmails(updated).catch((err: unknown) => {
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      this.logger.error(`Failed to send appointment confirmed emails: ${message}`);
-    });
+    await this.outboxService.dispatch(outbox);
 
-    return updated;
+    return appointment;
   }
 
   async cancel(appointmentId: string, userId: string, reason?: string): Promise<Appointment> {
     const appointment = await this.findById(appointmentId);
 
-    if (appointment.status === AppointmentStatus.CANCELLED) {
-      throw new BadRequestException('Appointment is already cancelled');
+    const { outbox, affected } = await this.dataSource.transaction(
+      async (manager: EntityManager) => {
+        const { anchor, targets } = await this.lockAffected(manager, appointmentId);
+
+        if (anchor.status === AppointmentStatus.CANCELLED) {
+          throw new BadRequestException('Appointment is already cancelled');
+        }
+
+        const active = targets.filter((target) => target.status !== AppointmentStatus.CANCELLED);
+        const cancelledAt = new Date();
+        appointment.status = AppointmentStatus.CANCELLED;
+        appointment.cancelledAt = cancelledAt;
+        appointment.cancellationReason = reason || null;
+
+        return {
+          affected: active,
+          outbox: await this.applyTransition(
+            manager,
+            active,
+            this.notifyTargetId(anchor, active),
+            {
+              status: AppointmentStatus.CANCELLED,
+              cancelledAt,
+              cancellationReason: reason || null,
+            },
+            PluginEventType.APPOINTMENT_CANCELLED,
+            {
+              actor: { type: 'user', userId },
+              appointmentStatus: AppointmentStatus.CANCELLED,
+              reason,
+              cancelledBy: 'admin',
+            },
+          ),
+        };
+      },
+    );
+
+    this.refreshLoadedMembers(appointment, affected);
+
+    for (const target of affected) {
+      this.auditService.log({
+        actorId: userId,
+        actorType: ActorType.USER,
+        eventType: EventTypes.APPOINTMENT.CANCELLED,
+        resourceType: 'appointment',
+        resourceId: target.id,
+        status: AuditStatus.SUCCESS,
+        metadata: { reason },
+      });
     }
 
-    appointment.status = AppointmentStatus.CANCELLED;
-    appointment.cancelledAt = new Date();
-    appointment.cancellationReason = reason || null;
+    await this.outboxService.dispatch(outbox);
 
-    const updated = await this.appointmentRepository.save(appointment);
-
-    this.auditService.log({
-      actorId: userId,
-      actorType: ActorType.USER,
-      eventType: EventTypes.APPOINTMENT.CANCELLED,
-      resourceType: 'appointment',
-      resourceId: appointmentId,
-      status: AuditStatus.SUCCESS,
-      metadata: { reason },
-    });
-
-    const formSubmission = appointment.formSubmission;
-
-    this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
-      organizationId: appointment.calendar.organization.id,
-      calendarId: appointment.calendar.id,
-      data: {
-        appointment: updated,
-        calendar: appointment.calendar,
-        reason,
-        formSubmission: formSubmission
-          ? {
-              id: formSubmission.id,
-              data: formSubmission.data,
-              extractedFields: formSubmission.extractedFields,
-              metadata: formSubmission.metadata,
-            }
-          : undefined,
-        organization: {
-          id: appointment.calendar.organization.id,
-          name: appointment.calendar.organization.name,
-        },
-        urls: {
-          dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
-        },
-      },
-      actor: { type: 'user', userId },
-    });
-
-    this.sendAppointmentCancelledEmails(updated, 'admin', reason).catch((err: unknown) => {
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      this.logger.error(`Failed to send appointment cancelled emails: ${message}`);
-    });
-
-    return updated;
+    return appointment;
   }
 
   async confirmByToken(token: string): Promise<Appointment> {
-    return this.dataSource.transaction(async (manager: EntityManager) => {
-      const lockedToken = await manager.findOne(AppointmentConfirmationToken, {
-        where: { token },
-        lock: { mode: 'pessimistic_write' },
-      });
+    const { appointment, outbox, affected } = await this.dataSource.transaction(
+      async (manager: EntityManager) => {
+        const lockedToken = await manager.findOne(AppointmentConfirmationToken, {
+          where: { token },
+          lock: { mode: 'pessimistic_write' },
+        });
 
-      if (!lockedToken) {
-        throw new NotFoundException('Invalid confirmation token');
-      }
+        if (!lockedToken) {
+          throw new NotFoundException('Invalid confirmation token');
+        }
 
-      if (lockedToken.isUsed) {
-        throw new BadRequestException('Token has already been used');
-      }
+        if (lockedToken.isUsed) {
+          throw new BadRequestException('Token has already been used');
+        }
 
-      if (new Date() > lockedToken.expiresAt) {
-        throw new BadRequestException('Confirmation token has expired');
-      }
+        if (new Date() > lockedToken.expiresAt) {
+          throw new BadRequestException('Confirmation token has expired');
+        }
 
-      const tokenWithRelation = await manager.findOne(AppointmentConfirmationToken, {
-        where: { id: lockedToken.id },
-        relations: ['appointment'],
-      });
-
-      const appointment = await manager.findOne(Appointment, {
-        where: { id: tokenWithRelation!.appointment.id },
-        relations: [
-          'calendar',
-          'calendar.organization',
-          'formSubmission',
-          'formSubmission.calendarForm',
-          'formSubmission.calendarForm.form',
-          'bookingInstance',
-        ],
-      });
-
-      if (!appointment) {
-        throw new NotFoundException('Appointment not found');
-      }
-
-      if (appointment.status !== AppointmentStatus.PENDING) {
-        throw new BadRequestException(
-          `Cannot confirm appointment with status: ${appointment.status}`,
+        const appointmentId = await this.tokenAppointmentId(
+          manager,
+          AppointmentConfirmationToken,
+          lockedToken.id,
         );
-      }
+        const { anchor, targets } = await this.lockAffected(manager, appointmentId);
 
-      appointment.status = AppointmentStatus.CONFIRMED;
-      appointment.confirmedAt = new Date();
-      const updated = await manager.save(Appointment, appointment);
-      updated.bookingInstance = appointment.bookingInstance;
+        if (anchor.status !== AppointmentStatus.PENDING) {
+          throw new BadRequestException(`Cannot confirm appointment with status: ${anchor.status}`);
+        }
 
-      lockedToken.isUsed = true;
-      lockedToken.usedAt = new Date();
-      await manager.save(AppointmentConfirmationToken, lockedToken);
+        this.assertConfirmable(anchor);
 
+        const pending = targets.filter((target) => target.status === AppointmentStatus.PENDING);
+        const confirmedAt = new Date();
+        const outbox = await this.applyTransition(
+          manager,
+          pending,
+          anchor.id,
+          { status: AppointmentStatus.CONFIRMED, confirmedAt },
+          PluginEventType.APPOINTMENT_CONFIRMED,
+          { actor: { type: 'token' }, appointmentStatus: AppointmentStatus.CONFIRMED },
+        );
+
+        lockedToken.isUsed = true;
+        lockedToken.usedAt = confirmedAt;
+        await manager.save(AppointmentConfirmationToken, lockedToken);
+
+        return {
+          appointment: await this.loadWithRelations(manager, anchor.id),
+          outbox,
+          affected: pending,
+        };
+      },
+    );
+
+    for (const target of affected) {
       this.auditService.log({
         actorType: ActorType.SYSTEM,
         eventType: EventTypes.APPOINTMENT.CONFIRMED,
         resourceType: 'appointment',
-        resourceId: appointment.id,
+        resourceId: target.id,
         status: AuditStatus.SUCCESS,
         metadata: { via: 'token' },
       });
+    }
 
-      const bookingBaseUrl = this.getBookingBaseUrl(appointment);
-      const formSubmission = appointment.formSubmission;
-      const calendarForm = formSubmission?.calendarForm;
-      const slotDuration = Math.round(
-        (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
-      );
+    await this.outboxService.dispatch(outbox);
 
-      const policy = resolveSchedulingPolicy(appointment.calendar, calendarForm ?? null);
-      const cancelToken = policy.allowCancellation
-        ? await manager.findOne(AppointmentCancellationToken, {
-            where: { appointment: { id: appointment.id }, isUsed: false },
-          })
-        : null;
-
-      this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CONFIRMED, {
-        organizationId: appointment.calendar.organization.id,
-        calendarId: appointment.calendar.id,
-        data: {
-          appointment: updated,
-          calendar: appointment.calendar,
-          formSubmission: formSubmission
-            ? {
-                id: formSubmission.id,
-                data: formSubmission.data,
-                extractedFields: formSubmission.extractedFields,
-                metadata: formSubmission.metadata,
-              }
-            : undefined,
-          calendarForm: calendarForm
-            ? {
-                id: calendarForm.id,
-                name: calendarForm.form?.name || calendarForm.slug,
-                slotDuration,
-              }
-            : undefined,
-          organization: {
-            id: appointment.calendar.organization.id,
-            name: appointment.calendar.organization.name,
-          },
-          urls: {
-            cancellationUrl: cancelToken
-              ? `${bookingBaseUrl}/cancel/${cancelToken.token}`
-              : undefined,
-            dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
-          },
-        },
-        actor: { type: 'token' },
-      });
-
-      this.sendAppointmentConfirmedEmails(updated).catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to send appointment confirmed emails: ${message}`);
-      });
-
-      return updated;
-    });
+    return appointment;
   }
 
   async cancelByToken(token: string, reason?: string): Promise<void> {
-    await this.dataSource.transaction(async (manager: EntityManager) => {
-      const lockedToken = await manager.findOne(AppointmentCancellationToken, {
-        where: { token },
-        lock: { mode: 'pessimistic_write' },
-      });
+    const { outbox, affected } = await this.dataSource.transaction(
+      async (manager: EntityManager) => {
+        const lockedToken = await manager.findOne(AppointmentCancellationToken, {
+          where: { token },
+          lock: { mode: 'pessimistic_write' },
+        });
 
-      if (!lockedToken) {
-        throw new NotFoundException('Invalid cancellation token');
-      }
+        if (!lockedToken) {
+          throw new NotFoundException('Invalid cancellation token');
+        }
 
-      if (lockedToken.isUsed) {
-        throw new BadRequestException('Token has already been used');
-      }
+        if (lockedToken.isUsed) {
+          throw new BadRequestException('Token has already been used');
+        }
 
-      if (lockedToken.expiresAt && new Date() > lockedToken.expiresAt) {
-        throw new BadRequestException('Cancellation token has expired');
-      }
+        if (lockedToken.expiresAt && new Date() > lockedToken.expiresAt) {
+          throw new BadRequestException('Cancellation token has expired');
+        }
 
-      const tokenWithRelation = await manager.findOne(AppointmentCancellationToken, {
-        where: { id: lockedToken.id },
-        relations: ['appointment'],
-      });
+        const appointmentId = await this.tokenAppointmentId(
+          manager,
+          AppointmentCancellationToken,
+          lockedToken.id,
+        );
+        const { anchor, targets } = await this.lockAffected(manager, appointmentId);
+        const appointment = await this.loadWithRelations(manager, anchor.id);
 
-      const appointment = await manager.findOne(Appointment, {
-        where: { id: tokenWithRelation!.appointment.id },
-        relations: [
-          'calendar',
-          'calendar.organization',
-          'formSubmission',
-          'formSubmission.calendarForm',
-          'formSubmission.calendarForm.form',
-          'bookingInstance',
-        ],
-      });
+        if (anchor.status === AppointmentStatus.CANCELLED) {
+          throw new BadRequestException('Appointment is already cancelled');
+        }
 
-      if (!appointment) {
-        throw new NotFoundException('Appointment not found');
-      }
+        const policy = resolveSchedulingPolicy(
+          appointment.calendar,
+          appointment.formSubmission?.calendarForm ?? null,
+        );
 
-      if (appointment.status === AppointmentStatus.CANCELLED) {
-        throw new BadRequestException('Appointment is already cancelled');
-      }
+        if (!policy.allowCancellation) {
+          throw new ForbiddenException('Self-cancellation is not allowed for this booking');
+        }
 
-      const policy = resolveSchedulingPolicy(
-        appointment.calendar,
-        appointment.formSubmission?.calendarForm ?? null,
-      );
+        if (
+          policy.cancellationCutoffMin !== null &&
+          anchor.start.getTime() - Date.now() < policy.cancellationCutoffMin * 60_000
+        ) {
+          throw new BadRequestException('Cancellation window has closed');
+        }
 
-      if (!policy.allowCancellation) {
-        throw new ForbiddenException('Self-cancellation is not allowed for this booking');
-      }
+        const active = targets.filter((target) => target.status !== AppointmentStatus.CANCELLED);
+        const cancelledAt = new Date();
+        const outbox = await this.applyTransition(
+          manager,
+          active,
+          this.notifyTargetId(anchor, active),
+          {
+            status: AppointmentStatus.CANCELLED,
+            cancelledAt,
+            cancellationReason: reason || null,
+          },
+          PluginEventType.APPOINTMENT_CANCELLED,
+          {
+            actor: { type: 'token' },
+            appointmentStatus: AppointmentStatus.CANCELLED,
+            reason,
+            cancelledBy: 'attendee',
+          },
+        );
 
-      if (
-        policy.cancellationCutoffMin !== null &&
-        appointment.start.getTime() - Date.now() < policy.cancellationCutoffMin * 60_000
-      ) {
-        throw new BadRequestException('Cancellation window has closed');
-      }
+        lockedToken.isUsed = true;
+        lockedToken.usedAt = cancelledAt;
+        lockedToken.reason = reason || null;
+        await manager.save(AppointmentCancellationToken, lockedToken);
 
-      appointment.status = AppointmentStatus.CANCELLED;
-      appointment.cancelledAt = new Date();
-      appointment.cancellationReason = reason || null;
-      const updated = await manager.save(Appointment, appointment);
+        return { outbox, affected: active };
+      },
+    );
 
-      lockedToken.isUsed = true;
-      lockedToken.usedAt = new Date();
-      lockedToken.reason = reason || null;
-      await manager.save(AppointmentCancellationToken, lockedToken);
-
+    for (const target of affected) {
       this.auditService.log({
         actorType: ActorType.SYSTEM,
         eventType: EventTypes.APPOINTMENT.CANCELLED,
         resourceType: 'appointment',
-        resourceId: appointment.id,
+        resourceId: target.id,
         status: AuditStatus.SUCCESS,
         metadata: { via: 'token', reason },
       });
+    }
 
-      const formSubmission = appointment.formSubmission;
-      const calendarForm = formSubmission?.calendarForm;
-      const slotDuration = Math.round(
-        (appointment.end.getTime() - appointment.start.getTime()) / (60 * 1000),
-      );
-
-      this.pluginInvoker.emit<AppointmentEventData>(PluginEventType.APPOINTMENT_CANCELLED, {
-        organizationId: appointment.calendar.organization.id,
-        calendarId: appointment.calendar.id,
-        data: {
-          appointment: updated,
-          calendar: appointment.calendar,
-          reason,
-          formSubmission: formSubmission
-            ? {
-                id: formSubmission.id,
-                data: formSubmission.data,
-                extractedFields: formSubmission.extractedFields,
-                metadata: formSubmission.metadata,
-              }
-            : undefined,
-          calendarForm: calendarForm
-            ? {
-                id: calendarForm.id,
-                name: calendarForm.form?.name || calendarForm.slug,
-                slotDuration,
-              }
-            : undefined,
-          organization: {
-            id: appointment.calendar.organization.id,
-            name: appointment.calendar.organization.name,
-          },
-          urls: {
-            dashboardUrl: this.getDashboardCalendarUrl(appointment.calendar),
-          },
-        },
-        actor: { type: 'token' },
-      });
-
-      this.sendAppointmentCancelledEmails(updated, 'attendee', reason).catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to send appointment cancelled emails: ${message}`);
-      });
-    });
+    await this.outboxService.dispatch(outbox);
   }
 
   async getByConfirmationToken(token: string): Promise<Appointment> {
@@ -1035,209 +1101,5 @@ export class AppointmentsService {
     }
 
     return this.findById(tokenRecord.appointment.id);
-  }
-
-  private async sendAppointmentConfirmedEmails(appointment: Appointment): Promise<void> {
-    const bookingBaseUrl = this.getBookingBaseUrl(appointment);
-
-    const policy = resolveSchedulingPolicy(
-      appointment.calendar,
-      appointment.formSubmission?.calendarForm ?? null,
-    );
-
-    const cancelToken = policy.allowCancellation
-      ? await this.cancellationTokenRepository.findOne({
-          where: { appointment: { id: appointment.id }, isUsed: false },
-        })
-      : null;
-    const cancellationUrl = cancelToken
-      ? `${bookingBaseUrl}/cancel/${cancelToken.token}`
-      : undefined;
-
-    const onlineMeetingUrl =
-      (await this.meetingLinkService.getOnlineMeetingUrl(appointment.id)) ?? undefined;
-
-    const attendeeEmailData: AttendeeEmailData = {
-      firstName: appointment.attendeeInfo?.firstName,
-      lastName: appointment.attendeeInfo?.lastName,
-      email: appointment.attendeeInfo?.email || '',
-      phone: appointment.attendeeInfo?.phone,
-    };
-
-    const appointmentEmailData: AppointmentEmailData = {
-      appointmentId: appointment.id,
-      calendarName: appointment.calendar?.name || 'Calendar',
-      start: appointment.start,
-      end: appointment.end,
-      allDay: resolveAppointmentAllDay(appointment),
-      timezone: appointment.calendar?.timezone || 'UTC',
-      status: 'confirmed',
-      onlineMeetingUrl,
-    };
-
-    const icsAttachment = generateIcsAttachment({
-      uid: appointment.id,
-      start: appointment.start,
-      end: appointment.end,
-      allDay: resolveAppointmentAllDay(appointment),
-      summary: appointment.calendar?.name || 'Calendar',
-      timezone: appointment.calendar?.timezone || 'UTC',
-      status: 'confirmed',
-      attendee: appointment.attendeeInfo?.email
-        ? {
-            name:
-              [appointment.attendeeInfo.firstName, appointment.attendeeInfo.lastName]
-                .filter(Boolean)
-                .join(' ') || appointment.attendeeInfo.email,
-            email: appointment.attendeeInfo.email,
-          }
-        : undefined,
-      sequence: 1,
-      url: onlineMeetingUrl,
-      location: onlineMeetingUrl ? 'Online Meeting' : undefined,
-    });
-
-    if (attendeeEmailData.email) {
-      try {
-        await this.mailService.sendAppointmentConfirmedEmail(
-          attendeeEmailData,
-          appointmentEmailData,
-          cancellationUrl,
-          icsAttachment,
-          this.getTemplateContext(appointment),
-        );
-        this.logger.debug(
-          `Appointment confirmed email sent to attendee: ${attendeeEmailData.email}`,
-        );
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to send appointment confirmed email to attendee: ${message}`);
-      }
-    }
-
-    if (appointment.calendar?.id) {
-      try {
-        const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
-        const dashboardUrl = this.getDashboardCalendarUrl(appointment.calendar);
-
-        for (const owner of owners) {
-          try {
-            await this.mailService.sendAppointmentOwnerNotification(
-              owner,
-              attendeeEmailData,
-              appointmentEmailData,
-              'confirmed',
-              dashboardUrl,
-              undefined,
-              undefined,
-              icsAttachment,
-              this.getTemplateContext(appointment),
-            );
-            this.logger.debug(`Appointment confirmed notification sent to owner: ${owner.email}`);
-          } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Unknown error';
-            this.logger.error(
-              `Failed to send appointment confirmed notification to owner ${owner.email}: ${message}`,
-            );
-          }
-        }
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to get calendar owners for notification: ${message}`);
-      }
-    }
-  }
-
-  private async sendAppointmentCancelledEmails(
-    appointment: Appointment,
-    cancelledBy: 'attendee' | 'admin',
-    reason?: string,
-  ): Promise<void> {
-    const attendeeEmailData: AttendeeEmailData = {
-      firstName: appointment.attendeeInfo?.firstName,
-      lastName: appointment.attendeeInfo?.lastName,
-      email: appointment.attendeeInfo?.email || '',
-      phone: appointment.attendeeInfo?.phone,
-    };
-
-    const appointmentEmailData: AppointmentEmailData = {
-      appointmentId: appointment.id,
-      calendarName: appointment.calendar?.name || 'Calendar',
-      start: appointment.start,
-      end: appointment.end,
-      allDay: resolveAppointmentAllDay(appointment),
-      timezone: appointment.calendar?.timezone || 'UTC',
-      status: 'cancelled',
-    };
-
-    const icsAttachment = generateIcsAttachment({
-      uid: appointment.id,
-      start: appointment.start,
-      end: appointment.end,
-      allDay: resolveAppointmentAllDay(appointment),
-      summary: appointment.calendar?.name || 'Calendar',
-      timezone: appointment.calendar?.timezone || 'UTC',
-      status: 'cancelled',
-      attendee: appointment.attendeeInfo?.email
-        ? {
-            name:
-              [appointment.attendeeInfo.firstName, appointment.attendeeInfo.lastName]
-                .filter(Boolean)
-                .join(' ') || appointment.attendeeInfo.email,
-            email: appointment.attendeeInfo.email,
-          }
-        : undefined,
-      sequence: 2,
-    });
-
-    if (attendeeEmailData.email) {
-      try {
-        await this.mailService.sendAppointmentCancelledEmail(
-          attendeeEmailData,
-          appointmentEmailData,
-          reason,
-          icsAttachment,
-          this.getTemplateContext(appointment),
-        );
-        this.logger.debug(
-          `Appointment cancelled email sent to attendee: ${attendeeEmailData.email}`,
-        );
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to send appointment cancelled email to attendee: ${message}`);
-      }
-    }
-
-    if (appointment.calendar?.id) {
-      try {
-        const owners = await this.calendarMembersService.getCalendarOwners(appointment.calendar.id);
-        const dashboardUrl = this.getDashboardCalendarUrl(appointment.calendar);
-
-        for (const owner of owners) {
-          try {
-            await this.mailService.sendAppointmentOwnerNotification(
-              owner,
-              attendeeEmailData,
-              appointmentEmailData,
-              'cancelled',
-              dashboardUrl,
-              cancelledBy,
-              reason,
-              icsAttachment,
-              this.getTemplateContext(appointment),
-            );
-            this.logger.debug(`Appointment cancelled notification sent to owner: ${owner.email}`);
-          } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Unknown error';
-            this.logger.error(
-              `Failed to send appointment cancelled notification to owner ${owner.email}: ${message}`,
-            );
-          }
-        }
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
-        this.logger.error(`Failed to get calendar owners for notification: ${message}`);
-      }
-    }
   }
 }

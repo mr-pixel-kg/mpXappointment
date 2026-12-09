@@ -516,7 +516,8 @@ export class StatsService {
         c.id as "calendarId",
         c.name as "calendarName",
         a."createdAt" as "createdAt",
-        a."confirmedAt" as "confirmedAt"
+        a."confirmedAt" as "confirmedAt",
+        a."groupId" as "groupId"
       FROM appointments a
       INNER JOIN calendars c ON c.id = a."calendarId"
       INNER JOIN calendar_members cm ON cm."calendarId" = c.id

@@ -30,6 +30,11 @@ export interface AvailableSlot {
   end: Date;
 }
 
+export interface FreeIntervals {
+  intervals: TimeWindow[];
+  latestStart: Date | null;
+}
+
 export interface DayAvailability {
   date: string;
   hasSchedule: boolean;
@@ -204,6 +209,61 @@ export class AvailabilityComputationService {
     return days;
   }
 
+  async computeFreeIntervals(
+    calendarId: string,
+    timezone: string,
+    rangeStart: Date,
+    rangeEnd: Date,
+    busySlots: BusySlot[],
+    policy: ResolvedSchedulingPolicy,
+    externalAvailableWindows: TimeWindow[] = [],
+  ): Promise<FreeIntervals> {
+    const [schedules, overrides] = await Promise.all([
+      this.scheduleRepository.find({ where: { calendar: { id: calendarId } } }),
+      this.overrideRepository.find({ where: { calendar: { id: calendarId } } }),
+    ]);
+
+    const schedulesByDay = this.groupSchedulesByDay(schedules);
+    const rangeStartLocal = this.dateToNaiveLocal(rangeStart, timezone);
+    const rangeEndLocal = this.dateToNaiveLocal(this.lastIteratedInstant(rangeEnd), timezone);
+    const relevantOverrides = overrides.filter((o) => {
+      const interval = overrideNaiveInterval(o);
+      return interval.startAt < rangeEndLocal && interval.endAt > rangeStartLocal;
+    });
+
+    const now = new Date();
+    const earliestStart = now.getTime() + Math.max(policy.minBookingNoticeMin, 0) * 60_000;
+    const latestStart = this.computeHorizonEnd(now, policy.maxAdvanceBookingDays, timezone);
+
+    const windows: TimeWindow[] = [];
+    const blocked: BusySlot[] = [...busySlots];
+
+    for (const date of this.iterateDays(rangeStart, rangeEnd)) {
+      const { availableWindows, dayBlockingOverrides } = this.buildDayWindows(
+        date,
+        timezone,
+        schedulesByDay,
+        relevantOverrides,
+        externalAvailableWindows,
+      );
+      windows.push(...availableWindows);
+      blocked.push(...dayBlockingOverrides);
+    }
+
+    const intervals = this.subtractIntervals(this.mergeWindows(windows), blocked)
+      .map((interval) =>
+        interval.start.getTime() < earliestStart
+          ? { start: new Date(earliestStart), end: interval.end }
+          : interval,
+      )
+      .filter(
+        (interval) =>
+          interval.end > interval.start && (latestStart === null || interval.start <= latestStart),
+      );
+
+    return { intervals, latestStart };
+  }
+
   expandBusyByBuffers(busySlots: BusySlot[], policy: ResolvedSchedulingPolicy): BusySlot[] {
     const beforeMs = policy.bufferBeforeMin * 60_000;
     const afterMs = policy.bufferAfterMin * 60_000;
@@ -212,6 +272,13 @@ export class AvailabilityComputationService {
       start: new Date(slot.start.getTime() - beforeMs),
       end: new Date(slot.end.getTime() + afterMs),
     }));
+  }
+
+  conflictWindowForCandidate(start: Date, end: Date, policy: ResolvedSchedulingPolicy): TimeWindow {
+    return {
+      start: new Date(start.getTime() - policy.bufferAfterMin * 60_000),
+      end: new Date(end.getTime() + policy.bufferBeforeMin * 60_000),
+    };
   }
 
   computeHorizonEnd(
@@ -466,6 +533,37 @@ export class AvailabilityComputationService {
     }
 
     return merged;
+  }
+
+  private subtractIntervals(windows: TimeWindow[], busySlots: BusySlot[]): TimeWindow[] {
+    const blocked = this.mergeWindows(
+      busySlots
+        .filter((slot) => slot.end > slot.start)
+        .map((slot) => ({ start: slot.start, end: slot.end })),
+    );
+    const result: TimeWindow[] = [];
+    let first = 0;
+
+    for (const window of windows) {
+      let cursor = window.start.getTime();
+      const windowEnd = window.end.getTime();
+
+      while (first < blocked.length && blocked[first].end.getTime() <= cursor) first++;
+
+      for (let i = first; i < blocked.length && blocked[i].start.getTime() < windowEnd; i++) {
+        const blockStart = blocked[i].start.getTime();
+        if (blockStart > cursor) {
+          result.push({ start: new Date(cursor), end: new Date(blockStart) });
+        }
+        cursor = Math.max(cursor, blocked[i].end.getTime());
+      }
+
+      if (cursor < windowEnd) {
+        result.push({ start: new Date(cursor), end: new Date(windowEnd) });
+      }
+    }
+
+    return result;
   }
 
   private generateSlots(window: TimeWindow, durationMin: number): TimeWindow[] {

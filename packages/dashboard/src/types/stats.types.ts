@@ -103,6 +103,7 @@ export interface UpcomingAppointment {
   calendarName: string;
   createdAt: string;
   confirmedAt: string | null;
+  groupId?: string | null;
 }
 
 export interface UpcomingStats {

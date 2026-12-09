@@ -925,6 +925,15 @@
           "cancelled": "Termin storniert",
           "cancelError": "Termin konnte nicht storniert werden",
           "loadError": "Termine konnten nicht geladen werden"
+        },
+        "group": {
+          "badge": "Gruppenbuchung",
+          "membersTitle": "Gruppenmitglieder",
+          "host": "Gastgeber",
+          "confirmByHost": "Gruppenbuchungen werden über den Termin des Gastgeber-Kalenders bestätigt.",
+          "cancelAction": "Gruppenbuchung stornieren",
+          "cancelDialogTitle": "Gruppenbuchung stornieren",
+          "cancelDialogDescription": "Sind Sie sicher, dass Sie diese Gruppenbuchung stornieren möchten? Alle {count} Termine der Gruppe werden storniert."
         }
       },
       "avatar": {
@@ -1310,6 +1319,87 @@
       "openAction": "Freigegebene Buchungslinks anzeigen",
       "label": "Buchungslinks",
       "copyFailed": "Link konnte nicht kopiert werden"
+    }
+  },
+  "groupBookingLinks": {
+    "createButton": "Neuer Gruppenlink",
+    "section": {
+      "title": "Gruppen-Buchungslinks"
+    },
+    "card": {
+      "unavailable": "Nicht verfügbar",
+      "notBooked": "Noch nicht gebucht",
+      "bookings": "{count} Buchung, zuletzt {time} | {count} Buchungen, zuletzt {time}"
+    },
+    "actions": {
+      "copy": "Link kopieren"
+    },
+    "deleteDialog": {
+      "title": "Gruppenlink löschen",
+      "description": "Sind Sie sicher, dass Sie „{title}“ löschen möchten? Der Link funktioniert danach sofort nicht mehr. Bestehende Termine bleiben erhalten."
+    },
+    "messages": {
+      "loadError": "Gruppen-Buchungslinks konnten nicht geladen werden",
+      "created": "Gruppenlink erstellt",
+      "createError": "Gruppenlink konnte nicht erstellt werden",
+      "updated": "Gruppenlink aktualisiert",
+      "updateError": "Gruppenlink konnte nicht aktualisiert werden",
+      "deleted": "Gruppenlink gelöscht",
+      "deleteError": "Gruppenlink konnte nicht gelöscht werden",
+      "linkCopied": "Gruppen-Buchungslink in die Zwischenablage kopiert",
+      "copyFailed": "Link konnte nicht kopiert werden",
+      "noInstances": "Aktuell ist keine Buchungsseite verfügbar. Bitte versuchen Sie es später erneut."
+    },
+    "dialog": {
+      "createTitle": "Neuer Gruppenlink",
+      "editTitle": "Gruppenlink bearbeiten",
+      "description": "Buchbar nur, wenn alle ausgewählten Kalender frei sind.",
+      "createAction": "Link erstellen",
+      "steps": {
+        "host": "Gastgeber",
+        "participants": "Teilnehmende",
+        "display": "Darstellung"
+      },
+      "host": {
+        "calendarLabel": "Gastgeber-Kalender",
+        "calendarPlaceholder": "Kalender auswählen",
+        "calendarDescription": "Formular und Buchungseinstellungen dieses Kalenders gelten für den Link.",
+        "noCalendars": "Sie müssen Eigentümer oder Bearbeiter mindestens eines aktiven Kalenders sein.",
+        "formLabel": "Buchungsformular",
+        "formPlaceholder": "Formular auswählen",
+        "formUntimed": "keine Uhrzeitauswahl",
+        "formUntimedError": "Dieses Formular hat keine Datums- und Uhrzeitauswahl und kann nicht für Gruppenbuchungen verwendet werden.",
+        "noForms": "Dieser Kalender hat keine aktiven Formulare."
+      },
+      "participants": {
+        "label": "Teilnehmende Kalender",
+        "selected": "{count} von {max} ausgewählt",
+        "searchPlaceholder": "Kalender suchen...",
+        "description": "Es werden nur ihre Frei/Belegt-Zeiten verwendet.",
+        "inactive": "Dieser Kalender ist inaktiv. Entfernen Sie ihn, um den Link zu speichern.",
+        "placeholder": "Kalender auswählen"
+      },
+      "display": {
+        "titleLabel": "Titel",
+        "titleAuto": "Automatisch",
+        "titleCustom": "Benutzerdefiniert",
+        "customTitlePlaceholder": "z. B. Beratung mit unserem Team",
+        "customTitleRequired": "Bitte geben Sie einen Titel ein.",
+        "descriptionLabel": "Beschreibung",
+        "descriptionPlaceholder": "Optionaler Text unter dem Titel",
+        "showAvatarsLabel": "Avatare anzeigen",
+        "previewLabel": "Vorschau",
+        "autoTitlePreview": "Buchung mit {names}"
+      },
+      "result": {
+        "title": "Gruppenlink erstellt",
+        "description": "Teilen Sie diesen Link mit Ihren Buchenden.",
+        "linkLabel": "Buchungslink"
+      },
+      "messages": {
+        "calendarsLoadError": "Kalender konnten nicht geladen werden",
+        "formsLoadError": "Formulare konnten nicht geladen werden"
+      }
     }
   },
   "forms": {

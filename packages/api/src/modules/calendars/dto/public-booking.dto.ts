@@ -88,6 +88,14 @@ export class PublicBookingSubmissionResponseDto {
   cancellationToken?: string;
 }
 
+export class PublicAppointmentGroupDto {
+  @ApiProperty({ example: 'Anna und Ben' })
+  title: string;
+
+  @ApiProperty({ type: [String], description: 'Calendar names, host first' })
+  memberNames: string[];
+}
+
 export class PublicAppointmentResponseDto {
   @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
   id: string;
@@ -135,4 +143,7 @@ export class PublicAppointmentResponseDto {
 
   @ApiPropertyOptional({ type: () => SchedulingPolicyDto })
   policy?: SchedulingPolicyDto;
+
+  @ApiPropertyOptional({ type: () => PublicAppointmentGroupDto, nullable: true })
+  group?: PublicAppointmentGroupDto | null;
 }

@@ -215,6 +215,7 @@ export class MicrosoftGraphService {
     const times = this.buildGraphTimes(eventData, timeZone);
 
     const event = {
+      transactionId: eventData.transactionId,
       subject: eventData.subject,
       body: eventData.body
         ? {

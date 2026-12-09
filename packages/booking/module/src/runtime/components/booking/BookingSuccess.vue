@@ -5,6 +5,7 @@ import { CheckCircle2, Clock, Mail } from 'lucide-vue-next';
 defineProps<{
   calendarName?: string;
   isConfirmed: boolean;
+  participants?: string[] | null;
 }>();
 
 const { t } = useI18n();
@@ -30,7 +31,7 @@ const { t } = useI18n();
         </CardDescription>
       </CardHeader>
       <CardContent class="space-y-4">
-        <div v-if="calendarName" class="space-y-3 rounded-lg border p-4">
+        <div v-if="calendarName || participants?.length" class="space-y-3 rounded-lg border p-4">
           <div class="text-muted-foreground flex items-center gap-2">
             <Clock class="h-4 w-4" />
             <span class="text-sm font-medium">
@@ -38,7 +39,17 @@ const { t } = useI18n();
             </span>
           </div>
           <div class="grid gap-2 text-sm">
-            <div class="flex justify-between">
+            <div v-if="participants?.length" class="flex justify-between gap-4">
+              <span class="text-muted-foreground">
+                {{ t('publicBooking.group.participants') }}
+              </span>
+              <ul class="text-right font-medium">
+                <li v-for="(name, index) in participants" :key="`${index}-${name}`">
+                  {{ name }}
+                </li>
+              </ul>
+            </div>
+            <div v-else class="flex justify-between">
               <span class="text-muted-foreground">
                 {{ t('publicBooking.success.calendar') }}
               </span>

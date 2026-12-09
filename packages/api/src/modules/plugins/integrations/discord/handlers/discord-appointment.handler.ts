@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { AppointmentGroupRole } from '../../../../appointments/enums/appointment-group-role.enum';
 import { PluginEventType, PluginIdEnum } from '../../../constants/plugin.constants';
 import { PluginEventHandler } from '../../../infrastructure/decorators/event-handler.decorator';
 import type {
@@ -37,6 +38,11 @@ export class DiscordAppointmentHandler
     const webhookUrl = config.calendarWebhookUrl || config.webhookUrl;
     if (!webhookUrl) {
       logger.debug('No webhook URL configured for Discord plugin, skipping');
+      return { success: true };
+    }
+
+    if (event.data.group?.role === AppointmentGroupRole.PARTICIPANT && !config.calendarWebhookUrl) {
+      logger.debug('Group participant is announced through the host appointment, skipping');
       return { success: true };
     }
 

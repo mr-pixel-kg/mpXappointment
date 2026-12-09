@@ -925,6 +925,15 @@
           "cancelled": "Appointment cancelled",
           "cancelError": "Failed to cancel appointment",
           "loadError": "Failed to load appointments"
+        },
+        "group": {
+          "badge": "Group booking",
+          "membersTitle": "Group members",
+          "host": "Host",
+          "confirmByHost": "Group bookings are confirmed from the host calendar's appointment.",
+          "cancelAction": "Cancel Group Booking",
+          "cancelDialogTitle": "Cancel Group Booking",
+          "cancelDialogDescription": "Are you sure you want to cancel this group booking? All {count} appointments of the group will be cancelled."
         }
       },
       "avatar": {
@@ -1310,6 +1319,87 @@
       "openAction": "Show promoted booking links",
       "label": "Booking links",
       "copyFailed": "Could not copy the link"
+    }
+  },
+  "groupBookingLinks": {
+    "createButton": "New group link",
+    "section": {
+      "title": "Group booking links"
+    },
+    "card": {
+      "unavailable": "Unavailable",
+      "notBooked": "Not booked yet",
+      "bookings": "{count} booking, last {time} | {count} bookings, last {time}"
+    },
+    "actions": {
+      "copy": "Copy link"
+    },
+    "deleteDialog": {
+      "title": "Delete Group Link",
+      "description": "Are you sure you want to delete \"{title}\"? The link stops working immediately. Existing appointments are kept."
+    },
+    "messages": {
+      "loadError": "Failed to load group booking links",
+      "created": "Group link created",
+      "createError": "Failed to create group link",
+      "updated": "Group link updated",
+      "updateError": "Failed to update group link",
+      "deleted": "Group link deleted",
+      "deleteError": "Failed to delete group link",
+      "linkCopied": "Group booking link copied to clipboard",
+      "copyFailed": "Could not copy the link",
+      "noInstances": "No booking page is available right now. Please try again later."
+    },
+    "dialog": {
+      "createTitle": "New Group Link",
+      "editTitle": "Edit Group Link",
+      "description": "Bookable only when all selected calendars are free.",
+      "createAction": "Create link",
+      "steps": {
+        "host": "Host",
+        "participants": "Participants",
+        "display": "Display"
+      },
+      "host": {
+        "calendarLabel": "Host calendar",
+        "calendarPlaceholder": "Select a calendar",
+        "calendarDescription": "Its form and booking settings apply to the link.",
+        "noCalendars": "You need to be owner or editor of at least one active calendar.",
+        "formLabel": "Booking form",
+        "formPlaceholder": "Select a form",
+        "formUntimed": "no time selection",
+        "formUntimedError": "This form has no date and time selection and cannot be used for group bookings.",
+        "noForms": "This calendar has no active forms."
+      },
+      "participants": {
+        "label": "Participant calendars",
+        "selected": "{count} of {max} selected",
+        "searchPlaceholder": "Search calendars...",
+        "description": "Only their free/busy times are used.",
+        "inactive": "This calendar is inactive. Remove it to save the link.",
+        "placeholder": "Select calendars"
+      },
+      "display": {
+        "titleLabel": "Title",
+        "titleAuto": "Automatic",
+        "titleCustom": "Custom",
+        "customTitlePlaceholder": "e.g. Consultation with our team",
+        "customTitleRequired": "Please enter a title.",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Optional text shown below the title",
+        "showAvatarsLabel": "Show avatars",
+        "previewLabel": "Preview",
+        "autoTitlePreview": "Booking with {names}"
+      },
+      "result": {
+        "title": "Group Link Created",
+        "description": "Share this link with your attendees.",
+        "linkLabel": "Booking link"
+      },
+      "messages": {
+        "calendarsLoadError": "Failed to load calendars",
+        "formsLoadError": "Failed to load forms"
+      }
     }
   },
   "forms": {

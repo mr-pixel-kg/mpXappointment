@@ -11,3 +11,11 @@ export function buildBookingUrl(
     ? `${baseUrl}/${orgSlug}/${calendarSlug}/${calendarFormSlug}`
     : `${baseUrl}/${calendarSlug}/${calendarFormSlug}`;
 }
+
+export function buildGroupBookingUrl(
+  instance: OrgBookingInstanceResponseDto,
+  token: string,
+): string {
+  const baseUrl = instance.baseUrl.replace(/\/+$/, '');
+  return `${baseUrl}/g/${token}`;
+}

@@ -7,6 +7,7 @@ import {
   useNuxtApp,
   useRoute,
   useRuntimeConfig,
+  type BookingSource,
 } from '#imports';
 
 const SAVE_THROTTLE_MS = 500;
@@ -24,7 +25,14 @@ interface BookingPersistence {
   discard: () => void;
 }
 
-function buildScope(orgSlug: string, calendarSlug: string, formSlug: string): string {
+function resolveScope(
+  source: BookingSource | null,
+  orgSlug: string,
+  calendarSlug: string,
+  formSlug: string,
+): string | null {
+  if (source?.kind === 'group') return `group:${source.token}`;
+  if (!orgSlug || !calendarSlug || !formSlug) return null;
   return `${orgSlug}/${calendarSlug}/${formSlug}`;
 }
 
@@ -71,20 +79,21 @@ export function useBookingPersistence(): BookingPersistence {
   }
 
   const route = useRoute();
-  const configuredOrgSlug = config.public.organizationSlug as string;
-  const orgSlug = configuredOrgSlug || (route.params.orgSlug as string) || '';
-  const calendarSlug = (route.params.calendarSlug as string) || '';
-  const formSlug = (route.params.formSlug as string) || '';
+  const store = useBookingStore();
+  const scope = resolveScope(
+    store.source,
+    (config.public.organizationSlug as string) || (route.params.orgSlug as string) || '',
+    (route.params.calendarSlug as string) || '',
+    (route.params.formSlug as string) || '',
+  );
 
-  if (!orgSlug || !calendarSlug || !formSlug) {
+  if (!scope) {
     const i = inert();
     (nuxtApp as unknown as Record<string, BookingPersistence>)[NUXT_KEY] = i;
     return i;
   }
 
   const ttlMs = Number(config.public.bookingResumeTtlMs) || DEFAULT_TTL_MS;
-  const scope = buildScope(orgSlug, calendarSlug, formSlug);
-  const store = useBookingStore();
   const now = useNow({ interval: RELATIVE_TIME_TICK_MS });
   const { locale } = useI18n();
 

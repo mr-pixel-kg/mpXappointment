@@ -8,7 +8,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import interactionPlugin from '@fullcalendar/interaction';
 import type { CalendarOptions, EventClickArg, DatesSetArg } from '@fullcalendar/core';
-import { AlertTriangle, Loader2 } from 'lucide-vue-next';
+import { AlertTriangle, Loader2, Users } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -237,7 +237,42 @@ watch(
       <FullCalendar
         ref="calendarRef"
         :options="calendarOptions"
-      />
+      >
+        <template #eventContent="arg">
+          <span
+            v-if="arg.view.type.startsWith('list')"
+            class="inline-flex items-center gap-1"
+          >
+            <Users
+              v-if="arg.event.extendedProps.appointment?.group"
+              class="h-3.5 w-3.5 shrink-0"
+              :aria-label="t('calendars.settings.appointments.group.badge')"
+            />
+            {{ arg.event.title }}
+          </span>
+          <div
+            v-else
+            class="fc-event-main-frame"
+          >
+            <div
+              v-if="arg.timeText"
+              class="fc-event-time"
+            >
+              {{ arg.timeText }}
+            </div>
+            <div class="fc-event-title-container">
+              <div class="fc-event-title fc-sticky flex items-center gap-1">
+                <Users
+                  v-if="arg.event.extendedProps.appointment?.group"
+                  class="h-3 w-3 shrink-0"
+                  :aria-label="t('calendars.settings.appointments.group.badge')"
+                />
+                <span class="truncate">{{ arg.event.title }}</span>
+              </div>
+            </div>
+          </div>
+        </template>
+      </FullCalendar>
     </div>
 
     <AppointmentDetailsSheet

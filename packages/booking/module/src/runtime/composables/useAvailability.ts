@@ -5,6 +5,9 @@ import {
   formatCalendarDate,
   type AvailabilitySlotDto,
   type UserFacingError,
+  type BookingSource,
+  type PublicAvailabilityQueryDto,
+  type PublicAvailabilityResponseDto,
 } from '#imports';
 import { getLocalTimeZone, today } from '@internationalized/date';
 
@@ -15,7 +18,8 @@ const MAX_REQUEST_WINDOW_DAYS = 31;
 const MAX_LOOKAHEAD_DAYS = 731;
 
 export interface AvailabilityOptions {
-  calendarFormId: Ref<string | undefined>;
+  calendarFormId?: Ref<string | undefined>;
+  source?: Ref<BookingSource | null | undefined>;
   previewMode: Ref<boolean>;
   selectedDuration: Ref<number | null>;
   selectedCalendarDate: Ref<string>;
@@ -37,7 +41,7 @@ export interface AvailabilityState {
 
 export function useAvailability(options: AvailabilityOptions): AvailabilityState {
   const { t } = useI18n();
-  const { getAvailability } = useBookingApi();
+  const { getAvailability, getGroupAvailability } = useBookingApi();
 
   const isLoadingSlots = ref(false);
   const fetchError = ref<UserFacingError | null>(null);
@@ -84,8 +88,24 @@ export function useAvailability(options: AvailabilityOptions): AvailabilityState
     availableSlots.value = generatePreviewSlots(dateStr, duration);
   }
 
+  function resolveSource(): BookingSource | null {
+    if (options.source?.value) return options.source.value;
+    const calendarFormId = options.calendarFormId?.value;
+    return calendarFormId ? { kind: 'form', calendarFormId } : null;
+  }
+
+  function requestAvailability(
+    source: BookingSource,
+    query: PublicAvailabilityQueryDto,
+  ): Promise<PublicAvailabilityResponseDto> {
+    return source.kind === 'group'
+      ? getGroupAvailability(source.token, query)
+      : getAvailability(source.calendarFormId, query);
+  }
+
   async function fetchAvailability(): Promise<void> {
-    if (!options.calendarFormId.value || options.previewMode.value) return;
+    const source = resolveSource();
+    if (!source || options.previewMode.value) return;
 
     const fetchId = ++latestFetchId;
 
@@ -101,7 +121,7 @@ export function useAvailability(options: AvailabilityOptions): AvailabilityState
       for (let offset = 0; offset <= lookahead; offset += MAX_REQUEST_WINDOW_DAYS) {
         const windowEnd = Math.min(offset + MAX_REQUEST_WINDOW_DAYS - 1, lookahead);
 
-        const response = await getAvailability(options.calendarFormId.value, {
+        const response = await requestAvailability(source, {
           startDate: formatCalendarDate(todayDate.add({ days: offset })),
           endDate: formatCalendarDate(todayDate.add({ days: windowEnd })),
           slotDuration: options.selectedDuration.value ?? undefined,

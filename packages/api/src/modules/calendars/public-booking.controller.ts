@@ -19,6 +19,7 @@ import { AppointmentsService } from '../appointments/appointments.service';
 import { AppointmentStatus } from '../appointments/enums/appointment-status.enum';
 import { Appointment } from '../appointments/entities/appointment.entity';
 import { CancelAppointmentDto } from '../appointments/dto/cancel-appointment.dto';
+import { orderedGroupMembers, resolveGroupTitle } from '../appointments/utils/group-members';
 import { BookingLinkPresetsService } from '../booking-link-presets/booking-link-presets.service';
 import { ResolvedBookingLinkPresetDto } from '../booking-link-presets/dto/resolved-booking-link-preset.dto';
 import { CalendarAvailabilityService } from '../calendar-availability/calendar-availability.service';
@@ -31,6 +32,7 @@ import {
   PublicDayAvailabilityResponseDto,
 } from './dto/public-day-availability.dto';
 import {
+  PublicAppointmentGroupDto,
   PublicAppointmentResponseDto,
   PublicBookingFormResponseDto,
   PublicBookingSubmissionResponseDto,
@@ -63,6 +65,21 @@ export class PublicBookingController {
       attendeeInfo: appointment.attendeeInfo,
       confirmedAt: appointment.confirmedAt,
       cancelledAt: appointment.cancelledAt,
+      group: this.toPublicGroup(appointment),
+    };
+  }
+
+  private toPublicGroup(appointment: Appointment): PublicAppointmentGroupDto | null {
+    const title = resolveGroupTitle(appointment);
+    if (!title) {
+      return null;
+    }
+
+    return {
+      title,
+      memberNames: orderedGroupMembers(appointment)
+        .map((member) => member.calendar?.name)
+        .filter((name): name is string => Boolean(name)),
     };
   }
 

@@ -65,6 +65,11 @@
       "stepInfo": "Sie waren bei Schritt {step} von {total}.",
       "restore": "Fortsetzen",
       "discard": "Neu beginnen"
+    },
+    "group": {
+      "title": "Buchung mit {names}",
+      "participants": "Teilnehmende",
+      "notFound": "Dieser Gruppenbuchungslink ist nicht mehr verfügbar"
     }
   },
   "error": {

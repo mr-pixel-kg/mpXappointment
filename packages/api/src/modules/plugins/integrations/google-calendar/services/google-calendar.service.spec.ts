@@ -127,6 +127,96 @@ describe('GoogleCalendarService all-day payloads', () => {
   });
 });
 
+describe('GoogleCalendarService idempotent create', () => {
+  let service: GoogleCalendarService;
+  let client: { events: { insert: jest.Mock; get: jest.Mock; update: jest.Mock } };
+
+  const eventData = {
+    eventId: '6f1c2b3a0d4e4f5a8b9c0123456789ab',
+    summary: 'Booking',
+    start: new Date('2026-08-10T09:00:00Z'),
+    end: new Date('2026-08-10T10:00:00Z'),
+    timeZone: 'Europe/Berlin',
+  };
+
+  beforeEach(() => {
+    service = new GoogleCalendarService(
+      {} as CalendarPluginsService,
+      {} as PluginInternalDataService,
+      {} as GoogleAuthService,
+    );
+    client = {
+      events: {
+        insert: jest.fn().mockResolvedValue({ data: { id: eventData.eventId } }),
+        get: jest.fn().mockResolvedValue({ data: { id: eventData.eventId } }),
+        update: jest.fn().mockResolvedValue({
+          data: { id: eventData.eventId, status: 'confirmed' },
+        }),
+      },
+    };
+    jest
+      .spyOn(
+        service as unknown as { getClient: (id: string) => Promise<calendar_v3.Calendar> },
+        'getClient',
+      )
+      .mockResolvedValue(client as unknown as calendar_v3.Calendar);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('sends the caller supplied event id', async () => {
+    await service.createEvent('cal-1', 'google-cal', eventData);
+
+    expect(client.events.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestBody: expect.objectContaining({ id: eventData.eventId }),
+      }),
+    );
+  });
+
+  it('returns the existing event when Google reports the id as taken', async () => {
+    client.events.insert.mockRejectedValue({
+      code: 409,
+      message: 'The requested identifier already exists.',
+    });
+
+    const result = await service.createEvent('cal-1', 'google-cal', eventData);
+
+    expect(client.events.get).toHaveBeenCalledWith({
+      calendarId: 'google-cal',
+      eventId: eventData.eventId,
+    });
+    expect(result.id).toBe(eventData.eventId);
+    expect(client.events.update).not.toHaveBeenCalled();
+  });
+
+  it('restores the event when the taken id belongs to a cancelled event', async () => {
+    client.events.insert.mockRejectedValue({ code: 409, message: 'conflict' });
+    client.events.get.mockResolvedValue({ data: { id: eventData.eventId, status: 'cancelled' } });
+
+    const result = await service.createEvent('cal-1', 'google-cal', eventData);
+
+    expect(client.events.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        calendarId: 'google-cal',
+        eventId: eventData.eventId,
+        requestBody: expect.objectContaining({ summary: 'Booking', status: 'confirmed' }),
+      }),
+    );
+    expect(result.id).toBe(eventData.eventId);
+  });
+
+  it('still fails a conflict when no event id was supplied', async () => {
+    client.events.insert.mockRejectedValue({ code: 409, message: 'conflict' });
+    const { eventId: _eventId, ...withoutId } = eventData;
+
+    await expect(service.createEvent('cal-1', 'google-cal', withoutId)).rejects.toBeDefined();
+    expect(client.events.get).not.toHaveBeenCalled();
+  });
+});
+
 describe('GoogleCalendarService.isConnected', () => {
   const buildService = (getCalendarInternalData: jest.Mock) =>
     new GoogleCalendarService(

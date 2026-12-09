@@ -34,6 +34,12 @@ import { PluginRegistryService } from './plugin-registry.service';
 
 const DEFAULT_HEALTH_TIMEOUT = 5000;
 
+export interface EventHandlerOutcome {
+  pluginId: PluginIdEnum;
+  status: 'succeeded' | 'skipped' | 'unavailable' | 'failed';
+  error?: string;
+}
+
 @Injectable()
 export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PluginInvokerService.name);
@@ -124,6 +130,83 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
     );
 
     this.eventEmitter.emit(eventType, payload);
+  }
+
+  async dispatchEvent<T>(
+    eventType: PluginEventType,
+    data: EventData<T>,
+    skipPluginIds: readonly PluginIdEnum[] = [],
+  ): Promise<EventHandlerOutcome[]> {
+    const payload: PluginEventPayload<T> = {
+      eventType,
+      timestamp: new Date(),
+      organizationId: data.organizationId,
+      calendarId: data.calendarId,
+      data: data.data,
+      actor: data.actor,
+    };
+
+    const handlers = this.registry
+      .getEventHandlersForEvent(eventType)
+      .filter((handler) => !skipPluginIds.includes(handler.metadata.pluginId));
+
+    const outcomes: EventHandlerOutcome[] = [];
+    for (const handler of handlers) {
+      outcomes.push(await this.invokeEventHandler(handler.metadata.pluginId, handler, payload));
+    }
+    return outcomes;
+  }
+
+  async hasConnectedCalendarSync(organizationId: string, calendarId: string): Promise<boolean> {
+    const handlers = this.registry
+      .getEventHandlersForEvent(PluginEventType.APPOINTMENT_CREATED)
+      .filter((handler) => typeof handler.instance.isCalendarSyncActive === 'function');
+
+    for (const handler of handlers) {
+      try {
+        const active = await this.invokeWithContext(
+          handler.metadata.pluginId,
+          organizationId,
+          calendarId,
+          (ctx) => handler.instance.isCalendarSyncActive!(ctx),
+        );
+        if (active) return true;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        this.logger.warn(
+          `Could not check calendar sync of ${handler.metadata.pluginId} for calendar ${calendarId}: ${message}`,
+        );
+      }
+    }
+    return false;
+  }
+
+  async resolveCalendarAccountEmails(
+    organizationId: string,
+    calendarId: string,
+  ): Promise<string[]> {
+    const handlers = this.registry
+      .getEventHandlersForEvent(PluginEventType.APPOINTMENT_CREATED)
+      .filter((handler) => typeof handler.instance.resolveCalendarAccountEmail === 'function');
+
+    const emails: string[] = [];
+    for (const handler of handlers) {
+      try {
+        const email = await this.invokeWithContext(
+          handler.metadata.pluginId,
+          organizationId,
+          calendarId,
+          (ctx) => handler.instance.resolveCalendarAccountEmail!(ctx),
+        );
+        if (email) emails.push(email);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        this.logger.warn(
+          `Could not resolve the account email of ${handler.metadata.pluginId} for calendar ${calendarId}: ${message}`,
+        );
+      }
+    }
+    return emails;
   }
 
   async handleEventAndWait<T>(eventType: PluginEventType, data: EventData<T>): Promise<void> {
@@ -298,6 +381,18 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
     return fn(ctx);
   }
 
+  private async isEnabledFor(
+    pluginId: PluginIdEnum,
+    organizationId: string,
+    calendarId: string | undefined,
+  ): Promise<boolean> {
+    try {
+      return !!(await this.configService.getEffectiveConfig(pluginId, organizationId, calendarId));
+    } catch {
+      return true;
+    }
+  }
+
   private setupEventListeners(): void {
     for (const eventType of Object.values(PluginEventType)) {
       const listener = (payload: PluginEventPayload): void => {
@@ -333,7 +428,17 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
     pluginId: PluginIdEnum,
     handler: { metadata: { pluginId: PluginIdEnum }; instance: IPluginEventHandler },
     payload: PluginEventPayload,
-  ): Promise<void> {
+  ): Promise<EventHandlerOutcome> {
+    if (!this.registry.isReady(pluginId)) {
+      if (!(await this.isEnabledFor(pluginId, payload.organizationId, payload.calendarId))) {
+        return { pluginId, status: 'skipped' };
+      }
+      this.logger.warn(
+        `Skipping handler ${pluginId}: plugin not ready (state: ${this.registry.getStatus(pluginId)})`,
+      );
+      return { pluginId, status: 'unavailable', error: 'Plugin not ready' };
+    }
+
     try {
       const handlerResult = await this.invokeWithContext<EventHandlerResult>(
         pluginId,
@@ -345,7 +450,7 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
         },
       );
 
-      if (handlerResult === null) return;
+      if (handlerResult === null) return { pluginId, status: 'skipped' };
 
       if (handlerResult.success && handlerResult.externalId) {
         const eventData = payload.data as AppointmentEventData;
@@ -377,7 +482,10 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
 
       if (!handlerResult.success) {
         this.logger.warn(`Handler ${pluginId} returned failure: ${handlerResult.error}`);
+        return { pluginId, status: 'failed', error: handlerResult.error };
       }
+
+      return { pluginId, status: 'succeeded' };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       this.logger.error(`Handler ${pluginId} threw error: ${errorMessage}`, error);
@@ -396,6 +504,8 @@ export class PluginInvokerService implements OnModuleInit, OnModuleDestroy {
           error: errorMessage,
         },
       });
+
+      return { pluginId, status: 'failed', error: errorMessage };
     }
   }
 

@@ -143,6 +143,11 @@ export const EventTypes = {
     DELETED: 'booking_link_preset.deleted',
     RESOLVED: 'booking_link_preset.resolved',
   },
+  GROUP_BOOKING_LINK: {
+    CREATED: 'group_booking_link.created',
+    UPDATED: 'group_booking_link.updated',
+    DELETED: 'group_booking_link.deleted',
+  },
   MAIL_TEMPLATE: {
     CREATED: 'mail_template.created',
     UPDATED: 'mail_template.updated',

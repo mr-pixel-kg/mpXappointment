@@ -592,6 +592,26 @@ describe('AvailabilityComputationService', () => {
     });
   });
 
+  describe('conflictWindowForCandidate', () => {
+    it('rejects exactly the candidates that overlap buffered existing appointments', () => {
+      const policy = { ...DEFAULT_POLICY, bufferBeforeMin: 30, bufferAfterMin: 15 };
+      const existing: BusySlot = {
+        start: new Date('2030-01-07T10:00:00.000Z'),
+        end: new Date('2030-01-07T10:30:00.000Z'),
+      };
+      const [buffered] = service.expandBusyByBuffers([existing], policy);
+      const overlaps = (a: BusySlot, b: BusySlot) => a.start < b.end && a.end > b.start;
+
+      for (let minute = 8 * 60; minute <= 12 * 60; minute += 5) {
+        const start = new Date(Date.UTC(2030, 0, 7, 0, minute));
+        const candidate = { start, end: new Date(start.getTime() + 30 * 60_000) };
+        const window = service.conflictWindowForCandidate(candidate.start, candidate.end, policy);
+
+        expect(overlaps(window, existing)).toBe(overlaps(candidate, buffered));
+      }
+    });
+  });
+
   describe('computeHorizonEnd', () => {
     it('returns null when maxAdvanceBookingDays is null (no horizon)', () => {
       const now = new Date('2030-01-07T12:00:00.000Z');
@@ -1770,6 +1790,160 @@ describe('AvailabilityComputationService', () => {
         end,
       );
       expect(result).toHaveLength(1);
+    });
+  });
+
+  describe('computeFreeIntervals', () => {
+    const iso = (intervals: { start: Date; end: Date }[]) =>
+      intervals.map((i) => [i.start.toISOString(), i.end.toISOString()]);
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2029-12-01T00:00:00.000Z'));
+      overrideRepo.find!.mockResolvedValue([]);
+    });
+
+    it('returns schedule windows in the calendar timezone as UTC intervals', async () => {
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+      ]);
+
+      const result = await service.computeFreeIntervals(
+        CALENDAR_ID,
+        'America/New_York',
+        new Date('2030-01-07T00:00:00.000Z'),
+        new Date('2030-01-07T00:00:00.000Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(iso(result.intervals)).toEqual([
+        ['2030-01-07T14:00:00.000Z', '2030-01-07T22:00:00.000Z'],
+      ]);
+      expect(result.latestStart).toBeNull();
+    });
+
+    it('subtracts busy slots and blocking overrides', async () => {
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+      ]);
+      overrideRepo.find!.mockResolvedValue([
+        createMockOverride({
+          startAt: '2030-01-07T13:00:00',
+          endAt: '2030-01-07T14:00:00',
+          isAvailable: false,
+        }),
+      ]);
+      const busy: BusySlot[] = [
+        { start: new Date('2030-01-07T10:00:00.000Z'), end: new Date('2030-01-07T11:00:00.000Z') },
+        { start: new Date('2030-01-07T10:30:00.000Z'), end: new Date('2030-01-07T11:15:00.000Z') },
+      ];
+
+      const result = await service.computeFreeIntervals(
+        CALENDAR_ID,
+        TIMEZONE,
+        new Date('2030-01-07T00:00:00.000Z'),
+        new Date('2030-01-07T00:00:00.000Z'),
+        busy,
+        DEFAULT_POLICY,
+      );
+
+      expect(iso(result.intervals)).toEqual([
+        ['2030-01-07T09:00:00.000Z', '2030-01-07T10:00:00.000Z'],
+        ['2030-01-07T11:15:00.000Z', '2030-01-07T13:00:00.000Z'],
+        ['2030-01-07T14:00:00.000Z', '2030-01-07T17:00:00.000Z'],
+      ]);
+    });
+
+    it('starts intervals no earlier than the minimum booking notice', async () => {
+      jest.setSystemTime(new Date('2030-01-07T08:00:00.000Z'));
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '12:00:00',
+        }),
+      ]);
+
+      const result = await service.computeFreeIntervals(
+        CALENDAR_ID,
+        TIMEZONE,
+        new Date('2030-01-07T00:00:00.000Z'),
+        new Date('2030-01-07T00:00:00.000Z'),
+        [],
+        { ...DEFAULT_POLICY, minBookingNoticeMin: 120 },
+      );
+
+      expect(iso(result.intervals)).toEqual([
+        ['2030-01-07T10:00:00.000Z', '2030-01-07T12:00:00.000Z'],
+      ]);
+    });
+
+    it('drops intervals starting after the booking horizon and reports the latest start', async () => {
+      jest.setSystemTime(new Date('2030-01-01T00:00:00.000Z'));
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.MONDAY,
+          startTime: '09:00:00',
+          endTime: '10:00:00',
+        }),
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.TUESDAY,
+          startTime: '09:00:00',
+          endTime: '10:00:00',
+        }),
+      ]);
+
+      const result = await service.computeFreeIntervals(
+        CALENDAR_ID,
+        TIMEZONE,
+        new Date('2030-01-07T00:00:00.000Z'),
+        new Date('2030-01-08T00:00:00.000Z'),
+        [],
+        { ...DEFAULT_POLICY, maxAdvanceBookingDays: 6 },
+      );
+
+      expect(iso(result.intervals)).toEqual([
+        ['2030-01-07T09:00:00.000Z', '2030-01-07T10:00:00.000Z'],
+      ]);
+      expect(result.latestStart?.toISOString()).toBe('2030-01-07T23:59:59.000Z');
+    });
+
+    it('handles the daylight saving switch in the calendar timezone', async () => {
+      scheduleRepo.find!.mockResolvedValue([
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.SATURDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+        createMockSchedule({
+          dayOfWeek: DayOfWeek.SUNDAY,
+          startTime: '09:00:00',
+          endTime: '17:00:00',
+        }),
+      ]);
+
+      const result = await service.computeFreeIntervals(
+        CALENDAR_ID,
+        'Europe/Berlin',
+        new Date('2030-03-30T00:00:00.000Z'),
+        new Date('2030-03-31T00:00:00.000Z'),
+        [],
+        DEFAULT_POLICY,
+      );
+
+      expect(iso(result.intervals)).toEqual([
+        ['2030-03-30T08:00:00.000Z', '2030-03-30T16:00:00.000Z'],
+        ['2030-03-31T07:00:00.000Z', '2030-03-31T15:00:00.000Z'],
+      ]);
     });
   });
 });
