@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.11.0...v0.12.0) (2026-12-09)
+
+
+### Features
+
+* add admin impersonation and survive api restarts without logout ([05d9971](https://github.com/mr-pixel-kg/mpXappointment/commit/05d997181fac2ffb1b9601e697be862431a6fddb))
+* report booking render failures in readiness and registry ([759333a](https://github.com/mr-pixel-kg/mpXappointment/commit/759333aea40daecf032ef86b70defd8afb54cbf7))
+
+
+### Bug Fixes
+
+* **api:** check booking readiness in the booking health endpoint ([4a30615](https://github.com/mr-pixel-kg/mpXappointment/commit/4a306154f94438da0f458358c16087f19a4ce32d))
+
 ## [0.11.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.10.0...v0.11.0) (2026-12-09)
 
 
