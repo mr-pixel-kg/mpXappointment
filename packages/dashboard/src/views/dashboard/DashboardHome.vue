@@ -27,7 +27,7 @@ const { currentOrganization } = storeToRefs(organizationStore);
 
 const pageTitle = computed(() => currentOrganization.value?.name ?? t('dashboard.title'));
 
-const activeTab = ref('changelog');
+const activeTab = ref('statistics');
 
 const {
   timeRange,
@@ -51,26 +51,11 @@ const {
 const { entries: changelogEntries } = useChangelog();
 
 const showLoading = computed(() => isLoading.value && !hasData.value);
-
-const trendDescription = computed(() => {
-  return t(`dashboard.charts.trendDescription.${timeRange.value}`);
-});
-
-const calendarBreakdownDescription = computed(() => {
-  return t(`dashboard.charts.calendarBreakdownDescription.${timeRange.value}`);
-});
-
-const busiestDaysDescription = computed(() => {
-  return t(`dashboard.charts.busiestDaysDescription.${timeRange.value}`);
-});
 </script>
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      :title="pageTitle"
-      :description="t('dashboard.description')"
-    >
+    <PageHeader :title="pageTitle">
       <template #actions>
         <Tabs
           v-if="activeTab === 'statistics'"
@@ -99,11 +84,11 @@ const busiestDaysDescription = computed(() => {
       class="space-y-6"
     >
       <TabsList>
-        <TabsTrigger value="changelog">
-          {{ t('dashboard.tabs.changelog') }}
-        </TabsTrigger>
         <TabsTrigger value="statistics">
           {{ t('dashboard.tabs.statistics') }}
+        </TabsTrigger>
+        <TabsTrigger value="changelog">
+          {{ t('dashboard.tabs.changelog') }}
         </TabsTrigger>
       </TabsList>
 
@@ -138,11 +123,7 @@ const busiestDaysDescription = computed(() => {
                 currentAppointmentStats && currentAppointmentStats.delta >= 0 ? 'emerald' : 'red'
               "
               :hide-delta="timeRange === 'total'"
-            >
-              <template #delta-label>
-                {{ t('dashboard.stats.fromPrevious') }}
-              </template>
-            </StatsCard>
+            />
 
             <StatsCard
               :loading="showLoading"
@@ -150,14 +131,10 @@ const busiestDaysDescription = computed(() => {
               :value="status?.pendingCount.value ?? 0"
               :icon="Hourglass"
               :delta="status?.pendingCount.delta ?? 0"
-              :delta-percent="status?.pendingCount.delta ?? 0"
+              :delta-percent="status?.pendingCount.deltaPercent ?? 0"
               delta-color="amber"
               :hide-delta="timeRange === 'total'"
-            >
-              <template #delta-label>
-                {{ t('dashboard.stats.fromPrevious') }}
-              </template>
-            </StatsCard>
+            />
 
             <StatsCard
               :loading="showLoading"
@@ -168,11 +145,7 @@ const busiestDaysDescription = computed(() => {
               :delta-percent="clients?.newClients.deltaPercent ?? 0"
               delta-color="emerald"
               :hide-delta="timeRange === 'total'"
-            >
-              <template #delta-label>
-                {{ t('dashboard.stats.fromPrevious') }}
-              </template>
-            </StatsCard>
+            />
 
             <StatsCard
               :loading="showLoading"
@@ -184,11 +157,7 @@ const busiestDaysDescription = computed(() => {
               :delta-color="status && status.cancellationRate.delta <= 0 ? 'emerald' : 'red'"
               :hide-delta="timeRange === 'total'"
               unit="%"
-            >
-              <template #delta-label>
-                {{ t('dashboard.stats.fromPrevious') }}
-              </template>
-            </StatsCard>
+            />
           </section>
 
           <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -198,7 +167,6 @@ const busiestDaysDescription = computed(() => {
                 :data="appointmentChartData"
                 :time-range="timeRange"
                 :title="t('dashboard.charts.trend')"
-                :description="trendDescription"
               />
 
               <UpcomingAppointmentsList
@@ -213,7 +181,6 @@ const busiestDaysDescription = computed(() => {
                 :data="calendarBreakdownData"
                 :total="calendarTotal"
                 :title="t('dashboard.charts.calendarBreakdown')"
-                :description="calendarBreakdownDescription"
               />
 
               <BusiestDaysChart
@@ -221,7 +188,6 @@ const busiestDaysDescription = computed(() => {
                 :data="peakDaysData"
                 :max-count="maxPeakDayCount"
                 :title="t('dashboard.charts.busiestDays')"
-                :description="busiestDaysDescription"
               />
 
               <QuotaUsageCard

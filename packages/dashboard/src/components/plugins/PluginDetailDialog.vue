@@ -43,7 +43,7 @@ const isDisabled = computed(() => props.canManage === false || isSuspended.value
 const disabledTooltip = computed(() =>
   isSuspended.value
     ? t('organizations.settings.pluginsManager.status.suspendedTooltip')
-    : t('permissions.readOnly.tooltip'),
+    : t('common.permissions.noEditPermission'),
 );
 
 const hasConfigSchema = computed(() => {
@@ -83,7 +83,7 @@ function close() {
     <DialogContent class="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-140">
       <DialogHeader class="border-b pb-5">
         <div class="flex items-start gap-3.5">
-          <Avatar class="size-11 rounded-lg border">
+          <Avatar class="size-10 rounded-lg border">
             <AvatarImage
               v-if="iconUrl"
               :src="iconUrl"
@@ -95,20 +95,23 @@ function close() {
           </Avatar>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <DialogTitle class="text-[17px]">
+              <DialogTitle>
                 {{ plugin?.manifest.name }}
               </DialogTitle>
               <Badge
                 v-if="isSuspended"
                 variant="outline"
-                class="shrink-0 text-xs text-amber-600"
+                class="shrink-0"
               >
                 {{ t('organizations.settings.pluginsManager.status.suspended') }}
               </Badge>
             </div>
             <DialogDescription class="text-xs">
               {{
-                t('organizations.settings.pluginsManager.by', { author: plugin?.manifest.author })
+                t('organizations.settings.pluginsManager.byline', {
+                  version: plugin?.manifest.version ?? '',
+                  author: plugin?.manifest.author ?? '',
+                })
               }}
             </DialogDescription>
           </div>
@@ -117,44 +120,11 @@ function close() {
 
       <div
         v-if="plugin"
-        class="flex-1 space-y-5 overflow-y-auto"
+        class="flex-1 overflow-y-auto"
       >
-        <p class="text-muted-foreground text-[13.5px] leading-relaxed">
+        <p class="text-muted-foreground text-sm leading-relaxed">
           {{ plugin.manifest.longDescription || plugin.manifest.description }}
         </p>
-
-        <div class="grid grid-cols-3 gap-3">
-          <div class="bg-muted/50 rounded-lg border p-3">
-            <div
-              class="text-muted-foreground mb-1 text-[11px] font-medium tracking-wider uppercase"
-            >
-              {{ t('organizations.settings.pluginsManager.category') }}
-            </div>
-            <div class="font-mono text-sm font-semibold">
-              {{ t('organizations.settings.pluginsManager.categoryDefault') }}
-            </div>
-          </div>
-          <div class="bg-muted/50 rounded-lg border p-3">
-            <div
-              class="text-muted-foreground mb-1 text-[11px] font-medium tracking-wider uppercase"
-            >
-              {{ t('organizations.settings.pluginsManager.version') }}
-            </div>
-            <div class="font-mono text-sm font-semibold">
-              {{ plugin.manifest.version }}
-            </div>
-          </div>
-          <div class="bg-muted/50 rounded-lg border p-3">
-            <div
-              class="text-muted-foreground mb-1 text-[11px] font-medium tracking-wider uppercase"
-            >
-              {{ t('organizations.settings.pluginsManager.installations') }}
-            </div>
-            <div class="font-mono text-sm font-semibold">
-              {{ plugin.installationCount ?? 0 }}
-            </div>
-          </div>
-        </div>
       </div>
 
       <DialogFooter
@@ -257,7 +227,7 @@ function close() {
                   </Button>
                 </span>
               </TooltipTrigger>
-              <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+              <TooltipContent>{{ t('common.permissions.noEditPermission') }}</TooltipContent>
             </Tooltip>
             <Button
               v-else

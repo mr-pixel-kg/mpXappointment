@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
@@ -13,7 +13,15 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import PermissionButton from '@/components/PermissionButton.vue';
+import ListPagination from '@/components/ListPagination.vue';
 import {
   Table,
   TableBody,
@@ -38,13 +46,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 const props = defineProps<{
   apiKeys: ApiKeyResponseDto[];
@@ -75,12 +76,6 @@ const statusLabels: Record<ApiKeyStatus, string> = {
   expired: t('organizations.settings.apiKeysManager.statusExpired'),
 };
 
-const statusBadgeVariants: Record<ApiKeyStatus, string> = {
-  active: 'border-green-500/50 bg-green-500/10 text-green-600',
-  revoked: 'border-red-500/50 bg-red-500/10 text-red-600',
-  expired: 'border-gray-500/50 bg-gray-500/10 text-gray-600',
-};
-
 function scopeLabel(permission: string): string {
   const labelKey = scopeLabelKey(permission);
   return labelKey ? t(labelKey) : permission;
@@ -109,10 +104,6 @@ const columns: ColumnDef<ApiKeyResponseDto>[] = [
     header: () => t('organizations.settings.apiKeysManager.key'),
   },
   {
-    accessorKey: 'status',
-    header: () => t('organizations.settings.apiKeysManager.status'),
-  },
-  {
     accessorKey: 'lastUsedAt',
     header: () => t('organizations.settings.apiKeysManager.lastUsed'),
   },
@@ -135,33 +126,6 @@ const table = useVueTable({
   manualPagination: true,
   pageCount: props.meta?.totalPages ?? 0,
 });
-
-const currentPage = computed(() => props.meta?.currentPage ?? 1);
-const totalPages = computed(() => props.meta?.totalPages ?? 1);
-const pageSize = computed(() => props.meta?.itemsPerPage ?? 10);
-const totalItems = computed(() => props.meta?.totalItems ?? 0);
-const canPreviousPage = computed(() => currentPage.value > 1);
-const canNextPage = computed(() => currentPage.value < totalPages.value);
-
-function handlePreviousPage() {
-  if (canPreviousPage.value) {
-    emit('pageChange', currentPage.value - 1);
-  }
-}
-
-function handleNextPage() {
-  if (canNextPage.value) {
-    emit('pageChange', currentPage.value + 1);
-  }
-}
-
-function handlePageSizeChange(
-  value: string | number | bigint | boolean | Record<string, unknown> | null,
-) {
-  if (value != null) {
-    emit('pageSizeChange', Number(value));
-  }
-}
 
 function canRevoke(apiKey: ApiKeyResponseDto): boolean {
   return apiKey.status !== 'revoked' && props.canManage !== false;
@@ -204,20 +168,17 @@ function confirmDelete() {
 
 <template>
   <div class="space-y-4">
-    <div
-      v-if="props.apiKeysEnabled === false"
-      class="flex flex-col items-center justify-center gap-3 rounded-md border border-dashed py-12 text-center"
-    >
-      <Lock class="text-muted-foreground h-8 w-8" />
-      <div>
-        <p class="font-medium">
-          {{ t('organizations.settings.apiKeysManager.notEnabledTitle') }}
-        </p>
-        <p class="text-muted-foreground mt-1 text-sm">
+    <Empty v-if="props.apiKeysEnabled === false">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Lock />
+        </EmptyMedia>
+        <EmptyTitle>{{ t('organizations.settings.apiKeysManager.notEnabledTitle') }}</EmptyTitle>
+        <EmptyDescription>
           {{ t('organizations.settings.apiKeysManager.notEnabledDescription') }}
-        </p>
-      </div>
-    </div>
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
 
     <template v-else>
       <div class="flex items-center justify-between gap-4">
@@ -227,24 +188,13 @@ function confirmDelete() {
           class="max-w-sm"
           @update:model-value="(value) => emit('update:searchValue', String(value))"
         />
-        <Tooltip v-if="props.canManage === false">
-          <TooltipTrigger as-child>
-            <span>
-              <Button disabled>
-                <KeyRound class="h-4 w-4" />
-                {{ t('organizations.settings.apiKeysManager.create') }}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-        </Tooltip>
-        <Button
-          v-else
+        <PermissionButton
+          :allowed="props.canManage !== false"
           @click="emit('create')"
         >
           <KeyRound class="h-4 w-4" />
           {{ t('organizations.settings.apiKeysManager.create') }}
-        </Button>
+        </PermissionButton>
       </div>
 
       <div
@@ -285,8 +235,16 @@ function confirmDelete() {
                 v-for="row in table.getRowModel().rows"
                 :key="row.id"
               >
-                <TableCell class="font-medium">
-                  {{ row.original.name }}
+                <TableCell>
+                  <div class="flex items-center gap-2">
+                    <span class="font-medium">{{ row.original.name }}</span>
+                    <Badge
+                      v-if="row.original.status !== 'active'"
+                      variant="outline"
+                    >
+                      {{ statusLabels[row.original.status] }}
+                    </Badge>
+                  </div>
                 </TableCell>
 
                 <TableCell>
@@ -303,15 +261,6 @@ function confirmDelete() {
 
                 <TableCell class="text-muted-foreground font-mono text-xs">
                   {{ `••••${row.original.last4}` }}
-                </TableCell>
-
-                <TableCell>
-                  <Badge
-                    variant="secondary"
-                    :class="statusBadgeVariants[row.original.status]"
-                  >
-                    {{ statusLabels[row.original.status] }}
-                  </Badge>
                 </TableCell>
 
                 <TableCell class="text-muted-foreground">
@@ -358,7 +307,7 @@ function confirmDelete() {
             </template>
             <TableRow v-else>
               <TableCell
-                :colspan="7"
+                :colspan="columns.length"
                 class="text-muted-foreground h-24 text-center"
               >
                 {{ t('organizations.settings.apiKeysManager.empty') }}
@@ -368,80 +317,27 @@ function confirmDelete() {
         </Table>
       </div>
 
-      <div class="flex items-center justify-between px-2">
-        <div class="text-muted-foreground flex items-center gap-2 text-sm">
-          <span>{{ t('common.labels.rowsPerPage') }}</span>
-          <Select
-            :model-value="String(pageSize)"
-            @update:model-value="handlePageSizeChange"
-          >
-            <SelectTrigger class="h-8 w-17.5">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="5">
-                5
-              </SelectItem>
-              <SelectItem value="10">
-                10
-              </SelectItem>
-              <SelectItem value="20">
-                20
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="flex items-center gap-4">
-          <span
-            v-if="totalItems > 0"
-            class="text-muted-foreground text-sm"
-          >
-            {{ t('organizations.settings.apiKeysManager.totalCount', { count: totalItems }) }}
-          </span>
-          <div class="flex items-center gap-2">
-            <span class="text-muted-foreground text-sm">
-              {{
-                t('common.labels.pageOf', {
-                  current: currentPage,
-                  total: Math.max(totalPages, 1),
-                })
-              }}
-            </span>
-            <div class="flex gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                :disabled="!canPreviousPage || props.isLoading"
-                @click="handlePreviousPage"
-              >
-                {{ t('common.actions.previous') }}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                :disabled="!canNextPage || props.isLoading"
-                @click="handleNextPage"
-              >
-                {{ t('common.actions.next') }}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ListPagination
+        :meta="props.meta"
+        :page-sizes="[5, 10, 20]"
+        :is-loading="props.isLoading"
+        @page-change="(page) => emit('pageChange', page)"
+        @page-size-change="(size) => emit('pageSizeChange', size)"
+      />
     </template>
 
     <AlertDialog v-model:open="showRevokeDialog">
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {{ t('organizations.settings.apiKeysManager.revokeConfirmTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
             {{
-              t('organizations.settings.apiKeysManager.revokeConfirmDescription', {
-                name: keyToRevoke?.name,
+              t('organizations.settings.apiKeysManager.revokeConfirmTitle', {
+                name: keyToRevoke?.name ?? '',
               })
             }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ t('organizations.settings.apiKeysManager.revokeConfirmDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -460,14 +356,14 @@ function confirmDelete() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {{ t('organizations.settings.apiKeysManager.deleteConfirmTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
             {{
-              t('organizations.settings.apiKeysManager.deleteConfirmDescription', {
-                name: keyToDelete?.name,
+              t('organizations.settings.apiKeysManager.deleteConfirmTitle', {
+                name: keyToDelete?.name ?? '',
               })
             }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ t('common.cannotBeUndone') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

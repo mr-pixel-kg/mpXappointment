@@ -185,17 +185,18 @@ defineExpose({ reset: resetForm });
         </Field>
       </VeeField>
 
-      <Button
-        type="submit"
-        class="w-fit"
-        :disabled="!meta.dirty || props.isLoading"
-      >
-        <Loader2
-          v-if="props.isLoading"
-          class="animate-spin"
-        />
-        {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-      </Button>
+      <div class="flex justify-end">
+        <Button
+          type="submit"
+          :disabled="!meta.dirty || props.isLoading"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
+        </Button>
+      </div>
     </FieldGroup>
   </form>
 </template>

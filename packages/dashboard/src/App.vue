@@ -5,7 +5,6 @@ import { RouterView } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { Toaster } from '@/components/ui/sonner';
 import 'vue-sonner/style.css';
-import VersionBadge from '@/components/VersionBadge.vue';
 import AppUpdateNotifier from '@/components/AppUpdateNotifier.vue';
 import ImpersonationBanner from '@/components/ImpersonationBanner.vue';
 import { useI18n } from 'vue-i18n';
@@ -72,7 +71,5 @@ const toasterTheme = computed(() => {
     />
 
     <AppUpdateNotifier />
-
-    <VersionBadge class="absolute right-4 bottom-4 z-50" />
   </div>
 </template>

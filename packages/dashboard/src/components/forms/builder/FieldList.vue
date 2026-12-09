@@ -80,15 +80,11 @@ function getFieldDescription(field: FormField): string {
   const config = FIELD_TYPE_CONFIG[field.type];
   const parts: string[] = [t(config.labelKey)];
 
-  if (field.required) {
-    parts.push(t('forms.builder.required'));
-  }
-
   if (field.options?.length) {
     parts.push(t('forms.builder.optionCount', { count: field.options.length }));
   }
 
-  return parts.join(' · ');
+  return parts.join(', ');
 }
 </script>
 

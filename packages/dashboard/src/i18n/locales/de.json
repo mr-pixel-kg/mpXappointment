@@ -35,7 +35,9 @@
       "update": "Aktualisieren",
       "showPassword": "Passwort anzeigen",
       "hidePassword": "Passwort verbergen",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "clearFilters": "Filter zurücksetzen",
+      "copy": "Kopieren"
     },
     "status": {
       "loading": "Laden...",
@@ -59,7 +61,8 @@
       "error": "Fehler",
       "warning": "Warnung",
       "info": "Info",
-      "slugRenameHint": "Der alte Link funktioniert weiter und leitet auf den neuen weiter."
+      "slugRenameHint": "Der alte Link funktioniert weiter und leitet auf den neuen weiter.",
+      "optional": "optional"
     },
     "permissions": {
       "noEditPermission": "Sie haben keine Berechtigung für diese Aktion"
@@ -68,6 +71,13 @@
       "title": "Server nicht erreichbar",
       "description": "Wir versuchen, die Verbindung wiederherzustellen. Du bleibst angemeldet.",
       "retry": "Jetzt erneut versuchen"
+    },
+    "dangerZone": "Gefahrenzone",
+    "confirmByTyping": "Zur Bestätigung \"{text}\" eingeben",
+    "cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "empty": {
+      "noResults": "Keine Ergebnisse",
+      "noResultsDescription": "Versuchen Sie eine andere Suche oder setzen Sie die Filter zurück."
     }
   },
   "roles": {
@@ -92,9 +102,7 @@
   "auth": {
     "login": {
       "title": "Willkommen zurück",
-      "description": "Geben Sie Ihre Anmeldedaten ein, um sich anzumelden",
       "email": "E-Mail",
-      "emailPlaceholder": "sie{'@'}beispiel.de",
       "password": "Passwort",
       "submit": "Anmelden",
       "submitting": "Anmeldung...",
@@ -104,16 +112,11 @@
     },
     "register": {
       "title": "Konto erstellen",
-      "description": "Füllen Sie das Formular aus, um Ihr Konto zu erstellen",
       "firstName": "Vorname",
-      "firstNamePlaceholder": "Max",
       "lastName": "Nachname",
-      "lastNamePlaceholder": "Mustermann",
       "username": "Benutzername",
-      "usernamePlaceholder": "maxmustermann",
       "usernameDescription": "3-50 Zeichen, Buchstaben, Zahlen, Unterstriche und Bindestriche.",
       "email": "E-Mail",
-      "emailPlaceholder": "sie{'@'}beispiel.de",
       "emailDescription": "Wir senden eine Bestätigungs-E-Mail an diese Adresse.",
       "password": "Passwort",
       "passwordDescription": "Mindestens 8 Zeichen.",
@@ -139,7 +142,6 @@
       "title": "Passwort zurücksetzen",
       "description": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts.",
       "email": "E-Mail",
-      "emailPlaceholder": "sie{'@'}beispiel.de",
       "submit": "Link senden",
       "submitting": "Wird gesendet...",
       "successMessage": "Falls ein Konto mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.",
@@ -149,12 +151,9 @@
     },
     "resetPassword": {
       "title": "Neues Passwort erstellen",
-      "description": "Geben Sie unten Ihr neues Passwort ein.",
       "newPassword": "Neues Passwort",
-      "passwordPlaceholder": "Geben Sie Ihr neues Passwort ein",
       "passwordDescription": "Mindestens 8 Zeichen.",
       "confirmPassword": "Passwort bestätigen",
-      "confirmPasswordPlaceholder": "Bestätigen Sie Ihr neues Passwort",
       "submit": "Passwort zurücksetzen",
       "submitting": "Wird zurückgesetzt...",
       "successMessage": "Passwort erfolgreich zurückgesetzt. Bitte melden Sie sich mit Ihrem neuen Passwort an.",
@@ -318,24 +317,19 @@
     }
   },
   "navigation": {
-    "organization": "Organisation",
     "calendars": "Kalender",
     "forms": "Formulare",
     "dashboard": "Dashboard",
     "settings": "Einstellungen",
     "profile": "Profil",
-    "avatar": "Avatar",
     "appearance": "Darstellung",
     "security": "Sicherheit",
-    "sessions": "Sitzungen",
-    "dangerZone": "Gefahrenzone",
     "logout": "Abmelden",
     "help": "Hilfe",
     "documentationUrl": "https://docs.mpxappointment.app/de"
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Übersicht über Ihre Termine und Aktivitäten",
     "tabs": {
       "statistics": "Statistiken",
       "changelog": "Changelog"
@@ -363,44 +357,51 @@
     },
     "charts": {
       "trend": "Terminentwicklung",
-      "trendDescription": {
-        "today": "Heute",
-        "week": "Letzte 7 Tage",
-        "month": "Letzte 30 Tage",
-        "total": "Letzte 12 Monate"
-      },
       "calendarBreakdown": "Termine nach Kalender",
-      "calendarBreakdownDescription": {
-        "today": "Heute",
-        "week": "Diese Woche",
-        "month": "Diesen Monat",
-        "total": "Gesamt"
-      },
-      "busiestDays": "Beliebteste Tage",
-      "busiestDaysDescription": {
-        "today": "Buchungsspitzen heute",
-        "week": "Buchungsspitzen diese Woche",
-        "month": "Buchungsspitzen diesen Monat",
-        "total": "Buchungsspitzen gesamt"
-      }
+      "busiestDays": "Beliebteste Tage"
     },
     "appointments": {
       "upcoming": "Anstehende Termine",
-      "upcomingDescription": "Ihre nächsten geplanten Termine",
       "noUpcoming": "Keine anstehenden Termine"
     },
     "activity": {
       "recent": "Letzte Aktivitäten",
-      "recentDescription": "Neueste Aktionen in Ihrer Organisation",
-      "noRecent": "Keine Aktivitäten"
+      "noRecent": "Keine Aktivitäten",
+      "other": "Sonstige Änderung",
+      "events": {
+        "appointment": {
+          "created": "Termin gebucht",
+          "updated": "Termin geändert",
+          "confirmed": "Termin bestätigt",
+          "cancelled": "Termin storniert"
+        },
+        "calendar": {
+          "created": "Kalender {name} erstellt",
+          "updated": "Kalender {name} aktualisiert",
+          "avatar_uploaded": "Bild von {name} geändert",
+          "avatar_deleted": "Bild von {name} entfernt",
+          "member_added": "Mitglied zu {name} hinzugefügt",
+          "member_updated": "Mitgliederrolle in {name} geändert",
+          "member_removed": "Mitglied aus {name} entfernt",
+          "member_left": "{name} verlassen"
+        },
+        "form": {
+          "created": "Formular {name} erstellt",
+          "updated": "Formular {name} aktualisiert",
+          "schema_updated": "Felder von {name} bearbeitet",
+          "member_added": "Mitglied zu {name} hinzugefügt",
+          "member_updated": "Mitgliederrolle in {name} geändert",
+          "member_removed": "Mitglied aus {name} entfernt",
+          "member_left": "{name} verlassen"
+        }
+      }
     },
     "usage": {
       "title": "Nutzung",
-      "description": "Ressourcennutzung im Überblick",
       "calendars": "Kalender",
       "forms": "Formulare",
       "members": "Teammitglieder",
-      "noPlan": "(Kein Plan)"
+      "noPlan": "Kein Plan"
     },
     "status": {
       "confirmed": "Bestätigt",
@@ -410,10 +411,8 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "description": "Verwalten Sie Ihre Kontoeinstellungen und Präferenzen.",
     "profile": {
-      "title": "Profilinformationen",
-      "description": "Aktualisieren Sie Ihre Profilinformationen und E-Mail-Adresse.",
+      "title": "Details",
       "firstName": "Vorname",
       "lastName": "Nachname",
       "username": "Benutzername",
@@ -421,11 +420,9 @@
       "email": "E-Mail"
     },
     "avatar": {
-      "title": "Avatar",
-      "description": "Laden Sie einen neuen Avatar hoch oder entfernen Sie den aktuellen.",
       "upload": "Neuen Avatar hochladen",
       "remove": "Entfernen",
-      "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten.",
+      "hint": "PNG, JPEG oder WebP, bis 5 MB.",
       "fileTooLarge": "Dateigröße muss unter 5MB sein",
       "invalidType": "Datei muss PNG, JPEG oder WebP sein",
       "cropTitle": "Bild zuschneiden",
@@ -433,52 +430,37 @@
       "cropDescriptionDesktop": "Ziehen zum Neupositionieren, scrollen zum Zoomen"
     },
     "password": {
-      "title": "Passwort ändern",
-      "description": "Stellen Sie sicher, dass Ihr Konto ein sicheres Passwort verwendet.",
+      "title": "Passwort",
       "current": "Aktuelles Passwort",
       "new": "Neues Passwort",
-      "newDescription": "Mindestens 8 Zeichen.",
       "confirm": "Neues Passwort bestätigen",
       "updateButton": "Passwort aktualisieren"
     },
     "sessions": {
-      "title": "Aktive Sitzungen",
-      "description": "Verwalten Sie Ihre aktiven Sitzungen auf allen Geräten. Sie können Sitzungen beenden, die Sie nicht erkennen.",
+      "title": "Sitzungen",
       "device": "Gerät",
       "ipAddress": "IP-Adresse",
       "lastActive": "Zuletzt aktiv",
-      "current": "Aktuell",
-      "terminateSession": "Sitzung beenden",
-      "terminateAll": "Alle anderen Sitzungen beenden",
-      "searchPlaceholder": "Nach Gerät oder Standort suchen...",
+      "current": "Dieses Gerät",
+      "terminateAll": "Andere Sitzungen abmelden",
       "empty": "Keine Sitzungen gefunden.",
-      "viewDetails": "Details anzeigen",
-      "detailsTitle": "Sitzungsdetails",
-      "detailsDescription": "Detaillierte Informationen zu dieser Sitzung.",
-      "deviceType": "Gerätetyp",
-      "browser": "Browser",
-      "os": "Betriebssystem",
-      "created": "Erstellt",
-      "currentSession": "Dies ist Ihre aktuelle Sitzung",
-      "terminateConfirmTitle": "Sitzung beenden?",
-      "terminateConfirmDescription": "Dadurch wird das Gerät sofort von Ihrem Konto abgemeldet. Die Sitzung von {browser} auf {os} wird beendet.",
-      "terminateAllConfirmTitle": "Alle anderen Sitzungen beenden?",
-      "terminateAllConfirmDescription": "Dadurch werden alle anderen Geräte sofort von Ihrem Konto abgemeldet. {count} Sitzung(en) werden beendet. Ihre aktuelle Sitzung bleibt aktiv."
+      "terminateConfirmTitle": "{browser} auf {os} abmelden?",
+      "terminateConfirmDescription": "Das Gerät wird sofort abgemeldet.",
+      "terminateAllConfirmTitle": "Alle anderen Sitzungen abmelden?",
+      "terminateAllConfirmDescription": "Alle Geräte außer diesem werden sofort abgemeldet.",
+      "unknown": "Unbekannt",
+      "signOut": "Abmelden",
+      "terminateAllAction": "Alle abmelden"
     },
     "danger": {
-      "title": "Gefahrenzone",
-      "description": "Irreversible und destruktive Aktionen.",
       "deleteAccount": "Konto löschen",
-      "deleteAccountWarning": "Sobald Sie Ihr Konto löschen, gibt es kein Zurück. Diese Aktion ist dauerhaft und entfernt alle Ihre Daten, einschließlich Ihres Profils, Ihrer Beiträge und Einstellungen.",
-      "confirmTitle": "Sind Sie absolut sicher?",
-      "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Ihr Konto und alle Ihre Daten werden dauerhaft von unseren Servern gelöscht.",
-      "passwordLabel": "Geben Sie Ihr Passwort zur Bestätigung ein",
-      "passwordPlaceholder": "Ihr Passwort",
-      "deleteButton": "Konto löschen"
+      "confirmTitle": "Ihr Konto löschen?",
+      "confirmDescription": "Ihr Profil und Ihre Mitgliedschaften werden entfernt. Dies kann nicht rückgängig gemacht werden.",
+      "passwordLabel": "Passwort",
+      "deleteAccountDescription": "Ihr Konto und alle zugehörigen Daten dauerhaft löschen."
     },
     "language": {
       "title": "Sprache",
-      "description": "Wählen Sie Ihre bevorzugte Sprache für die Anwendung.",
       "label": "Anzeigesprache",
       "options": {
         "en": "Englisch",
@@ -490,8 +472,6 @@
     "appearance": {
       "theme": {
         "title": "Design",
-        "description": "Wählen Sie Ihr bevorzugtes Farbdesign für die Anwendung.",
-        "label": "Farbdesign",
         "light": "Hell",
         "dark": "Dunkel",
         "system": "System",
@@ -501,47 +481,41 @@
     },
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
-      "description": "Fügen Sie Ihrem Konto eine zusätzliche Sicherheitsebene hinzu.",
-      "status": "Status",
-      "enabled": "Aktiviert",
-      "disabled": "Deaktiviert",
-      "enabledSince": "Aktiviert seit {date}",
-      "method": "Methode",
+      "enabledSince": "Aktiviert am {date}.",
       "methodTotp": "Authenticator-App",
       "methodEmail": "E-Mail",
-      "backupCodesRemaining": "{count} Backup-Codes verbleibend",
+      "backupCodesRemaining": "{count} Backup-Codes übrig.",
       "chooseMethod": "Wählen Sie eine Methode, um die Zwei-Faktor-Authentifizierung zu aktivieren.",
       "setupTotp": {
-        "title": "Authenticator-App einrichten",
         "description": "Scannen Sie den QR-Code mit Ihrer Authenticator-App (z.B. Google Authenticator, Authy) und geben Sie den 6-stelligen Code ein.",
         "scanQrCode": "QR-Code scannen",
         "manualEntry": "Manueller Schlüssel",
         "enterCode": "Geben Sie den Code aus Ihrer App ein"
       },
       "setupEmail": {
-        "title": "E-Mail-Verifizierung einrichten",
         "description": "Ein Bestätigungscode wurde an Ihre E-Mail-Adresse gesendet.",
         "enterCode": "Geben Sie den Code aus Ihrer E-Mail ein"
       },
       "backupCodes": {
-        "title": "Backup-Codes",
         "description": "Speichern Sie diese Backup-Codes an einem sicheren Ort. Jeder Code kann nur einmal verwendet werden. Wenn Sie den Zugang zu Ihrem Authenticator verlieren, können Sie diese Codes zur Anmeldung verwenden.",
         "copy": "Codes kopieren",
         "copied": "Codes in die Zwischenablage kopiert",
         "done": "Ich habe meine Codes gespeichert"
       },
       "disable": {
-        "title": "Zwei-Faktor-Authentifizierung deaktivieren",
-        "description": "Geben Sie Ihr Passwort ein, um die Zwei-Faktor-Authentifizierung zu deaktivieren. Dadurch wird Ihr Konto weniger sicher.",
+        "title": "Zwei-Faktor-Authentifizierung deaktivieren?",
+        "description": "Ihr Konto ist dann nur noch durch Ihr Passwort geschützt.",
         "passwordLabel": "Passwort",
-        "passwordPlaceholder": "Geben Sie Ihr Passwort ein"
+        "action": "Deaktivieren"
       },
       "regenerate": {
-        "title": "Backup-Codes neu generieren",
-        "description": "Dadurch werden alle bestehenden Backup-Codes ungültig und neue generiert. Geben Sie Ihr Passwort ein, um fortzufahren.",
+        "title": "Backup-Codes neu generieren?",
+        "description": "Ihre bisherigen Backup-Codes funktionieren dann nicht mehr.",
         "passwordLabel": "Passwort",
-        "passwordPlaceholder": "Geben Sie Ihr Passwort ein"
-      }
+        "action": "Backup-Codes neu generieren",
+        "confirm": "Neu generieren"
+      },
+      "enabledWith": "Aktiv mit {method}"
     },
     "messages": {
       "profileUpdated": "Profil erfolgreich aktualisiert",
@@ -575,8 +549,8 @@
     "noOrganization": "Keine Organisation",
     "createFirst": "Erstellen Sie Ihre erste Organisation",
     "empty": {
-      "title": "Keine Organisation gefunden",
-      "description": "Sie sind noch keiner Organisation beigetreten. Treten Sie einer bestehenden Organisation bei oder erstellen Sie eine neue.",
+      "title": "Noch keine Organisation",
+      "description": "Erstellen Sie eine Organisation oder treten Sie einer bei, zu der Sie eingeladen wurden.",
       "join": "Organisation beitreten",
       "create": "Organisation erstellen"
     },
@@ -586,30 +560,22 @@
       "paid": "Bezahlt"
     },
     "dialog": {
-      "title": "Organisation",
-      "description": "Erstellen Sie eine neue Organisation oder treten Sie einer bestehenden mit einem Einladungscode bei."
+      "title": "Organisation hinzufügen"
     },
     "tabs": {
       "create": "Erstellen",
       "join": "Beitreten"
     },
     "create": {
-      "title": "Organisation erstellen",
-      "description": "Erstellen Sie eine neue Organisation, um mit Ihrem Team zusammenzuarbeiten.",
       "nameLabel": "Organisationsname",
-      "namePlaceholder": "Meine Organisation",
-      "nameDescription": "Dies ist der Anzeigename Ihrer Organisation.",
       "slugLabel": "URL-Slug",
       "slugPlaceholder": "meine-organisation",
       "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
       "submit": "Organisation erstellen"
     },
     "join": {
-      "title": "Organisation beitreten",
-      "description": "Geben Sie einen Einladungscode ein, um einer bestehenden Organisation beizutreten.",
       "inviteCodeLabel": "Einladungscode",
-      "inviteCodePlaceholder": "ABC123-XYZ789",
-      "inviteCodeDescription": "Geben Sie den Einladungscode ein, den Sie von Ihrer Organisation erhalten haben.",
+      "inviteCodePlaceholder": "ABCD-1234",
       "submit": "Organisation beitreten"
     },
     "validation": {
@@ -631,106 +597,75 @@
     },
     "settings": {
       "title": "Einstellungen",
-      "description": "Verwalten Sie Ihre Organisationseinstellungen und Teammitglieder.",
       "general": "Allgemein",
-      "logo": "Logo",
       "members": "Mitglieder",
       "invitations": "Einladungen",
       "plugins": "Plugins",
       "apiKeys": "API-Schlüssel",
       "tags": "Tags",
-      "import": "Import",
-      "export": "Export",
       "tagsManager": {
-        "title": "Tags der Organisation",
         "description": "Beschreibung",
         "add": "Tag hinzufügen",
         "searchPlaceholder": "Tags suchen...",
-        "count": "{count} Tags",
         "empty": "Noch keine Tags. Erstellen Sie Ihren ersten Tag.",
         "name": "Name",
         "color": "Farbe",
         "scope": "Bereich",
-        "group": "Gruppe",
         "isGroup": "Visuelle Gruppe",
         "isGroupDescription": "Als visuelle Gruppenüberschrift in Listenansichten anzeigen",
-        "calendars": "Kalender",
-        "forms": "Formulare",
         "scopeAll": "Alle",
         "scopeCalendar": "Kalender",
         "scopeForm": "Formulare",
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "deleteConfirmTitle": "Tag löschen",
-        "deleteConfirmDescription": "Möchten Sie \"{name}\" wirklich löschen? Der Tag wird von allen Kalendern und Formularen entfernt.",
+        "deleteConfirmTitle": "{name} löschen?",
+        "deleteConfirmDescription": "Der Tag wird von allen Kalendern und Formularen entfernt.",
         "noResults": "Keine Tags gefunden."
       },
       "tagDialog": {
         "addTitle": "Tag hinzufügen",
-        "addDescription": "Erstellen Sie einen neuen Tag für Ihre Organisation.",
         "editTitle": "Tag bearbeiten",
-        "editDescription": "Aktualisieren Sie die Tag-Details.",
         "namePlaceholder": "z.B. Marketing",
-        "descriptionPlaceholder": "Optionale Beschreibung für diesen Tag",
         "colorPlaceholder": "#FF5733",
-        "scopeDescription": "Einschränken, welchen Ressourcen dieser Tag zugewiesen werden kann.",
         "save": "Speichern",
         "create": "Erstellen"
       },
       "generalForm": {
-        "title": "Allgemeine Informationen",
-        "description": "Aktualisieren Sie den Namen und URL-Slug Ihrer Organisation.",
+        "title": "Details",
         "name": "Organisationsname",
         "slug": "URL-Slug",
         "slugDescription": "Wird in URLs verwendet. Nur Kleinbuchstaben, Zahlen und Bindestriche."
       },
       "logoForm": {
-        "title": "Organisationslogo",
-        "description": "Laden Sie ein Logo für Ihre Organisation hoch.",
         "upload": "Neues Logo hochladen",
         "remove": "Entfernen",
-        "hint": "PNG, JPEG oder WebP. Max 5MB. Wird auf 512x512 zugeschnitten."
+        "hint": "PNG, JPEG oder WebP, bis 5 MB."
       },
       "membersManager": {
-        "title": "Teammitglieder",
-        "description": "Verwalten Sie Mitglieder und ihre Rollen innerhalb Ihrer Organisation.",
         "searchPlaceholder": "Nach Name oder E-Mail suchen...",
         "empty": "Keine Mitglieder gefunden.",
         "you": "Sie",
         "name": "Name",
-        "username": "Benutzername",
-        "email": "E-Mail",
         "role": "Rolle",
-        "actions": "Aktionen",
         "changeRole": "Rolle ändern",
         "removeMember": "Mitglied entfernen",
-        "removeConfirmTitle": "Mitglied entfernen?",
-        "removeConfirmDescription": "Möchten Sie {name} wirklich aus dieser Organisation entfernen? Der Zugang wird sofort entzogen.",
+        "removeConfirmTitle": "{name} entfernen?",
+        "removeConfirmDescription": "Der Zugang wird sofort entzogen.",
         "transferOwnership": "Eigentümerschaft übertragen",
-        "transferConfirmTitle": "Eigentümerschaft übertragen?",
-        "transferConfirmDescription": "Möchten Sie die Eigentümerschaft dieser Organisation wirklich an {name} übertragen? Sie werden zu einem normalen Mitglied herabgestuft und sind nicht mehr der Eigentümer.",
+        "transferConfirmTitle": "Eigentümerschaft an {name} übertragen?",
+        "transferConfirmDescription": "Sie werden danach ein normales Mitglied.",
         "transferConfirm": "Eigentümerschaft übertragen"
       },
       "invitationsManager": {
-        "title": "Ausstehende Einladungen",
-        "description": "Verwalten Sie Teameinladungen. Einladungen laufen nach 7 Tagen ab.",
         "invite": "Mitglied einladen",
         "searchPlaceholder": "Nach E-Mail suchen...",
         "empty": "Keine ausstehenden Einladungen.",
         "email": "E-Mail",
         "role": "Rolle",
-        "status": "Status",
         "expiresAt": "Läuft ab",
-        "invitedBy": "Eingeladen von",
-        "actions": "Aktionen",
-        "statusPending": "Ausstehend",
-        "statusAccepted": "Angenommen",
-        "statusExpired": "Abgelaufen",
-        "statusRevoked": "Widerrufen",
         "revoke": "Widerrufen",
-        "revokeConfirmTitle": "Einladung widerrufen?",
-        "revokeConfirmDescription": "Möchten Sie die Einladung an {email} wirklich widerrufen?",
-        "pendingCount": "{count} ausstehend",
+        "revokeConfirmTitle": "Einladung für {email} widerrufen?",
+        "revokeConfirmDescription": "Einladungslink und -code funktionieren dann nicht mehr.",
         "copyCode": "Code kopieren",
         "copyLink": "Link kopieren"
       },
@@ -752,74 +687,43 @@
         "noValidEmails": "Mindestens eine gültige E-Mail hinzufügen"
       },
       "pluginsManager": {
-        "title": "Plugins",
-        "description": "Verwalten Sie Plugins für Ihre Organisation.",
         "searchPlaceholder": "Plugins suchen...",
         "filters": {
-          "status": "Status",
-          "installation": "Installation",
-          "allStatuses": "Alle Status",
-          "active": "Bereitgestellt",
-          "inactive": "Nicht bereitgestellt",
-          "allInstallation": "Alle",
           "installed": "Installiert",
-          "notInstalled": "Nicht installiert"
+          "all": "Alle Plugins",
+          "available": "Verfügbar",
+          "unavailable": "Nicht verfügbar"
         },
         "status": {
-          "installed": "Installiert",
-          "available": "Verfügbar",
-          "unavailable": "Nicht verfügbar",
           "suspended": "Gesperrt",
-          "suspendedTooltip": "Dieses Plugin wurde von Ihrem Administrator gesperrt.",
-          "label": "Status"
+          "suspendedTooltip": "Dieses Plugin wurde von Ihrem Administrator gesperrt."
         },
         "empty": {
           "title": "Keine Plugins gefunden",
-          "description": "Es sind noch keine Plugins verfügbar.",
-          "noResults": "Keine Plugins entsprechen Ihren Suchkriterien."
+          "description": "Es sind noch keine Plugins verfügbar."
         },
-        "available": "Verfügbar zur Installation",
-        "installed": "Installierte Plugins",
-        "notAvailable": "Nicht verfügbar",
-        "notAvailableDescription": "Diese Plugins müssen von Ihrem Systemadministrator aktiviert werden, bevor Sie sie installieren können.",
-        "name": "Name",
-        "version": "Version",
         "versionShort": "v{version}",
-        "enabled": "Aktiv",
         "install": "Installieren",
         "uninstall": "Deinstallieren",
         "contactAdmin": "Admin kontaktieren",
-        "uninstallConfirmTitle": "Plugin deinstallieren?",
-        "uninstallConfirmDescription": "Möchten Sie {name} wirklich deinstallieren? Sie können es später erneut installieren.",
-        "scopes": "Bereiche",
-        "capabilities": "Funktionen",
-        "category": "Kategorie",
-        "categoryDefault": "Allgemein",
-        "authorPlaceholder": "Unbekannter Autor",
-        "by": "von {author}",
-        "installations": "Installationen"
+        "uninstallConfirmTitle": "{name} deinstallieren?",
+        "uninstallConfirmDescription": "Sie können es später erneut installieren.",
+        "byline": "v{version} von {author}",
+        "by": "von {author}"
       },
       "dangerZone": {
-        "title": "Gefahrenzone",
-        "description": "Irreversible und destruktive Aktionen.",
         "delete": "Organisation löschen",
-        "warning": "Sobald Sie diese Organisation löschen, gibt es kein Zurück. Alle Daten, einschließlich Mitglieder und Einstellungen, werden dauerhaft entfernt.",
-        "confirmTitle": "Sind Sie absolut sicher?",
-        "confirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Dies wird die Organisation \"{name}\" und alle zugehörigen Daten dauerhaft löschen.",
-        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
-        "deleteButton": "Organisation löschen",
-        "nameMismatch": "Organisationsname stimmt nicht überein"
+        "confirmTitle": "{name} löschen?",
+        "confirmDescription": "Alle Mitglieder, Kalender und Formulare werden entfernt. Dies kann nicht rückgängig gemacht werden.",
+        "deleteDescription": "Diese Organisation und alle zugehörigen Daten dauerhaft löschen."
       },
       "apiKeysManager": {
-        "title": "API-Schlüssel",
-        "description": "Erstellen und verwalten Sie API-Schlüssel für den programmatischen Zugriff auf Ihre Organisation.",
         "create": "API-Schlüssel erstellen",
         "searchPlaceholder": "Nach Namen suchen...",
         "empty": "Noch keine API-Schlüssel.",
         "name": "Name",
         "scopes": "Berechtigungen",
         "key": "Schlüssel",
-        "status": "Status",
         "lastUsed": "Zuletzt verwendet",
         "expires": "Läuft ab",
         "never": "Nie",
@@ -827,12 +731,10 @@
         "statusRevoked": "Widerrufen",
         "statusExpired": "Abgelaufen",
         "revoke": "Widerrufen",
-        "revokeConfirmTitle": "API-Schlüssel widerrufen?",
-        "revokeConfirmDescription": "Sind Sie sicher, dass Sie \"{name}\" widerrufen möchten? Anwendungen, die diesen Schlüssel verwenden, verlieren sofort den Zugriff.",
+        "revokeConfirmTitle": "{name} widerrufen?",
+        "revokeConfirmDescription": "Anwendungen, die diesen Schlüssel verwenden, verlieren sofort den Zugriff.",
         "delete": "Löschen",
-        "deleteConfirmTitle": "API-Schlüssel löschen?",
-        "deleteConfirmDescription": "Sind Sie sicher, dass Sie \"{name}\" dauerhaft löschen möchten? Dadurch wird er aus Ihrer Liste entfernt und kann nicht rückgängig gemacht werden.",
-        "totalCount": "{count} Schlüssel",
+        "deleteConfirmTitle": "{name} löschen?",
         "notEnabledTitle": "API-Schlüssel sind nicht aktiviert",
         "notEnabledDescription": "Für diese Organisation sind keine API-Schlüssel aktiviert. Wenden Sie sich an einen Administrator, um sie zu aktivieren."
       },
@@ -850,7 +752,6 @@
         "submit": "API-Schlüssel erstellen",
         "createdTitle": "API-Schlüssel erstellt",
         "createdDescription": "Kopieren Sie Ihren API-Schlüssel jetzt. Sie werden ihn nicht erneut sehen können.",
-        "createdWarning": "Dieser Schlüssel wird nicht erneut angezeigt. Bewahren Sie ihn an einem sicheren Ort auf.",
         "done": "Fertig"
       },
       "apiKeyScopes": {
@@ -905,15 +806,14 @@
         "apiKeyDeleteError": "API-Schlüssel konnte nicht gelöscht werden",
         "apiKeyCopied": "API-Schlüssel in Zwischenablage kopiert",
         "apiKeyCopyError": "API-Schlüssel konnte nicht kopiert werden"
-      }
+      },
+      "data": "Daten"
     }
   },
   "calendars": {
     "title": "Kalender",
-    "description": "Alle Kalender in dieser Organisation anzeigen und verwalten.",
     "createButton": "Kalender erstellen",
     "searchPlaceholder": "Kalender suchen...",
-    "noDescription": "Keine Beschreibung",
     "visibility": {
       "private": "Privat",
       "organization": "Organisation"
@@ -933,9 +833,8 @@
       "inactive": "Inaktiv"
     },
     "empty": {
-      "title": "Keine Kalender gefunden",
-      "description": "Sie haben noch keine Kalender. Erstellen Sie einen, um zu beginnen.",
-      "noResults": "Keine Kalender entsprechen Ihrer Suche."
+      "title": "Noch keine Kalender",
+      "description": "Erstellen Sie einen Kalender, um Buchungen anzunehmen."
     },
     "validation": {
       "nameRequired": "Kalendername ist erforderlich",
@@ -948,7 +847,7 @@
     "create": {
       "title": "Kalender erstellen",
       "description": "Erstellen Sie einen neuen Kalender, um Ihre Termine zu organisieren.",
-      "nameLabel": "Kalendername",
+      "nameLabel": "Name",
       "namePlaceholder": "Mein Kalender",
       "nameDescription": "Geben Sie Ihrem Kalender einen aussagekräftigen Namen.",
       "descriptionLabel": "Beschreibung",
@@ -968,7 +867,6 @@
     },
     "settings": {
       "title": "Kalendereinstellungen",
-      "description": "Konfigurieren Sie Ihre Kalendereinstellungen.",
       "backToCalendars": "Zurück zu Kalender",
       "tabs": {
         "general": "Allgemein",
@@ -979,8 +877,6 @@
         "plugins": "Plugins"
       },
       "appointments": {
-        "title": "Termine",
-        "description": "Alle Termine für diesen Kalender anzeigen und verwalten.",
         "empty": {
           "title": "Keine Termine",
           "description": "Im ausgewählten Zeitraum sind keine Termine vorhanden."
@@ -1032,21 +928,16 @@
         }
       },
       "avatar": {
-        "title": "Kalender-Avatar",
-        "description": "Laden Sie ein Bild hoch, um diesen Kalender darzustellen.",
         "upload": "Bild hochladen",
         "remove": "Entfernen",
         "hint": "PNG, JPEG oder WebP. Max. 5 MB."
       },
       "generalForm": {
-        "title": "Allgemeine Einstellungen",
-        "cardDescription": "Aktualisieren Sie die allgemeinen Informationen Ihres Kalenders.",
+        "title": "Details",
         "name": "Name",
-        "nameDescription": "Der Anzeigename Ihres Kalenders.",
         "slug": "URL-Slug",
-        "slugDescription": "URL-freundliche Kennung für Ihren Kalender. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "slugDescription": "Wird in Buchungs-URLs verwendet.",
         "description": "Beschreibung",
-        "descriptionDescription": "Eine kurze Beschreibung dieses Kalenders.",
         "descriptionPlaceholder": "Wofür ist dieser Kalender?",
         "color": "Farbe",
         "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Kalenders.",
@@ -1056,10 +947,9 @@
         "tagsEmpty": "Keine Tags verfügbar. Erstellen Sie Tags in den Organisationseinstellungen.",
         "tagsSearch": "Tags suchen...",
         "visibility": "Sichtbarkeit",
-        "visibilityDescription": "Steuern Sie, wer diesen Kalender sehen kann.",
         "visibilityPlaceholder": "Sichtbarkeit auswählen",
-        "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
-        "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
+        "visibilityPrivate": "Privat (nur Mitglieder)",
+        "visibilityOrganization": "Organisation (alle in der Organisation)",
         "isActive": "Aktiv",
         "isActiveDescription": "Aktive Kalender nehmen neue Termine an.",
         "timezone": "Zeitzone",
@@ -1098,12 +988,11 @@
         },
         "inherit": {
           "label": "Vom Kalender erben",
-          "placeholder": "Erbt {value}"
+          "placeholder": "Erbt {value}",
+          "override": "Überschreiben"
         }
       },
       "availability": {
-        "title": "Verfügbarkeit",
-        "description": "Konfigurieren Sie, wann dieser Kalender für Buchungen verfügbar ist.",
         "tabs": {
           "weekly": "Wochenplan",
           "overrides": "Ausnahmen"
@@ -1119,7 +1008,6 @@
         "removeSlot": "Entfernen",
         "lastSlotHint": "Mindestens ein Zeitfenster erforderlich. Deaktivieren Sie den Tag, um alle Zeitfenster zu entfernen.",
         "to": "bis",
-        "dayDisabled": "An diesem Tag nicht verfügbar",
         "invalidTime": "Endzeit muss nach Startzeit liegen",
         "overlapError": "Zeitfenster dürfen sich nicht überschneiden",
         "slotRequired": "Fügen Sie mindestens ein Zeitfenster hinzu",
@@ -1138,15 +1026,11 @@
         "discardConfirmDescription": "Ihre nicht gespeicherten Verfügbarkeitsänderungen gehen verloren.",
         "timezoneHint": "Zeiten gelten in der Zeitzone des Kalenders ({timezone}).",
         "overrides": {
-          "title": "Datum-Ausnahmen",
-          "description": "Überschreiben Sie Ihre Standardverfügbarkeit für bestimmte Daten. Perfekt für Urlaub, Feiertage oder Sonderstunden.",
           "addOverride": "Ausnahme hinzufügen",
           "noOverrides": "Keine Ausnahmen",
           "noOverridesDescription": "Fügen Sie Ausnahmen hinzu, um Daten zu blockieren oder zusätzliche Verfügbarkeit außerhalb Ihres regulären Zeitplans hinzuzufügen.",
           "available": "Verfügbar",
           "unavailable": "Nicht verfügbar",
-          "blocked": "Blockiert",
-          "extraAvailability": "Zusätzliche Verfügbarkeit",
           "createTitle": "Ausnahme erstellen",
           "createDescription": "Erstellen Sie eine Datumsausnahme, um Ihren regulären Zeitplan zu überschreiben.",
           "editTitle": "Ausnahme bearbeiten",
@@ -1189,20 +1073,15 @@
         }
       },
       "membersManager": {
-        "title": "Kalendermitglieder",
-        "description": "Verwalten Sie, wer Zugriff auf diesen Kalender hat und deren Berechtigungen.",
         "searchPlaceholder": "Nach Name oder E-Mail suchen...",
-        "empty": "Keine Mitglieder gefunden.",
+        "empty": "Keine Mitglieder gefunden",
         "you": "Sie",
         "name": "Name",
-        "username": "Benutzername",
-        "email": "E-Mail",
         "role": "Rolle",
-        "actions": "Aktionen",
         "changeRole": "Rolle ändern",
         "removeMember": "Mitglied entfernen",
-        "removeConfirmTitle": "Mitglied entfernen?",
-        "removeConfirmDescription": "Möchten Sie {name} wirklich aus diesem Kalender entfernen? Der Zugang wird sofort entzogen.",
+        "removeConfirmTitle": "{name} entfernen?",
+        "removeConfirmDescription": "Der Zugriff auf diesen Kalender wird sofort entzogen.",
         "addMember": "Mitglied hinzufügen"
       },
       "addMemberDialog": {
@@ -1217,52 +1096,40 @@
         "add": "Mitglied hinzufügen"
       },
       "dangerZone": {
-        "title": "Gefahrenzone",
-        "warning": "Destruktive Aktionen",
-        "deleteDescription": "Sobald Sie diesen Kalender löschen, gibt es kein Zurück. Alle Daten werden dauerhaft entfernt.",
-        "leaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "deleteDescription": "Diesen Kalender und alle zugehörigen Daten dauerhaft löschen.",
+        "leaveDescription": "Ihren Zugriff auf diesen Kalender entfernen.",
         "deleteCalendar": "Kalender löschen",
         "leaveCalendar": "Kalender verlassen",
-        "confirmDeleteTitle": "Kalender löschen?",
-        "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie \"{name}\" ein, um das Löschen zu bestätigen.",
-        "confirmLeaveTitle": "Kalender verlassen?",
-        "confirmLeaveDescription": "Sie verlieren den Zugang zu diesem Kalender. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
-        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
-        "nameMismatch": "Kalendername stimmt nicht überein",
-        "deleteButton": "Kalender löschen",
-        "leaveButton": "Kalender verlassen"
+        "confirmDeleteTitle": "{name} löschen?",
+        "confirmLeaveTitle": "{name} verlassen?",
+        "confirmLeaveDescription": "Ein Eigentümer oder Bearbeiter kann Sie später wieder hinzufügen."
       },
       "formsManager": {
-        "title": "Kalenderformulare",
-        "description": "Verwalten Sie Formulare, die diesem Kalender für öffentliche Buchungen zugeordnet sind.",
         "searchPlaceholder": "Zugeordnete Formulare suchen...",
-        "empty": "Keine Formulare diesem Kalender zugeordnet.",
-        "emptyDescription": "Ordnen Sie Formulare zu, damit Benutzer Termine darüber buchen können.",
+        "empty": "Keine Formulare zugeordnet",
+        "emptyDescription": "Ordnen Sie ein Formular zu, damit dieser Kalender gebucht werden kann.",
         "formName": "Formular",
         "slug": "Slug",
         "status": "Status",
-        "confirmation": "Bestätigung",
-        "actions": "Aktionen",
-        "active": "Aktiv",
         "inactive": "Inaktiv",
-        "confirmationRequired": "Erforderlich",
-        "confirmationOptional": "Optional",
         "attachForm": "Formular zuordnen",
-        "editForm": "Einstellungen bearbeiten",
-        "goToFormSettings": "Zum Formular",
         "detachForm": "Formular entfernen",
-        "toggleActive": "Status umschalten",
         "openBookingLink": "Buchungslink öffnen",
-        "detachConfirmTitle": "Formular entfernen?",
-        "detachConfirmDescription": "Möchten Sie \"{name}\" wirklich von diesem Kalender entfernen? Bestehende Buchungen sind davon nicht betroffen.",
-        "managePresets": "Vorlagen verwalten",
-        "getEmbedCode": "Einbettungscode",
+        "detachConfirmTitle": "{name} entfernen?",
+        "detachConfirmDescription": "Bestehende Buchungen bleiben erhalten.",
+        "managePresets": "Buchungslink-Vorlagen",
+        "getEmbedCode": "Einbetten",
         "globalInstance": "Global",
         "customInstance": "Benutzerdefiniert",
         "promoted": "Freigegeben",
         "promotedHint": "Für alle Mitglieder der Organisation sichtbar, auch wenn der Kalender privat ist.",
         "promote": "Für Organisation freigeben",
-        "unpromote": "Freigabe aufheben"
+        "unpromote": "Freigabe aufheben",
+        "needsConfirmation": "Bestätigung nötig",
+        "editBookingSettings": "Buchungseinstellungen bearbeiten",
+        "openForm": "Formular öffnen",
+        "activate": "Aktivieren",
+        "deactivate": "Deaktivieren"
       },
       "embedDialog": {
         "title": "Buchungsformular einbetten",
@@ -1354,7 +1221,6 @@
       },
       "createPresetDialog": {
         "title": "Buchungslink-Vorlage erstellen",
-        "description": "Konfigurieren Sie Feldüberschreibungen für diesen Buchungslink.",
         "labelField": "Bezeichnung",
         "labelPlaceholder": "z.B. Winter-Spezial 30min",
         "descriptionField": "Beschreibung",
@@ -1367,13 +1233,11 @@
         "expiresAtDescription": "Leer lassen für kein Ablaufdatum.",
         "maxUses": "Max. Nutzungen",
         "maxUsesPlaceholder": "Unbegrenzt",
-        "maxUsesDescription": "Maximale Anzahl der Nutzungen dieses Links.",
         "submit": "Vorlage erstellen",
         "noFields": "Keine konfigurierbaren Felder in diesem Formular gefunden."
       },
       "editPresetDialog": {
         "title": "Vorlage bearbeiten",
-        "description": "Aktualisieren Sie die Vorlagendetails. Feldüberschreibungen können nach der Erstellung nicht geändert werden.",
         "submit": "Änderungen speichern",
         "payloadSummary": "Feldüberschreibungen",
         "fieldsConfigured": "{count} Feld(er) konfiguriert",
@@ -1382,7 +1246,6 @@
       },
       "attachFormDialog": {
         "title": "Formular zum Kalender zuordnen",
-        "description": "Suchen Sie nach Formularen in Ihrer Organisation, um sie diesem Kalender zuzuordnen.",
         "searchLabel": "Formulare suchen",
         "searchPlaceholder": "Nach Formularname suchen...",
         "noResults": "Keine Formulare gefunden.",
@@ -1398,8 +1261,7 @@
         "attach": "Formular zuordnen"
       },
       "editFormDialog": {
-        "title": "Formulareinstellungen bearbeiten",
-        "description": "Aktualisieren Sie die Einstellungen für dieses Formular in diesem Kalender.",
+        "title": "Buchungseinstellungen",
         "save": "Änderungen speichern"
       },
       "messages": {
@@ -1427,11 +1289,13 @@
         "pluginInstalled": "Plugin erfolgreich installiert",
         "pluginInstallError": "Plugin konnte nicht installiert werden",
         "pluginUninstalled": "Plugin erfolgreich deinstalliert",
-        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden"
+        "pluginUninstallError": "Plugin konnte nicht deinstalliert werden",
+        "avatarUploaded": "Kalender-Avatar aktualisiert",
+        "avatarUploadError": "Avatar konnte nicht hochgeladen werden",
+        "avatarDeleted": "Kalender-Avatar entfernt",
+        "avatarDeleteError": "Avatar konnte nicht entfernt werden"
       },
       "pluginsManager": {
-        "title": "Kalender-Plugins",
-        "description": "Verwalten Sie Plugins für diesen Kalender.",
         "noPlugins": "Keine Plugins für diesen Kalender verfügbar."
       }
     },
@@ -1450,10 +1314,8 @@
   },
   "forms": {
     "title": "Formulare",
-    "description": "Alle Formulare in dieser Organisation anzeigen und verwalten.",
     "createButton": "Formular erstellen",
     "searchPlaceholder": "Formulare suchen...",
-    "noDescription": "Keine Beschreibung",
     "visibility": {
       "private": "Privat",
       "organization": "Organisation"
@@ -1473,9 +1335,8 @@
       "inactive": "Inaktiv"
     },
     "empty": {
-      "title": "Keine Formulare gefunden",
-      "description": "Sie haben noch keine Formulare. Erstellen Sie eines, um zu beginnen.",
-      "noResults": "Keine Formulare entsprechen Ihrer Suche."
+      "title": "Noch keine Formulare",
+      "description": "Erstellen Sie ein Formular, um Buchungen und Anfragen zu sammeln."
     },
     "validation": {
       "nameRequired": "Formularname ist erforderlich",
@@ -1507,9 +1368,6 @@
       "createError": "Formular konnte nicht erstellt werden"
     },
     "builder": {
-      "title": "Builder",
-      "description": "Erstellen Sie einfache Formulare, um Informationen vor der Terminbuchung zu erfassen.",
-      "stepCount": "{count} Schritt(e)",
       "steps": "Schritte",
       "fields": "Felder",
       "addStep": "Schritt hinzufügen",
@@ -1522,15 +1380,10 @@
       "noFieldsDescription": "Fügen Sie Felder mit den Schaltflächen oben hinzu",
       "required": "Erforderlich",
       "optionCount": "{count} Option(en)",
-      "stepNumber": "Schritt {n}",
       "stepTitle": "Schritttitel",
-      "stepTitlePlaceholder": "Schritttitel eingeben",
       "stepDescription": "Schrittbeschreibung",
-      "stepDescriptionPlaceholder": "Optionale Beschreibung für diesen Schritt",
       "templateTitleLocked": "Vorlagen-Schritttitel werden automatisch gesetzt",
-      "templateBadge": "Vorlage",
       "templateLockedInfo": "Dies ist ein Vorlagen-Schritt. Seine Felder sind vorkonfiguriert und können nicht geändert werden.",
-      "templateConfigInfo": "Konfigurieren Sie die Vorlagenfelder unten. Einige Eigenschaften können gesperrt sein.",
       "templateFields": "Vorlagenfelder",
       "configure": "Konfigurieren",
       "collectedFields": "Erfasste Felder",
@@ -1541,12 +1394,10 @@
       "conditionsSection": "Bedingungen",
       "addStepDialog": {
         "title": "Schritt hinzufügen",
-        "description": "Fügen Sie einen benutzerdefinierten Schritt mit eigenen Feldern hinzu oder verwenden Sie eine vorgefertigte Vorlage.",
         "customTab": "Benutzerdefinierter Schritt",
         "templateTab": "Vorlagen-Schritt",
         "stepTitle": "Schritttitel",
         "stepTitlePlaceholder": "z.B. Persönliche Informationen",
-        "stepTitleDescription": "Geben Sie Ihrem Schritt einen aussagekräftigen Titel.",
         "addCustom": "Benutzerdefinierten Schritt hinzufügen",
         "addTemplate": "Vorlagen-Schritt hinzufügen"
       },
@@ -1707,11 +1558,11 @@
           "description": "Zeigen Sie eine Zusammenfassung aller eingegebenen Informationen zur Überprüfung vor dem Absenden an.",
           "displayNote": "Dieser Schritt zeigt alle in vorherigen Schritten gesammelten Daten zur Benutzerüberprüfung an."
         }
-      }
+      },
+      "showField": "Feld anzeigen"
     },
     "settings": {
       "title": "Formulareinstellungen",
-      "description": "Konfigurieren Sie Ihre Formulareinstellungen.",
       "backToForms": "Zurück zu Formulare",
       "tabs": {
         "general": "Allgemein",
@@ -1720,43 +1571,32 @@
         "emails": "E-Mails"
       },
       "generalForm": {
-        "title": "Allgemeine Einstellungen",
-        "cardDescription": "Aktualisieren Sie die allgemeinen Informationen Ihres Formulars.",
+        "title": "Details",
         "name": "Name",
-        "nameDescription": "Der Anzeigename Ihres Formulars.",
         "slug": "URL-Slug",
-        "slugDescription": "URL-freundliche Kennung für Ihr Formular. Nur Kleinbuchstaben, Zahlen und Bindestriche.",
+        "slugDescription": "Wird in Buchungs-URLs verwendet.",
         "description": "Beschreibung",
-        "descriptionDescription": "Eine kurze Beschreibung dieses Formulars.",
         "descriptionPlaceholder": "Wofür ist dieses Formular?",
         "color": "Farbe",
-        "colorDescription": "Wählen Sie eine Farbe zur Identifizierung dieses Formulars.",
         "tags": "Tags",
         "tagsDescription": "Weisen Sie Tags zu, um dieses Formular zu organisieren und zu kategorisieren.",
         "tagsPlaceholder": "Tags auswählen...",
         "tagsEmpty": "Keine Tags verfügbar. Erstellen Sie Tags in den Organisationseinstellungen.",
         "tagsSearch": "Tags suchen...",
         "visibility": "Sichtbarkeit",
-        "visibilityDescription": "Steuern Sie, wer dieses Formular sehen kann.",
         "visibilityPlaceholder": "Sichtbarkeit auswählen",
-        "visibilityPrivate": "Privat - Nur Mitglieder können sehen",
-        "visibilityOrganization": "Organisation - Alle Org-Mitglieder können sehen",
+        "visibilityPrivate": "Privat (nur Mitglieder)",
+        "visibilityOrganization": "Organisation (alle in der Organisation)",
         "isActive": "Aktiv",
         "isActiveDescription": "Aktive Formulare nehmen neue Einsendungen an.",
-        "browserTitle": "Browser-Titel",
-        "browserTitleDescription": "Passen Sie den Browser-Tab-Titel an. Verwenden Sie Variablen wie {calendarName} für dynamische Werte.",
-        "browserTitlePlaceholder": "z.B. Buchen bei {calendarName}",
-        "browserTitleVariables": "Variablen",
         "stepper": "Schrittanzeige",
         "stepperDescription": "Zeigt die Schrittfortschrittsanzeige bei mehrstufigen Formularen an."
       },
       "favicon": {
         "title": "Favicon",
-        "description": "Laden Sie ein benutzerdefiniertes Favicon hoch, das im Browser-Tab Ihrer Buchungsseite angezeigt wird.",
         "upload": "Favicon hochladen",
         "remove": "Entfernen",
-        "placeholder": "32x32",
-        "hint": "PNG, JPEG oder WebP. Max. 5 MB. Wird zu 32x32 PNG verarbeitet.",
+        "hint": "PNG, JPEG oder WebP, bis zu 5 MB.",
         "uploaded": "Favicon erfolgreich hochgeladen",
         "deleted": "Favicon erfolgreich entfernt",
         "uploadError": "Favicon konnte nicht hochgeladen werden",
@@ -1765,20 +1605,15 @@
         "invalidType": "Ungültiger Dateityp. Bitte verwenden Sie PNG, JPEG oder WebP."
       },
       "membersManager": {
-        "title": "Formularmitglieder",
-        "description": "Verwalten Sie, wer Zugriff auf dieses Formular hat und deren Berechtigungen.",
         "searchPlaceholder": "Nach Name oder E-Mail suchen...",
-        "empty": "Keine Mitglieder gefunden.",
+        "empty": "Keine Mitglieder gefunden",
         "you": "Sie",
         "name": "Name",
-        "username": "Benutzername",
-        "email": "E-Mail",
         "role": "Rolle",
-        "actions": "Aktionen",
         "changeRole": "Rolle ändern",
         "removeMember": "Mitglied entfernen",
-        "removeConfirmTitle": "Mitglied entfernen?",
-        "removeConfirmDescription": "Möchten Sie {name} wirklich aus diesem Formular entfernen? Der Zugang wird sofort entzogen.",
+        "removeConfirmTitle": "{name} entfernen?",
+        "removeConfirmDescription": "Der Zugriff auf dieses Formular wird sofort entzogen.",
         "addMember": "Mitglied hinzufügen"
       },
       "addMemberDialog": {
@@ -1793,20 +1628,13 @@
         "add": "Mitglied hinzufügen"
       },
       "dangerZone": {
-        "title": "Gefahrenzone",
-        "warning": "Destruktive Aktionen",
-        "deleteDescription": "Sobald Sie dieses Formular löschen, gibt es kein Zurück. Alle Daten werden dauerhaft entfernt.",
-        "leaveDescription": "Sie verlieren den Zugang zu diesem Formular. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
+        "deleteDescription": "Dieses Formular und alle zugehörigen Daten dauerhaft löschen.",
+        "leaveDescription": "Ihren Zugriff auf dieses Formular entfernen.",
         "deleteForm": "Formular löschen",
         "leaveForm": "Formular verlassen",
-        "confirmDeleteTitle": "Formular löschen?",
-        "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie \"{name}\" ein, um das Löschen zu bestätigen.",
-        "confirmLeaveTitle": "Formular verlassen?",
-        "confirmLeaveDescription": "Sie verlieren den Zugang zu diesem Formular. Sie können von einem Eigentümer oder Bearbeiter wieder hinzugefügt werden.",
-        "confirmLabel": "Geben Sie \"{name}\" zur Bestätigung ein",
-        "nameMismatch": "Formularname stimmt nicht überein",
-        "deleteButton": "Formular löschen",
-        "leaveButton": "Formular verlassen"
+        "confirmDeleteTitle": "{name} löschen?",
+        "confirmLeaveTitle": "{name} verlassen?",
+        "confirmLeaveDescription": "Ein Eigentümer oder Bearbeiter kann Sie später wieder hinzufügen."
       },
       "messages": {
         "updated": "Formular erfolgreich aktualisiert",
@@ -1827,6 +1655,17 @@
         "loadError": "Formularschema konnte nicht geladen werden",
         "saveSuccess": "Formularschema erfolgreich gespeichert",
         "saveError": "Formularschema konnte nicht gespeichert werden"
+      },
+      "browserTab": {
+        "title": "Browser-Tab",
+        "description": "So erscheint Ihre Buchungsseite in Browser-Tabs.",
+        "titleLabel": "Titel",
+        "titleDescription": "Standardmäßig der Formularname. Tippen Sie {'{'} oder klicken Sie auf eine Variable, um sie einzufügen.",
+        "variables": {
+          "formName": "Formularname",
+          "calendarName": "Kalendername",
+          "organizationName": "Organisationsname"
+        }
       }
     }
   },
@@ -1918,7 +1757,7 @@
       "connected": "Verbunden",
       "connectedSince": "Verbunden seit {date}",
       "disconnectTitle": "{name}-Konto trennen?",
-      "disconnectConfirm": "Möchten Sie dieses {name}-Konto wirklich trennen? Die Kalendersynchronisierung funktioniert erst wieder, wenn Sie sich erneut verbinden.",
+      "disconnectConfirm": "Funktionen, die dieses Konto nutzen, funktionieren erst wieder, wenn Sie es erneut verbinden.",
       "disconnected": "{name}-Konto getrennt",
       "processing": "Verarbeitung...",
       "successTitle": "Erfolgreich verbunden",
@@ -2935,42 +2774,24 @@
   },
   "bulk": {
     "import": {
-      "title": "Massenimport",
-      "description": "Importieren Sie Daten aus CSV- oder ZIP-Dateien in Ihre Organisation.",
-      "steps": {
-        "select": "Auswählen",
-        "selectDesc": "Datei & Optionen wählen",
-        "preview": "Vorschau",
-        "previewDesc": "Vor dem Import prüfen",
-        "import": "Importieren",
-        "importDesc": "Daten werden verarbeitet",
-        "results": "Ergebnisse",
-        "resultsDesc": "Import-Zusammenfassung"
-      },
-      "selectResourceType": "Ressourcentyp",
+      "title": "Import",
+      "description": "Laden Sie eine CSV-Datei oder eine ZIP-Datei aus einem Export hoch.",
+      "selectResourceType": "Inhalt",
       "resourceTypes": {
         "invitations": "Einladungen",
-        "invitationsDesc": "Mitglieder per E-Mail einladen",
         "calendars": "Kalender",
-        "calendarsDesc": "Kalender erstellen oder aktualisieren",
         "forms": "Formulare",
-        "formsDesc": "Formulare erstellen oder aktualisieren",
-        "calendarForms": "Kalender-Formulare",
-        "calendarFormsDesc": "Formulare an Kalender anhängen",
-        "members": "Mitglieder",
-        "membersDesc": "Mitglieder exportieren und erneut einladen"
+        "calendarForms": "Kalenderformulare",
+        "members": "Mitglieder"
       },
-      "uploadFile": "Datei hochladen",
-      "dropzone": "Datei hier ablegen oder klicken zum Durchsuchen",
-      "dropzoneFormats": ".csv oder .zip",
-      "fileSize": "({size} KB)",
-      "upsertMode": "Upsert-Modus",
-      "upsertModeDesc": "Vorhandene Ressourcen aktualisieren, wenn sie bereits existieren (Zuordnung über Slug oder E-Mail).",
-      "downloadTemplates": "CSV-Vorlagen herunterladen",
-      "validate": "Validieren",
+      "dropzone": "Datei hier ablegen oder klicken zum Auswählen",
+      "dropzoneFormats": "CSV oder ZIP",
+      "fileSize": "{size} KB",
+      "upsertMode": "Vorhandene Einträge aktualisieren",
+      "upsertModeDesc": "Einträge mit gleichem Slug oder gleicher E-Mail werden aktualisiert statt übersprungen.",
+      "validate": "Weiter",
       "back": "Zurück",
-      "importNow": "Jetzt importieren",
-      "importing": "Importiere...",
+      "importNow": "Importieren",
       "success": "Import erfolgreich abgeschlossen.",
       "preview": {
         "toCreate": "Zu erstellen",
@@ -2978,60 +2799,50 @@
         "toSkip": "Zu überspringen",
         "errors": "Fehler",
         "row": "Zeile",
-        "identifier": "Bezeichner",
+        "identifier": "Eintrag",
         "status": "Status",
-        "message": "Nachricht",
-        "errorWarning": "Es gibt Validierungsfehler. Bitte beheben Sie alle Fehler in Ihrer CSV-Datei vor dem Import. Der gesamte Import wird bei einem Fehler zurückgesetzt."
+        "message": "Details",
+        "errorWarning": "Einige Zeilen enthalten Fehler. Korrigieren Sie die Datei und laden Sie sie erneut hoch. Solange eine Zeile fehlerhaft ist, wird nichts importiert."
       },
       "results": {
         "created": "Erstellt",
         "updated": "Aktualisiert",
         "skipped": "Übersprungen",
         "failed": "Fehlgeschlagen",
-        "downloadReport": "Importbericht herunterladen",
-        "importAnother": "Weiteren Import durchführen"
-      },
-      "manifest": {
-        "title": "Export-Info",
-        "organization": "Organisation",
-        "exportedAt": "Exportiert am",
-        "version": "Version",
-        "contents": "Inhalte",
-        "rows": "Zeilen",
-        "mediaFiles": "Mediendateien"
+        "downloadReport": "Bericht herunterladen",
+        "importAnother": "Weitere Datei importieren"
       },
       "errors": {
         "validationFailed": "Validierung fehlgeschlagen. Bitte überprüfen Sie Ihre Datei.",
         "importFailed": "Import fehlgeschlagen. Alle Änderungen wurden zurückgesetzt.",
         "templateFailed": "Vorlage konnte nicht heruntergeladen werden."
+      },
+      "previewDescription": "Prüfen Sie die Zeilen. Geändert wird erst beim Import.",
+      "resultsDescription": "Der Import ist abgeschlossen.",
+      "templates": "CSV-Vorlagen",
+      "removeFile": "Datei entfernen",
+      "exportedFrom": "Exportiert aus {organization} am {date}.",
+      "status": {
+        "created": "Neu",
+        "updated": "Aktualisieren",
+        "skipped": "Überspringen",
+        "failed": "Fehler"
       }
     },
     "export": {
-      "title": "Massenexport",
-      "description": "Exportieren Sie die Daten Ihrer Organisation als CSV- oder ZIP-Dateien.",
-      "selectResources": "Ressourcen zum Export auswählen",
-      "resources": {
-        "invitations": "Einladungen",
-        "calendars": "Kalender",
-        "forms": "Formulare",
-        "calendarForms": "Kalender-Formular-Zuordnungen",
-        "members": "Mitglieder"
-      },
-      "includeMedia": "Medien einschließen",
-      "includeMediaDesc": "Kalender-Avatarbilder in einem ZIP-Archiv einschließen.",
-      "download": "Export herunterladen",
+      "title": "Export",
+      "description": "Laden Sie eine Kopie der Daten Ihrer Organisation herunter.",
+      "includeMedia": "Kalenderbilder",
+      "download": "Herunterladen",
       "success": "Export erfolgreich heruntergeladen.",
       "errors": {
         "exportFailed": "Daten konnten nicht exportiert werden."
       }
-    }
+    },
+    "include": "Einschließen"
   },
   "mailTemplates": {
-    "title": "E-Mail-Vorlagen",
-    "description": "Passen Sie die E-Mail-Vorlagen für Termine in diesem Formular an.",
     "selectTemplate": "Vorlage auswählen",
-    "customized": "Angepasst",
-    "valid": "Gültig",
     "invalid": "Fehler vorhanden",
     "save": "Speichern",
     "saving": "Speichern...",
@@ -3101,5 +2912,12 @@
     "stop": "Benutzeranmeldung beenden",
     "stopShort": "Beenden",
     "stopError": "Benutzeranmeldung konnte nicht beendet werden"
+  },
+  "tags": {
+    "messages": {
+      "loadError": "Tags konnten nicht geladen werden.",
+      "updated": "Tags aktualisiert.",
+      "updateError": "Tags konnten nicht aktualisiert werden."
+    }
   }
 }

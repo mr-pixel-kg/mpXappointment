@@ -68,7 +68,6 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
     <FieldGroup class="gap-4">
       <AuthFormHeader
         :title="t('auth.register.title')"
-        :description="t('auth.register.description')"
       />
 
       <div class="grid grid-cols-2 gap-4">
@@ -84,7 +83,6 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
               id="firstName"
               v-bind="field"
               type="text"
-              :placeholder="t('auth.register.firstNamePlaceholder')"
               :disabled="props.isLoading"
               :aria-invalid="!!errors.length"
             />
@@ -107,7 +105,6 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
               id="lastName"
               v-bind="field"
               type="text"
-              :placeholder="t('auth.register.lastNamePlaceholder')"
               :disabled="props.isLoading"
               :aria-invalid="!!errors.length"
             />
@@ -131,7 +128,6 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
             id="username"
             v-bind="field"
             type="text"
-            :placeholder="t('auth.register.usernamePlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
@@ -155,7 +151,6 @@ const onSubmit = handleSubmit(({ confirmPassword: _, ...data }) => {
             id="email"
             v-bind="field"
             type="email"
-            :placeholder="t('auth.register.emailPlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />

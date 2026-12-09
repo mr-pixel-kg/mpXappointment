@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Sun, Moon, Monitor, Loader2 } from 'lucide-vue-next';
+import { Sun, Moon, Monitor } from 'lucide-vue-next';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Theme } from '@/types';
 
 const props = defineProps<{
@@ -20,7 +21,8 @@ const options = [
   { value: 'system' as Theme, icon: Monitor, labelKey: 'settings.appearance.theme.system' },
 ];
 
-function handleSelect(theme: Theme) {
+function handleSelect(value: string | number) {
+  const theme = value as Theme;
   if (theme !== props.currentTheme && !props.isLoading) {
     emit('change', theme);
   }
@@ -28,32 +30,21 @@ function handleSelect(theme: Theme) {
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-3">
-    <button
-      v-for="option in options"
-      :key="option.value"
-      type="button"
-      :disabled="props.isLoading"
-      :class="[
-        'flex flex-col items-center gap-2 rounded-lg border-2 p-4 transition-all',
-        'hover:bg-accent/50 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
-        'disabled:pointer-events-none disabled:opacity-50',
-        props.currentTheme === option.value
-          ? 'border-primary bg-accent'
-          : 'bg-muted/50 border-transparent',
-      ]"
-      @click="handleSelect(option.value)"
-    >
-      <Loader2
-        v-if="props.isLoading && props.currentTheme === option.value"
-        class="text-muted-foreground h-6 w-6 animate-spin"
-      />
-      <component
-        :is="option.icon"
-        v-else
-        class="h-6 w-6"
-      />
-      <span class="text-sm font-medium">{{ t(option.labelKey) }}</span>
-    </button>
-  </div>
+  <Tabs
+    :model-value="props.currentTheme"
+    @update:model-value="handleSelect"
+  >
+    <TabsList :aria-label="t('settings.appearance.theme.title')">
+      <TabsTrigger
+        v-for="option in options"
+        :key="option.value"
+        :value="option.value"
+        :disabled="props.isLoading"
+        class="px-3"
+      >
+        <component :is="option.icon" />
+        {{ t(option.labelKey) }}
+      </TabsTrigger>
+    </TabsList>
+  </Tabs>
 </template>

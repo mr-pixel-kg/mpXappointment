@@ -3,14 +3,7 @@ import type { ChartConfig } from '@/components/ui/chart';
 import { computed } from 'vue';
 import { Donut } from '@unovis/ts';
 import { VisDonut, VisSingleContainer } from '@unovis/vue';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 
@@ -26,7 +19,6 @@ interface Props {
   data: CalendarData[];
   total: number;
   title: string;
-  description: string;
   loading?: boolean;
 }
 
@@ -63,14 +55,7 @@ const formatTooltip = (d: { data?: CalendarData } | CalendarData) => {
 <template>
   <Card class="flex flex-col">
     <CardHeader class="items-center pb-0">
-      <template v-if="props.loading">
-        <Skeleton class="h-5 w-36" />
-        <Skeleton class="h-4 w-48" />
-      </template>
-      <template v-else>
-        <CardTitle>{{ props.title }}</CardTitle>
-        <CardDescription>{{ props.description }}</CardDescription>
-      </template>
+      <CardTitle>{{ props.title }}</CardTitle>
     </CardHeader>
     <CardContent class="flex-1 pb-0">
       <template v-if="props.loading">

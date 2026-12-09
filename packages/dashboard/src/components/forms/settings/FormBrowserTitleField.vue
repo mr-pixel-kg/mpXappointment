@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { GripVertical, ChevronDown, Braces } from 'lucide-vue-next';
-import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 const MIME_TYPE = 'application/x-template-variable';
 const MIME_MOVE = 'application/x-template-move';
@@ -16,14 +13,16 @@ const { t } = useI18n();
 interface TemplateVariable {
   key: string;
   label: string;
-  group?: string;
 }
 
-const VARIABLES: TemplateVariable[] = [
-  { key: 'calendarName', label: 'Calendar Name', group: 'Calendar' },
-  { key: 'formName', label: 'Form Name', group: 'Form' },
-  { key: 'organizationName', label: 'Organization Name', group: 'Organization' },
-];
+const VARIABLE_KEYS = ['formName', 'calendarName', 'organizationName'] as const;
+
+const variables = computed<TemplateVariable[]>(() =>
+  VARIABLE_KEYS.map((key) => ({
+    key,
+    label: t(`forms.settings.browserTab.variables.${key}`),
+  })),
+);
 
 const props = defineProps<{
   modelValue?: string | null;
@@ -36,7 +35,6 @@ const emit = defineEmits<{
 
 const editorRef = ref<HTMLDivElement>();
 const dropdownRef = ref<HTMLDivElement>();
-const variablesPanelOpen = ref(true);
 const isInternalUpdate = ref(false);
 const isDragOver = ref(false);
 const dropdownOpen = ref(false);
@@ -48,21 +46,12 @@ let dragSourceBadge: HTMLElement | null = null;
 let autocompleteStart: { node: Text; offset: number } | null = null;
 let isDropdownClick = false as boolean;
 
-const variableMap = computed(() => new Map(VARIABLES.map((v) => [v.key, v])));
-
-const groupedVariables = computed(() => {
-  const groups: Record<string, TemplateVariable[]> = {};
-  for (const v of VARIABLES) {
-    const g = v.group || 'General';
-    (groups[g] ??= []).push(v);
-  }
-  return groups;
-});
+const variableMap = computed(() => new Map(variables.value.map((v) => [v.key, v])));
 
 const filteredVariables = computed(() => {
   const q = dropdownQuery.value.toLowerCase();
-  if (!q) return VARIABLES;
-  return VARIABLES.filter(
+  if (!q) return variables.value;
+  return variables.value.filter(
     (v) => v.key.toLowerCase().includes(q) || v.label.toLowerCase().includes(q),
   );
 });
@@ -529,7 +518,6 @@ watch(
       ref="editorRef"
       :contenteditable="!disabled"
       role="textbox"
-      :data-placeholder="t('forms.settings.generalForm.browserTitlePlaceholder')"
       class="template-editor border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 min-h-9 w-full rounded-md border bg-transparent px-3 py-1.5 text-sm leading-7 shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]"
       :class="{
         'pointer-events-none cursor-not-allowed opacity-50': disabled,
@@ -575,58 +563,18 @@ watch(
     </div>
   </Teleport>
 
-  <Collapsible
-    v-model:open="variablesPanelOpen"
-    class="mt-1.5"
-  >
-    <CollapsibleTrigger as-child>
-      <Button
-        variant="ghost"
-        size="sm"
-        class="h-7 gap-1 px-2 text-xs"
-      >
-        <Braces class="size-3" />
-        {{ t('forms.settings.generalForm.browserTitleVariables') }}
-        <ChevronDown
-          class="size-3 transition-transform duration-200"
-          :class="{ '-rotate-90': !variablesPanelOpen }"
-        />
-      </Button>
-    </CollapsibleTrigger>
-    <CollapsibleContent>
-      <div class="bg-muted/50 mt-1.5 space-y-2.5 rounded-md border p-2.5">
-        <div
-          v-for="(vars, groupName) in groupedVariables"
-          :key="groupName"
-        >
-          <p class="text-muted-foreground mb-1.5 text-[11px] font-medium tracking-wider uppercase">
-            {{ groupName }}
-          </p>
-          <div class="flex flex-wrap gap-1">
-            <button
-              v-for="v in vars"
-              :key="v.key"
-              type="button"
-              draggable="true"
-              :disabled="disabled"
-              class="hover:bg-accent hover:text-accent-foreground bg-background inline-flex cursor-grab items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium transition-colors active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
-              @dragstart="handleChipDragStart($event, v)"
-              @click="insertVariable(v)"
-            >
-              <GripVertical class="size-3 opacity-40" />
-              {{ v.label }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </CollapsibleContent>
-  </Collapsible>
+  <div class="mt-2 flex flex-wrap gap-1.5">
+    <button
+      v-for="v in variables"
+      :key="v.key"
+      type="button"
+      draggable="true"
+      :disabled="disabled"
+      class="hover:bg-accent hover:text-accent-foreground bg-background inline-flex cursor-grab items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
+      @dragstart="handleChipDragStart($event, v)"
+      @click="insertVariable(v)"
+    >
+      {{ v.label }}
+    </button>
+  </div>
 </template>
-
-<style scoped>
-.template-editor:empty::before {
-  content: attr(data-placeholder);
-  color: hsl(var(--muted-foreground));
-  pointer-events: none;
-}
-</style>

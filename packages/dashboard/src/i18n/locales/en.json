@@ -10,7 +10,7 @@
   "common": {
     "actions": {
       "save": "Save",
-      "saveChanges": "Save Changes",
+      "saveChanges": "Save changes",
       "cancel": "Cancel",
       "create": "Create",
       "delete": "Delete",
@@ -27,7 +27,7 @@
       "change": "Change",
       "apply": "Apply",
       "terminate": "Terminate",
-      "terminateAll": "Terminate All",
+      "terminateAll": "Terminate all",
       "openMenu": "Open menu",
       "yes": "Yes",
       "no": "No",
@@ -35,7 +35,9 @@
       "update": "Update",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
-      "retry": "Retry"
+      "retry": "Retry",
+      "clearFilters": "Clear filters",
+      "copy": "Copy"
     },
     "status": {
       "loading": "Loading...",
@@ -59,7 +61,8 @@
       "error": "Error",
       "warning": "Warning",
       "info": "Info",
-      "slugRenameHint": "The old link will keep working and redirect to the new one."
+      "slugRenameHint": "The old link will keep working and redirect to the new one.",
+      "optional": "optional"
     },
     "permissions": {
       "noEditPermission": "You don't have permission to perform this action"
@@ -68,6 +71,13 @@
       "title": "Can't reach the server",
       "description": "We're trying to reconnect. You stay signed in.",
       "retry": "Retry now"
+    },
+    "dangerZone": "Danger zone",
+    "confirmByTyping": "Type \"{text}\" to confirm",
+    "cannotBeUndone": "This action cannot be undone.",
+    "empty": {
+      "noResults": "No results",
+      "noResultsDescription": "Try a different search or clear the filters."
     }
   },
   "roles": {
@@ -92,9 +102,7 @@
   "auth": {
     "login": {
       "title": "Welcome back",
-      "description": "Enter your credentials to sign in to your account",
       "email": "Email",
-      "emailPlaceholder": "you{'@'}example.com",
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in...",
@@ -104,21 +112,16 @@
     },
     "register": {
       "title": "Create your account",
-      "description": "Fill in the form below to create your account",
-      "firstName": "First Name",
-      "firstNamePlaceholder": "John",
-      "lastName": "Last Name",
-      "lastNamePlaceholder": "Doe",
+      "firstName": "First name",
+      "lastName": "Last name",
       "username": "Username",
-      "usernamePlaceholder": "johndoe",
       "usernameDescription": "3-50 characters, letters, numbers, underscores, and dashes.",
       "email": "Email",
-      "emailPlaceholder": "you{'@'}example.com",
       "emailDescription": "We'll send a verification email to this address.",
       "password": "Password",
       "passwordDescription": "Must be at least 8 characters.",
-      "confirmPassword": "Confirm Password",
-      "submit": "Create Account",
+      "confirmPassword": "Confirm password",
+      "submit": "Create account",
       "submitting": "Creating account...",
       "hasAccount": "Already have an account?",
       "signIn": "Sign in"
@@ -139,7 +142,6 @@
       "title": "Reset your password",
       "description": "Enter your email address and we'll send you a link to reset your password.",
       "email": "Email",
-      "emailPlaceholder": "you{'@'}example.com",
       "submit": "Send reset link",
       "submitting": "Sending...",
       "successMessage": "If an account exists with this email, a password reset link has been sent.",
@@ -149,12 +151,9 @@
     },
     "resetPassword": {
       "title": "Create new password",
-      "description": "Enter your new password below.",
-      "newPassword": "New Password",
-      "passwordPlaceholder": "Enter your new password",
+      "newPassword": "New password",
       "passwordDescription": "Must be at least 8 characters.",
-      "confirmPassword": "Confirm Password",
-      "confirmPasswordPlaceholder": "Confirm your new password",
+      "confirmPassword": "Confirm password",
       "submit": "Reset password",
       "submitting": "Resetting...",
       "successMessage": "Password reset successfully. Please sign in with your new password.",
@@ -178,7 +177,7 @@
         "description": "Create multiple calendars with custom availability rules, buffer times, and break schedules — all in one place."
       },
       "formBuilder": {
-        "label": "Form Builder",
+        "label": "Form builder",
         "title": "Flexible booking forms",
         "description": "Build multi-step forms with drag-and-drop fields, conditional logic, and real-time preview to capture exactly what you need."
       },
@@ -217,20 +216,20 @@
           "editor": "Editor",
           "preview": "Preview",
           "steps": "Steps",
-          "contactInfo": "Contact Info",
+          "contactInfo": "Contact info",
           "service": "Service",
           "confirmation": "Confirmation",
-          "addStep": "+ Add Step",
-          "contactInformation": "Contact Information",
-          "fullName": "Full Name",
+          "addStep": "+ Add step",
+          "contactInformation": "Contact information",
+          "fullName": "Full name",
           "required": "Required",
-          "emailAddress": "Email Address",
-          "phoneNumber": "Phone Number"
+          "emailAddress": "Email address",
+          "phoneNumber": "Phone number"
         },
         "team": {
           "members": "Members",
           "invitations": "Invitations",
-          "teamMembers": "Team Members",
+          "teamMembers": "Team members",
           "invite": "+ Invite",
           "showingMembers": "Showing 4 of 12 members",
           "owner": "Owner",
@@ -241,7 +240,7 @@
           "overview": "Overview",
           "reports": "Reports",
           "appointments": "Appointments",
-          "thisWeek": "This Week",
+          "thisWeek": "This week",
           "cancellation": "Cancellation",
           "appointmentsPerDay": "Appointments per day"
         },
@@ -250,7 +249,7 @@
           "installed": "Installed",
           "available": "Available",
           "searchPlaceholder": "Search plugins...",
-          "statusAll": "Status: All",
+          "statusAll": "Status: all",
           "installationAll": "All",
           "install": "Install",
           "microsoftCalendar": "Microsoft Calendar",
@@ -269,9 +268,9 @@
       }
     },
     "twoFactor": {
-      "title": "Two-Factor Authentication",
+      "title": "Two-factor authentication",
       "description": "Enter the verification code to continue signing in.",
-      "codeLabel": "Verification Code",
+      "codeLabel": "Verification code",
       "codePlaceholder": "Enter 6-digit code",
       "submit": "Verify",
       "submitting": "Verifying...",
@@ -318,24 +317,19 @@
     }
   },
   "navigation": {
-    "organization": "Organization",
     "calendars": "Calendars",
     "forms": "Forms",
     "dashboard": "Dashboard",
     "settings": "Settings",
     "profile": "Profile",
-    "avatar": "Avatar",
     "appearance": "Appearance",
     "security": "Security",
-    "sessions": "Sessions",
-    "dangerZone": "Danger Zone",
     "logout": "Log out",
     "help": "Help",
     "documentationUrl": "https://docs.mpxappointment.app/en"
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "Overview of your appointments and activity",
     "tabs": {
       "statistics": "Statistics",
       "changelog": "Changelog"
@@ -352,55 +346,62 @@
       "today": "Today",
       "week": "Week",
       "month": "Month",
-      "total": "All Time"
+      "total": "All time"
     },
     "stats": {
       "appointments": "Appointments",
       "pending": "Pending",
-      "newClients": "New Clients",
-      "cancellationRate": "Cancellation Rate",
+      "newClients": "New clients",
+      "cancellationRate": "Cancellation rate",
       "fromPrevious": "from previous period"
     },
     "charts": {
-      "trend": "Appointments Trend",
-      "trendDescription": {
-        "today": "Today",
-        "week": "Last 7 days",
-        "month": "Last 30 days",
-        "total": "Last 12 months"
-      },
-      "calendarBreakdown": "Appointments by Calendar",
-      "calendarBreakdownDescription": {
-        "today": "Today",
-        "week": "This week",
-        "month": "This month",
-        "total": "All time"
-      },
-      "busiestDays": "Busiest Days",
-      "busiestDaysDescription": {
-        "today": "Peak booking days today",
-        "week": "Peak booking days this week",
-        "month": "Peak booking days this month",
-        "total": "Peak booking days all time"
-      }
+      "trend": "Appointments trend",
+      "calendarBreakdown": "Appointments by calendar",
+      "busiestDays": "Busiest days"
     },
     "appointments": {
-      "upcoming": "Upcoming Appointments",
-      "upcomingDescription": "Your next scheduled appointments",
+      "upcoming": "Upcoming appointments",
       "noUpcoming": "No upcoming appointments"
     },
     "activity": {
-      "recent": "Recent Activity",
-      "recentDescription": "Latest actions in your organization",
-      "noRecent": "No recent activity"
+      "recent": "Recent activity",
+      "noRecent": "No recent activity",
+      "other": "Other change",
+      "events": {
+        "appointment": {
+          "created": "Appointment booked",
+          "updated": "Appointment updated",
+          "confirmed": "Appointment confirmed",
+          "cancelled": "Appointment cancelled"
+        },
+        "calendar": {
+          "created": "Created calendar {name}",
+          "updated": "Updated calendar {name}",
+          "avatar_uploaded": "Changed the image of {name}",
+          "avatar_deleted": "Removed the image of {name}",
+          "member_added": "Added a member to {name}",
+          "member_updated": "Changed a member role in {name}",
+          "member_removed": "Removed a member from {name}",
+          "member_left": "Left {name}"
+        },
+        "form": {
+          "created": "Created form {name}",
+          "updated": "Updated form {name}",
+          "schema_updated": "Edited the fields of {name}",
+          "member_added": "Added a member to {name}",
+          "member_updated": "Changed a member role in {name}",
+          "member_removed": "Removed a member from {name}",
+          "member_left": "Left {name}"
+        }
+      }
     },
     "usage": {
       "title": "Usage",
-      "description": "Resource usage overview",
       "calendars": "Calendars",
       "forms": "Forms",
-      "members": "Team Members",
-      "noPlan": "(No Plan)"
+      "members": "Team members",
+      "noPlan": "No plan"
     },
     "status": {
       "confirmed": "Confirmed",
@@ -410,76 +411,57 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Manage your account settings and preferences.",
     "profile": {
-      "title": "Profile Information",
-      "description": "Update your account profile information and email address.",
-      "firstName": "First Name",
-      "lastName": "Last Name",
+      "title": "Details",
+      "firstName": "First name",
+      "lastName": "Last name",
       "username": "Username",
       "usernameDescription": "3-50 characters, letters, numbers, underscores, and dashes.",
       "email": "Email"
     },
     "avatar": {
-      "title": "Avatar",
-      "description": "Upload a new avatar or remove your current one.",
       "upload": "Upload new avatar",
       "remove": "Remove",
-      "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512.",
+      "hint": "PNG, JPEG or WebP, up to 5 MB.",
       "fileTooLarge": "File size must be less than 5MB",
       "invalidType": "File must be PNG, JPEG, or WebP",
-      "cropTitle": "Crop Image",
+      "cropTitle": "Crop image",
       "cropDescriptionMobile": "Pinch to zoom, drag image to reposition",
       "cropDescriptionDesktop": "Drag to reposition, scroll to zoom"
     },
     "password": {
-      "title": "Change Password",
-      "description": "Ensure your account is using a secure password.",
-      "current": "Current Password",
-      "new": "New Password",
-      "newDescription": "Must be at least 8 characters.",
-      "confirm": "Confirm New Password",
-      "updateButton": "Update Password"
+      "title": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "updateButton": "Update password"
     },
     "sessions": {
-      "title": "Active Sessions",
-      "description": "Manage your active sessions across all devices. You can terminate sessions you don't recognize.",
+      "title": "Sessions",
       "device": "Device",
-      "ipAddress": "IP Address",
-      "lastActive": "Last Active",
-      "current": "Current",
-      "terminateSession": "Terminate session",
-      "terminateAll": "Terminate All Other Sessions",
-      "searchPlaceholder": "Search by device or location...",
+      "ipAddress": "IP address",
+      "lastActive": "Last active",
+      "current": "This device",
+      "terminateAll": "Sign out other sessions",
       "empty": "No sessions found.",
-      "viewDetails": "View details",
-      "detailsTitle": "Session Details",
-      "detailsDescription": "Detailed information about this session.",
-      "deviceType": "Device Type",
-      "browser": "Browser",
-      "os": "Operating System",
-      "created": "Created",
-      "currentSession": "This is your current session",
-      "terminateConfirmTitle": "Terminate Session?",
-      "terminateConfirmDescription": "This will immediately log out the device from your account. The session from {browser} on {os} will be terminated.",
-      "terminateAllConfirmTitle": "Terminate All Other Sessions?",
-      "terminateAllConfirmDescription": "This will immediately log out all other devices from your account. {count} session(s) will be terminated. Your current session will remain active."
+      "terminateConfirmTitle": "Sign out {browser} on {os}?",
+      "terminateConfirmDescription": "The device will be signed out right away.",
+      "terminateAllConfirmTitle": "Sign out all other sessions?",
+      "terminateAllConfirmDescription": "Every device except this one will be signed out right away.",
+      "unknown": "Unknown",
+      "signOut": "Sign out",
+      "terminateAllAction": "Sign out all"
     },
     "danger": {
-      "title": "Danger Zone",
-      "description": "Irreversible and destructive actions.",
-      "deleteAccount": "Delete Account",
-      "deleteAccountWarning": "Once you delete your account, there is no going back. This action is permanent and will remove all your data, including your profile, contributions, and settings.",
-      "confirmTitle": "Are you absolutely sure?",
-      "confirmDescription": "This action cannot be undone. This will permanently delete your account and remove all your data from our servers.",
-      "passwordLabel": "Enter your password to confirm",
-      "passwordPlaceholder": "Your password",
-      "deleteButton": "Delete Account"
+      "deleteAccount": "Delete account",
+      "confirmTitle": "Delete your account?",
+      "confirmDescription": "Your profile and memberships will be removed. This cannot be undone.",
+      "passwordLabel": "Password",
+      "deleteAccountDescription": "Permanently delete your account and all of its data."
     },
     "language": {
       "title": "Language",
-      "description": "Select your preferred language for the application.",
-      "label": "Display Language",
+      "label": "Display language",
       "options": {
         "en": "English",
         "de": "German"
@@ -490,8 +472,6 @@
     "appearance": {
       "theme": {
         "title": "Theme",
-        "description": "Select your preferred color theme for the application.",
-        "label": "Color Theme",
         "light": "Light",
         "dark": "Dark",
         "system": "System",
@@ -500,48 +480,42 @@
       }
     },
     "twoFactor": {
-      "title": "Two-Factor Authentication",
-      "description": "Add an extra layer of security to your account.",
-      "status": "Status",
-      "enabled": "Enabled",
-      "disabled": "Disabled",
-      "enabledSince": "Enabled since {date}",
-      "method": "Method",
-      "methodTotp": "Authenticator App",
+      "title": "Two-factor authentication",
+      "enabledSince": "Enabled on {date}.",
+      "methodTotp": "Authenticator app",
       "methodEmail": "Email",
-      "backupCodesRemaining": "{count} backup codes remaining",
+      "backupCodesRemaining": "{count} backup codes left.",
       "chooseMethod": "Choose a method to enable two-factor authentication.",
       "setupTotp": {
-        "title": "Set Up Authenticator App",
         "description": "Scan the QR code with your authenticator app (e.g. Google Authenticator, Authy), then enter the 6-digit code.",
-        "scanQrCode": "Scan QR Code",
+        "scanQrCode": "Scan QR code",
         "manualEntry": "Manual entry key",
         "enterCode": "Enter the code from your app"
       },
       "setupEmail": {
-        "title": "Set Up Email Verification",
         "description": "A verification code has been sent to your email address.",
         "enterCode": "Enter the code from your email"
       },
       "backupCodes": {
-        "title": "Backup Codes",
         "description": "Save these backup codes in a safe place. Each code can only be used once. If you lose access to your authenticator, you can use these codes to sign in.",
         "copy": "Copy codes",
         "copied": "Codes copied to clipboard",
         "done": "I've saved my codes"
       },
       "disable": {
-        "title": "Disable Two-Factor Authentication",
-        "description": "Enter your password to disable two-factor authentication. This will make your account less secure.",
+        "title": "Disable two-factor authentication?",
+        "description": "Your account will be protected by your password only.",
         "passwordLabel": "Password",
-        "passwordPlaceholder": "Enter your password"
+        "action": "Disable"
       },
       "regenerate": {
-        "title": "Regenerate Backup Codes",
-        "description": "This will invalidate all existing backup codes and generate new ones. Enter your password to continue.",
+        "title": "Regenerate backup codes?",
+        "description": "Your current backup codes will stop working.",
         "passwordLabel": "Password",
-        "passwordPlaceholder": "Enter your password"
-      }
+        "action": "Regenerate backup codes",
+        "confirm": "Regenerate"
+      },
+      "enabledWith": "On, using {method}"
     },
     "messages": {
       "profileUpdated": "Profile updated successfully",
@@ -572,13 +546,13 @@
   "organizations": {
     "label": "Organizations",
     "add": "Add organization",
-    "noOrganization": "No Organization",
+    "noOrganization": "No organization",
     "createFirst": "Create your first organization",
     "empty": {
-      "title": "No Organization Found",
-      "description": "You are not part of any organization yet. Join an existing organization or create a new one to get started.",
-      "join": "Join Organization",
-      "create": "Create Organization"
+      "title": "No organization yet",
+      "description": "Create an organization or join one you were invited to.",
+      "join": "Join organization",
+      "create": "Create organization"
     },
     "plan": {
       "enterprise": "Enterprise",
@@ -586,31 +560,23 @@
       "paid": "Paid"
     },
     "dialog": {
-      "title": "Organization",
-      "description": "Create a new organization or join an existing one with an invite code."
+      "title": "Add organization"
     },
     "tabs": {
       "create": "Create",
       "join": "Join"
     },
     "create": {
-      "title": "Create Organization",
-      "description": "Create a new organization to collaborate with your team.",
-      "nameLabel": "Organization Name",
-      "namePlaceholder": "My Organization",
-      "nameDescription": "This is your organization's display name.",
-      "slugLabel": "URL Slug",
+      "nameLabel": "Organization name",
+      "slugLabel": "URL slug",
       "slugPlaceholder": "my-organization",
       "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens.",
-      "submit": "Create Organization"
+      "submit": "Create organization"
     },
     "join": {
-      "title": "Join Organization",
-      "description": "Enter an invite code to join an existing organization.",
-      "inviteCodeLabel": "Invite Code",
-      "inviteCodePlaceholder": "ABC123-XYZ789",
-      "inviteCodeDescription": "Enter the invite code you received from your organization.",
-      "submit": "Join Organization"
+      "inviteCodeLabel": "Invite code",
+      "inviteCodePlaceholder": "ABCD-1234",
+      "submit": "Join organization"
     },
     "validation": {
       "nameMinLength": "Name must be at least 2 characters",
@@ -631,213 +597,149 @@
     },
     "settings": {
       "title": "Settings",
-      "description": "Manage your organization settings and team members.",
       "general": "General",
-      "logo": "Logo",
       "members": "Members",
       "invitations": "Invitations",
       "plugins": "Plugins",
-      "apiKeys": "API Keys",
+      "apiKeys": "API keys",
       "tags": "Tags",
-      "import": "Import",
-      "export": "Export",
       "tagsManager": {
-        "title": "Organization Tags",
         "description": "Description",
-        "add": "Add Tag",
+        "add": "Add tag",
         "searchPlaceholder": "Search tags...",
-        "count": "{count} tags",
         "empty": "No tags yet. Create your first tag to start organizing.",
         "name": "Name",
         "color": "Color",
         "scope": "Scope",
-        "group": "Group",
-        "isGroup": "Visual Group",
+        "isGroup": "Visual group",
         "isGroupDescription": "Display as a visual group header in listing views",
-        "calendars": "Calendars",
-        "forms": "Forms",
         "scopeAll": "All",
         "scopeCalendar": "Calendars",
         "scopeForm": "Forms",
         "edit": "Edit",
         "delete": "Delete",
-        "deleteConfirmTitle": "Delete Tag",
-        "deleteConfirmDescription": "Are you sure you want to delete \"{name}\"? This will remove the tag from all calendars and forms.",
+        "deleteConfirmTitle": "Delete {name}?",
+        "deleteConfirmDescription": "It will be removed from all calendars and forms.",
         "noResults": "No tags match your search."
       },
       "tagDialog": {
-        "addTitle": "Add Tag",
-        "addDescription": "Create a new tag for your organization.",
-        "editTitle": "Edit Tag",
-        "editDescription": "Update the tag details.",
+        "addTitle": "Add tag",
+        "editTitle": "Edit tag",
         "namePlaceholder": "e.g. Marketing",
-        "descriptionPlaceholder": "Optional description for this tag",
         "colorPlaceholder": "#FF5733",
-        "scopeDescription": "Restrict which resources this tag can be assigned to.",
         "save": "Save",
         "create": "Create"
       },
       "generalForm": {
-        "title": "General Information",
-        "description": "Update your organization's name and URL slug.",
-        "name": "Organization Name",
-        "slug": "URL Slug",
-        "slugDescription": "Used in URLs. Only lowercase letters, numbers, and hyphens."
+        "title": "Details",
+        "name": "Organization name",
+        "slug": "URL slug",
+        "slugDescription": "Used in URLs. Lowercase letters, numbers and hyphens only."
       },
       "logoForm": {
-        "title": "Organization Logo",
-        "description": "Upload a logo for your organization.",
         "upload": "Upload new logo",
         "remove": "Remove",
-        "hint": "PNG, JPEG or WebP. Max 5MB. Will be cropped to 512x512."
+        "hint": "PNG, JPEG or WebP, up to 5 MB."
       },
       "membersManager": {
-        "title": "Team Members",
-        "description": "Manage members and their roles within your organization.",
         "searchPlaceholder": "Search by name or email...",
         "empty": "No members found.",
         "you": "You",
         "name": "Name",
-        "username": "Username",
-        "email": "Email",
         "role": "Role",
-        "actions": "Actions",
         "changeRole": "Change role",
         "removeMember": "Remove member",
-        "removeConfirmTitle": "Remove Member?",
-        "removeConfirmDescription": "Are you sure you want to remove {name} from this organization? They will lose access immediately.",
+        "removeConfirmTitle": "Remove {name}?",
+        "removeConfirmDescription": "They will lose access immediately.",
         "transferOwnership": "Transfer ownership",
-        "transferConfirmTitle": "Transfer Ownership?",
-        "transferConfirmDescription": "Are you sure you want to transfer ownership of this organization to {name}? You will be demoted to a regular member and will no longer be the owner.",
-        "transferConfirm": "Transfer Ownership"
+        "transferConfirmTitle": "Transfer ownership to {name}?",
+        "transferConfirmDescription": "You will become a regular member.",
+        "transferConfirm": "Transfer ownership"
       },
       "invitationsManager": {
-        "title": "Pending Invitations",
-        "description": "Manage team invitations. Invitations expire after 7 days.",
-        "invite": "Invite Member",
+        "invite": "Invite member",
         "searchPlaceholder": "Search by email...",
         "empty": "No pending invitations.",
         "email": "Email",
         "role": "Role",
-        "status": "Status",
         "expiresAt": "Expires",
-        "invitedBy": "Invited By",
-        "actions": "Actions",
-        "statusPending": "Pending",
-        "statusAccepted": "Accepted",
-        "statusExpired": "Expired",
-        "statusRevoked": "Revoked",
         "revoke": "Revoke",
-        "revokeConfirmTitle": "Revoke Invitation?",
-        "revokeConfirmDescription": "Are you sure you want to revoke the invitation sent to {email}?",
-        "pendingCount": "{count} pending",
-        "copyCode": "Copy Code",
-        "copyLink": "Copy Link"
+        "revokeConfirmTitle": "Revoke the invitation for {email}?",
+        "revokeConfirmDescription": "The invite link and code will stop working.",
+        "copyCode": "Copy code",
+        "copyLink": "Copy link"
       },
       "inviteDialog": {
-        "title": "Invite Team Members",
+        "title": "Invite team members",
         "description": "Add email addresses to invite new members to your organization.",
-        "emailLabel": "Email Address",
+        "emailLabel": "Email address",
         "emailPlaceholder": "colleague{'@'}example.com",
         "invalidEmail": "Please enter a valid email address",
-        "emailsLabel": "Email Addresses",
+        "emailsLabel": "Email addresses",
         "emailsPlaceholder": "Type or paste emails...",
         "emailsHint": "Separate emails with Enter, comma, or space",
         "invalidEmailsWarning": "{count} invalid email(s) will be skipped: {emails}",
         "duplicateEmailsWarning": "{count} email(s) already invited: {emails}",
         "roleLabel": "Role",
         "roleDescription": "The role determines what permissions the member will have.",
-        "send": "Send Invitation",
-        "sendBulk": "Send {count} Invitation(s)",
+        "send": "Send invitation",
+        "sendBulk": "Send {count} invitation(s)",
         "noValidEmails": "Add at least one valid email"
       },
       "pluginsManager": {
-        "title": "Plugins",
-        "description": "Manage plugins for your organization.",
         "searchPlaceholder": "Search plugins...",
         "filters": {
-          "status": "Status",
-          "installation": "Installation",
-          "allStatuses": "All Statuses",
-          "active": "Provisioned",
-          "inactive": "Not Provisioned",
-          "allInstallation": "All",
           "installed": "Installed",
-          "notInstalled": "Not Installed"
+          "all": "All plugins",
+          "available": "Available",
+          "unavailable": "Unavailable"
         },
         "status": {
-          "installed": "Installed",
-          "available": "Available",
-          "unavailable": "Unavailable",
           "suspended": "Suspended",
-          "suspendedTooltip": "This plugin has been suspended by your administrator.",
-          "label": "Status"
+          "suspendedTooltip": "This plugin has been suspended by your administrator."
         },
         "empty": {
-          "title": "No Plugins Found",
-          "description": "There are no plugins available yet.",
-          "noResults": "No plugins match your search criteria."
+          "title": "No plugins found",
+          "description": "There are no plugins available yet."
         },
-        "available": "Available to Install",
-        "installed": "Installed Plugins",
-        "notAvailable": "Not Available",
-        "notAvailableDescription": "These plugins must be enabled by your system administrator before you can install them.",
-        "name": "Name",
-        "version": "Version",
         "versionShort": "v{version}",
-        "enabled": "Active",
         "install": "Install",
         "uninstall": "Uninstall",
-        "contactAdmin": "Contact Admin",
-        "uninstallConfirmTitle": "Uninstall Plugin?",
-        "uninstallConfirmDescription": "Are you sure you want to uninstall {name}? You can reinstall it later.",
-        "scopes": "Scopes",
-        "capabilities": "Capabilities",
-        "category": "Category",
-        "categoryDefault": "General",
-        "authorPlaceholder": "Unknown Author",
-        "by": "by {author}",
-        "installations": "Installations"
+        "contactAdmin": "Contact admin",
+        "uninstallConfirmTitle": "Uninstall {name}?",
+        "uninstallConfirmDescription": "You can reinstall it later.",
+        "byline": "v{version} by {author}",
+        "by": "by {author}"
       },
       "dangerZone": {
-        "title": "Danger Zone",
-        "description": "Irreversible and destructive actions.",
-        "delete": "Delete Organization",
-        "warning": "Once you delete this organization, there is no going back. All data, including members and settings, will be permanently removed.",
-        "confirmTitle": "Are you absolutely sure?",
-        "confirmDescription": "This action cannot be undone. This will permanently delete the \"{name}\" organization and all associated data.",
-        "confirmLabel": "Type \"{name}\" to confirm",
-        "deleteButton": "Delete Organization",
-        "nameMismatch": "Organization name does not match"
+        "delete": "Delete organization",
+        "confirmTitle": "Delete {name}?",
+        "confirmDescription": "All members, calendars and forms will be removed. This cannot be undone.",
+        "deleteDescription": "Permanently delete this organization and all of its data."
       },
       "apiKeysManager": {
-        "title": "API Keys",
-        "description": "Create and manage API keys for programmatic access to your organization.",
-        "create": "Create API Key",
+        "create": "Create API key",
         "searchPlaceholder": "Search by name...",
         "empty": "No API keys yet.",
         "name": "Name",
         "scopes": "Scopes",
         "key": "Key",
-        "status": "Status",
-        "lastUsed": "Last Used",
+        "lastUsed": "Last used",
         "expires": "Expires",
         "never": "Never",
         "statusActive": "Active",
         "statusRevoked": "Revoked",
         "statusExpired": "Expired",
         "revoke": "Revoke",
-        "revokeConfirmTitle": "Revoke API Key?",
-        "revokeConfirmDescription": "Are you sure you want to revoke \"{name}\"? Applications using this key will immediately lose access.",
+        "revokeConfirmTitle": "Revoke {name}?",
+        "revokeConfirmDescription": "Applications using this key will lose access immediately.",
         "delete": "Delete",
-        "deleteConfirmTitle": "Delete API Key?",
-        "deleteConfirmDescription": "Are you sure you want to permanently delete \"{name}\"? This removes it from your list and cannot be undone.",
-        "totalCount": "{count} keys",
+        "deleteConfirmTitle": "Delete {name}?",
         "notEnabledTitle": "API keys are not enabled",
         "notEnabledDescription": "API keys are not enabled for this organization. Contact an administrator to enable them."
       },
       "createApiKeyDialog": {
-        "title": "Create API Key",
+        "title": "Create API key",
         "description": "Create a new API key for programmatic access. Scopes are limited to your own permissions.",
         "nameLabel": "Name",
         "namePlaceholder": "e.g. Mobile App, Analytics",
@@ -847,10 +749,9 @@
         "expiry60": "60 days",
         "expiry90": "90 days",
         "expiryNever": "No expiry",
-        "submit": "Create API Key",
-        "createdTitle": "API Key Created",
+        "submit": "Create API key",
+        "createdTitle": "API key created",
         "createdDescription": "Copy your API key now. You will not be able to see it again.",
-        "createdWarning": "This key will not be shown again. Store it somewhere safe.",
         "done": "Done"
       },
       "apiKeyScopes": {
@@ -905,15 +806,14 @@
         "apiKeyDeleteError": "Failed to delete API key",
         "apiKeyCopied": "API key copied to clipboard",
         "apiKeyCopyError": "Failed to copy API key"
-      }
+      },
+      "data": "Data"
     }
   },
   "calendars": {
     "title": "Calendars",
-    "description": "View and manage all calendars in this organization.",
-    "createButton": "Create Calendar",
+    "createButton": "Create calendar",
     "searchPlaceholder": "Search calendars...",
-    "noDescription": "No description",
     "visibility": {
       "private": "Private",
       "organization": "Organization"
@@ -925,17 +825,16 @@
     "filters": {
       "status": "Status",
       "visibility": "Visibility",
-      "role": "My Role",
-      "allStatuses": "All Statuses",
-      "allVisibilities": "All Visibilities",
-      "allRoles": "All Roles",
+      "role": "My role",
+      "allStatuses": "All statuses",
+      "allVisibilities": "All visibilities",
+      "allRoles": "All roles",
       "active": "Active",
       "inactive": "Inactive"
     },
     "empty": {
-      "title": "No Calendars Found",
-      "description": "You don't have any calendars yet. Create one to get started.",
-      "noResults": "No calendars match your search."
+      "title": "No calendars yet",
+      "description": "Create a calendar to start taking bookings."
     },
     "validation": {
       "nameRequired": "Calendar name is required",
@@ -946,10 +845,10 @@
       "descriptionMaxLength": "Description must be at most 500 characters"
     },
     "create": {
-      "title": "Create Calendar",
+      "title": "Create calendar",
       "description": "Create a new calendar to organize your events.",
-      "nameLabel": "Calendar Name",
-      "namePlaceholder": "My Calendar",
+      "nameLabel": "Name",
+      "namePlaceholder": "My calendar",
       "nameDescription": "Give your calendar a descriptive name.",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "What is this calendar for?",
@@ -959,7 +858,7 @@
       "visibilityLabel": "Visibility",
       "visibilityPlaceholder": "Select visibility",
       "visibilityDescription": "Private calendars are only visible to members. Organization calendars are visible to all organization members.",
-      "submit": "Create Calendar"
+      "submit": "Create calendar"
     },
     "messages": {
       "loadError": "Failed to load calendars",
@@ -967,8 +866,7 @@
       "createError": "Failed to create calendar"
     },
     "settings": {
-      "title": "Calendar Settings",
-      "description": "Configure your calendar settings.",
+      "title": "Calendar settings",
       "backToCalendars": "Back to calendars",
       "tabs": {
         "general": "General",
@@ -979,17 +877,15 @@
         "plugins": "Plugins"
       },
       "appointments": {
-        "title": "Appointments",
-        "description": "View and manage all appointments for this calendar.",
         "empty": {
-          "title": "No Appointments",
+          "title": "No appointments",
           "description": "There are no appointments in the selected date range."
         },
         "error": {
-          "title": "Failed to Load Appointments"
+          "title": "Failed to load appointments"
         },
         "status": {
-          "all": "All Statuses",
+          "all": "All statuses",
           "pending": "Pending",
           "confirmed": "Confirmed",
           "cancelled": "Cancelled"
@@ -1002,10 +898,10 @@
         },
         "today": "Today",
         "details": {
-          "title": "Appointment Details",
+          "title": "Appointment details",
           "attendee": "Attendee",
           "noAttendee": "No attendee information",
-          "dateTime": "Date & Time",
+          "dateTime": "Date & time",
           "createdAt": "Created",
           "confirmedAt": "Confirmed",
           "cancelledAt": "Cancelled",
@@ -1015,10 +911,10 @@
         },
         "actions": {
           "confirm": "Confirm",
-          "cancel": "Cancel Appointment"
+          "cancel": "Cancel appointment"
         },
         "cancelDialog": {
-          "title": "Cancel Appointment",
+          "title": "Cancel appointment",
           "description": "Are you sure you want to cancel this appointment?",
           "reasonLabel": "Reason (optional)",
           "reasonPlaceholder": "Enter cancellation reason..."
@@ -1032,21 +928,16 @@
         }
       },
       "avatar": {
-        "title": "Calendar Avatar",
-        "description": "Upload an image to represent this calendar.",
         "upload": "Upload image",
         "remove": "Remove",
         "hint": "PNG, JPEG or WebP. Max 5MB."
       },
       "generalForm": {
-        "title": "General Settings",
-        "cardDescription": "Update your calendar's general information.",
+        "title": "Details",
         "name": "Name",
-        "nameDescription": "The display name of your calendar.",
-        "slug": "URL Slug",
-        "slugDescription": "URL-friendly identifier for your calendar. Only lowercase letters, numbers, and hyphens.",
+        "slug": "URL slug",
+        "slugDescription": "Used in booking URLs.",
         "description": "Description",
-        "descriptionDescription": "A brief description of this calendar.",
         "descriptionPlaceholder": "What is this calendar for?",
         "color": "Color",
         "colorDescription": "Choose a color to identify this calendar.",
@@ -1056,17 +947,16 @@
         "tagsEmpty": "No tags available. Create tags in organization settings.",
         "tagsSearch": "Search tags...",
         "visibility": "Visibility",
-        "visibilityDescription": "Control who can see this calendar.",
         "visibilityPlaceholder": "Select visibility",
-        "visibilityPrivate": "Private - Only members can see",
-        "visibilityOrganization": "Organization - All org members can see",
+        "visibilityPrivate": "Private (members only)",
+        "visibilityOrganization": "Organization (everyone in the organization)",
         "isActive": "Active",
         "isActiveDescription": "Active calendars accept new appointments.",
         "timezone": "Timezone",
         "timezoneDescription": "All availability schedules use this timezone."
       },
       "schedulingPolicy": {
-        "title": "Scheduling Policy",
+        "title": "Scheduling policy",
         "description": "Buffers, lead time, booking horizon, and cancellation rules.",
         "overridesTitle": "Scheduling overrides",
         "overridesDescription": "Override the calendar's scheduling policy for this booking form. Disabled fields inherit the calendar default.",
@@ -1098,15 +988,14 @@
         },
         "inherit": {
           "label": "Inherit from calendar",
-          "placeholder": "Inherits {value}"
+          "placeholder": "Inherits {value}",
+          "override": "Override"
         }
       },
       "availability": {
-        "title": "Availability",
-        "description": "Configure when this calendar is available for bookings.",
         "tabs": {
-          "weekly": "Weekly Schedule",
-          "overrides": "Date Exceptions"
+          "weekly": "Weekly schedule",
+          "overrides": "Date exceptions"
         },
         "monday": "Monday",
         "tuesday": "Tuesday",
@@ -1119,7 +1008,6 @@
         "removeSlot": "Remove",
         "lastSlotHint": "At least one time slot is required. Disable the day to remove all slots.",
         "to": "to",
-        "dayDisabled": "Not available on this day",
         "invalidTime": "End time must be after start time",
         "overlapError": "Time slots cannot overlap",
         "slotRequired": "Add at least one time slot",
@@ -1152,25 +1040,21 @@
           "overridesBulkPartial": "Created {created}, {failed} failed"
         },
         "overrides": {
-          "title": "Date Exceptions",
-          "description": "Add exceptions to your regular schedule for specific dates. Use this for holidays, vacations, or special hours.",
-          "addOverride": "Add Exception",
+          "addOverride": "Add exception",
           "noOverrides": "No date exceptions",
           "noOverridesDescription": "Add exceptions for holidays, vacations, or days with special hours.",
-          "extraAvailability": "Extra Availability",
-          "blocked": "Blocked Time",
           "available": "Available",
           "unavailable": "Blocked",
-          "createTitle": "Add Date Exception",
+          "createTitle": "Add date exception",
           "createDescription": "Create an exception to your regular weekly schedule.",
-          "editTitle": "Edit Date Exception",
+          "editTitle": "Edit date exception",
           "editDescription": "Update this date exception.",
-          "deleteTitle": "Delete Exception?",
+          "deleteTitle": "Delete exception?",
           "deleteDescription": "This date exception will be permanently deleted.",
           "labelTitle": "Title (optional)",
           "titlePlaceholder": "e.g., Holiday, Vacation, Special Hours",
-          "startTime": "Start Time",
-          "endTime": "End Time",
+          "startTime": "Start time",
+          "endTime": "End time",
           "markAsAvailable": "Mark as available (extra hours)",
           "markAsBlocked": "Mark as blocked (unavailable)",
           "typeLabel": "Type",
@@ -1189,138 +1073,121 @@
         }
       },
       "membersManager": {
-        "title": "Calendar Members",
-        "description": "Manage who has access to this calendar and their permissions.",
         "searchPlaceholder": "Search by name or email...",
-        "empty": "No members found.",
+        "empty": "No members found",
         "you": "You",
         "name": "Name",
-        "username": "Username",
-        "email": "Email",
         "role": "Role",
-        "actions": "Actions",
         "changeRole": "Change role",
         "removeMember": "Remove member",
-        "removeConfirmTitle": "Remove Member?",
-        "removeConfirmDescription": "Are you sure you want to remove {name} from this calendar? They will lose access immediately.",
-        "addMember": "Add Member"
+        "removeConfirmTitle": "Remove {name}?",
+        "removeConfirmDescription": "They lose access to this calendar immediately.",
+        "addMember": "Add member"
       },
       "addMemberDialog": {
-        "title": "Add Calendar Member",
+        "title": "Add calendar member",
         "description": "Search for organization members to add to this calendar.",
-        "searchLabel": "Search Members",
+        "searchLabel": "Search members",
         "searchPlaceholder": "Search by name or email...",
         "noResults": "No members found matching your search.",
-        "selectedUser": "Selected User",
+        "selectedUser": "Selected user",
         "roleLabel": "Role",
         "roleDescription": "Choose the role for this member. Editors can modify calendar settings, viewers can only view.",
-        "add": "Add Member"
+        "add": "Add member"
       },
       "dangerZone": {
-        "title": "Danger Zone",
-        "warning": "Destructive Actions",
-        "deleteDescription": "Once you delete this calendar, there is no going back. All data will be permanently removed.",
-        "leaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
-        "deleteCalendar": "Delete Calendar",
-        "leaveCalendar": "Leave Calendar",
-        "confirmDeleteTitle": "Delete Calendar?",
-        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
-        "confirmLeaveTitle": "Leave Calendar?",
-        "confirmLeaveDescription": "You will lose access to this calendar. You can be re-added by an owner or editor.",
-        "confirmLabel": "Type \"{name}\" to confirm",
-        "nameMismatch": "Calendar name does not match",
-        "deleteButton": "Delete Calendar",
-        "leaveButton": "Leave Calendar"
+        "deleteDescription": "Permanently delete this calendar and all of its data.",
+        "leaveDescription": "Remove your access to this calendar.",
+        "deleteCalendar": "Delete calendar",
+        "leaveCalendar": "Leave calendar",
+        "confirmDeleteTitle": "Delete {name}?",
+        "confirmLeaveTitle": "Leave {name}?",
+        "confirmLeaveDescription": "An owner or editor can add you back later."
       },
       "formsManager": {
-        "title": "Calendar Forms",
-        "description": "Manage forms attached to this calendar for public booking.",
         "searchPlaceholder": "Search attached forms...",
-        "empty": "No forms attached to this calendar.",
-        "emptyDescription": "Attach forms to allow users to book appointments through them.",
+        "empty": "No forms attached",
+        "emptyDescription": "Attach a form so people can book this calendar.",
         "formName": "Form",
         "slug": "Slug",
         "status": "Status",
-        "confirmation": "Confirmation",
-        "actions": "Actions",
-        "active": "Active",
         "inactive": "Inactive",
-        "confirmationRequired": "Required",
-        "confirmationOptional": "Optional",
-        "attachForm": "Attach Form",
-        "editForm": "Edit Settings",
-        "goToFormSettings": "Go to Form",
-        "detachForm": "Detach Form",
-        "toggleActive": "Toggle Active",
+        "attachForm": "Attach form",
+        "detachForm": "Detach form",
         "openBookingLink": "Open booking link",
-        "detachConfirmTitle": "Detach Form?",
-        "detachConfirmDescription": "Are you sure you want to detach \"{name}\" from this calendar? Existing bookings will not be affected.",
-        "managePresets": "Manage Presets",
-        "getEmbedCode": "Get Embed Code",
+        "detachConfirmTitle": "Detach {name}?",
+        "detachConfirmDescription": "Existing bookings are not affected.",
+        "managePresets": "Booking link presets",
+        "getEmbedCode": "Embed",
         "globalInstance": "Global",
         "customInstance": "Custom",
         "promoted": "Promoted",
         "promotedHint": "Visible to all organization members, even when the calendar is private.",
         "promote": "Promote to organization",
-        "unpromote": "Stop promoting"
+        "unpromote": "Stop promoting",
+        "needsConfirmation": "Needs confirmation",
+        "editBookingSettings": "Edit booking settings",
+        "openForm": "Open form",
+        "activate": "Activate",
+        "deactivate": "Deactivate"
       },
       "embedDialog": {
-        "title": "Embed Booking Form",
+        "title": "Embed booking form",
         "description": "Generate embed code for \"{slug}\"",
-        "bookingInstance": "Booking Instance",
+        "bookingInstance": "Booking instance",
         "types": {
-          "widget": "Link Widget",
+          "widget": "Link widget",
           "inline": "Inline",
           "popup": "Popup",
-          "floating": "Floating Button"
+          "floating": "Floating button"
         },
         "theme": {
           "title": "Theme",
-          "primaryColor": "Primary Color",
-          "borderRadius": "Border Radius",
-          "fontFamily": "Font Family",
-          "darkMode": "Dark Mode",
-          "darkModeAuto": "Auto (System)",
+          "primaryColor": "Primary color",
+          "borderRadius": "Border radius",
+          "fontFamily": "Font family",
+          "darkMode": "Dark mode",
+          "darkModeAuto": "Auto (system)",
           "darkModeLight": "Light",
           "darkModeDark": "Dark"
         },
         "options": {
           "title": "Options",
-          "hideHeader": "Hide Header",
-          "transparent": "Transparent Background",
+          "hideHeader": "Hide header",
+          "transparent": "Transparent background",
           "locale": "Language",
-          "localeAuto": "Auto (Browser)",
+          "localeAuto": "Auto (browser)",
           "localeEn": "English",
           "localeDe": "Deutsch",
           "redirectUrl": "Redirect URL"
         },
         "widget": {
-          "buttonText": "Button Text"
+          "buttonText": "Button text"
         },
         "floating": {
           "title": "Button",
-          "buttonText": "Button Text",
-          "buttonColor": "Button Color",
-          "buttonTextColor": "Button Text Color",
-          "buttonIcon": "Show Icon",
+          "buttonText": "Button text",
+          "buttonColor": "Button color",
+          "buttonTextColor": "Button text color",
+          "buttonIcon": "Show icon",
           "position": "Position",
-          "bottomRight": "Bottom Right",
-          "bottomLeft": "Bottom Left"
+          "bottomRight": "Bottom right",
+          "bottomLeft": "Bottom left"
         },
         "code": {
-          "title": "Generated Code",
+          "title": "Generated code",
           "copy": "Copy",
           "copied": "Copied!"
         },
         "preview": "Preview",
-        "previewLaunch": "Test Preview",
-        "previewHint": "Click \"Test Preview\" to launch the popup or floating button"
+        "previewLaunch": "Test preview",
+        "previewHint": "Click \"Test preview\" to launch the popup or floating button"
       },
       "presetsSheet": {
-        "title": "Booking Link Presets",
+        "title": "Booking link presets",
         "description": "Manage preset links for \"{formName}\"",
         "searchPlaceholder": "Search presets...",
-        "createPreset": "Create Preset",
+        "createPreset": "Create preset",
         "empty": "No presets yet.",
         "emptyDescription": "Create a preset to generate a booking link with pre-filled or locked fields.",
         "label": "Label",
@@ -1333,13 +1200,13 @@
         "exhausted": "Exhausted",
         "unlimited": "Unlimited",
         "noExpiry": "No expiry",
-        "copyLink": "Copy Link",
+        "copyLink": "Copy link",
         "editPreset": "Edit",
         "revokePreset": "Revoke",
         "deletePreset": "Delete",
-        "revokeConfirmTitle": "Revoke Preset?",
+        "revokeConfirmTitle": "Revoke preset?",
         "revokeConfirmDescription": "Are you sure you want to revoke \"{label}\"? The booking link will stop working immediately.",
-        "deleteConfirmTitle": "Delete Preset?",
+        "deleteConfirmTitle": "Delete preset?",
         "deleteConfirmDescription": "Are you sure you want to delete \"{label}\"? This action cannot be undone.",
         "linkCopied": "Booking link copied to clipboard",
         "createSuccess": "Preset created successfully",
@@ -1353,54 +1220,49 @@
         "loadError": "Failed to load presets"
       },
       "createPresetDialog": {
-        "title": "Create Booking Link Preset",
-        "description": "Configure field overrides for this booking link.",
+        "title": "Create booking link preset",
         "labelField": "Label",
         "labelPlaceholder": "e.g. Winter Special 30min",
         "descriptionField": "Description",
         "descriptionPlaceholder": "Optional description for this preset...",
-        "fieldOverrides": "Field Overrides",
+        "fieldOverrides": "Field overrides",
         "fieldOverridesDescription": "Select fields to pre-fill or lock for this booking link.",
         "lockField": "Lock",
         "valueField": "Value",
-        "expiresAt": "Expiry Date",
+        "expiresAt": "Expiry date",
         "expiresAtDescription": "Leave empty for no expiry.",
-        "maxUses": "Max Uses",
+        "maxUses": "Max uses",
         "maxUsesPlaceholder": "Unlimited",
-        "maxUsesDescription": "Maximum number of times this link can be used.",
-        "submit": "Create Preset",
+        "submit": "Create preset",
         "noFields": "No configurable fields found in this form."
       },
       "editPresetDialog": {
-        "title": "Edit Preset",
-        "description": "Update the preset details. Field overrides cannot be changed after creation.",
-        "submit": "Save Changes",
-        "payloadSummary": "Field Overrides",
+        "title": "Edit preset",
+        "submit": "Save changes",
+        "payloadSummary": "Field overrides",
         "fieldsConfigured": "{count} field(s) configured",
         "locked": "Locked",
         "noValue": "No value set"
       },
       "attachFormDialog": {
-        "title": "Attach Form to Calendar",
-        "description": "Search for forms in your organization to attach to this calendar.",
-        "searchLabel": "Search Forms",
+        "title": "Attach form to calendar",
+        "searchLabel": "Search forms",
         "searchPlaceholder": "Search by form name...",
         "noResults": "No forms found.",
         "noFormsAvailable": "All organization forms are already attached to this calendar.",
-        "selectedForm": "Selected Form",
-        "slugLabel": "Booking Slug",
+        "selectedForm": "Selected form",
+        "slugLabel": "Booking slug",
         "slugDescription": "URL-friendly identifier for this form on this calendar.",
         "slugPlaceholder": "custom-slug",
         "isActiveLabel": "Active",
         "isActiveDescription": "Active forms are available for public booking.",
-        "confirmationLabel": "Confirmation Required",
+        "confirmationLabel": "Confirmation required",
         "confirmationDescription": "Require manual confirmation for appointments.",
-        "attach": "Attach Form"
+        "attach": "Attach form"
       },
       "editFormDialog": {
-        "title": "Edit Form Settings",
-        "description": "Update settings for this form on this calendar.",
-        "save": "Save Changes"
+        "title": "Booking settings",
+        "save": "Save changes"
       },
       "messages": {
         "updated": "Calendar updated successfully",
@@ -1434,8 +1296,6 @@
         "pluginUninstallError": "Failed to uninstall plugin"
       },
       "pluginsManager": {
-        "title": "Calendar Plugins",
-        "description": "Manage plugins for this calendar.",
         "noPlugins": "No plugins available for this calendar."
       }
     },
@@ -1454,10 +1314,8 @@
   },
   "forms": {
     "title": "Forms",
-    "description": "View and manage all forms in this organization.",
-    "createButton": "Create Form",
+    "createButton": "Create form",
     "searchPlaceholder": "Search forms...",
-    "noDescription": "No description",
     "visibility": {
       "private": "Private",
       "organization": "Organization"
@@ -1469,17 +1327,16 @@
     "filters": {
       "status": "Status",
       "visibility": "Visibility",
-      "role": "My Role",
-      "allStatuses": "All Statuses",
-      "allVisibilities": "All Visibilities",
-      "allRoles": "All Roles",
+      "role": "My role",
+      "allStatuses": "All statuses",
+      "allVisibilities": "All visibilities",
+      "allRoles": "All roles",
       "active": "Active",
       "inactive": "Inactive"
     },
     "empty": {
-      "title": "No Forms Found",
-      "description": "You don't have any forms yet. Create one to get started.",
-      "noResults": "No forms match your search."
+      "title": "No forms yet",
+      "description": "Create a form to collect bookings and inquiries."
     },
     "validation": {
       "nameRequired": "Form name is required",
@@ -1490,10 +1347,10 @@
       "slugFormat": "Only lowercase letters, numbers, and hyphens allowed"
     },
     "create": {
-      "title": "Create Form",
+      "title": "Create form",
       "description": "Create a new form to collect information.",
-      "nameLabel": "Form Name",
-      "namePlaceholder": "My Form",
+      "nameLabel": "Form name",
+      "namePlaceholder": "My form",
       "nameDescription": "Give your form a descriptive name.",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "What is this form for?",
@@ -1503,7 +1360,7 @@
       "colorLabel": "Color",
       "colorDescription": "Choose a color to identify this form.",
       "visibilityDescription": "Private forms are only visible to members. Organization forms are visible to all organization members.",
-      "submit": "Create Form"
+      "submit": "Create form"
     },
     "messages": {
       "loadError": "Failed to load forms",
@@ -1511,53 +1368,43 @@
       "createError": "Failed to create form"
     },
     "builder": {
-      "title": "Builder",
-      "description": "Create simple forms to collect information before booking a calendar event.",
-      "stepCount": "{count} step(s)",
       "steps": "Steps",
       "fields": "Fields",
-      "addStep": "Add Step",
-      "addField": "Add Field",
+      "addStep": "Add step",
+      "addField": "Add field",
       "fieldCount": "{count} field(s)",
-      "untitledStep": "Untitled Step",
-      "untitledField": "Untitled Field",
+      "untitledStep": "Untitled step",
+      "untitledField": "Untitled field",
       "noStepSelected": "Select a step to edit",
       "noFields": "No fields yet",
       "noFieldsDescription": "Add fields using the buttons above",
       "required": "Required",
       "optionCount": "{count} option(s)",
-      "stepNumber": "Step {n}",
-      "stepTitle": "Step Title",
-      "stepTitlePlaceholder": "Enter step title",
-      "stepDescription": "Step Description",
-      "stepDescriptionPlaceholder": "Optional description for this step",
+      "stepTitle": "Step title",
+      "stepDescription": "Step description",
       "templateTitleLocked": "Template step titles are automatically set",
-      "templateBadge": "Template",
       "templateLockedInfo": "This is a template step. Its fields are pre-configured and cannot be modified.",
-      "templateConfigInfo": "Configure the template fields below. Some properties may be locked.",
-      "templateFields": "Template Fields",
+      "templateFields": "Template fields",
       "configure": "Configure",
-      "collectedFields": "Collected Fields",
-      "fieldConfig": "Field Settings",
+      "collectedFields": "Collected fields",
+      "fieldConfig": "Field settings",
       "generalSettings": "General",
       "optionsSection": "Options",
       "validationSection": "Validation",
       "conditionsSection": "Conditions",
       "addStepDialog": {
-        "title": "Add Step",
-        "description": "Add a custom step with your own fields, or use a pre-built template.",
-        "customTab": "Custom Step",
-        "templateTab": "Template Step",
-        "stepTitle": "Step Title",
+        "title": "Add step",
+        "customTab": "Custom step",
+        "templateTab": "Template step",
+        "stepTitle": "Step title",
         "stepTitlePlaceholder": "e.g., Personal Information",
-        "stepTitleDescription": "Give your step a descriptive title.",
-        "addCustom": "Add Custom Step",
-        "addTemplate": "Add Template Step"
+        "addCustom": "Add custom step",
+        "addTemplate": "Add template step"
       },
       "categories": {
         "text": "Text",
         "choice": "Choice",
-        "datetime": "Date & Time",
+        "datetime": "Date & time",
         "layout": "Layout"
       },
       "fieldTypes": {
@@ -1565,15 +1412,15 @@
         "email": "Email",
         "phone": "Phone",
         "number": "Number",
-        "textarea": "Text Area",
+        "textarea": "Text area",
         "select": "Dropdown",
         "multiselect": "Multi-Select",
         "checkbox": "Checkbox",
-        "radio": "Radio Buttons",
+        "radio": "Radio buttons",
         "rating": "Rating",
         "date": "Date",
         "time": "Time",
-        "datetime": "Date & Time",
+        "datetime": "Date & time",
         "heading": "Heading",
         "paragraph": "Paragraph",
         "divider": "Divider"
@@ -1590,70 +1437,70 @@
       "fieldOptions": "Options",
       "optionPlaceholder": "Option {n}",
       "optionValue": "Value",
-      "addOption": "Add Option",
+      "addOption": "Add option",
       "optionColumns": "Columns",
       "optionColumnsDescription": "Number of columns for displaying options.",
       "columns": {
-        "one": "1 Column",
-        "two": "2 Columns",
-        "three": "3 Columns",
-        "four": "4 Columns"
+        "one": "1 column",
+        "two": "2 columns",
+        "three": "3 columns",
+        "four": "4 columns"
       },
-      "allowOther": "Allow Other",
+      "allowOther": "Allow other",
       "allowOtherDescription": "Let users enter a custom value.",
-      "defaultValue": "Default Value",
+      "defaultValue": "Default value",
       "selectDefaultValue": "Select default value",
       "noDefault": "No default",
       "defaultValueDescription": "The value that will be pre-selected when the form loads.",
       "templateField": {
         "fieldId": "Field ID",
         "locked": "Locked",
-        "fieldType": "Field Type",
-        "configureField": "Configure Field",
+        "fieldType": "Field type",
+        "configureField": "Configure field",
         "configureFieldDescription": "Edit the allowed properties for this template field.",
         "alwaysRequired": "Always required"
       },
       "fieldRequired": "Required",
       "fieldRequiredDescription": "Users must fill in this field.",
-      "ratingMin": "Min Value",
-      "ratingMax": "Max Value",
-      "ratingType": "Display Type",
+      "ratingMin": "Min value",
+      "ratingMax": "Max value",
+      "ratingType": "Display type",
       "ratingTypes": {
         "stars": "Stars",
         "numbers": "Numbers",
         "smileys": "Smileys"
       },
       "validation": {
-        "minLength": "Min Length",
+        "minLength": "Min length",
         "minLengthPlaceholder": "Min",
-        "maxLength": "Max Length",
+        "maxLength": "Max length",
         "maxLengthPlaceholder": "Max",
         "min": "Minimum",
         "minPlaceholder": "Min value",
         "max": "Maximum",
         "maxPlaceholder": "Max value",
-        "minItems": "Min Selections",
+        "minItems": "Min selections",
         "minItemsPlaceholder": "Min",
-        "maxItems": "Max Selections",
+        "maxItems": "Max selections",
         "maxItemsPlaceholder": "Max",
-        "minDate": "Earliest Date",
-        "maxDate": "Latest Date",
-        "pattern": "Pattern (Regex)",
+        "minDate": "Earliest date",
+        "maxDate": "Latest date",
+        "pattern": "Pattern (regex)",
         "patternPlaceholder": "e.g., ^[A-Z].*",
         "patternDescription": "Regular expression pattern for validation.",
-        "customError": "Custom Error Message",
+        "customError": "Custom error message",
         "customErrorPlaceholder": "e.g., Please enter a valid value",
         "customErrorDescription": "Message shown when validation fails."
       },
       "conditions": {
-        "visibleIf": "Show If",
+        "visibleIf": "Show if",
         "visibleIfDescription": "Only show this field when conditions are met.",
-        "requiredIf": "Required If",
+        "requiredIf": "Required if",
         "requiredIfDescription": "Make this field required when conditions are met.",
         "and": "AND",
         "or": "OR",
-        "addCondition": "Add Condition",
-        "clearAll": "Clear All",
+        "addCondition": "Add condition",
+        "clearAll": "Clear all",
         "selectValue": "Select value",
         "enterValue": "Enter value",
         "operators": {
@@ -1671,16 +1518,16 @@
       },
       "templates": {
         "dateTimeSelect": {
-          "label": "Date & Time Selection",
+          "label": "Date & time selection",
           "description": "Let users select an available date and time slot from your calendar.",
           "integrationNote": "This step integrates with your calendar's availability settings to show only available time slots."
         },
         "dateRangeSelect": {
-          "label": "Time Period Selection",
+          "label": "Time period selection",
           "description": "Let users select a whole available time period, such as an entire week.",
           "integrationNote": "A period is only selectable when every scheduled day within it is completely free. Booking it blocks the whole period.",
           "config": {
-            "title": "Period Settings",
+            "title": "Period settings",
             "spanMode": "Selection mode",
             "spanModeUnit": "Calendar unit",
             "spanModeFixed": "Fixed length",
@@ -1697,11 +1544,11 @@
           }
         },
         "contactInfo": {
-          "label": "Contact Information",
+          "label": "Contact information",
           "description": "Collect basic contact details: name, email, and phone number.",
           "fields": {
-            "firstName": "First Name",
-            "lastName": "Last Name",
+            "firstName": "First name",
+            "lastName": "Last name",
             "email": "Email",
             "phone": "Phone"
           }
@@ -1711,11 +1558,11 @@
           "description": "Display a summary of all entered information for review before submission.",
           "displayNote": "This step displays all data collected in previous steps for user review."
         }
-      }
+      },
+      "showField": "Show field"
     },
     "settings": {
-      "title": "Form Settings",
-      "description": "Configure your form settings.",
+      "title": "Form settings",
       "backToForms": "Back to forms",
       "tabs": {
         "general": "General",
@@ -1724,43 +1571,32 @@
         "emails": "Emails"
       },
       "generalForm": {
-        "title": "General Settings",
-        "cardDescription": "Update your form's general information.",
+        "title": "Details",
         "name": "Name",
-        "nameDescription": "The display name of your form.",
-        "slug": "URL Slug",
-        "slugDescription": "URL-friendly identifier for your form. Only lowercase letters, numbers, and hyphens.",
+        "slug": "URL slug",
+        "slugDescription": "Used in booking URLs.",
         "description": "Description",
-        "descriptionDescription": "A brief description of this form.",
         "descriptionPlaceholder": "What is this form for?",
         "color": "Color",
-        "colorDescription": "Choose a color to identify this form.",
         "tags": "Tags",
         "tagsDescription": "Assign tags to organize and categorize this form.",
         "tagsPlaceholder": "Select tags...",
         "tagsEmpty": "No tags available. Create tags in organization settings.",
         "tagsSearch": "Search tags...",
         "visibility": "Visibility",
-        "visibilityDescription": "Control who can see this form.",
         "visibilityPlaceholder": "Select visibility",
-        "visibilityPrivate": "Private - Only members can see",
-        "visibilityOrganization": "Organization - All org members can see",
+        "visibilityPrivate": "Private (members only)",
+        "visibilityOrganization": "Organization (everyone in the organization)",
         "isActive": "Active",
         "isActiveDescription": "Active forms accept new submissions.",
-        "browserTitle": "Browser Title",
-        "browserTitleDescription": "Customize the browser tab title. Use variables like {calendarName} to insert dynamic values.",
-        "browserTitlePlaceholder": "e.g. Book with {calendarName}",
-        "browserTitleVariables": "Variables",
-        "stepper": "Step Progress",
+        "stepper": "Step progress",
         "stepperDescription": "Show the step progress indicator on multi-step forms."
       },
       "favicon": {
         "title": "Favicon",
-        "description": "Upload a custom favicon that appears in the browser tab for your booking page.",
-        "upload": "Upload Favicon",
+        "upload": "Upload favicon",
         "remove": "Remove",
-        "placeholder": "32x32",
-        "hint": "PNG, JPEG or WebP. Max 5MB. Will be processed to 32x32 PNG.",
+        "hint": "PNG, JPEG or WebP, up to 5 MB.",
         "uploaded": "Favicon uploaded successfully",
         "deleted": "Favicon removed successfully",
         "uploadError": "Failed to upload favicon",
@@ -1769,48 +1605,36 @@
         "invalidType": "Invalid file type. Please use PNG, JPEG or WebP."
       },
       "membersManager": {
-        "title": "Form Members",
-        "description": "Manage who has access to this form and their permissions.",
         "searchPlaceholder": "Search by name or email...",
-        "empty": "No members found.",
+        "empty": "No members found",
         "you": "You",
         "name": "Name",
-        "username": "Username",
-        "email": "Email",
         "role": "Role",
-        "actions": "Actions",
         "changeRole": "Change role",
         "removeMember": "Remove member",
-        "removeConfirmTitle": "Remove Member?",
-        "removeConfirmDescription": "Are you sure you want to remove {name} from this form? They will lose access immediately.",
-        "addMember": "Add Member"
+        "removeConfirmTitle": "Remove {name}?",
+        "removeConfirmDescription": "They lose access to this form immediately.",
+        "addMember": "Add member"
       },
       "addMemberDialog": {
-        "title": "Add Form Member",
+        "title": "Add form member",
         "description": "Search for organization members to add to this form.",
-        "searchLabel": "Search Members",
+        "searchLabel": "Search members",
         "searchPlaceholder": "Search by name or email...",
         "noResults": "No members found matching your search.",
-        "selectedUser": "Selected User",
+        "selectedUser": "Selected user",
         "roleLabel": "Role",
         "roleDescription": "Choose the role for this member. Editors can modify form settings, viewers can only view.",
-        "add": "Add Member"
+        "add": "Add member"
       },
       "dangerZone": {
-        "title": "Danger Zone",
-        "warning": "Destructive Actions",
-        "deleteDescription": "Once you delete this form, there is no going back. All data will be permanently removed.",
-        "leaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
-        "deleteForm": "Delete Form",
-        "leaveForm": "Leave Form",
-        "confirmDeleteTitle": "Delete Form?",
-        "confirmDeleteDescription": "This action cannot be undone. Type \"{name}\" to confirm deletion.",
-        "confirmLeaveTitle": "Leave Form?",
-        "confirmLeaveDescription": "You will lose access to this form. You can be re-added by an owner or editor.",
-        "confirmLabel": "Type \"{name}\" to confirm",
-        "nameMismatch": "Form name does not match",
-        "deleteButton": "Delete Form",
-        "leaveButton": "Leave Form"
+        "deleteDescription": "Permanently delete this form and all of its data.",
+        "leaveDescription": "Remove your access to this form.",
+        "deleteForm": "Delete form",
+        "leaveForm": "Leave form",
+        "confirmDeleteTitle": "Delete {name}?",
+        "confirmLeaveTitle": "Leave {name}?",
+        "confirmLeaveDescription": "An owner or editor can add you back later."
       },
       "messages": {
         "updated": "Form updated successfully",
@@ -1831,6 +1655,17 @@
         "loadError": "Failed to load form schema",
         "saveSuccess": "Form schema saved successfully",
         "saveError": "Failed to save form schema"
+      },
+      "browserTab": {
+        "title": "Browser tab",
+        "description": "How your booking page appears in browser tabs.",
+        "titleLabel": "Title",
+        "titleDescription": "Defaults to the form name. Type {'{'} or click a variable to insert it.",
+        "variables": {
+          "formName": "Form name",
+          "calendarName": "Calendar name",
+          "organizationName": "Organization name"
+        }
       }
     }
   },
@@ -1916,17 +1751,17 @@
     },
     "oauth": {
       "fallbackName": "Account",
-      "account": "{name} Account",
-      "connectAccount": "Connect {name} Account",
+      "account": "{name} account",
+      "connectAccount": "Connect {name} account",
       "disconnect": "Disconnect",
       "connected": "Connected",
       "connectedSince": "Connected since {date}",
-      "disconnectTitle": "Disconnect {name} Account?",
-      "disconnectConfirm": "Are you sure you want to disconnect this {name} account? Calendar sync will stop working until you reconnect.",
+      "disconnectTitle": "Disconnect {name} account?",
+      "disconnectConfirm": "Features that use this account stop working until you reconnect.",
       "disconnected": "{name} account disconnected",
       "processing": "Processing...",
-      "successTitle": "Successfully Connected",
-      "errorTitle": "Connection Failed",
+      "successTitle": "Successfully connected",
+      "errorTitle": "Connection failed",
       "connectedAs": "Connected as {email}",
       "closingWindow": "This window will close automatically...",
       "closeNow": "Close now",
@@ -2833,7 +2668,7 @@
   },
   "permissions": {
     "noAccess": {
-      "title": "Access Restricted",
+      "title": "Access restricted",
       "description": "You don't have permission to view this content. Contact an administrator if you need access."
     },
     "readOnly": {
@@ -2842,17 +2677,17 @@
   },
   "status": {
     "indicator": {
-      "label": "System Status",
+      "label": "System status",
       "loading": "Loading status...",
       "unknown": "Status unknown"
     },
     "ms": "ms",
     "lastUpdated": "Updated {time}",
     "monitorsDown": "{count} service(s) offline",
-    "activeIncidents": "Active Incidents",
-    "scheduledMaintenances": "Scheduled Maintenance",
+    "activeIncidents": "Active incidents",
+    "scheduledMaintenances": "Scheduled maintenance",
     "allOperational": "All systems operational",
-    "viewStatusPage": "View Status Page",
+    "viewStatusPage": "View status page",
     "noDescription": "No description provided",
     "maintenanceTime": "{start} - {end}",
     "incident": {
@@ -2879,14 +2714,14 @@
       "durationHours": "{hours} hour | {hours} hours",
       "durationHoursMins": "{hours}h {mins}m",
       "durationMins": "{mins} min | {mins} mins",
-      "affectedServices": "Services in Maintenance",
+      "affectedServices": "Services in maintenance",
       "servicesAffected": "{count} service affected | {count} services affected"
     },
     "outage": {
-      "partial": "Partial Outage",
-      "major": "Major Outage",
+      "partial": "Partial outage",
+      "major": "Major outage",
       "servicesAffected": "{count} service affected | {count} services affected",
-      "affectedServices": "Affected Services",
+      "affectedServices": "Affected services",
       "lastChecked": "Last checked"
     },
     "aria": {
@@ -2896,25 +2731,25 @@
     }
   },
   "publicBooking": {
-    "title": "Book an Appointment",
+    "title": "Book an appointment",
     "loading": "Loading booking form...",
     "notFound": "Booking form not found",
     "inactive": "This booking form is currently unavailable",
     "submitError": "Failed to submit booking. Please try again.",
     "errorTitle": "Error",
     "success": {
-      "title": "Booking Submitted",
+      "title": "Booking submitted",
       "confirmed": "Your appointment has been confirmed!",
       "pending": "Your booking has been submitted. Please check your email to confirm your appointment.",
       "checkEmail": "A confirmation email has been sent to your email address.",
-      "appointmentDetails": "Appointment Details",
+      "appointmentDetails": "Appointment details",
       "calendar": "Calendar",
-      "dateTime": "Date & Time"
+      "dateTime": "Date & time"
     },
     "confirm": {
-      "title": "Confirm Your Appointment",
+      "title": "Confirm your appointment",
       "description": "Please confirm your appointment by clicking the button below.",
-      "button": "Confirm Appointment",
+      "button": "Confirm appointment",
       "confirming": "Confirming...",
       "success": "Your appointment has been confirmed!",
       "alreadyConfirmed": "This appointment is already confirmed.",
@@ -2924,11 +2759,11 @@
       "error": "Failed to confirm appointment. Please try again."
     },
     "cancel": {
-      "title": "Cancel Your Appointment",
+      "title": "Cancel your appointment",
       "warning": "Are you sure you want to cancel this appointment? This action cannot be undone.",
       "reasonLabel": "Reason for cancellation (optional)",
       "reasonPlaceholder": "Let us know why you're cancelling...",
-      "button": "Cancel Appointment",
+      "button": "Cancel appointment",
       "cancelling": "Cancelling...",
       "success": "Your appointment has been cancelled.",
       "alreadyCancelled": "This appointment has already been cancelled.",
@@ -2939,116 +2774,88 @@
   },
   "bulk": {
     "import": {
-      "title": "Bulk Import",
-      "description": "Import data from CSV or ZIP files into your organization.",
-      "steps": {
-        "select": "Select",
-        "selectDesc": "Choose file & options",
-        "preview": "Preview",
-        "previewDesc": "Review before import",
-        "import": "Import",
-        "importDesc": "Processing data",
-        "results": "Results",
-        "resultsDesc": "View import summary"
-      },
-      "selectResourceType": "Resource Type",
+      "title": "Import",
+      "description": "Upload a CSV file or a ZIP file from an export.",
+      "selectResourceType": "Contains",
       "resourceTypes": {
         "invitations": "Invitations",
-        "invitationsDesc": "Invite members via email",
         "calendars": "Calendars",
-        "calendarsDesc": "Create or update calendars",
         "forms": "Forms",
-        "formsDesc": "Create or update forms",
-        "calendarForms": "Calendar-Forms",
-        "calendarFormsDesc": "Attach forms to calendars",
-        "members": "Members",
-        "membersDesc": "Export members and re-invite them"
+        "calendarForms": "Calendar forms",
+        "members": "Members"
       },
-      "uploadFile": "Upload File",
-      "dropzone": "Drop your file here or click to browse",
-      "dropzoneFormats": ".csv or .zip",
-      "fileSize": "({size} KB)",
-      "upsertMode": "Upsert Mode",
-      "upsertModeDesc": "Update existing resources if they already exist (matched by slug or email).",
-      "downloadTemplates": "Download CSV templates",
-      "validate": "Validate",
+      "dropzone": "Drop a file here or click to browse",
+      "dropzoneFormats": "CSV or ZIP",
+      "fileSize": "{size} KB",
+      "upsertMode": "Update existing entries",
+      "upsertModeDesc": "Entries with the same slug or email are updated instead of skipped.",
+      "validate": "Continue",
       "back": "Back",
-      "importNow": "Import Now",
-      "importing": "Importing...",
+      "importNow": "Import",
       "success": "Import completed successfully.",
       "preview": {
-        "toCreate": "To Create",
-        "toUpdate": "To Update",
-        "toSkip": "To Skip",
+        "toCreate": "To create",
+        "toUpdate": "To update",
+        "toSkip": "To skip",
         "errors": "Errors",
         "row": "Row",
-        "identifier": "Identifier",
+        "identifier": "Entry",
         "status": "Status",
-        "message": "Message",
-        "errorWarning": "There are validation errors. Please fix all errors in your CSV before importing. The entire import will be rolled back if any row fails."
+        "message": "Details",
+        "errorWarning": "Some rows have errors. Fix them in your file and upload it again. Nothing is imported while any row has an error."
       },
       "results": {
         "created": "Created",
         "updated": "Updated",
         "skipped": "Skipped",
         "failed": "Failed",
-        "downloadReport": "Download Import Report",
-        "importAnother": "Import Another"
-      },
-      "manifest": {
-        "title": "Export Info",
-        "organization": "Organization",
-        "exportedAt": "Exported at",
-        "version": "Version",
-        "contents": "Contents",
-        "rows": "rows",
-        "mediaFiles": "Media files"
+        "downloadReport": "Download report",
+        "importAnother": "Import another file"
       },
       "errors": {
         "validationFailed": "Validation failed. Please check your file.",
         "importFailed": "Import failed. All changes have been rolled back.",
         "templateFailed": "Failed to download template."
+      },
+      "previewDescription": "Check the rows below. Nothing changes until you import.",
+      "resultsDescription": "The import is complete.",
+      "templates": "CSV templates",
+      "removeFile": "Remove file",
+      "exportedFrom": "Exported from {organization} on {date}.",
+      "status": {
+        "created": "New",
+        "updated": "Update",
+        "skipped": "Skip",
+        "failed": "Error"
       }
     },
     "export": {
-      "title": "Bulk Export",
-      "description": "Export your organization's data as CSV or ZIP files.",
-      "selectResources": "Select Resources to Export",
-      "resources": {
-        "invitations": "Invitations",
-        "calendars": "Calendars",
-        "forms": "Forms",
-        "calendarForms": "Calendar-Form Attachments",
-        "members": "Members"
-      },
-      "includeMedia": "Include Media",
-      "includeMediaDesc": "Include calendar avatar images in a ZIP archive.",
-      "download": "Download Export",
+      "title": "Export",
+      "description": "Download a copy of your organization's data.",
+      "includeMedia": "Calendar pictures",
+      "download": "Download",
       "success": "Export downloaded successfully.",
       "errors": {
         "exportFailed": "Failed to export data."
       }
-    }
+    },
+    "include": "Include"
   },
   "mailTemplates": {
-    "title": "Email Templates",
-    "description": "Customize the email templates sent for appointments on this form.",
     "selectTemplate": "Select template",
-    "customized": "Customized",
-    "valid": "Valid",
     "invalid": "Has errors",
     "save": "Save",
     "saving": "Saving...",
     "saved": "Template saved successfully",
-    "resetToDefault": "Reset to Default",
+    "resetToDefault": "Reset to default",
     "resetSuccess": "Template reset to default",
-    "showPreview": "Show Preview",
-    "hidePreview": "Hide Preview",
+    "showPreview": "Show preview",
+    "hidePreview": "Hide preview",
     "types": {
-      "appointmentCreated": "Appointment Created",
-      "appointmentConfirmed": "Appointment Confirmed",
-      "appointmentCancelled": "Appointment Cancelled",
-      "ownerNotification": "Owner Notification"
+      "appointmentCreated": "Appointment created",
+      "appointmentConfirmed": "Appointment confirmed",
+      "appointmentCancelled": "Appointment cancelled",
+      "ownerNotification": "Owner notification"
     },
     "errors": {
       "loadFailed": "Failed to load template",
@@ -3102,8 +2909,15 @@
   "impersonation": {
     "banner": "You are impersonating {name} ({email})",
     "endsIn": "Ends {time}",
-    "stop": "Stop Impersonating",
+    "stop": "Stop impersonating",
     "stopShort": "Stop",
     "stopError": "Failed to stop impersonating"
+  },
+  "tags": {
+    "messages": {
+      "loadError": "Failed to load tags.",
+      "updated": "Tags updated.",
+      "updateError": "Failed to update tags."
+    }
   }
 }

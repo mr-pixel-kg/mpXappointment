@@ -3,18 +3,8 @@ import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import QRCode from 'qrcode';
-import {
-  Loader2,
-  Shield,
-  ShieldCheck,
-  Smartphone,
-  Mail,
-  Copy,
-  KeyRound,
-  RefreshCw,
-} from 'lucide-vue-next';
+import { Loader2, Smartphone, Mail, Copy } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,7 +25,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { getApiErrorMessage } from '@/utils/error';
 import type { TwoFactorStatusResponse } from '@/types';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const authStore = useAuthStore();
 
 type Step = 'loading' | 'disabled' | 'setup-totp' | 'setup-email' | 'backup-codes' | 'enabled';
@@ -163,6 +153,10 @@ async function copyBackupCodes() {
   toast.success(t('settings.twoFactor.backupCodes.copied'));
 }
 
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString(locale.value, { dateStyle: 'medium' });
+}
+
 function openDisableDialog() {
   dialogPassword.value = '';
   showDisableDialog.value = true;
@@ -188,12 +182,6 @@ function openRegenerateDialog() {
       v-else-if="step === 'disabled'"
       class="space-y-4"
     >
-      <div class="flex items-center gap-2">
-        <Shield class="text-muted-foreground h-5 w-5" />
-        <Badge variant="secondary">
-          {{ t('settings.twoFactor.disabled') }}
-        </Badge>
-      </div>
       <p class="text-muted-foreground text-sm">
         {{ t('settings.twoFactor.chooseMethod') }}
       </p>
@@ -342,32 +330,21 @@ function openRegenerateDialog() {
       v-else-if="step === 'enabled'"
       class="space-y-4"
     >
-      <div class="flex items-center gap-2">
-        <ShieldCheck class="h-5 w-5 text-green-600 dark:text-green-400" />
-        <Badge
-          variant="secondary"
-          class="border-green-500/50 bg-green-500/10 text-green-600 dark:text-green-400"
-        >
-          {{ t('settings.twoFactor.enabled') }}
-        </Badge>
-      </div>
-      <div class="text-muted-foreground space-y-1 text-sm">
-        <p v-if="status?.method">
-          {{ t('settings.twoFactor.method') }}:
+      <div class="space-y-1 text-sm">
+        <p class="font-medium">
           {{
-            status.method === 'totp'
-              ? t('settings.twoFactor.methodTotp')
-              : t('settings.twoFactor.methodEmail')
-          }}
-        </p>
-        <p v-if="status?.enabledAt">
-          {{
-            t('settings.twoFactor.enabledSince', {
-              date: new Date(status.enabledAt).toLocaleDateString(),
+            t('settings.twoFactor.enabledWith', {
+              method:
+                status?.method === 'totp'
+                  ? t('settings.twoFactor.methodTotp')
+                  : t('settings.twoFactor.methodEmail'),
             })
           }}
         </p>
-        <p>
+        <p class="text-muted-foreground">
+          <template v-if="status?.enabledAt">
+            {{ t('settings.twoFactor.enabledSince', { date: formatDate(status.enabledAt) }) }}
+          </template>
           {{
             t('settings.twoFactor.backupCodesRemaining', {
               count: status?.backupCodesRemaining ?? 0,
@@ -380,15 +357,13 @@ function openRegenerateDialog() {
           variant="outline"
           @click="openRegenerateDialog"
         >
-          <RefreshCw class="h-4 w-4" />
-          {{ t('settings.twoFactor.backupCodes.title') }}
+          {{ t('settings.twoFactor.regenerate.action') }}
         </Button>
         <Button
-          variant="destructive"
+          variant="outline"
           @click="openDisableDialog"
         >
-          <KeyRound class="h-4 w-4" />
-          {{ t('common.actions.delete') }}
+          {{ t('settings.twoFactor.disable.action') }}
         </Button>
       </div>
     </div>
@@ -406,7 +381,7 @@ function openRegenerateDialog() {
           <Input
             v-model="dialogPassword"
             type="password"
-            :placeholder="t('settings.twoFactor.disable.passwordPlaceholder')"
+            autocomplete="current-password"
           />
         </Field>
         <AlertDialogFooter>
@@ -420,7 +395,7 @@ function openRegenerateDialog() {
               v-if="isSubmitting"
               class="animate-spin"
             />
-            {{ t('common.actions.confirm') }}
+            {{ t('settings.twoFactor.disable.action') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -439,7 +414,7 @@ function openRegenerateDialog() {
           <Input
             v-model="dialogPassword"
             type="password"
-            :placeholder="t('settings.twoFactor.regenerate.passwordPlaceholder')"
+            autocomplete="current-password"
           />
         </Field>
         <AlertDialogFooter>
@@ -452,7 +427,7 @@ function openRegenerateDialog() {
               v-if="isSubmitting"
               class="animate-spin"
             />
-            {{ t('common.actions.confirm') }}
+            {{ t('settings.twoFactor.regenerate.confirm') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

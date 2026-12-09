@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Unlink } from 'lucide-vue-next';
 import {
   Select,
   SelectContent,
@@ -76,11 +75,6 @@ const templateTypes = Object.values(MailTemplateType);
         @click="language = lang"
       >
         {{ lang.toUpperCase() }}
-        <Unlink
-          v-if="isUnlinked(lang)"
-          class="ml-1.5 h-3 w-3"
-          aria-hidden="true"
-        />
       </Button>
     </div>
   </div>

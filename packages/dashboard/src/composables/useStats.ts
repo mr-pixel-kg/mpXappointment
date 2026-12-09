@@ -17,18 +17,6 @@ import type {
 
 export type TimeRange = 'today' | 'week' | 'month' | 'total';
 
-export {
-  getCalendarColor,
-  getStatusClasses,
-  formatTime,
-  formatDate,
-  formatRelativeTime,
-  getEventStyle,
-  formatEventType,
-  getQuotaPercent,
-  isQuotaWarning,
-} from '@/lib/stats-utils';
-
 export function useStats(getOrganizationId?: () => string | undefined) {
   const organizationStore = useOrganizationStore();
   const { currentOrganizationId: storeOrgId } = storeToRefs(organizationStore);

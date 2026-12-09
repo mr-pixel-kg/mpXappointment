@@ -63,7 +63,6 @@ const onSubmit = handleSubmit((values) => {
     <FieldGroup class="gap-4">
       <AuthFormHeader
         :title="t('auth.resetPassword.title')"
-        :description="t('auth.resetPassword.description')"
       />
 
       <VeeField
@@ -78,7 +77,6 @@ const onSubmit = handleSubmit((values) => {
             id="newPassword"
             v-bind="field"
             type="password"
-            :placeholder="t('auth.resetPassword.passwordPlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
@@ -104,7 +102,6 @@ const onSubmit = handleSubmit((values) => {
             id="confirmPassword"
             v-bind="field"
             type="password"
-            :placeholder="t('auth.resetPassword.confirmPasswordPlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />

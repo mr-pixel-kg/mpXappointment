@@ -10,7 +10,7 @@ import { TagScope } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -281,9 +281,6 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldDescription>
-            {{ t('calendars.settings.generalForm.nameDescription') }}
-          </FieldDescription>
           <FieldError
             v-if="errors.length"
             :errors="errors"
@@ -328,6 +325,7 @@ defineExpose({ reset: resetForm });
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="calendar-description">
             {{ t('calendars.settings.generalForm.description') }}
+            <span class="text-muted-foreground font-normal">({{ t('common.labels.optional') }})</span>
           </FieldLabel>
           <Textarea
             id="calendar-description"
@@ -339,9 +337,6 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldDescription>
-            {{ t('calendars.settings.generalForm.descriptionDescription') }}
-          </FieldDescription>
           <FieldError
             v-if="errors.length"
             :errors="errors"
@@ -390,9 +385,6 @@ defineExpose({ reset: resetForm });
             >
           </label>
         </div>
-        <FieldDescription>
-          {{ t('calendars.settings.generalForm.colorDescription') }}
-        </FieldDescription>
       </Field>
 
       <Field>
@@ -478,9 +470,6 @@ defineExpose({ reset: resetForm });
             <X class="h-3 w-3" />
           </Badge>
         </div>
-        <FieldDescription>
-          {{ t('calendars.settings.generalForm.tagsDescription') }}
-        </FieldDescription>
       </Field>
 
       <Field v-if="isOwner">
@@ -506,9 +495,6 @@ defineExpose({ reset: resetForm });
             </SelectItem>
           </SelectContent>
         </Select>
-        <FieldDescription>
-          {{ t('calendars.settings.generalForm.visibilityDescription') }}
-        </FieldDescription>
       </Field>
 
       <Field>
@@ -599,36 +585,19 @@ defineExpose({ reset: resetForm });
         />
       </div>
 
-      <TooltipProvider v-if="props.disabled">
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <span class="w-fit">
-              <Button
-                type="submit"
-                class="w-fit"
-                disabled
-              >
-                {{ t('common.actions.saveChanges') }}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{{ t('common.permissions.noEditPermission') }}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <Button
-        v-else
-        type="submit"
-        class="w-fit"
-        :disabled="!hasChanges || props.isLoading"
-      >
-        <Loader2
-          v-if="props.isLoading"
-          class="mr-2 h-4 w-4 animate-spin"
-        />
-        {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-      </Button>
+      <div class="flex justify-end">
+        <PermissionButton
+          :allowed="!props.disabled"
+          type="submit"
+          :disabled="!hasChanges || props.isLoading"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
+        </PermissionButton>
+      </div>
     </FieldGroup>
   </form>
 </template>

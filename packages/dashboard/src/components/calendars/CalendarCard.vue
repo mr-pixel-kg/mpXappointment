@@ -59,23 +59,6 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
       :style="{ backgroundColor: calendar.color || '#6b7280' }"
     />
     <div
-      class="absolute top-4 right-4 flex items-center gap-3"
-      :class="dimClass"
-    >
-      <span class="relative flex h-3 w-3">
-        <span
-          class="absolute inline-flex h-full w-full rounded-full"
-          :class="calendar.isActive ? 'animate-ping bg-green-400' : 'bg-gray-400'"
-        />
-        <span
-          class="relative inline-flex h-3 w-3 rounded-full"
-          :class="calendar.isActive ? 'bg-green-500' : 'bg-gray-500'"
-          :title="calendar.isActive ? t('calendars.status.active') : t('calendars.status.inactive')"
-        />
-      </span>
-    </div>
-
-    <div
       class="mb-3 flex items-start gap-3"
       :class="dimClass"
     >
@@ -94,9 +77,18 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
       </Avatar>
 
       <div class="min-w-0 flex-1">
-        <CardTitle class="truncate text-base leading-tight">
-          {{ calendar.name }}
-        </CardTitle>
+        <div class="flex items-center gap-2">
+          <CardTitle class="truncate text-base leading-tight">
+            {{ calendar.name }}
+          </CardTitle>
+          <Badge
+            v-if="!calendar.isActive"
+            variant="secondary"
+            class="shrink-0"
+          >
+            {{ t('calendars.status.inactive') }}
+          </Badge>
+        </div>
         <div
           v-if="calendar.tags?.length"
           class="mt-1 flex gap-1 overflow-x-auto"
@@ -118,13 +110,16 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
       </div>
     </div>
 
-    <CardDescription
-      class="flex-1 overflow-hidden text-xs text-ellipsis"
-      :class="dimClass"
-      style="hyphens: auto; word-break: break-word"
-    >
-      {{ calendar.description || t('calendars.noDescription') }}
-    </CardDescription>
+    <div class="flex-1 overflow-hidden">
+      <CardDescription
+        v-if="calendar.description"
+        class="text-xs text-ellipsis"
+        :class="dimClass"
+        style="hyphens: auto; word-break: break-word"
+      >
+        {{ calendar.description }}
+      </CardDescription>
+    </div>
 
     <CardFooter class="mt-auto w-full p-0">
       <div class="flex w-full items-center justify-between">
@@ -168,7 +163,7 @@ const remainingMembersCount = computed(() => Math.max(0, sortedMembers.value.len
             {{ t('calendars.promotedLinks.label') }}
           </Badge>
           <Badge
-            :variant="isPublic ? 'default' : 'secondary'"
+            variant="secondary"
             class="text-xs"
             :class="dimClass"
           >

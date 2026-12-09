@@ -32,7 +32,6 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { getContrastColor } from '@/utils/color';
 import { FormVisibility, type UpdateFormDto } from '@/types';
-import FormBrowserTitleField from './FormBrowserTitleField.vue';
 
 const { t } = useI18n();
 
@@ -71,7 +70,6 @@ const schema = computed(() =>
         .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, t('forms.validation.slugFormat')),
     ),
     description: optionalField(z.string().max(500, t('forms.validation.descriptionMaxLength'))),
-    browserTitle: optionalField(z.string().max(500)),
     visibility: z.enum([FormVisibility.PRIVATE, FormVisibility.ORGANIZATION]).optional(),
     isActive: z.boolean().optional(),
     stepper: z.boolean().optional(),
@@ -103,7 +101,6 @@ const validationSchema = computed(() => toTypedSchema(schema.value));
 const selectedColor = ref<string>(props.currentValues.color || PRESET_COLORS[5] || DEFAULT_COLOR);
 const selectedVisibility = ref(props.currentValues.visibility);
 const isActive = ref(props.currentValues.isActive);
-const browserTitle = ref<string>(props.currentValues.browserTitle || '');
 const stepper = ref(props.currentValues.stepper);
 const selectedTagIds = ref<string[]>([...props.currentValues.tagIds]);
 const tagsOpen = ref(false);
@@ -135,7 +132,6 @@ const { handleSubmit, resetForm, meta, values, setFieldValue } = useForm({
     name: props.currentValues.name,
     slug: props.currentValues.slug,
     description: props.currentValues.description,
-    browserTitle: props.currentValues.browserTitle || undefined,
     visibility: undefined,
     isActive: undefined,
     stepper: undefined,
@@ -148,7 +144,6 @@ watch(
     selectedColor.value = newValues.color || PRESET_COLORS[5] || DEFAULT_COLOR;
     selectedVisibility.value = newValues.visibility;
     isActive.value = newValues.isActive;
-    browserTitle.value = newValues.browserTitle || '';
     stepper.value = newValues.stepper;
     selectedTagIds.value = [...newValues.tagIds];
     resetForm({
@@ -156,7 +151,6 @@ watch(
         name: newValues.name,
         slug: newValues.slug,
         description: newValues.description,
-        browserTitle: newValues.browserTitle || undefined,
         visibility: undefined,
         isActive: undefined,
         stepper: undefined,
@@ -198,7 +192,6 @@ const hasChanges = computed(() => {
     selectedColor.value !== props.currentValues.color ||
     selectedVisibility.value !== props.currentValues.visibility ||
     isActive.value !== props.currentValues.isActive ||
-    browserTitle.value !== (props.currentValues.browserTitle || '') ||
     stepper.value !== props.currentValues.stepper ||
     JSON.stringify([...selectedTagIds.value].sort()) !==
       JSON.stringify([...props.currentValues.tagIds].sort())
@@ -219,8 +212,6 @@ const onSubmit = handleSubmit((formValues) => {
   if (selectedVisibility.value !== props.currentValues.visibility)
     data.visibility = selectedVisibility.value;
   if (isActive.value !== props.currentValues.isActive) data.isActive = isActive.value;
-  if (browserTitle.value !== (props.currentValues.browserTitle || ''))
-    data.browserTitle = browserTitle.value || undefined;
   if (stepper.value !== props.currentValues.stepper) data.stepper = stepper.value;
   if (
     JSON.stringify([...selectedTagIds.value].sort()) !==
@@ -257,7 +248,6 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldDescription>{{ t('forms.settings.generalForm.nameDescription') }}</FieldDescription>
           <FieldError
             v-if="errors.length"
             :errors="errors"
@@ -302,6 +292,7 @@ defineExpose({ reset: resetForm });
         <Field :data-invalid="!!errors.length">
           <FieldLabel for="form-description">
             {{ t('forms.settings.generalForm.description') }}
+            <span class="text-muted-foreground font-normal">({{ t('common.labels.optional') }})</span>
           </FieldLabel>
           <Textarea
             id="form-description"
@@ -313,28 +304,12 @@ defineExpose({ reset: resetForm });
             @update:model-value="(val) => handleChange(val || undefined)"
             @blur="handleBlur"
           />
-          <FieldDescription>
-            {{ t('forms.settings.generalForm.descriptionDescription') }}
-          </FieldDescription>
           <FieldError
             v-if="errors.length"
             :errors="errors"
           />
         </Field>
       </VeeField>
-
-      <Field>
-        <FieldLabel>{{ t('forms.settings.generalForm.browserTitle') }}</FieldLabel>
-        <FormBrowserTitleField
-          v-model="browserTitle"
-          :disabled="props.isLoading"
-        />
-        <FieldDescription>
-          {{
-            t('forms.settings.generalForm.browserTitleDescription')
-          }}
-        </FieldDescription>
-      </Field>
 
       <Field>
         <FieldLabel>{{ t('forms.settings.generalForm.color') }}</FieldLabel>
@@ -375,7 +350,6 @@ defineExpose({ reset: resetForm });
             >
           </label>
         </div>
-        <FieldDescription>{{ t('forms.settings.generalForm.colorDescription') }}</FieldDescription>
       </Field>
 
       <Field>
@@ -461,9 +435,6 @@ defineExpose({ reset: resetForm });
             <X class="h-3 w-3" />
           </Badge>
         </div>
-        <FieldDescription>
-          {{ t('forms.settings.generalForm.tagsDescription') }}
-        </FieldDescription>
       </Field>
 
       <Field v-if="isOwner">
@@ -489,9 +460,6 @@ defineExpose({ reset: resetForm });
             </SelectItem>
           </SelectContent>
         </Select>
-        <FieldDescription>
-          {{ t('forms.settings.generalForm.visibilityDescription') }}
-        </FieldDescription>
       </Field>
 
       <div class="flex items-center justify-between rounded-lg border p-4">
@@ -532,17 +500,18 @@ defineExpose({ reset: resetForm });
         />
       </div>
 
-      <Button
-        type="submit"
-        class="w-fit"
-        :disabled="!hasChanges || props.isLoading"
-      >
-        <Loader2
-          v-if="props.isLoading"
-          class="mr-2 h-4 w-4 animate-spin"
-        />
-        {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-      </Button>
+      <div class="flex justify-end">
+        <Button
+          type="submit"
+          :disabled="!hasChanges || props.isLoading"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
+        </Button>
+      </div>
     </FieldGroup>
   </form>
 </template>

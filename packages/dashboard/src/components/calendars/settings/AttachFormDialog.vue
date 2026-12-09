@@ -3,11 +3,10 @@ import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
-import { Loader2, Search, FileText, ChevronsUpDown } from 'lucide-vue-next';
+import { Loader2, Search, FileText, ChevronDown } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -168,12 +167,12 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
     :open="open"
     @update:open="close"
   >
-    <DialogContent class="sm:max-w-md">
+    <DialogContent
+      class="sm:max-w-md"
+      :aria-describedby="undefined"
+    >
       <DialogHeader>
         <DialogTitle>{{ t('calendars.settings.attachFormDialog.title') }}</DialogTitle>
-        <DialogDescription>
-          {{ t('calendars.settings.attachFormDialog.description') }}
-        </DialogDescription>
       </DialogHeader>
 
       <div class="max-h-[60vh] space-y-4 overflow-y-auto py-4">
@@ -327,21 +326,12 @@ const canSubmit = computed(() => !!selectedForm.value && !props.isLoading);
               :default-open="false"
               class="flex flex-col gap-2 border-t pt-4"
             >
-              <div class="flex items-center justify-between gap-4">
-                <Label>{{ t('calendars.settings.schedulingPolicy.overridesTitle') }}</Label>
-                <CollapsibleTrigger as-child>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    class="size-8"
-                  >
-                    <ChevronsUpDown class="h-4 w-4" />
-                    <span class="sr-only">{{
-                      t('calendars.settings.schedulingPolicy.overridesTitle')
-                    }}</span>
-                  </Button>
-                </CollapsibleTrigger>
-              </div>
+              <CollapsibleTrigger
+                class="group flex w-full items-center justify-between gap-4 text-left text-sm font-medium"
+              >
+                {{ t('calendars.settings.schedulingPolicy.overridesTitle') }}
+                <ChevronDown class="text-muted-foreground h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
+              </CollapsibleTrigger>
               <CollapsibleContent class="flex flex-col gap-2">
                 <CalendarFormPolicyOverrides
                   v-model="overrides"

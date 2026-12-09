@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { computed, onMounted, ref } from 'vue';
+import { Card, CardContent } from '@/components/ui/card';
 import { InvitationsManager, InviteDialog } from '@/components/organizations';
 import { useOrganizationSettings } from '@/composables/useOrganizationSettings';
 import { usePermissions } from '@/composables/usePermissions';
 import type { OrganizationRole } from '@/types';
 
-const { t } = useI18n();
 const {
   invitations,
   invitationsMeta,
@@ -25,9 +23,7 @@ const { canManageInvitations, canShareInvitations } = usePermissions();
 
 const showInviteDialog = ref(false);
 
-const existingEmails = computed(() =>
-  invitations.value.filter((inv) => inv.status === 'pending').map((inv) => inv.email),
-);
+const existingEmails = computed(() => invitations.value.map((inv) => inv.email));
 
 onMounted(() => {
   fetchInvitations();
@@ -46,12 +42,6 @@ async function onCreateInvitation(data: {
 
 <template>
   <Card>
-    <CardHeader>
-      <CardTitle>{{ t('organizations.settings.invitationsManager.title') }}</CardTitle>
-      <CardDescription>
-        {{ t('organizations.settings.invitationsManager.description') }}
-      </CardDescription>
-    </CardHeader>
     <CardContent>
       <InvitationsManager
         :invitations="invitations"

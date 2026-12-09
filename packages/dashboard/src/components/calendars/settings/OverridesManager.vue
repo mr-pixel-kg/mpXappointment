@@ -2,11 +2,10 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Plus } from 'lucide-vue-next';
-import { Button } from '@/components/ui/button';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -135,51 +134,27 @@ async function handleDelete() {
 
 <template>
   <div class="space-y-6">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <h3 class="text-lg font-medium">
-          {{ t('calendars.settings.availability.overrides.title') }}
-        </h3>
-        <p class="text-muted-foreground text-sm">
-          {{ t('calendars.settings.availability.overrides.description') }}
-        </p>
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <Switch
+          id="show-past-overrides"
+          v-model:model-value="showPast"
+        />
+        <Label
+          for="show-past-overrides"
+          class="text-muted-foreground cursor-pointer text-sm"
+        >
+          {{ t('calendars.settings.availability.overrides.showPast') }}
+        </Label>
       </div>
 
-      <TooltipProvider v-if="props.disabled">
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <span>
-              <Button disabled>
-                <Plus class="mr-2 h-4 w-4" />
-                {{ t('calendars.settings.availability.overrides.addOverride') }}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{{ t('common.permissions.noEditPermission') }}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <Button
-        v-else
+      <PermissionButton
+        :allowed="!props.disabled"
         @click="openCreate"
       >
         <Plus class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.availability.overrides.addOverride') }}
-      </Button>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <Switch
-        id="show-past-overrides"
-        v-model:model-value="showPast"
-      />
-      <Label
-        for="show-past-overrides"
-        class="text-muted-foreground cursor-pointer text-sm"
-      >
-        {{ t('calendars.settings.availability.overrides.showPast') }}
-      </Label>
+      </PermissionButton>
     </div>
 
     <div

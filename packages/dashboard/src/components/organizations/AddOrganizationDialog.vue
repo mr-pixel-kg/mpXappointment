@@ -5,13 +5,7 @@ import { Form as VeeForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Loader2, Building2, UserPlus } from 'lucide-vue-next';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -154,10 +148,12 @@ watch(
     :open="open"
     @update:open="close"
   >
-    <DialogContent class="sm:max-w-md">
+    <DialogContent
+      class="sm:max-w-md"
+      :aria-describedby="undefined"
+    >
       <DialogHeader>
         <DialogTitle>{{ t('organizations.dialog.title') }}</DialogTitle>
-        <DialogDescription>{{ t('organizations.dialog.description') }}</DialogDescription>
       </DialogHeader>
 
       <Tabs
@@ -205,7 +201,6 @@ watch(
                     id="org-name"
                     type="text"
                     :model-value="value ?? ''"
-                    :placeholder="t('organizations.create.namePlaceholder')"
                     :disabled="isLoading"
                     :aria-invalid="!!errors.length"
                     @update:model-value="
@@ -213,9 +208,6 @@ watch(
                     "
                     @blur="handleBlur"
                   />
-                  <FieldDescription>
-                    {{ t('organizations.create.nameDescription') }}
-                  </FieldDescription>
                   <FieldError
                     v-if="errors.length"
                     :errors="errors"
@@ -307,9 +299,6 @@ watch(
                     @update:model-value="(val) => handleInviteCodeInput(val, handleChange)"
                     @blur="handleBlur"
                   />
-                  <FieldDescription>
-                    {{ t('organizations.join.inviteCodeDescription') }}
-                  </FieldDescription>
                   <FieldError
                     v-if="errors.length"
                     :errors="errors"

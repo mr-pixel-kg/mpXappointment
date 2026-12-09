@@ -44,16 +44,19 @@ const items = computed(() => {
       label: labels.failed,
       danger: aggregate.value.failed > 0,
     },
-  ];
+  ].filter((item) => item.count > 0);
 });
 </script>
 
 <template>
-  <dl class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+  <dl
+    v-if="items.length"
+    class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
+  >
     <div
       v-for="item in items"
       :key="item.key"
-      :class="cn('flex items-baseline gap-1.5', item.count === 0 && !item.danger && 'opacity-50')"
+      class="flex items-baseline gap-1.5"
     >
       <dd
         :class="

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Loader2, AlertTriangle, Copy, Check } from 'lucide-vue-next';
+import { Loader2, Copy, Check } from 'lucide-vue-next';
 import {
   Dialog,
   DialogContent,
@@ -15,7 +15,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   Select,
   SelectContent,
@@ -104,14 +103,7 @@ async function onCopy(): Promise<void> {
           </DialogDescription>
         </DialogHeader>
 
-        <div class="space-y-4 py-4">
-          <Alert variant="destructive">
-            <AlertTriangle class="h-4 w-4" />
-            <AlertDescription>
-              {{ t('organizations.settings.createApiKeyDialog.createdWarning') }}
-            </AlertDescription>
-          </Alert>
-
+        <div class="py-4">
           <div class="flex items-center gap-2">
             <Input
               :model-value="props.createdKey.key"
@@ -122,6 +114,7 @@ async function onCopy(): Promise<void> {
               type="button"
               variant="outline"
               size="icon"
+              :aria-label="t('common.actions.copy')"
               @click="onCopy"
             >
               <Check

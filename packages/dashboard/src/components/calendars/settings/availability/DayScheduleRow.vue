@@ -98,12 +98,6 @@ const dayError = computed(() => {
           {{ t('calendars.settings.availability.addSlot') }}
         </Button>
       </div>
-      <span
-        v-else
-        class="text-muted-foreground text-sm"
-      >
-        {{ t('calendars.settings.availability.dayDisabled') }}
-      </span>
     </div>
 
     <div

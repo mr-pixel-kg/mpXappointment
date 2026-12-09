@@ -1,29 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import {
-  Lock,
-  CalendarCheck,
-  CalendarRange,
-  UserCircle,
-  ClipboardCheck,
-  FileText,
-  Calendar,
-  Clock,
-  Timer,
-  User,
-  Mail,
-  Phone,
-  ChevronRight,
-  Settings2,
-  EyeOff,
-  Eye,
-} from 'lucide-vue-next';
+import { FileText, Calendar, Clock, Timer, User, Mail, Phone, ChevronRight } from 'lucide-vue-next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Field, FieldLabel, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -72,21 +54,6 @@ const visibleFields = computed(() => {
   if (!definition.value) return [];
   return definition.value.fields.filter((fd) => !fd.isInternal);
 });
-
-function getTemplateIcon(type: TemplateStepType) {
-  switch (type) {
-    case TemplateStepType.DATE_TIME_SELECT:
-      return CalendarCheck;
-    case TemplateStepType.DATE_RANGE_SELECT:
-      return CalendarRange;
-    case TemplateStepType.CONTACT_INFO:
-      return UserCircle;
-    case TemplateStepType.SUMMARY:
-      return ClipboardCheck;
-    default:
-      return FileText;
-  }
-}
 
 function getFieldIcon(fieldId: string) {
   const icons: Record<string, typeof Calendar> = {
@@ -206,47 +173,12 @@ function hasEditableProperties(fieldId: string): boolean {
 </script>
 
 <template>
-  <Card
-    v-if="definition && templateType"
-    class="border-primary/20 bg-primary/5"
-  >
+  <Card v-if="definition && templateType">
     <CardHeader>
-      <div class="flex items-start justify-between">
-        <div class="flex items-center gap-3">
-          <div
-            class="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-lg"
-          >
-            <component
-              :is="getTemplateIcon(templateType)"
-              class="h-6 w-6"
-            />
-          </div>
-          <div>
-            <CardTitle class="flex items-center gap-2">
-              {{ t(definition.labelKey) }}
-              <Badge
-                variant="secondary"
-                class="text-xs"
-              >
-                <Lock class="mr-1 h-3 w-3" />
-                {{ t('forms.builder.templateBadge') }}
-              </Badge>
-            </CardTitle>
-            <CardDescription class="mt-1">
-              {{ t(definition.descriptionKey) }}
-            </CardDescription>
-          </div>
-        </div>
-      </div>
+      <CardTitle>{{ t(definition.labelKey) }}</CardTitle>
+      <CardDescription>{{ t(definition.descriptionKey) }}</CardDescription>
     </CardHeader>
-    <CardContent class="space-y-4">
-      <Alert>
-        <Settings2 class="h-4 w-4" />
-        <AlertDescription>
-          {{ t('forms.builder.templateConfigInfo') }}
-        </AlertDescription>
-      </Alert>
-
+    <CardContent class="space-y-6">
       <div
         v-if="visibleFields.length > 0"
         class="space-y-2"
@@ -261,56 +193,44 @@ function hasEditableProperties(fieldId: string): boolean {
             class="bg-background rounded-md border"
           >
             <div class="flex items-center gap-3 p-3">
-              <component
-                :is="getFieldIcon(fieldDef.field.id)"
-                class="text-muted-foreground h-4 w-4 shrink-0"
-              />
+              <div
+                class="bg-muted text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded"
+              >
+                <component
+                  :is="getFieldIcon(fieldDef.field.id)"
+                  class="h-4 w-4"
+                />
+              </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="text-sm font-medium">
+                  <span class="truncate text-sm font-medium">
                     {{
                       step.fields?.find((f) => f.id === fieldDef.field.id)?.label ||
                         fieldDef.field.label
                     }}
                   </span>
                   <Badge
-                    variant="outline"
-                    class="text-xs"
-                  >
-                    {{ t(FIELD_TYPE_CONFIG[fieldDef.field.type].labelKey) }}
-                  </Badge>
-                  <Badge
                     v-if="
                       step.fields?.find((f) => f.id === fieldDef.field.id)?.required ??
                         fieldDef.field.required
                     "
                     variant="secondary"
-                    class="text-destructive text-xs"
+                    class="shrink-0 text-xs"
                   >
                     {{ t('forms.builder.required') }}
                   </Badge>
                 </div>
-                <p
-                  v-if="step.fields?.find((f) => f.id === fieldDef.field.id)?.description"
-                  class="text-muted-foreground mt-0.5 truncate text-xs"
-                >
-                  {{ step.fields?.find((f) => f.id === fieldDef.field.id)?.description }}
-                </p>
+                <div class="text-muted-foreground truncate text-xs">
+                  {{ t(FIELD_TYPE_CONFIG[fieldDef.field.type].labelKey) }}
+                </div>
               </div>
 
-              <div
+              <Switch
                 v-if="fieldDef.isOptional"
-                class="flex items-center gap-2"
-              >
-                <Switch
-                  :model-value="isFieldEnabled(fieldDef.field.id)"
-                  @update:model-value="toggleOptionalField(fieldDef.field.id, $event)"
-                />
-                <component
-                  :is="isFieldEnabled(fieldDef.field.id) ? Eye : EyeOff"
-                  class="text-muted-foreground h-4 w-4"
-                />
-              </div>
+                :model-value="isFieldEnabled(fieldDef.field.id)"
+                :aria-label="t('forms.builder.showField')"
+                @update:model-value="toggleOptionalField(fieldDef.field.id, $event)"
+              />
 
               <Button
                 v-if="hasEditableProperties(fieldDef.field.id) && isFieldEnabled(fieldDef.field.id)"

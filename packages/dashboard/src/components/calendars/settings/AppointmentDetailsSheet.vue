@@ -70,7 +70,7 @@ const formattedDateTime = computed(() => {
       props.appointment.startDate as string,
       props.appointment.endDate as string,
     );
-    return `${range} · ${t('calendars.settings.appointments.details.allDay')}`;
+    return `${range} (${t('calendars.settings.appointments.details.allDay')})`;
   }
 
   const start = new Date(props.appointment.start);

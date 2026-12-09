@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Loader2, Upload, Trash2 } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -68,18 +68,21 @@ function handleDelete() {
 </script>
 
 <template>
-  <div class="flex items-center gap-6">
-    <Avatar class="h-24 w-24">
+  <div class="flex items-center gap-5">
+    <Avatar
+      :key="currentAvatar?.url ?? 'fallback'"
+      class="size-16"
+    >
       <AvatarImage
         :src="currentAvatar?.url ?? ''"
-        alt="Avatar"
+        alt=""
       />
-      <AvatarFallback class="text-2xl">
+      <AvatarFallback class="text-lg">
         {{ userInitials }}
       </AvatarFallback>
     </Avatar>
 
-    <div class="flex flex-col gap-3">
+    <div class="space-y-2">
       <input
         ref="fileInput"
         type="file"
@@ -92,6 +95,7 @@ function handleDelete() {
         <Button
           type="button"
           variant="outline"
+          size="sm"
           :disabled="isLoading"
           @click="triggerFileInput"
         >
@@ -99,26 +103,22 @@ function handleDelete() {
             v-if="isLoading"
             class="animate-spin"
           />
-          <Upload
-            v-else
-            class="h-4 w-4"
-          />
           {{ isLoading ? t('common.status.uploading') : t('settings.avatar.upload') }}
         </Button>
 
         <Button
           v-if="currentAvatar"
           type="button"
-          variant="outline"
+          variant="ghost"
+          size="sm"
           :disabled="isLoading"
           @click="handleDelete"
         >
-          <Trash2 class="h-4 w-4" />
           {{ t('settings.avatar.remove') }}
         </Button>
       </div>
 
-      <p class="text-muted-foreground text-sm">
+      <p class="text-muted-foreground text-xs">
         {{ t('settings.avatar.hint') }}
       </p>
     </div>

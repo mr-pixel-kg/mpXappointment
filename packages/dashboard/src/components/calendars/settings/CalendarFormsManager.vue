@@ -17,6 +17,7 @@ import {
   Globe,
   Server,
   Megaphone,
+  Plus,
 } from 'lucide-vue-next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type {
@@ -56,14 +57,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import PermissionButton from '@/components/PermissionButton.vue';
+import ListPagination from '@/components/ListPagination.vue';
 import { BookingLinkPresetsSheet, EmbedEditorDialog } from '@/components/calendars/settings';
 import { buildReturnState } from '@/composables/useReturnNavigation';
 import { buildBookingUrl } from '@/utils/booking-url';
@@ -144,11 +141,6 @@ const columns: ColumnDef<CalendarFormResponseDto>[] = [
     header: () => t('calendars.settings.formsManager.status'),
   },
   {
-    id: 'confirmation',
-    accessorFn: (row) => row.confirmationRequired,
-    header: () => t('calendars.settings.formsManager.confirmation'),
-  },
-  {
     id: 'actions',
     header: '',
   },
@@ -163,32 +155,6 @@ const table = useVueTable({
   manualPagination: true,
   pageCount: props.meta?.totalPages ?? 0,
 });
-
-const currentPage = computed(() => props.meta?.currentPage ?? 1);
-const totalPages = computed(() => props.meta?.totalPages ?? 1);
-const pageSize = computed(() => props.meta?.itemsPerPage ?? 10);
-const canPreviousPage = computed(() => currentPage.value > 1);
-const canNextPage = computed(() => currentPage.value < totalPages.value);
-
-function handlePreviousPage() {
-  if (canPreviousPage.value) {
-    emit('pageChange', currentPage.value - 1);
-  }
-}
-
-function handleNextPage() {
-  if (canNextPage.value) {
-    emit('pageChange', currentPage.value + 1);
-  }
-}
-
-function handlePageSizeChange(
-  value: string | number | bigint | boolean | Record<string, unknown> | null,
-) {
-  if (value != null) {
-    emit('pageSizeChange', Number(value));
-  }
-}
 
 function handleEditClick(calendarForm: CalendarFormResponseDto) {
   emit('editForm', calendarForm);
@@ -251,28 +217,13 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
         class="max-w-sm"
         @update:model-value="(value) => emit('update:searchValue', String(value))"
       />
-      <TooltipProvider v-if="!canManageForms">
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <span>
-              <Button disabled>
-                <FileText class="mr-2 h-4 w-4" />
-                {{ t('calendars.settings.formsManager.attachForm') }}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{{ t('common.permissions.noEditPermission') }}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <Button
-        v-else
+      <PermissionButton
+        :allowed="canManageForms"
         @click="emit('attachForm')"
       >
-        <FileText class="mr-2 h-4 w-4" />
+        <Plus class="mr-2 h-4 w-4" />
         {{ t('calendars.settings.formsManager.attachForm') }}
-      </Button>
+      </PermissionButton>
     </div>
 
     <div
@@ -395,53 +346,30 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
               </TableCell>
 
               <TableCell>
-                <Badge
-                  v-if="row.original.isActive"
-                  variant="secondary"
-                  class="border-green-500/50 bg-green-500/10 text-green-600"
-                >
-                  {{ t('calendars.settings.formsManager.active') }}
-                </Badge>
-                <Badge
-                  v-else
-                  variant="secondary"
-                  class="border-gray-500/50 bg-gray-500/10 text-gray-600"
-                >
-                  {{ t('calendars.settings.formsManager.inactive') }}
-                </Badge>
-                <TooltipProvider v-if="row.original.isPromoted">
-                  <Tooltip>
+                <div class="flex flex-wrap gap-1">
+                  <Badge
+                    v-if="!row.original.isActive"
+                    variant="secondary"
+                  >
+                    {{ t('calendars.settings.formsManager.inactive') }}
+                  </Badge>
+                  <Badge
+                    v-if="row.original.confirmationRequired"
+                    variant="outline"
+                  >
+                    {{ t('calendars.settings.formsManager.needsConfirmation') }}
+                  </Badge>
+                  <Tooltip v-if="row.original.isPromoted">
                     <TooltipTrigger as-child>
-                      <Badge
-                        variant="secondary"
-                        class="ml-1 border-blue-500/50 bg-blue-500/10 text-blue-600"
-                      >
-                        <Megaphone class="mr-1 h-3 w-3" />
+                      <Badge variant="outline">
                         {{ t('calendars.settings.formsManager.promoted') }}
                       </Badge>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>{{ t('calendars.settings.formsManager.promotedHint') }}</p>
+                      {{ t('calendars.settings.formsManager.promotedHint') }}
                     </TooltipContent>
                   </Tooltip>
-                </TooltipProvider>
-              </TableCell>
-
-              <TableCell>
-                <Badge
-                  v-if="row.original.confirmationRequired"
-                  variant="secondary"
-                  class="border-amber-500/50 bg-amber-500/10 text-amber-600"
-                >
-                  {{ t('calendars.settings.formsManager.confirmationRequired') }}
-                </Badge>
-                <Badge
-                  v-else
-                  variant="secondary"
-                  class="border-gray-500/50 bg-gray-500/10 text-gray-600"
-                >
-                  {{ t('calendars.settings.formsManager.confirmationOptional') }}
-                </Badge>
+                </div>
               </TableCell>
 
               <TableCell class="text-right">
@@ -459,11 +387,11 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem @click="handleEditClick(row.original)">
                       <Pencil class="mr-2 h-4 w-4" />
-                      {{ t('calendars.settings.formsManager.editForm') }}
+                      {{ t('calendars.settings.formsManager.editBookingSettings') }}
                     </DropdownMenuItem>
                     <DropdownMenuItem @click="goToFormSettings(row.original.form.slug)">
                       <ClipboardList class="mr-2 h-4 w-4" />
-                      {{ t('calendars.settings.formsManager.goToFormSettings') }}
+                      {{ t('calendars.settings.formsManager.openForm') }}
                     </DropdownMenuItem>
                     <DropdownMenuItem @click="openPresetsSheet(row.original)">
                       <Link class="mr-2 h-4 w-4" />
@@ -475,7 +403,11 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
                     </DropdownMenuItem>
                     <DropdownMenuItem @click="handleToggleActive(row.original)">
                       <Power class="mr-2 h-4 w-4" />
-                      {{ t('calendars.settings.formsManager.toggleActive') }}
+                      {{
+                        row.original.isActive
+                          ? t('calendars.settings.formsManager.deactivate')
+                          : t('calendars.settings.formsManager.activate')
+                      }}
                     </DropdownMenuItem>
                     <DropdownMenuItem @click="handleTogglePromoted(row.original)">
                       <Megaphone class="mr-2 h-4 w-4" />
@@ -500,76 +432,40 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
           </template>
           <TableRow v-else>
             <TableCell
-              :colspan="5"
-              class="h-24 text-center"
+              :colspan="columns.length"
+              class="p-0"
             >
-              <div class="text-muted-foreground space-y-1">
-                <p>{{ t('calendars.settings.formsManager.empty') }}</p>
-                <p class="text-sm">
-                  {{ t('calendars.settings.formsManager.emptyDescription') }}
-                </p>
-              </div>
+              <Empty class="py-10">
+                <EmptyHeader>
+                  <EmptyTitle>
+                    {{
+                      props.searchValue
+                        ? t('common.empty.noResults')
+                        : t('calendars.settings.formsManager.empty')
+                    }}
+                  </EmptyTitle>
+                  <EmptyDescription>
+                    {{
+                      props.searchValue
+                        ? t('common.empty.noResultsDescription')
+                        : t('calendars.settings.formsManager.emptyDescription')
+                    }}
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             </TableCell>
           </TableRow>
         </TableBody>
       </Table>
     </div>
 
-    <div
-      v-if="props.forms.length > 0"
-      class="flex items-center justify-between px-2"
-    >
-      <div class="text-muted-foreground flex items-center gap-2 text-sm">
-        <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select
-          :model-value="String(pageSize)"
-          @update:model-value="handlePageSizeChange"
-        >
-          <SelectTrigger class="h-8 w-17.5">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="5">
-              5
-            </SelectItem>
-            <SelectItem value="10">
-              10
-            </SelectItem>
-            <SelectItem value="20">
-              20
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-muted-foreground text-sm">
-          {{
-            t('common.labels.pageOf', {
-              current: currentPage,
-              total: Math.max(totalPages, 1),
-            })
-          }}
-        </span>
-        <div class="flex gap-1">
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!canPreviousPage || props.isLoading"
-            @click="handlePreviousPage"
-          >
-            {{ t('common.actions.previous') }}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!canNextPage || props.isLoading"
-            @click="handleNextPage"
-          >
-            {{ t('common.actions.next') }}
-          </Button>
-        </div>
-      </div>
-    </div>
+    <ListPagination
+      :meta="props.meta"
+      :page-sizes="[5, 10, 20]"
+      :is-loading="props.isLoading"
+      @page-change="(page) => emit('pageChange', page)"
+      @page-size-change="(size) => emit('pageSizeChange', size)"
+    />
 
     <BookingLinkPresetsSheet
       v-model:open="presetsSheetOpen"
@@ -592,14 +488,10 @@ function openEmbedDialog(calendarForm: CalendarFormResponseDto) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {{ t('calendars.settings.formsManager.detachConfirmTitle') }}
+            {{ t('calendars.settings.formsManager.detachConfirmTitle', { name: formToDetach?.form.name }) }}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {{
-              t('calendars.settings.formsManager.detachConfirmDescription', {
-                name: formToDetach?.form.name,
-              })
-            }}
+            {{ t('calendars.settings.formsManager.detachConfirmDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

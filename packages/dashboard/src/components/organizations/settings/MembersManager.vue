@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table';
-import { MoreHorizontal, ShieldCheck, UserMinus } from 'lucide-vue-next';
+import { MoreHorizontal, ShieldCheck, UserMinus, UserPlus } from 'lucide-vue-next';
 import type { MemberResponseDto, OrganizationRole, PaginationMeta } from '@/types';
-
-const { t } = useI18n();
-
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -25,11 +22,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
   AlertDialog,
@@ -41,14 +38,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { ref } from 'vue';
+import PermissionButton from '@/components/PermissionButton.vue';
+import ListPagination from '@/components/ListPagination.vue';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   members: MemberResponseDto[];
@@ -57,6 +50,7 @@ const props = defineProps<{
   currentUserRole: OrganizationRole | null;
   isLoading?: boolean;
   searchValue: string;
+  canInvite: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -66,6 +60,7 @@ const emit = defineEmits<{
   'update:searchValue': [value: string];
   pageChange: [page: number];
   pageSizeChange: [size: number];
+  invite: [];
 }>();
 
 const showRemoveDialog = ref(false);
@@ -78,12 +73,6 @@ const roleLabels: Record<OrganizationRole, string> = {
   owner: t('roles.organization.owner'),
   admin: t('roles.organization.admin'),
   member: t('roles.organization.member'),
-};
-
-const roleBadgeVariants: Record<OrganizationRole, string> = {
-  owner: 'border-amber-500/50 bg-amber-500/10 text-amber-600',
-  admin: 'border-blue-500/50 bg-blue-500/10 text-blue-600',
-  member: 'border-gray-500/50 bg-gray-500/10 text-gray-600',
 };
 
 function getUserInitials(user: MemberResponseDto['user']): string {
@@ -126,16 +115,6 @@ const columns: ColumnDef<MemberResponseDto>[] = [
     header: () => t('organizations.settings.membersManager.name'),
   },
   {
-    id: 'username',
-    accessorFn: (row) => row.user.username,
-    header: () => t('organizations.settings.membersManager.username'),
-  },
-  {
-    id: 'email',
-    accessorFn: (row) => row.user.email,
-    header: () => t('organizations.settings.membersManager.email'),
-  },
-  {
     accessorKey: 'role',
     header: () => t('organizations.settings.membersManager.role'),
   },
@@ -154,32 +133,6 @@ const table = useVueTable({
   manualPagination: true,
   pageCount: props.meta?.totalPages ?? 0,
 });
-
-const currentPage = computed(() => props.meta?.currentPage ?? 1);
-const totalPages = computed(() => props.meta?.totalPages ?? 1);
-const pageSize = computed(() => props.meta?.itemsPerPage ?? 10);
-const canPreviousPage = computed(() => currentPage.value > 1);
-const canNextPage = computed(() => currentPage.value < totalPages.value);
-
-function handlePreviousPage() {
-  if (canPreviousPage.value) {
-    emit('pageChange', currentPage.value - 1);
-  }
-}
-
-function handleNextPage() {
-  if (canNextPage.value) {
-    emit('pageChange', currentPage.value + 1);
-  }
-}
-
-function handlePageSizeChange(
-  value: string | number | bigint | boolean | Record<string, unknown> | null,
-) {
-  if (value != null) {
-    emit('pageSizeChange', Number(value));
-  }
-}
 
 function handleRoleChange(member: MemberResponseDto, role: OrganizationRole) {
   emit('updateRole', member.id, role);
@@ -214,12 +167,21 @@ function confirmTransfer() {
 
 <template>
   <div class="space-y-4">
-    <Input
-      :model-value="props.searchValue"
-      :placeholder="t('organizations.settings.membersManager.searchPlaceholder')"
-      class="max-w-sm"
-      @update:model-value="(value) => emit('update:searchValue', String(value))"
-    />
+    <div class="flex items-center justify-between gap-4">
+      <Input
+        :model-value="props.searchValue"
+        :placeholder="t('organizations.settings.membersManager.searchPlaceholder')"
+        class="max-w-sm"
+        @update:model-value="(value) => emit('update:searchValue', String(value))"
+      />
+      <PermissionButton
+        :allowed="props.canInvite"
+        @click="emit('invite')"
+      >
+        <UserPlus class="mr-2 h-4 w-4" />
+        {{ t('organizations.settings.invitationsManager.invite') }}
+      </PermissionButton>
+    </div>
 
     <div
       v-if="props.isLoading"
@@ -258,7 +220,6 @@ function confirmTransfer() {
             <TableRow
               v-for="row in table.getRowModel().rows"
               :key="row.id"
-              :class="{ 'bg-muted/50': row.original.user.id === props.currentUserId }"
             >
               <TableCell>
                 <div class="flex items-center gap-3">
@@ -269,36 +230,25 @@ function confirmTransfer() {
                     />
                     <AvatarFallback>{{ getUserInitials(row.original.user) }}</AvatarFallback>
                   </Avatar>
-                  <div>
+                  <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                      <span class="font-medium">{{ getFullName(row.original.user) }}</span>
+                      <span class="truncate font-medium">{{ getFullName(row.original.user) }}</span>
                       <Badge
                         v-if="row.original.user.id === props.currentUserId"
-                        variant="secondary"
-                        class="border-green-500/50 bg-green-500/10 text-green-600"
+                        variant="outline"
                       >
                         {{ t('organizations.settings.membersManager.you') }}
                       </Badge>
+                    </div>
+                    <div class="text-muted-foreground truncate text-sm">
+                      {{ row.original.user.email }}
                     </div>
                   </div>
                 </div>
               </TableCell>
 
               <TableCell class="text-muted-foreground">
-                {{ row.original.user.username }}
-              </TableCell>
-
-              <TableCell class="text-muted-foreground">
-                {{ row.original.user.email }}
-              </TableCell>
-
-              <TableCell>
-                <Badge
-                  variant="secondary"
-                  :class="roleBadgeVariants[row.original.role]"
-                >
-                  {{ roleLabels[row.original.role] }}
-                </Badge>
+                {{ roleLabels[row.original.role] }}
               </TableCell>
 
               <TableCell class="text-right">
@@ -341,7 +291,6 @@ function confirmTransfer() {
                     </DropdownMenuSub>
                     <DropdownMenuItem
                       v-if="canTransferOwnership(row.original)"
-                      class="text-amber-600 focus:text-amber-600"
                       @click="handleTransferClick(row.original)"
                     >
                       <ShieldCheck class="mr-2 h-4 w-4" />
@@ -368,7 +317,7 @@ function confirmTransfer() {
           </template>
           <TableRow v-else>
             <TableCell
-              :colspan="5"
+              :colspan="columns.length"
               class="text-muted-foreground h-24 text-center"
             >
               {{ t('organizations.settings.membersManager.empty') }}
@@ -378,71 +327,26 @@ function confirmTransfer() {
       </Table>
     </div>
 
-    <div class="flex items-center justify-between px-2">
-      <div class="text-muted-foreground flex items-center gap-2 text-sm">
-        <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select
-          :model-value="String(pageSize)"
-          @update:model-value="handlePageSizeChange"
-        >
-          <SelectTrigger class="h-8 w-17.5">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="5">
-              5
-            </SelectItem>
-            <SelectItem value="10">
-              10
-            </SelectItem>
-            <SelectItem value="20">
-              20
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-muted-foreground text-sm">
-          {{
-            t('common.labels.pageOf', {
-              current: currentPage,
-              total: Math.max(totalPages, 1),
-            })
-          }}
-        </span>
-        <div class="flex gap-1">
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!canPreviousPage || props.isLoading"
-            @click="handlePreviousPage"
-          >
-            {{ t('common.actions.previous') }}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!canNextPage || props.isLoading"
-            @click="handleNextPage"
-          >
-            {{ t('common.actions.next') }}
-          </Button>
-        </div>
-      </div>
-    </div>
+    <ListPagination
+      :meta="props.meta"
+      :page-sizes="[5, 10, 20]"
+      :is-loading="props.isLoading"
+      @page-change="(page) => emit('pageChange', page)"
+      @page-size-change="(size) => emit('pageSizeChange', size)"
+    />
 
     <AlertDialog v-model:open="showRemoveDialog">
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {{ t('organizations.settings.membersManager.removeConfirmTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
             {{
-              t('organizations.settings.membersManager.removeConfirmDescription', {
-                name: memberToRemove?.user.username,
+              t('organizations.settings.membersManager.removeConfirmTitle', {
+                name: memberToRemove ? getFullName(memberToRemove.user) : '',
               })
             }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ t('organizations.settings.membersManager.removeConfirmDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -461,22 +365,19 @@ function confirmTransfer() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {{ t('organizations.settings.membersManager.transferConfirmTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
             {{
-              t('organizations.settings.membersManager.transferConfirmDescription', {
-                name: memberToTransfer?.user.username,
+              t('organizations.settings.membersManager.transferConfirmTitle', {
+                name: memberToTransfer ? getFullName(memberToTransfer.user) : '',
               })
             }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ t('organizations.settings.membersManager.transferConfirmDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{{ t('common.actions.cancel') }}</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-amber-600 text-white hover:bg-amber-700"
-            @click="confirmTransfer"
-          >
+          <AlertDialogAction @click="confirmTransfer">
             {{ t('organizations.settings.membersManager.transferConfirm') }}
           </AlertDialogAction>
         </AlertDialogFooter>

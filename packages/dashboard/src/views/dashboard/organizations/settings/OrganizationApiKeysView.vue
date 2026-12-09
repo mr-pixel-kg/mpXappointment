@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { ApiKeysManager, CreateApiKeyDialog } from '@/components/organizations';
 import { useApiKeys } from '@/composables/useApiKeys';
 import { usePermissions } from '@/composables/usePermissions';
 import { useOrganizationStore } from '@/stores/organization.store';
 import type { ApiKeyCreatedResponseDto, CreateApiKeyDto } from '@/types';
 
-const { t } = useI18n();
 const {
   apiKeys,
   apiKeysMeta,
@@ -56,12 +54,6 @@ function onDialogOpenChange(open: boolean) {
 
 <template>
   <Card>
-    <CardHeader>
-      <CardTitle>{{ t('organizations.settings.apiKeysManager.title') }}</CardTitle>
-      <CardDescription>
-        {{ t('organizations.settings.apiKeysManager.description') }}
-      </CardDescription>
-    </CardHeader>
     <CardContent>
       <ApiKeysManager
         :api-keys="apiKeys"

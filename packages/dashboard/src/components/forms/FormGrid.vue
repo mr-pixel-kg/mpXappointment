@@ -2,6 +2,15 @@
 import { computed, ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { FileX2, Search, ChevronRight } from 'lucide-vue-next';
+import ListPagination from '@/components/ListPagination.vue';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -92,31 +101,23 @@ function handleRoleChange(
   emit('filterChange', buildFiltersFromState());
 }
 
-const currentPage = computed(() => props.meta?.currentPage ?? 1);
-const totalPages = computed(() => props.meta?.totalPages ?? 1);
-const pageSize = computed(() => props.meta?.itemsPerPage ?? 12);
-const canPreviousPage = computed(() => currentPage.value > 1);
-const canNextPage = computed(() => currentPage.value < totalPages.value);
+const hasActiveFilters = computed(
+  () =>
+    !!props.searchValue ||
+    statusFilter.value !== 'all' ||
+    visibilityFilter.value !== 'all' ||
+    roleFilter.value !== 'all',
+);
 
-function handlePreviousPage() {
-  if (canPreviousPage.value) {
-    emit('pageChange', currentPage.value - 1);
-  }
-}
-
-function handleNextPage() {
-  if (canNextPage.value) {
-    emit('pageChange', currentPage.value + 1);
-  }
-}
-
-function handlePageSizeChange(
-  value: string | number | bigint | boolean | Record<string, unknown> | null,
-) {
-  if (value != null) {
-    const size = Number(value);
-    emit('pageSizeChange', size);
-  }
+function clearFilters() {
+  statusFilter.value = 'all';
+  visibilityFilter.value = 'all';
+  roleFilter.value = 'all';
+  uiStore.set('filter:forms:status', 'all');
+  uiStore.set('filter:forms:visibility', 'all');
+  uiStore.set('filter:forms:role', 'all');
+  emit('update:searchValue', '');
+  emit('filterChange', buildFiltersFromState());
 }
 
 function handleFormClick(form: FormResponseDto) {
@@ -266,18 +267,39 @@ const ungroupedItems = computed(() => {
       />
     </div>
 
-    <div
+    <Empty
       v-else-if="props.forms.length === 0"
-      class="flex flex-col items-center justify-center rounded-lg border border-dashed py-16"
+      class="border"
     >
-      <FileX2 class="text-muted-foreground mb-4 h-12 w-12" />
-      <p class="text-muted-foreground text-lg font-medium">
-        {{ t('forms.empty.title') }}
-      </p>
-      <p class="text-muted-foreground mt-1 text-sm">
-        {{ props.searchValue ? t('forms.empty.noResults') : t('forms.empty.description') }}
-      </p>
-    </div>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <FileX2 />
+        </EmptyMedia>
+        <EmptyTitle>
+          {{ hasActiveFilters ? t('common.empty.noResults') : t('forms.empty.title') }}
+        </EmptyTitle>
+        <EmptyDescription>
+          {{
+            hasActiveFilters
+              ? t('common.empty.noResultsDescription')
+              : t('forms.empty.description')
+          }}
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button
+          v-if="hasActiveFilters"
+          variant="outline"
+          @click="clearFilters"
+        >
+          {{ t('common.actions.clearFilters') }}
+        </Button>
+        <slot
+          v-else
+          name="empty-action"
+        />
+      </EmptyContent>
+    </Empty>
 
     <div
       v-else-if="hasGroups"
@@ -344,63 +366,12 @@ const ungroupedItems = computed(() => {
       />
     </div>
 
-    <div
-      v-if="props.forms.length > 0"
-      class="flex items-center justify-between px-2"
-    >
-      <div class="text-muted-foreground flex items-center gap-2 text-sm">
-        <span>{{ t('common.labels.rowsPerPage') }}</span>
-        <Select
-          :model-value="String(pageSize)"
-          @update:model-value="handlePageSizeChange"
-        >
-          <SelectTrigger class="h-8 w-17.5">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="12">
-              12
-            </SelectItem>
-            <SelectItem value="24">
-              24
-            </SelectItem>
-            <SelectItem value="48">
-              48
-            </SelectItem>
-            <SelectItem value="100">
-              100
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-muted-foreground text-sm">
-          {{
-            t('common.labels.pageOf', {
-              current: currentPage,
-              total: Math.max(totalPages, 1),
-            })
-          }}
-        </span>
-        <div class="flex gap-1">
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!canPreviousPage || props.isLoading"
-            @click="handlePreviousPage"
-          >
-            {{ t('common.actions.previous') }}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!canNextPage || props.isLoading"
-            @click="handleNextPage"
-          >
-            {{ t('common.actions.next') }}
-          </Button>
-        </div>
-      </div>
-    </div>
+    <ListPagination
+      :meta="props.meta"
+      :page-sizes="[12, 24, 48, 100]"
+      :is-loading="props.isLoading"
+      @page-change="(page) => emit('pageChange', page)"
+      @page-size-change="(size) => emit('pageSizeChange', size)"
+    />
   </div>
 </template>

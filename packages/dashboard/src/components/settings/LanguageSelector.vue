@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Loader2 } from 'lucide-vue-next';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import {
   Select,
   SelectContent,
@@ -41,35 +40,29 @@ function handleLanguageChange(value: AcceptableValue) {
 </script>
 
 <template>
-  <Field>
-    <FieldLabel for="language">
-      {{ t('settings.language.label') }}
-    </FieldLabel>
-    <Select
-      :model-value="props.currentLanguage"
-      :disabled="props.isLoading"
-      @update:model-value="handleLanguageChange"
+  <Select
+    :model-value="props.currentLanguage"
+    :disabled="props.isLoading"
+    @update:model-value="handleLanguageChange"
+  >
+    <SelectTrigger
+      :aria-label="t('settings.language.title')"
+      class="w-full sm:w-52"
     >
-      <SelectTrigger
-        id="language"
-        class="w-full sm:w-[200px]"
+      <Loader2
+        v-if="props.isLoading"
+        class="mr-2 h-4 w-4 animate-spin"
+      />
+      <SelectValue :placeholder="t('settings.language.label')" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem
+        v-for="option in languageOptions"
+        :key="option.value"
+        :value="option.value"
       >
-        <Loader2
-          v-if="props.isLoading"
-          class="mr-2 h-4 w-4 animate-spin"
-        />
-        <SelectValue :placeholder="t('settings.language.label')" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem
-          v-for="option in languageOptions"
-          :key="option.value"
-          :value="option.value"
-        >
-          {{ option.label }} ({{ option.nativeName }})
-        </SelectItem>
-      </SelectContent>
-    </Select>
-    <FieldDescription>{{ t('settings.language.description') }}</FieldDescription>
-  </Field>
+        {{ option.label }} ({{ option.nativeName }})
+      </SelectItem>
+    </SelectContent>
+  </Select>
 </template>

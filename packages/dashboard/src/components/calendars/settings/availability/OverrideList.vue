@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarDays, Clock, Edit2, Trash2 } from 'lucide-vue-next';
+import { CalendarDays, Pencil, Trash2 } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,12 +41,24 @@ const isEmpty = computed(
   () => grouped.value.upcoming.length === 0 && visiblePast.value.length === 0,
 );
 
-function labelFor(override: AvailabilityOverride): string {
-  if (override.title) return override.title;
-  return override.isAvailable
-    ? t('calendars.settings.availability.overrides.extraAvailability')
-    : t('calendars.settings.availability.overrides.blocked');
+function rangeFor(override: AvailabilityOverride): string {
+  return formatOverrideRange(override, t('calendars.settings.availability.overrides.allDay'));
 }
+
+const sections = computed(() =>
+  [
+    {
+      key: 'upcoming',
+      label: t('calendars.settings.availability.overrides.upcoming'),
+      items: grouped.value.upcoming,
+    },
+    {
+      key: 'past',
+      label: t('calendars.settings.availability.overrides.past'),
+      items: visiblePast.value,
+    },
+  ].filter((section) => section.items.length > 0),
+);
 </script>
 
 <template>
@@ -66,25 +78,29 @@ function labelFor(override: AvailabilityOverride): string {
       </EmptyHeader>
     </Empty>
 
-    <div v-else>
-      <div class="space-y-6">
-        <div
-          v-if="grouped.upcoming.length > 0"
-          class="space-y-3"
-        >
-          <h4 class="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-            {{ t('calendars.settings.availability.overrides.upcoming') }}
-          </h4>
-          <div
-            v-for="override in grouped.upcoming"
+    <div
+      v-else
+      class="space-y-6"
+    >
+      <section
+        v-for="section in sections"
+        :key="section.key"
+        class="space-y-2"
+      >
+        <h4 class="text-muted-foreground text-xs font-medium">
+          {{ section.label }}
+        </h4>
+        <ul class="divide-y rounded-lg border">
+          <li
+            v-for="override in section.items"
             :key="override.id"
-            class="flex items-center justify-between gap-3 rounded-lg border p-4"
-            :class="override.isAvailable ? 'border-l-4 border-l-green-500' : 'border-l-4 border-l-red-500'"
+            class="flex items-center justify-between gap-3 px-4 py-3"
+            :class="{ 'text-muted-foreground': section.key === 'past' }"
           >
-            <div class="min-w-0 space-y-1">
+            <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="truncate font-medium">{{ labelFor(override) }}</span>
-                <Badge :variant="override.isAvailable ? 'default' : 'destructive'">
+                <span class="truncate text-sm font-medium">{{ override.title || rangeFor(override) }}</span>
+                <Badge variant="outline">
                   {{
                     override.isAvailable
                       ? t('calendars.settings.availability.overrides.available')
@@ -92,79 +108,38 @@ function labelFor(override: AvailabilityOverride): string {
                   }}
                 </Badge>
               </div>
-              <div class="text-muted-foreground flex items-center gap-1 text-sm">
-                <Clock class="h-3 w-3 shrink-0" />
-                <span class="truncate">{{ formatOverrideRange(override, t('calendars.settings.availability.overrides.allDay')) }}</span>
-              </div>
+              <p
+                v-if="override.title"
+                class="text-muted-foreground truncate text-sm"
+              >
+                {{ rangeFor(override) }}
+              </p>
             </div>
 
             <div class="flex shrink-0 items-center gap-1">
               <Button
+                v-if="section.key === 'upcoming'"
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 :disabled="disabled"
+                :aria-label="t('common.actions.edit')"
                 @click="emit('edit', override)"
               >
-                <Edit2 class="h-4 w-4" />
-                <span class="sr-only">{{ t('common.actions.edit') }}</span>
+                <Pencil />
               </Button>
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 :disabled="disabled"
+                :aria-label="t('common.actions.delete')"
                 @click="emit('remove', override)"
               >
-                <Trash2 class="h-4 w-4" />
-                <span class="sr-only">{{ t('common.actions.delete') }}</span>
+                <Trash2 />
               </Button>
             </div>
-          </div>
-        </div>
-
-        <div
-          v-if="visiblePast.length > 0"
-          class="space-y-3"
-        >
-          <h4 class="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-            {{ t('calendars.settings.availability.overrides.past') }}
-          </h4>
-          <div
-            v-for="override in visiblePast"
-            :key="override.id"
-            class="flex items-center justify-between gap-3 rounded-lg border p-4 opacity-60"
-            :class="override.isAvailable ? 'border-l-4 border-l-green-500' : 'border-l-4 border-l-red-500'"
-          >
-            <div class="min-w-0 space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="truncate font-medium">{{ labelFor(override) }}</span>
-                <Badge :variant="override.isAvailable ? 'default' : 'destructive'">
-                  {{
-                    override.isAvailable
-                      ? t('calendars.settings.availability.overrides.available')
-                      : t('calendars.settings.availability.overrides.unavailable')
-                  }}
-                </Badge>
-              </div>
-              <div class="text-muted-foreground flex items-center gap-1 text-sm">
-                <Clock class="h-3 w-3 shrink-0" />
-                <span class="truncate">{{ formatOverrideRange(override, t('calendars.settings.availability.overrides.allDay')) }}</span>
-              </div>
-            </div>
-
-            <div class="flex shrink-0 items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                :disabled="disabled"
-                @click="emit('remove', override)"
-              >
-                <Trash2 class="h-4 w-4" />
-                <span class="sr-only">{{ t('common.actions.delete') }}</span>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+          </li>
+        </ul>
+      </section>
     </div>
   </div>
 </template>

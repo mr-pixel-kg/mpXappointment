@@ -5,13 +5,7 @@ import { Form as VeeForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Loader2, Pipette, Check, ChevronsUpDown, X, Tag } from 'lucide-vue-next';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -141,10 +135,12 @@ watch(
     :open="open"
     @update:open="close"
   >
-    <DialogContent class="sm:max-w-md">
+    <DialogContent
+      class="sm:max-w-md"
+      :aria-describedby="undefined"
+    >
       <DialogHeader>
         <DialogTitle>{{ t('forms.create.title') }}</DialogTitle>
-        <DialogDescription>{{ t('forms.create.description') }}</DialogDescription>
       </DialogHeader>
 
       <VeeForm
@@ -173,7 +169,6 @@ watch(
                 @update:model-value="handleChange"
                 @blur="handleBlur"
               />
-              <FieldDescription>{{ t('forms.create.nameDescription') }}</FieldDescription>
               <FieldError
                 v-if="errors.length"
                 :errors="errors"
@@ -188,6 +183,7 @@ watch(
             <Field :data-invalid="!!errors.length">
               <FieldLabel for="form-description">
                 {{ t('forms.create.descriptionLabel') }}
+                <span class="text-muted-foreground font-normal">({{ t('common.labels.optional') }})</span>
               </FieldLabel>
               <Textarea
                 id="form-description"
@@ -199,7 +195,6 @@ watch(
                 @update:model-value="handleChange"
                 @blur="handleBlur"
               />
-              <FieldDescription>{{ t('forms.create.descriptionDescription') }}</FieldDescription>
               <FieldError
                 v-if="errors.length"
                 :errors="errors"
@@ -246,7 +241,6 @@ watch(
                 >
               </label>
             </div>
-            <FieldDescription>{{ t('forms.create.colorDescription') }}</FieldDescription>
           </Field>
 
           <Field>
@@ -328,9 +322,6 @@ watch(
                 <X class="h-3 w-3" />
               </Badge>
             </div>
-            <FieldDescription>
-              {{ t('forms.settings.generalForm.tagsDescription') }}
-            </FieldDescription>
           </Field>
 
           <VeeField

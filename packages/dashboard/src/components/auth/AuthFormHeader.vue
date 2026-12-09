@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   title: string;
-  description: string;
+  description?: string;
 }>();
 </script>
 
@@ -10,7 +10,10 @@ defineProps<{
     <h1 class="text-2xl font-bold">
       {{ title }}
     </h1>
-    <p class="text-muted-foreground text-sm text-balance">
+    <p
+      v-if="description"
+      class="text-muted-foreground text-sm text-balance"
+    >
       {{ description }}
     </p>
   </div>

@@ -185,10 +185,7 @@ function handleSave() {
 
 <template>
   <div class="flex h-full flex-col">
-    <div class="flex items-center justify-between pb-4">
-      <span class="text-muted-foreground text-sm">
-        {{ t('forms.builder.stepCount', { count: steps.length }) }}
-      </span>
+    <div class="flex justify-end pb-4">
       <Button
         type="button"
         :disabled="!hasChanges || isLoading"
@@ -199,9 +196,7 @@ function handleSave() {
       </Button>
     </div>
 
-    <Separator class="mb-4" />
-
-    <div class="mt-0 flex-1">
+    <div class="flex-1">
       <div class="flex h-full gap-4">
         <div class="flex w-1/3 shrink-0 flex-col gap-4 overflow-y-auto">
           <StepList
@@ -230,7 +225,6 @@ function handleSave() {
           <StepEditor
             v-if="selectedStep"
             :step="selectedStep"
-            :step-index="selectedStepIndex"
             :selected-field-id="selectedFieldId"
             @update="handleUpdateStep(selectedStepIndex, $event)"
             @select-field="handleSelectField"

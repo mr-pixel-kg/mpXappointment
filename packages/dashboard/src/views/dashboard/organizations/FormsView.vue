@@ -54,10 +54,7 @@ function handleFormClick(form: FormResponseDto) {
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      :title="t('forms.title')"
-      :description="t('forms.description')"
-    >
+    <PageHeader :title="t('forms.title')">
       <template #actions>
         <Button @click="showCreateDialog = true">
           <Plus class="mr-2 h-4 w-4" />
@@ -76,7 +73,14 @@ function handleFormClick(form: FormResponseDto) {
       @page-size-change="setFormsPageSize"
       @filter-change="setFormsFilter"
       @form-click="handleFormClick"
-    />
+    >
+      <template #empty-action>
+        <Button @click="showCreateDialog = true">
+          <Plus />
+          {{ t('forms.createButton') }}
+        </Button>
+      </template>
+    </FormGrid>
 
     <CreateFormDialog
       :open="showCreateDialog"

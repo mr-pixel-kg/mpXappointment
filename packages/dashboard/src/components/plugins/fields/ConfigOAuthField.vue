@@ -3,7 +3,6 @@ import { ref, computed, onUnmounted, inject, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Field, FieldLabel, FieldDescription, FieldError } from '@/components/ui/field';
 import {
   AlertDialog,
@@ -16,7 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Loader2, Link2, Unlink, CheckCircle2 } from 'lucide-vue-next';
+import { Loader2, Link2 } from 'lucide-vue-next';
 import type { ConfigField } from '@/types';
 import { oauthApi } from '@/api/oauth.api';
 import { calendarPluginsApi } from '@/api/plugins.api';
@@ -251,29 +250,16 @@ onUnmounted(() => {
       v-if="connected"
       class="flex items-center justify-between rounded-lg border p-4"
     >
-      <div class="flex min-w-0 items-center gap-3">
-        <div
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30"
+      <div class="min-w-0">
+        <p class="truncate text-sm font-medium">
+          {{ accountEmail }}
+        </p>
+        <p
+          v-if="connectedAt"
+          class="text-muted-foreground truncate text-xs"
         >
-          <CheckCircle2 class="h-4.5 w-4.5 text-green-600 dark:text-green-400" />
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="truncate text-sm font-medium">{{ accountEmail }}</span>
-            <Badge
-              variant="outline"
-              class="shrink-0 text-xs text-green-700 dark:text-green-400"
-            >
-              {{ t('plugins.oauth.connected') }}
-            </Badge>
-          </div>
-          <p
-            v-if="connectedAt"
-            class="text-muted-foreground truncate text-xs"
-          >
-            {{ t('plugins.oauth.connectedSince', { date: formatDate(connectedAt) }) }}
-          </p>
-        </div>
+          {{ t('plugins.oauth.connectedSince', { date: formatDate(connectedAt) }) }}
+        </p>
       </div>
 
       <AlertDialog>
@@ -288,10 +274,6 @@ onUnmounted(() => {
               v-if="isDisconnecting"
               class="h-4 w-4 animate-spin"
             />
-            <Unlink
-              v-else
-              class="h-4 w-4"
-            />
             {{ t('plugins.oauth.disconnect') }}
           </Button>
         </AlertDialogTrigger>
@@ -301,7 +283,7 @@ onUnmounted(() => {
               {{ t('plugins.oauth.disconnectTitle', { name: providerName }) }}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {{ t('plugins.oauth.disconnectConfirm', { name: providerName }) }}
+              {{ t('plugins.oauth.disconnectConfirm') }}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

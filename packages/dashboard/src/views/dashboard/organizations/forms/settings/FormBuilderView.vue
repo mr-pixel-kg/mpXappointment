@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFormStore } from '@/stores/form.store';
 import { useOrganizationStore } from '@/stores/organization.store';
@@ -72,22 +72,14 @@ async function handleSave(newSchema: FormSchema) {
       class="flex flex-col"
       style="min-height: calc(100vh - 280px)"
     >
-      <CardHeader>
-        <CardTitle>{{ t('forms.builder.title') }}</CardTitle>
-        <CardDescription>
-          {{ t('forms.builder.description') }}
-        </CardDescription>
-      </CardHeader>
       <CardContent class="flex-1">
         <div
           v-if="isLoading"
           class="space-y-4"
         >
-          <div class="flex items-center justify-between">
-            <Skeleton class="h-10 w-48" />
-            <Skeleton class="h-10 w-32" />
+          <div class="flex justify-end">
+            <Skeleton class="h-9 w-32" />
           </div>
-          <div class="bg-border h-px w-full" />
           <div
             class="flex gap-4"
             style="min-height: 300px"

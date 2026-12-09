@@ -5,10 +5,9 @@ import { useForm, Field as VeeField } from 'vee-validate';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-vue-next';
-import { Button } from '@/components/ui/button';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const { t } = useI18n();
 
@@ -160,32 +159,19 @@ defineExpose({ reset: resetForm });
         </Field>
       </VeeField>
 
-      <Tooltip v-if="props.disabled">
-        <TooltipTrigger as-child>
-          <span class="w-fit">
-            <Button
-              type="submit"
-              class="w-fit"
-              disabled
-            >
-              {{ t('common.actions.saveChanges') }}
-            </Button>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-      </Tooltip>
-      <Button
-        v-else
-        type="submit"
-        class="w-fit"
-        :disabled="!meta.dirty || props.isLoading"
-      >
-        <Loader2
-          v-if="props.isLoading"
-          class="animate-spin"
-        />
-        {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-      </Button>
+      <div class="flex justify-end">
+        <PermissionButton
+          :allowed="!props.disabled"
+          type="submit"
+          :disabled="!meta.dirty || props.isLoading"
+        >
+          <Loader2
+            v-if="props.isLoading"
+            class="animate-spin"
+          />
+          {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
+        </PermissionButton>
+      </div>
     </FieldGroup>
   </form>
 </template>
