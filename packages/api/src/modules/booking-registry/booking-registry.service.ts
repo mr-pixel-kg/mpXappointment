@@ -14,7 +14,11 @@ import { In, IsNull, LessThan, Repository } from 'typeorm';
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { BookingRegistryConfig } from '../../config/booking-registry.config';
 import { Organization } from '../organizations/entities/organization.entity';
-import { BookingInstanceStatus } from './constants/booking-registry.constants';
+import {
+  BookingInstanceHealth,
+  BookingInstanceStatus,
+  type BookingInstanceHealthCheck,
+} from './constants/booking-registry.constants';
 import {
   BookingInstanceQueryDto,
   BookingInstanceSortField,
@@ -79,6 +83,7 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
       existing.baseUrl = dto.baseUrl;
       existing.metadata = dto.metadata ?? existing.metadata;
       existing.status = BookingInstanceStatus.HEALTHY;
+      existing.healthChecks = null;
       existing.lastHeartbeat = now;
       existing.registeredAt = now;
       existing.deletedAt = null;
@@ -106,7 +111,13 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
     return saved;
   }
 
-  async heartbeat(instanceId: string): Promise<void> {
+  async heartbeat(
+    instanceId: string,
+    health: BookingInstanceHealth = BookingInstanceHealth.OK,
+    checks?: Record<string, BookingInstanceHealthCheck>,
+  ): Promise<void> {
+    const degraded = health === BookingInstanceHealth.DEGRADED;
+
     const result = await this.bookingInstanceRepository.update(
       {
         instanceId,
@@ -118,12 +129,22 @@ export class BookingRegistryService implements OnModuleInit, OnModuleDestroy {
       },
       {
         lastHeartbeat: new Date(),
-        status: BookingInstanceStatus.HEALTHY,
+        status: degraded ? BookingInstanceStatus.UNHEALTHY : BookingInstanceStatus.HEALTHY,
+        healthChecks: checks ?? null,
       },
     );
 
     if (result.affected === 0) {
       throw new NotFoundException(`Booking instance ${instanceId} not found`);
+    }
+
+    if (degraded) {
+      const failing = Object.entries(checks ?? {})
+        .filter(([, check]) => check.status !== 'ok')
+        .map(([name, check]) => (check.message ? `${name} (${check.message})` : name));
+      this.logger.warn(
+        `Booking instance ${instanceId} reports failing health checks: ${failing.join(', ') || 'unknown'}`,
+      );
     }
   }
 

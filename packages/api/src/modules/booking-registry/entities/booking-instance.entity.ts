@@ -11,7 +11,10 @@ import {
 } from 'typeorm';
 
 import { Organization } from '../../organizations/entities/organization.entity';
-import { BookingInstanceStatus } from '../constants/booking-registry.constants';
+import {
+  BookingInstanceStatus,
+  type BookingInstanceHealthCheck,
+} from '../constants/booking-registry.constants';
 
 @Entity('booking_instances')
 @Index(['instanceId'], { unique: true })
@@ -62,6 +65,9 @@ export class BookingInstance {
 
   @Column({ type: 'jsonb', nullable: true })
   metadata?: Record<string, unknown>;
+
+  @Column({ type: 'jsonb', nullable: true })
+  healthChecks: Record<string, BookingInstanceHealthCheck> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

@@ -1,5 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsUUID } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsObject, IsOptional, IsUUID } from 'class-validator';
+
+import {
+  BookingInstanceHealth,
+  type BookingInstanceHealthCheck,
+} from '../constants/booking-registry.constants';
 
 export class BookingInstanceHeartbeatDto {
   @ApiProperty({
@@ -8,4 +13,24 @@ export class BookingInstanceHeartbeatDto {
   })
   @IsUUID()
   instanceId: string;
+
+  @ApiPropertyOptional({
+    enum: BookingInstanceHealth,
+    description: 'Result of the instance health checks; omitted by older instances',
+    example: BookingInstanceHealth.OK,
+  })
+  @IsEnum(BookingInstanceHealth)
+  @IsOptional()
+  status?: BookingInstanceHealth;
+
+  @ApiPropertyOptional({
+    description: 'Individual health check results keyed by check name',
+    example: {
+      api: { status: 'ok' },
+      render: { status: 'error', message: 'Page render returned HTTP 500' },
+    },
+  })
+  @IsObject()
+  @IsOptional()
+  checks?: Record<string, BookingInstanceHealthCheck>;
 }

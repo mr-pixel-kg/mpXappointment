@@ -1,7 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Exclude, Expose, Type } from 'class-transformer';
 
-import { BookingInstanceStatus } from '../constants/booking-registry.constants';
+import {
+  BookingInstanceStatus,
+  type BookingInstanceHealthCheck,
+} from '../constants/booking-registry.constants';
 
 @Exclude()
 class BookingInstanceOrganizationDto {
@@ -64,6 +67,17 @@ export class BookingInstanceResponseDto {
   @ApiPropertyOptional({ nullable: true })
   @Expose()
   metadata?: Record<string, unknown>;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'Health check results from the last heartbeat',
+    example: {
+      api: { status: 'ok' },
+      render: { status: 'error', message: 'Page render returned HTTP 500' },
+    },
+  })
+  @Expose()
+  healthChecks: Record<string, BookingInstanceHealthCheck> | null;
 
   @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
   @Expose()

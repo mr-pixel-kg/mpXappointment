@@ -1,22 +1,36 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { ExternalLink, Server } from 'lucide-vue-next';
+import { AlertTriangle, ExternalLink, Server } from 'lucide-vue-next';
 import type { BookingInstanceResponseDto } from '@/types';
 import { BookingInstanceStatus } from '@/types';
 import { formatRelativeTime } from '@/utils/formatRelativeTime';
 import { buildReturnState } from '@/composables/useReturnNavigation';
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
-defineProps<{
+const props = defineProps<{
   instance: BookingInstanceResponseDto;
 }>();
 
-const { t } = useI18n();
+const { t, te } = useI18n();
+
+const failingChecks = computed(() =>
+  Object.entries(props.instance.healthChecks ?? {})
+    .filter(([, check]) => check.status !== 'ok')
+    .map(([name, check]) => ({
+      name,
+      label: te(`admin.bookingRegistry.fields.checks.${name}`)
+        ? t(`admin.bookingRegistry.fields.checks.${name}`)
+        : name,
+      message: check.message,
+    })),
+);
 const route = useRoute();
 const router = useRouter();
 
@@ -80,6 +94,27 @@ function navigateToOrganization(organizationId: string) {
           </p>
         </div>
       </div>
+
+      <Alert
+        v-if="failingChecks.length > 0"
+        variant="destructive"
+      >
+        <AlertTriangle />
+        <AlertTitle>{{ t('admin.bookingRegistry.fields.failingChecks') }}</AlertTitle>
+        <AlertDescription>
+          <p>{{ t('admin.bookingRegistry.fields.failingChecksDescription') }}</p>
+          <ul class="list-inside list-disc">
+            <li
+              v-for="check in failingChecks"
+              :key="check.name"
+            >
+              {{ check.label }}<template v-if="check.message">
+                : <span class="font-mono text-xs">{{ check.message }}</span>
+              </template>
+            </li>
+          </ul>
+        </AlertDescription>
+      </Alert>
 
       <Separator />
 

@@ -2634,7 +2634,13 @@
         "metadataDescription": "Additional instance metadata",
         "noOrganization": "No organization",
         "dangerZone": "Danger Zone",
-        "dangerDescription": "Decommission this booking instance. This will soft-delete the instance from the registry."
+        "dangerDescription": "Decommission this booking instance. This will soft-delete the instance from the registry.",
+        "failingChecks": "Failing health checks",
+        "failingChecksDescription": "Reported with the last heartbeat",
+        "checks": {
+          "api": "API connection",
+          "render": "Page rendering"
+        }
       }
     },
     "storage": {

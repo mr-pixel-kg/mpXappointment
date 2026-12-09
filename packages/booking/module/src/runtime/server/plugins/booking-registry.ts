@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { consola } from 'consola';
 import { defineNitroPlugin, useRuntimeConfig } from 'nitropack/runtime';
 
+import { runHealthChecks, type HealthStatus } from '../utils/health';
+
 const logger = consola.withTag('booking:registry');
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
@@ -41,6 +43,7 @@ export default defineNitroPlugin((nitroApp) => {
 
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let backgroundRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastReportedStatus: HealthStatus = 'ok';
 
   const register = async (retries = REGISTER_MAX_RETRIES): Promise<boolean> => {
     const body = {
@@ -79,6 +82,7 @@ export default defineNitroPlugin((nitroApp) => {
   const startHeartbeat = () => {
     if (!heartbeatTimer) {
       heartbeatTimer = setInterval(heartbeat, HEARTBEAT_INTERVAL_MS);
+      void heartbeat();
     }
   };
 
@@ -93,11 +97,22 @@ export default defineNitroPlugin((nitroApp) => {
   };
 
   const heartbeat = async (): Promise<void> => {
+    const report = await runHealthChecks(apiBaseUrl);
+
+    if (report.status !== lastReportedStatus) {
+      if (report.status === 'ok') {
+        logger.success('Health checks passing again');
+      } else {
+        logger.error('Health checks failing:', JSON.stringify(report.checks));
+      }
+      lastReportedStatus = report.status;
+    }
+
     try {
       await globalThis.$fetch(`${apiBaseUrl}/booking-registry/heartbeat`, {
         method: 'POST',
         headers,
-        body: { instanceId },
+        body: { instanceId, status: report.status, checks: report.checks },
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';

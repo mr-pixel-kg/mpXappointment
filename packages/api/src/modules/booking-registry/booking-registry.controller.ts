@@ -50,7 +50,7 @@ export class BookingRegistryController {
   @ApiResponse({ status: 200, description: 'Heartbeat received' })
   @ApiResponse({ status: 404, description: 'Instance not found' })
   async heartbeat(@Body() dto: BookingInstanceHeartbeatDto) {
-    await this.bookingRegistryService.heartbeat(dto.instanceId);
+    await this.bookingRegistryService.heartbeat(dto.instanceId, dto.status, dto.checks);
     return { success: true, instanceId: dto.instanceId };
   }
 

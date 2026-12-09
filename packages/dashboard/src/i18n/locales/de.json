@@ -2630,7 +2630,13 @@
         "metadataDescription": "Zusätzliche Instanz-Metadaten",
         "noOrganization": "Keine Organisation",
         "dangerZone": "Gefahrenzone",
-        "dangerDescription": "Diese Buchungsinstanz stilllegen. Die Instanz wird aus der Registry soft-gelöscht."
+        "dangerDescription": "Diese Buchungsinstanz stilllegen. Die Instanz wird aus der Registry soft-gelöscht.",
+        "failingChecks": "Fehlgeschlagene Health-Checks",
+        "failingChecksDescription": "Gemeldet mit dem letzten Heartbeat",
+        "checks": {
+          "api": "API-Verbindung",
+          "render": "Seitendarstellung"
+        }
       }
     },
     "storage": {

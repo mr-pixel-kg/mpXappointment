@@ -23,6 +23,11 @@ export interface BookingInstanceOrganizationDto {
   slug: string;
 }
 
+export interface BookingInstanceHealthCheck {
+  status: 'ok' | 'error';
+  message?: string;
+}
+
 export interface BookingInstanceResponseDto {
   id: string;
   instanceId: string;
@@ -34,6 +39,7 @@ export interface BookingInstanceResponseDto {
   lastHeartbeat: string;
   registeredAt: string;
   metadata: Record<string, unknown> | null;
+  healthChecks: Record<string, BookingInstanceHealthCheck> | null;
   createdAt: string;
   updatedAt: string;
 }

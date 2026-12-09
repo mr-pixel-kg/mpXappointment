@@ -375,6 +375,12 @@ export default defineNuxtModule<ModuleOptions>({
         }
       }
 
+      pages.push({
+        name: 'booking-health-render',
+        path: '/_health/render',
+        file: resolve('./runtime/pages/health-render.vue'),
+      });
+
       if (enablePreviewPage) {
         pages.push({
           name: 'booking-preview',
