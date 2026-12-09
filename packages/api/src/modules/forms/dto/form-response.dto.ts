@@ -45,6 +45,13 @@ export class FormResponseDto {
   })
   role?: FormRole | null;
 
+  @ApiPropertyOptional({
+    enum: FormRole,
+    description:
+      "Current user's effective access level on this form, including org owner/admin and org-visibility access (null if no access)",
+  })
+  accessRole?: FormRole | null;
+
   @ApiPropertyOptional({ type: [TagResponseDto], description: 'Tags assigned to this form' })
   tags?: TagResponseDto[];
 

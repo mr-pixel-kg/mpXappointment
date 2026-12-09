@@ -3,7 +3,6 @@ import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Loader2, Upload, Trash2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
-import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import PermissionButton from '@/components/PermissionButton.vue';
 import { ImageCropDialog } from '@/components/settings';
@@ -23,7 +22,7 @@ const props = defineProps<{
   organizationName?: string;
   faviconLoading?: boolean;
   isSaving?: boolean;
-  canEditFavicon?: boolean;
+  canEdit?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -111,7 +110,7 @@ function handleSubmit(event: Event) {
         >
         <div class="flex flex-wrap gap-2">
           <PermissionButton
-            :allowed="!!canEditFavicon"
+            :allowed="!!canEdit"
             type="button"
             variant="outline"
             :disabled="faviconLoading"
@@ -126,7 +125,7 @@ function handleSubmit(event: Event) {
           </PermissionButton>
           <PermissionButton
             v-if="faviconUrl"
-            :allowed="!!canEditFavicon"
+            :allowed="!!canEdit"
             type="button"
             variant="outline"
             :disabled="faviconLoading"
@@ -152,7 +151,8 @@ function handleSubmit(event: Event) {
       </Field>
 
       <div class="flex justify-end">
-        <Button
+        <PermissionButton
+          :allowed="!!canEdit"
           type="submit"
           :disabled="!hasChanges || isSaving"
         >
@@ -161,7 +161,7 @@ function handleSubmit(event: Event) {
             class="animate-spin"
           />
           {{ isSaving ? t('common.status.saving') : t('common.actions.saveChanges') }}
-        </Button>
+        </PermissionButton>
       </div>
     </FieldGroup>
   </form>

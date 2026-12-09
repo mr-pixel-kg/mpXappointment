@@ -23,6 +23,7 @@ import { AuditService } from '../audit/audit.service';
 import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.constants';
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { MembershipsService } from '../memberships/memberships.service';
+import { OrganizationAccess, resolveEffectiveRole } from '../rbac/effective-role';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { RESERVED_CALENDAR_SLUGS } from './constants/reserved-calendar-slugs';
 import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
@@ -77,6 +78,7 @@ export class CalendarsService {
   toCalendarResponse(
     calendar: Calendar,
     role: CalendarRole | null,
+    accessRole: CalendarRole | null,
     tags?: TagResponseDto[],
   ): CalendarResponseDto {
     const resolvedTags =
@@ -103,6 +105,7 @@ export class CalendarsService {
       cancellationCutoffMin: calendar.cancellationCutoffMin,
       organizationId: calendar.organization?.id ?? '',
       role,
+      accessRole,
       tags: resolvedTags,
       avatar: calendar.avatar
         ? {
@@ -243,6 +246,7 @@ export class CalendarsService {
       timezone: savedCalendar.timezone,
       organizationId,
       role: CalendarRole.OWNER,
+      accessRole: CalendarRole.OWNER,
       avatar: null,
       bufferBeforeMin: savedCalendar.bufferBeforeMin,
       bufferAfterMin: savedCalendar.bufferAfterMin,
@@ -427,6 +431,7 @@ export class CalendarsService {
   async findByOrganizationPaginated(
     organizationId: string,
     userId: string,
+    access: OrganizationAccess,
     query: CalendarQueryDto,
   ): Promise<PaginatedCalendarResponseDto> {
     const {
@@ -551,7 +556,13 @@ export class CalendarsService {
       allowCancellation: calendar.allowCancellation,
       cancellationCutoffMin: calendar.cancellationCutoffMin,
       organizationId,
-      role: (roleMap.get(calendar.id) as CalendarRole) || null,
+      role: roleMap.get(calendar.id) ?? null,
+      accessRole: resolveEffectiveRole(CalendarRole, {
+        isGlobalAdmin: access.isGlobalAdmin,
+        memberRole: roleMap.get(calendar.id) ?? null,
+        orgRole: access.orgRole,
+        orgVisible: calendar.visibility === CalendarVisibility.ORGANIZATION,
+      }),
       tags: tagsByCalendar.get(calendar.id) || [],
       members: membersByCalendar.get(calendar.id) || [],
       promotedLinkCount: promotedCounts.get(calendar.id) ?? 0,
@@ -588,6 +599,7 @@ export class CalendarsService {
   async update(
     calendar: Calendar,
     calendarMember: CalendarMember | null,
+    accessRole: CalendarRole | null,
     userId: string,
     dto: UpdateCalendarDto,
   ): Promise<CalendarResponseDto> {
@@ -607,7 +619,7 @@ export class CalendarsService {
       changes.color = { old: calendar.color, new: dto.color };
     }
     if (dto.visibility && dto.visibility !== calendar.visibility) {
-      if (calendarMember?.role !== CalendarRole.OWNER) {
+      if (accessRole !== CalendarRole.OWNER) {
         throw new ForbiddenException('Only the calendar owner can change visibility');
       }
       changes.visibility = { old: calendar.visibility, new: dto.visibility };
@@ -665,7 +677,7 @@ export class CalendarsService {
 
     const updatedCalendar = await this.findById(calendar.id);
 
-    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null, accessRole);
   }
 
   async delete(calendar: Calendar, userId: string): Promise<void> {
@@ -700,6 +712,7 @@ export class CalendarsService {
   async uploadAvatar(
     calendarId: string,
     calendarMember: CalendarMember | null,
+    accessRole: CalendarRole | null,
     file: Express.Multer.File,
   ): Promise<CalendarResponseDto> {
     const calendar = await this.findById(calendarId);
@@ -756,12 +769,13 @@ export class CalendarsService {
       },
     });
 
-    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null, accessRole);
   }
 
   async deleteAvatar(
     calendarId: string,
     calendarMember: CalendarMember | null,
+    accessRole: CalendarRole | null,
   ): Promise<CalendarResponseDto> {
     const calendar = await this.findById(calendarId);
 
@@ -792,6 +806,6 @@ export class CalendarsService {
       },
     });
 
-    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null);
+    return this.toCalendarResponse(updatedCalendar, calendarMember?.role ?? null, accessRole);
   }
 }

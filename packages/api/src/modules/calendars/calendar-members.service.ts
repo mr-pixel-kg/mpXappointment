@@ -124,11 +124,11 @@ export class CalendarMembersService {
 
   async addMember(
     calendar: Calendar,
-    actorMember: CalendarMember | null,
+    actorRole: CalendarRole | null,
     actorUserId: string,
     dto: AddCalendarMemberDto,
   ): Promise<CalendarMemberResponseDto> {
-    if (dto.role === CalendarRole.OWNER && actorMember?.role !== CalendarRole.OWNER) {
+    if (dto.role === CalendarRole.OWNER && actorRole !== CalendarRole.OWNER) {
       throw new ForbiddenException('Only the calendar owner can assign owner role');
     }
 
@@ -189,7 +189,7 @@ export class CalendarMembersService {
   async updateMemberRole(
     calendarId: string,
     memberId: string,
-    actorMember: CalendarMember | null,
+    actorRole: CalendarRole | null,
     actorUserId: string,
     dto: UpdateCalendarMemberDto,
   ): Promise<CalendarMemberResponseDto> {
@@ -210,7 +210,7 @@ export class CalendarMembersService {
     }
 
     if (targetMember.role === CalendarRole.OWNER || dto.role === CalendarRole.OWNER) {
-      if (actorMember?.role !== CalendarRole.OWNER) {
+      if (actorRole !== CalendarRole.OWNER) {
         throw new ForbiddenException('Only the calendar owner can modify owner roles');
       }
     }

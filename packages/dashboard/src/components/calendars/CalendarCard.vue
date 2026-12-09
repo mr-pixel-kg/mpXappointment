@@ -37,7 +37,7 @@ function getMemberInitials(firstName: string, lastName: string) {
 }
 
 const isPublic = computed(() => props.calendar.visibility === 'organization');
-const isLocked = computed(() => props.calendar.visibility === 'private' && !props.calendar.role);
+const isLocked = computed(() => !props.calendar.accessRole);
 const promotedLinkCount = computed(() => props.calendar.promotedLinkCount ?? 0);
 const showPromotedEntry = computed(() => promotedLinkCount.value > 0);
 const dimClass = computed(() => (isLocked.value ? 'opacity-50' : ''));

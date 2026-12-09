@@ -84,17 +84,10 @@ function getFullName(user: FormMemberResponseDto['user']): string {
   return user.username;
 }
 
-function canManageRole(member: FormMemberResponseDto): boolean {
-  if (props.currentUserRole !== 'owner') return false;
-  if (member.user.id === props.currentUserId) return false;
-  return member.role !== 'owner';
-}
-
-function canRemoveMember(member: FormMemberResponseDto): boolean {
+function canManageMember(member: FormMemberResponseDto): boolean {
   if (props.currentUserRole !== 'owner' && props.currentUserRole !== 'editor') return false;
   if (member.user.id === props.currentUserId) return false;
-  if (member.role === 'owner') return false;
-  return !(props.currentUserRole === 'editor' && member.role === 'editor');
+  return member.role !== 'owner';
 }
 
 const canAddMembers = computed(() => {
@@ -232,7 +225,7 @@ function confirmRemove() {
               </TableCell>
 
               <TableCell class="text-right">
-                <DropdownMenu v-if="canManageRole(row.original) || canRemoveMember(row.original)">
+                <DropdownMenu v-if="canManageMember(row.original)">
                   <DropdownMenuTrigger as-child>
                     <Button
                       variant="ghost"
@@ -244,7 +237,7 @@ function confirmRemove() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuSub v-if="canManageRole(row.original)">
+                    <DropdownMenuSub v-if="canManageMember(row.original)">
                       <DropdownMenuSubTrigger>
                         {{ t('forms.settings.membersManager.changeRole') }}
                       </DropdownMenuSubTrigger>
@@ -264,10 +257,10 @@ function confirmRemove() {
                       </DropdownMenuSubContent>
                     </DropdownMenuSub>
                     <DropdownMenuSeparator
-                      v-if="canManageRole(row.original) && canRemoveMember(row.original)"
+                      v-if="canManageMember(row.original)"
                     />
                     <DropdownMenuItem
-                      v-if="canRemoveMember(row.original)"
+                      v-if="canManageMember(row.original)"
                       class="text-destructive focus:text-destructive"
                       @click="handleRemoveClick(row.original)"
                     >

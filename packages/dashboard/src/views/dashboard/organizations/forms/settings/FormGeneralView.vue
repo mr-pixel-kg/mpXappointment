@@ -9,7 +9,7 @@ import { useOrganizationStore } from '@/stores/organization.store';
 
 const { t } = useI18n();
 const formStore = useFormStore();
-const { isOwner } = storeToRefs(formStore);
+const { isOwner, isEditor, canLeave } = storeToRefs(formStore);
 const { currentOrganization } = storeToRefs(useOrganizationStore());
 const {
   currentForm,
@@ -35,6 +35,7 @@ const {
         <FormGeneralForm
           :current-values="generalCurrentValues"
           :is-owner="isOwner"
+          :can-edit="isEditor"
           :is-loading="updateLoading"
           @submit="handleGeneralUpdate"
         />
@@ -54,7 +55,7 @@ const {
           :organization-name="currentOrganization?.name"
           :favicon-loading="faviconLoading"
           :is-saving="updateLoading"
-          :can-edit-favicon="isOwner"
+          :can-edit="isEditor"
           @upload="handleUploadFavicon"
           @delete-favicon="handleDeleteFavicon"
           @submit="handleGeneralUpdate"
@@ -64,6 +65,7 @@ const {
 
     <FormDangerZone
       :is-owner="isOwner"
+      :can-leave="canLeave"
       :is-loading="deleteLoading"
       :form-name="generalCurrentValues.name"
       @delete="handleDeleteForm"

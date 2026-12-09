@@ -26,7 +26,7 @@ function getMemberInitials(firstName: string, lastName: string) {
 }
 
 const isPublic = computed(() => props.form.visibility === 'organization');
-const isLocked = computed(() => props.form.visibility === 'private' && !props.form.role);
+const isLocked = computed(() => !props.form.accessRole);
 const sortedMembers = computed(() => {
   const members = props.form.members || [];
   return [...members].sort((a, b) => {

@@ -28,11 +28,15 @@ import { FAVICON_VALIDATION } from '../../storage/constants/storage.constants';
 import { FaviconValidationPipe } from '../../storage/file-validation.pipe';
 
 import { ActiveForm } from '../../common/decorators/active-form.decorator';
+import { FormRole } from '../../common/enums/form-role.enum';
+import { FormVisibility } from '../../common/enums/form-visibility.enum';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
 import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import type { OrganizationAccess } from '../rbac/effective-role';
+import { resolveEffectiveRole } from '../rbac/effective-role';
 import { FormsService } from './forms.service';
 import { FormMembersService } from './form-members.service';
 import { AddFormMemberDto } from './dto/add-form-member.dto';
@@ -96,10 +100,16 @@ export class FormsController {
   })
   async findAll(
     @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('access') access: OrganizationAccess,
     @ActiveUser() activeUser: ActiveUserData,
     @Query() query: FormQueryDto,
   ): Promise<PaginatedFormResponseDto> {
-    return this.formsService.findByOrganizationPaginated(organization.id, activeUser.userId, query);
+    return this.formsService.findByOrganizationPaginated(
+      organization.id,
+      activeUser.userId,
+      access,
+      query,
+    );
   }
 
   @Get('organizations/:organizationId/forms/by-slug/:slug')
@@ -111,12 +121,19 @@ export class FormsController {
   @ApiResponse({ status: 404, description: 'Form not found' })
   async findBySlug(
     @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('access') access: OrganizationAccess,
     @Param('slug') slug: string,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<FormResponseDto> {
     const form = await this.formsService.findBySlug(organization.id, slug);
     const formMember = await this.formMembersService.findMemberByUserId(form.id, activeUser.userId);
-    return this.formsService.toFormResponse(form, formMember?.role ?? null);
+    const memberRole = formMember?.role ?? null;
+    const accessRole = resolveEffectiveRole(FormRole, {
+      ...access,
+      memberRole,
+      orgVisible: form.visibility === FormVisibility.ORGANIZATION,
+    });
+    return this.formsService.toFormResponse(form, memberRole, accessRole);
   }
 
   @Get('organizations/:organizationId/forms/:formId')
@@ -130,8 +147,9 @@ export class FormsController {
   findOne(
     @ActiveForm('form') form: Form,
     @ActiveForm('formMember') formMember: FormMember | null,
+    @ActiveForm('accessRole') accessRole: FormRole | null,
   ): FormResponseDto {
-    return this.formsService.toFormResponse(form, formMember?.role ?? null);
+    return this.formsService.toFormResponse(form, formMember?.role ?? null, accessRole);
   }
 
   @Patch('organizations/:organizationId/forms/:formId')
@@ -146,10 +164,11 @@ export class FormsController {
   async update(
     @ActiveForm('form') form: Form,
     @ActiveForm('formMember') formMember: FormMember | null,
+    @ActiveForm('accessRole') accessRole: FormRole | null,
     @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: UpdateFormDto,
   ): Promise<FormResponseDto> {
-    return this.formsService.update(form, formMember, activeUser.userId, dto);
+    return this.formsService.update(form, formMember, accessRole, activeUser.userId, dto);
   }
 
   @Delete('organizations/:organizationId/forms/:formId')
@@ -185,9 +204,17 @@ export class FormsController {
   async uploadFavicon(
     @ActiveForm('form') form: Form,
     @ActiveForm('formMember') formMember: FormMember | null,
+    @ActiveForm('accessRole') accessRole: FormRole | null,
+    @ActiveUser() activeUser: ActiveUserData,
     @UploadedFile(FaviconValidationPipe) file: Express.Multer.File,
   ): Promise<FormResponseDto> {
-    return this.formsService.uploadFavicon(form.id, formMember, file);
+    return this.formsService.uploadFavicon(
+      form.id,
+      formMember,
+      accessRole,
+      activeUser.userId,
+      file,
+    );
   }
 
   @Delete('organizations/:organizationId/forms/:formId/favicon')
@@ -200,8 +227,10 @@ export class FormsController {
   async deleteFavicon(
     @ActiveForm('form') form: Form,
     @ActiveForm('formMember') formMember: FormMember | null,
+    @ActiveForm('accessRole') accessRole: FormRole | null,
+    @ActiveUser() activeUser: ActiveUserData,
   ): Promise<FormResponseDto> {
-    return this.formsService.deleteFavicon(form.id, formMember);
+    return this.formsService.deleteFavicon(form.id, formMember, accessRole, activeUser.userId);
   }
 
   @Get('organizations/:organizationId/forms/:formId/schema')
@@ -269,11 +298,11 @@ export class FormsController {
   @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
   async addMember(
     @ActiveForm('form') form: Form,
-    @ActiveForm('formMember') actorMember: FormMember | null,
+    @ActiveForm('accessRole') actorRole: FormRole | null,
     @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: AddFormMemberDto,
   ): Promise<FormMemberResponseDto> {
-    return this.formMembersService.addMember(form, actorMember, activeUser.userId, dto);
+    return this.formMembersService.addMember(form, actorRole, activeUser.userId, dto);
   }
 
   @Patch('organizations/:organizationId/forms/:formId/members/:memberId')
@@ -289,7 +318,7 @@ export class FormsController {
   @ApiResponse({ status: 404, description: 'Member not found' })
   async updateMemberRole(
     @ActiveForm('form') form: Form,
-    @ActiveForm('formMember') actorMember: FormMember | null,
+    @ActiveForm('accessRole') actorRole: FormRole | null,
     @Param('memberId', ParseUUIDPipe) memberId: string,
     @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: UpdateFormMemberDto,
@@ -297,7 +326,7 @@ export class FormsController {
     return this.formMembersService.updateMemberRole(
       form.id,
       memberId,
-      actorMember,
+      actorRole,
       activeUser.userId,
       dto,
     );

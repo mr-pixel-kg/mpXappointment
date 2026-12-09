@@ -179,7 +179,7 @@ describe('FormMembersService', () => {
       });
       formMemberRepo.findOne!.mockResolvedValue(memberWithRelations);
 
-      const result = await service.addMember(form, actorMember, 'actor-user', {
+      const result = await service.addMember(form, actorMember.role, 'actor-user', {
         userId: 'new-user',
         role: FormRole.EDITOR,
       });
@@ -214,7 +214,7 @@ describe('FormMembersService', () => {
       const actorMember = createMockFormMember({ role: FormRole.EDITOR });
 
       await expect(
-        service.addMember(form, actorMember, 'actor-user', {
+        service.addMember(form, actorMember.role, 'actor-user', {
           userId: 'new-user',
           role: FormRole.OWNER,
         }),
@@ -226,7 +226,7 @@ describe('FormMembersService', () => {
       mockMembershipsService.findByUserAndOrg.mockResolvedValue(null);
 
       await expect(
-        service.addMember(form, actorMember, 'actor-user', {
+        service.addMember(form, actorMember.role, 'actor-user', {
           userId: 'non-org-user',
           role: FormRole.VIEWER,
         }),
@@ -242,7 +242,7 @@ describe('FormMembersService', () => {
       formMemberRepo.createQueryBuilder!.mockReturnValue(existingQb as never);
 
       await expect(
-        service.addMember(form, actorMember, 'actor-user', {
+        service.addMember(form, actorMember.role, 'actor-user', {
           userId: 'existing-user',
           role: FormRole.VIEWER,
         }),
@@ -280,7 +280,7 @@ describe('FormMembersService', () => {
       });
       formMemberRepo.findOne!.mockResolvedValue(memberWithRelations);
 
-      const result = await service.addMember(form, actorMember, 'actor-user', {
+      const result = await service.addMember(form, actorMember.role, 'actor-user', {
         userId: 'new-user',
       });
 
@@ -315,7 +315,7 @@ describe('FormMembersService', () => {
       const result = await service.updateMemberRole(
         'form-1',
         'member-1',
-        actorMember,
+        actorMember.role,
         'actor-user',
         { role: FormRole.EDITOR },
       );
@@ -362,7 +362,7 @@ describe('FormMembersService', () => {
       formMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
 
       await expect(
-        service.updateMemberRole('form-1', 'member-1', actorMember, 'actor-user', {
+        service.updateMemberRole('form-1', 'member-1', actorMember.role, 'actor-user', {
           role: FormRole.VIEWER,
         }),
       ).rejects.toThrow(new BadRequestException('Cannot change your own role'));
@@ -382,7 +382,7 @@ describe('FormMembersService', () => {
       formMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
 
       await expect(
-        service.updateMemberRole('form-1', 'member-1', actorMember, 'actor-user', {
+        service.updateMemberRole('form-1', 'member-1', actorMember.role, 'actor-user', {
           role: FormRole.EDITOR,
         }),
       ).rejects.toThrow(new ForbiddenException('Only the form owner can modify owner roles'));

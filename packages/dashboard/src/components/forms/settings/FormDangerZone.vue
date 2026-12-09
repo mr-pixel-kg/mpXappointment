@@ -9,6 +9,7 @@ const { t } = useI18n();
 defineProps<{
   formName: string;
   isOwner?: boolean;
+  canLeave?: boolean;
   isLoading?: boolean;
 }>();
 
@@ -22,7 +23,7 @@ const leaveDialogOpen = ref(false);
 </script>
 
 <template>
-  <DangerZoneCard>
+  <DangerZoneCard v-if="isOwner || canLeave">
     <DangerZoneRow
       v-if="isOwner"
       :title="t('forms.settings.dangerZone.deleteForm')"
@@ -36,7 +37,7 @@ const leaveDialogOpen = ref(false);
       </Button>
     </DangerZoneRow>
     <DangerZoneRow
-      v-else
+      v-if="canLeave"
       :title="t('forms.settings.dangerZone.leaveForm')"
       :description="t('forms.settings.dangerZone.leaveDescription')"
     >

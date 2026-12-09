@@ -18,6 +18,7 @@ import {
 } from '../../test/factories';
 import { FormRole } from '../../common/enums/form-role.enum';
 import { FormVisibility } from '../../common/enums/form-visibility.enum';
+import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { ImageService } from '../../storage/image.service';
 import { StorageService } from '../../storage/storage.service';
@@ -142,7 +143,7 @@ describe('FormsService', () => {
         organization: mockOrg,
       });
 
-      const result = service.toFormResponse(mockForm, FormRole.OWNER);
+      const result = service.toFormResponse(mockForm, FormRole.OWNER, FormRole.OWNER);
 
       expect(result).toEqual({
         id: 'form-1',
@@ -157,6 +158,7 @@ describe('FormsService', () => {
         stepper: true,
         organizationId: 'org-1',
         role: FormRole.OWNER,
+        accessRole: FormRole.OWNER,
         tags: [],
         createdAt: mockForm.createdAt,
         updatedAt: mockForm.updatedAt,
@@ -167,7 +169,7 @@ describe('FormsService', () => {
       const mockOrg = createMockOrganization({ id: 'org-1' });
       const mockForm = createMockForm({ organization: mockOrg });
 
-      const result = service.toFormResponse(mockForm, null);
+      const result = service.toFormResponse(mockForm, null, FormRole.VIEWER);
 
       expect(result.role).toBeNull();
       expect(result.organizationId).toBe('org-1');
@@ -386,7 +388,13 @@ describe('FormsService', () => {
           Promise.resolve(where.calendar.id === 'cal-taken'),
       );
 
-      const result = await service.update(mockForm, mockFormMember, 'user-1', dto);
+      const result = await service.update(
+        mockForm,
+        mockFormMember,
+        mockFormMember.role,
+        'user-1',
+        dto,
+      );
 
       expect(formRepository.update).toHaveBeenCalledWith('form-1', dto);
       expect(calendarFormRepository.find).toHaveBeenCalledWith({
@@ -444,9 +452,9 @@ describe('FormsService', () => {
 
       const dto = { visibility: FormVisibility.ORGANIZATION };
 
-      await expect(service.update(mockForm, mockFormMember, 'user-1', dto)).rejects.toThrow(
-        new ForbiddenException('Only the form owner can change visibility'),
-      );
+      await expect(
+        service.update(mockForm, mockFormMember, mockFormMember.role, 'user-1', dto),
+      ).rejects.toThrow(new ForbiddenException('Only the form owner can change visibility'));
     });
 
     it('should allow owner to change visibility', async () => {
@@ -475,7 +483,13 @@ describe('FormsService', () => {
       formRepository.update!.mockResolvedValue({ affected: 1 });
       formRepository.findOne!.mockResolvedValue(updatedForm);
 
-      const result = await service.update(mockForm, mockFormMember, 'user-1', dto);
+      const result = await service.update(
+        mockForm,
+        mockFormMember,
+        mockFormMember.role,
+        'user-1',
+        dto,
+      );
 
       expect(result.visibility).toBe(FormVisibility.ORGANIZATION);
       expect(mockAuditService.log).toHaveBeenCalledWith(
@@ -507,7 +521,7 @@ describe('FormsService', () => {
       formRepository.update!.mockResolvedValue({ affected: 1 });
       formRepository.findOne!.mockResolvedValue(mockForm);
 
-      await service.update(mockForm, mockFormMember, 'user-1', dto);
+      await service.update(mockForm, mockFormMember, mockFormMember.role, 'user-1', dto);
 
       expect(formRepository.update).toHaveBeenCalledWith('form-1', dto);
       expect(mockAuditService.log).not.toHaveBeenCalled();
@@ -632,6 +646,7 @@ describe('FormsService', () => {
   describe('findByOrganizationPaginated', () => {
     const organizationId = 'org-1';
     const userId = 'user-1';
+    const orgAccess = { isGlobalAdmin: false, orgRole: OrganizationRole.MEMBER };
 
     const setupPaginatedMocks = () => {
       const mockFormQb = createMockQueryBuilder<Form>();
@@ -668,7 +683,12 @@ describe('FormsService', () => {
 
       formMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
-      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+      const result = await service.findByOrganizationPaginated(
+        organizationId,
+        userId,
+        orgAccess,
+        {},
+      );
 
       expect(paginate).toHaveBeenCalledWith(mockFormQb, { page: 1, limit: 20 });
       expect(mockFormQb.orderBy).toHaveBeenCalledWith('MIN(gt.position)', 'ASC', 'NULLS FIRST');
@@ -686,7 +706,7 @@ describe('FormsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         visibility: FormVisibility.ORGANIZATION,
       });
 
@@ -703,7 +723,7 @@ describe('FormsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         isActive: false,
       });
 
@@ -720,7 +740,7 @@ describe('FormsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         role: FormRole.EDITOR,
       });
 
@@ -738,7 +758,7 @@ describe('FormsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         search: 'contact',
       });
 
@@ -755,7 +775,7 @@ describe('FormsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         sort: FormSortField.CREATED_AT,
         order: SortOrder.DESC,
       });
@@ -786,7 +806,12 @@ describe('FormsService', () => {
 
       formMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
-      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+      const result = await service.findByOrganizationPaginated(
+        organizationId,
+        userId,
+        orgAccess,
+        {},
+      );
 
       expect(result.items[0].members).toHaveLength(5);
     });
@@ -799,7 +824,12 @@ describe('FormsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+      const result = await service.findByOrganizationPaginated(
+        organizationId,
+        userId,
+        orgAccess,
+        {},
+      );
 
       expect(result.items).toHaveLength(0);
       expect(result.meta.totalItems).toBe(0);

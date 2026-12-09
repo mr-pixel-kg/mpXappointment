@@ -9,6 +9,7 @@ import { useTags } from '@/composables/useTags';
 import { TagScope } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -89,6 +90,7 @@ const props = defineProps<{
     tagIds: string[];
   };
   isOwner?: boolean;
+  canEdit?: boolean;
   isLoading?: boolean;
 }>();
 
@@ -501,7 +503,8 @@ defineExpose({ reset: resetForm });
       </div>
 
       <div class="flex justify-end">
-        <Button
+        <PermissionButton
+          :allowed="!!props.canEdit"
           type="submit"
           :disabled="!hasChanges || props.isLoading"
         >
@@ -510,7 +513,7 @@ defineExpose({ reset: resetForm });
             class="animate-spin"
           />
           {{ props.isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-        </Button>
+        </PermissionButton>
       </div>
     </FieldGroup>
   </form>

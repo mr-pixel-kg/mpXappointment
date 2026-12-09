@@ -16,7 +16,7 @@ import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
 const { t } = useI18n();
 const calendarStore = useCalendarStore();
 const { currentCalendar } = storeToRefs(calendarStore);
-const { isOwner, isMember, canEditCalendar } = useCalendarPermissions();
+const { isOwner, canLeaveCalendar, canEditCalendar } = useCalendarPermissions();
 const {
   generalCurrentValues,
   policyCurrentValues,
@@ -85,7 +85,7 @@ const calendarInitials = computed(() => {
 
     <CalendarDangerZone
       :is-owner="isOwner"
-      :is-member="isMember"
+      :can-leave="canLeaveCalendar"
       :is-loading="deleteLoading"
       :calendar-name="generalCurrentValues.name"
       @delete="handleDeleteCalendar"

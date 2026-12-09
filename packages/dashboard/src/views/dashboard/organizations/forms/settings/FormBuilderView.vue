@@ -8,13 +8,14 @@ import { useFormStore } from '@/stores/form.store';
 import { useOrganizationStore } from '@/stores/organization.store';
 import { formsApi } from '@/api/forms.api';
 import { toast } from 'vue-sonner';
+import { getApiErrorMessage } from '@/utils/error';
 import { FormBuilder } from '@/components/forms/builder';
 import type { FormSchema } from '@/types';
 
 const { t } = useI18n();
 const formStore = useFormStore();
 const organizationStore = useOrganizationStore();
-const { currentForm } = storeToRefs(formStore);
+const { currentForm, isEditor } = storeToRefs(formStore);
 const { currentOrganizationId } = storeToRefs(organizationStore);
 
 const schema = ref<FormSchema | null>(null);
@@ -58,8 +59,8 @@ async function handleSave(newSchema: FormSchema) {
     );
     schema.value = newSchema;
     toast.success(t('forms.settings.builder.saveSuccess'));
-  } catch {
-    toast.error(t('forms.settings.builder.saveError'));
+  } catch (error) {
+    toast.error(getApiErrorMessage(error, t('forms.settings.builder.saveError')));
   } finally {
     isSaving.value = false;
   }
@@ -106,6 +107,7 @@ async function handleSave(newSchema: FormSchema) {
           v-else
           :schema="schema"
           :is-loading="isSaving"
+          :can-edit="isEditor"
           @save="handleSave"
         />
       </CardContent>

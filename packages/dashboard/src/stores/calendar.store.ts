@@ -13,10 +13,14 @@ export const useCalendarStore = defineStore('calendar', () => {
 
   const currentCalendarId = computed(() => currentCalendar.value?.id ?? null);
   const currentCalendarSlug = computed(() => currentCalendar.value?.slug ?? null);
-  const currentUserRole = computed(() => currentCalendar.value?.role ?? null);
-  const isMember = computed(() => currentCalendar.value?.role !== null);
-  const isOwner = computed(() => currentCalendar.value?.role === 'owner');
-  const isEditor = computed(() => ['owner', 'editor'].includes(currentCalendar.value?.role ?? ''));
+  const membershipRole = computed(() => currentCalendar.value?.role ?? null);
+  const currentUserRole = computed(() => currentCalendar.value?.accessRole ?? null);
+  const isMember = computed(() => membershipRole.value !== null);
+  const isOwner = computed(() => currentUserRole.value === 'owner');
+  const isEditor = computed(
+    () => currentUserRole.value === 'owner' || currentUserRole.value === 'editor',
+  );
+  const canLeave = computed(() => isMember.value && membershipRole.value !== 'owner');
 
   async function setCurrentBySlug(slug: string): Promise<boolean> {
     const organizationId = organizationStore.currentOrganizationId;
@@ -86,10 +90,12 @@ export const useCalendarStore = defineStore('calendar', () => {
 
     currentCalendarId,
     currentCalendarSlug,
+    membershipRole,
     currentUserRole,
     isMember,
     isOwner,
     isEditor,
+    canLeave,
 
     setCurrentBySlug,
     setCurrentById,

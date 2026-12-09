@@ -24,11 +24,15 @@ import {
 } from '@nestjs/swagger';
 
 import { ActiveCalendar } from '../../common/decorators/active-calendar.decorator';
+import { CalendarRole } from '../../common/enums/calendar-role.enum';
+import { CalendarVisibility } from '../../common/enums/calendar-visibility.enum';
 import { ActiveOrganization } from '../../common/decorators/active-organization.decorator';
 import { ActiveUser } from '../auth/decorators/active-user.decorator';
 import type { ActiveUserData } from '../auth/interfaces/active-user.interface';
 import { Organization } from '../organizations/entities/organization.entity';
 import { RequirePermissions } from '../rbac/decorators/require-permissions.decorator';
+import type { OrganizationAccess } from '../rbac/effective-role';
+import { resolveEffectiveRole } from '../rbac/effective-role';
 import { CalendarFormsService } from './calendar-forms.service';
 import { CalendarMembersService } from './calendar-members.service';
 import { CalendarsService } from './calendars.service';
@@ -102,12 +106,14 @@ export class CalendarsController {
   })
   async findAll(
     @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('access') access: OrganizationAccess,
     @ActiveUser() activeUser: ActiveUserData,
     @Query() query: CalendarQueryDto,
   ): Promise<PaginatedCalendarResponseDto> {
     return this.calendarsService.findByOrganizationPaginated(
       organization.id,
       activeUser.userId,
+      access,
       query,
     );
   }
@@ -121,6 +127,7 @@ export class CalendarsController {
   @ApiResponse({ status: 404, description: 'Calendar not found' })
   async findBySlug(
     @ActiveOrganization('organization') organization: Organization,
+    @ActiveOrganization('access') access: OrganizationAccess,
     @Param('slug') slug: string,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<CalendarResponseDto> {
@@ -129,7 +136,13 @@ export class CalendarsController {
       calendar.id,
       activeUser.userId,
     );
-    return this.calendarsService.toCalendarResponse(calendar, calendarMember?.role ?? null);
+    const memberRole = calendarMember?.role ?? null;
+    const accessRole = resolveEffectiveRole(CalendarRole, {
+      ...access,
+      memberRole,
+      orgVisible: calendar.visibility === CalendarVisibility.ORGANIZATION,
+    });
+    return this.calendarsService.toCalendarResponse(calendar, memberRole, accessRole);
   }
 
   @Get('organizations/:organizationId/calendars/:calendarId')
@@ -143,8 +156,13 @@ export class CalendarsController {
   findOne(
     @ActiveCalendar('calendar') calendar: Calendar,
     @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
+    @ActiveCalendar('accessRole') accessRole: CalendarRole | null,
   ): CalendarResponseDto {
-    return this.calendarsService.toCalendarResponse(calendar, calendarMember?.role ?? null);
+    return this.calendarsService.toCalendarResponse(
+      calendar,
+      calendarMember?.role ?? null,
+      accessRole,
+    );
   }
 
   @Patch('organizations/:organizationId/calendars/:calendarId')
@@ -159,10 +177,17 @@ export class CalendarsController {
   async update(
     @ActiveCalendar('calendar') calendar: Calendar,
     @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
+    @ActiveCalendar('accessRole') accessRole: CalendarRole | null,
     @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: UpdateCalendarDto,
   ): Promise<CalendarResponseDto> {
-    return this.calendarsService.update(calendar, calendarMember, activeUser.userId, dto);
+    return this.calendarsService.update(
+      calendar,
+      calendarMember,
+      accessRole,
+      activeUser.userId,
+      dto,
+    );
   }
 
   @Delete('organizations/:organizationId/calendars/:calendarId')
@@ -209,11 +234,11 @@ export class CalendarsController {
   @ApiResponse({ status: 403, description: 'Requires editor or owner access' })
   async addMember(
     @ActiveCalendar('calendar') calendar: Calendar,
-    @ActiveCalendar('calendarMember') actorMember: CalendarMember | null,
+    @ActiveCalendar('accessRole') actorRole: CalendarRole | null,
     @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: AddCalendarMemberDto,
   ): Promise<CalendarMemberResponseDto> {
-    return this.calendarMembersService.addMember(calendar, actorMember, activeUser.userId, dto);
+    return this.calendarMembersService.addMember(calendar, actorRole, activeUser.userId, dto);
   }
 
   @Patch('organizations/:organizationId/calendars/:calendarId/members/:memberId')
@@ -229,7 +254,7 @@ export class CalendarsController {
   @ApiResponse({ status: 404, description: 'Member not found' })
   async updateMemberRole(
     @ActiveCalendar('calendar') calendar: Calendar,
-    @ActiveCalendar('calendarMember') actorMember: CalendarMember | null,
+    @ActiveCalendar('accessRole') actorRole: CalendarRole | null,
     @Param('memberId', ParseUUIDPipe) memberId: string,
     @ActiveUser() activeUser: ActiveUserData,
     @Body() dto: UpdateCalendarMemberDto,
@@ -237,7 +262,7 @@ export class CalendarsController {
     return this.calendarMembersService.updateMemberRole(
       calendar.id,
       memberId,
-      actorMember,
+      actorRole,
       activeUser.userId,
       dto,
     );
@@ -313,9 +338,10 @@ export class CalendarsController {
   async uploadAvatar(
     @ActiveCalendar('calendar') calendar: Calendar,
     @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
+    @ActiveCalendar('accessRole') accessRole: CalendarRole | null,
     @UploadedFile(AvatarValidationPipe) file: Express.Multer.File,
   ): Promise<CalendarResponseDto> {
-    return this.calendarsService.uploadAvatar(calendar.id, calendarMember, file);
+    return this.calendarsService.uploadAvatar(calendar.id, calendarMember, accessRole, file);
   }
 
   @Delete('organizations/:organizationId/calendars/:calendarId/avatar')
@@ -333,8 +359,9 @@ export class CalendarsController {
   async deleteAvatar(
     @ActiveCalendar('calendar') calendar: Calendar,
     @ActiveCalendar('calendarMember') calendarMember: CalendarMember | null,
+    @ActiveCalendar('accessRole') accessRole: CalendarRole | null,
   ): Promise<CalendarResponseDto> {
-    return await this.calendarsService.deleteAvatar(calendar.id, calendarMember);
+    return await this.calendarsService.deleteAvatar(calendar.id, calendarMember, accessRole);
   }
 
   @Get('organizations/:organizationId/calendars/:calendarId/promoted-links')

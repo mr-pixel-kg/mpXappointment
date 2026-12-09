@@ -41,6 +41,7 @@ export interface FormResponseDto {
   stepper: boolean;
   organizationId: string;
   role: FormRole | null;
+  accessRole?: FormRole | null;
   tags?: TagResponseDto[];
   members?: FormMemberPreview[];
   createdAt: string;

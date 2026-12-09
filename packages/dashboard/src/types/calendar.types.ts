@@ -41,6 +41,7 @@ export interface CalendarResponseDto {
   timezone: IANATimezone;
   organizationId: string;
   role: CalendarRole | null;
+  accessRole?: CalendarRole | null;
   tags?: TagResponseDto[];
   members?: CalendarMemberPreview[];
   promotedLinkCount?: number;

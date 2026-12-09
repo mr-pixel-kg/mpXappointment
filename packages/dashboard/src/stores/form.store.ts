@@ -13,9 +13,14 @@ export const useFormStore = defineStore('form', () => {
 
   const currentFormId = computed(() => currentForm.value?.id ?? null);
   const currentFormSlug = computed(() => currentForm.value?.slug ?? null);
-  const currentUserRole = computed(() => currentForm.value?.role ?? null);
-  const isOwner = computed(() => currentForm.value?.role === 'owner');
-  const isEditor = computed(() => ['owner', 'editor'].includes(currentForm.value?.role ?? ''));
+  const membershipRole = computed(() => currentForm.value?.role ?? null);
+  const currentUserRole = computed(() => currentForm.value?.accessRole ?? null);
+  const isMember = computed(() => membershipRole.value !== null);
+  const isOwner = computed(() => currentUserRole.value === 'owner');
+  const isEditor = computed(
+    () => currentUserRole.value === 'owner' || currentUserRole.value === 'editor',
+  );
+  const canLeave = computed(() => isMember.value && membershipRole.value !== 'owner');
 
   async function setCurrentBySlug(slug: string): Promise<boolean> {
     const organizationId = organizationStore.currentOrganizationId;
@@ -85,9 +90,12 @@ export const useFormStore = defineStore('form', () => {
 
     currentFormId,
     currentFormSlug,
+    membershipRole,
     currentUserRole,
+    isMember,
     isOwner,
     isEditor,
+    canLeave,
 
     setCurrentBySlug,
     setCurrentById,

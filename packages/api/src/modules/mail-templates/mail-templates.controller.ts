@@ -45,7 +45,7 @@ export class MailTemplatesController {
   constructor(private readonly mailTemplatesService: MailTemplatesService) {}
 
   @Get('organizations/:organizationId/forms/:formId/mail-templates')
-  @RequirePermissions(['form:form.update'])
+  @RequirePermissions(['form:form.read'])
   @ApiOperation({ summary: 'List all custom mail templates for a form' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
@@ -59,7 +59,7 @@ export class MailTemplatesController {
   }
 
   @Get('organizations/:organizationId/forms/:formId/mail-templates/:templateType/:language')
-  @RequirePermissions(['form:form.update'])
+  @RequirePermissions(['form:form.read'])
   @ApiOperation({ summary: 'Get a mail template, falling back to the built-in default' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
   @ApiParam({ name: 'formId', description: 'Form ID', format: 'uuid' })
@@ -181,7 +181,7 @@ export class MailTemplatesController {
   }
 
   @Post('organizations/:organizationId/forms/:formId/mail-templates/validate')
-  @RequirePermissions(['form:form.update'])
+  @RequirePermissions(['form:form.read'])
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Validate a template body and subject' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })
@@ -200,7 +200,7 @@ export class MailTemplatesController {
   }
 
   @Post('organizations/:organizationId/forms/:formId/mail-templates/preview')
-  @RequirePermissions(['form:form.update'])
+  @RequirePermissions(['form:form.read'])
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Render a preview of the template with sample data' })
   @ApiParam({ name: 'organizationId', description: 'Organization ID', format: 'uuid' })

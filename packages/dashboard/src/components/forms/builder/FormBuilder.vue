@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Save } from 'lucide-vue-next';
-import { Button } from '@/components/ui/button';
+import PermissionButton from '@/components/PermissionButton.vue';
 import { Separator } from '@/components/ui/separator';
 import StepList from './StepList.vue';
 import StepEditor from './StepEditor.vue';
@@ -13,6 +13,7 @@ import { FormStepType, type FormSchema, type FormStep, type FormField } from '@/
 const props = defineProps<{
   schema: FormSchema | null;
   isLoading?: boolean;
+  canEdit?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -186,14 +187,15 @@ function handleSave() {
 <template>
   <div class="flex h-full flex-col">
     <div class="flex justify-end pb-4">
-      <Button
+      <PermissionButton
+        :allowed="!!canEdit"
         type="button"
         :disabled="!hasChanges || isLoading"
         @click="handleSave"
       >
         <Save class="mr-2 h-4 w-4" />
         {{ isLoading ? t('common.status.saving') : t('common.actions.saveChanges') }}
-      </Button>
+      </PermissionButton>
     </div>
 
     <div class="flex-1">

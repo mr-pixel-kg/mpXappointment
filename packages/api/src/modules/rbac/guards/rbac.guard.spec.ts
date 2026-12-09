@@ -93,7 +93,13 @@ describe('RbacGuard', () => {
     user: { userId: string; sessionId: string },
     params: Record<string, string | string[]>,
   ) => {
-    const mockRequest = { user, params, roles: undefined as string[] | undefined };
+    const mockRequest: {
+      user: typeof user;
+      params: typeof params;
+      roles?: string[];
+      formAccessRole?: string;
+      calendarAccessRole?: string;
+    } = { user, params };
     return {
       context: {
         getHandler: jest.fn(),
@@ -386,6 +392,33 @@ describe('RbacGuard', () => {
         }),
       );
     });
+
+    it.each(['owner', 'admin'])(
+      'should grant calendar:editor to org %s on a PRIVATE calendar without membership',
+      async (orgRole) => {
+        mockReflector.getAllAndOverride.mockReturnValue(['calendar:calendar.update']);
+        mockUsersService.findById.mockResolvedValue(createMockUser({ role: Role.USER }));
+        mockRbacService.hasAnyPermission.mockReturnValue(true);
+        calendarRepository.findOne!.mockResolvedValue({
+          id: 'calendar-1',
+          visibility: CalendarVisibility.PRIVATE,
+          organization: { id: 'org-1' },
+        });
+        const mockQueryBuilder = createMockQueryBuilder<CalendarMember>();
+        mockQueryBuilder.getOne!.mockResolvedValue(null);
+        calendarMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+        membershipsRepository.findOne!.mockResolvedValue({ id: 'membership-1', role: orgRole });
+
+        const { context, request } = createMockContextWithParams(
+          { userId: 'user-1', sessionId: 'session-1' },
+          { calendarId: 'calendar-1' },
+        );
+
+        await expect(guard.canActivate(context)).resolves.toBe(true);
+        expect(request.roles).toEqual(['calendar:editor']);
+        expect(request.calendarAccessRole).toBe('editor');
+      },
+    );
   });
 
   describe('Form context', () => {
@@ -487,6 +520,56 @@ describe('RbacGuard', () => {
       await expect(guard.canActivate(context)).rejects.toThrow(
         'You do not have access to this form',
       );
+    });
+
+    it.each(['owner', 'admin'])(
+      'should grant form:editor to org %s on a PRIVATE form without membership',
+      async (orgRole) => {
+        mockReflector.getAllAndOverride.mockReturnValue(['form:form.update']);
+        mockUsersService.findById.mockResolvedValue(createMockUser({ role: Role.USER }));
+        mockRbacService.hasAnyPermission.mockReturnValue(true);
+        formRepository.findOne!.mockResolvedValue({
+          id: 'form-1',
+          visibility: FormVisibility.PRIVATE,
+          organization: { id: 'org-1' },
+        });
+        const mockQueryBuilder = createMockQueryBuilder<FormMember>();
+        mockQueryBuilder.getOne!.mockResolvedValue(null);
+        formMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+        membershipsRepository.findOne!.mockResolvedValue({ id: 'membership-1', role: orgRole });
+
+        const { context, request } = createMockContextWithParams(
+          { userId: 'user-1', sessionId: 'session-1' },
+          { formId: 'form-1' },
+        );
+
+        await expect(guard.canActivate(context)).resolves.toBe(true);
+        expect(request.roles).toEqual(['form:editor']);
+        expect(request.formAccessRole).toBe('editor');
+      },
+    );
+
+    it('should keep form:owner for an org member who owns the form', async () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['form:form.update']);
+      mockUsersService.findById.mockResolvedValue(createMockUser({ role: Role.USER }));
+      mockRbacService.hasAnyPermission.mockReturnValue(true);
+      formRepository.findOne!.mockResolvedValue({
+        id: 'form-1',
+        visibility: FormVisibility.PRIVATE,
+        organization: { id: 'org-1' },
+      });
+      const mockQueryBuilder = createMockQueryBuilder<FormMember>();
+      mockQueryBuilder.getOne!.mockResolvedValue({ role: 'owner' });
+      formMemberRepository.createQueryBuilder!.mockReturnValue(mockQueryBuilder);
+      membershipsRepository.findOne!.mockResolvedValue({ id: 'membership-1', role: 'member' });
+
+      const { context, request } = createMockContextWithParams(
+        { userId: 'user-1', sessionId: 'session-1' },
+        { formId: 'form-1' },
+      );
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+      expect(request.roles).toEqual(['form:owner']);
     });
   });
 

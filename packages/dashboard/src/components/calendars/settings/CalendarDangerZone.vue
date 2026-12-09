@@ -9,7 +9,7 @@ const { t } = useI18n();
 defineProps<{
   calendarName: string;
   isOwner?: boolean;
-  isMember?: boolean;
+  canLeave?: boolean;
   isLoading?: boolean;
 }>();
 
@@ -23,7 +23,7 @@ const leaveDialogOpen = ref(false);
 </script>
 
 <template>
-  <DangerZoneCard v-if="isOwner || isMember">
+  <DangerZoneCard v-if="isOwner || canLeave">
     <DangerZoneRow
       v-if="isOwner"
       :title="t('calendars.settings.dangerZone.deleteCalendar')"
@@ -37,7 +37,7 @@ const leaveDialogOpen = ref(false);
       </Button>
     </DangerZoneRow>
     <DangerZoneRow
-      v-else
+      v-if="canLeave"
       :title="t('calendars.settings.dangerZone.leaveCalendar')"
       :description="t('calendars.settings.dangerZone.leaveDescription')"
     >

@@ -4,7 +4,7 @@ import { useCalendarStore } from '@/stores/calendar.store';
 
 export function useCalendarPermissions() {
   const calendarStore = useCalendarStore();
-  const { currentUserRole, isMember, isOwner, isEditor } = storeToRefs(calendarStore);
+  const { currentUserRole, isMember, isOwner, isEditor, canLeave } = storeToRefs(calendarStore);
 
   const canEditCalendar = computed(() => isEditor.value);
 
@@ -18,7 +18,7 @@ export function useCalendarPermissions() {
 
   const canDeleteCalendar = computed(() => isOwner.value);
 
-  const canLeaveCalendar = computed(() => isMember.value && !isOwner.value);
+  const canLeaveCalendar = computed(() => canLeave.value);
 
   return {
     currentUserRole,

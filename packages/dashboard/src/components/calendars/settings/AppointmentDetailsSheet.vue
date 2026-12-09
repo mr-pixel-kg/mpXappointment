@@ -32,6 +32,9 @@ import {
 } from '@/composables/useCalendarAppointments';
 import { User, Mail, Phone, Calendar, Loader2, Ban, Users } from 'lucide-vue-next';
 import { AppointmentGroupRole, AppointmentStatus, type AppointmentResponseDto } from '@/types';
+import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
+
+const { canEditCalendar } = useCalendarPermissions();
 
 const props = defineProps<{
   open: boolean;
@@ -119,8 +122,12 @@ const groupMembers = computed(() =>
     return aHost - bHost;
   }),
 );
-const canConfirm = computed(() => isPending.value && !props.isConfirming && canConfirmGroup.value);
-const canCancel = computed(() => !isCancelled.value && !props.isCancelling);
+const canConfirm = computed(
+  () => canEditCalendar.value && isPending.value && !props.isConfirming && canConfirmGroup.value,
+);
+const canCancel = computed(
+  () => canEditCalendar.value && !isCancelled.value && !props.isCancelling,
+);
 const cancelActionLabel = computed(() =>
   group.value
     ? t('calendars.settings.appointments.group.cancelAction')

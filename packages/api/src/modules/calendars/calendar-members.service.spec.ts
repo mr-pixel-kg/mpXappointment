@@ -180,7 +180,7 @@ describe('CalendarMembersService', () => {
       });
       calendarMemberRepo.findOne!.mockResolvedValue(memberWithRelations);
 
-      const result = await service.addMember(calendar, actorMember, 'actor-user', {
+      const result = await service.addMember(calendar, actorMember.role, 'actor-user', {
         userId: 'new-user',
         role: CalendarRole.EDITOR,
       });
@@ -215,7 +215,7 @@ describe('CalendarMembersService', () => {
       const actorMember = createEditorCalendarMember();
 
       await expect(
-        service.addMember(calendar, actorMember, 'actor-user', {
+        service.addMember(calendar, actorMember.role, 'actor-user', {
           userId: 'new-user',
           role: CalendarRole.OWNER,
         }),
@@ -227,7 +227,7 @@ describe('CalendarMembersService', () => {
       mockMembershipsService.findByUserAndOrg.mockResolvedValue(null);
 
       await expect(
-        service.addMember(calendar, actorMember, 'actor-user', {
+        service.addMember(calendar, actorMember.role, 'actor-user', {
           userId: 'non-org-user',
           role: CalendarRole.VIEWER,
         }),
@@ -243,7 +243,7 @@ describe('CalendarMembersService', () => {
       calendarMemberRepo.createQueryBuilder!.mockReturnValue(existingQb as never);
 
       await expect(
-        service.addMember(calendar, actorMember, 'actor-user', {
+        service.addMember(calendar, actorMember.role, 'actor-user', {
           userId: 'existing-user',
           role: CalendarRole.VIEWER,
         }),
@@ -281,7 +281,7 @@ describe('CalendarMembersService', () => {
       });
       calendarMemberRepo.findOne!.mockResolvedValue(memberWithRelations);
 
-      const result = await service.addMember(calendar, actorMember, 'actor-user', {
+      const result = await service.addMember(calendar, actorMember.role, 'actor-user', {
         userId: 'new-user',
       });
 
@@ -316,7 +316,7 @@ describe('CalendarMembersService', () => {
       const result = await service.updateMemberRole(
         'calendar-1',
         'member-1',
-        actorMember,
+        actorMember.role,
         'actor-user',
         { role: CalendarRole.EDITOR },
       );
@@ -363,7 +363,7 @@ describe('CalendarMembersService', () => {
       calendarMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
 
       await expect(
-        service.updateMemberRole('calendar-1', 'member-1', actorMember, 'actor-user', {
+        service.updateMemberRole('calendar-1', 'member-1', actorMember.role, 'actor-user', {
           role: CalendarRole.VIEWER,
         }),
       ).rejects.toThrow(new BadRequestException('Cannot change your own role'));
@@ -383,7 +383,7 @@ describe('CalendarMembersService', () => {
       calendarMemberRepo.createQueryBuilder!.mockReturnValue(mockQb as never);
 
       await expect(
-        service.updateMemberRole('calendar-1', 'member-1', actorMember, 'actor-user', {
+        service.updateMemberRole('calendar-1', 'member-1', actorMember.role, 'actor-user', {
           role: CalendarRole.EDITOR,
         }),
       ).rejects.toThrow(new ForbiddenException('Only the calendar owner can modify owner roles'));

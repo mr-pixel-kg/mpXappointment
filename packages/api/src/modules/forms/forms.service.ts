@@ -23,6 +23,7 @@ import { ActorType, AuditStatus, EventTypes } from '../audit/constants/audit.con
 import { type CreateMediaInput, MediaService } from '../media/media.service';
 import { CalendarForm } from '../calendars/entities/calendar-form.entity';
 import { MembershipsService } from '../memberships/memberships.service';
+import { OrganizationAccess, resolveEffectiveRole } from '../rbac/effective-role';
 import { OrganizationQuotaService } from '../organizations/services/organization-quota.service';
 import { SlugRedirectSegment } from '../redirects/entities/slug-redirect.entity';
 import { SlugRedirectsService } from '../redirects/slug-redirects.service';
@@ -67,7 +68,12 @@ export class FormsService {
     this.storageBucket = storageConfig.API_STORAGE_BUCKET;
   }
 
-  toFormResponse(form: Form, role: FormRole | null, tags?: TagResponseDto[]): FormResponseDto {
+  toFormResponse(
+    form: Form,
+    role: FormRole | null,
+    accessRole: FormRole | null,
+    tags?: TagResponseDto[],
+  ): FormResponseDto {
     const resolvedTags =
       tags ??
       form.tags?.map((ft) => this.tagsService.toTagResponse(ft.tag, form.organization?.id ?? '')) ??
@@ -86,6 +92,7 @@ export class FormsService {
       stepper: form.stepper,
       organizationId: form.organization?.id ?? '',
       role,
+      accessRole,
       tags: resolvedTags,
       createdAt: form.createdAt,
       updatedAt: form.updatedAt,
@@ -198,6 +205,7 @@ export class FormsService {
       stepper: savedForm.stepper,
       organizationId,
       role: FormRole.OWNER,
+      accessRole: FormRole.OWNER,
       createdAt: savedForm.createdAt,
       updatedAt: savedForm.updatedAt,
     };
@@ -338,6 +346,7 @@ export class FormsService {
   async findByOrganizationPaginated(
     organizationId: string,
     userId: string,
+    access: OrganizationAccess,
     query: FormQueryDto,
   ): Promise<PaginatedFormResponseDto> {
     const {
@@ -457,7 +466,13 @@ export class FormsService {
       faviconUrl: form.favicon?.url ?? null,
       stepper: form.stepper,
       organizationId,
-      role: (roleMap.get(form.id) as FormRole) || null,
+      role: roleMap.get(form.id) ?? null,
+      accessRole: resolveEffectiveRole(FormRole, {
+        isGlobalAdmin: access.isGlobalAdmin,
+        memberRole: roleMap.get(form.id) ?? null,
+        orgRole: access.orgRole,
+        orgVisible: form.visibility === FormVisibility.ORGANIZATION,
+      }),
       tags: tagsByForm.get(form.id) || [],
       members: membersByForm.get(form.id) || [],
       createdAt: form.createdAt,
@@ -479,6 +494,7 @@ export class FormsService {
   async update(
     form: Form,
     formMember: FormMember | null,
+    accessRole: FormRole | null,
     userId: string,
     dto: UpdateFormDto,
   ): Promise<FormResponseDto> {
@@ -497,7 +513,7 @@ export class FormsService {
       changes.color = { old: form.color, new: dto.color };
     }
     if (dto.visibility && dto.visibility !== form.visibility) {
-      if (formMember?.role !== FormRole.OWNER) {
+      if (accessRole !== FormRole.OWNER) {
         throw new ForbiddenException('Only the form owner can change visibility');
       }
       changes.visibility = { old: form.visibility, new: dto.visibility };
@@ -537,7 +553,7 @@ export class FormsService {
     }
 
     const updatedForm = await this.findById(form.id);
-    return this.toFormResponse(updatedForm, formMember?.role ?? null);
+    return this.toFormResponse(updatedForm, formMember?.role ?? null, accessRole);
   }
 
   private async applySlugChange(
@@ -628,6 +644,8 @@ export class FormsService {
   async uploadFavicon(
     formId: string,
     formMember: FormMember | null,
+    accessRole: FormRole | null,
+    userId: string,
     file: Express.Multer.File,
   ): Promise<FormResponseDto> {
     const form = await this.findById(formId);
@@ -664,7 +682,7 @@ export class FormsService {
     }
 
     this.auditService.log({
-      actorId: formMember?.user?.id ?? 'system',
+      actorId: userId,
       actorType: ActorType.USER,
       eventType: EventTypes.FORM.UPDATED,
       resourceType: 'form',
@@ -674,10 +692,15 @@ export class FormsService {
       metadata: { action: 'favicon_uploaded' },
     });
 
-    return this.toFormResponse(updatedForm, formMember?.role ?? null);
+    return this.toFormResponse(updatedForm, formMember?.role ?? null, accessRole);
   }
 
-  async deleteFavicon(formId: string, formMember: FormMember | null): Promise<FormResponseDto> {
+  async deleteFavicon(
+    formId: string,
+    formMember: FormMember | null,
+    accessRole: FormRole | null,
+    userId: string,
+  ): Promise<FormResponseDto> {
     const form = await this.findById(formId);
 
     if (!form.favicon) {
@@ -690,7 +713,7 @@ export class FormsService {
     await this.mediaService.softDelete(oldFavicon.id);
 
     this.auditService.log({
-      actorId: formMember?.user?.id ?? 'system',
+      actorId: userId,
       actorType: ActorType.USER,
       eventType: EventTypes.FORM.UPDATED,
       resourceType: 'form',
@@ -700,7 +723,7 @@ export class FormsService {
       metadata: { action: 'favicon_deleted' },
     });
 
-    return this.toFormResponse(updatedForm, formMember?.role ?? null);
+    return this.toFormResponse(updatedForm, formMember?.role ?? null, accessRole);
   }
 
   private getSortField(sort: FormSortField): string {

@@ -41,6 +41,13 @@ export class CalendarResponseDto {
   role?: CalendarRole | null;
 
   @ApiPropertyOptional({
+    enum: CalendarRole,
+    description:
+      "Current user's effective access level on this calendar, including org owner/admin and org-visibility access (null if no access)",
+  })
+  accessRole?: CalendarRole | null;
+
+  @ApiPropertyOptional({
     type: [CalendarMemberPreviewDto],
     description: 'Preview of calendar members (limited to first 5)',
   })

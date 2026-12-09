@@ -124,11 +124,11 @@ export class FormMembersService {
 
   async addMember(
     form: Form,
-    actorMember: FormMember | null,
+    actorRole: FormRole | null,
     actorUserId: string,
     dto: AddFormMemberDto,
   ): Promise<FormMemberResponseDto> {
-    if (dto.role === FormRole.OWNER && actorMember?.role !== FormRole.OWNER) {
+    if (dto.role === FormRole.OWNER && actorRole !== FormRole.OWNER) {
       throw new ForbiddenException('Only the form owner can assign owner role');
     }
 
@@ -189,7 +189,7 @@ export class FormMembersService {
   async updateMemberRole(
     formId: string,
     memberId: string,
-    actorMember: FormMember | null,
+    actorRole: FormRole | null,
     actorUserId: string,
     dto: UpdateFormMemberDto,
   ): Promise<FormMemberResponseDto> {
@@ -210,7 +210,7 @@ export class FormMembersService {
     }
 
     if (targetMember.role === FormRole.OWNER || dto.role === FormRole.OWNER) {
-      if (actorMember?.role !== FormRole.OWNER) {
+      if (actorRole !== FormRole.OWNER) {
         throw new ForbiddenException('Only the form owner can modify owner roles');
       }
     }

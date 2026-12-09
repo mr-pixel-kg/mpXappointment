@@ -18,6 +18,7 @@ import {
 } from '../../test/factories';
 import { CalendarRole } from '../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../common/enums/calendar-visibility.enum';
+import { OrganizationRole } from '../../common/enums/organization-role.enum';
 import { SortOrder } from '../../common/enums/sort-order.enum';
 import { CalendarSortField } from './dto/calendar-query.dto';
 import { AdminCalendarSortField } from './dto/admin-calendar-query.dto';
@@ -182,7 +183,11 @@ describe('CalendarsService', () => {
         avatar: mockMedia,
       });
 
-      const result = service.toCalendarResponse(mockCalendar, CalendarRole.OWNER);
+      const result = service.toCalendarResponse(
+        mockCalendar,
+        CalendarRole.OWNER,
+        CalendarRole.OWNER,
+      );
 
       expect(result).toEqual({
         id: mockCalendar.id,
@@ -195,6 +200,7 @@ describe('CalendarsService', () => {
         timezone: mockCalendar.timezone,
         organizationId: mockOrg.id,
         role: CalendarRole.OWNER,
+        accessRole: CalendarRole.OWNER,
         tags: [],
         avatar: {
           id: mockMedia.id,
@@ -223,7 +229,11 @@ describe('CalendarsService', () => {
       const mockOrg = createMockOrganization();
       const mockCalendar = createMockCalendar({ organization: mockOrg, avatar: null });
 
-      const result = service.toCalendarResponse(mockCalendar, CalendarRole.VIEWER);
+      const result = service.toCalendarResponse(
+        mockCalendar,
+        CalendarRole.VIEWER,
+        CalendarRole.VIEWER,
+      );
 
       expect(result.avatar).toBeNull();
       expect(result.role).toBe(CalendarRole.VIEWER);
@@ -398,7 +408,7 @@ describe('CalendarsService', () => {
       const owner = { id: 'cm-1', role: CalendarRole.OWNER, user: mockUser } as CalendarMember;
 
       await expect(
-        service.update(existingCalendar, owner, userId, { slug: 'embed' }),
+        service.update(existingCalendar, owner, owner.role, userId, { slug: 'embed' }),
       ).rejects.toThrow(new BadRequestException('This slug is reserved'));
 
       expect(calendarRepository.update).not.toHaveBeenCalled();
@@ -412,7 +422,10 @@ describe('CalendarsService', () => {
         createMockCalendar({ id: existingCalendar.id, name: 'Gamma', slug: 'g' }),
       );
 
-      await service.update(existingCalendar, owner, userId, { name: 'Gamma', slug: 'g' });
+      await service.update(existingCalendar, owner, owner.role, userId, {
+        name: 'Gamma',
+        slug: 'g',
+      });
 
       expect(calendarRepository.update).toHaveBeenCalledWith(existingCalendar.id, {
         name: 'Gamma',
@@ -442,11 +455,17 @@ describe('CalendarsService', () => {
       calendarRepository.update!.mockResolvedValue({ affected: 1 });
       calendarRepository.findOne!.mockResolvedValue(updatedCalendar);
 
-      const result = await service.update(existingCalendar, mockCalendarMember, userId, {
-        name: 'New Name',
-        slug: 'new-slug',
-        description: 'New description',
-      });
+      const result = await service.update(
+        existingCalendar,
+        mockCalendarMember,
+        mockCalendarMember.role,
+        userId,
+        {
+          name: 'New Name',
+          slug: 'new-slug',
+          description: 'New description',
+        },
+      );
 
       expect(result.id).toBe(existingCalendar.id);
       expect(calendarRepository.update).toHaveBeenCalledWith(existingCalendar.id, {
@@ -493,7 +512,7 @@ describe('CalendarsService', () => {
       calendarRepository.update!.mockResolvedValue({ affected: 1 });
       calendarRepository.findOne!.mockResolvedValue(existingCalendar);
 
-      await service.update(existingCalendar, mockCalendarMember, userId, {
+      await service.update(existingCalendar, mockCalendarMember, mockCalendarMember.role, userId, {
         name: 'New Name',
         slug: 'same-slug',
       });
@@ -512,7 +531,7 @@ describe('CalendarsService', () => {
       } as CalendarMember;
 
       await expect(
-        service.update(existingCalendar, mockCalendarMember, userId, {
+        service.update(existingCalendar, mockCalendarMember, mockCalendarMember.role, userId, {
           visibility: CalendarVisibility.ORGANIZATION,
         }),
       ).rejects.toThrow(new ForbiddenException('Only the calendar owner can change visibility'));
@@ -539,9 +558,15 @@ describe('CalendarsService', () => {
       calendarRepository.update!.mockResolvedValue({ affected: 1 });
       calendarRepository.findOne!.mockResolvedValue(updatedCalendar);
 
-      const result = await service.update(existingCalendar, mockCalendarMember, userId, {
-        visibility: CalendarVisibility.ORGANIZATION,
-      });
+      const result = await service.update(
+        existingCalendar,
+        mockCalendarMember,
+        mockCalendarMember.role,
+        userId,
+        {
+          visibility: CalendarVisibility.ORGANIZATION,
+        },
+      );
 
       expect(result.visibility).toBe(CalendarVisibility.ORGANIZATION);
       expect(calendarRepository.update).toHaveBeenCalled();
@@ -571,7 +596,7 @@ describe('CalendarsService', () => {
       calendarRepository.update!.mockResolvedValue({ affected: 1 });
       calendarRepository.findOne!.mockResolvedValue(existingCalendar);
 
-      await service.update(existingCalendar, mockCalendarMember, userId, {
+      await service.update(existingCalendar, mockCalendarMember, mockCalendarMember.role, userId, {
         name: 'Same Name',
       });
 
@@ -634,7 +659,12 @@ describe('CalendarsService', () => {
         Promise.resolve({ ...cal, avatar: mockMedia } as Calendar),
       );
 
-      const result = await service.uploadAvatar(calendarId, mockCalendarMember, mockFile);
+      const result = await service.uploadAvatar(
+        calendarId,
+        mockCalendarMember,
+        mockCalendarMember.role,
+        mockFile,
+      );
 
       expect(mockImageService.processSquareImage).toHaveBeenCalledWith(
         mockFile.buffer,
@@ -682,7 +712,7 @@ describe('CalendarsService', () => {
         Promise.resolve({ ...cal, avatar: newMedia } as Calendar),
       );
 
-      await service.uploadAvatar(calendarId, mockCalendarMember, mockFile);
+      await service.uploadAvatar(calendarId, mockCalendarMember, mockCalendarMember.role, mockFile);
 
       expect(mockMediaService.softDelete).toHaveBeenCalledWith('old-media');
       expect(mockAuditService.log).toHaveBeenCalledWith(
@@ -712,7 +742,11 @@ describe('CalendarsService', () => {
       calendarRepository.findOne!.mockResolvedValue(mockCalendar);
       calendarRepository.save!.mockResolvedValue(updatedCalendar);
 
-      const result = await service.deleteAvatar(calendarId, mockCalendarMember);
+      const result = await service.deleteAvatar(
+        calendarId,
+        mockCalendarMember,
+        mockCalendarMember.role,
+      );
 
       expect(mockMediaService.softDelete).toHaveBeenCalledWith(mockMedia.id);
       expect(result.avatar).toBeNull();
@@ -739,9 +773,9 @@ describe('CalendarsService', () => {
 
       calendarRepository.findOne!.mockResolvedValue(mockCalendar);
 
-      await expect(service.deleteAvatar(calendarId, mockCalendarMember)).rejects.toThrow(
-        new NotFoundException('Calendar does not have an avatar'),
-      );
+      await expect(
+        service.deleteAvatar(calendarId, mockCalendarMember, mockCalendarMember.role),
+      ).rejects.toThrow(new NotFoundException('Calendar does not have an avatar'));
 
       expect(mockMediaService.softDelete).not.toHaveBeenCalled();
     });
@@ -750,6 +784,7 @@ describe('CalendarsService', () => {
   describe('findByOrganizationPaginated', () => {
     const organizationId = 'org-1';
     const userId = 'user-1';
+    const orgAccess = { isGlobalAdmin: false, orgRole: OrganizationRole.MEMBER };
 
     const setupPaginatedMocks = () => {
       const mockCalendarQb = createMockQueryBuilder<Calendar>();
@@ -780,7 +815,12 @@ describe('CalendarsService', () => {
 
       calendarMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
-      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+      const result = await service.findByOrganizationPaginated(
+        organizationId,
+        userId,
+        orgAccess,
+        {},
+      );
 
       expect(paginate).toHaveBeenCalledWith(mockCalendarQb, { page: 1, limit: 20 });
       expect(mockCalendarQb.orderBy).toHaveBeenCalledWith('MIN(gt.position)', 'ASC', 'NULLS FIRST');
@@ -810,7 +850,12 @@ describe('CalendarsService', () => {
       mockPromotedQb.getRawMany!.mockResolvedValue([{ calendarId: 'cal-1', count: '2' }]);
       calendarFormRepository.createQueryBuilder!.mockReturnValueOnce(mockPromotedQb as never);
 
-      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+      const result = await service.findByOrganizationPaginated(
+        organizationId,
+        userId,
+        orgAccess,
+        {},
+      );
 
       expect(mockPromotedQb.andWhere).toHaveBeenCalledWith('calendarForm.isPromoted = true');
       expect(mockPromotedQb.andWhere).toHaveBeenCalledWith('calendarForm.isActive = true');
@@ -827,7 +872,7 @@ describe('CalendarsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         visibility: CalendarVisibility.ORGANIZATION,
       });
 
@@ -844,7 +889,7 @@ describe('CalendarsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         isActive: true,
       });
 
@@ -861,7 +906,7 @@ describe('CalendarsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         role: CalendarRole.OWNER,
       });
 
@@ -879,7 +924,7 @@ describe('CalendarsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         search: 'meetings',
       });
 
@@ -896,7 +941,7 @@ describe('CalendarsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      await service.findByOrganizationPaginated(organizationId, userId, {
+      await service.findByOrganizationPaginated(organizationId, userId, orgAccess, {
         sort: CalendarSortField.CREATED_AT,
         order: SortOrder.DESC,
       });
@@ -927,7 +972,12 @@ describe('CalendarsService', () => {
 
       calendarMemberRepository.createQueryBuilder!.mockReturnValueOnce(mockAllMembersQb as never);
 
-      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+      const result = await service.findByOrganizationPaginated(
+        organizationId,
+        userId,
+        orgAccess,
+        {},
+      );
 
       expect(result.items[0].members).toHaveLength(5);
     });
@@ -940,7 +990,12 @@ describe('CalendarsService', () => {
         meta: { itemCount: 0, totalItems: 0, itemsPerPage: 20, totalPages: 0, currentPage: 1 },
       });
 
-      const result = await service.findByOrganizationPaginated(organizationId, userId, {});
+      const result = await service.findByOrganizationPaginated(
+        organizationId,
+        userId,
+        orgAccess,
+        {},
+      );
 
       expect(result.items).toHaveLength(0);
       expect(result.meta.totalItems).toBe(0);

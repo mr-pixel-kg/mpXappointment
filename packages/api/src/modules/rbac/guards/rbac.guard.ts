@@ -10,7 +10,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Request } from 'express';
 import { Repository } from 'typeorm';
 
+import { CalendarRole } from '../../../common/enums/calendar-role.enum';
 import { CalendarVisibility } from '../../../common/enums/calendar-visibility.enum';
+import { FormRole } from '../../../common/enums/form-role.enum';
 import { FormVisibility } from '../../../common/enums/form-visibility.enum';
 import { ActiveUserData } from '../../auth/interfaces/active-user.interface';
 import { Calendar } from '../../calendars/entities/calendar.entity';
@@ -22,6 +24,7 @@ import { Organization } from '../../organizations/entities/organization.entity';
 import { UsersService } from '../../users/users.service';
 import { PERMISSIONS_KEY } from '../decorators/require-permissions.decorator';
 import { Role } from '../enums/role.enum';
+import { OrganizationAccess, resolveEffectiveRole } from '../effective-role';
 import { RbacService } from '../rbac.service';
 import { Permission, RoleKey } from '../rbac.types';
 
@@ -34,6 +37,9 @@ interface AuthenticatedRequest extends Request {
   calendarMember?: CalendarMember | null;
   form?: Form;
   formMember?: FormMember | null;
+  formAccessRole?: FormRole;
+  calendarAccessRole?: CalendarRole;
+  organizationAccess?: OrganizationAccess;
 }
 
 @Injectable()
@@ -113,28 +119,25 @@ export class RbacGuard implements CanActivate {
         .andWhere('member.userId = :userId', { userId: activeUser.userId })
         .getOne();
 
-      request.calendar = calendar;
-      request.calendarMember = calendarMember;
+      const calendarMembership = await this.findMembership(
+        activeUser.userId,
+        calendar.organization.id,
+      );
+      const calendarAccessRole = resolveEffectiveRole(CalendarRole, {
+        isGlobalAdmin,
+        memberRole: calendarMember?.role ?? null,
+        orgRole: calendarMembership?.role ?? null,
+        orgVisible: calendar.visibility === CalendarVisibility.ORGANIZATION,
+      });
 
-      if (isGlobalAdmin) {
-        roles.push('global:admin');
-      } else if (calendarMember) {
-        roles.push(`calendar:${calendarMember.role}` as RoleKey);
-      } else if (calendar.visibility === CalendarVisibility.ORGANIZATION) {
-        const membership = await this.membershipRepository.findOne({
-          where: {
-            user: { id: activeUser.userId },
-            organization: { id: calendar.organization.id },
-          },
-        });
-        if (membership) {
-          roles.push('calendar:viewer');
-        } else {
-          throw new ForbiddenException('You do not have access to this calendar');
-        }
-      } else {
+      if (!calendarAccessRole) {
         throw new ForbiddenException('You do not have access to this calendar');
       }
+
+      request.calendar = calendar;
+      request.calendarMember = calendarMember;
+      request.calendarAccessRole = calendarAccessRole;
+      roles.push(isGlobalAdmin ? 'global:admin' : (`calendar:${calendarAccessRole}` as RoleKey));
     } else if (hasFormPermission) {
       const formIdParam = request.params.formId;
       const formId = Array.isArray(formIdParam) ? formIdParam[0] : formIdParam;
@@ -158,28 +161,22 @@ export class RbacGuard implements CanActivate {
         .andWhere('member.userId = :userId', { userId: activeUser.userId })
         .getOne();
 
-      request.form = form;
-      request.formMember = formMember;
+      const formMembership = await this.findMembership(activeUser.userId, form.organization.id);
+      const formAccessRole = resolveEffectiveRole(FormRole, {
+        isGlobalAdmin,
+        memberRole: formMember?.role ?? null,
+        orgRole: formMembership?.role ?? null,
+        orgVisible: form.visibility === FormVisibility.ORGANIZATION,
+      });
 
-      if (isGlobalAdmin) {
-        roles.push('global:admin');
-      } else if (formMember) {
-        roles.push(`form:${formMember.role}` as RoleKey);
-      } else if (form.visibility === FormVisibility.ORGANIZATION) {
-        const membership = await this.membershipRepository.findOne({
-          where: {
-            user: { id: activeUser.userId },
-            organization: { id: form.organization.id },
-          },
-        });
-        if (membership) {
-          roles.push('form:viewer');
-        } else {
-          throw new ForbiddenException('You do not have access to this form');
-        }
-      } else {
+      if (!formAccessRole) {
         throw new ForbiddenException('You do not have access to this form');
       }
+
+      request.form = form;
+      request.formMember = formMember;
+      request.formAccessRole = formAccessRole;
+      roles.push(isGlobalAdmin ? 'global:admin' : (`form:${formAccessRole}` as RoleKey));
     } else if (hasOrgPermission) {
       const orgIdParam = request.params.organizationId;
       const orgId = Array.isArray(orgIdParam) ? orgIdParam[0] : orgIdParam;
@@ -205,6 +202,10 @@ export class RbacGuard implements CanActivate {
       });
 
       request.membership = membership ?? null;
+      request.organizationAccess = {
+        isGlobalAdmin,
+        orgRole: membership?.role ?? null,
+      };
 
       if (isGlobalAdmin) {
         roles.push('global:admin');
@@ -249,6 +250,15 @@ export class RbacGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  private findMembership(userId: string, organizationId: string): Promise<Membership | null> {
+    return this.membershipRepository.findOne({
+      where: {
+        user: { id: userId },
+        organization: { id: organizationId },
+      },
+    });
   }
 
   private assertBelongsToRequestedOrganization(
