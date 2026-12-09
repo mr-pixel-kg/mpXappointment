@@ -49,7 +49,7 @@ export class HealthController {
       () => this.redisIndicator.isHealthy('redis'),
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
       () => this.pluginIndicator.checkAll('plugins'),
-      () => this.bookingIndicator.isHealthy('booking'),
+      () => this.bookingIndicator.isReady('booking'),
     ]);
   }
 
@@ -69,7 +69,7 @@ export class HealthController {
     return this.health.check([
       () => this.db.pingCheck('database', { timeout: 3000 }),
       () => this.storageIndicator.isHealthy('storage'),
-      () => this.bookingIndicator.isHealthy('booking'),
+      () => this.bookingIndicator.isAlive('booking'),
     ]);
   }
 
@@ -143,9 +143,13 @@ export class HealthController {
   @Get('booking')
   @HealthCheck()
   @ApiOperation({ summary: 'Booking Health' })
-  @ApiResponse({ status: 200, description: 'Booking service health check result' })
+  @ApiResponse({
+    status: 200,
+    description: 'Booking pages render and the booking app reaches the API',
+  })
+  @ApiResponse({ status: 503, description: 'Booking app unreachable or its readiness checks fail' })
   booking() {
-    return this.health.check([() => this.bookingIndicator.isHealthy('booking')]);
+    return this.health.check([() => this.bookingIndicator.isReady('booking')]);
   }
 
   @Get('booking-registry')
