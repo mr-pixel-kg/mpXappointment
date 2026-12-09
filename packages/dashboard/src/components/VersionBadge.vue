@@ -9,7 +9,7 @@ const versionDisplay = computed(() => {
 </script>
 
 <template>
-  <span class="text-md text-gray-500">
+  <span class="text-muted-foreground">
     {{ versionDisplay }}
   </span>
 </template>

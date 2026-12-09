@@ -25,6 +25,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import RoleBadge from '@/components/RoleBadge.vue';
+import VersionBadge from '@/components/VersionBadge.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -50,6 +51,10 @@ const displayName = computed(() => {
 });
 
 const currentAvatar = computed(() => user.value?.avatar);
+
+const secondaryLine = computed(() =>
+  user.value?.username && user.value.username !== displayName.value ? user.value.username : null,
+);
 
 const handleStopImpersonation = async () => {
   try {
@@ -82,10 +87,11 @@ const handleLogout = async () => {
               <AvatarFallback>{{ userInitials }}</AvatarFallback>
             </Avatar>
             <div class="grid flex-1 overflow-hidden text-left text-sm leading-tight">
-              <div class="flex items-center gap-1.5">
-                <span class="truncate font-medium">{{ displayName }}</span>
-              </div>
-              <span class="text-muted-foreground truncate text-xs">{{ user?.username }}</span>
+              <span class="truncate font-medium">{{ displayName }}</span>
+              <span
+                v-if="secondaryLine"
+                class="text-muted-foreground truncate text-xs"
+              >{{ secondaryLine }}</span>
             </div>
             <ChevronsUpDown class="ml-auto size-4" />
           </SidebarMenuButton>
@@ -107,13 +113,16 @@ const handleLogout = async () => {
               </Avatar>
               <div class="grid flex-1 text-left text-sm leading-tight">
                 <div class="flex items-center gap-1.5">
-                  <span class="truncate font-semibold">{{ displayName }}</span>
+                  <span class="truncate font-medium">{{ displayName }}</span>
                   <RoleBadge
-                    v-if="user?.role"
+                    v-if="user?.role === 'admin'"
                     :role="user.role"
                   />
                 </div>
-                <span class="text-muted-foreground truncate text-xs">{{ user?.username }}</span>
+                <span
+                  v-if="secondaryLine"
+                  class="text-muted-foreground truncate text-xs"
+                >{{ secondaryLine }}</span>
               </div>
             </div>
           </DropdownMenuLabel>
@@ -153,6 +162,10 @@ const handleLogout = async () => {
             <LogOut class="size-4" />
             {{ t('navigation.logout') }}
           </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel class="py-1 text-xs font-normal">
+            <VersionBadge />
+          </DropdownMenuLabel>
         </DropdownMenuContent>
       </DropdownMenu>
     </SidebarMenuItem>

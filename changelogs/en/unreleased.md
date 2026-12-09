@@ -12,6 +12,7 @@
 - Import and export are simpler: export uses checkboxes, import options appear after choosing a file, and the preview is a single table.
 - Personal settings have three tabs: Profile, Appearance and Security. Old links still work, and sessions can be signed out with one click.
 - The home page opens on statistics, and recent activity reads as short, translated sentences.
+- The app version moved into the user menu.
 
 ### Fixed
 

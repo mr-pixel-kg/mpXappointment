@@ -12,6 +12,7 @@
 - Import und Export sind einfacher: Der Export nutzt Checkboxen, die Import-Optionen erscheinen nach der Dateiauswahl, und die Vorschau ist eine einzige Tabelle.
 - Die persönlichen Einstellungen haben drei Tabs: Profil, Darstellung und Sicherheit. Alte Links funktionieren weiterhin, und Sitzungen lassen sich mit einem Klick abmelden.
 - Die Startseite öffnet mit den Statistiken, und letzte Aktivitäten erscheinen als kurze, übersetzte Sätze.
+- Die App-Version steht jetzt im Benutzermenü.
 
 ### Behoben
 

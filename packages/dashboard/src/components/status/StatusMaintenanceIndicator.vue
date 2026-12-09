@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Wrench, Calendar, Clock, Timer, ExternalLink } from 'lucide-vue-next';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Wrench } from 'lucide-vue-next';
 import type { Maintenance } from '@/types/status.types';
+import StatusPopover from './StatusPopover.vue';
 
 const props = defineProps<{
   maintenance: Maintenance;
 }>();
 
-const { t } = useI18n();
-const statusPageUrl = computed(() => import.meta.env.DASHBOARD_STATUS_URL || null);
+const { t, locale } = useI18n();
 
 function parseDate(dateValue: string | null | undefined): Date | null {
   if (!dateValue) return null;
@@ -25,7 +22,7 @@ const endDate = computed(() => parseDate(props.maintenance.endDate));
 const hasTimeInfo = computed(() => startDate.value !== null || endDate.value !== null);
 
 function formatDateTime(date: Date): string {
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(locale.value, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
@@ -59,90 +56,26 @@ const duration = computed(() => {
 </script>
 
 <template>
-  <div>
-    <HoverCard
-      :open-delay="100"
-      :close-delay="200"
+  <StatusPopover
+    tone="info"
+    :icon="Wrench"
+    :label="t('status.maintenance.badge.in-progress')"
+    :title="props.maintenance.title"
+    :description="props.maintenance.description"
+  >
+    <div
+      v-if="hasTimeInfo"
+      class="text-muted-foreground space-y-1 border-t pt-3 text-xs"
     >
-      <HoverCardTrigger as-child>
-        <button
-          class="focus-visible:ring-offset-background flex h-10 w-10 items-center justify-center rounded-full bg-blue-500 shadow-md ring-2 ring-blue-500/30 transition-shadow duration-200 hover:shadow-lg focus-visible:ring-offset-2 focus-visible:outline-none"
-        >
-          <Wrench class="h-4 w-4 text-white" />
-        </button>
-      </HoverCardTrigger>
-
-      <HoverCardContent
-        side="left"
-        align="start"
-        :side-offset="8"
-        class="w-72"
-      >
-        <div class="space-y-3">
-          <Badge
-            variant="info"
-            class="text-[10px] uppercase"
-          >
-            {{ t('status.maintenance.badge.in-progress') }}
-          </Badge>
-
-          <div>
-            <h4 class="text-sm leading-tight font-semibold">
-              {{ maintenance.title }}
-            </h4>
-            <p
-              v-if="maintenance.description"
-              class="text-muted-foreground mt-1.5 text-xs leading-relaxed"
-            >
-              {{ maintenance.description }}
-            </p>
-          </div>
-
-          <div
-            v-if="hasTimeInfo"
-            class="text-muted-foreground space-y-1.5 border-t pt-3 text-xs"
-          >
-            <div
-              v-if="startDate"
-              class="flex items-center gap-2"
-            >
-              <Calendar class="h-3 w-3" />
-              <span>{{ t('status.maintenance.starts') }}: {{ formatDateTime(startDate) }}</span>
-            </div>
-            <div
-              v-if="endDate"
-              class="flex items-center gap-2"
-            >
-              <Clock class="h-3 w-3" />
-              <span>{{ t('status.maintenance.ends') }}: {{ formatDateTime(endDate) }}</span>
-            </div>
-            <div
-              v-if="duration"
-              class="flex items-center gap-2"
-            >
-              <Timer class="h-3 w-3" />
-              <span>{{ t('status.maintenance.duration') }}: {{ duration }}</span>
-            </div>
-          </div>
-
-          <Button
-            v-if="statusPageUrl"
-            variant="outline"
-            size="sm"
-            class="w-full"
-            as-child
-          >
-            <a
-              :href="statusPageUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {{ t('status.viewStatusPage') }}
-              <ExternalLink class="ml-2 h-3 w-3" />
-            </a>
-          </Button>
-        </div>
-      </HoverCardContent>
-    </HoverCard>
-  </div>
+      <p v-if="startDate">
+        {{ t('status.maintenance.starts') }}: {{ formatDateTime(startDate) }}
+      </p>
+      <p v-if="endDate">
+        {{ t('status.maintenance.ends') }}: {{ formatDateTime(endDate) }}
+      </p>
+      <p v-if="duration">
+        {{ t('status.maintenance.duration') }}: {{ duration }}
+      </p>
+    </div>
+  </StatusPopover>
 </template>

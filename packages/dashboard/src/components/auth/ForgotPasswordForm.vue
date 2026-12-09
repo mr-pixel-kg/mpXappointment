@@ -71,7 +71,6 @@ const onSubmit = handleSubmit((values) => {
             id="email"
             v-bind="field"
             type="email"
-            :placeholder="t('auth.forgotPassword.emailPlaceholder')"
             :disabled="props.isLoading || props.isSuccess"
             :aria-invalid="!!errors.length"
           />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { FolderCode } from 'lucide-vue-next';
+import { Building2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
@@ -53,7 +53,7 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
     <Empty class="w-full max-w-md text-center">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <FolderCode />
+          <Building2 />
         </EmptyMedia>
         <EmptyTitle>{{ t('organizations.empty.title') }}</EmptyTitle>
         <EmptyDescription>
@@ -62,14 +62,14 @@ async function onOrganizationJoined(membership: MemberResponseDto) {
       </EmptyHeader>
       <EmptyContent>
         <div class="flex justify-center gap-2">
-          <Button @click="openJoinDialog">
-            {{ t('organizations.empty.join') }}
+          <Button @click="openCreateDialog">
+            {{ t('organizations.empty.create') }}
           </Button>
           <Button
             variant="outline"
-            @click="openCreateDialog"
+            @click="openJoinDialog"
           >
-            {{ t('organizations.empty.create') }}
+            {{ t('organizations.empty.join') }}
           </Button>
         </div>
       </EmptyContent>

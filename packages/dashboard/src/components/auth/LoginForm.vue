@@ -50,7 +50,6 @@ const onSubmit = handleSubmit((values) => {
     <FieldGroup class="gap-4">
       <AuthFormHeader
         :title="t('auth.login.title')"
-        :description="t('auth.login.description')"
       />
 
       <VeeField
@@ -65,7 +64,6 @@ const onSubmit = handleSubmit((values) => {
             id="email"
             v-bind="field"
             type="email"
-            :placeholder="t('auth.login.emailPlaceholder')"
             :disabled="props.isLoading"
             :aria-invalid="!!errors.length"
           />
