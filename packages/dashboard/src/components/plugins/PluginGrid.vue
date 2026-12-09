@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Search, Puzzle } from 'lucide-vue-next';
 import type { PluginListItemDto, PluginContext } from '@/types';
 
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -25,6 +26,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -35,17 +37,12 @@ import PluginDetailDialog from './PluginDetailDialog.vue';
 
 const { t } = useI18n();
 
-export interface PluginFilters {
-  status?: 'all' | 'active' | 'inactive';
-  installation?: 'all' | 'installed' | 'not-installed';
-}
+type PluginFilter = 'all' | 'installed' | 'available' | 'unavailable';
 
 const props = defineProps<{
   plugins: PluginListItemDto[];
   context?: PluginContext;
   isLoading?: boolean;
-  searchValue?: string;
-  filters?: PluginFilters;
   showConfigButton?: boolean;
   canManage?: boolean;
 }>();
@@ -55,13 +52,17 @@ const emit = defineEmits<{
   uninstall: [pluginId: string];
   configure: [pluginId: string];
   toggle: [pluginId: string];
-  'update:searchValue': [value: string];
-  filterChange: [filters: Partial<PluginFilters>];
 }>();
 
-const localSearchValue = ref(props.searchValue ?? '');
-const statusFilter = ref<string>(props.filters?.status ?? 'all');
-const installFilter = ref<string>(props.filters?.installation ?? 'all');
+const searchValue = ref('');
+const filter = ref<PluginFilter>('all');
+
+const filterOptions: { value: PluginFilter; label: string }[] = [
+  { value: 'all', label: 'organizations.settings.pluginsManager.filters.all' },
+  { value: 'installed', label: 'organizations.settings.pluginsManager.filters.installed' },
+  { value: 'available', label: 'organizations.settings.pluginsManager.filters.available' },
+  { value: 'unavailable', label: 'organizations.settings.pluginsManager.filters.unavailable' },
+];
 
 const showUninstallDialog = ref(false);
 const pluginToUninstall = ref<PluginListItemDto | null>(null);
@@ -69,30 +70,11 @@ const pluginToUninstall = ref<PluginListItemDto | null>(null);
 const showDetailDialog = ref(false);
 const pluginToView = ref<PluginListItemDto | null>(null);
 
-watch(
-  () => props.searchValue,
-  (newValue) => {
-    if (newValue !== undefined) {
-      localSearchValue.value = newValue;
-    }
-  },
-);
-
-watch(
-  () => props.filters,
-  (newFilters) => {
-    if (newFilters) {
-      statusFilter.value = newFilters.status ?? 'all';
-      installFilter.value = newFilters.installation ?? 'all';
-    }
-  },
-);
-
 const filteredPlugins = computed(() => {
   let plugins = props.plugins;
 
-  if (localSearchValue.value) {
-    const query = localSearchValue.value.toLowerCase();
+  if (searchValue.value) {
+    const query = searchValue.value.toLowerCase();
     plugins = plugins.filter(
       (p) =>
         p.manifest.name.toLowerCase().includes(query) ||
@@ -100,44 +82,28 @@ const filteredPlugins = computed(() => {
     );
   }
 
-  if (statusFilter.value === 'active') {
-    plugins = plugins.filter((p) => p.isProvisioned);
-  } else if (statusFilter.value === 'inactive') {
-    plugins = plugins.filter((p) => !p.isProvisioned);
-  }
-
-  if (installFilter.value === 'installed') {
+  if (filter.value === 'installed') {
     plugins = plugins.filter((p) => p.config !== undefined);
-  } else if (installFilter.value === 'not-installed') {
-    plugins = plugins.filter((p) => p.config === undefined);
+  } else if (filter.value === 'available') {
+    plugins = plugins.filter((p) => p.isProvisioned && p.config === undefined);
+  } else if (filter.value === 'unavailable') {
+    plugins = plugins.filter((p) => !p.isProvisioned && p.config === undefined);
   }
 
   return plugins;
 });
 
-const hasActiveFilters = computed(() => {
-  return (
-    localSearchValue.value !== '' || statusFilter.value !== 'all' || installFilter.value !== 'all'
-  );
-});
+const hasActiveFilters = computed(() => searchValue.value !== '' || filter.value !== 'all');
 
-function handleSearchInput(value: string | number) {
-  localSearchValue.value = String(value);
-  emit('update:searchValue', String(value));
+function clearFilters() {
+  searchValue.value = '';
+  filter.value = 'all';
 }
 
-function handleStatusChange(
+function handleFilterChange(
   value: string | number | bigint | boolean | Record<string, unknown> | null,
 ) {
-  statusFilter.value = String(value);
-  emit('filterChange', { status: value as PluginFilters['status'] });
-}
-
-function handleInstallChange(
-  value: string | number | bigint | boolean | Record<string, unknown> | null,
-) {
-  installFilter.value = String(value);
-  emit('filterChange', { installation: value as PluginFilters['installation'] });
+  filter.value = (value as PluginFilter | null) ?? 'all';
 }
 
 function handleInstall(pluginId: string) {
@@ -179,60 +145,33 @@ function handleDetailClick(pluginId: string) {
 
 <template>
   <div class="space-y-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-      <div class="relative w-full sm:min-w-48 sm:flex-1">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div class="relative w-full sm:max-w-sm">
         <Search class="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
         <Input
-          :model-value="localSearchValue"
+          v-model="searchValue"
           :placeholder="t('organizations.settings.pluginsManager.searchPlaceholder')"
           class="pl-9"
-          @update:model-value="handleSearchInput"
         />
       </div>
 
-      <div class="flex gap-3">
-        <Select
-          :model-value="statusFilter"
-          @update:model-value="handleStatusChange"
-        >
-          <SelectTrigger class="w-full sm:w-36">
-            <SelectValue :placeholder="t('organizations.settings.pluginsManager.filters.status')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">
-              {{ t('organizations.settings.pluginsManager.filters.allStatuses') }}
-            </SelectItem>
-            <SelectItem value="active">
-              {{ t('organizations.settings.pluginsManager.filters.active') }}
-            </SelectItem>
-            <SelectItem value="inactive">
-              {{ t('organizations.settings.pluginsManager.filters.inactive') }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Select
-          :model-value="installFilter"
-          @update:model-value="handleInstallChange"
-        >
-          <SelectTrigger class="w-full sm:w-40">
-            <SelectValue
-              :placeholder="t('organizations.settings.pluginsManager.filters.installation')"
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">
-              {{ t('organizations.settings.pluginsManager.filters.allInstallation') }}
-            </SelectItem>
-            <SelectItem value="installed">
-              {{ t('organizations.settings.pluginsManager.filters.installed') }}
-            </SelectItem>
-            <SelectItem value="not-installed">
-              {{ t('organizations.settings.pluginsManager.filters.notInstalled') }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Select
+        :model-value="filter"
+        @update:model-value="handleFilterChange"
+      >
+        <SelectTrigger class="w-full sm:w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem
+            v-for="option in filterOptions"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ t(option.label) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </div>
 
     <div
@@ -259,23 +198,35 @@ function handleDetailClick(pluginId: string) {
 
     <Empty
       v-else-if="filteredPlugins.length === 0"
-      class="py-16"
+      class="border"
     >
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <Puzzle class="h-5 w-5" />
+          <Puzzle />
         </EmptyMedia>
         <EmptyTitle>
-          {{ t('organizations.settings.pluginsManager.empty.title') }}
+          {{
+            hasActiveFilters
+              ? t('common.empty.noResults')
+              : t('organizations.settings.pluginsManager.empty.title')
+          }}
         </EmptyTitle>
         <EmptyDescription>
           {{
             hasActiveFilters
-              ? t('organizations.settings.pluginsManager.empty.noResults')
+              ? t('common.empty.noResultsDescription')
               : t('organizations.settings.pluginsManager.empty.description')
           }}
         </EmptyDescription>
       </EmptyHeader>
+      <EmptyContent v-if="hasActiveFilters">
+        <Button
+          variant="outline"
+          @click="clearFilters"
+        >
+          {{ t('common.actions.clearFilters') }}
+        </Button>
+      </EmptyContent>
     </Empty>
 
     <div
@@ -316,14 +267,14 @@ function handleDetailClick(pluginId: string) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {{ t('organizations.settings.pluginsManager.uninstallConfirmTitle') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
             {{
-              t('organizations.settings.pluginsManager.uninstallConfirmDescription', {
-                name: pluginToUninstall?.manifest.name,
+              t('organizations.settings.pluginsManager.uninstallConfirmTitle', {
+                name: pluginToUninstall?.manifest.name ?? '',
               })
             }}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ t('organizations.settings.pluginsManager.uninstallConfirmDescription') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

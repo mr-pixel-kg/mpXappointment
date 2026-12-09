@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Search, Download, Dot } from 'lucide-vue-next';
+import { Search, Download } from 'lucide-vue-next';
 
 const { t } = useI18n();
 
@@ -101,9 +101,8 @@ const plugins = [
           <span class="text-muted-foreground truncate text-[8px]">
             {{ t(plugin.descKey) }}
           </span>
-          <div class="text-muted-foreground flex items-center text-[7px]">
+          <div class="text-muted-foreground flex items-center gap-1 text-[7px]">
             <span class="font-mono">{{ plugin.version }}</span>
-            <Dot class="size-3" />
             <span>{{ t(plugin.authorKey) }}</span>
           </div>
         </div>

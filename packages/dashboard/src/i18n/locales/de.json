@@ -765,48 +765,27 @@
         "description": "Verwalten Sie Plugins für Ihre Organisation.",
         "searchPlaceholder": "Plugins suchen...",
         "filters": {
-          "status": "Status",
-          "installation": "Installation",
-          "allStatuses": "Alle Status",
-          "active": "Bereitgestellt",
-          "inactive": "Nicht bereitgestellt",
-          "allInstallation": "Alle",
           "installed": "Installiert",
-          "notInstalled": "Nicht installiert"
+          "all": "Alle Plugins",
+          "available": "Verfügbar",
+          "unavailable": "Nicht verfügbar"
         },
         "status": {
-          "installed": "Installiert",
-          "available": "Verfügbar",
-          "unavailable": "Nicht verfügbar",
           "suspended": "Gesperrt",
-          "suspendedTooltip": "Dieses Plugin wurde von Ihrem Administrator gesperrt.",
-          "label": "Status"
+          "suspendedTooltip": "Dieses Plugin wurde von Ihrem Administrator gesperrt."
         },
         "empty": {
           "title": "Keine Plugins gefunden",
-          "description": "Es sind noch keine Plugins verfügbar.",
-          "noResults": "Keine Plugins entsprechen Ihren Suchkriterien."
+          "description": "Es sind noch keine Plugins verfügbar."
         },
-        "available": "Verfügbar zur Installation",
-        "installed": "Installierte Plugins",
-        "notAvailable": "Nicht verfügbar",
-        "notAvailableDescription": "Diese Plugins müssen von Ihrem Systemadministrator aktiviert werden, bevor Sie sie installieren können.",
-        "name": "Name",
-        "version": "Version",
         "versionShort": "v{version}",
-        "enabled": "Aktiv",
         "install": "Installieren",
         "uninstall": "Deinstallieren",
         "contactAdmin": "Admin kontaktieren",
-        "uninstallConfirmTitle": "Plugin deinstallieren?",
-        "uninstallConfirmDescription": "Möchten Sie {name} wirklich deinstallieren? Sie können es später erneut installieren.",
-        "scopes": "Bereiche",
-        "capabilities": "Funktionen",
-        "category": "Kategorie",
-        "categoryDefault": "Allgemein",
-        "authorPlaceholder": "Unbekannter Autor",
-        "by": "von {author}",
-        "installations": "Installationen"
+        "uninstallConfirmTitle": "{name} deinstallieren?",
+        "uninstallConfirmDescription": "Sie können es später erneut installieren.",
+        "byline": "v{version} von {author}",
+        "by": "von {author}"
       },
       "dangerZone": {
         "title": "Gefahrenzone",
@@ -1864,7 +1843,7 @@
       "connected": "Verbunden",
       "connectedSince": "Verbunden seit {date}",
       "disconnectTitle": "{name}-Konto trennen?",
-      "disconnectConfirm": "Möchten Sie dieses {name}-Konto wirklich trennen? Die Kalendersynchronisierung funktioniert erst wieder, wenn Sie sich erneut verbinden.",
+      "disconnectConfirm": "Funktionen, die dieses Konto nutzen, funktionieren erst wieder, wenn Sie es erneut verbinden.",
       "disconnected": "{name}-Konto getrennt",
       "processing": "Verarbeitung...",
       "successTitle": "Erfolgreich verbunden",

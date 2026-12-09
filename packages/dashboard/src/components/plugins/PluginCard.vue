@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Download, Lock, MoreHorizontal, Settings, Trash2, Dot } from 'lucide-vue-next';
+import { Download, Lock, MoreHorizontal, Settings, Trash2 } from 'lucide-vue-next';
 import type { PluginListItemDto, PluginContext } from '@/types';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import PermissionButton from '@/components/PermissionButton.vue';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,7 +72,7 @@ const initials = computed(
     :class="{ 'opacity-60': isUnavailable }"
     @click="emit('detail', plugin.manifest.id)"
   >
-    <Avatar class="size-16 rounded-lg border">
+    <Avatar class="size-10 rounded-lg border">
       <AvatarImage
         v-if="iconUrl"
         :src="iconUrl"
@@ -88,30 +89,9 @@ const initials = computed(
         <Badge
           v-if="isSuspended"
           variant="outline"
-          class="shrink-0 text-xs text-amber-600"
+          class="shrink-0"
         >
           {{ t('organizations.settings.pluginsManager.status.suspended') }}
-        </Badge>
-        <Badge
-          v-else-if="isInstalled"
-          variant="secondary"
-          class="shrink-0 text-xs"
-        >
-          {{ t('organizations.settings.pluginsManager.filters.installed') }}
-        </Badge>
-        <Badge
-          v-else-if="isAvailable"
-          variant="outline"
-          class="shrink-0 text-xs"
-        >
-          {{ t('organizations.settings.pluginsManager.status.available') }}
-        </Badge>
-        <Badge
-          v-else
-          variant="outline"
-          class="shrink-0 text-xs opacity-60"
-        >
-          {{ t('organizations.settings.pluginsManager.status.unavailable') }}
         </Badge>
       </div>
       <p
@@ -120,17 +100,14 @@ const initials = computed(
       >
         {{ plugin.manifest.description }}
       </p>
-      <div class="text-muted-foreground mt-0.5 flex items-center gap-2 text-xs">
-        <span class="font-mono">{{
-          t('organizations.settings.pluginsManager.versionShort', {
+      <p class="text-muted-foreground mt-0.5 text-xs">
+        {{
+          t('organizations.settings.pluginsManager.byline', {
             version: plugin.manifest.version,
+            author: plugin.manifest.author,
           })
-        }}</span>
-        <span><Dot /></span>
-        <span>{{
-          t('organizations.settings.pluginsManager.by', { author: plugin.manifest.author })
-        }}</span>
-      </div>
+        }}
+      </p>
     </div>
 
     <div
@@ -194,31 +171,16 @@ const initials = computed(
       </template>
 
       <template v-else-if="isAvailable">
-        <Tooltip v-if="props.canManage === false">
-          <TooltipTrigger as-child>
-            <span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled
-              >
-                <Download class="mr-2 h-4 w-4" />
-                {{ t('organizations.settings.pluginsManager.install') }}
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
-        </Tooltip>
-        <Button
-          v-else
+        <PermissionButton
+          :allowed="props.canManage !== false"
           variant="outline"
           size="sm"
           :disabled="props.isLoading"
           @click="emit('install', plugin.manifest.id)"
         >
-          <Download class="mr-2 h-4 w-4" />
+          <Download class="h-4 w-4" />
           {{ t('organizations.settings.pluginsManager.install') }}
-        </Button>
+        </PermissionButton>
       </template>
 
       <template v-else-if="isInstalled">
@@ -232,7 +194,7 @@ const initials = computed(
                 />
               </span>
             </TooltipTrigger>
-            <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+            <TooltipContent>{{ t('common.permissions.noEditPermission') }}</TooltipContent>
           </Tooltip>
           <Switch
             v-else
@@ -254,7 +216,7 @@ const initials = computed(
                 </Button>
               </span>
             </TooltipTrigger>
-            <TooltipContent>{{ t('permissions.readOnly.tooltip') }}</TooltipContent>
+            <TooltipContent>{{ t('common.permissions.noEditPermission') }}</TooltipContent>
           </Tooltip>
           <DropdownMenu v-else>
             <DropdownMenuTrigger as-child>
@@ -264,6 +226,7 @@ const initials = computed(
                 class="h-8 w-8"
               >
                 <MoreHorizontal class="h-4 w-4" />
+                <span class="sr-only">{{ t('common.actions.openMenu') }}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

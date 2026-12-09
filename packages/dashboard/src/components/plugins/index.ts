@@ -5,5 +5,3 @@ export { default as PluginConfigDialog } from './PluginConfigDialog.vue';
 export { default as PluginDetailDialog } from './PluginDetailDialog.vue';
 
 export * from './fields';
-
-export type { PluginFilters } from './PluginGrid.vue';

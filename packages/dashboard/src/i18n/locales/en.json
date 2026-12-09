@@ -765,48 +765,27 @@
         "description": "Manage plugins for your organization.",
         "searchPlaceholder": "Search plugins...",
         "filters": {
-          "status": "Status",
-          "installation": "Installation",
-          "allStatuses": "All Statuses",
-          "active": "Provisioned",
-          "inactive": "Not Provisioned",
-          "allInstallation": "All",
           "installed": "Installed",
-          "notInstalled": "Not Installed"
+          "all": "All plugins",
+          "available": "Available",
+          "unavailable": "Unavailable"
         },
         "status": {
-          "installed": "Installed",
-          "available": "Available",
-          "unavailable": "Unavailable",
           "suspended": "Suspended",
-          "suspendedTooltip": "This plugin has been suspended by your administrator.",
-          "label": "Status"
+          "suspendedTooltip": "This plugin has been suspended by your administrator."
         },
         "empty": {
           "title": "No plugins found",
-          "description": "There are no plugins available yet.",
-          "noResults": "No plugins match your search criteria."
+          "description": "There are no plugins available yet."
         },
-        "available": "Available to Install",
-        "installed": "Installed Plugins",
-        "notAvailable": "Not Available",
-        "notAvailableDescription": "These plugins must be enabled by your system administrator before you can install them.",
-        "name": "Name",
-        "version": "Version",
         "versionShort": "v{version}",
-        "enabled": "Active",
         "install": "Install",
         "uninstall": "Uninstall",
         "contactAdmin": "Contact admin",
-        "uninstallConfirmTitle": "Uninstall Plugin?",
-        "uninstallConfirmDescription": "Are you sure you want to uninstall {name}? You can reinstall it later.",
-        "scopes": "Scopes",
-        "capabilities": "Capabilities",
-        "category": "Category",
-        "categoryDefault": "General",
-        "authorPlaceholder": "Unknown Author",
-        "by": "by {author}",
-        "installations": "Installations"
+        "uninstallConfirmTitle": "Uninstall {name}?",
+        "uninstallConfirmDescription": "You can reinstall it later.",
+        "byline": "v{version} by {author}",
+        "by": "by {author}"
       },
       "dangerZone": {
         "title": "Danger Zone",
@@ -1864,7 +1843,7 @@
       "connected": "Connected",
       "connectedSince": "Connected since {date}",
       "disconnectTitle": "Disconnect {name} account?",
-      "disconnectConfirm": "Are you sure you want to disconnect this {name} account? Calendar sync will stop working until you reconnect.",
+      "disconnectConfirm": "Features that use this account stop working until you reconnect.",
       "disconnected": "{name} account disconnected",
       "processing": "Processing...",
       "successTitle": "Successfully connected",
