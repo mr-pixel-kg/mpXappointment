@@ -21,7 +21,7 @@ FROM deps AS build
 COPY packages/dashboard/ ./packages/dashboard/
 COPY changelogs/ ./changelogs/
 WORKDIR /app/packages/dashboard
-RUN pnpm build
+RUN pnpm exec vite-envs update-types && pnpm build
 
 FROM nginx:alpine3.21 AS production
 
