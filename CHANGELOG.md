@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.0](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.13.1...v0.14.0) (2026-12-10)
+
+
+### Features
+
+* add optional contact fields to personal information form step ([b72779e](https://github.com/mr-pixel-kg/mpXappointment/commit/b72779e2d8368b34e04ee52dd28d65198222739c))
+
+
+### Bug Fixes
+
+* center booking form stepper with equal-width steps ([610f4df](https://github.com/mr-pixel-kg/mpXappointment/commit/610f4dfca818287e130c9169d7f4f4ac41273eb7))
+
 ## [0.13.1](https://github.com/mr-pixel-kg/mpXappointment/compare/v0.13.0...v0.13.1) (2026-12-09)
 
 
