@@ -155,6 +155,16 @@ export interface DateRangeSelectConfig {
 export interface ContactInfoConfig {
   showPhone?: boolean;
   requirePhone?: boolean;
+  phoneEnabled?: boolean;
+  salutationEnabled?: boolean;
+  companyEnabled?: boolean;
+  job_titleEnabled?: boolean;
+  websiteEnabled?: boolean;
+  streetEnabled?: boolean;
+  postal_codeEnabled?: boolean;
+  cityEnabled?: boolean;
+  countryEnabled?: boolean;
+  notesEnabled?: boolean;
 }
 
 export interface SummaryConfig {

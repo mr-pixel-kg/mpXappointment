@@ -99,6 +99,30 @@ describe('FormSubmissionsService', () => {
       });
     });
 
+    it('should extract optional contact fields', () => {
+      const data = {
+        salutation: 'Ms',
+        job_title: 'CTO',
+        website: 'https://acme.test',
+        street: 'Main Street 1',
+        postal_code: '10115',
+        city: 'Berlin',
+        country: 'Germany',
+      };
+
+      const result = service.extractReservedFields(data);
+
+      expect(result).toEqual({
+        salutation: 'Ms',
+        jobTitle: 'CTO',
+        website: 'https://acme.test',
+        street: 'Main Street 1',
+        postalCode: '10115',
+        city: 'Berlin',
+        country: 'Germany',
+      });
+    });
+
     it('should extract partial fields when only some are present', () => {
       const data = {
         start_time: '2025-01-01T10:00:00Z',

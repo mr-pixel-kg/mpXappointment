@@ -174,13 +174,23 @@
           "emailLabel": "E-Mail",
           "emailPlaceholder": "max.mustermann{'@'}beispiel.de",
           "phoneLabel": "Telefon (Optional)",
-          "phonePlaceholder": "+49 123 456 789"
+          "phonePlaceholder": "+49 123 456 789",
+          "salutationPlaceholder": "Bitte wählen",
+          "companyPlaceholder": "Muster GmbH",
+          "jobTitlePlaceholder": "Marketing Manager",
+          "websitePlaceholder": "https://beispiel.de",
+          "streetPlaceholder": "Musterstraße 1",
+          "postalCodePlaceholder": "10115",
+          "cityPlaceholder": "Berlin",
+          "countryPlaceholder": "Deutschland",
+          "notesPlaceholder": "Gibt es etwas, das wir vor dem Termin wissen sollten?"
         },
         "summary": {
           "title": "Ihre Informationen überprüfen",
           "description": "Bitte überprüfen Sie Ihre Informationen vor dem Absenden.",
           "appointmentDetails": "Termindetails",
           "contactDetails": "Kontaktdaten",
+          "message": "Nachricht",
           "additionalInfo": "Zusätzliche Informationen",
           "noData": "Keine Informationen zum Anzeigen",
           "duration": {

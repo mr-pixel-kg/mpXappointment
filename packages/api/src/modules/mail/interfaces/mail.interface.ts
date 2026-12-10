@@ -129,6 +129,7 @@ export interface AttendeeEmailData {
   lastName?: string;
   email: string;
   phone?: string;
+  company?: string;
   language?: string;
 }
 
@@ -183,6 +184,7 @@ export interface AttendeeDetailsLabels {
   label: string;
   emailLabel: string;
   phoneLabel: string;
+  companyLabel?: string;
 }
 
 export interface TwoFactorOtpEmailTranslations {

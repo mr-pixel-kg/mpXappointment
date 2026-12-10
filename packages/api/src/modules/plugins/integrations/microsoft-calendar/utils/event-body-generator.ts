@@ -6,6 +6,7 @@ import {
   allDayInclusiveLastDate,
   resolveAppointmentAllDay,
 } from '../../../../appointments/utils/all-day-interval';
+import { formatAttendeeAddress } from '../../../../appointments/utils/attendee-info';
 import type { AppointmentEventData } from '../../../infrastructure/interfaces/event-handler.interface';
 import type { PluginTranslator } from '../../../infrastructure/services/plugin-i18n.service';
 
@@ -122,8 +123,14 @@ export function generateAppointmentHtmlBody(
   html += `
   </table>`;
 
+  const address = formatAttendeeAddress(extracted);
   const hasAdditionalInfo =
-    extracted?.appointmentType || extracted?.company || extracted?.title || extracted?.location;
+    extracted?.appointmentType ||
+    extracted?.company ||
+    extracted?.jobTitle ||
+    extracted?.title ||
+    extracted?.location ||
+    address;
 
   if (hasAdditionalInfo) {
     html += `<h3 style="color: #374151; margin-top: 20px; margin-bottom: 12px;">${escape(t('eventBody.additionalInfo'))}</h3>
@@ -135,8 +142,14 @@ export function generateAppointmentHtmlBody(
     if (extracted?.company) {
       html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.company'))}</td><td>${escape(String(extracted.company))}</td></tr>`;
     }
+    if (extracted?.jobTitle) {
+      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.jobTitle'))}</td><td>${escape(String(extracted.jobTitle))}</td></tr>`;
+    }
     if (extracted?.title) {
       html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.title'))}</td><td>${escape(String(extracted.title))}</td></tr>`;
+    }
+    if (address) {
+      html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.address'))}</td><td>${escape(address)}</td></tr>`;
     }
     if (extracted?.location) {
       html += `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280;">${escape(t('eventBody.location'))}</td><td>${escape(String(extracted.location))}</td></tr>`;
@@ -258,6 +271,7 @@ export function generateAppointmentSubject(
     organizationName: organization?.name || '',
     location: extracted?.location ? String(extracted.location) : '',
     company: extracted?.company ? String(extracted.company) : '',
+    jobTitle: extracted?.jobTitle ? String(extracted.jobTitle) : '',
     notes: extracted?.notes ? String(extracted.notes) : '',
   };
 

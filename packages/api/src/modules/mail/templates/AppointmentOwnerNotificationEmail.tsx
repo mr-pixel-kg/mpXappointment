@@ -33,6 +33,7 @@ interface AppointmentOwnerNotificationEmailData {
   attendeeName: string;
   attendeeEmail: string;
   attendeePhone?: string;
+  attendeeCompany?: string;
   appointmentDate: string;
   appointmentTime: string;
   calendarName: string;
@@ -90,6 +91,12 @@ export const AppointmentOwnerNotificationEmail = ({
                     <Text className="m-0 mt-1 text-14 text-[#4b5563]">
                       <strong>{translations.attendeeDetails.phoneLabel}:</strong>{' '}
                       {data.attendeePhone}
+                    </Text>
+                  )}
+                  {data.attendeeCompany && (
+                    <Text className="m-0 mt-1 text-14 text-[#4b5563]">
+                      <strong>{translations.attendeeDetails.companyLabel}:</strong>{' '}
+                      {data.attendeeCompany}
                     </Text>
                   )}
                 </Section>
@@ -163,6 +170,7 @@ const previewData = {
   attendeeName: 'John Doe',
   attendeeEmail: 'john@example.com',
   attendeePhone: '+1 234 567 890',
+  attendeeCompany: 'Acme Inc.',
   appointmentDate: 'January 25, 2024',
   appointmentTime: '2:00 PM - 3:00 PM',
   calendarName: 'Main Calendar',
@@ -211,6 +219,11 @@ export const defaultBody = `<h1 style="margin: 0 0 16px; font-size: 24px; font-w
       {% if data.attendeePhone %}
         <p style="margin: 4px 0 0; font-size: 14px; line-height: 22px; color: #4b5563">
           <strong>{{ translations.attendeeDetails.phoneLabel }}:</strong> {{ data.attendeePhone }}
+        </p>
+      {% endif %}
+      {% if data.attendeeCompany %}
+        <p style="margin: 4px 0 0; font-size: 14px; line-height: 22px; color: #4b5563">
+          <strong>{{ translations.attendeeDetails.companyLabel }}:</strong> {{ data.attendeeCompany }}
         </p>
       {% endif %}
     </td>
@@ -298,6 +311,7 @@ export const templateVariables: TemplateVariableSchema = {
       label: 'string',
       emailLabel: 'string',
       phoneLabel: 'string',
+      companyLabel: 'string',
     },
     appointmentDetails: {
       calendarLabel: 'string',
@@ -317,6 +331,7 @@ export const templateVariables: TemplateVariableSchema = {
     attendeeName: 'string',
     attendeeEmail: 'string',
     attendeePhone: 'string',
+    attendeeCompany: 'string',
     appointmentDate: 'string',
     appointmentTime: 'string',
     calendarName: 'string',

@@ -302,8 +302,19 @@ export interface TemplateFieldDefinition {
   field: FormField;
   editPermissions: TemplateFieldEditPermissions;
   isOptional?: boolean;
+  defaultEnabled?: boolean;
   isInternal?: boolean;
+  group?: TemplateFieldGroup;
 }
+
+export const TemplateFieldGroup = {
+  BASIC: 'basic',
+  BUSINESS: 'business',
+  ADDRESS: 'address',
+  OTHER: 'other',
+} as const;
+
+export type TemplateFieldGroup = (typeof TemplateFieldGroup)[keyof typeof TemplateFieldGroup];
 
 export interface TemplateStepDefinition {
   type: TemplateStepType;

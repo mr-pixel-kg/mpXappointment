@@ -1,5 +1,6 @@
 import {
   FormFieldType,
+  TemplateFieldGroup,
   TemplateStepType,
   type FieldOption,
   type FormField,
@@ -16,6 +17,38 @@ export const DEFAULT_DURATION_OPTIONS: FieldOption[] = [
   { value: '90', label: '1.5 hours' },
   { value: '120', label: '2 hours' },
 ];
+
+export const DEFAULT_SALUTATION_OPTIONS: FieldOption[] = [
+  { value: 'Mr', label: 'Mr' },
+  { value: 'Ms', label: 'Ms' },
+  { value: 'Mx', label: 'Mx' },
+];
+
+const CONTACT_FIELD_PERMISSIONS = {
+  label: true,
+  description: true,
+  placeholder: true,
+  required: true,
+};
+
+function optionalContactField(
+  id: string,
+  type: FormFieldType,
+  label: string,
+  group: TemplateFieldGroup,
+  extra: Partial<FormField> = {},
+): TemplateFieldDefinition {
+  return {
+    field: { id, type, label, required: false, ...extra },
+    editPermissions: {
+      ...CONTACT_FIELD_PERMISSIONS,
+      options: extra.options !== undefined,
+    },
+    isOptional: true,
+    defaultEnabled: false,
+    group,
+  };
+}
 
 export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefinition> = {
   [TemplateStepType.DATE_TIME_SELECT]: {
@@ -146,6 +179,13 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
     descriptionKey: 'forms.builder.templates.contactInfo.description',
     icon: 'UserCircle',
     fields: [
+      optionalContactField(
+        'salutation',
+        FormFieldType.SELECT,
+        'Salutation',
+        TemplateFieldGroup.BASIC,
+        { options: DEFAULT_SALUTATION_OPTIONS },
+      ),
       {
         field: {
           id: 'first_name',
@@ -159,6 +199,7 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
           placeholder: true,
           required: false,
         },
+        group: TemplateFieldGroup.BASIC,
       },
       {
         field: {
@@ -173,6 +214,7 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
           placeholder: true,
           required: false,
         },
+        group: TemplateFieldGroup.BASIC,
       },
       {
         field: {
@@ -187,6 +229,7 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
           placeholder: true,
           required: false,
         },
+        group: TemplateFieldGroup.BASIC,
       },
       {
         field: {
@@ -201,8 +244,32 @@ export const TEMPLATE_DEFINITIONS: Record<TemplateStepType, TemplateStepDefiniti
           placeholder: true,
           required: true,
         },
+        group: TemplateFieldGroup.BASIC,
         isOptional: true,
       },
+      optionalContactField('company', FormFieldType.TEXT, 'Company', TemplateFieldGroup.BUSINESS),
+      optionalContactField(
+        'job_title',
+        FormFieldType.TEXT,
+        'Job Title',
+        TemplateFieldGroup.BUSINESS,
+      ),
+      optionalContactField('website', FormFieldType.TEXT, 'Website', TemplateFieldGroup.BUSINESS),
+      optionalContactField(
+        'street',
+        FormFieldType.TEXT,
+        'Street Address',
+        TemplateFieldGroup.ADDRESS,
+      ),
+      optionalContactField(
+        'postal_code',
+        FormFieldType.TEXT,
+        'Postal Code',
+        TemplateFieldGroup.ADDRESS,
+      ),
+      optionalContactField('city', FormFieldType.TEXT, 'City', TemplateFieldGroup.ADDRESS),
+      optionalContactField('country', FormFieldType.TEXT, 'Country', TemplateFieldGroup.ADDRESS),
+      optionalContactField('notes', FormFieldType.TEXTAREA, 'Message', TemplateFieldGroup.OTHER),
     ],
     defaultConfig: {
       phoneEnabled: true,
@@ -229,13 +296,7 @@ export function generateTemplateFields(
   }
 
   return definition.fields
-    .filter((fd) => {
-      if (fd.isOptional) {
-        const enabledKey = `${fd.field.id}Enabled`;
-        return config?.[enabledKey] !== false;
-      }
-      return true;
-    })
+    .filter((fd) => isFieldDefinitionEnabled(fd, config))
     .map((fd) => {
       const field: FormField = { ...fd.field };
 
@@ -267,6 +328,26 @@ export function generateTemplateFields(
 
       return field;
     });
+}
+
+function isFieldDefinitionEnabled(
+  fd: TemplateFieldDefinition,
+  config?: TemplateStepConfigData,
+): boolean {
+  if (!fd.isOptional) return true;
+  const enabled = config?.[`${fd.field.id}Enabled`];
+  if (typeof enabled === 'boolean') return enabled;
+  return fd.defaultEnabled ?? true;
+}
+
+export function isTemplateFieldEnabled(
+  templateType: TemplateStepType,
+  fieldId: string,
+  config?: TemplateStepConfigData,
+): boolean {
+  const fieldDef = getTemplateFieldDefinition(templateType, fieldId);
+  if (!fieldDef) return false;
+  return isFieldDefinitionEnabled(fieldDef, config);
 }
 
 export function getTemplateDefinition(

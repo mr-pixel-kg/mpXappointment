@@ -85,6 +85,7 @@
       "organizationName": "Organization",
       "location": "Location",
       "company": "Company",
+      "jobTitle": "Job title",
       "notes": "Notes"
     },
     "variableGroups": {
@@ -111,6 +112,8 @@
     "type": "Type:",
     "company": "Company:",
     "title": "Title:",
+    "jobTitle": "Job title:",
+    "address": "Address:",
     "location": "Location:",
     "notes": "Notes",
     "organization": "Organization",

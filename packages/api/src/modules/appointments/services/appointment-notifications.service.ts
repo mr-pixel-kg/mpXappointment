@@ -163,6 +163,7 @@ export class AppointmentNotificationsService {
       lastName: info?.lastName,
       email: info?.email || '',
       phone: info?.phone,
+      company: info?.company,
     };
 
     const ics = generateIcsAttachment({

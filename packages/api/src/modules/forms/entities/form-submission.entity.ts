@@ -24,6 +24,13 @@ export interface ExtractedFields {
   location?: string;
   company?: string;
   title?: string;
+  salutation?: string;
+  jobTitle?: string;
+  website?: string;
+  street?: string;
+  postalCode?: string;
+  city?: string;
+  country?: string;
   [key: string]: unknown;
 }
 

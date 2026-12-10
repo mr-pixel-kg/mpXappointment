@@ -1,7 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { FileText, Calendar, Clock, Timer, User, Mail, Phone, ChevronRight } from 'lucide-vue-next';
+import {
+  FileText,
+  Calendar,
+  Clock,
+  Timer,
+  User,
+  Mail,
+  Phone,
+  ChevronRight,
+  UserCircle,
+  Building2,
+  Briefcase,
+  Globe,
+  MapPin,
+  MessageSquare,
+} from 'lucide-vue-next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,6 +44,7 @@ import {
   TEMPLATE_DEFINITIONS,
   getTemplateFieldDefinition,
   generateTemplateFields,
+  isTemplateFieldEnabled,
 } from '@/lib/form-templates';
 import TemplateFieldEditor from './TemplateFieldEditor.vue';
 
@@ -64,6 +80,15 @@ function getFieldIcon(fieldId: string) {
     last_name: User,
     email: Mail,
     phone: Phone,
+    salutation: UserCircle,
+    company: Building2,
+    job_title: Briefcase,
+    website: Globe,
+    street: MapPin,
+    postal_code: MapPin,
+    city: MapPin,
+    country: MapPin,
+    notes: MessageSquare,
   };
   return icons[fieldId] || FileText;
 }
@@ -96,8 +121,14 @@ function toggleOptionalField(fieldId: string, enabled: boolean) {
 }
 
 function isFieldEnabled(fieldId: string): boolean {
-  const enabledKey = `${fieldId}Enabled`;
-  return props.step.templateConfig?.[enabledKey] !== false;
+  if (!templateType.value) return false;
+  return isTemplateFieldEnabled(templateType.value, fieldId, props.step.templateConfig);
+}
+
+function showGroupHeading(index: number): boolean {
+  const group = visibleFields.value[index]?.group;
+  if (!group) return false;
+  return index === 0 || visibleFields.value[index - 1]?.group !== group;
 }
 
 const DEFAULT_FIXED_DAYS = 5;
@@ -187,83 +218,90 @@ function hasEditableProperties(fieldId: string): boolean {
           {{ t('forms.builder.templateFields') }}
         </div>
         <div class="space-y-2">
-          <div
-            v-for="fieldDef in visibleFields"
+          <template
+            v-for="(fieldDef, index) in visibleFields"
             :key="fieldDef.field.id"
-            class="bg-background rounded-md border"
           >
-            <div class="flex items-center gap-3 p-3">
-              <div
-                class="bg-muted text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded"
-              >
-                <component
-                  :is="getFieldIcon(fieldDef.field.id)"
-                  class="h-4 w-4"
+            <div
+              v-if="showGroupHeading(index)"
+              class="text-muted-foreground pt-2 text-xs font-medium first:pt-0"
+            >
+              {{ t(`forms.builder.templateFieldGroups.${fieldDef.group}`) }}
+            </div>
+            <div class="bg-background rounded-md border">
+              <div class="flex items-center gap-3 p-3">
+                <div
+                  class="bg-muted text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded"
+                >
+                  <component
+                    :is="getFieldIcon(fieldDef.field.id)"
+                    class="h-4 w-4"
+                  />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="truncate text-sm font-medium">
+                      {{
+                        step.fields?.find((f) => f.id === fieldDef.field.id)?.label ||
+                          fieldDef.field.label
+                      }}
+                    </span>
+                    <Badge
+                      v-if="
+                        step.fields?.find((f) => f.id === fieldDef.field.id)?.required ??
+                          fieldDef.field.required
+                      "
+                      variant="secondary"
+                      class="shrink-0 text-xs"
+                    >
+                      {{ t('forms.builder.required') }}
+                    </Badge>
+                  </div>
+                  <div class="text-muted-foreground truncate text-xs">
+                    {{ t(FIELD_TYPE_CONFIG[fieldDef.field.type].labelKey) }}
+                  </div>
+                </div>
+
+                <Switch
+                  v-if="fieldDef.isOptional"
+                  :model-value="isFieldEnabled(fieldDef.field.id)"
+                  :aria-label="t('forms.builder.showField')"
+                  @update:model-value="toggleOptionalField(fieldDef.field.id, $event)"
                 />
+
+                <Button
+                  v-if="hasEditableProperties(fieldDef.field.id) && isFieldEnabled(fieldDef.field.id)"
+                  variant="ghost"
+                  size="sm"
+                  class="shrink-0"
+                  @click="openFieldEditor(fieldDef.field.id)"
+                >
+                  {{ t('forms.builder.configure') }}
+                  <ChevronRight class="ml-1 h-4 w-4" />
+                </Button>
               </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <span class="truncate text-sm font-medium">
-                    {{
-                      step.fields?.find((f) => f.id === fieldDef.field.id)?.label ||
-                        fieldDef.field.label
-                    }}
-                  </span>
+
+              <div
+                v-if="
+                  fieldDef.editPermissions.options &&
+                    isFieldEnabled(fieldDef.field.id) &&
+                    step.fields?.find((f) => f.id === fieldDef.field.id)?.options
+                "
+                class="border-t px-3 py-2"
+              >
+                <div class="flex flex-wrap gap-1">
                   <Badge
-                    v-if="
-                      step.fields?.find((f) => f.id === fieldDef.field.id)?.required ??
-                        fieldDef.field.required
-                    "
-                    variant="secondary"
-                    class="shrink-0 text-xs"
+                    v-for="option in step.fields?.find((f) => f.id === fieldDef.field.id)?.options"
+                    :key="option.value"
+                    variant="outline"
+                    class="text-xs"
                   >
-                    {{ t('forms.builder.required') }}
+                    {{ option.label || option.value }}
                   </Badge>
                 </div>
-                <div class="text-muted-foreground truncate text-xs">
-                  {{ t(FIELD_TYPE_CONFIG[fieldDef.field.type].labelKey) }}
-                </div>
-              </div>
-
-              <Switch
-                v-if="fieldDef.isOptional"
-                :model-value="isFieldEnabled(fieldDef.field.id)"
-                :aria-label="t('forms.builder.showField')"
-                @update:model-value="toggleOptionalField(fieldDef.field.id, $event)"
-              />
-
-              <Button
-                v-if="hasEditableProperties(fieldDef.field.id) && isFieldEnabled(fieldDef.field.id)"
-                variant="ghost"
-                size="sm"
-                class="shrink-0"
-                @click="openFieldEditor(fieldDef.field.id)"
-              >
-                {{ t('forms.builder.configure') }}
-                <ChevronRight class="ml-1 h-4 w-4" />
-              </Button>
-            </div>
-
-            <div
-              v-if="
-                fieldDef.editPermissions.options &&
-                  isFieldEnabled(fieldDef.field.id) &&
-                  step.fields?.find((f) => f.id === fieldDef.field.id)?.options
-              "
-              class="border-t px-3 py-2"
-            >
-              <div class="flex flex-wrap gap-1">
-                <Badge
-                  v-for="option in step.fields?.find((f) => f.id === fieldDef.field.id)?.options"
-                  :key="option.value"
-                  variant="outline"
-                  class="text-xs"
-                >
-                  {{ option.label || option.value }}
-                </Badge>
               </div>
             </div>
-          </div>
+          </template>
         </div>
       </div>
 

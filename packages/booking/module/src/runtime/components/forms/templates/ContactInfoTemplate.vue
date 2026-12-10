@@ -83,6 +83,45 @@ const firstName = fieldModel(TemplateFieldId.FIRST_NAME);
 const lastName = fieldModel(TemplateFieldId.LAST_NAME);
 const email = fieldModel(TemplateFieldId.EMAIL);
 const phone = fieldModel(TemplateFieldId.PHONE);
+
+const EXTRA_PLACEHOLDER_KEYS: Record<string, string> = {
+  [TemplateFieldId.SALUTATION]: 'salutationPlaceholder',
+  [TemplateFieldId.COMPANY]: 'companyPlaceholder',
+  [TemplateFieldId.JOB_TITLE]: 'jobTitlePlaceholder',
+  [TemplateFieldId.WEBSITE]: 'websitePlaceholder',
+  [TemplateFieldId.STREET]: 'streetPlaceholder',
+  [TemplateFieldId.POSTAL_CODE]: 'postalCodePlaceholder',
+  [TemplateFieldId.CITY]: 'cityPlaceholder',
+  [TemplateFieldId.COUNTRY]: 'countryPlaceholder',
+  [TemplateFieldId.NOTES]: 'notesPlaceholder',
+};
+
+function extraField(fieldId: string) {
+  return computed<FormField | undefined>(() => {
+    const field = props.step.fields?.find((f: FormField) => f.id === fieldId);
+    if (!field) return undefined;
+    const key = EXTRA_PLACEHOLDER_KEYS[fieldId];
+    return {
+      ...field,
+      placeholder:
+        field.placeholder ?? (key ? t(`forms.render.templates.contactInfo.${key}`) : undefined),
+    };
+  });
+}
+
+const salutationField = extraField(TemplateFieldId.SALUTATION);
+const companyField = extraField(TemplateFieldId.COMPANY);
+const jobTitleField = extraField(TemplateFieldId.JOB_TITLE);
+const websiteField = extraField(TemplateFieldId.WEBSITE);
+const streetField = extraField(TemplateFieldId.STREET);
+const postalCodeField = extraField(TemplateFieldId.POSTAL_CODE);
+const cityField = extraField(TemplateFieldId.CITY);
+const countryField = extraField(TemplateFieldId.COUNTRY);
+const notesField = extraField(TemplateFieldId.NOTES);
+
+function updateExtra(fieldId: string, value: unknown) {
+  emit('update:value', fieldId, value);
+}
 </script>
 
 <template>
@@ -96,7 +135,17 @@ const phone = fieldModel(TemplateFieldId.PHONE);
       </p>
     </header>
 
-    <div class="space-y-4">
+    <div class="space-y-4 [&_label]:text-base [&_label]:font-medium">
+      <div v-if="salutationField" class="sm:w-1/2 sm:pr-2">
+        <FieldRenderer
+          :field="salutationField"
+          :model-value="values[salutationField.id]"
+          :error="errors?.[salutationField.id]"
+          :disabled="disabled || isLocked(salutationField.id)"
+          @update:model-value="updateExtra(salutationField.id, $event)"
+        />
+      </div>
+
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="space-y-2">
           <Label for="first_name" class="text-base font-medium">
@@ -184,6 +233,80 @@ const phone = fieldModel(TemplateFieldId.PHONE);
           {{ errors.phone }}
         </p>
       </div>
+
+      <div v-if="companyField || jobTitleField" class="grid gap-4 sm:grid-cols-2">
+        <FieldRenderer
+          v-if="companyField"
+          :field="companyField"
+          :model-value="values[companyField.id]"
+          :error="errors?.[companyField.id]"
+          :disabled="disabled || isLocked(companyField.id)"
+          @update:model-value="updateExtra(companyField.id, $event)"
+        />
+        <FieldRenderer
+          v-if="jobTitleField"
+          :field="jobTitleField"
+          :model-value="values[jobTitleField.id]"
+          :error="errors?.[jobTitleField.id]"
+          :disabled="disabled || isLocked(jobTitleField.id)"
+          @update:model-value="updateExtra(jobTitleField.id, $event)"
+        />
+      </div>
+
+      <FieldRenderer
+        v-if="websiteField"
+        :field="websiteField"
+        :model-value="values[websiteField.id]"
+        :error="errors?.[websiteField.id]"
+        :disabled="disabled || isLocked(websiteField.id)"
+        @update:model-value="updateExtra(websiteField.id, $event)"
+      />
+
+      <FieldRenderer
+        v-if="streetField"
+        :field="streetField"
+        :model-value="values[streetField.id]"
+        :error="errors?.[streetField.id]"
+        :disabled="disabled || isLocked(streetField.id)"
+        @update:model-value="updateExtra(streetField.id, $event)"
+      />
+
+      <div v-if="postalCodeField || cityField" class="grid gap-4 sm:grid-cols-[1fr_2fr]">
+        <FieldRenderer
+          v-if="postalCodeField"
+          :field="postalCodeField"
+          :model-value="values[postalCodeField.id]"
+          :error="errors?.[postalCodeField.id]"
+          :disabled="disabled || isLocked(postalCodeField.id)"
+          @update:model-value="updateExtra(postalCodeField.id, $event)"
+        />
+        <FieldRenderer
+          v-if="cityField"
+          :field="cityField"
+          :model-value="values[cityField.id]"
+          :error="errors?.[cityField.id]"
+          :disabled="disabled || isLocked(cityField.id)"
+          @update:model-value="updateExtra(cityField.id, $event)"
+        />
+      </div>
+
+      <FieldRenderer
+        v-if="countryField"
+        :field="countryField"
+        :model-value="values[countryField.id]"
+        :error="errors?.[countryField.id]"
+        :disabled="disabled || isLocked(countryField.id)"
+        @update:model-value="updateExtra(countryField.id, $event)"
+      />
+
+      <FieldRenderer
+        v-if="notesField"
+        :field="notesField"
+        :model-value="values[notesField.id]"
+        :error="errors?.[notesField.id]"
+        :disabled="disabled || isLocked(notesField.id)"
+        @update:model-value="updateExtra(notesField.id, $event)"
+      />
     </div>
   </div>
 </template>

@@ -23,6 +23,15 @@ export interface PrefillConfig {
   lastName?: string;
   email?: string;
   phone?: string;
+  salutation?: string;
+  company?: string;
+  jobTitle?: string;
+  website?: string;
+  street?: string;
+  postalCode?: string;
+  city?: string;
+  country?: string;
+  notes?: string;
   duration?: number;
   [customFieldId: string]: unknown;
 }

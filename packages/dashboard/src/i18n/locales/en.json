@@ -1475,6 +1475,12 @@
       "templateTitleLocked": "Template step titles are automatically set",
       "templateLockedInfo": "This is a template step. Its fields are pre-configured and cannot be modified.",
       "templateFields": "Template fields",
+      "templateFieldGroups": {
+        "basic": "Basic",
+        "business": "Business",
+        "address": "Address",
+        "other": "Other"
+      },
       "configure": "Configure",
       "collectedFields": "Collected fields",
       "fieldConfig": "Field settings",
@@ -1635,7 +1641,7 @@
         },
         "contactInfo": {
           "label": "Contact information",
-          "description": "Collect basic contact details: name, email, and phone number.",
+          "description": "Collect contact details: name and email, plus optional fields such as phone, company, address, and a message.",
           "fields": {
             "firstName": "First name",
             "lastName": "Last name",

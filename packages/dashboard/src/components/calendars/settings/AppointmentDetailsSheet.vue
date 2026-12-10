@@ -30,7 +30,18 @@ import {
   getAttendeeDisplayName,
   isAllDayAppointment,
 } from '@/composables/useCalendarAppointments';
-import { User, Mail, Phone, Calendar, Loader2, Ban, Users } from 'lucide-vue-next';
+import {
+  User,
+  Mail,
+  Phone,
+  Calendar,
+  Loader2,
+  Ban,
+  Users,
+  Building2,
+  Globe,
+  MapPin,
+} from 'lucide-vue-next';
 import { AppointmentGroupRole, AppointmentStatus, type AppointmentResponseDto } from '@/types';
 import { useCalendarPermissions } from '@/composables/useCalendarPermissions';
 
@@ -58,9 +69,31 @@ const attendeeName = computed(() => {
   if (!props.appointment?.attendeeInfo) return null;
   const name = getAttendeeDisplayName(props.appointment.attendeeInfo, '');
   if (name && name !== props.appointment.attendeeInfo.email) {
-    return name;
+    const salutation = props.appointment.attendeeInfo.salutation;
+    return salutation ? `${salutation} ${name}` : name;
   }
   return null;
+});
+
+const attendeeCompany = computed(() => {
+  const info = props.appointment?.attendeeInfo;
+  if (!info) return null;
+  return [info.jobTitle, info.company].filter(Boolean).join(', ') || null;
+});
+
+const attendeeWebsite = computed(() => props.appointment?.attendeeInfo?.website ?? null);
+
+const attendeeWebsiteHref = computed(() => {
+  const website = attendeeWebsite.value;
+  if (!website) return null;
+  return /^https?:\/\//i.test(website) ? website : `https://${website}`;
+});
+
+const attendeeAddress = computed(() => {
+  const info = props.appointment?.attendeeInfo;
+  if (!info) return null;
+  const cityLine = [info.postalCode, info.city].filter(Boolean).join(' ');
+  return [info.street, cityLine, info.country].filter(Boolean).join(', ') || null;
 });
 
 const attendeeEmail = computed(() => props.appointment?.attendeeInfo?.email ?? null);
@@ -184,7 +217,14 @@ function handleCancelConfirm() {
           </h4>
 
           <div
-            v-if="attendeeName || attendeeEmail || attendeePhone"
+            v-if="
+              attendeeName ||
+                attendeeEmail ||
+                attendeePhone ||
+                attendeeCompany ||
+                attendeeWebsite ||
+                attendeeAddress
+            "
             class="space-y-3"
           >
             <div
@@ -219,6 +259,37 @@ function handleCancelConfirm() {
               >
                 {{ attendeePhone }}
               </a>
+            </div>
+
+            <div
+              v-if="attendeeCompany"
+              class="flex items-center gap-3"
+            >
+              <Building2 class="text-muted-foreground h-4 w-4 shrink-0" />
+              <span class="text-sm">{{ attendeeCompany }}</span>
+            </div>
+
+            <div
+              v-if="attendeeWebsite && attendeeWebsiteHref"
+              class="flex items-center gap-3"
+            >
+              <Globe class="text-muted-foreground h-4 w-4 shrink-0" />
+              <a
+                :href="attendeeWebsiteHref"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary text-sm break-all hover:underline"
+              >
+                {{ attendeeWebsite }}
+              </a>
+            </div>
+
+            <div
+              v-if="attendeeAddress"
+              class="flex items-start gap-3"
+            >
+              <MapPin class="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
+              <span class="text-sm">{{ attendeeAddress }}</span>
             </div>
           </div>
 

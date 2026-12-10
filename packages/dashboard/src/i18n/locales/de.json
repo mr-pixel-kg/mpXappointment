@@ -1475,6 +1475,12 @@
       "templateTitleLocked": "Vorlagen-Schritttitel werden automatisch gesetzt",
       "templateLockedInfo": "Dies ist ein Vorlagen-Schritt. Seine Felder sind vorkonfiguriert und können nicht geändert werden.",
       "templateFields": "Vorlagenfelder",
+      "templateFieldGroups": {
+        "basic": "Basis",
+        "business": "Geschäftlich",
+        "address": "Adresse",
+        "other": "Sonstiges"
+      },
       "configure": "Konfigurieren",
       "collectedFields": "Erfasste Felder",
       "fieldConfig": "Feldeinstellungen",
@@ -1635,7 +1641,7 @@
         },
         "contactInfo": {
           "label": "Kontaktinformationen",
-          "description": "Erfassen Sie grundlegende Kontaktdaten: Name, E-Mail und Telefonnummer.",
+          "description": "Erfassen Sie Kontaktdaten: Name und E-Mail sowie optionale Felder wie Telefon, Firma, Adresse und eine Nachricht.",
           "fields": {
             "firstName": "Vorname",
             "lastName": "Nachname",

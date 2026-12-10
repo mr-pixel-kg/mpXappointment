@@ -133,6 +133,11 @@ export function createGoogleCalendarManifest(t: TranslateFunction): Omit<PluginM
               group: t('config.variableGroups.additional'),
             },
             {
+              key: 'jobTitle',
+              label: t('config.variables.jobTitle'),
+              group: t('config.variableGroups.additional'),
+            },
+            {
               key: 'notes',
               label: t('config.variables.notes'),
               group: t('config.variableGroups.additional'),

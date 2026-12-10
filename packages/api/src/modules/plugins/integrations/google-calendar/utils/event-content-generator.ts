@@ -6,6 +6,7 @@ import {
   allDayInclusiveLastDate,
   resolveAppointmentAllDay,
 } from '../../../../appointments/utils/all-day-interval';
+import { formatAttendeeAddress } from '../../../../appointments/utils/attendee-info';
 import type { AppointmentEventData } from '../../../infrastructure/interfaces/event-handler.interface';
 import type { PluginTranslator } from '../../../infrastructure/services/plugin-i18n.service';
 
@@ -114,8 +115,14 @@ export function generateAppointmentDescription(
     );
   }
 
+  const address = formatAttendeeAddress(extracted);
   const hasAdditionalInfo =
-    extracted?.appointmentType || extracted?.company || extracted?.title || extracted?.location;
+    extracted?.appointmentType ||
+    extracted?.company ||
+    extracted?.jobTitle ||
+    extracted?.title ||
+    extracted?.location ||
+    address;
 
   if (hasAdditionalInfo) {
     lines.push('');
@@ -126,8 +133,14 @@ export function generateAppointmentDescription(
     if (extracted?.company) {
       lines.push(`${escape(t('eventBody.company'))} ${escape(String(extracted.company))}`);
     }
+    if (extracted?.jobTitle) {
+      lines.push(`${escape(t('eventBody.jobTitle'))} ${escape(String(extracted.jobTitle))}`);
+    }
     if (extracted?.title) {
       lines.push(`${escape(t('eventBody.title'))} ${escape(String(extracted.title))}`);
+    }
+    if (address) {
+      lines.push(`${escape(t('eventBody.address'))} ${escape(address)}`);
     }
     if (extracted?.location) {
       lines.push(`${escape(t('eventBody.location'))} ${escape(String(extracted.location))}`);
@@ -241,6 +254,7 @@ export function generateAppointmentSubject(
     organizationName: organization?.name || '',
     location: extracted?.location ? String(extracted.location) : '',
     company: extracted?.company ? String(extracted.company) : '',
+    jobTitle: extracted?.jobTitle ? String(extracted.jobTitle) : '',
     notes: extracted?.notes ? String(extracted.notes) : '',
   };
 

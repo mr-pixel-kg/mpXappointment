@@ -4,6 +4,7 @@ import {
   allDayInclusiveLastDate,
   resolveAppointmentAllDay,
 } from '../../../../appointments/utils/all-day-interval';
+import { formatAttendeeAddress } from '../../../../appointments/utils/attendee-info';
 import { PluginEventType } from '../../../constants/plugin.constants';
 import type { AppointmentEventData } from '../../../infrastructure/interfaces/event-handler.interface';
 import {
@@ -40,6 +41,7 @@ function buildEmbed(
   const { appointment, calendar, formSubmission, calendarForm, organization, urls } = data;
   const attendee = appointment.attendeeInfo;
   const extracted = formSubmission?.extractedFields;
+  const address = formatAttendeeAddress(extracted);
 
   const allDay = resolveAppointmentAllDay(appointment);
 
@@ -93,6 +95,10 @@ function buildEmbed(
     ...(extracted?.company
       ? [{ name: 'Company', value: String(extracted.company), inline: true }]
       : []),
+    ...(extracted?.jobTitle
+      ? [{ name: 'Job Title', value: String(extracted.jobTitle), inline: true }]
+      : []),
+    ...(address ? [{ name: 'Address', value: truncate(address, 1024), inline: false }] : []),
     ...(extracted?.notes
       ? [{ name: 'Notes', value: truncate(String(extracted.notes), 1024), inline: false }]
       : []),

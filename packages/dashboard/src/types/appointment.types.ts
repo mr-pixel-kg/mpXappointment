@@ -11,6 +11,14 @@ export interface AttendeeInfo {
   lastName?: string;
   email?: string;
   phone?: string;
+  salutation?: string;
+  company?: string;
+  jobTitle?: string;
+  website?: string;
+  street?: string;
+  postalCode?: string;
+  city?: string;
+  country?: string;
 }
 
 export const AppointmentTimeKind = {

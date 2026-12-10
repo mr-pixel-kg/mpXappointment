@@ -30,7 +30,7 @@ import { FormSubmission } from '../forms/entities/form-submission.entity';
 import { SubmissionStatus } from '../forms/enums/submission-status.enum';
 import { GroupBookingLink } from '../group-booking-links/entities/group-booking-link.entity';
 import { PluginEventType } from '../plugins/constants/plugin.constants';
-import { Appointment, AttendeeInfo } from './entities/appointment.entity';
+import { Appointment } from './entities/appointment.entity';
 import { AppointmentCancellationToken } from './entities/appointment-cancellation-token.entity';
 import { AppointmentConfirmationToken } from './entities/appointment-confirmation-token.entity';
 import { AppointmentGroup } from './entities/appointment-group.entity';
@@ -45,6 +45,7 @@ import { APPOINTMENT_EVENT_RELATIONS } from './services/appointment-event-data.b
 import { AppointmentOutboxService } from './services/appointment-outbox.service';
 import { BookingLockService } from './services/booking-lock.service';
 import { allDayIntervalFromInstants } from './utils/all-day-interval';
+import { buildAttendeeInfo } from './utils/attendee-info';
 import { toUnavailableException } from './utils/availability-exception';
 
 export interface CreateAppointmentResult {
@@ -328,12 +329,7 @@ export class AppointmentsService {
       }
     }
 
-    const attendeeInfo: AttendeeInfo = {
-      firstName: extractedFields.firstName,
-      lastName: extractedFields.lastName,
-      email: extractedFields.email,
-      phone: extractedFields.phone,
-    };
+    const attendeeInfo = buildAttendeeInfo(extractedFields);
 
     const status = calendarForm.confirmationRequired
       ? AppointmentStatus.PENDING
@@ -473,12 +469,7 @@ export class AppointmentsService {
       ? await this.findBookingInstance(input.bookingInstanceId)
       : null;
 
-    const attendeeInfo: AttendeeInfo = {
-      firstName: submission.extractedFields?.firstName,
-      lastName: submission.extractedFields?.lastName,
-      email: submission.extractedFields?.email,
-      phone: submission.extractedFields?.phone,
-    };
+    const attendeeInfo = buildAttendeeInfo(submission.extractedFields);
 
     let created: {
       group: AppointmentGroup;

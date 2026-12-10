@@ -13,6 +13,14 @@ export const ReservedFields = {
 
   COMPANY: 'company',
   TITLE: 'title',
+
+  SALUTATION: 'salutation',
+  JOB_TITLE: 'job_title',
+  WEBSITE: 'website',
+  STREET: 'street',
+  POSTAL_CODE: 'postal_code',
+  CITY: 'city',
+  COUNTRY: 'country',
 } as const;
 
 export type ReservedFieldKey = keyof typeof ReservedFields;
@@ -28,6 +36,14 @@ export const ATTENDEE_FIELDS: ReservedFieldName[] = [
   ReservedFields.LAST_NAME,
   ReservedFields.EMAIL,
   ReservedFields.PHONE,
+  ReservedFields.SALUTATION,
+  ReservedFields.COMPANY,
+  ReservedFields.JOB_TITLE,
+  ReservedFields.WEBSITE,
+  ReservedFields.STREET,
+  ReservedFields.POSTAL_CODE,
+  ReservedFields.CITY,
+  ReservedFields.COUNTRY,
 ];
 
 export const FIELD_NAME_TO_KEY: Record<ReservedFieldName, string> = {
@@ -42,4 +58,11 @@ export const FIELD_NAME_TO_KEY: Record<ReservedFieldName, string> = {
   [ReservedFields.LOCATION]: 'location',
   [ReservedFields.COMPANY]: 'company',
   [ReservedFields.TITLE]: 'title',
+  [ReservedFields.SALUTATION]: 'salutation',
+  [ReservedFields.JOB_TITLE]: 'jobTitle',
+  [ReservedFields.WEBSITE]: 'website',
+  [ReservedFields.STREET]: 'street',
+  [ReservedFields.POSTAL_CODE]: 'postalCode',
+  [ReservedFields.CITY]: 'city',
+  [ReservedFields.COUNTRY]: 'country',
 };

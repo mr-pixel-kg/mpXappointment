@@ -6,9 +6,21 @@ import {
   useFormatters,
   computed,
   FormStepType,
+  TemplateStepType,
   isLayoutElement,
+  type FormField,
 } from '#imports';
-import { Calendar, Clock, Timer, User, Mail, Phone } from 'lucide-vue-next';
+import {
+  Calendar,
+  Clock,
+  Timer,
+  User,
+  Mail,
+  Phone,
+  Building2,
+  Globe,
+  MapPin,
+} from 'lucide-vue-next';
 
 const props = defineProps<TemplateComponentProps>();
 
@@ -89,12 +101,68 @@ const hasDateTimeData = computed(() => {
   );
 });
 
+const contactFields = computed<FormField[]>(() => {
+  const steps = props.schema?.steps ?? [];
+  return steps
+    .filter(
+      (step) =>
+        step.type === FormStepType.TEMPLATE && step.templateType === TemplateStepType.CONTACT_INFO,
+    )
+    .flatMap((step) => step.fields ?? []);
+});
+
+function textValue(fieldId: string): string {
+  const value = props.values[fieldId];
+  if (value === undefined || value === null) return '';
+  return String(value).trim();
+}
+
+const salutation = computed(() => {
+  const value = textValue(TemplateFieldId.SALUTATION);
+  if (!value) return '';
+  const field = contactFields.value.find((f) => f.id === TemplateFieldId.SALUTATION);
+  const option = field?.options?.find((o) => o.value === value);
+  return option?.label || value;
+});
+
+const fullName = computed(() =>
+  [salutation.value, textValue(TemplateFieldId.FIRST_NAME), textValue(TemplateFieldId.LAST_NAME)]
+    .filter(Boolean)
+    .join(' '),
+);
+
+const companyLine = computed(() =>
+  [textValue(TemplateFieldId.JOB_TITLE), textValue(TemplateFieldId.COMPANY)]
+    .filter(Boolean)
+    .join(', '),
+);
+
+const addressLine = computed(() => {
+  const cityLine = [textValue(TemplateFieldId.POSTAL_CODE), textValue(TemplateFieldId.CITY)]
+    .filter(Boolean)
+    .join(' ');
+  return [textValue(TemplateFieldId.STREET), cityLine, textValue(TemplateFieldId.COUNTRY)]
+    .filter(Boolean)
+    .join(', ');
+});
+
+const notes = computed(() => textValue(TemplateFieldId.NOTES));
+
+const notesLabel = computed(
+  () =>
+    contactFields.value.find((f) => f.id === TemplateFieldId.NOTES)?.label ||
+    t('forms.render.templates.summary.message'),
+);
+
 const hasContactData = computed(() => {
   return !!(
-    props.values[TemplateFieldId.FIRST_NAME] ||
-    props.values[TemplateFieldId.LAST_NAME] ||
+    fullName.value ||
     props.values[TemplateFieldId.EMAIL] ||
-    props.values[TemplateFieldId.PHONE]
+    props.values[TemplateFieldId.PHONE] ||
+    companyLine.value ||
+    textValue(TemplateFieldId.WEBSITE) ||
+    addressLine.value ||
+    notes.value
   );
 });
 </script>
@@ -162,10 +230,11 @@ const hasContactData = computed(() => {
         <div class="bg-muted/50 space-y-3 rounded-lg p-4">
           <div class="flex items-center gap-3">
             <User class="text-muted-foreground h-4 w-4" aria-hidden="true" />
-            <span class="text-sm">
-              {{ values[TemplateFieldId.FIRST_NAME] || '-' }}
-              {{ values[TemplateFieldId.LAST_NAME] || '' }}
-            </span>
+            <span class="text-sm">{{ fullName || '-' }}</span>
+          </div>
+          <div v-if="companyLine" class="flex items-center gap-3">
+            <Building2 class="text-muted-foreground h-4 w-4" aria-hidden="true" />
+            <span class="text-sm">{{ companyLine }}</span>
           </div>
           <div v-if="values[TemplateFieldId.EMAIL]" class="flex items-center gap-3">
             <Mail class="text-muted-foreground h-4 w-4" aria-hidden="true" />
@@ -174,6 +243,18 @@ const hasContactData = computed(() => {
           <div v-if="values[TemplateFieldId.PHONE]" class="flex items-center gap-3">
             <Phone class="text-muted-foreground h-4 w-4" aria-hidden="true" />
             <span class="text-sm">{{ values[TemplateFieldId.PHONE] }}</span>
+          </div>
+          <div v-if="textValue(TemplateFieldId.WEBSITE)" class="flex items-center gap-3">
+            <Globe class="text-muted-foreground h-4 w-4" aria-hidden="true" />
+            <span class="text-sm break-all">{{ textValue(TemplateFieldId.WEBSITE) }}</span>
+          </div>
+          <div v-if="addressLine" class="flex items-start gap-3">
+            <MapPin class="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span class="text-sm">{{ addressLine }}</span>
+          </div>
+          <div v-if="notes" class="border-border space-y-1 border-t pt-3">
+            <p class="text-muted-foreground text-sm">{{ notesLabel }}</p>
+            <p class="text-sm whitespace-pre-line">{{ notes }}</p>
           </div>
         </div>
       </div>

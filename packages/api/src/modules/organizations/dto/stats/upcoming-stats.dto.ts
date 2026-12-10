@@ -31,6 +31,30 @@ export class AttendeeInfoDto {
 
   @ApiPropertyOptional({ example: '+1234567890', description: 'Phone number' })
   phone?: string;
+
+  @ApiPropertyOptional({ example: 'Mr', description: 'Salutation' })
+  salutation?: string;
+
+  @ApiPropertyOptional({ example: 'Acme Inc.', description: 'Company' })
+  company?: string;
+
+  @ApiPropertyOptional({ example: 'Marketing Manager', description: 'Job title' })
+  jobTitle?: string;
+
+  @ApiPropertyOptional({ example: 'https://example.com', description: 'Website' })
+  website?: string;
+
+  @ApiPropertyOptional({ example: '123 Main Street', description: 'Street address' })
+  street?: string;
+
+  @ApiPropertyOptional({ example: '10001', description: 'Postal code' })
+  postalCode?: string;
+
+  @ApiPropertyOptional({ example: 'New York', description: 'City' })
+  city?: string;
+
+  @ApiPropertyOptional({ example: 'United States', description: 'Country' })
+  country?: string;
 }
 
 export class UpcomingAppointmentDto {

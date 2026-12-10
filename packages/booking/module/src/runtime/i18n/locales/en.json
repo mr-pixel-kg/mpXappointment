@@ -174,13 +174,23 @@
           "emailLabel": "Email",
           "emailPlaceholder": "john.doe{'@'}example.com",
           "phoneLabel": "Phone (Optional)",
-          "phonePlaceholder": "+1 234 567 890"
+          "phonePlaceholder": "+1 234 567 890",
+          "salutationPlaceholder": "Select",
+          "companyPlaceholder": "Acme Inc.",
+          "jobTitlePlaceholder": "Marketing Manager",
+          "websitePlaceholder": "https://example.com",
+          "streetPlaceholder": "123 Main Street",
+          "postalCodePlaceholder": "10001",
+          "cityPlaceholder": "New York",
+          "countryPlaceholder": "United States",
+          "notesPlaceholder": "Anything we should know before the appointment?"
         },
         "summary": {
           "title": "Review Your Information",
           "description": "Please review your information before submitting.",
           "appointmentDetails": "Appointment Details",
           "contactDetails": "Contact Details",
+          "message": "Message",
           "additionalInfo": "Additional Information",
           "noData": "No information to display",
           "duration": {

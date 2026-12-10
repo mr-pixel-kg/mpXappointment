@@ -961,6 +961,10 @@ export class MailService {
           'mail.appointmentOwnerNotification.attendeeDetails.phoneLabel',
           lang,
         ),
+        companyLabel: this.translate(
+          'mail.appointmentOwnerNotification.attendeeDetails.companyLabel',
+          lang,
+        ),
       },
       appointmentDetails: {
         dateLabel: this.translate(
@@ -995,6 +999,7 @@ export class MailService {
       attendeeName,
       attendeeEmail: attendee.email,
       attendeePhone: attendee.phone,
+      attendeeCompany: attendee.company,
       appointmentDate,
       appointmentTime,
       calendarName: appointment.calendarName,
