@@ -41,7 +41,7 @@ function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
   >
     <template v-for="(step, index) in steps" :key="step.id">
       <div
-        class="flex flex-col items-center gap-2"
+        class="flex w-24 shrink-0 flex-col items-center gap-2 sm:w-40"
         :class="{ 'cursor-pointer': allowNavigation }"
         :role="allowNavigation ? 'button' : undefined"
         :tabindex="allowNavigation ? 0 : undefined"
@@ -64,7 +64,7 @@ function getStepState(index: number): 'completed' | 'current' | 'upcoming' {
         </div>
 
         <span
-          class="line-clamp-2 max-w-32 text-center text-sm font-medium sm:max-w-40"
+          class="line-clamp-2 text-center text-sm font-medium"
           :class="{
             'text-foreground': getStepState(index) !== 'upcoming',
             'text-muted-foreground': getStepState(index) === 'upcoming',
