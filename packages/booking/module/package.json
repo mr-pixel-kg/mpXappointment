@@ -69,7 +69,7 @@
     "lucide-vue-next": "^1.0.0",
     "nuxt-site-config-kit": "^4.0.8",
     "ofetch": "^1.5.1",
-    "pinia": "^3.0.4",
+    "pinia": "^4.1.1",
     "pinia-plugin-persistedstate": "^4.7.1",
     "playwright": "^1.65.1",
     "reka-ui": "^2.12.0",
