@@ -16,7 +16,7 @@
   "dependencies": {
     "@nolebase/vitepress-plugin-highlight-targeted-heading": "^2.21.1",
     "@shikijs/vitepress-twoslash": "^4.6.0",
-    "mermaid": "^11.14.0",
+    "mermaid": "^13.0.0",
     "vitepress": "2.0.0-alpha.21",
     "vitepress-markdown-timeline": "^1.2.2",
     "vitepress-plugin-group-icons": "^1.8.2",
