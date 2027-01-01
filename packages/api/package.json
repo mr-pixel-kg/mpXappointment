@@ -28,7 +28,7 @@
     "email:dev": "email dev --dir src/modules/mail/templates --port 3030"
   },
   "dependencies": {
-    "@azure/msal-node": "^5.1.2",
+    "@azure/msal-node": "^7.2.5",
     "@googleapis/calendar": "^15.0.0",
     "@microsoft/microsoft-graph-client": "^3.1.0",
     "@nestjs/bullmq": "^11.0.5",
